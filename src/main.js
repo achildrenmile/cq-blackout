@@ -56,7 +56,7 @@ async function boot() {
   net.addNode({ id: 'leuchtturm', ...site.door, h: 2, modes: ['mesh'] }); // box beside the door
   net.addNode({ id: 'leitstelle', x: PLACES.leitstelle.x, z: PLACES.leitstelle.z, h: city.buildingHeightAt(PLACES.leitstelle.x, PLACES.leitstelle.z) + 8 });
   const body = () => { const n = net.getNode('player'), p = site.inside > 0.5 ? site.door : player.pos; if (!n || Math.hypot(n.x - p.x, n.z - p.z) > 1.5) net.addNode({ id: 'player', x: p.x, z: p.z, h: 1.6 }); };
-  const story = createDay1({ bus, places: PLACES, playerPos: () => ({ x: player.pos.x, z: player.pos.z }), helpReady: () => scenery.helpReady('insulin'), route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
+  const story = createDay1({ bus, places: PLACES, playerPos: () => ({ x: player.pos.x, z: player.pos.z }), hasFocus: () => !!focus(), helpReady: () => scenery.helpReady('insulin'), route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
   const audio = createAudio(), sound = createRadioSound(bus, audio); audio.setMuted(!!prefs.muted);
 
   let playing = false, paused = false, nodeUp = false, near = null, promptText = null, saveIn = 3;
@@ -80,10 +80,10 @@ async function boot() {
 
   const dist = (p) => Math.hypot(p.x - player.pos.x, p.z - player.pos.z);
   function focus() { // what the action button does here
-    const m = scenery.moser();
+    const m = scenery.moser(), own = scenery.focus(player.pos, player.yaw);
     if (m && dist(m) < 3.4 && !['intro', 'arrival', 'done'].includes(story.state)) return ['moser', 'Mit Frau Moser sprechen'];
     if (!nodeUp && ['climb', 'place', 'send2', 'return', 'dispatch'].includes(story.state) && dist(PLACES.kreuzbergl) < 30) return ['kreuzbergl', 'Node aufstellen'];
-    return null;
+    return own;
   }
   bus.on('input:action', () => { const f = focus(); if (f) bus.emit('player:interact', { id: f[0] }); });
   function sense() {

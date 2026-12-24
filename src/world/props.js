@@ -86,7 +86,7 @@ export function createProps(ctx, terrain, data) {
     fill(cars, chunkCars, 900); fill(lamps, chunkLamps, 1400); dirty = false; if (p) plant(p);
   }
   return {
-    trees: T, flush,
+    trees: T, cars, lamps, flush,
     collide(pos, radius) { // trunks only, near trees
       for (const [m, tr] of [[T.con, .22], [T.leaf, .2]]) { const e = m.instanceMatrix.array; for (let i = 0; i < m.count; i++) { const dx = pos.x - e[i * 16 + 12], dz = pos.z - e[i * 16 + 14], k = radius + tr; if (dx > k || dx < -k || dz > k || dz < -k) continue; const d = Math.hypot(dx, dz) || .001; if (d < k) { pos.x += dx / d * (k - d); pos.z += dz / d * (k - d); } } }
       return pos;

@@ -73,6 +73,14 @@ export function createSite(ctx, terrain, city) {
   // Mesh node, placed by the player on the hill
   const nodeG = new THREE.Group(), np = [tube(.022, [0, 0, 0], [0, 2.6, 0], '#8f959b'), tube(.012, [0, 0, 0], [.6, 0, .35], '#6d7277'), box(.17, .24, .09, 0, 1.55, .07, '#3c4a3d'), box(.36, .02, .26, 0, 1.98, .10, '#10151f'), tube(.009, [0, 2.6, 0], [0, 3.1, 0], '#1a1c1f')]; for (const a of [0, 2.1, 4.2]) np.push(tube(.014, [0, 1.0, 0], [Math.cos(a) * .7, 0, Math.sin(a) * .7], '#6d7277'));
   nodeG.add(new THREE.Mesh(mergeGeometries(np), solid)); nodeG.children[0].castShadow = true; const led = new THREE.Mesh(new THREE.SphereGeometry(.018, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(.3, 5, 1.2) })); led.position.set(.04, 1.62, .125); nodeG.add(led); nodeG.visible = false; scene.add(nodeG);
+  // Indoors only the strip in front of the windows is kept, and its shadows stand still. Everything comes back at the door.
+  let indoors = false; const ball = new THREE.Sphere(), mat4 = new THREE.Matrix4(), tint = new THREE.Color();
+  const ahead = (x, z, r, far) => { const l = local(x, z); return l.z + r > 0 && Math.hypot(l.x, l.z) - r < far && l.z + r > (Math.abs(l.x) - r - 12) * 0.35; };
+  function trim(on, p) {
+    for (const [list, far] of [[city.group.children.flatMap((c) => (c.isMesh ? [c] : c.children)), 330], [terrain.group.children, 800]]) for (const o of list) { if (!o.geometry) continue; if (!on) { o.visible = true; continue; } if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); ball.copy(o.geometry.boundingSphere); o.visible = ahead(ball.center.x, ball.center.z, ball.radius, far); }
+    const { props } = city; if (!on) props.flush(p); else for (const o of [...Object.values(props.trees), props.cars, props.lamps]) { let k = 0; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, mat4); if (!ahead(mat4.elements[12], mat4.elements[14], 3, 130)) continue; if (k !== i) { o.setMatrixAt(k, mat4); if (o.instanceColor) { o.getColorAt(i, tint); o.setColorAt(k, tint); } } k++; } o.count = k; o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; }
+    if (quality.shadows) { ctx.renderer.shadowMap.autoUpdate = !on; ctx.renderer.shadowMap.needsUpdate = true; }
+  }
   return {
     group: g, world, front: world(0, 9), door: world(0, 2.6), yaw, node: nodeG, base: b.base,
     placeNode(x, z) { nodeG.position.set(x, terrain.heightAt(x, z), z); nodeG.visible = true; },
@@ -82,7 +90,7 @@ export function createSite(ctx, terrain, city) {
     collide(pos, r) { const l = local(pos.x, pos.z); if (interior.covers(l.x, l.z)) { interior.collide(l, r); return Object.assign(pos, world(l.x, l.z)); } pos = city.collide(pos, r); for (const o of blockers) { const dx = pos.x - o.x, dz = pos.z - o.z, k = r + o.r, d = Math.hypot(dx, dz) || .001; if (d < k) { pos.x += dx / d * (k - d); pos.z += dz / d * (k - d); } } return pos; },
     update(dt, t, p) {
       const l = local(p.x, p.z), s = Math.abs(l.x) < OUT.x && l.z > OUT.back ? Math.min(1, Math.max(0, (0.5 - l.z) / 2)) : 0; this.inside = s * s * (3 - 2 * s);
-      this.view = interior.view(); const out = this.view.outdoors; interior.update(t); for (const o of [city.group, terrain.group, merged, stone, cloth]) o.visible = out; if (quality.shadows) ctx.renderer.shadowMap.autoUpdate = out;
+      this.view = interior.view(); const out = this.view.outdoors; interior.update(t); for (const o of [city.group, terrain.group, merged, stone, cloth, ...Object.values(city.props.trees), city.props.cars, city.props.lamps]) o.visible = out; if (this.view.indoor !== indoors) trim(indoors = this.view.indoor, p);
       flame.material.uniforms.t.value = t; fire.intensity = 26 + 7 * Math.sin(t * 9.1) * Math.sin(t * 5.3) + 4 * Math.sin(t * 17); beacon.visible = t % 2 < 1.1; led.visible = t % 1.6 < .25;
     },
   };

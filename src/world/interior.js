@@ -22,7 +22,7 @@ function roomMaterial() {
         vec2 q = abs(n.y) > 0.7 ? vP.xz : abs(n.x) > 0.7 ? vP.zy : vP.xy;
         if (k > 0.5 && k < 1.5) { // painted wall: washable dado below a dark line, scuffs, roller texture
           float low = 1.0 - smoothstep(1.245, 1.25, vP.y), n1 = fbm(q * 1.7), n2 = vnoise(q * vec2(9.0, 30.0));
-          vec3 dado = vP.x > 4.3 ? vec3(0.27, 0.17, 0.09) : vP.x < -4.3 ? vec3(0.13, 0.20, 0.15) : vec3(0.15, 0.19, 0.18);
+          vec3 dado = vP.x > 4.3 && vP.z > -6.1 ? vec3(0.27, 0.17, 0.09) : vP.x < -4.3 && vP.z > -6.1 ? vec3(0.13, 0.20, 0.15) : vec3(0.15, 0.19, 0.18);
           c = mix(c * (0.90 + 0.16 * n1), dado * (0.85 + 0.3 * n1), low * 0.92); c *= 1.0 - 0.45 * smoothstep(0.012, 0.0, abs(vP.y - 1.255));
           c *= 0.97 + 0.05 * vnoise(q * 60.0) * near; float scuff = smoothstep(0.70, 0.86, n2) * smoothstep(0.55, 0.05, abs(vP.y - 0.42)) * smoothstep(0.45, 0.7, vnoise(q * 1.3 + 4.0)); c *= 1.0 - 0.38 * scuff;
           gloss = low * 0.10; sharp = 18.0;
@@ -36,7 +36,7 @@ function roomMaterial() {
         } else if (k < 3.5) { vec2 t = vP.xz / 0.6; float g = max(lineAt(t.x, 0.018), lineAt(t.y, 0.018)); c *= 0.93 + 0.10 * hash21(floor(t)); c *= 1.0 - 0.25 * step(0.72, vnoise(vP.xz * 70.0)) * near; c = mix(c, vec3(0.62), g * 0.5); float stain = smoothstep(0.66, 0.82, fbm(vP.xz * 0.9 + 3.0)); c *= mix(vec3(1.0), vec3(0.80, 0.68, 0.48), stain * 0.6); }
         else if (k < 5.5) { vec2 w = k < 4.5 ? vec2(vP.x, vP.z + vP.y) : vec2(vP.z, vP.x + vP.y); float g = fbm(w * vec2(1.6, 34.0) + fbm(w * vec2(1.1, 5.0)) * 2.2); c *= 0.66 + 0.62 * g; c *= 1.0 - 0.18 * smoothstep(0.60, 0.75, fbm(q * 2.7 + 5.0)); gloss = 0.12; sharp = 26.0; }
         else if (k < 6.5) { float w = sin(q.x * 900.0) * sin(q.y * 900.0); c *= 0.80 + 0.32 * fbm(q * 7.0) + 0.10 * w * (1.0 - smoothstep(0.7, 1.8, d)); float f = pow(1.0 - abs(dot(n, v)), 3.0); c *= 1.0 + 0.7 * f; }
-        else if (k < 7.5) { c *= 0.78 + 0.36 * vnoise(q * vec2(6.0, 160.0)); gloss = 0.55; sharp = 34.0; }
+        else if (k < 7.5) { c *= 0.88 + 0.16 * vnoise(q * vec2(6.0, 190.0)) * near + 0.08 * fbm(q * 6.0); gloss = 0.55; sharp = 34.0; }
         else if (k < 8.5) { c *= 0.80 + 0.28 * fbm(q * 6.0) + 0.05 * sin(q.x * 700.0) * near; c *= 1.0 - 0.25 * smoothstep(0.62, 0.8, fbm(q * 2.1 + 8.0)); }
         else if (k < 9.5) { vec2 p = q / 0.17; float a = smoothstep(0.30, 0.33, abs(fract(p.x) - 0.5)), b = smoothstep(0.30, 0.33, abs(fract(p.y) - 0.5)); c *= 0.62 + 0.40 * a + 0.40 * b; c = mix(c, vec3(0.60, 0.50, 0.32), 0.55 * max(lineAt(p.x, 0.03), lineAt(p.y, 0.03))); c *= 0.82 + 0.3 * fbm(q * 16.0); }
         else if (k > 10.5) { c *= 0.92 + 0.12 * vnoise(q * 14.0); gloss = 0.4; sharp = 90.0; }
@@ -137,7 +137,7 @@ export function buildFront(snow = '#c9d1dc') {
   const box = (list, x0, x1, y0, y1, z0, z1, c) => list.push(paint(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), c));
   // Block with chamfered front edges: the joints catch light and shadow.
   const block = (x0, x1, y0, y1, c) => { const r = 0.022, s = new THREE.Shape([[x0 + r, y0 + r], [x1 - r, y0 + r], [x1 - r, y1 - r], [x0 + r, y1 - r]].map(([a, b]) => new THREE.Vector2(a, b))); stone.push(paint(new THREE.ExtrudeGeometry(s, { depth: 0.18, bevelEnabled: true, bevelSize: r, bevelThickness: r, bevelSegments: 1, curveSegments: 1 }).translate(0, 0, -0.17), c)); };
-  const F = FLOOR, ys = [-0.3, 0.32, 0.71, SILL + F, 1.51, 1.93, 2.34, HEAD + F, 3.1], holes = [...WINDOWS.map(([x, w]) => [x - w, x + w, SILL + F, HEAD + F]), [-1, 1, 0.1, DOOR.top + F]], tone = ['#a79c88', '#9f9480', '#aca18d', '#a29884'];
+  const F = FLOOR, ys = [-0.3, 0.32, 0.71, SILL + F, 1.51, 1.93, 2.34, HEAD + F, 3.1], holes = [...WINDOWS.map(([x, w]) => [x - w, x + w, SILL + F, HEAD + F]), [-1, 1, -0.4, DOOR.top + F]], tone = ['#a79c88', '#9f9480', '#aca18d', '#a29884'];
   for (let j = 0; j < ys.length - 1; j++) {
     const y0 = ys[j], y1 = ys[j + 1], my = (y0 + y1) / 2; let runs = [[-OUT.x, OUT.x]];
     for (const [a, b, c, d] of holes) if (my > c && my < d) runs = runs.flatMap(([p, q]) => (b <= p || a >= q ? [[p, q]] : [[p, a], [b, q]].filter(([m, n]) => n - m > 0.02)));
@@ -150,9 +150,9 @@ export function buildFront(snow = '#c9d1dc') {
     box(trim, x - w - 0.06, x + w + 0.06, y0 - 0.05, y0, -0.12, 0.12, '#8d8576'); box(trim, x - w - 0.05, x + w + 0.05, y0, y0 + 0.035, -0.1, 0.11, snow);
   }
   // Threshold, door frame, both leaves held open
-  box(trim, -1.55, 1.55, 0, F - 0.012, -0.36, 1.95, '#7d7a74'); for (const s of [-1, 1]) box(trim, s * 0.985 - 0.035, s * 0.985 + 0.035, F, DOOR.top + F, -0.2, 0.0, '#5a3a26'); box(trim, -1, 1, DOOR.h + F, DOOR.h + F + 0.07, -0.2, 0.0, '#5a3a26'); box(trim, -1, 1, DOOR.top + F - 0.05, DOOR.top + F, -0.2, 0.0, '#5a3a26');
+  box(trim, -1.55, 1.55, 0, F - 0.012, -0.36, 1.95, '#7d7a74'); for (const s of [-1, 1]) box(trim, s * 0.985 - 0.035, s * 0.985 + 0.035, F, DOOR.top + F, -0.2, 0.0, '#46301f'); box(trim, -1, 1, DOOR.h + F, DOOR.h + F + 0.07, -0.2, 0.0, '#46301f'); box(trim, -1, 1, DOOR.top + F - 0.05, DOOR.top + F, -0.2, 0.0, '#46301f');
   for (const s of [-1, 1]) {
-    const l = [], w = '#6b4329'; box(l, 0, 0.13, 0, 2.08, -0.025, 0.025, w); box(l, 0.83, 0.96, 0, 2.08, -0.025, 0.025, w); box(l, 0.13, 0.83, 0, 0.2, -0.025, 0.025, w); box(l, 0.13, 0.83, 1.95, 2.08, -0.025, 0.025, w); box(l, 0.13, 0.83, 0.85, 0.97, -0.025, 0.025, w); box(l, 0.13, 0.83, 0.2, 0.85, -0.012, 0.012, '#583520'); box(l, 0.17, 0.79, 0.25, 0.8, -0.018, 0.018, '#63402a'); box(l, 0.46, 0.5, 0.97, 1.95, -0.012, 0.012, w);
+    const l = [], w = '#4f3524'; box(l, 0, 0.13, 0, 2.08, -0.025, 0.025, w); box(l, 0.83, 0.96, 0, 2.08, -0.025, 0.025, w); box(l, 0.13, 0.83, 0, 0.2, -0.025, 0.025, w); box(l, 0.13, 0.83, 1.95, 2.08, -0.025, 0.025, w); box(l, 0.13, 0.83, 0.85, 0.97, -0.025, 0.025, w); box(l, 0.13, 0.83, 0.2, 0.85, -0.012, 0.012, '#41291a'); box(l, 0.17, 0.79, 0.25, 0.8, -0.018, 0.018, '#4a3020'); box(l, 0.46, 0.5, 0.97, 1.95, -0.012, 0.012, w);
     for (const q of [-1, 1]) box(l, 0.86, 0.885, 0.88, 1.18, q * 0.055 - 0.01, q * 0.055 + 0.01, '#a9adaf'); box(l, 0.13, 0.83, 0.97, 1.95, -0.003, 0.003, '#15191d');
     const m = mergeGeometries(l); m.rotateY(-Math.PI / 2 + s * 0.12); m.translate(s * 1.03, F + 0.01, 0.05); trim.push(m);
   }

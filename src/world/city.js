@@ -36,7 +36,7 @@ function facadeMaterial(uni) {
           vec2 a = vec2(0.30, 0.28), b = vec2(0.70, 0.76);
           if (kind > 2.5 && kind < 3.5) { a = vec2(0.27, 0.22); b = vec2(0.73, 0.78); if (id.y < 0.5) { a = vec2(0.10, 0.12); b = vec2(0.90, 0.80); } }
           if (kind > 1.5 && kind < 2.5) { a = vec2(0.12, 0.62); b = vec2(0.88, 0.82); }
-          bool door = kind < 1.5 && id.y < 0.5 && hash21(vec2(id.x, floor(vA.z * 313.0))) > 0.82;
+          bool door = false; // real doors: doors.js
           if (door) { a = vec2(0.32, 0.0); b = vec2(0.68, 0.72); }
           bool none = kind > 3.5 || rnd < 0.06;
           if (kind > 4.5 && id.y < 0.5 && vC.y > 0.0) { // garage or shed: one ribbed door on some walls

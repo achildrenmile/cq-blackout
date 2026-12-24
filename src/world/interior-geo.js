@@ -72,8 +72,8 @@ export function buildInterior() {
   }
   let seed = 9; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   // Cloth: grid with height function
-  function cloth(w, d, x, y, z, color, kind, f, nx = 10, nz = 14) {
-    const g = new THREE.PlaneGeometry(w, d, nx, nz).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, f(p.getX(i) / w * 2, p.getZ(i) / d * 2)); g.computeVertexNormals(); geo(g.translate(x, y, z), color, kind);
+  function cloth(w, d, x, y, z, color, kind, f, nx = 10, nz = 14, fx = null) {
+    const g = new THREE.PlaneGeometry(w, d, nx, nz).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = p.getX(i) / w * 2, b = p.getZ(i) / d * 2; p.setY(i, f(a, b)); if (fx) p.setX(i, fx(a, b)); } g.computeVertexNormals(); geo(g.translate(x, y, z), color, kind);
   }
 
   // ---- shell -----------------------------------------------------------------
@@ -181,6 +181,7 @@ export function buildInterior() {
   at(-3.0, 0, -5.985, 0, () => { box(1.62, 1.22, 0.02, 0.05, 1.14, 0, '#7f6240', K.woodX, 0.006, 0.4); pic('map', 1.5, 1.1, 0.05, 1.75, 0.022); pic('funk', 0.62, 0.27, 0.05, 2.6, 0.012); });
   at(-2.95, 0, -4.92, Math.PI, () => chair('#5d6a70', false)); block(-3.17, -5.15, -2.73, -4.68); seats.radio = [-2.95, -4.95];
   at(-3.84, 0, -4.05, Math.PI / 2, () => { table(1.3, 0.68, 0.75, '#9a7447'); for (let i = 0; i < 3; i++) radio(-0.5 + i * 0.12, 0.75, -0.12 + (i % 2) * 0.05, 0.3 * i, i ? '#1c1f21' : '#b98b1e'); pic('kid2', 0.2, 0.15, -0.15, 0.753, 0.17, { flat: true, turn: 0.3 }); cable([[0.36, 0.77, -0.1], [0.1, 0.757, -0.24], [-0.3, 0.757, -0.26], [-0.6, 0.757, -0.2]], 0.005, '#d06a1e', 20); });
+  at(-4.19, 0, -4.05, Math.PI / 2, () => { pic('n4', 0.3, 0.39, -0.35, 1.62, 0.004, { turn: 0.02 }); pic('plan', 0.58, 0.18, 0.2, 1.72, 0.004); pic('form2', 0.21, 0.29, 0.14, 1.42, 0.005, { turn: -0.04 }); pic('n8', 0.24, 0.15, 0.48, 1.45, 0.005, { turn: 0.06 }); });
   // Orange extension lead from the generator
   cable([[-0.86, 0.012, 1.0], [-0.9, 0.03, -0.1], [-0.93, 0.014, -0.8], [-1.5, 0.012, -1.9], [-1.35, 0.012, -3.2], [-1.75, 0.012, -4.6], [-2.05, 0.012, -5.35], [-2.0, 0.3, -5.9]], 0.009, '#d2611a', 60);
 
@@ -209,13 +210,18 @@ export function buildInterior() {
   at(7.85, 0.02, -2.35, 0.6, () => { ball(0.085, 0, 0.09, 0, '#9a6b3c', K.cloth); ball(0.062, 0, 0.215, 0.01, '#a8784a', K.cloth); for (const s of [-1, 1]) { ball(0.024, s * 0.048, 0.268, 0, '#8a5c32', K.cloth); ball(0.032, s * 0.075, 0.11, 0.05, '#8a5c32', K.cloth); ball(0.036, s * 0.05, 0.03, 0.09, '#8a5c32', K.cloth); } });
   at(10.35, 0, -1.65, 0, () => { // blanket cave between two chairs
     at(-0.42, 0, 0, Math.PI / 2, () => chair('#7d4a2c', false)); at(0.42, 0, 0, -Math.PI / 2, () => chair('#7d4a2c', false)); block(-0.62, -0.45, 0.62, 0.45);
-    cloth(1.7, 1.2, 0, 0.9, 0, '#7a3a30', K.plaid, (x, z) => { const a = Math.abs(x); return a < 0.72 ? -0.13 * (1 - (a / 0.72) ** 2) - 0.02 * z * z : -1.0 * ((a - 0.72) / 0.28) ** 1.4 * 0.85; }, 18, 8);
+    cloth(1.7, 1.2, 0, 0.955, 0, '#7a3a30', K.plaid, (x, z) => { const a = Math.abs(x); return a < 0.5 ? -0.07 * (1 - (a / 0.5) ** 2) - 0.02 * z * z : -0.86 * (a - 0.5) / 0.5; }, 24, 12, (x, z) => { const a = Math.abs(x), s = Math.sign(x); return a < 0.5 ? x * 1.4 : s * (0.70 + 0.09 * Math.sin((a - 0.5) * 3) + (a - 0.5) * 0.10 * Math.sin(z * 9 + s)); });
   });
-  at(4.41, 0, -4.0, Math.PI / 2, () => { pic('still', 0.6, 0.26, 0, 1.75, 0.004); pic('kid1', 0.3, 0.225, -1.2, 1.55, 0.004, { turn: 0.04 }); pic('kid2', 0.3, 0.225, -0.75, 1.62, 0.004, { turn: -0.05 }); });
+  at(4.41, 0, -4.0, Math.PI / 2, () => { pic('still', 0.6, 0.26, 0, 1.75, 0.004); pic('kid1', 0.3, 0.225, 0.62, 1.55, 0.004, { turn: 0.04 }); pic('kid2', 0.3, 0.225, -0.6, 1.62, 0.004, { turn: -0.05 }); });
   at(4.18, 0, -2.2, -Math.PI / 2, () => pic('warm', 0.96, 0.26, 0, 2.62, 0.004)); at(10.99, 0, -1.9, -Math.PI / 2, () => { pic('kid3', 0.3, 0.225, 0.2, 1.5, 0.004, { turn: 0.05 }); pic('kid1', 0.3, 0.225, 0.62, 1.42, 0.004, { turn: -0.04 }); });
   at(10.6, 0, -5.75, 0, () => { folded(0, 0, 0, 7, ['#6b7a88', '#8a4b3d', '#97907a', '#5c6b58']); block(-0.3, -0.22, 0.3, 0.22); });
   at(4.65, 0, -0.75, 0.2, () => { lathe([[0.1, 0], [0.14, 0.01], [0.17, 0.27], [0.18, 0.28], [0.15, 0.25], [0, 0.25]], 0, 0, 0, '#8a4a30', K.paint, 14); for (let i = 0; i < 9; i++) { const a = i * 2.4, l = 0.45 + rnd() * 0.35; geo(new THREE.SphereGeometry(1, 6, 5).scale(0.05, l / 2, 0.012).rotateX(0.35 + rnd() * 0.35).translate(0, 0.25 + l * 0.44, l * 0.18).rotateY(a), '#3f5d38', K.gloss); } block(-0.16, -0.16, 0.16, 0.16); });
 
+  at(10.99, 0, -5.35, -Math.PI / 2, () => { box(1.0, 0.1, 0.022, 0, 1.68, 0.012, '#8d6a42', K.woodX); [['#6a3a3a', -0.32], ['#39465a', 0.02, 0.7], ['#7a6a4c', 0.34, 0.95]].forEach(([c, x, l]) => coat(x, 1.68, c, l)); });
+  { // washing line with wet mittens, socks and a scarf along the wall
+    const z0 = -5.95, q = (t) => [4.5 + 0.03, 1.98 - 0.1 * 4 * t * (1 - t), z0 + 2.7 * t]; cable([q(0), q(0.25), q(0.5), q(0.75), q(1)], 0.004, '#c9c2ae', 12); const cs = ['#a3402f', '#a3402f', '#3f5f86', '#3f5f86', '#6f7f5a', '#c49a3c', '#6f7f5a'];
+    cs.forEach((c, i) => { const p = q(0.08 + i * 0.135), l = i === 5 ? 0.62 : 0.17; geo(new THREE.CapsuleGeometry(0.036, l, 3, 9).scale(0.45, 1, 1.2).translate(p[0], p[1] - l / 2 - 0.03, p[2]), c, K.cloth); if (i !== 5) geo(new THREE.SphereGeometry(0.03, 7, 5).scale(0.5, 0.9, 1.2).translate(p[0], p[1] - (i < 2 ? 0.1 : l + 0.03), p[2] + 0.045), c, K.cloth); box(0.012, 0.045, 0.012, p[0], p[1] - 0.012, p[2], '#c9a56a', 0, 0.001, 1); });
+  }
   // ---- canteen --------------------------------------------------------------------
   at(-6.6, 0, -4.55, 0, () => {
     table(2.7, 0.75, 0.88, '#a98352'); cloth(2.74, 0.79, 0, 0.885, 0, '#b9b3a2', K.cloth, (x, z) => (Math.abs(z) > 0.93 ? -0.02 : 0), 22, 8); box(2.72, 0.42, 0.012, 0, 0.47, 0.392, '#b9b3a2', K.cloth, 0.004, 0.2); pic('tee', 1.05, 0.31, 0, 0.67, 0.4);
@@ -227,6 +233,9 @@ export function buildInterior() {
   });
   seats.server = [-6.55, -5.2];
   at(-6.6, 0, -5.82, 0, () => { box(2.6, 0.85, 0.32, 0, 0, 0, '#93a097', K.paint, 0.01, 0.3); box(2.64, 0.03, 0.34, 0, 0.85, 0, '#8d6a42', K.woodX); for (let i = 0; i < 4; i++) { box(0.61, 0.76, 0.015, -0.975 + i * 0.65, 0.05, 0.165, '#a4b0a6', K.paint, 0.005, 0.4); rod([-0.75 + i * 0.65, 0.68, 0.185], [-0.75 + i * 0.65, 0.56, 0.185], 0.006, '#8b8f92'); } block(-1.32, -0.18, 1.32, 0.19); for (let i = 0; i < 11; i++) cyl(0.045, 0.045, 0.12, -1.1 + i * 0.1, 0.88, (i % 2) * 0.07 - 0.04, ['#a34a2c', '#4f7a55', '#b8b0a0', '#c08a2c'][i % 4], K.metal, 12); for (let i = 0; i < 6; i++) cyl(0.04, 0.044, 0.3, 0.2 + i * 0.1, 0.88, -0.02, '#9fc2cf', K.gloss, 10); carton(0.4, 0.26, 0.28, 1.05, 0.88, 0, 0.06); });
+  at(-6.6, 0, -5.99, 0, () => { // pans on a rail, menu
+    rod([-1.2, 1.95, 0.05], [0.5, 1.95, 0.05], 0.009, '#9fa6aa'); for (let i = 0; i < 5; i++) { const x = -1.05 + i * 0.34, r = 0.15 - i * 0.014; geo(new THREE.CylinderGeometry(r, r * 0.86, 0.045, 18).rotateX(Math.PI / 2).translate(x, 1.62, 0.045), i % 2 ? '#3a3d3f' : '#a06a3a', K.metal); rod([x, 1.62 + r, 0.045], [x, 1.94, 0.045], 0.008, '#2a2c2d', K.gloss); } pic('n3', 0.42, 0.54, 1.05, 1.75, 0.004, { turn: -0.02 }); pic('kid2', 0.26, 0.195, 1.5, 1.6, 0.004, { turn: 0.05 });
+  });
   for (const [x, w] of [[-6.4, 1.6], [-9.3, 1.6]]) { at(x, 0, -1.55, 0, () => { table(w, 0.72, 0.74, '#a07a4c'); cup(-0.4, 0.74, 0.12); cup(0.35, 0.74, -0.15, '#4f6f86'); lathe([[0.03, 0], [0.075, 0.04], [0.08, 0.055], [0.074, 0.05], [0, 0.03]], -0.12, 0.74, -0.12, '#d8d4c8'); lantern(0.08, 0.74, 0.02); }); at(x, 0, -0.88, 0, () => bench(w)); at(x, 0, -2.2, 0, () => bench(w)); }
   seats.canteen = [[-6.75, -0.86], [-6.1, -2.22], [-9.0, -0.86]];
   at(-10.62, 0, -3.75, Math.PI / 2, () => { // phone charging

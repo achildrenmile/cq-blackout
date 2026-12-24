@@ -3,13 +3,12 @@
 // Run it after every change of the geometry. 3 bytes per vertex, sqrt(light / 4).
 import fs from 'node:fs'; import os from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
-import { buildInterior, LAMPS, WINDOWS, SILL, HEAD, DOOR, K } from '../src/world/interior-geo.js';
+import { buildInterior, LAMPS, K } from '../src/world/interior-geo.js';
 const N = Number((isMainThread ? process.argv[2] : workerData.n) ?? 96), { solid, paper } = buildInterior(), nS = solid.p.length / 3, nP = paper.p.length / 3, total = nS + nP;
 if (isMainThread) {
   const jobs = Math.max(1, os.cpus().length - 1), out = new Float32Array(total * 3), t0 = Date.now();
   await Promise.all(Array.from({ length: jobs }, (_, j) => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: { j, jobs, n: N } }); w.on('error', no); w.on('message', (r) => { for (let i = j, k = 0; i < total; i += jobs, k += 3) out.set(r.subarray(k, k + 3), i * 3); ok(); }); })));
   // Take the noise out: average with neighbours on the same plane, only on finely divided surfaces
-  const key = (i) => { const p = i < nS ? solid.p : null; return p; }; void key;
   const near = Array.from({ length: nS }, () => []); for (let i = 0; i < solid.i.length; i += 3) for (let a = 0; a < 3; a++) { const x = solid.i[i + a], y = solid.i[i + (a + 1) % 3]; near[x].push(y); near[y].push(x); }
   const src = out.slice(); for (let i = 0; i < nS; i++) { const l = near[i].filter((j) => solid.n[i * 3] * solid.n[j * 3] + solid.n[i * 3 + 1] * solid.n[j * 3 + 1] + solid.n[i * 3 + 2] * solid.n[j * 3 + 2] > 0.95); if (l.length < 4) continue; for (let k = 0; k < 3; k++) { let s = src[i * 3 + k] * 2; for (const j of l) s += src[j * 3 + k]; out[i * 3 + k] = s / (l.length + 2); } }
   const bytes = new Uint8Array(total * 3); let sum = 0; for (let i = 0; i < bytes.length; i++) { sum += out[i]; bytes[i] = Math.round(Math.sqrt(Math.min(1, out[i] / 4)) * 255); }
@@ -35,16 +34,15 @@ if (isMainThread) {
     return hitI >= 0;
   }
   let s = 12345 + workerData.j * 7919; const rnd = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const room = (x, z) => (z < -6.1 ? 3 : x < -4.3 ? 0 : x > 4.3 ? 2 : 1);
   function direct(x, y, z, nx, ny, nz, out, m) { // light of all lamps, m shadow rays each
     for (const l of LAMPS) {
       const [lx, ly, lz] = l.p, ex = lx - x, ey = ly - y, ez = lz - z, dd = ex * ex + ey * ey + ez * ez; if (dd > 120 || l.i / dd < 0.004) continue; let sum = 0;
-      for (let i = 0; i < m; i++) { const j = 0.09, dx = ex + (rnd() - 0.5) * 2 * j * (ly > 2.7 ? 4 : 1), dy = ey + (rnd() - 0.5) * j * (ly > 2.7 ? 0.1 : 1), dz = ez + (rnd() - 0.5) * 2 * j, d = Math.hypot(dx, dy, dz), c = (dx * nx + dy * ny + dz * nz) / d; if (c <= 0) continue; if (!trace(x, y, z, dx / d, dy / d, dz / d, d - 0.07, true)) sum += c / Math.max(d * d, 0.05); }
+      for (let i = 0; i < m; i++) { const j = 0.09, dx = ex + (rnd() - 0.5) * 2 * j * (ly > 2.7 ? 4 : 1), dy = ey + (rnd() - 0.5) * j * (ly > 2.7 ? 0.1 : 1), dz = ez + (rnd() - 0.5) * 2 * j, d = Math.hypot(dx, dy, dz), c = (dx * nx + dy * ny + dz * nz) / d; const down = ly > 2.7 ? Math.max(0, dy / d) * 1.5 : 1; if (c <= 0 || !down) continue; if (!trace(x, y, z, dx / d, dy / d, dz / d, d - 0.07, true)) sum += down * c / Math.max(d * d, 0.05); }
       if (sum) for (let k = 0; k < 3; k++) out[k] += l.c[k] * l.i * sum / m;
     }
   }
   const dir = (nx, ny, nz) => { for (;;) { let x = rnd() * 2 - 1, y = rnd() * 2 - 1, z = rnd() * 2 - 1; const l = x * x + y * y + z * z; if (l > 1 || l < 1e-4) continue; const q = 1 / Math.sqrt(l); x = x * q + nx; y = y * q + ny; z = z * q + nz; const m = Math.hypot(x, y, z); if (m > 1e-3) return [x / m, y / m, z / m]; } };
-  const res = []; void [WINDOWS, SILL, HEAD, DOOR, room];
+  const res = [];
   for (let i = workerData.j; i < total; i += workerData.jobs) {
     const S = i < nS ? solid : paper, k = (i < nS ? i : i - nS) * 3; let nx = S.n[k], ny = S.n[k + 1], nz = S.n[k + 2]; const x = S.p[k] + nx * 0.02, y = Math.max(0.012, S.p[k + 1] + ny * 0.02), z = S.p[k + 2] + nz * 0.02, L = [0, 0, 0];
     direct(x, y, z, nx, ny, nz, L, 10);
