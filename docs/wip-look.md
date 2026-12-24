@@ -5,8 +5,8 @@ State on 2026-12-24: preparation only. No game code changed yet, no textures in 
 ## Done
 - Read terrain, city, props, sky, site and scene code.
 - Fixed camera standpoints in `tools/look/views.json` (`site: true` = coordinates relative to the Leuchtturm entrance, yaw relative to the building).
-- Before pictures from commit 41284b3 in `docs/look-before/` (`b0-*` medium 1280x720, `bl-*` low 390x844 if present). Delete the folder before merging.
-- Before numbers, medium, shared integrated GPU: 162 to 321 draw calls, 1.16 to 1.37 million triangles, 25 to 60 fps, download 4.10 MB. Low: not recorded.
+- Before pictures from commit 41284b3 in `docs/look-before/` (`b0-*` medium 1280x720, `bl-*` low 390x844). Delete the folder before merging.
+- Before numbers, medium, shared integrated GPU: 162 to 321 draw calls, 1.16 to 1.37 million triangles, 25 to 60 fps, download 4.10 MB. Low, phone size: 56 to 110 draw calls, 309,000 to 384,000 triangles, 60 fps, 3.82 MB.
 - Looked at texture previews; choice below.
 
 ## Harness
