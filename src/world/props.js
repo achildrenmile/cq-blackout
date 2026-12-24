@@ -60,7 +60,7 @@ export function createProps(ctx, terrain, data) {
   const q = ctx.quality.name, R = { low: 130, medium: 260, high: 420 }[q], near = { low: 40, medium: 72, high: 130 }[q], CAP = { low: 1600, medium: 7000, high: 16000 }[q];
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, side: THREE.DoubleSide }), carMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: .1 });
   const needle = new THREE.MeshStandardMaterial({ map: spruceTexture(), alphaTest: .42, side: THREE.DoubleSide, roughness: 1 });
-  needle.onBeforeCompile = (m) => { m.fragmentShader = m.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); }; // no flip on back faces
+  needle.onBeforeCompile = (m) => { m.fragmentShader = m.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n{ float d = length(vViewPosition); if (d < 2.6 && fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.99, 78.23))) * 43758.5) > smoothstep(0.9, 2.6, d)) discard; }').replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); }; // no flip on back faces
   const inst = (g, m, n, shadow) => { const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.castShadow = shadow; o.receiveShadow = true; ctx.scene.add(o); return o; };
   const T = { con: inst(conifer(), needle, Math.min(CAP, 2600), true), leaf: inst(broadleaf(), mat, Math.min(CAP, 900), true), far: inst(farConifer(), needle, CAP, false) };
   const cars = inst(parkedCar(), carMat, 900, true), lamps = inst(lamp(), mat, 1400, false);

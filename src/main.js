@@ -61,7 +61,7 @@ async function boot() {
 
   let playing = false, paused = false, nodeUp = false, near = null, promptText = null, saveIn = 3;
   const reset = () => { nodeUp = false; net.removeNode('kreuzbergl'); site.node.visible = false; scenery.reset(); };
-  bus.on('node:placed', ({ x, z }) => { net.addNode({ id: 'kreuzbergl', x, z, h: 3, modes: ['mesh'] }); site.placeNode(x + 0.9 * -Math.sin(player.yaw), z + 0.9 * -Math.cos(player.yaw)); nodeUp = net.route('leuchtturm', 'leitstelle', 'mesh').ok; });
+  bus.on('node:placed', ({ x, z }) => { net.addNode({ id: 'kreuzbergl', x, z, h: 3, modes: ['mesh'] }); site.placeNode(x + 2.1 * -Math.sin(player.yaw), z + 2.1 * -Math.cos(player.yaw)); nodeUp = net.route('leuchtturm', 'leitstelle', 'mesh').ok; });
   bus.on('ui:start', ({ continue: resume }) => {
     audio.unlock(); playing = true; reset(); const s = resume && store.get('save');
     if (s?.player) player.place(s.player.x, s.player.z, s.player.yaw); else begin();
@@ -99,6 +99,7 @@ async function boot() {
   let last = performance.now(), time = 0, slow = 0, frames = 0, since = last, fps = 0;
   function frame(now) {
     const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now; time += dt;
+    if (!playing) { player.update(0); bus.emit('input:look', { dx: Math.sin(time * 0.12) * 0.05, dy: 0 }); } // slow drift behind the title
     if (playing && !paused) {
       player.update(dt); if (!ui.blocked || story.state !== 'done') story.update(dt); sense();
       if ((saveIn -= dt) < 0) { saveIn = 5; save(); }

@@ -6,4 +6,4 @@ export const PLACES = {
   kreuzbergl: { id: 'kreuzbergl', name: 'Kreuzbergl', x: -1430, z: -600 },
 };
 // No trees here: the yard and the lookout on the hill.
-export const CLEARINGS = [[-1355, -37, 27], [-1430, -600, 13], [-1424, -572, 9], [-1418, -550, 8]];
+export const CLEARINGS = [[-1355, -37, 27], [-1430, -600, 19], [-1424, -572, 12], [-1418, -550, 10], [-1408, -520, 7]];

@@ -39,6 +39,11 @@ function facadeMaterial(uni) {
           bool door = kind < 1.5 && id.y < 0.5 && hash21(vec2(id.x, floor(vA.z * 313.0))) > 0.82;
           if (door) { a = vec2(0.32, 0.0); b = vec2(0.68, 0.72); }
           bool none = kind > 3.5 || rnd < 0.06;
+          if (kind > 4.5 && id.y < 0.5 && vC.y > 0.0) { // garage or shed: one ribbed door on some walls
+            float has = step(0.45, rnd), dr = box(f, vec2(0.30, 0.0), vec2(0.60, 0.80), w) * has, fr = box(f, vec2(0.285, 0.0), vec2(0.615, 0.835), w) * has;
+            vec3 dc = mix(vec3(0.20, 0.13, 0.08), vec3(0.42, 0.43, 0.42), step(0.6, hash21(vec2(vA.z * 50.0, 3.0))));
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.45, fr); diffuseColor.rgb = mix(diffuseColor.rgb, dc * (0.75 + 0.25 * smoothstep(0.02, 0.12, fract(f.y * 9.0))), dr);
+          }
           if (!none) {
             float frame = box(f, a - vec2(0.035, 0.03), b + vec2(0.035, 0.03), w), glass = box(f, a, b, w);
             float bar = max(1.0 - smoothstep(0.012, 0.012 + w.x, abs(f.x - 0.5)), 1.0 - smoothstep(0.012, 0.012 + w.y, abs(f.y - mix(a.y, b.y, 0.68))));
