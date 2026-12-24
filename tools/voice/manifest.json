@@ -4,56 +4,49 @@
   "spoken": "Funkbrücke sieben von Funkbrücke eins. Servus, hörst mich? Ich bin die Gerti.",
   "voice": "gerti",
   "engine": "pocket",
-  "seed": 1,
-  "heard": "Funkbrücke 7 von Funkbrücke 1 Servus, hörst mich? Ich bin die Gerti."
+  "seed": 1
  },
  "intro-1": {
   "text": "Seit dem Nachmittag ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.",
   "spoken": "Seit dem Nachmittag ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.",
   "voice": "gerti",
   "engine": "pocket",
-  "seed": 1,
-  "heard": "Seit dem Nachmittag ist der Strom weg, in der ganzen Stadt, Telefon und Internet auch."
+  "seed": 1
  },
  "intro-2": {
   "text": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
   "spoken": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
   "voice": "gerti",
   "engine": "pocket",
-  "seed": 1,
-  "heard": "Du bist heute zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir."
+  "seed": 1
  },
  "introNervous-0": {
   "text": "War ich beim ersten Mal auch. Eins nach dem andern: zuhören, aufschreiben, weitersagen.",
   "spoken": "War ich beim ersten Mal auch. Eins nach dem andern: zuhören, aufschreiben, weitersagen.",
   "voice": "gerti",
   "engine": "pocket",
-  "seed": 1,
-  "heard": "war ich beim ersten Mal auch, eins nach dem anderen, zuhören, aufschreiben, weitersagen."
+  "seed": 1
  },
  "introNervous-1": {
   "text": "Mehr ist es nicht. Und keiner macht das allein.",
   "spoken": "Mehr ist es nicht. Und keiner macht das allein.",
   "voice": "gerti",
   "engine": "pocket",
-  "seed": 1,
-  "heard": "Mehr ist es nicht. Und keiner macht das allein."
+  "seed": 1
  },
  "introTask-0": {
   "text": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.",
   "spoken": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.",
   "voice": "gerti",
   "engine": "pocket",
-  "seed": 1,
-  "heard": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen."
+  "seed": 1
  },
  "introTask-1": {
   "text": "Da wartet eine Frau Moser. Red bitte mit ihr.",
   "spoken": "Da wartet eine Frau Moser. Red bitte mit ihr.",
   "voice": "gerti",
   "engine": "pocket",
-  "seed": 1,
-  "heard": "Da wartet eine Frau Moser. Red bitte mit ihr."
+  "seed": 1
  },
  "moser-0": {
   "text": "Sind Sie vom Funk? Gott sei Dank.",
@@ -92,7 +85,7 @@
  },
  "advice-0": {
   "text": "Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Kreuzbergl dazwischen.",
-  "spoken": "Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Kreuzbergl dazwischen.",
+  "spoken": "Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Kreuzbergel dazwischen.",
   "voice": "gerti",
   "engine": "pocket",
   "seed": 1
@@ -106,14 +99,14 @@
  },
  "advice-2": {
   "text": "Im Leuchtturm steht eine kleine Box mit Antenne, ein Mesh-Node. Der gibt Textnachrichten weiter, von einem Gerät zum nächsten.",
-  "spoken": "Im Leuchtturm steht eine kleine Box mit Antenne, ein Mesch-Noud. Der gibt Textnachrichten weiter, von einem Gerät zum nächsten.",
+  "spoken": "Im Leuchtturm steht eine kleine Box mit Antenne, ein Mesch-Nohd. Der gibt Textnachrichten weiter, von einem Gerät zum nächsten.",
   "voice": "gerti",
   "engine": "pocket",
   "seed": 1
  },
  "advice-3": {
   "text": "Nimm ihn mit und stell ihn oben auf den Kreuzbergl.",
-  "spoken": "Nimm ihn mit und stell ihn oben auf den Kreuzbergl.",
+  "spoken": "Nimm ihn mit und stell ihn oben auf den Kreuzbergel.",
   "voice": "gerti",
   "engine": "pocket",
   "seed": 1
@@ -137,28 +130,25 @@
   "spoken": "Funkbrücke sieben, da ist der Jakob vom Leuchtturm. Ich hab auch was für die Leitstelle.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1,
-  "heard": "Funkbrücke 7, da ist der Jakob vom Leuchtturm. Ich hab auch was für die Leitstelle."
+  "seed": 1
  },
  "blankets-1": {
   "text": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten zwanzig Decken hierher.",
   "spoken": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten zwanzig Decken hierher.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1,
-  "heard": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten 20 Decken hierher."
+  "seed": 1
  },
  "blankets-2": {
   "text": "Pressiert nicht so wie das Insulin. Im Lauf der Nacht reicht.",
   "spoken": "Pressiert nicht so wie das Insulin. Im Lauf der Nacht reicht.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1,
-  "heard": "Pressiert nicht so wie das Insulin, im Lauf der Nacht reicht."
+  "seed": 1
  },
  "placeFail-0": {
   "text": "Der Node läuft, aber er sieht die andere Seite noch nicht.",
-  "spoken": "Der Noud läuft, aber er sieht die andere Seite noch nicht.",
+  "spoken": "Der Nohd läuft, aber er sieht die andere Seite noch nicht.",
   "voice": "gerti",
   "engine": "pocket",
   "seed": 1
@@ -172,7 +162,7 @@
  },
  "placed-0": {
   "text": "Da ist er! Ich seh deinen Node, und die Leitstelle sieht ihn auch.",
-  "spoken": "Da ist er! Ich seh deinen Noud, und die Leitstelle sieht ihn auch.",
+  "spoken": "Da ist er! Ich seh deinen Nohd, und die Leitstelle sieht ihn auch.",
   "voice": "gerti",
   "engine": "pocket",
   "seed": 1
@@ -235,14 +225,14 @@
  },
  "dispatchLift-0": {
   "text": "Die Feuerwehr ist zum Sonnwendhof unterwegs.",
-  "spoken": "Die Feuerwehr ist zum Sonnwendhof unterwegs.",
+  "spoken": "Die Feuerwehr ist zum Sonnwend-Hof unterwegs.",
   "voice": "leitstelle",
   "engine": "pocket",
   "seed": 1
  },
  "dispatchLift-1": {
   "text": "Sagen Sie Herrn Petek bitte: am Lift nichts selber versuchen, nur mit den Leuten reden.",
-  "spoken": "Sagen Sie Herrn Petek bitte: am Lift nichts selber versuchen, nur mit den Leuten reden.",
+  "spoken": "Sagen Sie Herrn Petteck bitte: am Lift nichts selber versuchen, nur mit den Leuten reden.",
   "voice": "leitstelle",
   "engine": "pocket",
   "seed": 1
@@ -256,7 +246,7 @@
  },
  "lift-1": {
   "text": "Bei uns im Sonnwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen.",
-  "spoken": "Bei uns im Sonnwendhof, Stiege zwei, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen.",
+  "spoken": "Bei uns im Sonnwend-Hof, Stiege zwei, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen.",
   "voice": "petek",
   "engine": "pocket",
   "seed": 1
@@ -287,27 +277,25 @@
   "spoken": "Zwanzig Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1,
-  "heard": "20 Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut."
+  "seed": 1
  },
  "arriveBlankets-1": {
   "text": "Magst einen Tee? Du schaust durchgefroren aus.",
   "spoken": "Magst einen Tee? Du schaust durchgefroren aus.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1,
-  "heard": "Magst einen Tee? Du schaust durchgefroren aus."
+  "seed": 1
  },
  "arriveLift-0": {
   "text": "Funkbrücke 7, noch was Schönes: Im Sonnwendhof sind alle drei aus dem Lift heraußen.",
-  "spoken": "Funkbrücke sieben, noch was Schönes: Im Sonnwendhof sind alle drei aus dem Lift heraußen.",
+  "spoken": "Funkbrücke sieben, noch was Schönes: Im Sonnwend-Hof sind alle drei aus dem Lift heraußen.",
   "voice": "gerti",
   "engine": "pocket",
   "seed": 1
  },
  "arriveLift-1": {
   "text": "Der Herr Petek hat für die Feuerwehr am Gaskocher Kaffee gemacht.",
-  "spoken": "Der Herr Petek hat für die Feuerwehr am Gaskocher Kaffee gemacht.",
+  "spoken": "Der Herr Petteck hat für die Feuerwehr am Gaskocher Kaffee gemacht.",
   "voice": "gerti",
   "engine": "pocket",
   "seed": 1
@@ -435,6 +423,132 @@
   "text": "Wie dringend ist es?",
   "spoken": "Wie dringend ist es?",
   "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "jakob-intro-0": {
+  "text": "Servus! Ich bin der Jakob. Wer herein kommt, meldet sich bei mir.",
+  "spoken": "Servus! Ich bin der Jakob. Wer herein kommt, meldet sich bei mir.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "jakob-request-0": {
+  "text": "Du bist vom Funk? Gut. Die Frau Moser steht draußen vor der Tür und wartet auf dich.",
+  "spoken": "Du bist vom Funk? Gut. Die Frau Moser steht draußen vor der Tür und wartet auf dich.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "jakob-nodeHere-0": {
+  "text": "Der Node steht drüben am Funktisch. Nimm ihn nur mit.",
+  "spoken": "Der Nohd steht drüben am Funktisch. Nimm ihn nur mit.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "jakob-nodeTaken-0": {
+  "text": "Hast den Node? Dann pass auf dich auf, oben ist es glatt.",
+  "spoken": "Hast den Nohd? Dann pass auf dich auf, oben ist es glatt.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "jakob-climb-0": {
+  "text": "Ich schau inzwischen auf die Frau Moser.",
+  "spoken": "Ich schau inzwischen auf die Frau Moser.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "jakob-dispatch-0": {
+  "text": "Ich hab am Funk mitgehört. Die Leitstelle schickt wen, das hilft uns sehr.",
+  "spoken": "Ich hab am Funk mitgehört. Die Leitstelle schickt wen, das hilft uns sehr.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "jakob-arrival-0": {
+  "text": "Draußen tut sich was. Schau, der Wagen kommt.",
+  "spoken": "Draußen tut sich was. Schau, der Wagen kommt.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "jakob-other-0": {
+  "text": "Vierzig Leute hab ich heut schon aufgeschrieben. Alle haben einen Platz.",
+  "spoken": "Vierzig Leute hab ich heut schon aufgeschrieben. Alle haben einen Platz.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "jakob-other-1": {
+  "text": "Tee gibt es links, Betten rechts. Und wer was weiß, sagt es mir.",
+  "spoken": "Tee gibt es links, Betten rechts. Und wer was weiß, sagt es mir.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "mitzi-tea-0": {
+  "text": "Da, nimm. Vorsicht, der ist heiß.",
+  "spoken": "Da, nimm. Vorsicht, der ist heiß.",
+  "voice": "mitzi",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "mitzi-tea-1": {
+  "text": "Suppe gibt es auch. Und bring das Häferl wieder zurück, gell?",
+  "spoken": "Suppe gibt es auch. Und bring das Häferl wieder zurück, gell?",
+  "voice": "mitzi",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "mitzi-again-0": {
+  "text": "Noch einer? Ist genug da, der Kessel steht am Gas.",
+  "spoken": "Noch einer? Ist genug da, der Kessel steht am Gas.",
+  "voice": "mitzi",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "reiter-family-0": {
+  "text": "Daheim hat es nur mehr acht Grad. Da ist es hier richtig gemütlich.",
+  "spoken": "Daheim hat es nur mehr acht Grad. Da ist es hier richtig gemütlich.",
+  "voice": "reiter",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "reiter-family-1": {
+  "text": "Die Kleine hat gleich gefragt, ob wir morgen wieder herkommen.",
+  "spoken": "Die Kleine hat gleich gefragt, ob wir morgen wieder herkommen.",
+  "voice": "reiter",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "door-1": {
+  "text": "Uns geht es gut, danke! Schau lieber bei der Nachbarin.",
+  "spoken": "Uns geht es gut, danke! Schau lieber bei der Nachbarin.",
+  "voice": "mitzi",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "door-3": {
+  "text": "Wer ist da? … Vom Funk? Gut, dass es euch gibt!",
+  "spoken": "Wer ist da? … Vom Funk? Gut, dass es euch gibt!",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "door-5": {
+  "text": "Wir sitzen alle in der Küche, da ist es warm. Alles in Ordnung!",
+  "spoken": "Wir sitzen alle in der Küche, da ist es warm. Alles in Ordnung!",
+  "voice": "reiter",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "door-6": {
+  "text": "Danke fürs Nachschauen! Wir haben genug Decken.",
+  "spoken": "Danke fürs Nachschauen! Wir haben genug Decken.",
+  "voice": "moser",
   "engine": "pocket",
   "seed": 1
  }

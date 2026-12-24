@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createBus } from '../src/core/bus.js';
 import * as day1 from '../src/story/day1-content.js';
+import { DOORS, TALK } from '../src/world/talk.js';
 import { PHRASES, voiceLines } from '../src/audio/voice-lines.js';
 import { createVoice } from '../src/audio/voice.js';
 
 const root = new URL('../', import.meta.url);
-const lines = voiceLines({ ...day1, PHRASES });
+const lines = voiceLines({ ...day1, TALK, DOORS });
 const again = 'run tools/voice/generate.py, see tools/voice/README.md';
 
 test('every spoken line has a voice file made from its present text', () => {

@@ -6,9 +6,9 @@ const BY_NAME = [['Moser', 'moser'], ['Jakob', 'jakob'], ['Petek', 'petek']];
 const CALLS = ['blankets', 'lift'];
 
 /** -> [{ id, text, voice, radio }], file: voice/<id>.mp3 */
-export function voiceLines({ DIALOGS, REQUESTS, FIELDS, PHRASES }) {
+export function voiceLines({ DIALOGS, REQUESTS, FIELDS, TALK = {}, DOORS = [] }) {
   const list = [];
-  const add = (id, text, voice, radio) => list.push({ id, text, voice, radio });
+  const add = (id, text, voice, radio, door) => list.push({ id, text, voice, radio, ...(door ? { door } : {}) });
   const who = (d) => VOICES[d.role] ?? BY_NAME.find(([name]) => d.speaker.includes(name))[1];
   for (const [id, d] of Object.entries(DIALOGS)) {
     const radio = d.role in VOICES || CALLS.includes(id);
@@ -21,6 +21,10 @@ export function voiceLines({ DIALOGS, REQUESTS, FIELDS, PHRASES }) {
   // The dispatch centre on voice radio. day1.js puts its questions together from these sentences.
   PHRASES.forEach((text, i) => add(`leitstelle-${i}`, text, 'leitstelle', true));
   for (const f of FIELDS) add(`leitstelle-${f.id}`, f.ask, 'leitstelle', true);
+  for (const [name, topics] of Object.entries(TALK)) {
+    for (const [topic, texts] of Object.entries(topics)) texts.forEach((text, i) => add(`${name}-${topic}-${i}`, text, name, false));
+  }
+  DOORS.forEach((d, i) => { if (d.voice) add(`door-${i}`, d.text, d.voice, false, true); });
   return list;
 }
 

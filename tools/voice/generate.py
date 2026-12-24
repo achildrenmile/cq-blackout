@@ -21,7 +21,7 @@ def spoken(text):
 
 class Pocket:
     """Kyutai Pocket TTS, library voices only."""
-    VOICES = dict(gerti='caro_davy', moser='anna', jakob='george', leitstelle='peter_yearsley', petek='bill_boerst')
+    VOICES = dict(gerti='caro_davy', moser='anna', jakob='george', leitstelle='peter_yearsley', petek='bill_boerst', mitzi='vera', reiter='paul')
     def __init__(self):
         from pocket_tts import TTSModel
         self.model = TTSModel.load_model(language='german_24l'); self.rate = self.model.sample_rate; self.states = {}
@@ -77,7 +77,7 @@ def main():
             a = trim(np.asarray(engine.speak(l['voice'], want['spoken'], seed), dtype=np.float32), engine.rate)
             heard = l['text']
             if not o.quick:
-                with tempfile.NamedTemporaryFile(suffix='.wav') as f: sf.write(f.name, a, engine.rate); heard = hear.hear(f.name)
+                with tempfile.NamedTemporaryFile(suffix='.wav') as f: sf.write(f.name, a, engine.rate); heard = hear.hear_all([f.name])[0]
             ref, hyp = hear.norm(l['text']), hear.norm(heard); errors = hear.dist(ref, hyp); pace = len(l['text']) / (len(a) / engine.rate)
             score = errors + (5 if not 7 < pace < 21 else 0)  # a take that drags or races is a failed one
             if best is None or score < best[0]: best = (score, a, seed, heard, errors, pace)

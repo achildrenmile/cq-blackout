@@ -61,9 +61,11 @@ Generated offline on 2026-12-24 with `tools/voice/generate.py`; the game ships o
 |---|---|---|
 | Gerti | `caro_davy` | Voice-Zero, from LibriVox, CC0 |
 | Frau Moser | `anna` | VCTK corpus, speaker p228, CC BY 4.0, https://datashare.ed.ac.uk/handle/10283/3443 |
-| Jakob | `marius` | Unmute Voice Donation Project, CC0 |
+| Jakob | `george` | VCTK corpus, speaker p315, CC BY 4.0 |
 | Leitstelle | `peter_yearsley` | Voice-Zero, from LibriVox, CC0 |
 | Herr Petek | `bill_boerst` | Voice-Zero, from LibriVox, CC0 |
+| Mitzi | `vera` | VCTK corpus, speaker p229, CC BY 4.0 |
+| Herr Reiter | `paul` | VCTK corpus, speaker p259, CC BY 4.0 |
 
 Compared and not used: Piper `thorsten-high` and `kerstin-medium` (CC0, clearly more misheard words), Qwen3-TTS (Apache 2.0, about 50 seconds of work per second of speech on the processor used).
 

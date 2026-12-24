@@ -55,4 +55,4 @@ Rooms of the Leuchtturm
 - Light is baked into `public/data/interior.bin`. After any change of `interior-geo.js` run `node tools/bake-interior.mjs 24` (about 5 minutes); if the vertex count differs, the rooms fall back to flat light and the console says so.
 - `site.inside`: 0 outdoors, 1 inside, in between in the doorway. `audio.ambience()` gets it as `inside`. `site.terrain` is the terrain with the floor on top, for everything that walks.
 - `site.view = { indoor, rooms, outdoors }` says what is drawn. Indoors the city is cut to the strip in front of the windows, and hidden when no window or door is in view.
-- Bus: `player:interact` with `in:*` (things in the rooms) and `door`; `door:knock {x, z}` for a sound.
+- Bus: `player:interact` with `in:*` (things in the rooms) and `door`; `door:knock {x, z, says?}`: knock sound, then the voice behind the door. Texts of the people indoors and behind doors are in `world/talk.js`.

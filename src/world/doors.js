@@ -1,10 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { DOORS } from './talk.js';
 // One real front door for every building near the player, on the wall that faces the street, and an honest answer to a knock.
 const CELL = [9, 3.1, 7, 2.9, 5], RANGE = 75; // facade cell widths as in city.js
-const ANSWERS = [
-  'Niemand macht auf. Abgesperrt.', 'Hinter der Tür: „Uns geht es gut, danke! Schau lieber bei der Nachbarin.“', 'Abgesperrt. Ein Zettel klebt da: „Sind bei der Oma.“', 'Hinter der Tür: „Wer ist da? … Vom Funk? Gut, dass es euch gibt!“', 'Abgesperrt. Drinnen brennt keine Kerze.', 'Hinter der Tür: „Wir sitzen alle in der Küche, da ist es warm. Alles in Ordnung!“', 'Hinter der Tür: „Danke fürs Nachschauen! Wir haben genug Decken.“', 'Abgesperrt. „Sind im Leuchtturm“ steht auf dem Zettel.',
-];
 const paint = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g; };
 function doorGeometry() {
   const l = [], box = (w, h, d, x, y, z, c) => l.push(paint(new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z), c)), leaf = '#8a7460', edge = '#a3937f';
@@ -35,7 +33,7 @@ export function createDoors(ctx, terrain, data) {
       shown = l.sort((a, b) => a[0] - b[0]).slice(0, max).map((e) => e[1]); shown.forEach((d, i) => { mesh.setMatrixAt(i, M.makeRotationY(Math.atan2(d.nx, d.nz)).setPosition(d.x + d.nx * 0.03, d.y, d.z + d.nz * 0.03)); mesh.setColorAt(i, tones[d.seed % tones.length]); }); mesh.count = shown.length; mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     },
     focus(pos, yaw) { const d = shown.find((e) => { const dx = e.x - pos.x, dz = e.z - pos.z, l = Math.hypot(dx, dz); return l < 1.9 && (-Math.sin(yaw) * dx - Math.cos(yaw) * dz) / (l || 1) > 0.5; }); this.last = d ?? this.last; return d ? ['door', d.cls === 2 ? 'Tür probieren' : 'Klopfen'] : null; },
-    knock() { const d = this.last; if (!d) return; ctx.bus.emit('door:knock', { x: d.x, z: d.z }); ctx.bus.emit('toast', { text: d.cls === 2 ? 'Abgesperrt. Heute arbeitet hier niemand.' : ANSWERS[d.seed % ANSWERS.length] }); },
+    knock() { const d = this.last; if (!d) return; const a = d.cls === 2 ? { text: 'Abgesperrt. Heute arbeitet hier niemand.' } : DOORS[d.seed % DOORS.length]; ctx.bus.emit('door:knock', { x: d.x, z: d.z, ...(a.voice ? { says: a.text } : {}) }); ctx.bus.emit('toast', { text: a.voice ? `Hinter der Tür: „${a.text}“` : a.text }); },
     get list() { return shown; },
   };
 }

@@ -17,7 +17,7 @@ export function createVoice(bus, audio, { lines, load = fetchLine }) {
   async function speak(list) {
     const mine = ++turn;
     list.forEach((l) => file(l.id));
-    for (const l of list) if (mine !== turn || !(await audio.say(file(l.id), { radio: l.radio }))) return;
+    for (const l of list) if (mine !== turn || !(await audio.say(file(l.id), { radio: l.radio, door: l.door }))) return;
   }
   function stop() { turn++; current = null; audio.hush(); }
 
@@ -30,6 +30,13 @@ export function createVoice(bus, audio, { lines, load = fetchLine }) {
   for (const type of ['dialog:close', 'radio:mode', 'ui:start', 'ui:restart', 'log:reset', 'end']) bus.on(type, stop);
   bus.on('radio:ptt', ({ on }) => { if (on) stop(); });
   bus.on('log:reset', () => { busy = false; });
+  // Somebody answers behind the door, a moment after the knock.
+  let answer = 0;
+  bus.on('door:knock', ({ says }) => {
+    clearTimeout(answer);
+    const l = byText.get(says);
+    if (l) answer = setTimeout(() => { if (!current) speak([l]); }, 900);
+  });
   bus.on('ui:pause', ({ on }) => {
     if (on) { turn++; audio.hush(); } else if (current) speak([current]); // once more from the start
   });

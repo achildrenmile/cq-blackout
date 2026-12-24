@@ -14,8 +14,9 @@ import { createNetwork } from './radio/network.js';
 import { createAudio } from './audio/audio.js';
 import { createRadioSound } from './audio/radio-sound.js';
 import { createVoice } from './audio/voice.js';
-import { PHRASES, voiceLines } from './audio/voice-lines.js';
+import { voiceLines } from './audio/voice-lines.js';
 import * as day1 from './story/day1-content.js';
+import { TALK, DOORS } from './world/talk.js';
 import { createDay1 } from './story/day1.js';
 import { createUI } from './ui/ui.js';
 
@@ -63,7 +64,7 @@ async function boot() {
   const body = () => { const n = net.getNode('player'), p = site.inside > 0.5 ? site.door : player.pos; if (!n || Math.hypot(n.x - p.x, n.z - p.z) > 1.5) net.addNode({ id: 'player', x: p.x, z: p.z, h: 1.6 }); };
   const story = createDay1({ bus, places: PLACES, playerPos: () => ({ x: player.pos.x, z: player.pos.z }), hasFocus: () => !!focus(), helpReady: () => scenery.helpReady('insulin'), route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
   const audio = createAudio(), sound = createRadioSound(bus, audio); audio.setMuted(!!prefs.muted);
-  const voice = createVoice(bus, audio, { lines: voiceLines({ ...day1, PHRASES }) });
+  const voice = createVoice(bus, audio, { lines: voiceLines({ ...day1, TALK, DOORS }) });
 
   let playing = false, paused = false, nodeUp = false, near = null, promptText = null, saveIn = 3;
   const reset = () => { nodeUp = false; net.removeNode('kreuzbergl'); site.node.visible = false; scenery.reset(); };

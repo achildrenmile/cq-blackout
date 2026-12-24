@@ -17,7 +17,7 @@ export function createAudio(opts = {}) {
   let muted = false;
   let noiseQuality = null; // null = squelch closed
   let transmitting = false;
-  const ambient = { generator: 0, wind: 0 };
+  const ambient = { generator: 0, wind: 0, inside: 0 };
   let speech = null; // the line being spoken
   let speechId = 0;
 
@@ -107,7 +107,9 @@ export function createAudio(opts = {}) {
     loop(white, filter('highpass', 900, 0.5, carrier));
 
     // Ambience goes through one gain that ducks while somebody speaks.
-    const bed = gain(1, master);
+    const walls = filter('lowpass', 16000, 0.5, master); // indoors only the low part comes through
+    const bed = gain(1, walls);
+    const behindDoor = gain(1.3, filter('highpass', 120, 0.5, filter('lowpass', 1700, 0.5, master)));
 
     // Distant generator: 25 Hz firing rate with overtones, dulled by distance.
     const generator = gain(0, bed);
@@ -133,7 +135,7 @@ export function createAudio(opts = {}) {
     lfo(0.053, 0.09, whistleGain.gain);
     loop(white, whistle);
 
-    out = { mute, master, receive, white, hissGain, hissThin, popGain, generator, wind, bed, nearVoice, radioVoice, carrier };
+    out = { mute, master, receive, white, hissGain, hissThin, popGain, generator, wind, bed, walls, behindDoor, nearVoice, radioVoice, carrier };
   }
 
   // Click-free move of a parameter to a value.
@@ -152,6 +154,7 @@ export function createAudio(opts = {}) {
   function applyAmbience() {
     glide(out.generator.gain, 0.06 * ambient.generator, 0.6);
     glide(out.wind.gain, 0.2 * ambient.wind, 0.8);
+    glide(out.walls.frequency, 16000 * (500 / 16000) ** ambient.inside, 0.15);
   }
 
   // ---- one-shot building blocks ----
@@ -320,7 +323,7 @@ export function createAudio(opts = {}) {
      * Speaks one line and stops the previous one. data: ArrayBuffer (or a promise of it) of an audio file.
      * -> Promise<boolean>, true when the line was heard to its end. Never rejects: no file, no voice.
      */
-    async say(data, { radio = false } = {}) {
+    async say(data, { radio = false, door = false } = {}) {
       this.hush();
       const id = speechId;
       let buffer;
@@ -335,7 +338,7 @@ export function createAudio(opts = {}) {
       if (!running() || id !== speechId) return false;
       const t = ctx.currentTime;
       const lead = radio ? 0.09 : 0.03;
-      const level = gain(1, radio ? out.radioVoice : out.nearVoice);
+      const level = gain(1, radio ? out.radioVoice : door ? out.behindDoor : out.nearVoice);
       const source = ctx.createBufferSource();
       source.buffer = buffer;
       source.connect(level);
@@ -387,12 +390,22 @@ export function createAudio(opts = {}) {
       }
     },
 
-    /** {generator: 0..1, wind: 0..1}; true means 1, missing keys keep their value. */
+    /** {generator: 0..1, wind: 0..1, inside: 0..1}; true means 1, missing keys keep their value. */
     ambience(levels = {}) {
       for (const key of Object.keys(ambient)) {
         if (levels[key] !== undefined) ambient[key] = clamp01(levels[key]);
       }
       if (running()) applyAmbience();
+    },
+
+    /** Knuckles on a wooden front door. */
+    knock() {
+      if (!running()) return;
+      for (const at of [0, 0.19, 0.38]) {
+        const t = ctx.currentTime + at + rand(0, 0.02);
+        burst(t, { type: 'lowpass', frequency: 240, Q: 3, level: 0.9, attack: 0.002, decay: 0.09 });
+        burst(t, { frequency: 850, Q: 2, level: 0.5, attack: 0.001, decay: 0.035 });
+      }
     },
 
     /** One footstep. surface: 'snow' or 'asphalt'. */
