@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { NOISE_GLSL } from './glsl.js';
 import { drawPapers } from './interior-papers.js';
 import { buildInterior, WINDOWS, SILL, HEAD, DOOR, FLOOR, OUT, LAMPS, ROOMS } from './interior-geo.js';
-const LIGHT_MAX = 4; // see tools/bake-interior.mjs
+const LIGHT_MAX = 4, EXPOSE = LIGHT_MAX * 1.2; // see tools/bake-interior.mjs
 
 // Surfaces are drawn unlit from baked light, so no lamp outside can shine through a wall and no real light is needed.
 function roomMaterial() {
@@ -12,7 +12,7 @@ function roomMaterial() {
   m.onBeforeCompile = (s) => {
     s.uniforms.lamps = { value: lamps };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 light; attribute float kind; varying vec3 vP, vN, vL, vE; varying float vK;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position; vN = normal; vL = light * light * ' + LIGHT_MAX.toFixed(1) + '; vK = kind; vE = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;');
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position; vN = normal; vL = light * light * ' + EXPOSE.toFixed(1) + '; vK = kind; vE = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vP, vN, vL, vE; varying float vK; uniform vec4 lamps[10];
       ${NOISE_GLSL}
@@ -57,7 +57,7 @@ function roomMaterial() {
 function paperMaterial(map) {
   const m = new THREE.MeshBasicMaterial({ map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 light; varying vec3 vL;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvL = light * light * ${LIGHT_MAX.toFixed(1)};`);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 light; varying vec3 vL;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvL = light * light * ${EXPOSE.toFixed(1)};`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;').replace('#include <opaque_fragment>', 'outgoingLight *= vL;\n#include <opaque_fragment>');
   };
   return m;
