@@ -1,39 +1,58 @@
 import { CLEARINGS } from './places.js';
 import { createRng } from '../core/rng.js';
 import * as THREE from 'three';
+import { lookTexture, surface } from './look-materials.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const hash = (x, z, k = 0) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263) ^ Math.imul(k, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const paint = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
 
-// Canvas needles; the generator must be a good one, a plain LCG shows up as a herringbone pattern.
-// Drawn once on a canvas: left half a drooping spruce branch seen from above, right half a whole tree for the distance.
-function spruceTexture() {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const g = c.getContext('2d'); g.scale(2, 2); const r = createRng(11);
-  const needles = (x0, y0, x1, y1, len, n, snow) => { for (let i = 0; i < n; i++) { const t = r(), x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, a = Math.atan2(y1 - y0, x1 - x0) + (r() < .5 ? 1 : -1) * (.55 + r() * .5), l = len * (.5 + r() * .7) * (1 - t * .45); const w = r() < snow; const v = w ? 168 + r() * 60 : 22 + r() * 26; g.strokeStyle = w ? `rgb(${v},${v + 5},${v + 12})` : `rgb(${v * .8},${v * 1.05},${v * .78})`; g.lineWidth = (w ? 1.5 : .95) * (len < 17 ? 1.5 : 1); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); } };
-  g.strokeStyle = '#2b211a'; g.lineWidth = 5; g.beginPath(); g.moveTo(128, 508); g.lineTo(128, 30); g.stroke();
-  for (let i = 0; i < 15; i++) { const y = 480 - i * 31, w = 112 * Math.sin(Math.min(1, (i + 3.2) / 8) * 1.57) * (1 - (i / 15) ** 2.2) + 10; for (const d of [-1, 1]) { const x1 = 128 + d * w, y1 = y - w * .62; g.lineWidth = 2.4; g.strokeStyle = '#2b211a'; g.beginPath(); g.moveTo(128, y); g.lineTo(x1, y1); g.stroke(); needles(128, y, x1, y1, 19, 330, .30); } }
-  needles(128, 500, 128, 14, 18, 620, .3);
-  for (let i = 0; i < 46; i++) { const t = i / 46, y = 22 + t * 455, w = 6 + t * 112 * (.78 + .3 * r()); for (const d of [-1, 1]) needles(384, y, 384 + d * w, y + 14 + w * .30, 15, 90, .36); }
-  g.fillStyle = '#241c16'; g.fillRect(380, 470, 8, 42);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+// Drawn once from photographed fir twigs: left half a whole branch seen from above, right half a whole tree for the distance.
+const TWIGS = [[130, 362, 312, 356, 165, 350], [432, 412, 300, 354, 145, 350], [450, 34, 268, 308, 145, 302], [22, 40, 226, 250, 110, 244]]; // x, y, w, h in the picture, foot of the twig
+function spruceTexture(low) {
+  const S = low ? 512 : 1024, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); g.scale(S / 1024, S / 1024); const r = createRng(11), img = lookTexture('twigs').image;
+  const white = document.createElement('canvas'); white.width = white.height = 768; { const w = white.getContext('2d'); w.drawImage(img, 0, 0, 768, 768); w.globalCompositeOperation = 'source-atop'; w.fillStyle = '#d5dce6'; w.fillRect(0, 0, 768, 768); }
+  // One twig from (x, y) in direction a, l pixels long, with snow lying along its middle
+  const twig = (x, y, a, l, shade, snow) => { const t = TWIGS[r() * 4 | 0], k = l / t[3]; g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); g.scale(k * (r() < .5 ? -1 : 1), k); g.filter = 'none'; g.drawImage(img, t[0], t[1], t[2], t[3], -t[4], -t[5], t[2], t[3]);
+    if (shade > 0) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(6,9,8,${shade})`; g.fillRect(-t[4], -t[5], t[2], t[3]); g.globalCompositeOperation = 'source-over'; }
+    if (snow > 0) { g.beginPath(); for (let i = 0; i < 9; i++) { const q = r(), px = (r() - .5) * t[2] * .75 * q, py = -t[5] * (.12 + .8 * q) + (r() - .5) * 30; g.moveTo(px + 40, py); g.ellipse(px, py, (16 + r() * 40) * snow, (12 + r() * 34) * snow, r() * 3, 0, 7); } g.clip(); g.globalAlpha = .92; g.drawImage(white, t[0], t[1], t[2], t[3], -t[4], -t[5], t[2], t[3]); } g.restore(); };
+  // Branch: stem from the bottom to the top of the left half
+  const stem = (x0, y0, x1, y1, w) => { g.strokeStyle = '#2a211b'; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+  stem(256, 1020, 256, 90, 9);
+  for (let i = 0; i < 17; i++) { const y = 1000 - i * 52, w = 215 * Math.min(1, (i + 2.4) / 6) * (1 - (i / 17) ** 2.4) + 26; for (const d of [-1, 1]) { const x1 = 256 + d * w, y1 = y - w * .55; stem(256, y, x1, y1, 3.5); const n = Math.max(2, Math.round(w / 34)); for (let j = 0; j < n; j++) { const f = (j + .4) / n; twig(256 + d * w * f, y - w * .55 * f, Math.atan2(-.55, d) + (r() - .5) * 1.5, 96 + r() * 46, .28 * (1 - f), 1); } twig(x1 - d * 20, y1 + 11, Math.atan2(-.62, d), 104, 0, 1); } }
+  for (let i = 0; i < 9; i++) twig(256, 960 - i * 100, -Math.PI / 2 + (r() - .5) * .5, 130, 0, 1);
+  // Distant tree: branches hang over each other from bottom to top, dark near the trunk
+  stem(768, 1015, 768, 60, 11);
+  for (let i = 44; i >= 0; i--) { const t = i / 44, y = 36 + t * 900, w = 12 + t ** .82 * 212 * (.80 + .28 * r()); for (const d of [-1, 1]) for (let f = .15; f <= 1; f += Math.max(.10, 22 / w)) twig(768 + d * w * f * .86, y + w * .26 * f, Math.PI / 2 - d * (1.32 - .30 * t) + (r() - .5) * .6, Math.min(58 + 46 * t, 20 + w * .62), .72 * (1 - f) + .10, f > .3 ? 1.25 : .5); if (i % 3 === 0) twig(768 + (r() - .5) * w * .6, y + 14, Math.PI / 2 + (r() - .5) * .9, 62, .3, 1.2); }
+  twig(768, 66, -Math.PI / 2, 62, 0, .8);
+  // Colour under the clear pixels, or the edges turn black in the distance
+  const q = g.getImageData(0, 0, S, S), d = q.data; for (let i = 0; i < d.length; i += 4) if (d[i + 3] < 8) { d[i] = 62; d[i + 1] = 70; d[i + 2] = 66; d[i + 3] = 0; }
+  const t = new THREE.DataTexture(new Uint8Array(d.buffer.slice(0)), S, S); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = low ? 1 : 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
-function conifer() {
-  const P = [], N = [], U = [], I = [], H = 13; let s = 5; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  for (let k = 0; k < 13; k++) {
-    const t = k / 12, y = 1.5 + t * (H - 2.3), L = (3.1 * (1 - t) + .45) * (.9 + r() * .2), n = k > 10 ? 4 : 6;
+// Whorls of branches, each a folded card that arches down under its snow. v runs from the trunk to the tip; row 0 of the texture is the tip.
+function conifer(layers, per) {
+  const P = [], N = [], U = [], C = [], I = [], H = 13; const r = createRng(5 + layers);
+  for (let k = 0; k < layers; k++) {
+    const t = k / (layers - 1), n = k > layers - 3 ? 5 : per, top = k > layers - 3 ? .55 : 0; // the leader stands up
     for (let i = 0; i < n; i++) {
-      const a = (i + (k % 2) * .5 + r() * .3) / n * 6.283, cx = Math.cos(a), cz = Math.sin(a), w = L * .42, l = L * (.85 + r() * .3), b = P.length / 3;
-      for (const [d, dy, q, v] of [[.05, .12, .5, 0], [l * .55, -.05 * l, 1, .55], [l, -.30 * l, .8, 1]]) for (const e of [-1, 1]) { P.push(cx * d - cz * w * e * q, y + dy - Math.abs(e) * .14 * l * v, cz * d + cx * w * e * q); N.push(cx * .55, .75, cz * .55); U.push(.25 + e * .24 * q, .01 + v * .95); }
-      for (const o of [0, 2]) I.push(b + o, b + o + 1, b + o + 2, b + o + 1, b + o + 3, b + o + 2);
+      const y = 1.3 + (t + (r() - .5) / layers) * (H - 2.2), L = (3.3 * (1 - t) ** .86 + .5) * (.72 + r() * .45), a = (i + (k % 2) * .5 + r() * .55) / n * 6.283, cx = Math.cos(a), cz = Math.sin(a), w = L * (top ? .13 : .36), rise = .30 * t - .12 + top * 1.1 + (r() - .5) * .2, sag = .30 + .22 * (1 - t) + r() * .12, b = P.length / 3;
+      for (const v of [0, .45, 1]) { const d = .05 + L * v * (1 - .06 * v), Y = y + L * (rise * v - sag * v * v); for (const e of [-1, 0, 1]) { const o = w * e * (v ? 1 : .55); P.push(cx * d - cz * o, Y - Math.abs(e) * .42 * w * (v ? 1 : .5), cz * d + cx * o); N.push(cx * .5 - cz * e * .45, .8, cz * .5 + cx * e * .45); U.push(.25 + e * (top ? .10 : .245), 1 - (top ? .45 + v * .54 : .02 + v * .97)); const s = .42 + .58 * Math.min(1, v * 1.5); C.push(s, s, s); } }
+      for (const o of [0, 3]) for (const q of [0, 1]) I.push(b + o + q, b + o + q + 1, b + o + q + 3, b + o + q + 1, b + o + q + 4, b + o + q + 3);
     }
   }
-  const trunk = new THREE.CylinderGeometry(.03, .17, H - .6, 6, 1, true).translate(0, H / 2 - .3, 0), b = P.length / 3, q = trunk.attributes; for (let i = 0; i < q.position.count; i++) { P.push(q.position.getX(i), q.position.getY(i), q.position.getZ(i)); N.push(q.normal.getX(i), 0, q.normal.getZ(i)); U.push(.25, .3); } for (const i of trunk.index.array) I.push(b + i);
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
+  const trunk = new THREE.CylinderGeometry(.03, .17, H - 1.0, 6, 1, true).translate(0, H / 2 - .5, 0), b = P.length / 3, q = trunk.attributes; for (let i = 0; i < q.position.count; i++) { P.push(q.position.getX(i), q.position.getY(i), q.position.getZ(i)); N.push(q.normal.getX(i), 0, q.normal.getZ(i)); U.push(.25, .5); C.push(.8, .7, .6); } for (const i of trunk.index.array) I.push(b + i);
+  return pack(P, N, U, C, I);
 }
+function shrub() { // evergreen bush under snow, waist to shoulder high
+  const P = [], N = [], U = [], C = [], I = [], r = createRng(23);
+  for (let i = 0; i < 26; i++) { const a = r() * 6.283, e = .15 + r() * 1.25, L = .55 + r() * .35, w = .30, dx = Math.cos(a) * Math.cos(e), dy = Math.sin(e), dz = Math.sin(a) * Math.cos(e), sx = -Math.sin(a), sz = Math.cos(a), ox = (r() - .5) * .5, oz = (r() - .5) * .5, b = P.length / 3;
+    for (const [v, y] of [[0, 0], [1, .06]]) for (const s of [-1, 1]) { P.push(ox + dx * L * v + sx * w * s, .10 + dy * L * 1.25 * v + y, oz + dz * L * v + sz * w * s); N.push(dx * .6, .8, dz * .6); U.push(.25 + s * .235, 1 - (.25 + v * .73)); const k = .35 + .6 * v; C.push(k, k, k); } I.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+  return pack(P, N, U, C, I);
+}
+const pack = (P, N, U, C, I) => { const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); g.setIndex(I); return g; };
 function farConifer() {
-  const P = [], N = [], U = [], I = [], H = 13, W = 3.1;
-  for (let k = 0; k < 2; k++) { const a = k * 1.5708, c = Math.cos(a) * W, s = Math.sin(a) * W, b = P.length / 3; for (const [e, y] of [[-1, 0], [1, 0], [1, H], [-1, H]]) { P.push(c * e, y, s * e); N.push(c * e * .12, .8, s * e * .12); U.push(.75 + e * .245, y ? .97 : .01); } I.push(b, b + 1, b + 2, b, b + 2, b + 3); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
+  const P = [], N = [], U = [], C = [], I = [], H = 13, W = 3.3;
+  for (let k = 0; k < 2; k++) { const a = k * 1.5708, c = Math.cos(a) * W, s = Math.sin(a) * W, b = P.length / 3; for (const [e, y] of [[-1, 0], [1, 0], [1, H], [-1, H]]) { P.push(c * e, y, s * e); N.push(c * e * .12, .8, s * e * .12); U.push(.75 + e * .245, y ? .01 : .99); C.push(.9, .9, .9); } I.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+  return pack(P, N, U, C, I);
 }
 function broadleaf() {
   const parts = []; let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
@@ -42,7 +61,7 @@ function broadleaf() {
     if (!depth) return; const end = from.clone().addScaledVector(dir, len);
     for (let i = 0; i < 3; i++) { const d = dir.clone().add(new THREE.Vector3(rnd() - 0.5, rnd() * 0.35, rnd() - 0.5).multiplyScalar(1.7)).normalize(); limb(end, d, len * (0.60 + rnd() * 0.2), r * 0.58, depth - 1); }
   };
-  limb(new THREE.Vector3(), new THREE.Vector3(0.03, 1, 0).normalize(), 3.4, 0.17, 4); const g = mergeGeometries(parts); g.computeVertexNormals(); return g;
+  limb(new THREE.Vector3(), new THREE.Vector3(0.03, 1, 0).normalize(), 3.4, 0.17, 4); const g = mergeGeometries(parts); g.computeVertexNormals(); const n = g.attributes.normal, c = g.attributes.color; for (let i = 0; i < n.count; i++) if (n.getY(i) > .45) c.setXYZ(i, .50, .54, .60); return g; // snow on the upper side of the limbs
 }
 function parkedCar() {
   const body = new THREE.Shape(); [[-2.1, .32], [-2.15, .78], [-1.95, .92], [-1.5, .98], [-.95, 1.42], [.75, 1.44], [1.35, .98], [2.0, .88], [2.12, .7], [2.1, .32]].forEach(([x, y], i) => (i ? body.lineTo(x, y) : body.moveTo(x, y)));
@@ -57,38 +76,39 @@ function lamp() {
   const g = mergeGeometries(parts); g.computeVertexNormals(); return g;
 }
 export function createProps(ctx, terrain, data) {
-  const q = ctx.quality.name, R = { low: 130, medium: 260, high: 420 }[q], near = { low: 40, medium: 72, high: 130 }[q], CAP = { low: 1600, medium: 7000, high: 16000 }[q];
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, side: THREE.DoubleSide }), carMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: .1 });
-  const needle = new THREE.MeshStandardMaterial({ map: spruceTexture(), alphaTest: .42, side: THREE.DoubleSide, roughness: 1 });
+  const q = ctx.quality.name, HERO = { low: 16, medium: 34, high: 55 }[q], THINGS = { low: 170, medium: 330, high: 560 }[q], R = { low: 130, medium: 260, high: 420 }[q], near = { low: 40, medium: 72, high: 130 }[q], CAP = { low: 1600, medium: 7000, high: 16000 }[q];
+  const mat = surface('planks', { vertexColors: true, roughness: .95, side: THREE.DoubleSide, tile: .8 }), carMat = surface('snow', { vertexColors: true, roughness: .35, metalness: .15, snow: .95 });
+  const needle = new THREE.MeshStandardMaterial({ map: spruceTexture(q === 'low'), vertexColors: true, alphaTest: .30, side: THREE.DoubleSide, roughness: 1 });
   needle.onBeforeCompile = (m) => { m.fragmentShader = m.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n{ float d = length(vViewPosition); if (d < 2.6 && fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.99, 78.23))) * 43758.5) > smoothstep(0.9, 2.6, d)) discard; }').replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); }; // no flip on back faces
   const inst = (g, m, n, shadow) => { const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.castShadow = shadow; o.receiveShadow = true; ctx.scene.add(o); return o; };
-  const T = { con: inst(conifer(), needle, Math.min(CAP, 2600), true), leaf: inst(broadleaf(), mat, Math.min(CAP, 900), true), far: inst(farConifer(), needle, CAP, false) };
-  const cars = inst(parkedCar(), carMat, 900, true), lamps = inst(lamp(), mat, 1400, false);
+  const T = { hero: inst(conifer(q === 'low' ? 15 : 19, q === 'low' ? 6 : 8), needle, 260, true), con: inst(conifer(q === 'low' ? 13 : 15, 6), needle, Math.min(CAP, 2600), true), leaf: inst(broadleaf(), mat, Math.min(CAP, 900), true), far: inst(farConifer(), needle, CAP, false) };
+  const bushes = inst(shrub(), needle, 1500, true), chunkBushes = new Map(), cars = inst(parkedCar(), carMat, 900, true), lamps = inst(lamp(), mat, 1400, false);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), S = new THREE.Vector3(), chunkCars = new Map(), chunkLamps = new Map(), col = new THREE.Color();
   const paints = ['#7c8288', '#23272c', '#8c1d1d', '#1d3553', '#c9ccd0', '#4d5a4c', '#5b5148'];
   const roadCells = new Set(); const cellKey = (x, z) => ((x + 9000) / 4 | 0) * 65536 + ((z + 9000) / 4 | 0);
   let tx = 1e9, tz = 1e9, dirty = false;
   function set(mesh, i, x, y, z, a, sx, sy = sx) { M.compose(V.set(x, y, z), Q.setFromAxisAngle(UP, a), S.set(sx, sy, sx)); mesh.setMatrixAt(i, M); }
   function plant(p) {
-    tx = p.x; tz = p.z; const G = 6.5; let a = 0, b = 0, c = 0;
+    tx = p.x; tz = p.z; const G = 6.5; let a = 0, b = 0, c = 0, h0 = 0;
     const i0 = Math.floor((p.x - R) / G), i1 = Math.ceil((p.x + R) / G), j0 = Math.floor((p.z - R) / G), j1 = Math.ceil((p.z + R) / G);
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
       const h = hash(i, j), x = (i + hash(i, j, 1)) * G, z = (j + hash(i, j, 2)) * G, d = Math.hypot(x - p.x, z - p.z); if (d > R) continue; if (d < 1.2 || CLEARINGS.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < r * r)) continue;
       const cover = terrain.coverAt(x, z); if (!(cover === 3 ? h < .80 : cover === 6 ? h < .16 : cover === 1 ? h < .035 : false)) continue;
       if (roadCells.has(cellKey(x, z)) || data.buildingAt(x, z)) continue;
       const pine = hash(i, j, 3) < (cover === 3 ? .66 : .3), s = (.72 + hash(i, j, 4) * .75) * (cover === 3 ? 1.15 : .8), y = terrain.heightAt(x, z) - .15, r = h * 40;
-      if (d < near && pine && a < T.con.instanceMatrix.count) set(T.con, a++, x, y, z, r, s); else if (!pine && d < near && b < T.leaf.instanceMatrix.count) set(T.leaf, b++, x, y, z, r, s * 1.15); else if (pine && c < CAP) set(T.far, c++, x, y, z, r, s);
+      if (d < HERO && pine && h0 < 260) set(T.hero, h0++, x, y, z, r, s); else if (d < near && pine && a < T.con.instanceMatrix.count) set(T.con, a++, x, y, z, r, s); else if (!pine && d < near && b < T.leaf.instanceMatrix.count) set(T.leaf, b++, x, y, z, r, s * 1.15); else if (pine && c < CAP) set(T.far, c++, x, y, z, r, s);
     }
-    T.con.count = a; T.leaf.count = b; T.far.count = c; for (const m of Object.values(T)) m.instanceMatrix.needsUpdate = true;
+    T.hero.count = h0; T.con.count = a; T.leaf.count = b; T.far.count = c; for (const m of Object.values(T)) m.instanceMatrix.needsUpdate = true; things(p);
   }
-  function flush(p) {
-    const fill = (mesh, map, cap) => { let i = 0; for (const l of map.values()) for (const o of l) if (i < cap) { M.compose(V.set(o.x, o.y, o.z), Q.setFromAxisAngle(UP, o.a), S.set(1, 1, 1)); mesh.setMatrixAt(i, M); if (o.c) mesh.setColorAt(i, col.set(o.c)); i++; } mesh.count = i; mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; };
-    fill(cars, chunkCars, 900); fill(lamps, chunkLamps, 1400); dirty = false; if (p) plant(p);
+  function things(p) { // cars and street lamps near the player
+    const fill = (mesh, map, cap, reach = THINGS) => { let i = 0; for (const l of map.values()) for (const o of l) if (i < cap && (o.x - p.x) ** 2 + (o.z - p.z) ** 2 < reach * reach) { M.compose(V.set(o.x, o.y, o.z), Q.setFromAxisAngle(UP, o.a), S.setScalar(o.s ?? 1)); mesh.setMatrixAt(i, M); if (o.c) mesh.setColorAt(i, col.set(o.c)); i++; } mesh.count = i; mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; };
+    fill(cars, chunkCars, 900); fill(lamps, chunkLamps, 1400); fill(bushes, chunkBushes, 1500, q === 'low' ? 45 : 120);
   }
+  function flush(p) { dirty = false; if (p) plant(p); else things({ x: tx, z: tz }); }
   return {
-    trees: T, cars, lamps, flush,
+    trees: T, all: [...Object.values(T), bushes, cars, lamps], flush,
     collide(pos, radius) { // trunks only, near trees
-      for (const [m, tr] of [[T.con, .22], [T.leaf, .2]]) { const e = m.instanceMatrix.array; for (let i = 0; i < m.count; i++) { const dx = pos.x - e[i * 16 + 12], dz = pos.z - e[i * 16 + 14], k = radius + tr; if (dx > k || dx < -k || dz > k || dz < -k) continue; const d = Math.hypot(dx, dz) || .001; if (d < k) { pos.x += dx / d * (k - d); pos.z += dz / d * (k - d); } } }
+      for (const [m, tr] of [[T.hero, .22], [T.con, .22], [T.leaf, .2]]) { const e = m.instanceMatrix.array; for (let i = 0; i < m.count; i++) { const dx = pos.x - e[i * 16 + 12], dz = pos.z - e[i * 16 + 14], k = radius + tr; if (dx > k || dx < -k || dz > k || dz < -k) continue; const d = Math.hypot(dx, dz) || .001; if (d < k) { pos.x += dx / d * (k - d); pos.z += dz / d * (k - d); } } }
       return pos;
     },
     addChunk(key, c, d) {
@@ -105,9 +125,13 @@ export function createProps(ctx, terrain, data) {
           }
         }
       }
+      const B = []; // bushes along some house walls, clear of roads and doors
+      for (const b of d.buildings) { if (b.cls !== 1) continue; const p = b.pts; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const l = Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1]); if (l < 5 || hash(p[i][0] * 10, p[i][1] * 10, 7) > .42) continue; const ux = (p[i][0] - p[j][0]) / l, uz = (p[i][1] - p[j][1]) / l;
+        for (let s = 1; s < l - 1; s += .85) { const h = hash((p[j][0] + ux * s) * 20, (p[j][1] + uz * s) * 20, 9); if (h > .62) continue; const x = p[j][0] + ux * s - uz * -(.9 + h * .5), z = p[j][1] + uz * s + ux * -(.9 + h * .5); if (roadCells.has(cellKey(x, z)) || CLEARINGS.some(([a, c, r]) => (x - a) ** 2 + (z - c) ** 2 < r * r) || data.buildingAt(x, z)) continue; B.push({ x, z, y: terrain.heightAt(x, z) - .05, a: h * 60, s: .75 + h * .9 }); } } }
+      chunkBushes.set(key, B);
       chunkLamps.set(key, L); chunkCars.set(key, K); dirty = true;
     },
-    removeChunk(key) { chunkLamps.delete(key); chunkCars.delete(key); dirty = true; },
+    removeChunk(key) { chunkBushes.delete(key); chunkLamps.delete(key); chunkCars.delete(key); dirty = true; },
     update(dt, t, p) { if (dirty) flush(null); if (Math.hypot(p.x - tx, p.z - tz) > (q === 'low' ? 22 : 35)) plant(p); },
     setPower() {},
   };

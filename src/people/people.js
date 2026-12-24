@@ -99,7 +99,7 @@ export function createPeople(ctx, terrain) {
       root: new THREE.Group(), room, sit: 0, hidden: false,
     };
     if (scale) { p.scale = scale; p.child = scale < 0.85; p.girth = 1; }
-    people.set(id, p); group.add(p.root); placeRoot(p);
+    p.root.userData.warm = !!room; people.set(id, p); group.add(p.root); placeRoot(p);
     loadModel(model).then((m) => { if (people.get(id) === p && !disposed) build(p, m); });
     return p.root;
   }
