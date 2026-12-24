@@ -1,0 +1,78 @@
+import * as THREE from 'three';
+import { createRng } from '../core/rng.js';
+import { approach } from './routes.js';
+import { lookTexture } from './look-materials.js';
+// Snow, slush and tracks: one GLSL library for terrain and roads, and a painted map of the yard in front of the Leuchtturm.
+const blank = new THREE.DataTexture(new Uint8Array([128, 0, 0, 255]), 1, 1); blank.needsUpdate = true;
+const uniforms = { gYard: { value: blank }, gRect: { value: new THREE.Vector4(0, 0, 0, 1) } };
+export function groundUniforms(s) {
+  Object.assign(s.uniforms, uniforms, { gTrod: { value: lookTexture('trod') }, gTracks: { value: lookTexture('tracks') }, gSnow: { value: lookTexture('snow') }, gAsphalt: { value: lookTexture('asphalt') } });
+}
+export const groundGLSL = (low) => `
+${low ? '#define LOOK_LOW' : ''}
+uniform sampler2D gTrod, gTracks, gSnow, gAsphalt, gYard; uniform vec4 gRect;
+vec3 gCol = vec3(0.0); vec2 gSlope = vec2(0.0); float gRough = 0.95; vec4 gY = vec4(0.5, 0.0, 0.0, 1.0);
+const mat2 R1 = mat2(0.829, 0.559, -0.559, 0.829), R2 = mat2(0.342, -0.940, 0.940, 0.342);
+vec2 slopeOf(vec3 t){ return t.xy * 2.0 - 1.0; }
+void snowAt(vec2 p, float wear, float dist){ // wear 0 = untouched, 1 = trodden flat
+  float n = vnoise(p * 0.11) * 0.65 + vnoise(p * 0.53) * 0.35; wear = clamp(wear + (n - 0.5) * 0.9 * step(0.02, wear), 0.0, 1.0);
+  vec3 a = texture2D(gSnow, p / 1.7).rgb, c = texture2D(gTrod, R1 * p / 6.8).rgb, d = texture2D(gTracks, R2 * p / 47.0).rgb;
+  #ifdef LOOK_LOW
+  vec3 b = c;
+  #else
+  vec3 b = texture2D(gTracks, R2 * p / 9.5).rgb;
+  #endif
+  vec2 sb = slopeOf(b) * R2, sc = slopeOf(c) * R1;
+  gSlope = slopeOf(a) * mix(0.45, 0.8, wear) + mix(sb * smoothstep(0.02, 0.3, wear), sc * 1.5, smoothstep(0.2, 0.6, wear)) * (0.4 + 0.9 * wear) + slopeOf(d) * R2 * 0.7;
+  float h = mix(b.b, c.b, smoothstep(0.2, 0.6, wear));
+  gCol = mix(vec3(0.70, 0.735, 0.79), vec3(0.50, 0.515, 0.54), wear * 0.75) * (0.80 + 0.22 * a.b + 0.26 * (h - 0.5) + 0.22 * (d.b - 0.5) + 0.14 * n);
+  float mud = smoothstep(0.70, 1.0, wear) * smoothstep(0.56, 0.30, h); gCol = mix(gCol, vec3(0.20, 0.185, 0.165), mud * 0.55);
+  gRough = mix(0.93, 0.72, wear * (1.0 - h));
+}
+void yardAt(vec2 p, float hard){ // painted map: height, dirt, bare ground, occlusion
+  vec2 u = (p - gRect.xy) * gRect.z; vec2 k = smoothstep(vec2(0.0), vec2(0.04), u) * smoothstep(vec2(1.0), vec2(0.96), u); float in_ = k.x * k.y * step(0.0001, gRect.z); if (in_ <= 0.0) return;
+  vec4 t = texture2D(gYard, u); float e = gRect.w; t = mix(vec4(0.5, 0.0, 0.0, 1.0), t, in_); gY = t;
+  vec2 s = vec2(texture2D(gYard, u - vec2(e, 0.0)).r - texture2D(gYard, u + vec2(e, 0.0)).r, texture2D(gYard, u - vec2(0.0, e)).r - texture2D(gYard, u + vec2(0.0, e)).r);
+  vec3 as = texture2D(gAsphalt, p / 1.8).rgb; float edge = texture2D(gSnow, p / 0.9).b;
+  s *= 1.0 - hard; t.r = mix(t.r, 0.5, hard); t.g *= 1.0 - hard;
+  gSlope = gSlope * (1.0 - 0.45 * smoothstep(0.0, 0.3, abs(t.r - 0.5) * 2.0)) + s * 2.6 * in_;
+  gCol *= 1.0 - 0.75 * clamp(0.5 - t.r, 0.0, 0.5);
+  gCol = mix(gCol, vec3(0.235, 0.215, 0.19) * (0.6 + 0.8 * edge), t.g * smoothstep(0.25, 0.75, t.g + (edge - 0.5) * 0.9) * 0.8);
+  float bare = smoothstep(0.40, 0.62, t.b + (edge - 0.5) * 0.55); gCol = mix(gCol, vec3(0.085, 0.085, 0.09) * (0.4 + 1.2 * as.b), bare);
+  gSlope = mix(gSlope, slopeOf(as) * 0.8, bare); gRough = mix(gRough, 0.42 + 0.3 * edge, bare);
+  gCol *= t.a;
+}
+float glitter(vec2 p, vec3 v, float dist){ vec2 c = floor(p * 70.0); float r = hash21(c), q = fract(r * 7.31 + dot(v, vec3(3.1, 5.7, 4.3)) * 2.6); return step(0.93, r) * smoothstep(0.93, 1.0, q) * (1.0 - smoothstep(2.0, 9.0, dist)); }
+`;
+/** Footprints, wheel tracks, shovelled path and soft contact shadows around the entrance. Runs once at load. */
+export function createYard(ctx, { city, site }) {
+  const N = ctx.quality.name === 'low' ? 1024 : 2048, SIZE = 58, c0 = site.world(0, 15), x0 = c0.x - SIZE / 2, z0 = c0.z - SIZE / 2, r = createRng(41), K = N / SIZE, W = site.world;
+  const layer = (bg) => { const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = bg; g.fillRect(0, 0, N, N); g.setTransform(K, 0, 0, K, -x0 * K, -z0 * K); g.lineCap = 'round'; g.lineJoin = 'round'; return g; };
+  const H = layer('#808080'), D = layer('#000'), B = layer('#000'), O = layer('#fff'), grey = (v, a = 1) => `rgba(${v},${v},${v},${a})`;
+  const line = (g, pts, w, v, a) => { g.strokeStyle = grey(v, a); g.lineWidth = w; g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p.x, p.z) : g.moveTo(p.x, p.z))); g.stroke(); };
+  const blob = (g, p, rad, v, a) => { const f = g.createRadialGradient(p.x, p.z, 0, p.x, p.z, rad); f.addColorStop(0, grey(v, a)); f.addColorStop(.5, grey(v, a * .6)); f.addColorStop(1, grey(v, 0)); g.fillStyle = f; g.fillRect(p.x - rad, p.z - rad, rad * 2, rad * 2); };
+  const wobble = (pts, k) => pts.map((p) => ({ x: p.x + (r() - .5) * k, z: p.z + (r() - .5) * k }));
+  const between = (a, b, step) => { const l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.round(l / step)); return Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + (b.x - a.x) * i / n, z: a.z + (b.z - a.z) * i / n })); };
+  // Shovelled way from the door to the street and along the front, snow thrown to both sides
+  const ways = [[W(0, .4), W(.1, 13), W(1.2, 24)], [W(-7.5, 5.2), W(0, 4.2), W(8, 6.8)]];
+  for (const w of ways) { const pts = wobble(w.slice(1).flatMap((p, i) => between(w[i], p, .7)), .22); for (const p of pts) { blob(H, { x: p.x + (r() - .5) * 3.6, z: p.z + (r() - .5) * 3.6 }, .5 + r() * .6, 205, .5); } line(H, pts, 2.3, 112, .9); line(D, pts, 2.4, 120, .55); line(B, pts, 1.7, 130, .75); for (const p of pts) blob(B, { x: p.x + (r() - .5) * 1.2, z: p.z + (r() - .5) * 1.2 }, .35 + r() * .5, r() < .6 ? 210 : 0, .55); }
+  // Wheel tracks from the street to the stopping places
+  const path = approach(city.data, site.front.x, site.front.z, 200).slice(-3);
+  for (const [sx, sz] of [[3, 21], [-6, 21]]) { const end = W(sx, sz), pts = [...path, end, W(sx + 2, sz - .4)], fine = pts.slice(1).flatMap((p, i) => between(pts[i], p, .12));
+    for (const side of [-.8, .8]) { const o = fine.map((p, i) => { const q = fine[Math.min(i + 1, fine.length - 1)], s = fine[Math.max(0, i - 1)], dx = q.x - s.x, dz = q.z - s.z, l = Math.hypot(dx, dz) || 1; return { x: p.x - dz / l * side, z: p.z + dx / l * side, nx: -dz / l, nz: dx / l }; });
+      line(H, o, .42, 160, .5); line(H, o, .24, 62, .85); line(D, o, .34, 110, .6);
+      for (const p of o) { H.strokeStyle = grey(140, .8); H.lineWidth = .03; H.beginPath(); H.moveTo(p.x - p.nx * .1, p.z - p.nz * .1); H.lineTo(p.x + p.nx * .1, p.z + p.nz * .1); H.stroke(); } } }
+  // Footprints
+  const print = (x, z, a, left) => { const c = Math.cos(a), s = Math.sin(a), o = left ? .085 : -.085, px = x - s * o, pz = z + c * o, t = a + (left ? .13 : -.13), k = .5 + r() * .45; for (const [d, rx, ry, v, al] of [[0, .16, .085, 168, .4], [.05, .078, .04, 40, k], [-.072, .04, .034, 40, k]]) { H.fillStyle = grey(v, al); H.beginPath(); H.ellipse(px + c * d, pz + s * d, rx, ry, t, 0, 7); H.fill(); } };
+  const trail = (a, b) => { const l = Math.hypot(b.x - a.x, b.z - a.z), t = Math.atan2(b.z - a.z, b.x - a.x), bend = (r() - .5) * 1.6; let side = r() < .5; for (let d = 0; d < l; d += .66 + r() * .1) { const k = Math.sin(d / l * Math.PI) * bend; print(a.x + Math.cos(t) * d - Math.sin(t) * k, a.z + Math.sin(t) * d + Math.cos(t) * k, t + (r() - .5) * .2, (side = !side)); } };
+  const spots = [[0, 2.4], [1.6, 6.2], [-9, 8.6], [-10, 11.5], [4.2, 9.6], [9.5, 7], [-4.5, 14.4], [3, 18], [-6, 19], [8, 15.5], [-14, 9.4], [14, 12], [-18, 18], [12, 26], [-2, 27]].map(([x, z]) => W(x + (r() - .5), z + (r() - .5)));
+  for (const s of spots.slice(0, 11)) { blob(D, s, 2.2, 90, .5); for (let i = 0; i < 26; i++) { const a = r() * 6.28, d = r() ** .7 * 1.8; print(s.x + Math.cos(a) * d, s.z + Math.sin(a) * d, r() * 6.28, r() < .5); } }
+  for (let i = 0; i < 74; i++) { const a = spots[r() * spots.length | 0], b = spots[r() * spots.length | 0]; if (a !== b) trail({ x: a.x + (r() - .5) * 2, z: a.z + (r() - .5) * 2 }, { x: b.x + (r() - .5) * 2, z: b.z + (r() - .5) * 2 }); }
+  // Fire barrel melts the snow; soft occlusion under everything that stands here
+  const barrel = W(4.2, 8.2); blob(B, barrel, 1.5, 255, 1); blob(D, barrel, 2.1, 255, .8);
+  for (const [x, z, rad, a] of [[4.2, 8.2, .8, .8], [9.5, 5, 1.9, .75], [9.0, 5, 1.6, .6], [-10.4, 6.9, 1.2, .5], [-9, 6.9, 1.4, .5], [-7.6, 6.9, 1.2, .5], [-10.4, 5.3, 1.1, .7], [-8, 5.3, 1.0, .6], [11.1, 5, .6, .5]]) blob(O, W(x, z), rad, 0, a);
+  for (let i = 0; i < 4; i++) for (const s of [-.9, .9]) { const x = -4.5 + i * 2.4 + (i > 1 ? 2.2 : 0) + s; blob(O, W(x, 13), .42, 0, .7); }
+  const [h, d, b, o] = [H, D, B, O].map((g) => g.getImageData(0, 0, N, N).data), px = new Uint8Array(N * N * 4); for (let i = 0; i < px.length; i += 4) { px[i] = h[i]; px[i + 1] = d[i]; px[i + 2] = b[i]; px[i + 3] = o[i]; }
+  const t = new THREE.DataTexture(px, N, N); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = ctx.quality.name === 'low' ? 2 : 8; t.needsUpdate = true;
+  uniforms.gYard.value = t; uniforms.gRect.value.set(x0, z0, 1 / SIZE, 1.2 / N);
+}

@@ -59,10 +59,10 @@ export function createSite(ctx, terrain, city) {
   poly('rgba(30,16,9,.75)', [24, 72], [58, 86], [58, 202], [24, 234]); poly('rgba(30,16,9,.6)', [232, 72], [198, 86], [198, 202], [232, 234]); d.fillStyle = '#ffe9c4'; d.beginPath(); d.arc(128, 98, 7, 0, 7); d.fill();
   const dt = new THREE.CanvasTexture(dc); dt.colorSpace = THREE.SRGBColorSpace; const hall = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.45), new THREE.MeshBasicMaterial({ map: dt, color: new THREE.Color(1.5, 1.4, 1.3) })); hall.position.set(0, 1.23, .05); g.add(hall);
   // Real lights, few and local
-  const flood = new THREE.SpotLight(0xffdfb4, 360, 60, 1.05, .55, 1.7); flood.position.set(ex + 1.4, ey + 6.1, ez + .1); flood.target.position.set(-3, 0, 7); if (quality.name === 'high') { flood.castShadow = true; flood.shadow.mapSize.setScalar(1024); flood.shadow.bias = -.0008; flood.shadow.normalBias = .04; } g.add(flood, flood.target);
-  const door = new THREE.PointLight(0xffb066, 26, 16, 1.8); door.position.set(0, 2.3, 1.6); g.add(door);
-  const fire = new THREE.PointLight(0xff7a2e, 30, 15, 1.8); fire.position.set(fx, fy + 1.5, fz); g.add(fire);
-  const tent = new THREE.PointLight(0xffc489, 14, 10, 1.8); tent.position.set(tx, ty + 2.2, tz); if (quality.name !== 'low') g.add(tent);
+  const flood = new THREE.SpotLight(0xffe2bd, 52, 70, 1.2, 1, 1.35); flood.position.set(ex + 1.4, ey + 6.1, ez + .1); flood.target.position.set(-3, 0, 7); if (quality.name === 'high') { flood.castShadow = true; flood.shadow.mapSize.setScalar(1024); flood.shadow.bias = -.0008; flood.shadow.normalBias = .04; } g.add(flood, flood.target);
+  const door = new THREE.PointLight(0xffb672, 13, 16, 1.7); door.position.set(0, 2.3, 1.6); g.add(door);
+  const fire = new THREE.PointLight(0xff8436, 14, 16, 1.7); fire.position.set(fx, fy + 1.5, fz); g.add(fire);
+  const tent = new THREE.PointLight(0xffcc98, 9, 11, 1.7); tent.position.set(tx, ty + 2.2, tz); if (quality.name !== 'low') g.add(tent);
   for (const [x, z, r] of [[ex + .3, ez, 1.35], [fx, fz, .45], [tx, tz + .4, 1.0], [tx - 1.4, tz - 1.2, .9]]) blockers.push({ ...world(x, z), r });
   // Dispatch centre: antennas and emergency lighting on an ordinary building
   const Z = PLACES.leitstelle, zb = city.data.buildingAt(Z.x, Z.z) ?? [...city.data.near(Z.x, Z.z, 25)][0], zp = [], zy = zb.base + zb.height;
@@ -75,6 +75,6 @@ export function createSite(ctx, terrain, city) {
     group: g, world, front: world(0, 9), door: world(0, 2.6), yaw, node: nodeG, base: b.base,
     placeNode(x, z) { nodeG.position.set(x, terrain.heightAt(x, z), z); nodeG.visible = true; },
     collide(pos, r) { for (const o of blockers) { const dx = pos.x - o.x, dz = pos.z - o.z, k = r + o.r, d = Math.hypot(dx, dz) || .001; if (d < k) { pos.x += dx / d * (k - d); pos.z += dz / d * (k - d); } } return pos; },
-    update(dt, t) { flame.material.uniforms.t.value = t; fire.intensity = 26 + 7 * Math.sin(t * 9.1) * Math.sin(t * 5.3) + 4 * Math.sin(t * 17); beacon.visible = t % 2 < 1.1; led.visible = t % 1.6 < .25; },
+    update(dt, t) { flame.material.uniforms.t.value = t; fire.intensity = 13 + 3.5 * Math.sin(t * 9.1) * Math.sin(t * 5.3) + 2 * Math.sin(t * 17); beacon.visible = t % 2 < 1.1; led.visible = t % 1.6 < .25; },
   };
 }

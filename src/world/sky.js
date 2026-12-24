@@ -7,8 +7,8 @@ const HAZE = new THREE.Color(0x141a23);
 export function createSky(ctx) {
   const { scene, camera, quality, rng } = ctx;
   scene.fog = new THREE.FogExp2(HAZE, 1.35 / quality.viewDistance);
-  const hemi = new THREE.HemisphereLight(0x66758c, 0x23262c, 0.62); scene.add(hemi);
-  const moon = new THREE.DirectionalLight(0xc3d0e4, 1.15);
+  const hemi = new THREE.HemisphereLight(0x8194b4, 0x3a4048, 1.0); scene.add(hemi);
+  const moon = new THREE.DirectionalLight(0xbfd0ee, 1.25);
   moon.castShadow = quality.shadows;
   if (quality.shadows) { moon.shadow.mapSize.setScalar(2048); const c = moon.shadow.camera; c.left = c.bottom = -70; c.right = c.top = 70; c.near = 10; c.far = 420; moon.shadow.bias = -0.0006; moon.shadow.normalBias = 0.35; }
   scene.add(moon, moon.target);

@@ -8,6 +8,7 @@ import { loadCity } from './world/city.js';
 import { createSky } from './world/sky.js';
 import { createSite } from './world/site.js';
 import { createScene } from './world/scene.js';
+import { createLook } from './world/look.js';
 import { PLACES } from './world/places.js';
 import { createNetwork } from './radio/network.js';
 import { createAudio } from './audio/audio.js';
@@ -45,6 +46,7 @@ async function boot() {
   mark('city');
   const site = createSite(ctx, terrain, city), scenery = await createScene(ctx, { terrain, city, site }); ui.setLoading(0.5);
   mark('scene');
+  const look = createLook(ctx, { terrain, city, site, sky });
   const player = createPlayer(ctx, { terrain, collide: (p, r) => scenery.collide(site.collide(city.collide(p, r), r), r) });
   const start = site.world(3, 18), begin = () => player.place(start.x, start.z, site.yaw + 0.1);
   begin();
@@ -104,7 +106,7 @@ async function boot() {
       player.update(dt); if (!ui.blocked || story.state !== 'done') story.update(dt); sense();
       if ((saveIn -= dt) < 0) { saveIn = 5; save(); }
     }
-    scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos); sky.update(dt, time, player.pos); site.update(dt, time);
+    scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos); sky.update(dt, time, player.pos); site.update(dt, time); look.update(dt, time, player.pos);
     const g = dist(site.front); audio.ambience({ generator: Math.max(0, 1 - g / 70) ** 1.6, wind: 0.35 + Math.min(0.5, player.pos.y / 160) });
     ui.update({ player: { x: player.pos.x, z: player.pos.z, heading: -player.yaw } });
     renderer.info.reset(); renderer.clear(); sky.renderBack(renderer); renderer.render(scene, camera);
