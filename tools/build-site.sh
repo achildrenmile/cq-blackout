@@ -1,10 +1,26 @@
 #!/bin/bash
-# Flat build for the Cloudflare dashboard, whose upload drops subfolders. Usage: tools/build-site.sh <empty output dir>
+# Flat build for the Cloudflare dashboard. Its upload drops subfolders and may serve .js and .css as
+# application/octet-stream, which browsers refuse, so script and style go into index.html.
+# Usage: tools/build-site.sh <empty output dir>
 set -euo pipefail
-out=$(realpath -m "$1"); tmp=$(mktemp -d); cd "$(dirname "$0")/.."
-npx vite build --base ./ --assetsDir . --outDir "$tmp" --emptyOutDir >/dev/null
+out=$(realpath -m "$1"); tmp=$(mktemp -d); trap 'rm -r "$tmp"' EXIT; cd "$(dirname "$0")/.."
 mkdir -p "$out"
 [ -z "$(ls -A "$out")" ] || { echo "output directory is not empty: $out" >&2; exit 1; }
-while IFS= read -r f; do rel=${f#"$tmp"/}; cp "$f" "$out/${rel//\//-}"; done < <(find "$tmp" -type f)
-sed -i -E 's#(data|models/people)/#\1-#g; s#models/people-#models-people-#g' "$out"/index-*.js
-rm -r "$tmp"; ls -la "$out"
+CQ_SINGLE=1 npx vite build --base ./ --assetsDir . --outDir "$tmp" --emptyOutDir --logLevel error
+python3 - "$tmp" "$out" <<'PY'
+import re, shutil, sys
+from pathlib import Path
+tmp, out = map(Path, sys.argv[1:])
+js, css, html = list(tmp.glob('*.js')), list(tmp.glob('*.css')), (tmp / 'index.html').read_text()
+assert len(js) == 1 and len(css) == 1, f'expected one script and one style: {js} {css}'
+code = js[0].read_text()
+for f in sorted(p for p in tmp.rglob('*') if p.is_file() and p.parent != tmp):
+    shutil.copy(f, out / '-'.join(f.relative_to(tmp).parts))
+code = re.sub(r'\bdata/(?=[\w$]+\.(?:bin|png))', 'data-', code).replace('models/people/', 'models-people-')
+code = re.sub(r'</(?=script)', r'<\\/', code, flags=re.I).replace('<!--', r'<\!--')
+html, a = re.subn(r'<script type="module"[^>]*></script>', '', html)
+html, b = re.subn(r'<link rel="stylesheet"[^>]*>', lambda m: '<style>' + css[0].read_text() + '</style>', html)
+assert a == b == 1
+(out / 'index.html').write_text(html.replace('</body>', '<script type="module">' + code + '</script></body>'))
+PY
+ls -la "$out"
