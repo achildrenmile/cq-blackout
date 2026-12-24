@@ -1,0 +1,32 @@
+// Which sentences are spoken, by whom, and in which file. Used by the game, by tools/voice and by the test.
+
+const VOICES = { mentor: 'gerti', dispatch: 'leitstelle' };
+const BY_NAME = [['Moser', 'moser'], ['Jakob', 'jakob'], ['Petek', 'petek']];
+// Residents and helpers stand in front of you, except in these dialogs, where they call on the radio.
+const CALLS = ['blankets', 'lift'];
+
+/** -> [{ id, text, voice, radio }], file: voice/<id>.mp3 */
+export function voiceLines({ DIALOGS, REQUESTS, FIELDS, PHRASES }) {
+  const list = [];
+  const add = (id, text, voice, radio) => list.push({ id, text, voice, radio });
+  const who = (d) => VOICES[d.role] ?? BY_NAME.find(([name]) => d.speaker.includes(name))[1];
+  for (const [id, d] of Object.entries(DIALOGS)) {
+    const radio = d.role in VOICES || CALLS.includes(id);
+    d.lines.forEach((text, i) => add(`${id}-${i}`, text, who(d), radio));
+  }
+  for (const [id, r] of Object.entries(REQUESTS)) {
+    const d = Object.values(DIALOGS).find((e) => e.hub === id);
+    for (const q of r.questions ?? []) q.lines.forEach((text, i) => add(`${id}-${q.id}-${i}`, text, who(d), false));
+  }
+  // The dispatch centre on voice radio. day1.js puts its questions together from these sentences.
+  PHRASES.forEach((text, i) => add(`leitstelle-${i}`, text, 'leitstelle', true));
+  for (const f of FIELDS) add(`leitstelle-${f.id}`, f.ask, 'leitstelle', true);
+  return list;
+}
+
+/** Fixed sentences of the dispatch centre in src/story/day1.js; the test checks that they are still there. */
+export const PHRASES = [
+  'Hier Leitstelle. Senden Sie Ihre Meldung, kommen.',
+  'Da fehlt uns noch etwas.',
+  'Das ist uns noch nicht klar, bitte prüfen Sie es.',
+];

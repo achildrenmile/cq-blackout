@@ -1,0 +1,90 @@
+"""Speaks every line of the game once, offline, and writes public/voice/<id>.mp3.
+
+python tools/voice/generate.py [--engine pocket|qwen] [--only id,id] [--voice gerti] [--force] [--takes 4]
+
+Only new or changed lines are generated. Each take is transcribed with Whisper; the first take without
+an error wins, otherwise the best one. tools/voice/README.md explains the setup.
+"""
+import argparse, json, re, subprocess, sys, tempfile, time
+from pathlib import Path
+import numpy as np
+import soundfile as sf
+sys.path.insert(0, str(Path(__file__).parent))
+import hear
+
+HERE = Path(__file__).parent; ROOT = HERE.parents[1]; OUT = ROOT / 'public/voice'
+MANIFEST = HERE / 'manifest.json'
+
+def spoken(text):
+    for a, b in json.loads((HERE / 'spoken.json').read_text()).items(): text = re.sub(rf'(?<!\w){re.escape(a)}(?!\w)', b, text)
+    return text
+
+class Pocket:
+    """Kyutai Pocket TTS, library voices only."""
+    VOICES = dict(gerti='caro_davy', moser='anna', jakob='marius', leitstelle='peter_yearsley', petek='bill_boerst')
+    def __init__(self):
+        from pocket_tts import TTSModel
+        self.model = TTSModel.load_model(language='german_24l'); self.rate = self.model.sample_rate; self.states = {}
+    def speak(self, voice, text, seed):
+        import torch
+        torch.manual_seed(seed)
+        if voice not in self.states: self.states[voice] = self.model.get_state_for_audio_prompt(self.VOICES[voice])
+        return self.model.generate_audio(self.states[voice], text).numpy()
+
+class Qwen:
+    """Qwen3-TTS. voices/<name>.wav is a synthetic voice made by design.py; it keeps the speaker the same in all lines."""
+    def __init__(self):
+        import torch
+        from qwen_tts import Qwen3TTSModel
+        self.model = Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-0.6B-Base', device_map='cpu', dtype=torch.float32); self.rate = 24000; self.prompts = {}
+        self.voices = json.loads((HERE / 'voices.json').read_text())
+    def speak(self, voice, text, seed):
+        import torch
+        torch.manual_seed(seed)
+        if voice not in self.prompts: self.prompts[voice] = self.model.create_voice_clone_prompt(ref_audio=str(HERE / 'voices' / f'{voice}.wav'), ref_text=self.voices[voice]['text'])
+        wav, self.rate = self.model.generate_voice_clone(text=text, language='German', voice_clone_prompt=self.prompts[voice], max_new_tokens=12 * 16)
+        return wav[0]
+
+def trim(a, rate, floor=0.012, pad=0.05):
+    n = int(rate * 0.02); level = np.array([np.sqrt((a[i:i + n] ** 2).mean()) for i in range(0, len(a) - n, n)])
+    loud = np.flatnonzero(level > floor * max(1e-6, level.max()) * 4)
+    return a[max(0, int(loud[0] * n - pad * rate)):int((loud[-1] + 1) * n + 2 * pad * rate)]
+
+def encode(a, rate, target):
+    """Same loudness for every line (-17 LUFS), short fades, mono MP3."""
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = f'{tmp}/a.wav'; sf.write(wav, a, rate); d = len(a) / rate
+        base = f'highpass=f=60,afade=t=in:d=0.01,afade=t=out:st={d - 0.03:.3f}:d=0.03'
+        log = subprocess.run(['ffmpeg', '-hide_banner', '-i', wav, '-af', base + ',ebur128', '-f', 'null', '-'], capture_output=True, text=True, check=True).stderr
+        gain = -17 - float(re.findall(r'I:\s+(-?[\d.]+) LUFS', log)[-1])
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', f'{base},volume={gain:.2f}dB,alimiter=limit=0.89:level=0', '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '48k', '-map_metadata', '-1', target], check=True)
+
+def main():
+    p = argparse.ArgumentParser(); p.add_argument('--engine', default='pocket', choices=['pocket', 'qwen']); p.add_argument('--only', default=''); p.add_argument('--voice', default=''); p.add_argument('--force', action='store_true'); p.add_argument('--takes', type=int, default=4); p.add_argument('--quick', action='store_true', help='one take, not checked'); p.add_argument('--seed', type=int, default=1)
+    o = p.parse_args(); OUT.mkdir(parents=True, exist_ok=True)
+    lines = json.loads(subprocess.run(['node', str(HERE / 'lines.mjs')], capture_output=True, text=True, check=True).stdout)
+    done = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
+    ids = {l['id'] for l in lines}; done = {k: v for k, v in done.items() if k in ids}
+    for f in OUT.glob('*.mp3'):
+        if f.stem not in ids: f.unlink()
+    only = set(filter(None, o.only.split(','))); engine = None
+    for l in lines:
+        want = {'text': l['text'], 'spoken': spoken(l['text']), 'voice': l['voice'], 'engine': o.engine}; have = done.get(l['id'], {})
+        if (only and l['id'] not in only) or (o.voice and l['voice'] not in o.voice.split(',')): continue
+        if not o.force and (OUT / f"{l['id']}.mp3").exists() and all(have.get(k) == v for k, v in want.items()): continue
+        engine = engine or dict(pocket=Pocket, qwen=Qwen)[o.engine](); best = None; t = time.time()
+        for seed in range(o.seed, o.seed + (1 if o.quick else o.takes)):
+            a = trim(np.asarray(engine.speak(l['voice'], want['spoken'], seed), dtype=np.float32), engine.rate)
+            heard = l['text']
+            if not o.quick:
+                with tempfile.NamedTemporaryFile(suffix='.wav') as f: sf.write(f.name, a, engine.rate); heard = hear.hear(f.name)
+            ref, hyp = hear.norm(l['text']), hear.norm(heard); errors = hear.dist(ref, hyp); pace = len(l['text']) / (len(a) / engine.rate)
+            score = errors + (5 if not 7 < pace < 24 else 0)  # a take that drags or races is a failed one
+            if best is None or score < best[0]: best = (score, a, seed, heard, errors, pace)
+            if score == 0: break
+        encode(best[1], engine.rate, str(OUT / f"{l['id']}.mp3"))
+        done[l['id']] = {**want, 'seed': best[2], **({} if o.quick else {'heard': best[3]})}
+        MANIFEST.write_text(json.dumps({l['id']: done[l['id']] for l in lines if l['id'] in done}, ensure_ascii=False, indent=1) + '\n')
+        print(f"{l['id']:22} errors {best[4]} pace {best[5]:.0f} take {best[2]} {time.time() - t:.0f}s {best[3] if best[4] else ''}", flush=True)
+
+if __name__ == '__main__': main()

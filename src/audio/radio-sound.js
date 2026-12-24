@@ -13,6 +13,4 @@ export function createRadioSound(bus, audio) {
     if (e.status === 'keine Antwort') { if (mode === 'pmr') hiss(0, 1200); else audio.beep('error'); }
     if (e.status === 'bestätigt' || e.status === 'verbunden') audio.beep('ack');
   });
-  // Somebody calls on the radio: the squelch opens briefly. The words are on screen.
-  bus.on('dialog', (d) => { if (['mentor', 'dispatch', 'leitstelle'].includes(d.role)) hiss(0.9, 150); });
 }

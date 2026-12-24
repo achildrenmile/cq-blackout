@@ -19,7 +19,8 @@ Vite + three.js (WebGLRenderer), plain ES modules, no framework, no server logic
 | `world/places.js` | `PLACES` | named spots `{ id, name, x, z }`: `leuchtturm`, `kreuzbergl`, `leitstelle` |
 | `radio/propagation.js` | `link(a, b, env, opts)` | pure. `a,b = {x,z,h}` (antenna metres above ground), `env = {groundAt, clutterAt}`. Returns `{ distance, rssi, margin, quality 0..1, los, fresnel 0..1, worst:{x,z,excess}, ok }` |
 | `radio/network.js` | `createNetwork(env)` | nodes and routes: `addNode`, `removeNode`, `route(fromId,toId,mode)` -> `{ok, path, weakest}` |
-| `audio/audio.js` | `createAudio()` | `unlock()`, `setNoise(quality)`, `squelch()`, `ptt(on)`, `beep(kind)`, `ambience(opts)`, `step(surface)`, `setMuted(b)` |
+| `audio/audio.js` | `createAudio()` | `unlock()`, `setNoise(quality)`, `squelch()`, `ptt(on)`, `beep(kind)`, `ambience(opts)`, `step(surface)`, `setMuted(b)`, `say(bytes, {radio})` (one line, stops the previous one, ducks the ambience, resolves when it is over), `hush()` |
+| `audio/voice.js` | `createVoice(bus, audio, {lines})` | plays the recorded line for what is on screen; `voice-lines.js` lists every line with id, speaker and radio or face to face |
 | `story/day1.js` | `createDay1(api)` | data-driven state machine, no DOM, no three.js; testable in Node |
 | `ui/ui.js` | `createUI(bus)` | all DOM: HUD, dialogs, message form, radio panel, logbook, map, touch controls, pause, credits |
 | `people/people.js` | `createPeople(ctx, terrain)` | `spawn({id,role,x,z,facing})`, `setAction(id, 'idle'|'walk'|'talk'|'carry')`, `walkTo(id,x,z)`, `update` |
@@ -41,6 +42,7 @@ Bus events
 Node ids in the network: `leuchtturm`, `leitstelle`, `player`, `kreuzbergl` (after placing).
 
 Added while building
+- UI -> audio: `dialog:line {text, next:[]}` whenever a line appears on screen.
 - to the UI: `clock {text}`, `prompt {text|null}`, `log:reset`; from the UI: `ui:start {continue}`, `ui:restart`, `radio:ptt {on}`; `player:step` from the player.
 - `radio:state` also carries `phase, battery, messages, current, readback`; `form:open` also `title, values, question, problems`. Replayed events after a restore have `restored: true`.
 - `world/scene.js` directs people and vehicles, `world/site.js` builds the Leuchtturm yard, `world/routes.js` finds the road for the vehicles, `world/places.js` holds the mission spots. `test/world.test.js` proves that the mission needs the relay: change a spot and run it.

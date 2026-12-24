@@ -1,0 +1,14 @@
+# Voices
+
+`public/voice/<id>.mp3` holds one file per spoken line. The lines come from `src/audio/voice-lines.js`, which reads `src/story/day1-content.js`. After changing a text, run the generator again; it only makes new or changed lines and removes files without a line. `npm test` fails until that is done.
+
+```sh
+uv venv -p 3.12 ~/.cache/cq-voice/small
+uv pip install -p ~/.cache/cq-voice/small/bin/python --torch-backend cpu pocket-tts faster-whisper soundfile "tokenizers<1"
+~/.cache/cq-voice/small/bin/python tools/voice/generate.py                 # new and changed lines
+~/.cache/cq-voice/small/bin/python tools/voice/generate.py --only intro-0 --force --seed 9
+~/.cache/cq-voice/small/bin/python tools/voice/check.py public/voice       # word error rate per speaker
+```
+
+- `spoken.json`: how a word is written for the model when it would mispronounce it. The text on screen stays as it is.
+- `manifest.json`: text, spoken form, take and what Whisper understood, per line.

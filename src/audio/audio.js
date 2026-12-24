@@ -1,4 +1,4 @@
-// All sound is synthesised with Web Audio, there are no audio files.
+// Every sound except speech is synthesised with Web Audio. Speech comes as audio files through say().
 //
 // createAudio() may be called before any user gesture: it creates no AudioContext. Noise,
 // ambience and mute are remembered and start with unlock(); one-shot sounds before that are
@@ -18,6 +18,8 @@ export function createAudio(opts = {}) {
   let noiseQuality = null; // null = squelch closed
   let transmitting = false;
   const ambient = { generator: 0, wind: 0 };
+  let speech = null; // the line being spoken
+  let speechId = 0;
 
   // ---- graph ----
 
@@ -95,8 +97,20 @@ export function createAudio(opts = {}) {
     const popGain = gain(0, receive);
     loop(crackle, filter('bandpass', 1500, 0.8, popGain));
 
+    // Voices. Radio: band limit with some presence and faint noise. Face to face: only rumble removed.
+    const nearVoice = gain(1.25, filter('highpass', 70, 0.7, master));
+    const presence = filter('peaking', 2000, 0.8, filter('lowpass', 3500, 0.7, master));
+    presence.gain.value = 4;
+    const speaker = filter('highpass', 320, 0.7, presence);
+    const radioVoice = gain(1.5, speaker);
+    const carrier = gain(0, speaker);
+    loop(white, filter('highpass', 900, 0.5, carrier));
+
+    // Ambience goes through one gain that ducks while somebody speaks.
+    const bed = gain(1, master);
+
     // Distant generator: 25 Hz firing rate with overtones, dulled by distance.
-    const generator = gain(0, master);
+    const generator = gain(0, bed);
     const exhaust = gain(0.8, filter('lowpass', 420, 0.5, generator));
     lfo(0.23, 0.08, exhaust.gain);
     const engine = ctx.createOscillator();
@@ -109,7 +123,7 @@ export function createAudio(opts = {}) {
     loop(white, filter('bandpass', 180, 0.8, gain(0.25, exhaust)), 0.5);
 
     // Wind: a low body and a thin whistle, both moving slowly.
-    const wind = gain(0, master);
+    const wind = gain(0, bed);
     const body = filter('lowpass', 320, 0.8, gain(0.7, wind));
     lfo(0.07, 130, body.frequency);
     loop(white, body, 0.8);
@@ -119,7 +133,7 @@ export function createAudio(opts = {}) {
     lfo(0.053, 0.09, whistleGain.gain);
     loop(white, whistle);
 
-    out = { mute, master, receive, white, hissGain, hissThin, popGain, generator, wind };
+    out = { mute, master, receive, white, hissGain, hissThin, popGain, generator, wind, bed, nearVoice, radioVoice, carrier };
   }
 
   // Click-free move of a parameter to a value.
@@ -225,6 +239,32 @@ export function createAudio(opts = {}) {
     freeAfter(o, g);
   }
 
+  // ---- speech ----
+
+  const click = (t, on) => {
+    burst(t, { frequency: on ? 1900 : 1500, Q: 1.5, level: 0.2, attack: 0.001, decay: 0.02 });
+    if (!on) burst(t + 0.01, { type: 'highpass', frequency: 700, Q: 0.5, level: 0.05, attack: 0.004, decay: 0.07 });
+  };
+
+  function endSpeech(finished) {
+    const s = speech;
+    if (!s) return;
+    speech = null;
+    if (running()) {
+      const t = ctx.currentTime;
+      s.source.onended = null;
+      if (!finished) {
+        glide(s.level.gain, 0, 0.012);
+        try { s.source.stop(t + 0.08); } catch { /* already over */ }
+      }
+      setTimeout(() => { s.source.disconnect(); s.level.disconnect(); }, 200);
+      if (s.radio) { glide(out.carrier.gain, 0, 0.01); click(t, false); }
+      out.bed.gain.cancelScheduledValues?.(t);
+      out.bed.gain.setTargetAtTime(1, t + 0.25, 0.5);
+    }
+    s.done(finished);
+  }
+
   // ---- public API ----
 
   return {
@@ -241,7 +281,12 @@ export function createAudio(opts = {}) {
         if (!ctx) {
           const Context = globalThis.AudioContext ?? globalThis.webkitAudioContext;
           if (!opts.context && !Context) return false;
+          // iOS: play like a video, not like a ringtone, so the silent switch does not mute the game.
+          try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* old browser */ }
           ctx = opts.context ?? new Context({ latencyHint: 'interactive' });
+          // iOS stops the context after a call or a lock screen; the next touch brings it back.
+          const wake = () => { if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume()?.catch?.(() => {}); };
+          if (!opts.context) for (const type of ['pointerup', 'touchend', 'keydown']) globalThis.addEventListener?.(type, wake, { passive: true });
           build();
           applyNoise();
           applyAmbience();
@@ -269,6 +314,48 @@ export function createAudio(opts = {}) {
       if (!running()) return;
       applyNoise();
       burst(ctx.currentTime, { type: 'highpass', frequency: 400, Q: 0.5, level: 0.12, attack: 0.004, decay: 0.09, target: out.receive });
+    },
+
+    /**
+     * Speaks one line and stops the previous one. data: ArrayBuffer (or a promise of it) of an audio file.
+     * -> Promise<boolean>, true when the line was heard to its end. Never rejects: no file, no voice.
+     */
+    async say(data, { radio = false } = {}) {
+      this.hush();
+      const id = speechId;
+      let buffer;
+      try {
+        const bytes = await data;
+        if (!bytes || !running() || id !== speechId) return false;
+        buffer = await ctx.decodeAudioData(bytes.slice(0)); // decoding empties the array, the caller may keep it
+      } catch (error) {
+        console.warn('Voice line cannot be played', error);
+        return false;
+      }
+      if (!running() || id !== speechId) return false;
+      const t = ctx.currentTime;
+      const lead = radio ? 0.09 : 0.03;
+      const level = gain(1, radio ? out.radioVoice : out.nearVoice);
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(level);
+      glide(out.bed.gain, 0.22, 0.08);
+      if (radio) { click(t, true); glide(out.carrier.gain, 0.006, 0.01); }
+      return new Promise((done) => {
+        speech = { source, level, radio, done };
+        source.onended = () => endSpeech(true);
+        source.start(t + lead);
+      });
+    },
+
+    /** Stops the spoken line, also one that is still loading. */
+    hush() {
+      speechId++;
+      endSpeech(false);
+    },
+
+    get speaking() {
+      return speech !== null;
     },
 
     /** Push-to-talk click. While pressed the receiver is silent, as on a real handheld. No roger beep. */
@@ -335,6 +422,8 @@ export function createAudio(opts = {}) {
 
     /** Stops everything and releases the audio device. */
     dispose() {
+      speechId++;
+      endSpeech(false);
       if (ctx && ctx.state !== 'closed') ctx.close?.();
       out = null;
     },

@@ -289,6 +289,7 @@ export function createUI(bus, options = {}) {
   function renderLine() {
     shownAt = performance.now();
     dlgLine.textContent = talk.lines[talk.i];
+    bus.emit('dialog:line', { text: talk.lines[talk.i], next: talk.lines.slice(talk.i + 1) });
     const last = talk.i >= talk.lines.length - 1;
     dlgChoices.replaceChildren(...(last
       ? talk.choices.map((c, i) => h('button', { type: 'button', onclick: () => choose(c.id) }, h('kbd', {}, i + 1), h('span', {}, c.label)))

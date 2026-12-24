@@ -1,0 +1,431 @@
+{
+ "intro-0": {
+  "text": "Funkbrücke 7 von Funkbrücke 1. Servus, hörst mich? Ich bin die Gerti.",
+  "spoken": "Funkbrücke sieben von Funkbrücke eins. Servus, hörst mich? Ich bin die Gerti.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1,
+  "heard": "Funkbrücke sieben von Funkbrücke eins. Servus, hörst mich? Ich bin die Gerti."
+ },
+ "intro-1": {
+  "text": "Seit dem Nachmittag ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.",
+  "spoken": "Seit dem Nachmittag ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1,
+  "heard": "Seit dem Nachmittag ist der Strom weg, in der ganzen Stadt, Telefon und Internet auch."
+ },
+ "intro-2": {
+  "text": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
+  "spoken": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "introNervous-0": {
+  "text": "War ich beim ersten Mal auch. Eins nach dem andern: zuhören, aufschreiben, weitersagen.",
+  "spoken": "War ich beim ersten Mal auch. Eins nach dem andern: zuhören, aufschreiben, weitersagen.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "introNervous-1": {
+  "text": "Mehr ist es nicht. Und keiner macht das allein.",
+  "spoken": "Mehr ist es nicht. Und keiner macht das allein.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "introTask-0": {
+  "text": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.",
+  "spoken": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "introTask-1": {
+  "text": "Da wartet eine Frau Moser. Red bitte mit ihr.",
+  "spoken": "Da wartet eine Frau Moser. Red bitte mit ihr.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "moser-0": {
+  "text": "Sind Sie vom Funk? Gott sei Dank.",
+  "spoken": "Sind Sie vom Funk? Gott sei Dank.",
+  "voice": "moser",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "moser-1": {
+  "text": "Mein Vater braucht sein Insulin, und ich erreich niemanden.",
+  "spoken": "Mein Vater braucht sein Insulin, und ich erreich niemanden.",
+  "voice": "moser",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "moserMore-0": {
+  "text": "Was müssen Sie noch wissen?",
+  "spoken": "Was müssen Sie noch wissen?",
+  "voice": "moser",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "composed-0": {
+  "text": "Hast alles aufgeschrieben? Dann ruf die Leitstelle.",
+  "spoken": "Hast alles aufgeschrieben? Dann ruf die Leitstelle.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "composed-1": {
+  "text": "Erst anrufen, dann auf Antwort warten, dann die Meldung. Sie lesen dir alles zurück, und du passt auf, ob es stimmt.",
+  "spoken": "Erst anrufen, dann auf Antwort warten, dann die Meldung. Sie lesen dir alles zurück, und du passt auf, ob es stimmt.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "advice-0": {
+  "text": "Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Kreuzbergl dazwischen.",
+  "spoken": "Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Kreuzbergl dazwischen.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "advice-1": {
+  "text": "Durch den Berg kommen wir nicht. Also gehen wir oben drüber.",
+  "spoken": "Durch den Berg kommen wir nicht. Also gehen wir oben drüber.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "advice-2": {
+  "text": "Im Leuchtturm steht eine kleine Box mit Antenne, ein Mesh-Node. Der gibt Textnachrichten weiter, von einem Gerät zum nächsten.",
+  "spoken": "Im Leuchtturm steht eine kleine Box mit Antenne, ein Mesch-Noud. Der gibt Textnachrichten weiter, von einem Gerät zum nächsten.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "advice-3": {
+  "text": "Nimm ihn mit und stell ihn oben auf den Kreuzbergl.",
+  "spoken": "Nimm ihn mit und stell ihn oben auf den Kreuzbergl.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "adviceWhy-0": {
+  "text": "Weil man von oben auf beide Seiten sieht. Wo du hinschauen kannst, kommt meistens auch der Funk hin.",
+  "spoken": "Weil man von oben auf beide Seiten sieht. Wo du hinschauen kannst, kommt meistens auch der Funk hin.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "adviceWhy-1": {
+  "text": "Frau Moser bleibt inzwischen im Warmen. Der Jakob macht ihr einen Tee.",
+  "spoken": "Frau Moser bleibt inzwischen im Warmen. Der Jakob macht ihr einen Tee.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "blankets-0": {
+  "text": "Funkbrücke 7, da ist der Jakob vom Leuchtturm. Ich hab auch was für die Leitstelle.",
+  "spoken": "Funkbrücke sieben, da ist der Jakob vom Leuchtturm. Ich hab auch was für die Leitstelle.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "blankets-1": {
+  "text": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten zwanzig Decken hierher.",
+  "spoken": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten zwanzig Decken hierher.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "blankets-2": {
+  "text": "Pressiert nicht so wie das Insulin. Im Lauf der Nacht reicht.",
+  "spoken": "Pressiert nicht so wie das Insulin. Im Lauf der Nacht reicht.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "placeFail-0": {
+  "text": "Der Node läuft, aber er sieht die andere Seite noch nicht.",
+  "spoken": "Der Noud läuft, aber er sieht die andere Seite noch nicht.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "placeFail-1": {
+  "text": "Geh ein Stück weiter hinauf, weg von den Bäumen, und probier es noch einmal.",
+  "spoken": "Geh ein Stück weiter hinauf, weg von den Bäumen, und probier es noch einmal.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "placed-0": {
+  "text": "Da ist er! Ich seh deinen Node, und die Leitstelle sieht ihn auch.",
+  "spoken": "Da ist er! Ich seh deinen Noud, und die Leitstelle sieht ihn auch.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "placed-1": {
+  "text": "Schalt dein Gerät auf Mesh und schick das Insulin zuerst. Dringendes geht vor.",
+  "spoken": "Schalt dein Gerät auf Mesch und schick das Insulin zuerst. Dringendes geht vor.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "relay-0": {
+  "text": "Du, ich bin inzwischen aufs Parkhausdach hinauf. Von da hör ich dich und die Leitstelle.",
+  "spoken": "Du, ich bin inzwischen aufs Parkhausdach hinauf. Von da hör ich dich und die Leitstelle.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "relay-1": {
+  "text": "Sende ganz normal, ich geb alles Wort für Wort weiter. Das heißt Relais und ist ganz üblich.",
+  "spoken": "Sende ganz normal, ich geb alles Wort für Wort weiter. Das heißt Relais und ist ganz üblich.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "missedSlip-0": {
+  "text": "Wart kurz. Leg deinen Zettel daneben und lies noch einmal Zeile für Zeile.",
+  "spoken": "Wart kurz. Leg deinen Zettel daneben und lies noch einmal Zeile für Zeile.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "missedSlip-1": {
+  "text": "Da ist was anders angekommen. Macht nichts, genau dafür lesen sie es zurück.",
+  "spoken": "Da ist was anders angekommen. Macht nichts, genau dafür lesen sie es zurück.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "dispatchInsulin-0": {
+  "text": "Funkbrücke 7, wir haben entschieden: Ein Rettungswagen bringt das Insulin.",
+  "spoken": "Funkbrücke sieben, wir haben entschieden: Ein Rettungswagen bringt das Insulin.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "dispatchInsulin-1": {
+  "text": "Er holt Frau Moser beim Leuchtturm ab und fährt mit ihr zum Vater. Bitte sagen Sie es ihr.",
+  "spoken": "Er holt Frau Moser beim Leuchtturm ab und fährt mit ihr zum Vater. Bitte sagen Sie es ihr.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "dispatchBlankets-0": {
+  "text": "Decken sind eingeteilt. Zwanzig Stück gehen mit dem nächsten Fahrzeug zum Leuchtturm Mitte.",
+  "spoken": "Decken sind eingeteilt. Zwanzig Stück gehen mit dem nächsten Fahrzeug zum Leuchtturm Mitte.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "dispatchLift-0": {
+  "text": "Die Feuerwehr ist zum Sonnwendhof unterwegs.",
+  "spoken": "Die Feuerwehr ist zum Sonnwendhof unterwegs.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "dispatchLift-1": {
+  "text": "Sagen Sie Herrn Petek bitte: am Lift nichts selber versuchen, nur mit den Leuten reden.",
+  "spoken": "Sagen Sie Herrn Petek bitte: am Lift nichts selber versuchen, nur mit den Leuten reden.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "lift-0": {
+  "text": "Hallo? Hört mich wer? Das ist das Funkgerät von meiner Enkelin.",
+  "spoken": "Hallo? Hört mich wer? Das ist das Funkgerät von meiner Enkelin.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "lift-1": {
+  "text": "Bei uns im Sonnwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen.",
+  "spoken": "Bei uns im Sonnwendhof, Stiege zwei, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "lift-2": {
+  "text": "Sie sollten heut noch heraus. Ich steh vor der Tür und red mit ihnen.",
+  "spoken": "Sie sollten heut noch heraus. Ich steh vor der Tür und red mit ihnen.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "arriveInsulin-0": {
+  "text": "Der Wagen ist da! Sie haben das Insulin mit, und ich darf gleich mitfahren.",
+  "spoken": "Der Wagen ist da! Sie haben das Insulin mit, und ich darf gleich mitfahren.",
+  "voice": "moser",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "arriveInsulin-1": {
+  "text": "Der Papa wird schauen. Danke Ihnen. Wirklich.",
+  "spoken": "Der Papa wird schauen. Danke Ihnen. Wirklich.",
+  "voice": "moser",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "arriveBlankets-0": {
+  "text": "Zwanzig Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut.",
+  "spoken": "Zwanzig Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "arriveBlankets-1": {
+  "text": "Magst einen Tee? Du schaust durchgefroren aus.",
+  "spoken": "Magst einen Tee? Du schaust durchgefroren aus.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "arriveLift-0": {
+  "text": "Funkbrücke 7, noch was Schönes: Im Sonnwendhof sind alle drei aus dem Lift heraußen.",
+  "spoken": "Funkbrücke sieben, noch was Schönes: Im Sonnwendhof sind alle drei aus dem Lift heraußen.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "arriveLift-1": {
+  "text": "Der Herr Petek hat für die Feuerwehr am Gaskocher Kaffee gemacht.",
+  "spoken": "Der Herr Petek hat für die Feuerwehr am Gaskocher Kaffee gemacht.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "arriveLift-2": {
+  "text": "Das war gute Arbeit heute. Setz dich hin und trink deinen Tee. Ich pass derweil auf den Funk auf.",
+  "spoken": "Das war gute Arbeit heute. Setz dich hin und trink deinen Tee. Ich pass derweil auf den Funk auf.",
+  "voice": "gerti",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "chatMoser-0": {
+  "text": "Haben Sie schon was gehört? Ich wart da, ich geh nirgends hin.",
+  "spoken": "Haben Sie schon was gehört? Ich wart da, ich geh nirgends hin.",
+  "voice": "moser",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "chatMoserSoon-0": {
+  "text": "Ein Wagen kommt? Ach, da fällt mir ein Stein vom Herzen.",
+  "spoken": "Ein Wagen kommt? Ach, da fällt mir ein Stein vom Herzen.",
+  "voice": "moser",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "insulin-who-0": {
+  "text": "Für meinen Vater. Karl Moser, achtundsiebzig ist er.",
+  "spoken": "Für meinen Vater. Karl Moser, achtundsiebzig ist er.",
+  "voice": "moser",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "insulin-who-1": {
+  "text": "Er wartet daheim, die Nachbarin sitzt bei ihm.",
+  "spoken": "Er wartet daheim, die Nachbarin sitzt bei ihm.",
+  "voice": "moser",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "insulin-what-0": {
+  "text": "Insulin, eine Packung. Seine ist aufgebraucht.",
+  "spoken": "Insulin, eine Packung. Seine ist aufgebraucht.",
+  "voice": "moser",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "insulin-what-1": {
+  "text": "Die Apotheke hat zu, und das Telefon geht ja nicht.",
+  "spoken": "Die Apotheke hat zu, und das Telefon geht ja nicht.",
+  "voice": "moser",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "insulin-where-0": {
+  "text": "Nebelgasse 14, im Erdgeschoß.",
+  "spoken": "Nebelgasse vierzehn, im Erdgeschoß.",
+  "voice": "moser",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "insulin-where-1": {
+  "text": "Den Schlüssel hab ich eingesteckt. Ich fahr mit, wenn mich wer mitnimmt.",
+  "spoken": "Den Schlüssel hab ich eingesteckt. Ich fahr mit, wenn mich wer mitnimmt.",
+  "voice": "moser",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "insulin-urgency-0": {
+  "text": "Heute Abend noch. Bis morgen warten geht nicht.",
+  "spoken": "Heute Abend noch. Bis morgen warten geht nicht.",
+  "voice": "moser",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "leitstelle-0": {
+  "text": "Hier Leitstelle. Senden Sie Ihre Meldung, kommen.",
+  "spoken": "Hier Leitstelle. Senden Sie Ihre Meldung, kommen.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "leitstelle-1": {
+  "text": "Da fehlt uns noch etwas.",
+  "spoken": "Da fehlt uns noch etwas.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "leitstelle-2": {
+  "text": "Das ist uns noch nicht klar, bitte prüfen Sie es.",
+  "spoken": "Das ist uns noch nicht klar, bitte prüfen Sie es.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "leitstelle-who": {
+  "text": "Wer braucht die Hilfe?",
+  "spoken": "Wer braucht die Hilfe?",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "leitstelle-what": {
+  "text": "Was genau wird gebraucht?",
+  "spoken": "Was genau wird gebraucht?",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "leitstelle-where": {
+  "text": "Wo genau?",
+  "spoken": "Wo genau?",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "leitstelle-count": {
+  "text": "Wie viele?",
+  "spoken": "Wie viele?",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1
+ },
+ "leitstelle-urgency": {
+  "text": "Wie dringend ist es?",
+  "spoken": "Wie dringend ist es?",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1
+ }
+}

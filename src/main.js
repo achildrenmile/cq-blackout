@@ -12,6 +12,9 @@ import { PLACES } from './world/places.js';
 import { createNetwork } from './radio/network.js';
 import { createAudio } from './audio/audio.js';
 import { createRadioSound } from './audio/radio-sound.js';
+import { createVoice } from './audio/voice.js';
+import { PHRASES, voiceLines } from './audio/voice-lines.js';
+import * as day1 from './story/day1-content.js';
 import { createDay1 } from './story/day1.js';
 import { createUI } from './ui/ui.js';
 
@@ -58,6 +61,7 @@ async function boot() {
   const body = () => { const n = net.getNode('player'), p = player.pos; if (!n || Math.hypot(n.x - p.x, n.z - p.z) > 1.5) net.addNode({ id: 'player', x: p.x, z: p.z, h: 1.6 }); };
   const story = createDay1({ bus, places: PLACES, playerPos: () => ({ x: player.pos.x, z: player.pos.z }), helpReady: () => scenery.helpReady('insulin'), route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
   const audio = createAudio(), sound = createRadioSound(bus, audio); audio.setMuted(!!prefs.muted);
+  const voice = createVoice(bus, audio, { lines: voiceLines({ ...day1, PHRASES }) });
 
   let playing = false, paused = false, nodeUp = false, near = null, promptText = null, saveIn = 3;
   const reset = () => { nodeUp = false; net.removeNode('kreuzbergl'); site.node.visible = false; scenery.reset(); };
@@ -113,7 +117,7 @@ async function boot() {
   await renderer.compileAsync(scene, camera).catch(() => {});
   mark('shaders');
   if (params.has('cam')) { const [x, z, yaw, pitch, up] = params.get('cam').split(',').map(Number); player.place(x, z, yaw); bus.emit('input:look', { dx: 0, dy: -(pitch || 0) / 0.0024 }); player.pos.y += (up || 1.7) - 1.7; }
-  renderer.setAnimationLoop(frame); ui.setLoading(1); mark('ready');
+  renderer.setAnimationLoop(frame); ui.setLoading(1); mark('ready'); voice.preload();
   if (params.has('test')) window.__cq = { ready: true, bus, player, story, ui, site, scenery, net, city, terrain, PLACES, audio, get stats() { const r = renderer.info.render; return { fps: +fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
 }
 boot().catch((e) => { console.error(e); ui.setLoading(0, 'Das Spiel konnte nicht geladen werden. Der Browser braucht WebGL 2 und eine Verbindung.'); });
