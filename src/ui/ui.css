@@ -245,3 +245,6 @@
   .cq-ui .toast { animation: cq-in .18s ease-out; }
   @keyframes cq-in { from { opacity: 0; transform: translateY(-6px); } }
 }
+
+.cq-ui .legal { margin: 14px 0 0; font-size: 13px; opacity: .8; }
+.cq-ui :is(.legal, .credits) a { color: inherit; text-underline-offset: 3px; }

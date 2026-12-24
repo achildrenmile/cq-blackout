@@ -142,6 +142,8 @@ export function createUI(bus, options = {}) {
   // ---- overlays ---------------------------------------------------------
   const overlay = (cls, label, ...children) => h('div', { class: `overlay ${cls}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': label, hidden: true }, ...children);
   const btn = (label, fn, cls) => h('button', { type: 'button', class: cls, onclick: fn }, label);
+  const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
+  const legal = () => [link('https://oeradio.at/impressum/', 'Impressum'), ' · ', link('https://oeradio.at/datenschutz/', 'Datenschutz'), ' · ', link('https://github.com/achildrenmile/cq-blackout', 'Quellcode auf GitHub')];
   const credits = () => h('div', { class: 'credits' },
     h('h3', {}, 'Wichtig'),
     h('p', {}, 'Alle Personen, Teams und Gebäude sind erfunden.'),
@@ -150,7 +152,9 @@ export function createUI(bus, options = {}) {
     h('p', {}, 'Geländedaten: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018, bereitgestellt im Rahmen von COPERNICUS durch die Europäische Union und die ESA'),
     h('p', {}, 'Kartendaten: © OpenStreetMap-Mitwirkende (ODbL)'),
     h('h3', {}, 'Software'),
-    h('p', {}, 'CQ Blackout und three.js stehen unter der MIT-Lizenz.'));
+    h('p', {}, 'CQ Blackout und three.js stehen unter der MIT-Lizenz.'),
+    h('h3', {}, 'Anbieter'),
+    h('p', {}, ...legal()));
 
   // "CQ" in Morse code: the call to everyone.
   const morse = h('div', { class: 'morse', 'aria-hidden': 'true' }, ...['-.-.', '--.-'].map((l) => h('span', {}, [...l].map((c) => h('i', { class: c === '-' ? 'dah' : 'dit' })))));
@@ -159,7 +163,7 @@ export function createUI(bus, options = {}) {
   const loadText = h('p', { class: 'load', role: 'status', hidden: true });
   const titleCredits = h('div', { class: 'sheet', hidden: true });
   const title = overlay('title', 'CQ Blackout', h('div', { class: 'title-inner' }, morse, h('h1', {}, 'CQ Blackout'), h('p', { class: 'tagline' }, 'Funk, bis die Lichter wieder angehen'),
-    loadText, h('div', { class: 'stack' }, continueBtn, startBtn, btn('Quellen und Hinweise', () => showCredits(titleCredits)))), titleCredits);
+    loadText, h('div', { class: 'stack' }, continueBtn, startBtn, btn('Quellen und Hinweise', () => showCredits(titleCredits))), h('p', { class: 'legal' }, ...legal())), titleCredits);
 
   const dlgName = h('b');
   const dlgRole = h('span');

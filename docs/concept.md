@@ -1,6 +1,6 @@
 # CQ Blackout – concept and requirements
 
-Status: requirements interview in progress, started 2026-12-24. No code yet. Lines marked ANNAHME are assumptions still to be confirmed; OPEN items are undecided.
+Status: requirements confirmed on 2026-12-24, day-1 prototype built. Lines marked ANNAHME are assumptions still to be confirmed; OPEN items are undecided.
 
 ## Goal
 - A 3D adventure/RPG in a realistic world, built around a **blackout**: power, mobile network and internet are down, and radio operators help (2026-12-24).

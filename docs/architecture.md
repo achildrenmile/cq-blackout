@@ -39,3 +39,9 @@ Bus events
 - game -> world: `help:dispatched {requestId}`, `help:arrived {requestId}`, `node:placed {x,z}`
 - world -> game: `player:near {id}`, `player:interact {id}`
 Node ids in the network: `leuchtturm`, `leitstelle`, `player`, `kreuzbergl` (after placing).
+
+Added while building
+- to the UI: `clock {text}`, `prompt {text|null}`, `log:reset`; from the UI: `ui:start {continue}`, `ui:restart`, `radio:ptt {on}`; `player:step` from the player.
+- `radio:state` also carries `phase, battery, messages, current, readback`; `form:open` also `title, values, question, problems`. Replayed events after a restore have `restored: true`.
+- `world/scene.js` directs people and vehicles, `world/site.js` builds the Leuchtturm yard, `world/routes.js` finds the road for the vehicles, `world/places.js` holds the mission spots. `test/world.test.js` proves that the mission needs the relay: change a spot and run it.
+- `?test` exposes `window.__cq` for automated play.
