@@ -1,0 +1,94 @@
+# CQ Blackout – concept and requirements
+
+Status: requirements interview in progress, started 2026-12-24. No code yet. Lines marked ANNAHME are assumptions still to be confirmed; OPEN items are undecided.
+
+## Goal
+- A 3D adventure/RPG in a realistic world, built around a **blackout**: power, mobile network and internet are down, and radio operators help (2026-12-24).
+- **Goal (2026-12-24):** show how radio helps in a disaster scenario, the blackout. The player experiences what each radio type can do when power, phones and internet are gone.
+- ANNAHME: this also makes newcomers want to start themselves (local radio groups, mesh networks, licence courses); for radio operators it is an entertaining game with real radio physics. Secondary: the author's own learning project.
+- ANNAHME: Success criterion: at a radio event or course, 20 people without radio experience play 15 minutes without explanation, and at least 5 ask afterwards about getting into mesh or the course.
+- ANNAHME: Stop criterion: if the first playable prototype (one valley, one mission) holds nobody longer than 10 minutes in a test with 5 people, it is not expanded.
+
+- **Title (2026-12-24):** CQ Blackout, tagline "Radio until the lights come back on". No game with that title found on the web.
+
+## Fixed requirements
+- **3D is a must** ("3d 3d 3d"). A 2D or map-only version is out.
+- **Runs in the browser** ("3d im browser"): no install, shareable by link.
+- Every radio type gets a role: PMR (neighbourhood), CB (roads, trucks), LoRa mesh (text across the valley, battery/solar), amateur radio (long distance, link to authorities).
+- Tone: hopeful (community, helping), no doomsday, no zombies. Core message (2026-12-24): "es wird geholfen" – people get help, every chapter ends with help having arrived. Preparedness and emergency-radio facts must be correct.
+- No real persons, clubs or organisations by name in game content; the helper group is fictional.
+
+## Market check (2026-12-24)
+- Full Quiet (Steam): open-world survival adventure, restore a radio grid with ham radio gear, puzzles, enemies. Closest match.
+- Frequency: Chernobyl (Steam, unreleased): radio adventure for amateurs and hams.
+- Seek You (itch.io, free): short horror game imitating real amateur radio operation.
+- Gap: no game in a real landscape with real propagation and LoRa/mesh, CB, PMR; the others are fictional and dark, radio is scenery.
+
+## Story (interview in progress)
+- Setting: Carinthia during a blackout (2026-12-24).
+- Pitch: amateur radio keeps the municipal **Leuchttürme** (blackout contact points) connected; an amateur-radio emergency team steps in; all radio operators work together and help the population together with the other emergency services.
+- Facts checked 2026-12-24: Klagenfurt runs blackout Leuchttürme as contact points for the population (e.g. Hörtendorf, Wölfnitz, Annabichl, Viktring, Waidmannsdorf), source: Klagenfurt blackout info sheets. Amateur radio supported the incident command and emergency services in the exercise "COMBINED SUCCESS 2018 – Blackout in Kärnten" (ÖVSV OE4 PDF). Official information via ORF Kärnten radio and the Kärntner Zivilschutzverband (siz.cc/kaernten).
+- Challenges (not yet answered):
+  - Authorities and incident command lead; radio operators are the **communication backbone** between Leuchttürme and command, not in charge.
+  - "Special unit" sounds military: a fictional emergency-radio team instead (working name "Team Funkbrücke"), modelled on real emergency-radio work, no real club names.
+  - Other emergency services appear generically (fire brigade, ambulance, police, army), no real names or logos; the Red Cross emblem is legally protected and must not appear.
+  - Tension without fear: day 1 everything fails, day 2 emergency power runs low (also for the services' radio), day 3 power returns step by step.
+  - ANNAHME: the emergency services' digital radio runs on backup power only for a limited time; duration to be verified before it goes into the game.
+
+- **Player character (2026-12-24):** a young newcomer (fresh amateur-radio licence or mesh-node owner) who is called into the emergency-radio team on blackout day 1; an experienced operator mentors over the radio. Gender and a fictional callsign are chosen by the player. The character grows from PMR and mesh to the mountain repeater and HF.
+
+- **What the player does (2026-12-24):** query information at the Leuchttürme, pass information on, contact other Leuchttürme, and work with the Leitstelle (dispatch centre) the way emergency services do.
+- Facts checked 2026-12-24:
+  - Leitstellen principle: the Leitstelle leads and dispatches; units and posts report to it and talk through it (star topology); it decides who goes where. In Carinthia all fire-brigade emergency calls converge at the Landesalarm- und Warnzentrale (LAWZ) in Klagenfurt; Klagenfurt (professional fire brigade) and the district alarm centre Villach were planned as a Leitstellen network (ORF Kärnten, Landesrechnungshof report).
+  - Emergency power: all LAWZ sites have backup power; the national BOS digital radio bridges short outages with UPS and longer ones with generators, the states decide the setup at their base stations. Carinthia was the last state to move to digital radio; sources 2018–2024 conflict on its status, and an analog link to mobile units remained. Verify current status before using it in the story.
+  - IARU emergency-radio procedure: radio amateurs restrict themselves to communication; advice and planning of relief are left to the responsible people and organisations. A DARC message form has three parts: header, content, transmission notes. No official ÖVSV form or log procedure found yet (OPEN).
+- Core loop proposal (not yet confirmed): a request comes in at a Leuchtturm -> the player writes a structured message (who, what, where, how many, priority) -> chooses a radio path (PMR nearby, mesh text across the valley, 2 m via the mountain repeater, HF to the state level) -> transmits with correct procedure (calling, spelling alphabet, readback, acknowledgement) -> logs it -> the Leitstelle decides and the help arrives. Between messages the player travels (on foot, by bike or car) to fix things: repeater battery on a hill, antenna up the Kreuzbergl for line of sight, a node in a radio shadow behind buildings or the Sattnitz.
+- **Region (2026-12-24, revised):** Klagenfurt only (city and surroundings, roughly 15 x 15 km). The real blackout Leuchttürme and the LAWZ are there as models (shown fictionalised). Terrain from one Copernicus DEM tile (N46 E014), buildings and streets from OpenStreetMap. Earlier idea Dobratsch/Villach–Klagenfurt dropped. Radio relief: Kreuzbergl in the city, Sattnitz ridge to the south, Ulrichsberg to the north, Pyramidenkogel to the west as possible repeater sites (suggestion).
+
+- **Beyond Klagenfurt (2026-12-24):** Klagenfurt reaches the rest of Carinthia via mountain repeaters such as the Gerlitzen, plus HF, QO-100 and MeshCore. Only Klagenfurt is an explorable 3D world; the rest of Carinthia appears as far-away radio contacts (other towns' Leuchttürme, districts, state level).
+- Radio layers as progression (proposal): local (PMR, mesh nodes in the city) -> regional (2 m / 70 cm via mountain repeaters like Gerlitzen, MeshCore repeaters across Carinthia) -> long distance (HF, e.g. NVIS on 80/40 m; QO-100 via the geostationary amateur satellite, which needs no terrestrial infrastructure, only a small dish and power). Facts on QO-100 from general knowledge: geostationary at 25.9° E, uplink 2.4 GHz, downlink 10.489 GHz; verify before it goes into the game.
+- ANNAHME: core loop proposal above accepted (the author extended it instead of objecting).
+
+- **Leitstelle as a 3D place (2026-12-24):** people stream into the Leitstelle (staff and helpers arriving as the blackout goes on), handovers happen there (situation handover between shifts, the player handing over messages in person); "alles real 3d".
+- challenges:
+  - The Leitstelle interior is invented, not a copy of the real LAWZ layout: real dispatch centres are critical infrastructure, their floor plans and security details stay out.
+  - Many people in 3D is the most expensive part of a browser game (models, rigging, animation, crowd performance).
+- **Decision (2026-12-24): everything realistic, people included.** Consequences: realistic characters have to be bought, scanned or generated (e.g. scanned-people libraries, animation libraries; licences to be checked, MetaHuman use outside Unreal to be verified), they are the biggest cost and download driver, and they risk the uncanny valley. Mitigation: a few detailed key characters up close, crowds with level of detail and simpler distant figures, convincing motion matters more than faces. Budget for character assets is OPEN.
+  - Handover is a real procedure (situation report: what happened, what is open, who is where); the game can teach it as a short structured scene.
+
+- **Processes beside the radio (2026-12-24):** the game also shows what happens around the radio work. examples: at the Leuchtturm registering people, distributing water, refuelling the generator, first aid until the ambulance comes; in the Leitstelle the situation map, the incident log, staff arriving, shift handover, and the crisis staff meeting. ANNAHME (from general knowledge, verify): Austrian staff work follows the SKKM guideline with functions S1 personnel, S2 situation, S3 operations, S4 supply, S5 media, S6 communication; radio amateurs would work with S6.
+- Supplies (2026-12-24): blankets, food and the like are part of it: requesting, distributing and tracking supplies at the Leuchttürme (fits S4 supply).
+- challenge: every extra process turns the game further into a simulator and multiplies the work. Each one must give the player something to do (a choice, a small task), not only scenery; the prototype keeps at most one or two of them.
+
+- **Length (2026-12-24):** the game runs until the blackout is over; power returning is the finale. proposal: game time compressed into chapters (one per blackout day), each 20–30 minutes of play; the prototype is day 1 only. ANNAHME (general knowledge, verify): Austrian planning expects grid restoration within about a day, but phones, water, fuel and supply chains take several days to recover, so the story can run over about three days.
+
+- **Seasons (2026-12-24):** the scenario can be played in winter, summer and so on. Each season changes the gameplay, not only the look: winter has cold flats, heating, snow on roads, weaker batteries in the cold, short days; summer has heat, drinking water, thunderstorms. Snow, light and weather can be done with shaders on the same world, so a second season is cheap compared to new content. Prototype: one season (suggested: winter).
+
+- **Other blackout themes (2026-12-24):** include more of what a blackout brings, e.g. looting because there is no food. list of candidates: no water pressure in high-rises, toilets, petrol stations and cash machines down (cash only), traffic lights out, people stuck in lifts, cold flats, elderly and care homes, medicine that needs a fridge (insulin), dialysis, farms that must milk and feed animals, dead phones, rumours and false information, panic buying.
+- challenge on looting: it fits reality but not the hopeful tone if it becomes action. The player never fights; the police handle it, the player's part is communication: reporting it via radio, and getting correct information about food distribution out so rumours and panic drop. ANNAHME (disaster research, general knowledge, verify): widespread looting in disasters is rarer than people expect, and good information reduces it; this can be a message of the game.
+
+- **Escalation (2026-12-24):** "ruhig etwas eskalieren lassen" – situations may escalate (crowds at a supermarket, arguments over fuel, break-ins, a Leuchtturm getting overrun). Agreed frame: tension rises over the days and real consequences happen, but no gore, the player stays non-violent, and resolution comes through communication and the emergency services; "es wird geholfen" stays the ending. ANNAHME: aim for an age rating around 12 so it works for young newcomers and courses.
+
+## Users and roles
+OPEN
+
+## Use cases
+OPEN
+
+## Out of scope
+- 2D-only or map-only version.
+- Installed desktop or console builds (for now).
+
+## Constraints
+OPEN
+
+## Options and decision
+- Engine comparison (2026-12-24): Unreal 5 has no browser export since 4.24 (only Pixel Streaming: a server GPU per concurrent player, running costs); Unity 6 and Godot 4 export to web and desktop but are editor-centric; Babylon.js / three.js on WebGPU are browser-native, desktop via a Tauri wrapper, fully code-driven.
+- Decision (2026-12-24, "mach was cooles im browser"): browser first, one code base; local version as an app wrapper of the same code. Unreal is out. Babylon.js vs three.js decided after a test.
+- The author referenced "sloopwater" as an example of how to build it; not found on the web, GitHub or locally. OPEN: what he means.
+
+## Assumptions
+See ANNAHME entries above.
+
+## Open
+- To confirm or correct goal, success and stop criterion.
