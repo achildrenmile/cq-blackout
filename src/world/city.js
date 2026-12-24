@@ -43,7 +43,7 @@ function facadeMaterial(uni, low) {
           float stain = fbm(wall * vec2(0.35, 0.14) + vA.z * 90.0), runs = fbm(vec2(wall.x * 3.1, wall.y * 0.16) + vA.z * 31.0);
           vec3 paint = diffuseColor.rgb * (0.72 + 0.34 * stain) * (0.90 + 0.35 * (pt.b - 0.5)); paint = mix(paint, paint * vec3(0.62, 0.62, 0.60), smoothstep(0.52, 0.78, runs) * 0.55);
           float s1 = hash21(vec2(floor(vA.z * 255.0 + 0.5), 3.0)), s2 = hash21(vec2(floor(vA.z * 255.0 + 0.5), 11.0)), s3 = hash21(vec2(floor(vA.z * 255.0 + 0.5), 23.0));
-          bool town = kind > 2.5 && kind < 3.5, home = kind < 1.5, old = town ? s1 < 0.62 : s1 < 0.30; vec2 slope = ps * 0.55; vec2 w = max(fwidth(wall) * 0.75, vec2(0.002)); float far = clamp(max(w.x, w.y) * 9.0 - 0.25, 0.0, 1.0);
+          bool town = kind > 2.5 && kind < 3.5, home = kind < 1.5, old = town ? s1 < 0.62 : s1 < 0.30; vec2 slope = ps * 0.55; vec2 w = max(fwidth(wall) * 0.75, vec2(0.002)); float far = clamp(max(w.x, w.y) * 9.0 - 0.25, 0.0, 1.0), blur = clamp(w.y * 55.0 - 0.35, 0.0, 1.0);
           vec3 trim = mix(vec3(0.60, 0.585, 0.55), paint * 1.18, 0.35); if (s2 > 0.7) trim = paint * 0.72;
           // Plinth, floor band
           float plinth = smoothstep(0.56 + w.y, 0.56 - w.y, wall.y + 0.1 * s3) * step(kind, 3.5); paint = mix(paint, mix(vec3(0.21, 0.205, 0.195), paint * 0.55, 0.35) * (0.6 + 0.8 * pt.b), plinth);
@@ -72,7 +72,7 @@ function facadeMaterial(uni, low) {
             float fw = old ? 0.15 : 0.0; if (shop) fw = 0.0;
             if (fw > 0.0) { float rim = box(c, a - vec2(fw, 0.0), b + vec2(fw, fw), w) * (1.0 - open); diffuseColor.rgb = mix(diffuseColor.rgb, trim * (0.9 + 0.3 * pt.b), rim * 0.9); if (town) { float cap = box(c, vec2(a.x - fw - 0.08, b.y + fw), vec2(b.x + fw + 0.08, b.y + fw + 0.10), w); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.66, 0.72), cap * k); diffuseColor.rgb *= 1.0 - 0.45 * box(c, vec2(a.x - fw - 0.05, b.y + fw - 0.10), vec2(b.x + fw + 0.05, b.y + fw), w * 4.0) * k; } }
             if (home && s2 < 0.42 && !door && cs.x > ww * 2.0 + 0.3) { float hw = ww * 0.5, L = box(c, vec2(a.x - hw - 0.04, a.y), vec2(a.x - 0.04, b.y), w) + box(c, vec2(b.x + 0.04, a.y), vec2(b.x + hw + 0.04, b.y), w), sl = fract((c.y - a.y) * 13.0);
-              vec3 sc = s1 < 0.45 ? vec3(0.055, 0.095, 0.065) : vec3(0.15, 0.085, 0.05); diffuseColor.rgb = mix(diffuseColor.rgb, sc * (0.7 + 0.7 * pt.b) * mix(0.45 + 0.75 * sl, 0.85, far), L); bodyN = normalize(mix(bodyN, gN + vec3(0.0, 0.7 * k, 0.0), L * 0.7)); diffuseColor.rgb *= 1.0 - 0.35 * k * box(c, vec2(a.x - hw - 0.02, a.y - 0.10), vec2(b.x + hw + 0.12, b.y - 0.05), w * 5.0) * (1.0 - L) * (1.0 - open); }
+              vec3 sc = s1 < 0.45 ? vec3(0.055, 0.095, 0.065) : vec3(0.15, 0.085, 0.05); diffuseColor.rgb = mix(diffuseColor.rgb, sc * (0.7 + 0.7 * pt.b) * mix(0.45 + 0.75 * sl, 0.82, blur), L); bodyN = normalize(mix(bodyN, gN + vec3(0.0, 0.7 * (1.0 - blur), 0.0), L * 0.7)); diffuseColor.rgb *= 1.0 - 0.35 * k * box(c, vec2(a.x - hw - 0.02, a.y - 0.10), vec2(b.x + hw + 0.12, b.y - 0.05), w * 5.0) * (1.0 - L) * (1.0 - open); }
             if (!door && !shop) {
               float sill = box(c, vec2(a.x - fw - 0.05, a.y - 0.07), vec2(b.x + fw + 0.05, a.y), w), under = (a.y - 0.07 - c.y);
               float streak = step(0.0, under) * exp(-under * 2.6) * smoothstep(0.35, 0.7, vnoise(vec2(c.x * 11.0, rnd * 40.0))) * box(vec2(c.x, 0.5), vec2(a.x - 0.05, 0.0), vec2(b.x + 0.05, 1.0), w * 6.0);
@@ -105,7 +105,7 @@ function facadeMaterial(uni, low) {
                   glow = mix(vec3(1.0, 0.50, 0.18) * candle * (pool * mix(0.55, 0.42 * fold, hang) + 3.0 * body_ * (1.0 - hang)) * 0.55, vec3(1.0, 0.78, 0.50) * lamp * mix(0.9, 0.7 * fold, hang), power);
                   col = mix(room, cur, hang); glass = 1.0; float dark = smoothstep(0.0, 0.12, b.y - q.y);
                   col = mix(col, fc, fr); glass *= 1.0 - fr; glow *= 1.0 - fr; n2 = gN; rough = mix(0.08, 0.5, fr);
-                  float slat = fract(q.y * 19.0); vec3 sc = (s2 < 0.5 ? vec3(0.34, 0.335, 0.32) : vec3(0.22, 0.20, 0.175)) * mix(0.55 + 0.45 * smoothstep(0.0, 0.25, slat), 0.9, far); if (shut > 0.0) { col = mix(col, sc, shut); glass *= 1.0 - shut; glow *= 1.0 - shut; rough = mix(rough, 0.7, shut); n2 = normalize(gN + vec3(0.0, (slat - 0.5) * 0.7 * k * shut, 0.0)); }
+                  float slat = fract(q.y * 19.0); vec3 sc = (s2 < 0.5 ? vec3(0.34, 0.335, 0.32) : vec3(0.22, 0.20, 0.175)) * mix(0.55 + 0.45 * smoothstep(0.0, 0.25, slat), 0.9, blur); if (shut > 0.0) { col = mix(col, sc, shut); glass *= 1.0 - shut; glow *= 1.0 - shut; rough = mix(rough, 0.7, shut); n2 = normalize(gN + vec3(0.0, (slat - 0.5) * 0.7 * (1.0 - blur) * shut, 0.0)); }
                   col *= mix(0.45, 1.0, dark) * mix(0.7, 1.0, smoothstep(0.0, 0.08, edge.x));
                 }
               }
@@ -136,7 +136,7 @@ function roadMaterial(low) {
             gCol = mix(vec3(0.035, 0.036, 0.040), vec3(0.17, 0.165, 0.16) * (0.4 + 1.2 * as.b), smoothstep(0.55, 0.25, a + (e - 0.5) * 0.5) * smoothstep(0.35, 0.6, big)); gSlope = slopeOf(as) * 0.6;
             alpha = 0.72 * exp(-a * 2.1) * smoothstep(1.5, 1.0, a);
           } else {
-            snowAt(p, vR.w < 0.5 ? 0.45 : vR.w < 1.5 ? 0.80 : 0.62, dist); gCol *= vR.w < 0.5 ? 0.80 : vR.w < 1.5 ? 0.88 : 0.96;
+            snowAt(p, vR.w < 0.5 ? 0.45 : vR.w < 1.5 ? 0.80 : 0.62, dist); gCol *= vR.w < 0.5 ? 0.80 : vR.w < 1.5 ? 0.86 : 0.62;
             if (vR.w < 0.5) {
               float lane = hw > 2.4 ? hw * 0.5 : 0.0, o = abs(a - lane), wob = (n - 0.5) * 0.5; // two wheel tracks per lane
               float calm = smoothstep(0.0, 1.0, vR.w * 2.5), broken = smoothstep(0.30, 0.55, vnoise(vec2(vR.y * 0.13, sign(vR.x) * 3.0)) + (n - 0.5) * 0.6); // tracks dissolve at junctions

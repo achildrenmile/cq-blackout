@@ -5,7 +5,7 @@ export function createPlayer(ctx, { terrain, collide }) {
   const { bus, camera, scene } = ctx, pos = new THREE.Vector3(), vel = new THREE.Vector2(), move = { x: 0, y: 0 };
   let yaw = 0, pitch = 0, run = false, frozen = false, stride = 0, groundY = 0;
   camera.rotation.order = 'YXZ'; scene.add(camera);
-  const torch = new THREE.SpotLight(0xfff0d8, 24, 60, 0.62, 1, 1.25); torch.position.set(0.22, -0.28, 0); torch.target.position.set(0.05, -0.75, -7); camera.add(torch, torch.target);
+  const torch = new THREE.SpotLight(0xfff0d8, 11, 60, 0.62, 1, 0.95); torch.position.set(0.22, -0.28, 0); torch.target.position.set(0.05, -0.75, -7); camera.add(torch, torch.target);
   bus.on('input:move', ({ x, y }) => { move.x = x; move.y = y; });
   bus.on('input:look', ({ dx, dy }) => { if (frozen) return; yaw -= dx * SENS; pitch = Math.max(-1.35, Math.min(1.35, pitch - dy * SENS)); });
   bus.on('input:run', ({ on }) => { run = on; });
