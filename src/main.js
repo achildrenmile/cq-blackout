@@ -1,0 +1,21 @@
+import * as THREE from 'three';
+import { createRng } from './core/rng.js';
+import { createBus } from './core/bus.js';
+import { pickQuality } from './core/quality.js';
+import { loadTerrain } from './world/terrain.js';
+import { loadCity } from './world/city.js';
+import { createSky } from './world/sky.js';
+import { createSite } from './world/site.js';
+import { PLACES } from './world/places.js';
+const params = new URLSearchParams(location.search), quality = pickQuality(params), canvas = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality.name !== 'low', powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, quality.pixelRatio)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15; renderer.autoClear = false; renderer.info.autoReset = false;
+renderer.shadowMap.enabled = quality.shadows; renderer.shadowMap.type = THREE.PCFShadowMap;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(68, 1, .12, 6000), ctx = { scene, camera, renderer, quality, bus: createBus(), rng: createRng(7) };
+const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }; addEventListener('resize', resize); resize();
+const sky = createSky(ctx), terrain = await loadTerrain(ctx), city = await loadCity(ctx, terrain);
+const site = createSite(ctx, terrain, city); if (params.has('torch')) { const l = new THREE.SpotLight(0xfff0d8, 160, 55, .42, .6, 1.6); l.position.set(.2, -.25, 0); l.target.position.set(0, -.6, -6); camera.add(l, l.target); scene.add(camera); }
+const [x, z, yaw, pitch, up] = (params.get('cam') ?? `${PLACES.leuchtturm.x + 60},${PLACES.leuchtturm.z + 40},0.9,0,1.7`).split(',').map(Number), p = new THREE.Vector3(x, 0, z);
+p.y = terrain.heightAt(x, z) + (up || 1.7); camera.position.copy(p); camera.rotation.order = 'YXZ'; camera.rotation.set(pitch || 0, yaw || 0, 0);
+await city.prime(p); let n = 0, t0 = performance.now(), last = t0;
+renderer.setAnimationLoop((t) => { const dt = Math.min(.05, (t - last) / 1000); last = t; city.update(dt, t / 1000, p); sky.update(dt, t / 1000, p); site.update(dt, t / 1000); renderer.info.reset(); renderer.clear(); sky.renderBack(renderer); renderer.render(scene, camera); n++; window.__cq = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, fps: n / ((performance.now() - t0) / 1000), ready: true, front: site.front, yaw: site.yaw }; });
