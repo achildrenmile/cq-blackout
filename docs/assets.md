@@ -70,3 +70,26 @@ Compared and not used: Piper `thorsten-high` and `kerstin-medium` (CC0, clearly 
 ## Not used
 
 Mixamo files and the three.js example models: their terms do not clearly allow redistribution as files in a public repository.
+
+## Surface textures: ambientCG
+
+| | |
+|---|---|
+| Source | https://ambientcg.com (official site), files `<ID>_1K-JPG.zip` |
+| Author | Lennart Demes, ambientCG |
+| Licence | CC0 1.0, https://docs.ambientcg.com/license/ |
+| Downloaded | 2026-12-24 |
+| Used in | `public/data/tx_*.jpg` |
+
+Snow010B (`trod`), Snow007B (`tracks`), Snow006 (`snow`), Asphalt031, PaintedPlaster017 (`plaster`), RoofingTiles013A (`roof`), Planks012, PaintedMetal002 (`paint`), Fabric030 (`cloth`), WoodFloor051 (`parquet`), Terrazzo005.
+Change: normal X and Y in red and green, displacement or brightness (stretched to mean 0.5) in blue, 1024 or 512 px; `_s` files (512 px) are for low quality.
+
+## Fir twigs: Poly Haven
+
+| | |
+|---|---|
+| Source | https://polyhaven.com/a/fir_tree_01 (official site), twig colour and alpha, 1K PNG |
+| Author | Rob Tuytel (photography), Rico Cilliers (modelling), for Poly Haven |
+| Licence | CC0 1.0, https://polyhaven.com/license |
+| Downloaded | 2026-12-24 |
+| Used in | `public/data/tx_twigs.webp` (cropped, 768 px) |

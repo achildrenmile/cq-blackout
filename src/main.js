@@ -8,6 +8,7 @@ import { loadCity } from './world/city.js';
 import { createSky } from './world/sky.js';
 import { createSite } from './world/site.js';
 import { createScene } from './world/scene.js';
+import { createLook } from './world/look.js';
 import { PLACES } from './world/places.js';
 import { createNetwork } from './radio/network.js';
 import { createAudio } from './audio/audio.js';
@@ -48,7 +49,8 @@ async function boot() {
   mark('city');
   const site = createSite(ctx, terrain, city), scenery = await createScene(ctx, { terrain, city, site }); ui.setLoading(0.5);
   mark('scene');
-  const player = createPlayer(ctx, { terrain, collide: (p, r) => scenery.collide(site.collide(city.collide(p, r), r), r) });
+  const look = createLook(ctx, { terrain, city, site, sky });
+  const player = createPlayer(ctx, { terrain: site.terrain, collide: (p, r) => scenery.collide(site.collide(p, r), r) });
   const start = site.world(3, 18), begin = () => player.place(start.x, start.z, site.yaw + 0.1);
   begin();
   await city.prime(player.pos, (p) => ui.setLoading(0.5 + p * 0.5));
@@ -58,8 +60,8 @@ async function boot() {
   const net = createNetwork({ groundAt: terrain.heightAt, clutterAt: city.buildingHeightAt });
   net.addNode({ id: 'leuchtturm', ...site.door, h: 2, modes: ['mesh'] }); // box beside the door
   net.addNode({ id: 'leitstelle', x: PLACES.leitstelle.x, z: PLACES.leitstelle.z, h: city.buildingHeightAt(PLACES.leitstelle.x, PLACES.leitstelle.z) + 8 });
-  const body = () => { const n = net.getNode('player'), p = player.pos; if (!n || Math.hypot(n.x - p.x, n.z - p.z) > 1.5) net.addNode({ id: 'player', x: p.x, z: p.z, h: 1.6 }); };
-  const story = createDay1({ bus, places: PLACES, playerPos: () => ({ x: player.pos.x, z: player.pos.z }), helpReady: () => scenery.helpReady('insulin'), route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
+  const body = () => { const n = net.getNode('player'), p = site.inside > 0.5 ? site.door : player.pos; if (!n || Math.hypot(n.x - p.x, n.z - p.z) > 1.5) net.addNode({ id: 'player', x: p.x, z: p.z, h: 1.6 }); };
+  const story = createDay1({ bus, places: PLACES, playerPos: () => ({ x: player.pos.x, z: player.pos.z }), hasFocus: () => !!focus(), helpReady: () => scenery.helpReady('insulin'), route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
   const audio = createAudio(), sound = createRadioSound(bus, audio); audio.setMuted(!!prefs.muted);
   const voice = createVoice(bus, audio, { lines: voiceLines({ ...day1, PHRASES }) });
 
@@ -78,16 +80,16 @@ async function boot() {
     store.set('settings', s); audio.setMuted(s.muted);
     if (s.quality !== quality.name) { save(); params.delete('q'); location.href = location.pathname + (params.size ? '?' + params : ''); }
   });
-  bus.on('player:step', () => audio.step(terrain.coverAt(player.pos.x, player.pos.z) === 5 ? 'asphalt' : 'snow'));
+  bus.on('player:step', () => audio.step(site.inside > 0.4 || terrain.coverAt(player.pos.x, player.pos.z) === 5 ? 'asphalt' : 'snow'));
   const save = () => { if (playing && !['intro', 'done'].includes(story.state)) store.set('save', { story: story.snapshot(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw } }); };
   addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 
   const dist = (p) => Math.hypot(p.x - player.pos.x, p.z - player.pos.z);
   function focus() { // what the action button does here
-    const m = scenery.moser();
+    const m = scenery.moser(), own = scenery.focus(player.pos, player.yaw);
     if (m && dist(m) < 3.4 && !['intro', 'arrival', 'done'].includes(story.state)) return ['moser', 'Mit Frau Moser sprechen'];
     if (!nodeUp && ['climb', 'place', 'send2', 'return', 'dispatch'].includes(story.state) && dist(PLACES.kreuzbergl) < 30) return ['kreuzbergl', 'Node aufstellen'];
-    return null;
+    return own;
   }
   bus.on('input:action', () => { const f = focus(); if (f) bus.emit('player:interact', { id: f[0] }); });
   function sense() {
@@ -108,8 +110,8 @@ async function boot() {
       player.update(dt); if (!ui.blocked || story.state !== 'done') story.update(dt); sense();
       if ((saveIn -= dt) < 0) { saveIn = 5; save(); }
     }
-    scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos); sky.update(dt, time, player.pos); site.update(dt, time);
-    const g = dist(site.front); audio.ambience({ generator: Math.max(0, 1 - g / 70) ** 1.6, wind: 0.35 + Math.min(0.5, player.pos.y / 160) });
+    scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos);
+    const g = dist(site.front), hush = site.inside; audio.ambience({ generator: Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
     ui.update({ player: { x: player.pos.x, z: player.pos.z, heading: -player.yaw } });
     renderer.info.reset(); renderer.clear(); sky.renderBack(renderer); renderer.render(scene, camera);
     frames++; if (now - since > 1000) { fps = (frames * 1000) / (now - since); frames = 0; since = now; slow = fps < 27 ? slow + 1 : 0; if (slow > 3 && ratio > 0.7 && !document.hidden) { ratio = Math.max(0.7, ratio * 0.85); renderer.setPixelRatio(ratio); resize(); slow = 0; } }

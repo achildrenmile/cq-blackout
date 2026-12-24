@@ -16,7 +16,7 @@ assert len(js) == 1 and len(css) == 1, f'expected one script and one style: {js}
 code = js[0].read_text()
 for f in sorted(p for p in tmp.rglob('*') if p.is_file() and p.parent != tmp):
     shutil.copy(f, out / '-'.join(f.relative_to(tmp).parts))
-code = re.sub(r'\bdata/(?=[\w$]+\.(?:bin|png))', 'data-', code).replace('models/people/', 'models-people-')
+code = re.sub(r'\bdata/(?=[\w$]+\.(?:bin|png|jpg|webp))', 'data-', code).replace('models/people/', 'models-people-')
 code, voices = re.subn(r'\bvoice/(?=\$\{)', 'voice-', code)
 assert voices == 1, 'path of the voice files not found'
 code = re.sub(r'</(?=script)', r'<\\/', code, flags=re.I).replace('<!--', r'<\!--')
