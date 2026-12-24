@@ -3,7 +3,7 @@ import { approach } from './routes.js';
 const mods = import.meta.glob(['../people/people.js', '../people/vehicles.js']);
 export async function createScene(ctx, { terrain, city, site }) {
   const { bus, quality } = ctx, W = site.world, out = site.yaw; // facing 'out' looks away from the building
-  const people = await mods['../people/people.js']?.().then((m) => m.createPeople(ctx, terrain)), cars = await mods['../people/vehicles.js']?.().then((m) => m.createVehicles(ctx, terrain));
+  const people = await mods['../people/people.js']?.().then((m) => m.createPeople(ctx, site.terrain)), cars = await mods['../people/vehicles.js']?.().then((m) => m.createVehicles(ctx, terrain));
   await Promise.all([people?.ready, cars?.ready]);
   const moserAt = W(1.6, 6.2), crowd = [
     ['moser', 'resident', 1.6, 6.2, 0, 'idle'], ['helper1', 'helper', -9, 5.7, 0, 'talk'], ['helper2', 'helper', -1.9, 3.1, 0.5, 'idle'], ['q1', 'crowd', -8.7, 8.4, 3.1, 'talk'], ['q2', 'crowd', -9.9, 9.5, 2.8, 'idle'], ['f1', 'crowd', 5.2, 9.0, -2.4, 'idle'], ['f2', 'crowd', 3.3, 9.2, 2.3, 'talk'], ['police1', 'police', -4.5, 14.4, 0.2, 'idle'],

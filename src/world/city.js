@@ -108,10 +108,10 @@ export async function loadCity(ctx, terrain) {
       const l = Math.hypot(...n) || 1; n = n.map((v) => v / l); for (const q of [a, b, c]) put(q[0], q[1], q[2], n, col, 0, 0, aux);
     };
     for (const b of list) {
-      const p = b.pts, n = p.length, y0 = b.base - 1.2, y1 = b.base + b.height, fh = b.height / Math.max(1, Math.round(b.height / FLOOR_H[b.cls]));
+      const p = b.pts, n = p.length, y1 = b.base + b.height, fh = b.height / Math.max(1, Math.round(b.height / FLOOR_H[b.cls]));
       const col = tint.copy(WALLS[(b.seed * 997 | 0) % WALLS.length]).multiplyScalar(b.cls === 2 ? 0.7 : 0.72 + 0.25 * ((b.seed * 37) % 1)).clone(), rc = ROOFS[(b.seed * 331 | 0) % ROOFS.length];
       const kind = b.cls === 0 ? 5 : b.cls === 4 ? 4 : b.cls;
-      const wall = (a, c, top0, top1) => {
+      const wall = (a, c, top0, top1, y0 = b.base - 1.2) => {
         const dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz); if (L < 0.05) return; const nn = [-dz / L, 0, dx / L];
         const cells = Math.floor(L / CELL_W[b.cls] + 0.45), k = L < 2 || cells < 1 ? 4 : kind, cw = L / Math.max(1, cells), aux = [cw, fh, b.seed, k], v = (y) => (y - b.base) / fh, uL = Math.max(1, cells);
         put(a[0], y0, a[1], nn, col, 0, v(y0), aux); put(c[0], y0, c[1], nn, col, uL, v(y0), aux); put(c[0], top1, c[1], nn, col, uL, v(top1), aux);
@@ -119,7 +119,7 @@ export async function loadCity(ctx, terrain) {
       };
       const ra = [1, 1, b.seed, 0];
       // Footprints run clockwise seen from above, so walls are walked backwards to face outwards.
-      for (let i = 0, j = n - 1; i < n; j = i++) wall(p[i], p[j], y1, y1);
+      for (let i = 0, j = n - 1; i < n; j = i++) wall(p[i], p[j], y1, y1, i === b.open ? b.base + 3.1 : undefined);
       if (b.roof === 1 && n === 4) {
         const d = (i, j) => Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1]), k = d(0, 1) >= d(1, 2) ? 0 : 1, q = [0, 1, 2, 3].map((i) => p[(i + k) % 4]);
         const span = (d((1 + k) % 4, (2 + k) % 4)), rise = Math.min(5.5, span * 0.42), m = (a, c) => [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], r0 = m(q[3], q[0]), r1 = m(q[1], q[2]);

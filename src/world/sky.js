@@ -66,13 +66,14 @@ export function createSky(ctx) {
   // Snowfall: a box of flakes that wraps around the camera in the shader.
   const N = quality.snow, fp = new Float32Array(N * 3); for (let i = 0; i < fp.length; i++) fp[i] = rng();
   const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(fp, 3));
+  ctx.shelter = { value: new THREE.Vector4(0, 0, 1, 0) }; // entrance x, z and direction of the Leuchtturm: no snow in its rooms
   const flakes = new THREE.Points(fg, new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, eye: { value: new THREE.Vector3() }, px: { value: 1 } },
-    vertexShader: `uniform float t, px; uniform vec3 eye; varying float a;
+    transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, eye: { value: new THREE.Vector3() }, px: { value: 1 }, shelter: ctx.shelter },
+    vertexShader: `uniform float t, px; uniform vec3 eye; uniform vec4 shelter; varying float a;
       void main(){ vec3 B = vec3(44.0, 26.0, 44.0); vec3 p = position * B;
         p.y -= t * (0.9 + position.x * 0.7); p.x += t * 0.55 + sin(t * 0.7 + position.z * 40.0) * 0.5; p.z += cos(t * 0.6 + position.x * 40.0) * 0.4;
         p = mod(p - eye, B) - B * 0.5 + eye; vec4 v = viewMatrix * vec4(p, 1.0); float d = -v.z;
-        a = smoothstep(0.4, 1.6, d) * (1.0 - smoothstep(14.0, 22.0, d)); gl_PointSize = clamp(px * 26.0 / d, 1.0, 9.0); gl_Position = projectionMatrix * v; }`,
+        a = smoothstep(0.4, 1.6, d) * (1.0 - smoothstep(14.0, 22.0, d)); { vec2 q = p.xz - shelter.xy; q = vec2(q.x * shelter.z - q.y * shelter.w, q.x * shelter.w + q.y * shelter.z); if (abs(q.x) < 11.4 && q.y < 0.05 && q.y > -13.9) a = 0.0; } gl_PointSize = clamp(px * 26.0 / d, 1.0, 9.0); gl_Position = projectionMatrix * v; }`,
     fragmentShader: 'varying float a; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(0.62, 0.70, 0.82, a * 0.42 * smoothstep(0.5, 0.12, r)); }',
   }));
   flakes.frustumCulled = false; flakes.renderOrder = 5; scene.add(flakes);

@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PLACES } from './places.js';
+import { createInterior, buildFront, stoneMaterial } from './interior.js';
+import { FLOOR, OUT } from './interior-geo.js';
 // Everything that turns an ordinary building into the Leuchtturm: yard, tent, generator, light mast, sign, antennas.
 const tinted = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
 const box = (w, h, d, x, y, z, c, ry = 0) => tinted(new THREE.BoxGeometry(w, h, d).rotateY(ry).translate(x, y, z), c);
@@ -18,13 +20,19 @@ export function createSite(ctx, terrain, city) {
   for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
     const a = p[i], c = p[j], len = Math.hypot(c[0] - a[0], c[1] - a[1]), n = [-(c[1] - a[1]) / len, (c[0] - a[0]) / len], m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2]; let open = 0;
     for (let d = 2; d < 26; d += 2) { if (city.data.buildingAt(m[0] + n[0] * d, m[1] + n[1] * d)) break; open = d; }
-    const score = Math.min(len, 26) + open * 1.6 + n[1] * 6; if (len > 9 && (!best || score > best.score)) best = { score, m, n, len, open };
+    const score = Math.min(len, 26) + open * 1.6 + n[1] * 6; if (len > 9 && (!best || score > best.score)) best = { score, m, n, len, open, i };
   }
+  b.open = best.i; // city.js leaves the ground floor of this wall to interior.js
   const { m, n } = best, yaw = Math.atan2(n[0], n[1]), g = new THREE.Group(); g.position.set(m[0], b.base, m[1]); g.rotation.y = yaw; scene.add(g);
   const world = (x, z) => { const c = Math.cos(yaw), s = Math.sin(yaw); return { x: m[0] + x * c + z * s, z: m[1] - x * s + z * c }; }, gy = (x, z) => { const w = world(x, z); return terrain.heightAt(w.x, w.z) - b.base; };
-  const parts = [], glow = [];
-  // Entrance with open double door and canopy
-  parts.push(box(3.0, .14, 1.9, 0, 2.86, .95, '#565b60'), box(3.0, .10, 1.9, 0, 2.98, .95, '#c9d1dc'), box(.12, 2.8, .12, -1.35, 1.4, 1.75, '#4b5055'), box(.12, 2.8, .12, 1.35, 1.4, 1.75, '#4b5055'), box(1.0, 2.35, .07, -1.42, 1.2, .52, '#6b3a22', 1.35), box(1.0, 2.35, .07, 1.42, 1.2, .52, '#6b3a22', -1.35));
+  const local = (x, z) => { const c = Math.cos(yaw), s = Math.sin(yaw), dx = x - m[0], dz = z - m[1]; return { x: dx * c - dz * s, z: dx * s + dz * c }; };
+  if (ctx.shelter) ctx.shelter.value.set(m[0], m[1], Math.cos(yaw), Math.sin(yaw));
+  const interior = createInterior(ctx, g), front = buildFront(), stone = new THREE.Mesh(front.stone, stoneMaterial()); stone.castShadow = stone.receiveShadow = true; g.add(stone);
+  // Terrain with the floor of the rooms and the threshold on top
+  const ground = { ...terrain, heightAt(x, z) { const p = local(x, z), h = terrain.heightAt(x, z); if (Math.abs(p.x) < OUT.x && p.z <= 0 && p.z > OUT.back) return b.base + FLOOR; return Math.abs(p.x) < 1.55 && p.z > 0 && p.z < 1.95 ? Math.max(h, b.base + FLOOR - 0.012) : h; } };
+  const parts = [front.trim], glow = [];
+  // Canopy; the doors belong to interior.js
+  parts.push(box(3.0, .14, 1.9, 0, 2.86, .95, '#565b60'), box(3.0, .10, 1.9, 0, 2.98, .95, '#c9d1dc'), box(.12, 2.8, .12, -1.35, 1.4, 1.75, '#4b5055'), box(.12, 2.8, .12, 1.35, 1.4, 1.75, '#4b5055'));
   // Supply tent
   const tx = -9, tz = 6.5, ty = gy(tx, tz);
   for (const x of [-2.5, 2.5]) for (const z of [-2, 2]) parts.push(tube(.04, [tx + x, ty, tz + z], [tx + x, ty + 2.3, tz + z], '#8d9298'));
@@ -52,18 +60,12 @@ export function createSite(ctx, terrain, city) {
   const top = b.height; parts.push(tube(.035, [-3, top - .5, -3], [-3, top + 5.4, -3], '#a7adb3'), tube(.012, [-3, top + 5.4, -3], [-3, top + 7.2, -3], '#dfe3e7'), tube(.02, [-3, top + 4.4, -3.9], [-3, top + 4.4, -1.7], '#b8bec4')); for (let i = 0; i < 6; i++) parts.push(tube(.008, [-3 - .42 + i * .02, top + 4.4, -3.8 + i * .4], [-3 + .42 - i * .02, top + 4.4, -3.8 + i * .4], '#cfd4d9')); parts.push(tube(.014, [-3, top, -2.9], [-1.9, 3.1, .06], '#15171a'));
   const merged = new THREE.Mesh(mergeGeometries(parts), solid); merged.geometry.computeVertexNormals(); merged.castShadow = merged.receiveShadow = true; g.add(merged);
   const s1 = sign('LEUCHTTURM MITTE', 'Hilfe · Auskunft · Notruf über Funk'); s1.position.set(0, 3.95, .10); g.add(s1);
-  // Doorway: a dim painted hall, so the opening is not a flat wall
-  const dc = document.createElement('canvas'); dc.width = 256; dc.height = 256; const d = dc.getContext('2d'), gr = d.createRadialGradient(128, 110, 8, 128, 130, 190); gr.addColorStop(0, '#ffd59a'); gr.addColorStop(.45, '#a8662f'); gr.addColorStop(1, '#25150c'); d.fillStyle = gr; d.fillRect(0, 0, 256, 256); // corridor in one-point perspective: floor, side walls, two doors, a lamp at the end
-  const poly = (c, ...p) => { d.fillStyle = c; d.beginPath(); p.forEach(([x, y], i) => (i ? d.lineTo(x, y) : d.moveTo(x, y))); d.fill(); };
-  poly('rgba(52,30,18,.85)', [0, 256], [256, 256], [166, 172], [90, 172]); poly('rgba(255,214,150,.16)', [0, 0], [256, 0], [166, 78], [90, 78]); poly('rgba(60,30,14,.38)', [0, 0], [90, 78], [90, 172], [0, 256]); poly('rgba(60,30,14,.22)', [256, 0], [166, 78], [166, 172], [256, 256]);
-  poly('rgba(30,16,9,.75)', [24, 72], [58, 86], [58, 202], [24, 234]); poly('rgba(30,16,9,.6)', [232, 72], [198, 86], [198, 202], [232, 234]); d.fillStyle = '#ffe9c4'; d.beginPath(); d.arc(128, 98, 7, 0, 7); d.fill();
-  const dt = new THREE.CanvasTexture(dc); dt.colorSpace = THREE.SRGBColorSpace; const hall = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.45), new THREE.MeshBasicMaterial({ map: dt, color: new THREE.Color(1.5, 1.4, 1.3) })); hall.position.set(0, 1.23, .05); g.add(hall);
   // Real lights, few and local
   const flood = new THREE.SpotLight(0xffdfb4, 360, 60, 1.05, .55, 1.7); flood.position.set(ex + 1.4, ey + 6.1, ez + .1); flood.target.position.set(-3, 0, 7); if (quality.name === 'high') { flood.castShadow = true; flood.shadow.mapSize.setScalar(1024); flood.shadow.bias = -.0008; flood.shadow.normalBias = .04; } g.add(flood, flood.target);
   const door = new THREE.PointLight(0xffb066, 26, 16, 1.8); door.position.set(0, 2.3, 1.6); g.add(door);
   const fire = new THREE.PointLight(0xff7a2e, 30, 15, 1.8); fire.position.set(fx, fy + 1.5, fz); g.add(fire);
   const tent = new THREE.PointLight(0xffc489, 14, 10, 1.8); tent.position.set(tx, ty + 2.2, tz); if (quality.name !== 'low') g.add(tent);
-  for (const [x, z, r] of [[ex + .3, ez, 1.35], [fx, fz, .45], [tx, tz + .4, 1.0], [tx - 1.4, tz - 1.2, .9]]) blockers.push({ ...world(x, z), r });
+  for (const [x, z, r] of [[ex + .3, ez, 1.35], [fx, fz, .45], [tx, tz + .4, 1.0], [tx - 1.4, tz - 1.2, .9], [-1.35, 1.75, .09], [1.35, 1.75, .09]]) blockers.push({ ...world(x, z), r });
   // Dispatch centre: antennas and emergency lighting on an ordinary building
   const Z = PLACES.leitstelle, zb = city.data.buildingAt(Z.x, Z.z) ?? [...city.data.near(Z.x, Z.z, 25)][0], zp = [], zy = zb.base + zb.height;
   zp.push(tube(.09, [Z.x, zy - 1, Z.z], [Z.x, zy + 11, Z.z], '#9aa0a6')); for (let i = 0; i < 4; i++) zp.push(tube(.02, [Z.x + .6, zy + 3 + i * 2, Z.z - .2 * i], [Z.x + .6, zy + 4.6 + i * 2, Z.z - .2 * i], '#d9dde1'), tube(.02, [Z.x, zy + 3.6 + i * 2, Z.z], [Z.x + .6, zy + 3.6 + i * 2, Z.z - .2 * i], '#9aa0a6'));
@@ -74,7 +76,14 @@ export function createSite(ctx, terrain, city) {
   return {
     group: g, world, front: world(0, 9), door: world(0, 2.6), yaw, node: nodeG, base: b.base,
     placeNode(x, z) { nodeG.position.set(x, terrain.heightAt(x, z), z); nodeG.visible = true; },
-    collide(pos, r) { for (const o of blockers) { const dx = pos.x - o.x, dz = pos.z - o.z, k = r + o.r, d = Math.hypot(dx, dz) || .001; if (d < k) { pos.x += dx / d * (k - d); pos.z += dz / d * (k - d); } } return pos; },
-    update(dt, t) { flame.material.uniforms.t.value = t; fire.intensity = 26 + 7 * Math.sin(t * 9.1) * Math.sin(t * 5.3) + 4 * Math.sin(t * 17); beacon.visible = t % 2 < 1.1; led.visible = t % 1.6 < .25; },
+    terrain: ground, local, interior, view: { indoor: false, rooms: true, outdoors: true },
+    /** 0 outdoors, 1 inside, in between while walking through the door. */
+    inside: 0,
+    collide(pos, r) { const l = local(pos.x, pos.z); if (interior.covers(l.x, l.z)) { interior.collide(l, r); return Object.assign(pos, world(l.x, l.z)); } pos = city.collide(pos, r); for (const o of blockers) { const dx = pos.x - o.x, dz = pos.z - o.z, k = r + o.r, d = Math.hypot(dx, dz) || .001; if (d < k) { pos.x += dx / d * (k - d); pos.z += dz / d * (k - d); } } return pos; },
+    update(dt, t, p) {
+      const l = local(p.x, p.z), s = Math.abs(l.x) < OUT.x && l.z > OUT.back ? Math.min(1, Math.max(0, (0.5 - l.z) / 2)) : 0; this.inside = s * s * (3 - 2 * s);
+      this.view = interior.view(); const out = this.view.outdoors; interior.update(t); for (const o of [city.group, terrain.group, merged, stone, cloth]) o.visible = out; if (quality.shadows) ctx.renderer.shadowMap.autoUpdate = out;
+      flame.material.uniforms.t.value = t; fire.intensity = 26 + 7 * Math.sin(t * 9.1) * Math.sin(t * 5.3) + 4 * Math.sin(t * 17); beacon.visible = t % 2 < 1.1; led.visible = t % 1.6 < .25;
+    },
   };
 }
