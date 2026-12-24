@@ -1,0 +1,41 @@
+# Architecture: day-1 prototype
+
+Vite + three.js (WebGLRenderer), plain ES modules, no framework, no server logic. German in-game text, English code.
+
+## Conventions
+- Metres. `x` east, `y` up (metres above sea level minus `BASE_Y`), `z` **south**. Origin: Neuer Platz, 46.6240 N 14.3076 E. Conversions only in `src/core/geo.js`.
+- Modules never import each other across folders except `src/core/*`. `src/main.js` wires them together.
+- Each module exports a factory `createX(ctx)`; `ctx = { scene, camera, renderer, quality, bus, rng }`. Objects with per-frame work expose `update(dt, t)`.
+- `bus` (`src/core/bus.js`): `on(type, fn)`, `off(type, fn)`, `emit(type, data)`.
+- `quality` (`src/core/quality.js`): `{ name:'low'|'medium'|'high', viewDistance, shadows, people, pixelRatio, snow }`. Phone defaults to low. Frame budget: 30 fps on a mid-range phone, under 150 draw calls on low.
+- No `Math.random()` in game rules; use `rng`.
+
+## Contracts
+| Module | Export | Contract |
+|---|---|---|
+| `world/terrain.js` | `loadTerrain(ctx)` | `{ group, heightAt(x,z), bounds:{minX,maxX,minZ,maxZ} }` (y in world units) |
+| `world/city.js` | `loadCity(ctx, terrain)` | `{ group, update(dt,t,playerPos), collide(pos, radius) -> corrected pos, buildingHeightAt(x,z) -> height above ground or 0, setPower(on) }` |
+| `world/sky.js` | `createSky(ctx)` | night sky, moon, fog, snowfall; `{ update(dt,t,playerPos) }` |
+| `world/places.js` | `PLACES` | named spots `{ id, name, x, z }`: `leuchtturm`, `kreuzbergl`, `leitstelle` |
+| `radio/propagation.js` | `link(a, b, env, opts)` | pure. `a,b = {x,z,h}` (antenna metres above ground), `env = {groundAt, clutterAt}`. Returns `{ distance, rssi, margin, quality 0..1, los, fresnel 0..1, worst:{x,z,excess}, ok }` |
+| `radio/network.js` | `createNetwork(env)` | nodes and routes: `addNode`, `removeNode`, `route(fromId,toId,mode)` -> `{ok, path, weakest}` |
+| `audio/audio.js` | `createAudio()` | `unlock()`, `setNoise(quality)`, `squelch()`, `ptt(on)`, `beep(kind)`, `ambience(opts)`, `step(surface)`, `setMuted(b)` |
+| `story/day1.js` | `createDay1(api)` | data-driven state machine, no DOM, no three.js; testable in Node |
+| `ui/ui.js` | `createUI(bus)` | all DOM: HUD, dialogs, message form, radio panel, logbook, map, touch controls, pause, credits |
+| `people/people.js` | `createPeople(ctx, terrain)` | `spawn({id,role,x,z,facing})`, `setAction(id, 'idle'|'walk'|'talk'|'carry')`, `walkTo(id,x,z)`, `update` |
+| `people/vehicles.js` | `createVehicles(ctx, terrain)` | `spawn({id,kind,x,z,heading})`, `drive(id, path, onDone)`, `lights(id,on)`, `update` |
+
+## Content rules
+Fictional people, teams, callsigns and buildings. No real clubs, organisations, logos; no red cross emblem. The dispatch centre leads, radio operators only connect. No violence. Medical content stays at "bring the medicine", never treatment advice.
+
+## Day-1 mission and events
+State ids in order: `intro` (mentor on the radio), `request` (resident Frau Moser needs insulin for her father), `compose` (message form), `send1` (path is blocked by the hill, noise), `advice` (mentor: go up the Kreuzbergl with the mesh node), `climb`, `place` (node placed, link checked), `return` optional, `send2` (delivered, readback, acknowledgement), `dispatch` (dispatch centre decides), `arrival` (vehicle reaches the Leuchtturm), `done` (summary). Two smaller requests (blankets, a lift with people trapped) come in during `climb` and `dispatch`, so there are three messages in total.
+
+`createDay1(api)` with `api = { bus, route(mode, nodes), playerPos(), now() }`; it exposes `{ state, start(), handle(event), update(dt), snapshot(), restore(s) }`.
+
+Bus events
+- game -> UI: `objective {text, target?:{x,z,label}}`, `dialog {speaker, role, lines:[], choices?:[{id,label}]}`, `dialog:close`, `form:open {requestId, fields, facts}`, `radio:state {mode, quality, busy, text}`, `log:add {time, from, to, text, status}`, `toast {text}`, `end {summary}`
+- UI -> game: `dialog:choice {id}`, `form:submit {requestId, values}`, `radio:mode {mode:'pmr'|'mesh'}`, `radio:send {messageId}`, `radio:readback {ok}`, `input:move {x,y}`, `input:look {dx,dy}`, `input:action`, `input:run {on}`, `ui:pause {on}`, `settings {quality, muted}`
+- game -> world: `help:dispatched {requestId}`, `help:arrived {requestId}`, `node:placed {x,z}`
+- world -> game: `player:near {id}`, `player:interact {id}`
+Node ids in the network: `leuchtturm`, `leitstelle`, `player`, `kreuzbergl` (after placing).
