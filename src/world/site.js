@@ -61,7 +61,7 @@ export function createSite(ctx, terrain, city) {
   // Roof antennas: vertical, small Yagi, coax
   const top = b.height; parts.push(tube(.035, [-3, top - .5, -3], [-3, top + 5.4, -3], '#a7adb3'), tube(.012, [-3, top + 5.4, -3], [-3, top + 7.2, -3], '#dfe3e7'), tube(.02, [-3, top + 4.4, -3.9], [-3, top + 4.4, -1.7], '#b8bec4')); for (let i = 0; i < 6; i++) parts.push(tube(.008, [-3 - .42 + i * .02, top + 4.4, -3.8 + i * .4], [-3 + .42 - i * .02, top + 4.4, -3.8 + i * .4], '#cfd4d9')); parts.push(tube(.014, [-3, top, -2.9], [-1.9, 3.1, .06], '#15171a'));
   const merged = new THREE.Mesh(mergeGeometries(parts), solid); merged.castShadow = merged.receiveShadow = true; g.add(merged);
-  const s1 = sign('LEUCHTTURM MITTE', 'Hilfe · Auskunft · Notruf über Funk'); s1.position.set(0, 3.95, .10); g.add(s1);
+  const s1 = sign('LEUCHTTURM MITTE', 'Hilfe · Auskunft · Notruf über Funk'); s1.scale.setScalar(.83); s1.position.set(0, 3.46, 1.84); g.add(s1);
   // Real lights, few and local
   const flood = new THREE.SpotLight(0xffe2bd, 52, 70, 1.2, 1, 1.35); flood.position.set(ex + 1.4, ey + 6.1, ez + .1); flood.target.position.set(-3, 0, 7); if (quality.name === 'high') { flood.castShadow = true; flood.shadow.mapSize.setScalar(1024); flood.shadow.bias = -.0008; flood.shadow.normalBias = .04; } g.add(flood, flood.target);
   const door = new THREE.PointLight(0xffb672, 13, 16, 1.7); door.position.set(0, 2.3, 1.6); g.add(door);

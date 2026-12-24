@@ -47,3 +47,10 @@ Added while building
 - `?test` exposes `window.__cq` for automated play.
 - Look: `world/look.js` dresses the finished world (`createLook(ctx, { terrain, city, site })`, `update(dt, t, playerPos)`, also adapts the exposure). `look-materials.js` holds the shared textures and `surface(kind, options)`; `look-ground.js` the snow shader for terrain and roads and the painted track map of the yard; `look-detail.js` eaves, downpipes and balconies around the player; `look-air.js` lamp halos, light beam and breath. Windows are cut into the walls by the facade shader in `city.js`, not by geometry. Everything here is for the eye only: heights, collisions and the radio model come from `city-data.js` and `terrain-data.js`.
 - Textures `public/data/tx_*`: normal slope in red and green, height or brightness in blue. Write their paths as full literals, `tools/build-site.sh` rewrites them by text.
+
+Rooms of the Leuchtturm
+- `world/interior-geo.js` builds rooms, furniture and collision boxes (no DOM), `interior.js` draws them, `interior-papers.js` paints signs and notices, `interior-life.js` holds people and actions, `doors.js` the front doors of other buildings. Site coordinates: `site.world(x, z)` and `site.local(x, z)`.
+- Light is baked into `public/data/interior.bin`. After any change of `interior-geo.js` run `node tools/bake-interior.mjs 24` (about 5 minutes); if the vertex count differs, the rooms fall back to flat light and the console says so.
+- `site.inside`: 0 outdoors, 1 inside, in between in the doorway. `audio.ambience()` gets it as `inside`. `site.terrain` is the terrain with the floor on top, for everything that walks.
+- `site.view = { indoor, rooms, outdoors }` says what is drawn. Indoors the city is cut to the strip in front of the windows, and hidden when no window or door is in view.
+- Bus: `player:interact` with `in:*` (things in the rooms) and `door`; `door:knock {x, z}` for a sound.

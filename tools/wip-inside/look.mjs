@@ -1,6 +1,0 @@
-// node look.mjs out.jpg <w>x<h> q [mobile] -- name=js ...   one page, several situations
-import { browser, sleep } from './cdp.mjs'; import { execFileSync } from 'child_process';
-const [out, size, q, mob, ...v] = process.argv.slice(2), [w, h] = size.split('x').map(Number), b = await browser({ w, h, mobile: mob === 'mobile' }); await b.cmd('Page.navigate', { url: `http://127.0.0.1:5198/?test&q=${q}` });
-for (let i = 0; i < 100 && !(await b.ev('!!window.__cq?.ready').catch(() => 0)); i++) await sleep(150); await sleep(500); const f = [];
-for (const s of v) { const i = s.indexOf('='), n = s.slice(0, i); await b.ev(`(()=>{const g=__cq,D=document,T=(id)=>D.querySelector('.tool-'+id).click(),hud=(on)=>D.querySelector('.cq-ui').style.visibility=on?'':'hidden',see=(x,z,yaw,p=0)=>{g.player.place(x,z,yaw);g.bus.emit('input:look',{dx:0,dy:-p/0.0024})};${s.slice(i + 1)}})()`); await sleep(1700); await b.shot(`k-${n}.jpg`); f.push(`k-${n}.jpg`); console.log(n, JSON.stringify(await b.ev('__cq.stats'))); }
-console.log('ERR', [...new Set(b.errs)].join('\n').slice(0, 1200)); b.close(); execFileSync('magick', ['montage', ...f, '-tile', w > h ? '2x' : '4x', '-geometry', '+4+4', '-quality', '85', out]);

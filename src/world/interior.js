@@ -33,7 +33,7 @@ function roomMaterial() {
           c *= 1.0 - 0.45 * max(lineAt(t.x, 0.004), lineAt(t.y, 0.004)); float dirt = fbm(vP.xz * 1.3 + 9.0);
           float wet = smoothstep(3.6, 0.6, length(vP.xz * vec2(1.25, 1.0) - vec2(0.0, -1.0))) * smoothstep(0.36, 0.60, fbm(vP.xz * 3.1)); c *= 1.0 - 0.30 * smoothstep(0.5, 0.8, dirt) - 0.42 * wet;
           gloss = 0.30 - 0.16 * dirt + 0.55 * wet; sharp = 60.0 + 160.0 * wet;
-        } else if (k < 3.5) { vec2 t = vP.xz / 0.6; float g = max(lineAt(t.x, 0.018), lineAt(t.y, 0.018)); c *= 0.93 + 0.10 * hash21(floor(t)); c *= 1.0 - 0.25 * step(0.72, vnoise(vP.xz * 70.0)) * near; c = mix(c, vec3(0.62), g * 0.5); float stain = smoothstep(0.66, 0.82, fbm(vP.xz * 0.9 + 3.0)); c *= mix(vec3(1.0), vec3(0.80, 0.68, 0.48), stain * 0.6); }
+        } else if (k < 3.5) { vec2 t = vP.xz / 0.6; float g = max(lineAt(t.x, 0.018), lineAt(t.y, 0.018)); c *= 0.93 + 0.10 * hash21(floor(t)); c *= 1.0 - 0.16 * smoothstep(0.66, 0.74, vnoise(vP.xz * 150.0)) * near; c = mix(c, vec3(0.62), g * 0.5); float stain = smoothstep(0.66, 0.82, fbm(vP.xz * 0.9 + 3.0)); c *= mix(vec3(1.0), vec3(0.80, 0.68, 0.48), stain * 0.6); }
         else if (k < 5.5) { vec2 w = k < 4.5 ? vec2(vP.x, vP.z + vP.y) : vec2(vP.z, vP.x + vP.y); float g = fbm(w * vec2(1.6, 34.0) + fbm(w * vec2(1.1, 5.0)) * 2.2); c *= 0.66 + 0.62 * g; c *= 1.0 - 0.18 * smoothstep(0.60, 0.75, fbm(q * 2.7 + 5.0)); gloss = 0.12; sharp = 26.0; }
         else if (k < 6.5) { float w = sin(q.x * 900.0) * sin(q.y * 900.0); c *= 0.80 + 0.32 * fbm(q * 7.0) + 0.10 * w * (1.0 - smoothstep(0.7, 1.8, d)); float f = pow(1.0 - abs(dot(n, v)), 3.0); c *= 1.0 + 0.7 * f; }
         else if (k < 7.5) { c *= 0.88 + 0.16 * vnoise(q * vec2(6.0, 190.0)) * near + 0.08 * fbm(q * 6.0); gloss = 0.55; sharp = 34.0; }
