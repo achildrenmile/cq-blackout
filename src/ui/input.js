@@ -1,0 +1,154 @@
+// Touch, mouse, keyboard and gamepad -> input events on the bus.
+// While `blocked()` is true nothing moves, and typing in a field never reaches the game.
+const KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+const STICK = 52;
+const isField = (el) => !!el?.closest?.('input, textarea, select, [contenteditable]');
+
+export function createInput({ bus, layer, stick, knob, blocked, command, onDevice }) {
+  const down = new Set();
+  const off = [];
+  const listen = (el, type, fn, opt) => { el.addEventListener(type, fn, opt); off.push(() => el.removeEventListener(type, fn, opt)); };
+  const vec = { stick: [0, 0], pad: [0, 0] };
+  let sent = '0,0';
+  let run = false;
+  let runTouch = false;
+  let runPad = false;
+  let stickPointer = null;
+  let lookPointer = null;
+  let releasing = false;
+
+  function flush() {
+    let x = vec.stick[0] + vec.pad[0];
+    let y = vec.stick[1] + vec.pad[1];
+    for (const code of down) if (KEYS[code]) { x += KEYS[code][0]; y += KEYS[code][1]; }
+    if (blocked()) x = y = 0;
+    const len = Math.hypot(x, y);
+    if (len > 1) { x /= len; y /= len; }
+    const key = `${x.toFixed(3)},${y.toFixed(3)}`;
+    if (key !== sent) { sent = key; bus.emit('input:move', { x: x || 0, y: y || 0 }); }
+    const on = !blocked() && (down.has('ShiftLeft') || down.has('ShiftRight') || runTouch || runPad);
+    if (on !== run) { run = on; bus.emit('input:run', { on }); }
+  }
+  function resetStick() {
+    stickPointer = null;
+    vec.stick = [0, 0];
+    runTouch = false;
+    stick.style.removeProperty('left');
+    stick.style.removeProperty('top');
+    stick.classList.remove('active');
+    knob.style.transform = '';
+  }
+  function reset() { down.clear(); resetStick(); lookPointer = null; vec.pad = [0, 0]; runPad = false; command('ptt', false); flush(); }
+
+  // ---- keyboard ----
+  listen(window, 'keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === 'Escape') { if (!e.repeat) command('escape'); return; }
+    if (isField(e.target)) return;
+    if (blocked()) { if (command('modalKey', e)) e.preventDefault(); return; }
+    if (KEYS[e.code] || e.code.startsWith('Shift')) { onDevice('keys'); down.add(e.code); e.preventDefault(); flush(); return; }
+    if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest?.('button')) return; // the focused button handles it
+    const cmd = { KeyE: 'action', KeyR: 'radio', KeyL: 'log', KeyM: 'map', KeyT: 'ptt', Space: 'ptt', Digit1: 'pmr', Digit2: 'mesh' }[e.code];
+    if (!cmd) return;
+    e.preventDefault();
+    if (!e.repeat) command(cmd, true);
+  });
+  listen(window, 'keyup', (e) => {
+    if (e.code === 'KeyT' || e.code === 'Space') command('ptt', false);
+    if (down.delete(e.code)) flush();
+  });
+  listen(window, 'blur', reset);
+
+  // ---- mouse and touch ----
+  const locked = () => document.pointerLockElement === layer;
+  function lock() {
+    if (locked() || !layer.requestPointerLock || matchMedia('(pointer: coarse)').matches) return;
+    try { layer.requestPointerLock()?.catch?.(() => {}); } catch { /* dragging still works */ }
+  }
+  function unlock() { if (locked()) { releasing = true; document.exitPointerLock(); } }
+  listen(document, 'pointerlockchange', () => {
+    if (locked()) { if (blocked()) unlock(); return; }
+    if (!releasing) command('lockLost');
+    releasing = false;
+  });
+  listen(document, 'mousemove', (e) => { if (locked() && !blocked()) bus.emit('input:look', { dx: e.movementX, dy: e.movementY }); });
+
+  listen(layer, 'pointerdown', (e) => {
+    if (blocked()) return;
+    if (e.pointerType === 'mouse') { onDevice('keys'); if (!locked()) lock(); } else onDevice('touch');
+    if (locked()) return;
+    e.preventDefault();
+    try { layer.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+    const r = layer.getBoundingClientRect();
+    const point = { id: e.pointerId, x: e.clientX, y: e.clientY, gain: e.pointerType === 'mouse' ? 1 : 1.6 };
+    if (e.pointerType !== 'mouse' && e.clientX < r.width / 2) {
+      if (stickPointer) return;
+      stickPointer = point;
+      stick.style.left = `${e.clientX}px`;
+      stick.style.top = `${e.clientY}px`;
+      stick.classList.add('active');
+    } else if (!lookPointer) lookPointer = point;
+  });
+  listen(layer, 'pointermove', (e) => {
+    if (stickPointer?.id === e.pointerId) {
+      let x = (e.clientX - stickPointer.x) / STICK;
+      let y = (e.clientY - stickPointer.y) / STICK;
+      const len = Math.hypot(x, y);
+      runTouch = len > 1.35; // pushing past the rim runs
+      if (len > 1) { x /= len; y /= len; }
+      vec.stick = len < 0.12 ? [0, 0] : [x, -y];
+      knob.style.transform = `translate(${x * STICK}px, ${y * STICK}px)`;
+      flush();
+    } else if (lookPointer?.id === e.pointerId && !locked() && !blocked()) {
+      const { gain } = lookPointer;
+      bus.emit('input:look', { dx: (e.clientX - lookPointer.x) * gain, dy: (e.clientY - lookPointer.y) * gain });
+      lookPointer.x = e.clientX;
+      lookPointer.y = e.clientY;
+    }
+  });
+  const release = (e) => {
+    if (stickPointer?.id === e.pointerId) { resetStick(); flush(); }
+    if (lookPointer?.id === e.pointerId) lookPointer = null;
+  };
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) listen(layer, t, release);
+  listen(layer, 'contextmenu', (e) => e.preventDefault());
+
+  // ---- gamepad (standard mapping), polled only while one is connected ----
+  let before = [];
+  let raf = 0;
+  let last = 0;
+  const PAD = { 2: 'radio', 3: 'map', 8: 'log', 9: 'escape' };
+  function poll(t) {
+    raf = 0;
+    const pad = [...(navigator.getGamepads?.() ?? [])].find((p) => p?.connected);
+    if (!pad) { vec.pad = [0, 0]; flush(); return; }
+    raf = requestAnimationFrame(poll);
+    const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
+    last = t;
+    const axis = (i) => (Math.abs(pad.axes[i] ?? 0) > 0.15 ? pad.axes[i] : 0);
+    vec.pad = [axis(0), -axis(1)];
+    const now = pad.buttons.map((b) => b.pressed);
+    runPad = !!now[10] || !!now[4];
+    flush();
+    if (!blocked() && (axis(2) || axis(3))) bus.emit('input:look', { dx: axis(2) * 900 * dt, dy: axis(3) * 650 * dt });
+    now.forEach((on, i) => {
+      if (on === !!before[i]) return;
+      if (i === 7) { command('ptt', on); return; }
+      if (!on) return;
+      if (blocked()) {
+        if (i === 9 || i === 1) command('escape');
+        else if (i === 0) command('focusClick');
+        else if (i >= 12) command('focusMove', i === 12 || i === 14 ? -1 : 1);
+      } else if (i === 0) command('action', true);
+      else if (i === 14) command('pmr');
+      else if (i === 15) command('mesh');
+      else if (PAD[i]) command(PAD[i], true);
+    });
+    before = now;
+  }
+  const wake = () => { if (!raf) raf = requestAnimationFrame(poll); };
+  listen(window, 'gamepadconnected', wake);
+  if ([...(navigator.getGamepads?.() ?? [])].some(Boolean)) wake();
+
+  return { reset, lock, unlock, flush, dispose() { cancelAnimationFrame(raf); unlock(); off.forEach((f) => f()); } };
+}

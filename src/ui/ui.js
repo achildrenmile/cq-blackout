@@ -1,0 +1,504 @@
+// All DOM of the game. Talks to the rest only through the bus.
+import './ui.css';
+import { h, icon, formatDistance } from './dom.js';
+import { createInput } from './input.js';
+import { createMap } from './map.js';
+
+const QUALITY = [['low', 'Niedrig'], ['medium', 'Mittel'], ['high', 'Hoch']];
+const HOLD_MS = 450;
+const ROLES = { mentor: 'Funk', dispatch: 'Funk', helper: 'Leuchtturm', resident: '' };
+
+/**
+ * createUI(bus, { root, quality, muted, canContinue })
+ * Beyond the documented events it listens to `clock {text}`, `prompt {text|null}`, `log:reset`,
+ * and it emits `ui:start {continue}`, `ui:restart`, `radio:ptt {on}`.
+ */
+export function createUI(bus, options = {}) {
+  const parent = options.root ?? document.body;
+  const settings = { quality: options.quality ?? 'medium', muted: !!options.muted };
+  const offs = [];
+  const on = (type, fn) => { bus.on(type, fn); offs.push(() => bus.off(type, fn)); };
+  const st = { player: null, target: null, node: null, radio: null, started: false, open: null, story: null, pause: false, title: true, end: false, radioOpen: false, radioShown: false, devTouch: matchMedia('(pointer: coarse)').matches };
+
+  // ---- HUD --------------------------------------------------------------
+  const objText = h('p', { class: 'obj-text' });
+  const arrow = icon('arrow');
+  const objDist = h('span');
+  const objWay = h('p', { class: 'obj-way', hidden: true }, arrow, objDist);
+  const objective = h('section', { class: 'plate objective', 'aria-label': 'Auftrag', 'aria-live': 'polite', hidden: true }, objText, objWay);
+  const clock = h('time', { class: 'clock' }, '--:--');
+  const batteryFill = h('i');
+  const batteryText = h('span');
+  const battery = h('span', { class: 'battery', title: 'Akku Funkgerät' }, h('span', { class: 'cell' }, batteryFill), batteryText);
+  const tool = (name, label, key, fn) => h('button', { class: `tool tool-${name}`, type: 'button', 'aria-label': label, title: `${label} (${key})`, onclick: (e) => { e.currentTarget.blur(); fn(); } }, icon(name), h('kbd', {}, key));
+  const radioTool = tool('radio', 'Funkgerät', 'R', () => toggleRadio());
+  const tools = h('nav', { class: 'tools', 'aria-label': 'Werkzeuge' }, radioTool,
+    tool('log', 'Funktagebuch', 'L', () => toggle('log')), tool('map', 'Karte', 'M', () => toggle('map')), tool('menu', 'Menü', 'Esc', () => setPause(true)));
+  const promptText = h('span');
+  const prompt = h('p', { class: 'prompt', hidden: true }, h('kbd', {}, 'E'), promptText);
+  const toasts = h('div', { class: 'toasts', role: 'status' });
+  const knob = h('i');
+  const stick = h('div', { class: 'stick', 'aria-hidden': 'true' }, knob);
+  const actionBtn = h('button', { class: 'action', type: 'button', 'aria-label': 'Aktion' }, h('span', {}, 'Aktion'));
+  actionBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); bus.emit('input:action'); });
+  actionBtn.addEventListener('click', (e) => { if (e.detail === 0) bus.emit('input:action'); });
+  const layer = h('div', { class: 'look-layer' });
+
+  // ---- radio ------------------------------------------------------------
+  const modeBtn = (mode, label, sub) => h('button', { type: 'button', 'data-mode': mode, onclick: (e) => { e.currentTarget.blur(); bus.emit('radio:mode', { mode }); } }, label, h('small', {}, sub));
+  const modes = h('div', { class: 'modes', role: 'group', 'aria-label': 'Betriebsart' }, modeBtn('pmr', 'PMR', 'Sprache'), modeBtn('mesh', 'Mesh', 'Text'));
+  const bars = Array.from({ length: 10 }, () => h('i'));
+  const meterText = h('span', { class: 'meter-text' });
+  const meter = h('div', { class: 'meter' }, h('span', { class: 'bars', 'aria-hidden': 'true' }, bars), meterText);
+  const radioText = h('p', { class: 'radio-text', 'aria-live': 'polite' });
+  const messages = h('div', { class: 'messages', role: 'radiogroup', 'aria-label': 'Meldung wählen' });
+  const readback = h('div', { class: 'readback' });
+  const pttLabel = h('span');
+  const ptt = h('button', { type: 'button', class: 'ptt' }, pttLabel, h('kbd', {}, 'T'));
+  const radio = h('section', { class: 'radio', 'aria-label': 'Funkgerät', hidden: true },
+    h('i', { class: 'antenna', 'aria-hidden': 'true' }),
+    h('header', {}, h('b', {}, 'Funkbrücke 7'), h('button', { type: 'button', class: 'close', 'aria-label': 'Funkgerät einstecken', onclick: () => toggleRadio(false) }, '×')),
+    h('div', { class: 'radio-body' }, h('div', { class: 'display' }, meter, radioText), modes, messages, readback), ptt);
+  const hud = h('div', { class: 'hud' }, layer, h('i', { class: 'dot', 'aria-hidden': 'true' }), objective,
+    h('div', { class: 'status' }, h('div', { class: 'plate gauges' }, clock, battery), tools), stick, actionBtn, prompt, radio);
+
+  let chosen = null;
+  let held = null; // running press of the talk key
+  const canSend = () => { const r = st.radio; return !!r && !r.busy && ['idle', 'message'].includes(r.phase ?? 'idle') && (r.messages ?? [{ status: 'ready' }]).some((m) => m.status === 'ready'); };
+  const send = () => bus.emit('radio:send', { messageId: chosen ?? st.radio?.current ?? null });
+  function press(down) {
+    if (!down) {
+      if (!held) return;
+      const h0 = held;
+      held = null;
+      clearTimeout(h0.timer);
+      ptt.classList.remove('down');
+      bus.emit('radio:ptt', { on: false });
+      if (!h0.sent) toast('Taste gedrückt halten, solange du sprichst.');
+      return;
+    }
+    if (held || !st.radioOpen || blocked() || !canSend()) return;
+    if (st.radio.mode === 'mesh') { send(); return; }
+    ptt.classList.add('down');
+    held = { sent: false, timer: setTimeout(() => { if (held) { held.sent = true; send(); } }, HOLD_MS) };
+    bus.emit('radio:ptt', { on: true });
+  }
+  ptt.addEventListener('pointerdown', (e) => { e.preventDefault(); if (e.button) return; press(true); });
+  ptt.addEventListener('contextmenu', (e) => e.preventDefault());
+  ptt.addEventListener('click', (e) => { if (e.detail === 0 && canSend()) send(); }); // keyboard and screen reader
+  const lift = () => press(false);
+  window.addEventListener('pointerup', lift);
+  window.addEventListener('pointercancel', lift);
+  offs.push(() => { window.removeEventListener('pointerup', lift); window.removeEventListener('pointercancel', lift); });
+
+  function renderRadio() {
+    const r = st.radio;
+    if (!r) return;
+    for (const b of modes.children) { b.setAttribute('aria-pressed', String(b.dataset.mode === r.mode)); b.disabled = !!r.busy; }
+    const q = Math.max(0, Math.min(1, r.quality ?? 0));
+    const lit = Math.round(q * 10);
+    bars.forEach((b, i) => b.classList.toggle('on', i < lit));
+    meterText.textContent = q < 0.2 ? 'kein Weg zur Leitstelle' : q < 0.45 ? 'schwach' : q < 0.7 ? 'brauchbar' : 'gut';
+    radioText.textContent = r.text || 'Bereit.';
+    radio.classList.toggle('busy', !!r.busy);
+
+    const open = (r.messages ?? []).filter((m) => m.status === 'ready');
+    if (!open.some((m) => m.id === chosen)) chosen = null;
+    const mid = r.phase && r.phase !== 'idle' ? r.current : chosen ?? r.current;
+    messages.replaceChildren(...open.map((m) => h('button', {
+      type: 'button', role: 'radio', 'aria-checked': String(m.id === mid), disabled: !!r.phase && r.phase !== 'idle',
+      onclick: () => { chosen = m.id; renderRadio(); },
+    }, h('span', {}, m.title), m.urgent && h('em', {}, 'dringend'))));
+
+    const reading = r.phase === 'readback' && r.readback;
+    radio.classList.toggle('reading', !!reading);
+    readback.hidden = !reading;
+    ptt.hidden = !!reading;
+    messages.hidden = !!reading || !open.length;
+    if (reading) {
+      readback.replaceChildren(
+        h('table', {}, h('thead', {}, h('tr', {}, h('th', {}), h('th', { scope: 'col' }, 'Dein Zettel'), h('th', { scope: 'col' }, 'Leitstelle liest'))),
+          h('tbody', {}, r.readback.map((row) => h('tr', { class: row.hint ? 'hint' : undefined }, h('th', { scope: 'row' }, row.label), h('td', {}, row.sent), h('td', {}, row.heard))))),
+        h('div', { class: 'answer' },
+          h('button', { type: 'button', disabled: !!r.busy, onclick: () => bus.emit('radio:readback', { ok: false }) }, 'Nein, berichtigen'),
+          h('button', { type: 'button', disabled: !!r.busy, onclick: () => bus.emit('radio:readback', { ok: true }) }, 'Stimmt alles')));
+    }
+    const mesh = r.mode === 'mesh';
+    const ok = canSend();
+    ptt.setAttribute('aria-disabled', String(!ok));
+    pttLabel.textContent = r.busy ? (mesh ? 'Wird gesendet …' : 'Auf Sendung …') : !ok ? 'Keine Meldung bereit'
+      : r.phase === 'message' ? (mesh ? 'Meldung senden' : 'Halten: Meldung durchgeben') : mesh ? 'Leitstelle anschreiben' : 'Halten: Leitstelle rufen';
+    radioTool.classList.toggle('badge', open.length > 0 && !st.radioOpen);
+    if (Number.isFinite(r.battery)) setBattery(r.battery);
+  }
+  function toggleRadio(force) {
+    st.radioOpen = force ?? !st.radioOpen;
+    if (st.radioOpen) { st.radioShown = true; input.unlock(); } else press(false);
+    radio.hidden = !st.radioOpen;
+    root.classList.toggle('radio-open', st.radioOpen);
+    renderRadio();
+  }
+
+  // ---- overlays ---------------------------------------------------------
+  const overlay = (cls, label, ...children) => h('div', { class: `overlay ${cls}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': label, hidden: true }, ...children);
+  const btn = (label, fn, cls) => h('button', { type: 'button', class: cls, onclick: fn }, label);
+  const credits = () => h('div', { class: 'credits' },
+    h('h3', {}, 'Wichtig'),
+    h('p', {}, 'Alle Personen, Teams und Gebäude sind erfunden.'),
+    h('p', {}, 'In einem echten Notfall: Notruf wählen (112, Feuerwehr 122, Polizei 133, Rettung 144) und den offiziellen Informationen folgen.'),
+    h('h3', {}, 'Daten'),
+    h('p', {}, 'Geländedaten: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018, bereitgestellt im Rahmen von COPERNICUS durch die Europäische Union und die ESA'),
+    h('p', {}, 'Kartendaten: © OpenStreetMap-Mitwirkende (ODbL)'),
+    h('h3', {}, 'Software'),
+    h('p', {}, 'CQ Blackout und three.js stehen unter der MIT-Lizenz.'));
+
+  // "CQ" in Morse code: the call to everyone.
+  const morse = h('div', { class: 'morse', 'aria-hidden': 'true' }, ...['-.-.', '--.-'].map((l) => h('span', {}, [...l].map((c) => h('i', { class: c === '-' ? 'dah' : 'dit' })))));
+  const startBtn = btn('Spiel starten', () => begin(false), 'primary');
+  const continueBtn = btn('Fortsetzen', () => begin(true), 'primary');
+  const loadText = h('p', { class: 'load', role: 'status', hidden: true });
+  const titleCredits = h('div', { class: 'sheet', hidden: true });
+  const title = overlay('title', 'CQ Blackout', h('div', { class: 'title-inner' }, morse, h('h1', {}, 'CQ Blackout'), h('p', { class: 'tagline' }, 'Funk, bis die Lichter wieder angehen'),
+    loadText, h('div', { class: 'stack' }, continueBtn, startBtn, btn('Quellen und Hinweise', () => showCredits(titleCredits)))), titleCredits);
+
+  const dlgName = h('b');
+  const dlgRole = h('span');
+  const dlgLine = h('p', { class: 'line', 'aria-live': 'polite' });
+  const dlgChoices = h('div', { class: 'choices' });
+  const dialog = overlay('dialog', 'Gespräch', h('div', { class: 'box' }, h('header', {}, dlgName, dlgRole), dlgLine, dlgChoices));
+
+  const form = overlay('form', 'Meldung schreiben');
+  const logList = h('ol', { class: 'log' });
+  const logEmpty = h('p', { class: 'empty' }, 'Noch keine Einträge. Jeder Funkspruch wird hier festgehalten.');
+  const logPanel = overlay('panel', 'Funktagebuch', h('div', { class: 'box' }, head('Funktagebuch', () => toggle('log')), logEmpty, logList));
+  const canvas = h('canvas', { role: 'img', 'aria-label': 'Karte mit Standort und Ziel' });
+  const mapPanel = overlay('panel map', 'Karte', h('div', { class: 'box' }, head('Karte', () => toggle('map')), canvas));
+  const map = createMap(canvas);
+  const panels = { log: logPanel, map: mapPanel };
+
+  const qualityGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Grafik' }, QUALITY.map(([id, label]) => btn(label, () => setSettings({ quality: id }))));
+  const muteBtn = btn('', () => setSettings({ muted: !settings.muted }));
+  const pauseMenu = h('div', { class: 'stack' });
+  const pauseCredits = h('div', { class: 'sheet', hidden: true });
+  const pause = overlay('panel pause', 'Pause', h('div', { class: 'box' }, h('header', {}, h('h2', {}, 'Pause')), pauseMenu), pauseCredits);
+  const help = () => h('p', { class: 'keys' }, st.devTouch ? 'Links gehen, rechts umsehen. Weiter drücken heißt laufen.' : 'WASD gehen · Maus umsehen · Umschalt laufen · E Aktion · R Funk · T sprechen · L Tagebuch · M Karte');
+  function fillPause(confirming = false) {
+    pauseMenu.replaceChildren(...(confirming
+      ? [h('p', {}, 'Von vorn beginnen? Dein Stand geht verloren.'), btn('Ja, neu beginnen', restart), btn('Nein, zurück', () => { fillPause(); focusFirst(pause); }, 'primary')]
+      : [btn('Weiterspielen', () => setPause(false), 'primary'), h('div', { class: 'row' }, h('span', {}, 'Grafik'), qualityGroup), muteBtn, btn('Neu beginnen', () => { fillPause(true); focusFirst(pause); }), btn('Quellen und Hinweise', () => showCredits(pauseCredits)), help()]));
+  }
+  const endBox = h('div', { class: 'box' });
+  const endCredits = h('div', { class: 'sheet', hidden: true });
+  const end = overlay('end', 'Tag 1 geschafft', endBox, endCredits);
+
+  const root = h('div', { class: 'cq-ui' }, hud, dialog, form, logPanel, mapPanel, end, pause, title, toasts);
+  parent.append(root);
+
+  function head(text, close) { return h('header', {}, h('h2', {}, text), h('button', { type: 'button', class: 'close', 'aria-label': 'Schließen', onclick: close }, '×')); }
+  function showCredits(sheet) {
+    const back = document.activeElement;
+    sheet.replaceChildren(h('div', { class: 'box' }, head('Quellen und Hinweise', () => { sheet.hidden = true; back?.focus?.(); }), credits()));
+    sheet.hidden = false;
+    focusFirst(sheet);
+  }
+  const visibleOverlay = () => [title, pause, end, form, dialog, logPanel, mapPanel].find((o) => !o.hidden);
+  const blocked = () => st.title || st.pause || st.end || !!st.story || !!st.open;
+  const focusables = (el) => [...el.querySelectorAll('button, input')].filter((e) => !e.disabled && e.offsetParent !== null);
+  const focusFirst = (el) => { (el.querySelector('.primary:not([hidden])') ?? focusables(el)[0])?.focus({ preventScroll: true }); };
+  let wasBlocked = null;
+  function sync() {
+    title.hidden = !st.title;
+    pause.hidden = !st.pause;
+    end.hidden = !st.end || st.title;
+    form.hidden = st.story !== 'form';
+    dialog.hidden = st.story !== 'dialog';
+    for (const [k, p] of Object.entries(panels)) p.hidden = st.open !== k;
+    const b = blocked();
+    hud.inert = b;
+    const top = visibleOverlay();
+    for (const o of [title, pause, end, form, dialog, logPanel, mapPanel]) o.inert = o !== top;
+    root.classList.toggle('blocked', b);
+    root.classList.toggle('on-title', st.title);
+    if (b !== wasBlocked) { wasBlocked = b; if (b) { input.reset(); input.unlock(); } else input.flush(); }
+  }
+  function toggle(name) {
+    if (st.story || st.pause || st.title || st.end) return;
+    st.open = st.open === name ? null : name;
+    sync();
+    if (st.open) focusFirst(panels[st.open]);
+    if (st.open === 'map') drawMap();
+    if (st.open === 'log') logList.lastElementChild?.scrollIntoView({ block: 'end' });
+  }
+  function setPause(value) {
+    if (value === st.pause || st.title || (value && st.end)) return;
+    st.pause = value;
+    pauseCredits.hidden = true;
+    if (value) { fillPause(); renderSettings(); }
+    sync();
+    if (value) focusFirst(pause);
+    else if (st.story === 'form') focusables(form)[0]?.focus({ preventScroll: true });
+    else if (!blocked() && !st.radioOpen) input.lock();
+    bus.emit('ui:pause', { on: value });
+  }
+  function renderSettings() {
+    [...qualityGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(QUALITY[i][0] === settings.quality)));
+    muteBtn.textContent = settings.muted ? 'Ton einschalten' : 'Ton ausschalten';
+  }
+  function setSettings(change) { Object.assign(settings, change); renderSettings(); bus.emit('settings', { ...settings }); }
+  function clearGame() {
+    Object.assign(st, { story: null, open: null, end: false, pause: false, target: null, node: null, radioShown: false });
+    logList.replaceChildren();
+    logEmpty.hidden = false;
+    objective.hidden = true;
+    toggleRadio(false);
+  }
+  function begin(resume) {
+    clearGame();
+    st.title = false;
+    st.started = true;
+    sync();
+    if (!st.devTouch) input.lock();
+    bus.emit('ui:start', { continue: resume });
+  }
+  function restart() {
+    const paused = st.pause;
+    clearGame();
+    sync();
+    if (paused) bus.emit('ui:pause', { on: false });
+    bus.emit('ui:restart', {});
+  }
+
+  // ---- dialog -----------------------------------------------------------
+  let talk = null;
+  let shownAt = 0;
+  function showDialog(d) {
+    talk = { lines: d.lines?.length ? d.lines : [''], choices: d.choices?.length ? d.choices : [{ id: 'close', label: 'Weiter' }], i: 0 };
+    st.story = 'dialog';
+    st.open = null;
+    dlgName.textContent = d.speaker ?? '';
+    dlgRole.textContent = ROLES[d.role] ?? '';
+    dialog.dataset.role = d.role ?? '';
+    renderLine();
+    sync();
+  }
+  function renderLine() {
+    shownAt = performance.now();
+    dlgLine.textContent = talk.lines[talk.i];
+    const last = talk.i >= talk.lines.length - 1;
+    dlgChoices.replaceChildren(...(last
+      ? talk.choices.map((c, i) => h('button', { type: 'button', onclick: () => choose(c.id) }, h('kbd', {}, i + 1), h('span', {}, c.label)))
+      : [h('button', { type: 'button', class: 'next', onclick: advance }, h('span', {}, 'Weiter'))]));
+    if (!st.pause) requestAnimationFrame(() => { if (!dialog.hidden && !dialog.inert) dlgChoices.firstElementChild?.focus({ preventScroll: true }); });
+  }
+  function advance() { if (talk.i < talk.lines.length - 1) { talk.i += 1; renderLine(); } }
+  function choose(id) { if (performance.now() - shownAt > 150) bus.emit('dialog:choice', { id }); }
+  function endStory() {
+    st.story = null;
+    sync();
+    if (!blocked()) {
+      document.activeElement?.blur?.();
+      if (!st.radioShown && st.radio?.messages?.some((m) => m.status === 'ready')) toggleRadio(true);
+      else if (!st.radioOpen && !st.devTouch) input.lock();
+    }
+  }
+
+  // ---- message form -----------------------------------------------------
+  function showForm(f) {
+    st.open = null;
+    st.story = 'form';
+    const values = { ...(f.values ?? {}) };
+    const wrong = new Set(f.problems ?? []);
+    const field = (d) => {
+      let body;
+      if (d.type === 'number' || d.type === 'text') {
+        const numeric = d.type === 'number';
+        // Plain text plus our own digit filter: no browser bubbles, no "1e" in the field.
+        const inp = h('input', { type: 'text', class: numeric ? 'digits' : undefined, name: d.id, autocomplete: 'off', maxlength: numeric ? '3' : '60', inputmode: numeric ? 'numeric' : undefined });
+        inp.value = values[d.id] ?? '';
+        inp.addEventListener('input', () => { if (numeric) inp.value = inp.value.replace(/\D/g, ''); values[d.id] = inp.value; });
+        const bump = (n) => btn(n < 0 ? '−' : '+', () => { inp.value = Math.max(d.min ?? 0, Math.min(d.max ?? 999, (Number(inp.value) || 0) + n)); values[d.id] = inp.value; });
+        const minus = bump(-1); minus.setAttribute('aria-label', 'Eins weniger');
+        const plus = bump(1); plus.setAttribute('aria-label', 'Eins mehr');
+        body = numeric ? h('div', { class: 'number' }, minus, inp, plus) : inp;
+        inp.setAttribute('aria-label', d.label);
+      } else {
+        body = h('div', { class: 'chips' }, (d.options ?? []).map((o) => {
+          const inp = h('input', { type: 'radio', name: d.id, value: o.id });
+          inp.checked = values[d.id] === o.id;
+          inp.addEventListener('change', () => { values[d.id] = o.id; });
+          return h('label', {}, inp, h('span', {}, o.label));
+        }));
+      }
+      return h('fieldset', { class: wrong.has(d.id) ? 'wrong' : undefined }, h('legend', {}, d.label, h('small', {}, d.hint ?? '')), body);
+    };
+    const el = h('form', { class: 'box', novalidate: true, onsubmit: (e) => { e.preventDefault(); bus.emit('form:submit', { requestId: f.requestId, values: { ...values } }); } },
+      h('header', {}, h('h2', {}, 'Meldung'), h('span', {}, f.title ?? '')),
+      h('div', { class: 'scroll' },
+        f.question && h('p', { class: 'question', role: 'alert' }, h('b', {}, 'Leitstelle fragt nach: '), f.question),
+        h('div', { class: 'cols' },
+          h('aside', {}, h('h3', {}, 'Deine Notizen'), f.facts?.length ? h('ul', {}, f.facts.map((t) => h('li', {}, t))) : h('p', {}, 'Du hast noch nichts notiert.')),
+          h('div', { class: 'fields' }, f.fields.map(field)))),
+      h('footer', {}, h('p', {}, 'Was fehlt, fragt die Leitstelle nach.'), h('button', { type: 'submit', class: 'primary' }, 'Meldung fertig')));
+    form.replaceChildren(el);
+    sync();
+    if (!st.pause) (el.querySelector('.wrong input') ?? el.querySelector('input'))?.focus({ preventScroll: true, focusVisible: false });
+    if (f.question) el.querySelector('.wrong')?.scrollIntoView({ block: 'nearest' });
+  }
+
+  // ---- toasts, objective, status ------------------------------------------
+  function toast(text) {
+    const t = h('p', { class: 'toast' }, text);
+    toasts.append(t);
+    while (toasts.children.length > 2) toasts.firstElementChild.remove();
+    setTimeout(() => t.remove(), 4200);
+  }
+  function setBattery(v) {
+    batteryText.textContent = `${Math.round(v)} %`;
+    batteryFill.style.width = `${Math.max(0, Math.min(100, v))}%`;
+    battery.classList.toggle('low', v < 25);
+  }
+  const DIRS = ['Nord', 'Nordost', 'Ost', 'Südost', 'Süd', 'Südwest', 'West', 'Nordwest'];
+  let wayKey = '';
+  function renderWay() {
+    const { player: p, target: t } = st;
+    objWay.hidden = !t || !p;
+    if (!t || !p) return;
+    const bearing = Math.atan2(t.x - p.x, -(t.z - p.z));
+    const d = Math.hypot(t.x - p.x, t.z - p.z);
+    const dir = DIRS[((Math.round((bearing / Math.PI) * 4) % 8) + 8) % 8];
+    const deg = Math.round(((bearing - (p.heading ?? 0)) * 180) / Math.PI);
+    const text = d < 15 ? `${t.label}, du bist da` : `${formatDistance(d)} ${dir}, ${t.label}`;
+    const key = `${text}${deg}`;
+    if (key === wayKey) return;
+    wayKey = key;
+    objDist.textContent = text;
+    arrow.style.transform = `rotate(${deg}deg)`;
+  }
+  const drawMap = () => map.draw({ player: st.player, target: st.target, node: st.node });
+
+  // ---- commands from keyboard and gamepad -----------------------------------
+  function command(name, arg) {
+    switch (name) {
+      case 'action': bus.emit('input:action'); break;
+      case 'radio': toggleRadio(); break;
+      case 'log': case 'map': toggle(name); break;
+      case 'ptt': press(arg); break;
+      case 'pmr': case 'mesh': if (st.radioOpen) bus.emit('radio:mode', { mode: name }); break;
+      case 'lockLost': if (!blocked()) setPause(true); break;
+      case 'escape': {
+        const sheet = [titleCredits, pauseCredits, endCredits].find((s) => !s.hidden && s.offsetParent !== null);
+        if (sheet) sheet.querySelector('.close').click();
+        else if (st.title || st.end) break;
+        else if (st.pause) setPause(false);
+        else if (st.open) toggle(st.open);
+        else if (st.radioOpen && !st.story) toggleRadio(false);
+        else setPause(true);
+        break;
+      }
+      case 'focusClick': document.activeElement?.closest?.('.overlay')?.contains(document.activeElement) ? document.activeElement.click() : focusFirst(visibleOverlay()); break;
+      case 'focusMove': moveFocus(arg); break;
+      case 'modalKey': return modalKey(arg);
+      default:
+    }
+    return true;
+  }
+  function moveFocus(step) {
+    const o = visibleOverlay();
+    if (!o) return;
+    const list = focusables([...o.querySelectorAll('.sheet')].find((s) => !s.hidden) ?? o);
+    const i = list.indexOf(document.activeElement);
+    list[(i + step + list.length) % list.length]?.focus();
+  }
+  function modalKey(e) {
+    if (st.pause || st.title || st.end) return false;
+    if (st.open && ((st.open === 'log' && e.code === 'KeyL') || (st.open === 'map' && e.code === 'KeyM'))) { if (!e.repeat) toggle(st.open); return true; }
+    if (st.story !== 'dialog') return false;
+    if (e.repeat) return ['KeyE', 'Space', 'Enter'].includes(e.code);
+    if (e.code === 'ArrowDown' || e.code === 'ArrowUp') { moveFocus(e.code === 'ArrowDown' ? 1 : -1); return true; }
+    const last = talk.i >= talk.lines.length - 1;
+    const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1];
+    if (last && n && talk.choices[n - 1]) { choose(talk.choices[n - 1].id); return true; }
+    if (['KeyE', 'Space', 'Enter'].includes(e.code)) {
+      if (!last) advance();
+      else if (document.activeElement?.closest?.('.choices')) document.activeElement.click();
+      else if (talk.choices.length === 1) choose(talk.choices[0].id);
+      return true;
+    }
+    return false;
+  }
+
+  const input = createInput({
+    bus, layer, stick, knob, blocked, command,
+    onDevice(kind) { st.devTouch = kind === 'touch'; root.classList.toggle('touch', st.devTouch); },
+  });
+  root.classList.toggle('touch', st.devTouch);
+  const hide = () => { if (document.hidden && st.started && !st.pause && !st.end) setPause(true); };
+  const resize = () => { if (st.open === 'map') drawMap(); };
+  document.addEventListener('visibilitychange', hide);
+  window.addEventListener('resize', resize);
+  offs.push(() => { document.removeEventListener('visibilitychange', hide); window.removeEventListener('resize', resize); });
+
+  // ---- bus --------------------------------------------------------------
+  on('objective', (o) => { objText.textContent = o.text; st.target = o.target ?? null; objective.hidden = false; wayKey = ''; renderWay(); });
+  on('dialog', showDialog);
+  on('dialog:close', () => { if (st.story === 'dialog') endStory(); });
+  on('form:open', showForm);
+  on('form:submit', () => { if (st.story === 'form') endStory(); });
+  on('radio:state', (r) => {
+    st.radio = r;
+    renderRadio();
+    if (!st.radioShown && !blocked() && r.messages?.some((m) => m.status === 'ready')) toggleRadio(true);
+  });
+  on('log:reset', () => { logList.replaceChildren(); logEmpty.hidden = false; st.end = false; sync(); });
+  on('log:add', (e) => {
+    logEmpty.hidden = true;
+    logList.append(h('li', {}, h('time', {}, e.time), h('div', {}, h('b', {}, `${e.from} an ${e.to}`), h('p', {}, e.text)), h('span', { class: 'state' }, e.status)));
+  });
+  on('toast', (t) => toast(t.text));
+  on('clock', (c) => { clock.textContent = c.text; });
+  on('prompt', (p) => { prompt.hidden = !p?.text; promptText.textContent = p?.text ?? ''; actionBtn.classList.toggle('ready', !!p?.text); });
+  on('node:placed', (n) => { st.node = { x: n.x, z: n.z }; });
+  on('end', ({ summary: s }) => {
+    Object.assign(st, { end: true, story: null, open: null });
+    const { stats } = s;
+    const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+    endBox.replaceChildren(h('header', {}, h('h2', {}, s.title), h('span', {}, `Tag 1, ${s.time} Uhr`)),
+      h('div', { class: 'scroll' }, h('ul', { class: 'done' }, s.lines.map((l) => h('li', {}, l))),
+        stats && h('p', { class: 'stats' }, `${stats.delivered} Meldungen durchgebracht, ${count(stats.corrections, 'Fehler', 'Fehler')} beim Zurücklesen berichtigt, ${count(stats.questions, 'Rückfrage', 'Rückfragen')}, ${stats.noPath}-mal nur Rauschen.`),
+        h('h3', {}, 'Was heute geholfen hat'), h('ul', {}, s.learned.map((l) => h('li', {}, l))), h('p', { class: 'closing' }, s.closing),
+        h('p', { class: 'real' }, 'Im echten Notfall: Notruf 112 und den offiziellen Informationen folgen.')),
+      h('footer', {}, btn('Quellen und Hinweise', () => showCredits(endCredits)), btn('Noch einmal spielen', restart, 'primary')));
+    sync();
+    focusFirst(end);
+  });
+
+  const ui = {
+    root,
+    /** Call once per frame (or less): player = {x, z, heading}; heading in radians, 0 = north, clockwise. */
+    update({ player, clock: c, battery: b } = {}) {
+      if (player) { st.player = player; renderWay(); if (st.open === 'map') drawMap(); }
+      if (c !== undefined) clock.textContent = c;
+      if (b !== undefined) setBattery(b);
+    },
+    /** { places: [{id,name,x,z}], bounds, heightAt(x,z), roads: [[{x,z}, ...], ...] }, all optional */
+    setMapData(d) { map.setData(d); },
+    /** progress 0..1 disables the start button until 1; text is shown below the title. */
+    setLoading(progress, text) {
+      const busy = progress < 1;
+      const wasBusy = startBtn.disabled;
+      startBtn.disabled = continueBtn.disabled = busy;
+      if (wasBusy && !busy && st.title && titleCredits.hidden) focusFirst(title);
+      loadText.hidden = !busy && !text;
+      loadText.textContent = text ?? `Die Stadt wird geladen, ${Math.round(progress * 100)} %`;
+    },
+    setCanContinue(v) { continueBtn.hidden = !v; startBtn.classList.toggle('primary', !v); startBtn.textContent = v ? 'Neu beginnen' : 'Spiel starten'; },
+    showTitle() { clearGame(); st.title = true; st.started = false; sync(); focusFirst(title); },
+    get blocked() { return blocked(); },
+    dispose() { input.dispose(); press(false); offs.forEach((f) => f()); root.remove(); },
+  };
+  ui.setCanContinue(!!options.canContinue);
+  setBattery(100);
+  sync();
+  focusFirst(title);
+  return ui;
+}

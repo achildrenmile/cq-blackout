@@ -1,0 +1,300 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createBus } from '../src/core/bus.js';
+import { createRng } from '../src/core/rng.js';
+import { createDay1, STATES, HANDLED } from '../src/story/day1.js';
+import { DIALOGS, REQUESTS, FIELDS } from '../src/story/day1-content.js';
+
+const HILL = { x: -1500, z: -900 };
+const HOME = { x: 0, z: 0 };
+const OUT = ['objective', 'dialog', 'dialog:close', 'form:open', 'radio:state', 'log:add', 'log:reset', 'toast', 'end', 'clock', 'help:dispatched', 'help:arrived', 'node:placed'];
+
+/** Fake game: mesh reaches the dispatch centre once the node stands (unless told otherwise). */
+function game({ route, before } = {}) {
+  const bus = createBus();
+  const g = { bus, pos: { ...HOME }, node: null, events: [], dialog: null, form: null, radio: null, end: null, routes: 0 };
+  for (const type of OUT) bus.on(type, (data) => g.events.push({ type, data }));
+  bus.on('dialog', (d) => { g.dialog = d; });
+  bus.on('dialog:close', () => { g.dialog = null; });
+  bus.on('form:open', (f) => { g.form = f; });
+  bus.on('form:submit', () => { g.form = null; });
+  bus.on('radio:state', (r) => { g.radio = r; });
+  bus.on('node:placed', (n) => { g.node = n; });
+  bus.on('end', (e) => { g.end = e.summary; });
+  before?.(g);
+  const api = {
+    bus, playerPos: () => g.pos, places: [{ id: 'leuchtturm', ...HOME }, { id: 'kreuzbergl', ...HILL }],
+    route: (mode, nodes) => {
+      g.routes += 1;
+      assert.equal(nodes.length, 2);
+      const ok = route ? route(mode, nodes, g) : mode === 'mesh' && !!g.node;
+      return { ok, path: ok ? nodes : [], weakest: { quality: ok ? 0.8 : 0 } };
+    },
+  };
+  g.api = api;
+  g.day = createDay1(api);
+  g.wait = (t) => { for (let i = 0; i < t * 10; i++) g.day.update(0.1); };
+  g.send = (id) => { bus.emit('radio:send', { messageId: id }); g.wait(2); };
+  g.count = (type) => g.events.filter((e) => e.type === type).length;
+  return g;
+}
+const right = (id) => ({ ...REQUESTS[id].answer });
+const mismatch = (radio) => radio.readback.some((r) => r.sent !== r.heard);
+
+/** One sensible player step. Returns the state in which it acted. */
+function step(g) {
+  const { bus, day } = g;
+  const was = day.state;
+  if (g.dialog) {
+    const c = g.dialog.choices;
+    bus.emit('dialog:choice', { id: (c.find((e) => e.id !== 'write' && e.id.startsWith('ask:')) ?? c[0]).id });
+  } else if (g.form) bus.emit('form:submit', { requestId: g.form.requestId, values: right(g.form.requestId) });
+  else if (g.radio?.phase === 'readback' && !g.radio.busy) { bus.emit('radio:readback', { ok: !mismatch(g.radio) }); g.wait(2); }
+  else if (was === 'request') bus.emit('player:interact', { id: 'moser' });
+  else if (was === 'climb') { g.pos = { ...HILL }; g.wait(1); }
+  else if (was === 'place') { bus.emit('player:interact', { id: 'kreuzbergl' }); g.wait(3); }
+  else if (was === 'return' || was === 'arrival') { g.pos = { ...HOME }; g.wait(7); }
+  else {
+    if (was !== 'send1' && g.radio.mode !== 'mesh') bus.emit('radio:mode', { mode: 'mesh' });
+    g.send(g.radio.current);
+    g.wait(1);
+  }
+  return was;
+}
+function finish(g, max = 200) {
+  const seen = [];
+  for (let i = 0; i < max && g.day.state !== 'done'; i++) { const st = step(g); if (seen.at(-1) !== st) seen.push(st); }
+  assert.equal(g.day.state, 'done', `stuck in ${g.day.state}`);
+  return seen;
+}
+function until(g, pred) { for (let i = 0; i < 200 && !pred(g); i++) step(g); assert.ok(pred(g)); }
+
+test('whole story: three messages, help arrives three times', () => {
+  const g = game();
+  g.day.start();
+  const seen = finish(g);
+  assert.deepEqual(seen, STATES.filter((s) => s !== 'return' && s !== 'done'));
+  assert.deepEqual(g.events.filter((e) => e.type === 'help:dispatched').map((e) => e.data.requestId), ['insulin', 'blankets', 'lift']);
+  assert.deepEqual(g.events.filter((e) => e.type === 'help:arrived').map((e) => e.data.requestId), ['insulin', 'blankets', 'lift']);
+  assert.equal(g.end.stats.delivered, 3);
+  assert.equal(g.end.stats.corrections, 2);
+  assert.match(g.end.time, /^\d\d:\d\d$/);
+});
+
+test('return is an optional way and leads to send2', () => {
+  const g = game();
+  g.day.start();
+  until(g, () => g.dialog?.choices.some((c) => c.id === 'back'));
+  g.bus.emit('dialog:choice', { id: 'back' });
+  assert.equal(g.day.state, 'return');
+  g.pos = { ...HOME };
+  g.wait(1);
+  assert.equal(g.day.state, 'send2');
+  finish(g);
+});
+
+test('blocked path: noise, no acknowledgement, then advice', () => {
+  const g = game();
+  g.day.start();
+  until(g, () => g.day.state === 'send1' && !g.dialog);
+  g.send('insulin');
+  assert.match(g.radio.text, /Rauschen/);
+  assert.equal(g.radio.phase, 'idle');
+  assert.equal(g.count('help:dispatched'), 0);
+  assert.ok(!g.events.some((e) => e.type === 'log:add' && e.data.status === 'bestätigt'));
+  g.wait(3);
+  assert.equal(g.day.state, 'advice');
+});
+
+test('path lost before the acknowledgement: not acknowledged, can be repeated', () => {
+  let open = true;
+  const g = game({ route: (mode, n, w) => open && mode === 'mesh' && !!w.node });
+  g.day.start();
+  until(g, () => g.radio.phase === 'readback' && !mismatch(g.radio) && !g.radio.busy);
+  open = false;
+  g.bus.emit('radio:readback', { ok: true });
+  g.wait(2);
+  assert.equal(g.count('help:dispatched'), 0);
+  assert.equal(g.radio.phase, 'readback');
+  open = true;
+  g.bus.emit('radio:readback', { ok: true });
+  g.wait(2);
+  assert.equal(g.count('help:dispatched'), 1);
+  finish(g);
+});
+
+test('missing and wrong fields lead to a question, not to a failure', () => {
+  const g = game();
+  g.day.start();
+  until(g, () => g.form?.requestId === 'insulin');
+  g.bus.emit('form:submit', { requestId: 'insulin', values: { ...right('insulin'), where: '', who: 'moser' } });
+  until(g, () => !!g.form?.question);
+  assert.deepEqual(g.form.problems, ['who', 'where']);
+  assert.match(g.form.question, /Wo genau/);
+  assert.equal(g.form.facts.length, 4);
+  g.bus.emit('form:submit', { requestId: 'insulin', values: { ...right('insulin'), count: 7 } });
+  g.send();
+  assert.deepEqual(g.form.problems, ['count']);
+  g.bus.emit('form:submit', { requestId: 'insulin', values: undefined });
+  g.send();
+  assert.equal(g.form.problems.length, FIELDS.length);
+  finish(g);
+  assert.equal(g.end.stats.questions, 3);
+});
+
+test('wrong readback is not accepted; needless correction only repeats', () => {
+  const g = game();
+  g.day.start();
+  until(g, () => g.radio.phase === 'readback');
+  assert.ok(mismatch(g.radio));
+  for (let i = 0; i < 2; i++) {
+    g.bus.emit('radio:readback', { ok: true });
+    g.wait(2);
+    assert.equal(g.count('help:dispatched'), 0);
+    g.bus.emit('dialog:choice', { id: 'ok' });
+  }
+  assert.ok(g.radio.readback.find((r) => r.id === 'where').hint);
+  g.bus.emit('radio:readback', { ok: false });
+  g.wait(2);
+  assert.ok(!mismatch(g.radio));
+  g.bus.emit('radio:readback', { ok: false });
+  g.wait(2);
+  assert.ok(!mismatch(g.radio));
+  finish(g);
+});
+
+test('urgent message goes first', () => {
+  const g = game();
+  g.day.start();
+  until(g, () => g.day.state === 'climb');
+  g.wait(21);
+  assert.match(g.dialog.speaker, /Jakob/);
+  until(g, () => g.radio.messages.length === 2 && g.day.state === 'send2');
+  g.bus.emit('radio:mode', { mode: 'mesh' });
+  g.send('blankets');
+  assert.equal(g.radio.phase, 'idle');
+  assert.match(g.events.filter((e) => e.type === 'toast').at(-1).data.text, /geht vor/);
+  finish(g);
+});
+
+test('no path at all: the mentor relays after three tries', () => {
+  const g = game({ route: () => false });
+  g.day.start();
+  finish(g);
+  assert.ok(g.events.some((e) => e.type === 'dialog' && /Relais/.test(e.data.lines.join())));
+});
+
+test('path always open: story ends without the climb', () => {
+  const g = game({ route: () => true });
+  g.day.start();
+  const seen = finish(g);
+  assert.ok(!seen.includes('climb'));
+});
+
+test('a throwing route counts as no path', () => {
+  const g = game({ route: () => { throw new Error('unknown node'); } });
+  g.day.start();
+  finish(g);
+});
+
+test('snapshot and restore after every step, in every state', () => {
+  let g = game();
+  g.day.start();
+  const seen = new Set();
+  for (let i = 0; i < 200 && g.day.state !== 'done'; i++) {
+    seen.add(g.day.state);
+    const snap = JSON.parse(JSON.stringify(g.day.snapshot()));
+    const next = game();
+    next.pos = { ...g.pos };
+    assert.equal(next.day.restore(snap), true);
+    assert.equal(next.day.state, g.day.state);
+    assert.deepEqual(next.dialog, g.dialog);
+    assert.deepEqual(next.form, g.form);
+    assert.equal(next.radio.phase, g.radio.phase);
+    assert.equal(!!next.node, !!g.node);
+    assert.equal(next.count('log:add'), snap.log.length);
+    assert.deepEqual(next.day.snapshot(), snap);
+    g.day.dispose();
+    g = next;
+    const back = g.dialog?.choices.find((c) => c.id === 'back');
+    if (back) g.bus.emit('dialog:choice', { id: 'back' }); else step(g);
+  }
+  seen.add(g.day.state);
+  assert.deepEqual([...seen], STATES);
+  const last = game();
+  last.day.restore(g.day.snapshot());
+  assert.ok(last.end);
+  assert.equal(last.day.restore({ v: 99 }), false);
+  assert.equal(last.day.restore(null), false);
+});
+
+test('odd event order never causes a dead end', () => {
+  for (let seed = 1; seed <= 300; seed++) {
+    const rng = createRng(seed);
+    const pick = (a) => a[Math.floor(rng() * a.length)];
+    let hole = false;
+    const g = game({ route: (mode, n, w) => !hole && (seed % 7 === 0 || (seed % 5 !== 0 && mode === 'mesh' && !!w.node)) });
+    g.bus.emit('radio:send', {}); // before start
+    g.day.start();
+    for (let i = 0; i < 250; i++) {
+      hole = rng() < 0.2;
+      g.pos = pick([HOME, HILL, { x: 400, z: 300 }]);
+      const type = pick(HANDLED);
+      g.bus.emit(type, {
+        'dialog:choice': { id: g.dialog && rng() < 0.6 ? pick(g.dialog.choices).id : 'ok' },
+        'form:submit': { requestId: rng() < 0.6 ? g.form?.requestId : pick(Object.keys(REQUESTS)), values: rng() < 0.5 ? right(g.form?.requestId ?? 'lift') : { who: 'x', count: '-3' } },
+        'radio:mode': { mode: pick(['pmr', 'mesh', 'cb']) },
+        'radio:send': { messageId: pick([undefined, 'insulin', 'blankets', 'lift', 'nope']) },
+        'radio:readback': { ok: rng() < 0.5 },
+        'player:near': { id: pick(['leuchtturm', 'kreuzbergl', 'leitstelle', 'moser']) },
+        'player:interact': { id: pick(['leuchtturm', 'kreuzbergl', 'moser', 'x']) },
+        'input:action': undefined,
+      }[type]);
+      if (rng() < 0.7) g.wait(rng() * 4);
+    }
+    hole = false;
+    const snap = g.day.snapshot();
+    const h = game({ route: (mode, n, w) => seed % 5 !== 0 && mode === 'mesh' && !!w.node });
+    h.day.restore(snap);
+    finish(h);
+    assert.deepEqual(h.end.stats.delivered, 3, `seed ${seed}`);
+  }
+});
+
+test('arrival waits for the vehicle, but not forever', () => {
+  const g = game();
+  g.api.helpReady = () => false;
+  g.day.start();
+  until(g, () => g.day.state === 'arrival');
+  g.pos = { ...HOME };
+  g.wait(60);
+  assert.equal(g.count('help:arrived'), 0);
+  g.wait(40);
+  assert.equal(g.count('help:arrived'), 1);
+  finish(g);
+});
+
+test('start resets a running game', () => {
+  const g = game();
+  g.day.start();
+  finish(g);
+  g.day.start();
+  assert.equal(g.day.state, 'intro');
+  assert.equal(g.day.snapshot().log.length, 0);
+  finish(g);
+});
+
+test('content: options contain the answer, choices lead somewhere, targets exist', () => {
+  for (const r of Object.values(REQUESTS)) {
+    for (const f of FIELDS) {
+      if (f.type === 'number') assert.equal(typeof r.answer[f.id], 'number');
+      else assert.ok(r.options[f.id].some((o) => o.id === r.answer[f.id]));
+    }
+  }
+  for (const [id, d] of Object.entries(DIALOGS)) assert.ok(d.hub || d.choices?.length, id);
+  const g = game();
+  g.day.start();
+  until(g, () => g.day.state === 'climb');
+  const o = g.events.filter((e) => e.type === 'objective').at(-1).data;
+  assert.deepEqual([o.target.x, o.target.z], [HILL.x, HILL.z]);
+});

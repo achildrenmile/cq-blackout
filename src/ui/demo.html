@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UI-Demo</title>
+<style>html, body { margin: 0; height: 100%; background: linear-gradient(#10161c 0 48%, #39434a 49%, #5b666c); }</style>
+<body>
+<script type="module">
+// Scratch page: UI plus story with a flat fake world. Not part of the build.
+import { createBus } from '../core/bus.js';
+import { createDay1 } from '../story/day1.js';
+import { createUI } from './ui.js';
+const bus = createBus();
+const places = [{ id: 'leuchtturm', name: 'Leuchtturm Mitte', x: 0, z: 0 }, { id: 'kreuzbergl', name: 'Kreuzbergl', x: -1500, z: -900 }, { id: 'leitstelle', name: 'Leitstelle', x: -2300, z: 300 }];
+const player = { x: 5, z: 8, heading: 0 };
+const move = { x: 0, y: 0 };
+const events = [];
+const emit = bus.emit;
+bus.emit = (type, data) => { events.push([type, data]); emit(type, data); };
+const ui = createUI(bus, { quality: 'medium', canContinue: new URLSearchParams(location.search).has('c') });
+let node = false;
+const story = createDay1({ bus, places, playerPos: () => player, route: (mode) => ({ ok: mode === 'mesh' && node, path: [], weakest: { quality: node ? 0.8 : 0 } }) });
+ui.setMapData({ places, bounds: { minX: -4000, maxX: 3000, minZ: -3000, maxZ: 3000 }, heightAt: (x, z) => 160 * Math.exp(-((x + 1500) ** 2 + (z + 900) ** 2) / 5e5) });
+let paused = true;
+bus.on('node:placed', () => { node = true; });
+bus.on('ui:start', () => { paused = false; story.start(); });
+bus.on('ui:restart', () => { node = false; story.start(); });
+bus.on('ui:pause', (e) => { paused = e.on; });
+bus.on('input:move', (m) => Object.assign(move, m));
+bus.on('input:look', (l) => { player.heading += l.dx * 0.004; });
+bus.on('input:action', () => bus.emit('player:interact', { id: Math.hypot(player.x, player.z) < 60 ? 'moser' : 'kreuzbergl' }));
+let last = performance.now();
+(function frame(t) {
+  const dt = Math.min(0.1, (t - last) / 1000 || 0);
+  last = t;
+  if (!paused) {
+    const s = Math.sin(player.heading), c = Math.cos(player.heading);
+    player.x += (s * move.y + c * move.x) * 5 * dt;
+    player.z += (-c * move.y + s * move.x) * 5 * dt;
+    story.update(dt);
+  }
+  ui.update({ player });
+  requestAnimationFrame(frame);
+})(last);
+Object.assign(window, { demo: { bus, ui, story, player, events } });
+</script>

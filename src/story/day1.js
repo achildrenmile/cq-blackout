@@ -1,0 +1,504 @@
+// Day-1 mission: state machine without DOM and three.js. Texts live in day1-content.js.
+//
+// api = {
+//   bus,                      story subscribes itself on creation; do not forward bus events to handle()
+//   route(mode, [from, to]),  -> { ok, path, weakest }
+//   playerPos(),              -> { x, z }
+//   now(),                    optional: 'HH:MM' or minutes since midnight; default is an own clock
+//   helpReady(),              optional: true once the vehicle has reached the Leuchtturm; without it a fixed delay counts
+//   places,                   optional: [{ id, name, x, z }] for objective targets
+//   helpReady(),              optional: false while the vehicle is still on its way (90 s at most)
+// }
+import { toLocal } from '../core/geo.js';
+import { DIALOGS, FIELDS, NAMES, REQUESTS, SUMMARY } from './day1-content.js';
+
+export const STATES = ['intro', 'request', 'compose', 'send1', 'advice', 'climb', 'place', 'return', 'send2', 'dispatch', 'arrival', 'done'];
+export const HANDLED = ['dialog:choice', 'form:submit', 'radio:mode', 'radio:send', 'radio:readback', 'player:near', 'player:interact', 'input:action'];
+
+const FALLBACK_PLACES = { leuchtturm: { x: 0, z: 0 }, kreuzbergl: toLocal(46.631, 14.291) };
+const CLOCK_START = 17 * 60 + 20;
+const CLOCK_SPEED = 6; // game seconds per real second
+const NEAR = 35;
+const T = { transmit: 1.6, noise: 2.2, place: 2, blankets: 20, arriveSoon: 5, arriveLatest: 90 };
+const FAILS_UNTIL_RELAY = 3;
+
+const clone = (v) => JSON.parse(JSON.stringify(v));
+
+function fresh() {
+  return {
+    v: 1, state: 'intro', started: false, elapsed: 0, mode: 'pmr', text: '', battery: 100,
+    modal: null, queue: [], timers: [],
+    req: Object.fromEntries(Object.keys(REQUESTS).map((id) => [id, { status: 'new', values: {}, asked: [], slipped: false }])),
+    tx: { id: null, phase: 'idle', busy: false, heard: null, hint: null },
+    node: null, linked: false, relay: false, fails: 0, placeFails: 0, at: null,
+    arrivalAt: 0, log: [], stats: { questions: 0, corrections: 0, noPath: 0 },
+  };
+}
+
+export function createDay1(api) {
+  const { bus } = api;
+  let s = fresh();
+  let quality = 0;
+  let poll = 0;
+  let lastClock = '';
+
+  // ---- helpers ----------------------------------------------------------
+  const place = (id) => {
+    const list = api.places;
+    const p = Array.isArray(list) ? list.find((e) => e.id === id) : list?.[id];
+    return p ?? FALLBACK_PLACES[id];
+  };
+  const distanceTo = (id) => {
+    const p = api.playerPos?.();
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.z)) return null;
+    const q = place(id);
+    return Math.hypot(p.x - q.x, p.z - q.z);
+  };
+  const isNear = (id, radius = NEAR) => {
+    const d = distanceTo(id);
+    return d === null ? s.at === id : d <= radius;
+  };
+  const after = (t, action) => { if (!s.timers.some((e) => e.action === action)) s.timers.push({ t, action }); };
+  const clock = () => {
+    const n = api.now?.();
+    if (typeof n === 'string') return n;
+    const min = Number.isFinite(n) ? n : CLOCK_START + (s.elapsed * CLOCK_SPEED) / 60;
+    const m = ((Math.floor(min) % 1440) + 1440) % 1440;
+    return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  };
+  const toast = (text) => bus.emit('toast', { text });
+  function log(from, to, text, status) {
+    const entry = { time: clock(), from, to, text, status };
+    s.log.push(entry);
+    bus.emit('log:add', { ...entry });
+  }
+  function route(mode = s.mode) {
+    if (s.relay) return { ok: true, relay: true, quality: 0.6 };
+    let r = null;
+    try { r = api.route(mode, ['player', 'leitstelle']); } catch { /* unknown node: no path */ }
+    const w = typeof r?.weakest === 'number' ? r.weakest : r?.weakest?.quality;
+    const q = Number.isFinite(w) ? Math.max(0, Math.min(1, w)) : r?.ok ? 0.7 : 0.05;
+    return { ok: !!r?.ok, quality: r?.ok ? Math.max(q, 0.2) : Math.min(q, 0.15) };
+  }
+
+  // ---- messages ---------------------------------------------------------
+  const ready = () => Object.keys(REQUESTS).filter((id) => s.req[id].status === 'ready')
+    .sort((a, b) => REQUESTS[b].priority - REQUESTS[a].priority);
+  const labelOf = (id, field, value) => {
+    if (value === undefined || value === null || value === '') return 'fehlt';
+    return REQUESTS[id].options[field]?.find((o) => o.id === value)?.label ?? String(value);
+  };
+  const problems = (id) => FIELDS.filter((f) => {
+    const v = s.req[id].values[f.id];
+    const want = REQUESTS[id].answer[f.id];
+    return f.type === 'number' ? v === '' || v === null || v === undefined || Number(v) !== want : v !== want;
+  }).map((f) => f.id);
+  const messageText = (id) => FIELDS.map((f) => `${f.label}: ${labelOf(id, f.id, s.req[id].values[f.id])}`).join('. ');
+  const facts = (id) => {
+    const q = REQUESTS[id].questions;
+    return q ? q.filter((e) => s.req[id].asked.includes(e.id)).map((e) => e.fact) : REQUESTS[id].facts;
+  };
+
+  // ---- output -----------------------------------------------------------
+  function target(id, label) { const p = place(id); return { id, x: p.x, z: p.z, label }; }
+  function objective() {
+    const send = (id) => ({ text: `Sende an die Leitstelle: ${REQUESTS[id].title}` });
+    const next = ready()[0];
+    const table = {
+      intro: () => ({ text: 'Hör zu, was Gerti sagt' }),
+      request: () => ({ text: 'Sprich mit Frau Moser', target: target('leuchtturm', 'Leuchtturm Mitte') }),
+      compose: () => ({ text: 'Schreib die Meldung' }),
+      send1: () => ({ text: 'Ruf die Leitstelle' }),
+      advice: () => ({ text: 'Hör zu, was Gerti rät' }),
+      climb: () => ({ text: 'Bring den Node auf den Kreuzbergl', target: target('kreuzbergl', 'Kreuzbergl') }),
+      place: () => ({ text: 'Stell den Node auf', target: target('kreuzbergl', 'Kreuzbergl') }),
+      return: () => ({ text: 'Geh zurück zum Leuchtturm oder sende von unterwegs', target: target('leuchtturm', 'Leuchtturm Mitte') }),
+      send2: () => ({ text: 'Schalt auf Mesh und sende: Insulin für Karl Moser' }),
+      dispatch: () => {
+        if (!next) return { text: 'Bleib am Funk' };
+        return s.fails && !s.linked && !s.relay ? { ...send(next), target: target('kreuzbergl', 'Kreuzbergl') } : send(next);
+      },
+      arrival: () => ({ text: 'Geh zum Leuchtturm, die Hilfe kommt', target: target('leuchtturm', 'Leuchtturm Mitte') }),
+      done: () => ({ text: 'Für heute ist es geschafft' }),
+    };
+    bus.emit('objective', table[s.state]());
+  }
+  function radio(text) {
+    if (text !== undefined) s.text = text;
+    const { tx } = s;
+    const rows = tx.phase === 'readback' && tx.heard && FIELDS.map((f) => ({
+      id: f.id, label: f.label, sent: labelOf(tx.id, f.id, s.req[tx.id].values[f.id]), heard: tx.heard[f.id], hint: tx.hint === f.id,
+    }));
+    bus.emit('radio:state', {
+      mode: s.mode, quality, busy: tx.busy, text: s.text,
+      phase: tx.phase, battery: Math.round(s.battery), current: tx.id ?? ready()[0] ?? null, readback: rows || null,
+      messages: Object.keys(REQUESTS).filter((id) => !['new', 'compose'].includes(s.req[id].status))
+        .map((id) => ({ id, title: REQUESTS[id].title, urgent: REQUESTS[id].answer.urgency === 'dringend', status: s.req[id].status === 'ready' ? 'ready' : 'sent' })),
+    });
+  }
+
+  // ---- modals: one at a time, the rest waits ------------------------------
+  function dialogData(id) {
+    const d = DIALOGS[id];
+    let { lines } = d;
+    let choices = d.choices ?? [];
+    if (d.hub) {
+      const { asked } = s.req[d.hub];
+      const last = s.modal?.answer && REQUESTS[d.hub].questions.find((q) => q.id === s.modal.answer);
+      if (last) lines = last.lines;
+      choices = REQUESTS[d.hub].questions.filter((q) => !asked.includes(q.id)).map((q) => ({ id: `ask:${q.id}`, label: q.label }));
+      choices.push({ id: 'write', label: asked.length ? 'Danke. Ich schreib die Meldung.' : 'Ich schreib gleich die Meldung.' });
+    }
+    return { speaker: d.speaker, role: d.role, lines: [...lines], choices: choices.map(({ id: c, label }) => ({ id: c, label })) };
+  }
+  function show() {
+    const m = s.modal;
+    if (!m) return;
+    if (m.kind === 'dialog') { bus.emit('dialog', dialogData(m.id)); return; }
+    const r = s.req[m.id];
+    bus.emit('form:open', {
+      requestId: m.id, title: REQUESTS[m.id].title, facts: [...facts(m.id)], values: { ...r.values },
+      fields: FIELDS.map(({ ask, ...f }) => ({ ...f, type: f.type ?? 'choice', ...(REQUESTS[m.id].options[f.id] ? { options: clone(REQUESTS[m.id].options[f.id]) } : {}) })),
+      ...(m.question ? { question: m.question, problems: [...m.problems] } : {}),
+    });
+  }
+  function open(modal, front = false) {
+    if ([s.modal, ...s.queue].some((m) => m && m.kind === modal.kind && m.id === modal.id)) return;
+    if (s.modal) { if (front) s.queue.unshift(modal); else s.queue.push(modal); return; }
+    s.modal = modal;
+    show();
+  }
+  const say = (id, front) => open({ kind: 'dialog', id }, front);
+  function closeModal() {
+    const was = s.modal;
+    s.modal = null;
+    if (was?.kind === 'dialog') bus.emit('dialog:close', {});
+  }
+  function pump() { if (!s.modal && s.queue.length) { s.modal = s.queue.shift(); show(); } }
+
+  // ---- states -----------------------------------------------------------
+  function enter(state) {
+    // A direct path can deliver the insulin early: never fall back behind `dispatch` after that.
+    if (s.req.insulin.status === 'done' && STATES.indexOf(state) < STATES.indexOf('dispatch')) state = 'dispatch';
+    s.state = state;
+    objective();
+    if (state === 'climb') { after(T.blankets, 'blankets'); if (isNear('kreuzbergl')) enter('place'); }
+    if (state === 'place') toast('Du bist oben. Stell den Node auf.');
+    if (state === 'arrival') { s.arrivalAt = s.elapsed; }
+    if (state === 'done') {
+      const { questions, corrections, noPath } = s.stats;
+      bus.emit('end', { summary: { ...clone(SUMMARY), time: clock(), stats: { delivered: 3, questions, corrections, noPath } } });
+    }
+    radio();
+  }
+  function compose(id) { s.req[id].status = 'compose'; open({ kind: 'form', id }, true); }
+
+  // Next thing to do once the insulin message has been acknowledged.
+  function dispatchNext() {
+    if (s.state !== 'dispatch' || s.modal || s.queue.length) return;
+    if (s.req.blankets.status === 'new') say('blankets');
+    else if (s.req.blankets.status === 'done' && s.req.lift.status === 'new') say('lift');
+    else if (Object.values(s.req).every((r) => r.status === 'done')) enter('arrival');
+    else objective();
+  }
+
+  const DISPATCH_DIALOG = { insulin: 'dispatchInsulin', blankets: 'dispatchBlankets', lift: 'dispatchLift' };
+  const actions = {
+    close() {},
+    introNervous() { say('introNervous', true); },
+    introDone() { say('introTask', true); },
+    goRequest() { enter('request'); },
+    adviceWhy() { say('adviceWhy', true); },
+    goClimb() { enter('climb'); },
+    goSend2() { enter('send2'); },
+    goReturn() { enter('return'); },
+    writeBlankets() { compose('blankets'); },
+    writeLift() { compose('lift'); },
+    relayOn() { s.relay = true; s.fails = 0; if (['climb', 'place', 'return'].includes(s.state)) enter('send2'); radio('Gerti hört mit und gibt weiter.'); },
+    dispatchNext() {},
+    arriveNext() {
+      const next = s.req.blankets.status === 'done' ? 'blankets' : 'lift';
+      arrive(next);
+    },
+    finish() { enter('done'); },
+
+    // timers
+    advice() { if (s.state === 'send1') { enter('advice'); say('advice'); } },
+    blankets() {
+      if (s.req.blankets.status !== 'new' || !['climb', 'place', 'return', 'send2'].includes(s.state)) return;
+      if (s.tx.phase !== 'idle' || s.modal || s.placing) after(3, 'blankets'); else say('blankets');
+    },
+    placeCheck() {
+      s.placing = false;
+      const p = api.playerPos?.() ?? place('kreuzbergl');
+      s.node = { x: p.x, z: p.z };
+      bus.emit('node:placed', { ...s.node });
+      let ok = false;
+      try { ok = !!api.route('mesh', ['leuchtturm', 'leitstelle'])?.ok; } catch { /* no path */ }
+      if (ok) {
+        s.linked = true;
+        s.fails = 0;
+        log(NAMES.player, NAMES.mentor, 'Node am Kreuzbergl läuft', 'verbunden');
+        refresh();
+        if (s.state === 'place' || s.state === 'climb') say('placed'); else { toast('Der Node läuft.'); objective(); }
+      } else if (++s.placeFails >= FAILS_UNTIL_RELAY) say('relay');
+      else say('placeFail');
+    },
+    txCall() {
+      if (!check()) return;
+      s.tx.phase = 'message';
+      radio(s.mode === 'pmr' ? '„Hier Leitstelle. Senden Sie Ihre Meldung, kommen.“' : 'Leitstelle: „Wir lesen mit. Bitte Meldung senden.“');
+    },
+    txMessage() {
+      if (!check()) return;
+      const { tx } = s;
+      const bad = problems(tx.id);
+      if (bad.length) {
+        s.stats.questions += 1;
+        tx.phase = 'question';
+        if (REQUESTS[tx.id].questions) s.req[tx.id].asked = REQUESTS[tx.id].questions.map((q) => q.id);
+        const missing = bad.every((f) => labelOf(tx.id, f, s.req[tx.id].values[f]) === 'fehlt');
+        const question = `${missing ? 'Da fehlt uns noch etwas.' : 'Das ist uns noch nicht klar, bitte prüfen Sie es.'} ${bad.map((f) => FIELDS.find((e) => e.id === f).ask).join(' ')}`;
+        log(NAMES.leitstelle, NAMES.player, question, 'Rückfrage');
+        radio(`Leitstelle: „${question}“`);
+        open({ kind: 'form', id: tx.id, question, problems: bad });
+        return;
+      }
+      readBack();
+    },
+    txReadback() { if (check()) readBack(); },
+    txAck() { if (check()) acknowledge(); },
+  };
+
+  // ---- transmission -----------------------------------------------------
+  function transmit(action, text) { s.tx.busy = true; s.battery = Math.max(20, s.battery - 0.7); after(T.transmit, action); radio(text); }
+  /** Ends a transmission. Without a path there is only noise, and never an acknowledgement. */
+  function check() {
+    const { tx } = s;
+    tx.busy = false;
+    const r = route();
+    quality = r.quality;
+    if (r.ok) { s.fails = 0; return true; }
+    s.fails += 1;
+    s.stats.noPath += 1;
+    // A readback survives one dropout; after that the message starts over with a new call.
+    if (tx.phase !== 'readback' || s.fails > 1) { tx.phase = 'idle'; tx.id = null; tx.heard = null; }
+    log(NAMES.player, NAMES.leitstelle, `Ruf über ${s.mode === 'pmr' ? 'PMR' : 'Mesh'}`, 'keine Antwort');
+    let text = s.mode === 'pmr' ? 'Nur Rauschen. Keine Antwort.' : 'Nicht zugestellt. Keine Bestätigung.';
+    if (s.linked && s.mode === 'pmr') text += ' Der Node arbeitet mit Mesh, schalt um.';
+    radio(text);
+    if (s.state === 'send1') after(T.noise, 'advice');
+    else if (['send2', 'return', 'dispatch'].includes(s.state) && s.fails >= FAILS_UNTIL_RELAY) say('relay');
+    if (s.state === 'dispatch') objective();
+    return false;
+  }
+  function readBack() {
+    const { tx } = s;
+    const r = s.req[tx.id];
+    const { slip } = REQUESTS[tx.id];
+    tx.heard = Object.fromEntries(FIELDS.map((f) => [f.id, labelOf(tx.id, f.id, r.values[f.id])]));
+    tx.hint = null;
+    if (slip && !r.slipped) tx.heard[slip.field] = slip.label;
+    tx.phase = 'readback';
+    radio('Die Leitstelle liest zurück. Stimmt alles?');
+  }
+  const slipOpen = () => { const { id } = s.tx; return !!REQUESTS[id].slip && !s.req[id].slipped; };
+  function acknowledge() {
+    const { id } = s.tx;
+    s.req[id].status = 'done';
+    s.tx = { id: null, phase: 'idle', busy: false, heard: null, hint: null };
+    const time = clock();
+    log(NAMES.player, NAMES.leitstelle, messageText(id), 'bestätigt');
+    radio(`Leitstelle: „Meldung angenommen, ${time}.“`);
+    bus.emit('help:dispatched', { requestId: id });
+    if (id === 'insulin' && s.state !== 'dispatch') enter('dispatch');
+    say(DISPATCH_DIALOG[id]);
+  }
+  function send(messageId) {
+    const { tx } = s;
+    if (s.modal || tx.busy || tx.phase === 'question') return;
+    if (tx.phase === 'readback') { toast('Prüf zuerst, was die Leitstelle zurückliest.'); return; }
+    const list = ready();
+    if (!list.length) { radio('Es ist keine Meldung bereit.'); return; }
+    if (s.state === 'send1' && s.timers.some((t) => t.action === 'advice')) return;
+    if (tx.phase === 'message') { transmit('txMessage', 'Du gibst die Meldung durch …'); return; }
+    const id = list.includes(messageId) ? messageId : list[0];
+    if (REQUESTS[id].priority < REQUESTS[list[0]].priority) { toast('Dringendes geht vor: zuerst ' + REQUESTS[list[0]].title + '.'); return; }
+    tx.id = id;
+    tx.phase = 'call';
+    if (s.state === 'return') enter('send2');
+    transmit('txCall', s.mode === 'pmr' ? '„Leitstelle von Funkbrücke 7, kommen.“' : 'An Leitstelle: „Funkbrücke 7 hat eine Meldung.“');
+  }
+  function answerReadback(ok) {
+    const { tx } = s;
+    if (tx.phase !== 'readback' || tx.busy || s.modal) return;
+    if (ok && slipOpen()) {
+      if (s.req[tx.id].missed) tx.hint = REQUESTS[tx.id].slip.field;
+      s.req[tx.id].missed = true;
+      radio();
+      say('missedSlip');
+    } else if (ok) transmit('txAck', s.mode === 'pmr' ? '„Richtig zurückgelesen, kommen.“' : 'Du bestätigst: „Stimmt so.“');
+    else if (slipOpen()) {
+      s.req[tx.id].slipped = true;
+      s.stats.corrections += 1;
+      const f = REQUESTS[tx.id].slip.field;
+      transmit('txReadback', `Du berichtigst: „${FIELDS.find((e) => e.id === f).label}: ${labelOf(tx.id, f, s.req[tx.id].values[f])}.“`);
+    } else transmit('txReadback', 'Du bittest um Wiederholung …');
+  }
+
+  // ---- world ------------------------------------------------------------
+  const placeable = () => !s.linked && !s.relay && !s.placing && ['climb', 'place', 'dispatch', 'send2', 'return'].includes(s.state);
+  function placeNode() {
+    if (!placeable() || s.tx.busy) return;
+    s.placing = true;
+    if (s.state === 'climb') enter('place');
+    toast('Der Node startet …');
+    after(T.place, 'placeCheck');
+  }
+  function interact(id) {
+    if (s.modal) return;
+    if (id === 'kreuzbergl') { placeNode(); return; }
+    if (id !== 'moser' && id !== 'leuchtturm') return;
+    if (s.state === 'request') say(s.req.insulin.asked.length ? 'moserMore' : 'moser');
+    else if (id === 'moser' && !['intro', 'done', 'arrival'].includes(s.state)) say(s.state === 'dispatch' ? 'chatMoserSoon' : 'chatMoser');
+  }
+  function arrive(id) {
+    s.req[id].status = 'arrived';
+    bus.emit('help:arrived', { requestId: id });
+    log(NAMES.leitstelle, NAMES.player, REQUESTS[id].title, 'Hilfe ist da');
+    say({ insulin: 'arriveInsulin', blankets: 'arriveBlankets', lift: 'arriveLift' }[id]);
+  }
+
+  // ---- input events -----------------------------------------------------
+  function choose(id) {
+    const m = s.modal;
+    if (m?.kind !== 'dialog') return;
+    const d = DIALOGS[m.id];
+    if (d.hub) {
+      const r = s.req[d.hub];
+      if (id === 'write') { closeModal(); s.state = 'compose'; objective(); compose(d.hub); return; }
+      const q = REQUESTS[d.hub].questions.find((e) => `ask:${e.id}` === id);
+      if (!q || r.asked.includes(q.id)) return;
+      r.asked.push(q.id);
+      m.answer = q.id;
+      show();
+      return;
+    }
+    const c = d.choices.find((e) => e.id === id);
+    if (!c) return;
+    closeModal();
+    actions[c.do]();
+  }
+  function submit(requestId, values) {
+    const m = s.modal;
+    if (m?.kind !== 'form' || m.id !== requestId) return;
+    const r = s.req[requestId];
+    r.values = Object.fromEntries(FIELDS.map((f) => [f.id, String(values?.[f.id] ?? '').trim().slice(0, 60)]));
+    r.status = 'ready';
+    closeModal();
+    if (s.tx.phase === 'question' && s.tx.id === requestId) {
+      s.tx.phase = 'message';
+      radio('Meldung ergänzt. Sende sie noch einmal.');
+    } else if (s.state === 'compose') { enter('send1'); radio('Meldung ist bereit.'); say('composed'); }
+    else { toast('Meldung ist notiert.'); objective(); radio(); }
+  }
+
+  function handle(event) {
+    if (!event || !s.started) return;
+    switch (event.type) {
+      case 'dialog:choice': choose(event.id); break;
+      case 'form:submit': submit(event.requestId, event.values); break;
+      case 'radio:mode':
+        if ((event.mode === 'pmr' || event.mode === 'mesh') && !s.tx.busy && event.mode !== s.mode) {
+          s.mode = event.mode;
+          if (s.tx.phase === 'message') s.tx = { id: null, phase: 'idle', busy: false, heard: null, hint: null };
+          quality = route().quality;
+          radio(s.tx.phase === 'readback' ? undefined : event.mode === 'pmr' ? 'PMR: Sprechfunk auf kurze Strecke.' : 'Mesh: Text von Gerät zu Gerät.');
+        }
+        break;
+      case 'radio:send': send(event.messageId); break;
+      case 'radio:readback': answerReadback(!!event.ok); break;
+      case 'player:near':
+        s.at = event.id;
+        if (event.id === 'kreuzbergl' && s.state === 'climb') enter('place');
+        if (event.id === 'leuchtturm' && s.state === 'return') enter('send2');
+        break;
+      case 'player:interact': interact(event.id); break;
+      case 'input:action':
+        // Fallback in case the world has no interaction point there.
+        if (['climb', 'place'].includes(s.state) && isNear('kreuzbergl')) interact('kreuzbergl');
+        else if (s.state === 'request' && isNear('leuchtturm', 12)) interact('leuchtturm');
+        break;
+      default: return;
+    }
+    settle();
+  }
+  function settle() { pump(); dispatchNext(); }
+
+  function refresh() {
+    const q = route().quality;
+    if (Math.abs(q - quality) > 0.03) { quality = q; radio(); }
+  }
+  function update(dt) {
+    if (!s.started || !(dt > 0)) return;
+    s.elapsed += dt;
+    s.battery = Math.max(20, s.battery - dt * 0.02);
+    const c = clock();
+    if (c !== lastClock) { lastClock = c; bus.emit('clock', { text: c }); }
+    if (s.state === 'done') return;
+    for (const t of s.timers) t.t -= dt;
+    const due = s.timers.filter((t) => t.t <= 0);
+    if (due.length) {
+      s.timers = s.timers.filter((t) => t.t > 0);
+      for (const t of due) actions[t.action]();
+      settle();
+    }
+    poll -= dt;
+    if (poll > 0) return;
+    poll = 0.5;
+    refresh();
+    if (s.state === 'climb' && isNear('kreuzbergl')) enter('place');
+    if (s.state === 'return' && isNear('leuchtturm')) enter('send2');
+    if (s.state === 'arrival' && !s.modal && s.req.insulin.status === 'done') {
+      const waited = s.elapsed - s.arrivalAt;
+      if (waited > T.arriveLatest || (waited > T.arriveSoon && isNear('leuchtturm') && (api.helpReady?.() ?? true))) arrive('insulin');
+    }
+  }
+
+  function start() {
+    s = fresh();
+    s.started = true;
+    lastClock = '';
+    bus.emit('log:reset', {});
+    enter('intro');
+    say('intro');
+  }
+  /** Plain JSON, safe for localStorage. */
+  const snapshot = () => clone(s);
+  /** Replays the visible situation on the bus; events carry restored: true for the world. */
+  function restore(data) {
+    if (data?.v !== 1 || !STATES.includes(data.state) || !data.req || !data.tx) return false;
+    s = { ...fresh(), ...clone(data), started: true };
+    lastClock = '';
+    bus.emit('log:reset', {});
+    for (const e of s.log) bus.emit('log:add', { ...e });
+    if (s.node) bus.emit('node:placed', { ...s.node, restored: true });
+    for (const [requestId, r] of Object.entries(s.req)) {
+      if (r.status === 'done' || r.status === 'arrived') bus.emit('help:dispatched', { requestId, restored: true });
+      if (r.status === 'arrived') bus.emit('help:arrived', { requestId, restored: true });
+    }
+    bus.emit('dialog:close', {});
+    quality = route().quality;
+    if (s.state === 'done') enter('done'); else { objective(); radio(); }
+    show();
+    return true;
+  }
+
+  const offs = HANDLED.map((type) => {
+    const fn = (data) => handle({ ...data, type });
+    bus.on(type, fn);
+    return () => bus.off(type, fn);
+  });
+
+  return { get state() { return s.state; }, start, handle, update, snapshot, restore, dispose() { offs.forEach((f) => f()); } };
+}

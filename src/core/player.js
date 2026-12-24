@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+const SENS = 0.0024; // radians per pixel
 // First-person body. Input arrives on the bus, so keyboard, touch, gamepad and tests all drive it the same way.
 export function createPlayer(ctx, { terrain, collide }) {
   const { bus, camera, scene } = ctx, pos = new THREE.Vector3(), vel = new THREE.Vector2(), move = { x: 0, y: 0 };
@@ -6,7 +7,7 @@ export function createPlayer(ctx, { terrain, collide }) {
   camera.rotation.order = 'YXZ'; scene.add(camera);
   const torch = new THREE.SpotLight(0xfff0d8, 110, 60, 0.5, 0.75, 1.55); torch.position.set(0.22, -0.28, 0); torch.target.position.set(0.05, -0.75, -7); camera.add(torch, torch.target);
   bus.on('input:move', ({ x, y }) => { move.x = x; move.y = y; });
-  bus.on('input:look', ({ dx, dy }) => { if (frozen) return; yaw -= dx; pitch = Math.max(-1.35, Math.min(1.35, pitch - dy)); });
+  bus.on('input:look', ({ dx, dy }) => { if (frozen) return; yaw -= dx * SENS; pitch = Math.max(-1.35, Math.min(1.35, pitch - dy * SENS)); });
   bus.on('input:run', ({ on }) => { run = on; });
   return {
     pos, torch, get yaw() { return yaw; }, get pitch() { return pitch; }, get speed() { return vel.length(); },
