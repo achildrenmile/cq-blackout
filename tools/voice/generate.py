@@ -21,7 +21,7 @@ def spoken(text):
 
 class Pocket:
     """Kyutai Pocket TTS, library voices only."""
-    VOICES = dict(gerti='caro_davy', moser='anna', jakob='marius', leitstelle='peter_yearsley', petek='bill_boerst')
+    VOICES = dict(gerti='caro_davy', moser='anna', jakob='george', leitstelle='peter_yearsley', petek='bill_boerst')
     def __init__(self):
         from pocket_tts import TTSModel
         self.model = TTSModel.load_model(language='german_24l'); self.rate = self.model.sample_rate; self.states = {}
@@ -45,16 +45,16 @@ class Qwen:
         wav, self.rate = self.model.generate_voice_clone(text=text, language='German', voice_clone_prompt=self.prompts[voice], max_new_tokens=12 * 16)
         return wav[0]
 
-def trim(a, rate, floor=0.012, pad=0.05):
+def trim(a, rate, floor=0.01, pad=0.06):
     n = int(rate * 0.02); level = np.array([np.sqrt((a[i:i + n] ** 2).mean()) for i in range(0, len(a) - n, n)])
-    loud = np.flatnonzero(level > floor * max(1e-6, level.max()) * 4)
+    loud = np.flatnonzero(level > floor * max(1e-6, level.max()))
     return a[max(0, int(loud[0] * n - pad * rate)):int((loud[-1] + 1) * n + 2 * pad * rate)]
 
-def encode(a, rate, target):
+def encode(a, rate, target, tempo=1):
     """Same loudness for every line (-17 LUFS), short fades, mono MP3."""
     with tempfile.TemporaryDirectory() as tmp:
-        wav = f'{tmp}/a.wav'; sf.write(wav, a, rate); d = len(a) / rate
-        base = f'highpass=f=60,afade=t=in:d=0.01,afade=t=out:st={d - 0.03:.3f}:d=0.03'
+        wav = f'{tmp}/a.wav'; sf.write(wav, a, rate); d = len(a) / rate / tempo
+        base = f'atempo={tempo:.3f},highpass=f=60,afade=t=in:d=0.01,afade=t=out:st={d - 0.03:.3f}:d=0.03'
         log = subprocess.run(['ffmpeg', '-hide_banner', '-i', wav, '-af', base + ',ebur128', '-f', 'null', '-'], capture_output=True, text=True, check=True).stderr
         gain = -17 - float(re.findall(r'I:\s+(-?[\d.]+) LUFS', log)[-1])
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', f'{base},volume={gain:.2f}dB,alimiter=limit=0.89:level=0', '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '48k', '-map_metadata', '-1', target], check=True)
@@ -79,10 +79,11 @@ def main():
             if not o.quick:
                 with tempfile.NamedTemporaryFile(suffix='.wav') as f: sf.write(f.name, a, engine.rate); heard = hear.hear(f.name)
             ref, hyp = hear.norm(l['text']), hear.norm(heard); errors = hear.dist(ref, hyp); pace = len(l['text']) / (len(a) / engine.rate)
-            score = errors + (5 if not 7 < pace < 24 else 0)  # a take that drags or races is a failed one
+            score = errors + (5 if not 7 < pace < 21 else 0)  # a take that drags or races is a failed one
             if best is None or score < best[0]: best = (score, a, seed, heard, errors, pace)
             if score == 0: break
-        encode(best[1], engine.rate, str(OUT / f"{l['id']}.mp3"))
+        tempo = min(1, max(0.88, 17 / best[5]))  # fast takes are slowed down a little, listeners are about 12
+        encode(best[1], engine.rate, str(OUT / f"{l['id']}.mp3"), tempo)
         done[l['id']] = {**want, 'seed': best[2], **({} if o.quick else {'heard': best[3]})}
         MANIFEST.write_text(json.dumps({l['id']: done[l['id']] for l in lines if l['id'] in done}, ensure_ascii=False, indent=1) + '\n')
         print(f"{l['id']:22} errors {best[4]} pace {best[5]:.0f} take {best[2]} {time.time() - t:.0f}s {best[3] if best[4] else ''}", flush=True)

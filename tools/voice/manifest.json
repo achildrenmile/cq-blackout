@@ -5,7 +5,7 @@
   "voice": "gerti",
   "engine": "pocket",
   "seed": 1,
-  "heard": "Funkbrücke sieben von Funkbrücke eins. Servus, hörst mich? Ich bin die Gerti."
+  "heard": "Funkbrücke 7 von Funkbrücke 1 Servus, hörst mich? Ich bin die Gerti."
  },
  "intro-1": {
   "text": "Seit dem Nachmittag ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.",
@@ -20,35 +20,40 @@
   "spoken": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
   "voice": "gerti",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "heard": "Du bist heute zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir."
  },
  "introNervous-0": {
   "text": "War ich beim ersten Mal auch. Eins nach dem andern: zuhören, aufschreiben, weitersagen.",
   "spoken": "War ich beim ersten Mal auch. Eins nach dem andern: zuhören, aufschreiben, weitersagen.",
   "voice": "gerti",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "heard": "war ich beim ersten Mal auch, eins nach dem anderen, zuhören, aufschreiben, weitersagen."
  },
  "introNervous-1": {
   "text": "Mehr ist es nicht. Und keiner macht das allein.",
   "spoken": "Mehr ist es nicht. Und keiner macht das allein.",
   "voice": "gerti",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "heard": "Mehr ist es nicht. Und keiner macht das allein."
  },
  "introTask-0": {
   "text": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.",
   "spoken": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.",
   "voice": "gerti",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "heard": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen."
  },
  "introTask-1": {
   "text": "Da wartet eine Frau Moser. Red bitte mit ihr.",
   "spoken": "Da wartet eine Frau Moser. Red bitte mit ihr.",
   "voice": "gerti",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "heard": "Da wartet eine Frau Moser. Red bitte mit ihr."
  },
  "moser-0": {
   "text": "Sind Sie vom Funk? Gott sei Dank.",
@@ -132,21 +137,24 @@
   "spoken": "Funkbrücke sieben, da ist der Jakob vom Leuchtturm. Ich hab auch was für die Leitstelle.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "heard": "Funkbrücke 7, da ist der Jakob vom Leuchtturm. Ich hab auch was für die Leitstelle."
  },
  "blankets-1": {
   "text": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten zwanzig Decken hierher.",
   "spoken": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten zwanzig Decken hierher.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "heard": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten 20 Decken hierher."
  },
  "blankets-2": {
   "text": "Pressiert nicht so wie das Insulin. Im Lauf der Nacht reicht.",
   "spoken": "Pressiert nicht so wie das Insulin. Im Lauf der Nacht reicht.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "heard": "Pressiert nicht so wie das Insulin, im Lauf der Nacht reicht."
  },
  "placeFail-0": {
   "text": "Der Node läuft, aber er sieht die andere Seite noch nicht.",
@@ -279,14 +287,16 @@
   "spoken": "Zwanzig Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "heard": "20 Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut."
  },
  "arriveBlankets-1": {
   "text": "Magst einen Tee? Du schaust durchgefroren aus.",
   "spoken": "Magst einen Tee? Du schaust durchgefroren aus.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "heard": "Magst einen Tee? Du schaust durchgefroren aus."
  },
  "arriveLift-0": {
   "text": "Funkbrücke 7, noch was Schönes: Im Sonnwendhof sind alle drei aus dem Lift heraußen.",
