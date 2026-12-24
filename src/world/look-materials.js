@@ -38,7 +38,13 @@ export function surface(kind = 'paint', { snow = 0, grime = 0, tile, ...params }
   m.onBeforeCompile = (s) => {
     s.uniforms.lookMap = { value: lookTexture(tex) };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 lkP, lkN, lkW;').replace('#include <begin_vertex>', `#include <begin_vertex>
-      lkP = position; lkN = normal; lkW = normalize(mat3(modelMatrix) * normal);`);
+      lkP = position; lkN = normal; 
+#ifdef USE_INSTANCING
+      lkW = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
+#else
+      lkW = normalize(mat3(modelMatrix) * normal);
+#endif
+`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 lkP, lkN, lkW; uniform sampler2D lookMap; vec3 lkBump = vec3(0.0); float lkSnow = 0.0;
       ${NOISE_GLSL}`)

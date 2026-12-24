@@ -12,8 +12,8 @@ float cloudAt(vec3 n){ vec2 p = n.xz / (max(n.y, 0.0) + 0.16); float d = fbm(p *
 export function createSky(ctx) {
   const { scene, camera, quality, rng } = ctx;
   scene.fog = new THREE.FogExp2(HAZE, 1.6 / quality.viewDistance);
-  const hemi = new THREE.HemisphereLight(0x8194b4, 0x3a4048, 1.0); scene.add(hemi);
-  const moon = new THREE.DirectionalLight(0xbfd0ee, 1.25);
+  const hemi = new THREE.HemisphereLight(0x8b99b0, 0x3f444a, 0.8); scene.add(hemi);
+  const moon = new THREE.DirectionalLight(0xc6d3ea, 1.75);
   moon.castShadow = quality.shadows;
   if (quality.shadows) { moon.shadow.mapSize.setScalar(2048); const c = moon.shadow.camera; c.left = c.bottom = -70; c.right = c.top = 70; c.near = 10; c.far = 420; moon.shadow.bias = -0.0006; moon.shadow.normalBias = 0.35; }
   scene.add(moon, moon.target);
@@ -48,7 +48,7 @@ export function createSky(ctx) {
     vertexShader: `attribute vec3 tone; uniform float px; varying vec3 c; ${CLOUDS} void main(){ vec3 n = normalize(position); c = tone * (1.0 - cloudAt(n)) * smoothstep(0.03, 0.30, n.y); gl_PointSize = px * (1.0 + 0.9 * tone.g); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: 'varying vec3 c; void main(){ gl_FragColor = vec4(c * 0.75, 1.0); }' })); back.add(stars);
   if (quality.name !== 'low') { // the sky also lights and mirrors: glass, ice, car paint
-    dome.position.set(0, 0, 0); const pm = new THREE.PMREMGenerator(ctx.renderer), old = ctx.renderer.toneMapping; stars.visible = false; ctx.renderer.toneMapping = THREE.NoToneMapping; scene.environment = pm.fromScene(back, 0, 50, 90000).texture; ctx.renderer.toneMapping = old; stars.visible = true; pm.dispose(); scene.environmentIntensity = 1.6; hemi.intensity = 0.75;
+    dome.position.set(0, 0, 0); const pm = new THREE.PMREMGenerator(ctx.renderer), old = ctx.renderer.toneMapping; stars.visible = false; ctx.renderer.toneMapping = THREE.NoToneMapping; scene.environment = pm.fromScene(back, 0, 50, 90000).texture; ctx.renderer.toneMapping = old; stars.visible = true; pm.dispose(); scene.environmentIntensity = 1.1; hemi.intensity = 0.55;
   }
 
   fetch(BASE + 'data/far.bin').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((buf) => {

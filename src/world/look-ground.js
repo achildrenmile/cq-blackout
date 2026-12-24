@@ -23,10 +23,13 @@ void snowAt(vec2 p, float wear, float dist){ // wear 0 = untouched, 1 = trodden 
   vec3 b = texture2D(gTracks, R2 * p / 9.5).rgb;
   #endif
   vec2 sb = slopeOf(b) * R2, sc = slopeOf(c) * R1;
-  gSlope = slopeOf(a) * mix(0.45, 0.8, wear) + mix(sb * smoothstep(0.02, 0.3, wear), sc * 1.5, smoothstep(0.2, 0.6, wear)) * (0.4 + 0.9 * wear) + slopeOf(d) * R2 * 0.7;
+  gSlope = slopeOf(a) * mix(0.45, 0.8, wear) + mix(sb * smoothstep(0.02, 0.3, wear), sc * 1.5, smoothstep(0.2, 0.6, wear)) * (0.55 + 0.85 * wear) + slopeOf(d) * R2 * 0.9;
   float h = mix(b.b, c.b, smoothstep(0.2, 0.6, wear));
   gCol = mix(vec3(0.70, 0.735, 0.79), vec3(0.50, 0.515, 0.54), wear * 0.75) * (0.80 + 0.22 * a.b + 0.26 * (h - 0.5) + 0.22 * (d.b - 0.5) + 0.14 * n);
   float mud = smoothstep(0.70, 1.0, wear) * smoothstep(0.56, 0.30, h); gCol = mix(gCol, vec3(0.20, 0.185, 0.165), mud * 0.55);
+  #ifndef LOOK_LOW
+  float tuft = smoothstep(0.60, 0.72, vnoise(p * 0.27 + 31.0)) * smoothstep(0.30, 0.12, a.b + (vnoise(p * 9.0) - 0.5) * 0.25) * step(wear, 0.7); gCol = mix(gCol, vec3(0.105, 0.095, 0.062), tuft * 0.8); // dead grass that sticks out
+  #endif
   gRough = mix(0.93, 0.72, wear * (1.0 - h));
 }
 void yardAt(vec2 p, float hard){ // painted map: height, dirt, bare ground, occlusion
@@ -38,11 +41,11 @@ void yardAt(vec2 p, float hard){ // painted map: height, dirt, bare ground, occl
   gSlope = gSlope * (1.0 - 0.45 * smoothstep(0.0, 0.3, abs(t.r - 0.5) * 2.0)) + s * 2.6 * in_;
   gCol *= 1.0 - 0.75 * clamp(0.5 - t.r, 0.0, 0.5);
   gCol = mix(gCol, vec3(0.235, 0.215, 0.19) * (0.6 + 0.8 * edge), t.g * smoothstep(0.25, 0.75, t.g + (edge - 0.5) * 0.9) * 0.8);
-  float bare = smoothstep(0.40, 0.62, t.b + (edge - 0.5) * 0.55); gCol = mix(gCol, vec3(0.085, 0.085, 0.09) * (0.4 + 1.2 * as.b), bare);
+  float bk = t.b + (edge - 0.5) * 0.55, bare = smoothstep(0.44, 0.60, bk); gCol = mix(gCol, vec3(0.24, 0.23, 0.215) * (0.6 + 0.7 * edge), smoothstep(0.18, 0.44, bk) * 0.75); gRough = mix(gRough, 0.6, smoothstep(0.18, 0.44, bk)); gCol = mix(gCol, vec3(0.085, 0.085, 0.09) * (0.4 + 1.2 * as.b), bare);
   gSlope = mix(gSlope, slopeOf(as) * 0.8, bare); gRough = mix(gRough, 0.42 + 0.3 * edge, bare);
   gCol *= t.a;
 }
-float glitter(vec2 p, vec3 v, float dist){ vec2 c = floor(p * 70.0); float r = hash21(c), q = fract(r * 7.31 + dot(v, vec3(3.1, 5.7, 4.3)) * 2.6); return step(0.93, r) * smoothstep(0.93, 1.0, q) * (1.0 - smoothstep(2.0, 9.0, dist)); }
+float glitter(vec2 p, vec3 v, float dist){ vec2 c = floor(p * 120.0); float r = hash21(c), q = fract(r * 7.31 + dot(v, vec3(3.1, 5.7, 4.3)) * 2.6); return step(0.95, r) * smoothstep(0.93, 1.0, q) * (1.0 - smoothstep(1.5, 6.0, dist)); }
 `;
 /** Footprints, wheel tracks, shovelled path and soft contact shadows around the entrance. Runs once at load. */
 export function createYard(ctx, { city, site }) {

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { parseCity, collideCity } from './city-data.js';
+import { parseCity, collideCity, inside } from './city-data.js';
 import { createProps } from './props.js';
 import { NOISE_GLSL } from './glsl.js';
 import { lookTexture } from './look-materials.js';
@@ -85,7 +85,7 @@ function facadeMaterial(uni, low) {
               float D = shop ? 0.24 : door ? 0.20 : old ? 0.20 : 0.13; vec2 q = c + rd.xy / rd.z * D, mid = (a + b) * 0.5; 
               if (far < 0.95 && (q.x < a.x || q.x > b.x || q.y < a.y || q.y > b.y)) { // the ray meets the reveal first
                 vec2 lim = vec2(rd.x > 0.0 ? b.x : a.x, rd.y > 0.0 ? b.y : a.y), tt = (lim - c) / rd.xy; bool sideHit = tt.x < tt.y; float z = min(tt.x, tt.y) * rd.z / D;
-                n2 = sideHit ? T * -sign(rd.x) : vec3(0.0, -sign(rd.y), 0.0); col = (sideHit || rd.y > 0.0 ? mix(paint, trim, 0.4) : vec3(0.62, 0.66, 0.72)) * mix(0.85, 0.42, z); rough = 0.9;
+                n2 = sideHit ? T * -sign(rd.x) : vec3(0.0, -sign(rd.y), 0.0); col = (sideHit || rd.y > 0.0 ? mix(paint, trim, 0.4) : vec3(0.62, 0.66, 0.72)) * mix(0.85, 0.42, z) * mix(1.0, 0.45, smoothstep(0.0, 0.6, far)); rough = 0.9;
               } else {
                 q = clamp(q, a, b); vec2 edge = min(q - a, b - q); float ew = max(w.x, w.y); vec2 rel = (q - a) / (b - a); float shut = 0.0;
                 if (door) { vec2 pq = abs(fract(vec2(rel.x * 2.0, rel.y * 3.0)) - 0.5); float pan = smoothstep(0.36, 0.40, max(pq.x, pq.y)); vec3 dc = s1 < 0.3 ? vec3(0.055, 0.075, 0.065) : s1 < 0.65 ? vec3(0.125, 0.07, 0.04) : vec3(0.19, 0.185, 0.175); col = dc * (0.7 + 0.6 * pt.b) * (0.75 + 0.25 * pan); n2 = normalize(gN + T * sign(rel.x - 0.5) * pan * 0.15); rough = 0.55; if (rel.y > 0.70 && pan < 0.5) { glass = 0.8; col = vec3(0.012); } }
@@ -99,7 +99,7 @@ function facadeMaterial(uni, low) {
                   // Behind the pane: curtains, then a dark room; candles and torches in a few of them
                   vec2 cq = q + rd.xy / rd.z * 0.16, cr = clamp((cq - a) / (b - a), 0.0, 1.0); float has = hash21(id * 3.1 + s1 * 50.0), hang = has < 0.62 ? smoothstep(0.22 + 0.10 * r2, 0.17 + 0.10 * r2, min(cr.x, 1.0 - cr.x)) : has < 0.75 ? smoothstep(0.45, 0.5, cr.y) : 0.0; hang *= shop ? 0.0 : 1.0;
                   float fold = 0.65 + 0.35 * sin(cr.x * 70.0 + sin(cr.y * 5.0) * 1.5); vec2 rq = q + rd.xy / rd.z * 1.6; 
-                  vec3 room = vec3(0.010, 0.011, 0.014) + 0.010 * step(0.5, hash21(floor(rq * vec2(1.3, 0.9)) + id)); vec3 cur = (r2 < 0.5 ? vec3(0.13, 0.125, 0.115) : vec3(0.10, 0.075, 0.06)) * fold;
+                  vec3 room = vec3(0.010, 0.011, 0.014) + 0.010 * vnoise(rq * 1.4 + id * 7.0); vec3 cur = (r2 < 0.5 ? vec3(0.13, 0.125, 0.115) : vec3(0.10, 0.075, 0.06)) * fold;
                   float candle = step(0.945, r2) * (0.8 + 0.2 * vnoise(vec2(clock * 3.0 + r2 * 90.0, r2 * 50.0))), lamp = step(0.55, r2); vec2 cp = (cq - vec2(mid.x + (rnd - 0.5) * 0.5, a.y + 0.10));
                   float pool = 0.16 + 1.1 * exp(-dot(cp, cp) * 2.2); float body_ = exp(-dot(cp * vec2(26.0, 9.0), cp * vec2(26.0, 9.0)));
                   glow = mix(vec3(1.0, 0.50, 0.18) * candle * (pool * mix(0.55, 0.42 * fold, hang) + 3.0 * body_ * (1.0 - hang)) * 0.55, vec3(1.0, 0.78, 0.50) * lamp * mix(0.9, 0.7 * fold, hang), power);
@@ -139,8 +139,8 @@ function roadMaterial(low) {
             snowAt(p, vR.w < 0.5 ? 0.45 : vR.w < 1.5 ? 0.80 : 0.62, dist); gCol *= vR.w < 1.5 ? 0.88 : 0.96;
             if (vR.w < 0.5) {
               float lane = hw > 2.4 ? hw * 0.5 : 0.0, o = abs(a - lane), wob = (n - 0.5) * 0.5; // two wheel tracks per lane
-              float track = 1.0 - smoothstep(0.10, 0.52, abs(o - 0.76 + wob * 0.4)), worn = smoothstep(0.45, 0.75, big + 0.02) * (1.0 - smoothstep(hw * 0.70, hw * 0.98, a + wob));
-              float bare = smoothstep(0.42, 0.60, max(track, worn * 0.8) + (e - 0.5) * 0.75 + (n - 0.5) * 0.5), slush = smoothstep(0.12, 0.45, max(track, worn * 0.7) + (e - 0.5) * 0.6) * (1.0 - smoothstep(hw * 0.86, hw + 0.2, a));
+              float track = 1.0 - smoothstep(0.08, 0.36, abs(o - 0.74 + wob * 0.35)), worn = smoothstep(0.45, 0.75, big - 0.10) * (1.0 - smoothstep(hw * 0.70, hw * 0.98, a + wob));
+              float bare = smoothstep(0.42, 0.60, max(track * 0.92, worn * 0.8) + (e - 0.5) * 0.75 + (n - 0.5) * 0.5), slush = smoothstep(0.12, 0.45, max(track, worn * 0.7) + (e - 0.5) * 0.6) * (1.0 - smoothstep(hw * 0.86, hw + 0.2, a));
               gCol = mix(gCol, vec3(0.235, 0.225, 0.21) * (0.55 + 0.9 * e), slush * 0.85);
               gCol = mix(gCol, vec3(0.060, 0.062, 0.067) * (0.35 + 1.3 * as.b), bare); gSlope = mix(gSlope, slopeOf(as) * 0.7, bare); gRough = mix(gRough, mix(0.30, 0.62, as.b), bare); gRough = mix(gRough, 0.5, slush * (1.0 - bare)); hard = max(bare, slush * 0.7);
               float bank = smoothstep(hw - 0.1, hw + 0.25, a); gCol = mix(gCol, gCol * mix(vec3(0.80, 0.77, 0.73), vec3(1.0), smoothstep(0.35, 0.65, e)), bank);
@@ -174,7 +174,7 @@ export async function loadCity(ctx, terrain) {
     };
     for (const b of list) {
       const p = b.pts, n = p.length, y0 = b.base - 1.2, y1 = b.base + b.height, fh = b.height / Math.max(1, Math.round(b.height / FLOOR_H[b.cls]));
-      const col = tint.copy(WALLS[(b.seed * 997 | 0) % WALLS.length]).multiplyScalar(b.cls === 2 ? 0.7 : 0.72 + 0.25 * ((b.seed * 37) % 1)).clone(), rc = ROOFS[(b.seed * 331 | 0) % ROOFS.length];
+      const col = tint.copy(WALLS[(b.seed * 997 | 0) % WALLS.length]).multiplyScalar(b.cls === 2 ? 0.7 : 0.72 + 0.25 * ((b.seed * 37) % 1)).clone(); { const y = (col.r + col.g + col.b) / 3; col.lerp(tint.setRGB(y, y, y * .97), .38); } const rc = ROOFS[(b.seed * 331 | 0) % ROOFS.length];
       const kind = b.cls === 0 ? 5 : b.cls === 4 ? 4 : b.cls;
       const wall = (a, c, top0, top1) => {
         const dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz); if (L < 0.05) return; const nn = [-dz / L, 0, dx / L];
@@ -207,18 +207,24 @@ export async function loadCity(ctx, terrain) {
         const v2 = cap.map((v) => new THREE.Vector2(v[0], v[1]));
         for (const f of THREE.ShapeUtils.triangulateShape(v2, [])) tri(...f.map((i) => [cap[i][0], yc, cap[i][1]]), rc, ra);
       }
+      if (b.cls === 1 || b.cls === 3) { // chimneys
+        const cx = p.reduce((q, v) => q + v[0], 0) / n, cz = p.reduce((q, v) => q + v[1], 0) / n, k = b.cls === 3 ? 3 : 1, e = [p[1][0] - p[0][0], p[1][1] - p[0][1]], l = Math.hypot(...e) || 1, u = [e[0] / l, e[1] / l], brick = tint.set(b.seed > .5 ? '#6d4a3c' : '#8d8a82').clone(), x4 = [1, 1, b.seed, 4];
+        for (let i = 0; i < k; i++) { const o = (i - (k - 1) / 2) * Math.min(9, l * .3) + (b.seed - .5) * 2, X = cx + u[0] * o - u[1] * 1.1, Z = cz + u[1] * o + u[0] * 1.1; if (!inside(p, X, Z)) continue; const Y = y1 + (b.roof ? 4.6 : 1.4), at = (s, t, y) => [X + u[0] * s * .32 - u[1] * t * .28, y, Z + u[1] * s * .32 + u[0] * t * .28], ring = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+          ring.forEach((a, i) => { const c = ring[(i + 1) % 4], N = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], nn = [u[0] * N[0] - u[1] * N[1], 0, u[1] * N[0] + u[0] * N[1]], q = [at(...a, y1 + .2), at(...c, y1 + .2), at(...c, Y), at(...a, Y)]; for (const v of [q[0], q[2], q[1], q[0], q[3], q[2]]) put(...v, nn, brick, 0, 9 + (v[1] - y1), x4); });
+          const top = ring.map((a) => at(a[0] * 1.2, a[1] * 1.2, Y + .03)); tri(top[0], top[1], top[2], rc, ra); tri(top[0], top[2], top[3], rc, ra); }
+      }
     }
     if (!P.length) return null;
     const g = new THREE.BufferGeometry(), f = (k, a, s) => g.setAttribute(k, new THREE.Float32BufferAttribute(a, s)); f('position', P, 3); f('normal', N, 3); f('color', C, 3); f('cell', U, 2); f('aux', A, 4);
     const m = new THREE.Mesh(g, facade); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; return m;
   }
-  function buildRoads(list, houses) {
+  function buildRoads(list, houses, close) {
     const P = [], R = [], I = [], seen = new Map(), key = (v) => `${Math.round(v[0])},${Math.round(v[1])}`;
     for (const r of list) for (const v of r.pts) { const k = key(v); seen.set(k, (seen.get(k) ?? 0) + 1); }
     const joints = [...seen].filter((e) => e[1] > 1).map((e) => e[0].split(',').map(Number)); // no snow bank across a junction
     for (const r of list) {
-      const q = []; r.pts.forEach((v, i) => { if (i) { const u = r.pts[i - 1], k = Math.max(1, Math.ceil(Math.hypot(v[0] - u[0], v[1] - u[1]) / 4)); for (let s = 1; s <= k; s++) q.push([u[0] + (v[0] - u[0]) * s / k, u[1] + (v[1] - u[1]) * s / k]); } else q.push(v); });
-      const h = r.width / 2, street = r.cls === 0, across = street ? (low ? [-h - 1.1, -h - .35, -h + .1, 0, h - .1, h + .35, h + 1.1] : [-h - 1.1, -h - .65, -h - .3, -h, -h + .3, 0, h - .3, h, h + .3, h + .65, h + 1.1]) : [-h, 0, h], w = across.length, base = P.length / 3, lift = street ? .08 : .11, ends = [r.pts[0], r.pts.at(-1)];
+      const q = []; r.pts.forEach((v, i) => { if (i) { const u = r.pts[i - 1], k = Math.max(1, Math.ceil(Math.hypot(v[0] - u[0], v[1] - u[1]) / (close ? 4 : 9))); for (let s = 1; s <= k; s++) q.push([u[0] + (v[0] - u[0]) * s / k, u[1] + (v[1] - u[1]) * s / k]); } else q.push(v); });
+      const h = r.width / 2, street = r.cls === 0, across = street && close ? (low ? [-h - 1.1, -h - .35, -h + .1, 0, h - .1, h + .35, h + 1.1] : [-h - 1.1, -h - .65, -h - .3, -h, -h + .3, 0, h - .3, h, h + .3, h + .65, h + 1.1]) : street ? [-h - 1.1, -h, 0, h, h + 1.1] : [-h, 0, h], w = across.length, base = P.length / 3, lift = street ? .08 : .11, ends = [r.pts[0], r.pts.at(-1)];
       let along = 0;
       q.forEach((v, i) => {
         const a = q[Math.max(0, i - 1)], c = q[Math.min(q.length - 1, i + 1)], dx = c[0] - a[0], dz = c[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l; if (i) along += Math.hypot(v[0] - a[0], v[1] - a[1]);
@@ -230,7 +236,7 @@ export async function loadCity(ctx, terrain) {
         if (i) { const k = base + i * w; for (let s = 0; s < w - 1; s++) I.push(k - w + s, k - w + 1 + s, k + s, k - w + 1 + s, k + 1 + s, k + s); }
       });
     }
-    for (const b of houses) { // darkening where wall meets ground
+    for (const b of close ? houses : []) { // darkening where wall meets ground
       const p = b.pts, n = p.length, base = P.length / 3; if (low && b.cls === 0) continue;
       const out = p.map((v, i) => { const a = p[(i + n - 1) % n], c = p[(i + 1) % n], e = [v[0] - a[0], v[1] - a[1]], f = [c[0] - v[0], c[1] - v[1]], l1 = Math.hypot(...e) || 1, l2 = Math.hypot(...f) || 1, n1 = [e[1] / l1, -e[0] / l1], n2 = [f[1] / l2, -f[0] / l2], k = Math.max(.35, 1 + n1[0] * n2[0] + n1[1] * n2[1]); return [(n1[0] + n2[0]) / k, (n1[1] + n2[1]) / k]; });
       let count = 0;
@@ -243,7 +249,8 @@ export async function loadCity(ctx, terrain) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('rd', new THREE.Float32BufferAttribute(R, 4)); g.setIndex(I); g.computeVertexNormals(); const nn = g.attributes.normal; for (let i = 0; i < nn.count; i++) if (nn.getY(i) < 0) nn.setXYZ(i, -nn.getX(i), -nn.getY(i), -nn.getZ(i));
     const m = new THREE.Mesh(g, roadMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = -1; return m;
   }
-  function load(key, c) { const d = data.read(c), g = new THREE.Group(); for (const m of [buildBuildings(d.buildings), buildRoads(d.roads, d.buildings)]) if (m) g.add(m); group.add(g); live.set(key, g); props.addChunk(key, c, d); }
+  const CLOSE = low ? 200 : 420; // full road profile and wall contact strips only this near
+  function load(key, c, d0) { const d = data.read(c), g = new THREE.Group(), old = live.get(key); g.userData.close = d0 < CLOSE; for (const m of [old ? old.userData.houses : buildBuildings(d.buildings), buildRoads(d.roads, d.buildings, g.userData.close)]) if (m) g.add(m); g.userData.houses = old ? old.userData.houses : g.children.find((m) => m.material === facade); group.add(g); live.set(key, g); if (old) { old.traverse((o) => o.geometry?.dispose()); group.remove(old); } else props.addChunk(key, c, d); }
   function unload(key) { const g = live.get(key); g.traverse((o) => o.geometry?.dispose()); group.remove(g); live.delete(key); props.removeChunk(key); }
 
   function wanted(p) {
@@ -252,11 +259,11 @@ export async function loadCity(ctx, terrain) {
     return out.sort((a, b) => a[0] - b[0]);
   }
   let queue = [], lx = 1e9, lz = 1e9;
-  function refresh(p) { lx = p.x; lz = p.z; const w = wanted(p), keep = new Set(w.map((q) => q[1])); for (const k of [...live.keys()]) if (!keep.has(k)) unload(k); queue = w.filter((q) => !live.has(q[1])); }
+  function refresh(p) { lx = p.x; lz = p.z; const w = wanted(p), keep = new Set(w.map((q) => q[1])); for (const k of [...live.keys()]) if (!keep.has(k)) unload(k); queue = w.filter((q) => !live.has(q[1]) || (q[0] < CLOSE && !live.get(q[1]).userData.close)); }
   return {
     group, data, props,
-    prime(p, onProgress) { refresh(p); const n = queue.length; return new Promise((done) => { const step = () => { const t0 = performance.now(); while (queue.length && performance.now() - t0 < 24) { const [, k, c] = queue.shift(); load(k, c); } onProgress?.(1 - queue.length / n); queue.length ? setTimeout(step) : (props.flush(p), done()); }; step(); }); },
-    update(dt, t, p) { uni.clock.value = t; if (Math.hypot(p.x - lx, p.z - lz) > 60) refresh(p); if (queue.length) { const [, k, c] = queue.shift(); load(k, c); } props.update(dt, t, p); },
+    prime(p, onProgress) { refresh(p); const n = queue.length; return new Promise((done) => { const step = () => { const t0 = performance.now(); while (queue.length && performance.now() - t0 < 24) { const [d, k, c] = queue.shift(); load(k, c, d); } onProgress?.(1 - queue.length / n); queue.length ? setTimeout(step) : (props.flush(p), done()); }; step(); }); },
+    update(dt, t, p) { uni.clock.value = t; if (Math.hypot(p.x - lx, p.z - lz) > 60) refresh(p); if (queue.length) { const [d, k, c] = queue.shift(); load(k, c, d); } props.update(dt, t, p); },
     collide: (pos, radius) => props.collide(collideCity(data, pos, radius), radius),
     buildingHeightAt: data.heightAt,
     setPower(on) { uni.power.value = on ? 1 : 0; props.setPower(on); },
