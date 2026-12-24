@@ -3,9 +3,9 @@
 // api = {
 //   bus,                      story subscribes itself on creation; do not forward bus events to handle()
 //   route(mode, [from, to]),  -> { ok, path, weakest }
-//   playerPos(),              -> { x, z }
+//   playerPos(),              -> { x, z, yaw? }
 //   now(),                    optional: 'HH:MM' or minutes since midnight; default is an own clock
-//   helpReady(),              optional: true once the vehicle has reached the Leuchtturm; without it a fixed delay counts
+//   spot(id),                 optional: { x, z } of a person, for 'moser'
 //   places,                   optional: [{ id, name, x, z }] for objective targets
 //   helpReady(),              optional: false while the vehicle is still on its way (90 s at most)
 // }
@@ -19,6 +19,7 @@ const FALLBACK_PLACES = { leuchtturm: { x: 0, z: 0 }, kreuzbergl: toLocal(46.631
 const CLOCK_START = 17 * 60 + 20;
 const CLOCK_SPEED = 6; // game seconds per real second
 const NEAR = 35;
+const NEAR_HILL = 28; // everywhere inside, the node closes the gap (test/world.test.js)
 const T = { transmit: 1.6, noise: 2.2, place: 2, blankets: 20, arriveSoon: 5, arriveLatest: 90 };
 const FAILS_UNTIL_RELAY = 3;
 
@@ -54,7 +55,7 @@ export function createDay1(api) {
     const q = place(id);
     return Math.hypot(p.x - q.x, p.z - q.z);
   };
-  const isNear = (id, radius = NEAR) => {
+  const isNear = (id, radius = id === 'kreuzbergl' ? NEAR_HILL : NEAR) => {
     const d = distanceTo(id);
     return d === null ? s.at === id : d <= radius;
   };
@@ -106,19 +107,19 @@ export function createDay1(api) {
     const next = ready()[0];
     const table = {
       intro: () => ({ text: 'Hör zu, was Gerti sagt' }),
-      request: () => ({ text: 'Sprich mit Frau Moser', target: target('leuchtturm', 'Leuchtturm Mitte') }),
+      request: () => ({ text: 'Sprich mit Frau Moser', target: { ...target('leuchtturm', 'Frau Moser'), ...api.spot?.('moser') } }),
       compose: () => ({ text: 'Schreib die Meldung' }),
       send1: () => ({ text: 'Ruf die Leitstelle' }),
       advice: () => ({ text: 'Hör zu, was Gerti rät' }),
       climb: () => ({ text: 'Bring den Node auf den Kreuzbergl', target: target('kreuzbergl', 'Kreuzbergl') }),
       place: () => ({ text: 'Stell den Node auf', target: target('kreuzbergl', 'Kreuzbergl') }),
       return: () => ({ text: 'Geh zurück zum Leuchtturm oder sende von unterwegs', target: target('leuchtturm', 'Leuchtturm Mitte') }),
-      send2: () => ({ text: 'Schalt auf Mesh und sende: Insulin für Karl Moser' }),
+      send2: () => ({ text: s.mode === 'mesh' || s.relay ? 'Sende an die Leitstelle: Insulin für Karl Moser' : 'Schalt auf Mesh und sende: Insulin für Karl Moser' }),
       dispatch: () => {
         if (!next) return { text: 'Bleib am Funk' };
         return s.fails && !s.linked && !s.relay ? { ...send(next), target: target('kreuzbergl', 'Kreuzbergl') } : send(next);
       },
-      arrival: () => ({ text: 'Geh zum Leuchtturm, die Hilfe kommt', target: target('leuchtturm', 'Leuchtturm Mitte') }),
+      arrival: () => (s.req.insulin.status === 'arrived' ? { text: 'Die Hilfe ist da' } : s.waiting ? { text: 'Der Rettungswagen kommt. Wart hier auf ihn', target: { ...target('leuchtturm', 'Rettungswagen'), id: 'ambulance' } } : { text: 'Geh zum Leuchtturm, die Hilfe kommt', target: target('leuchtturm', 'Leuchtturm Mitte') }),
       done: () => ({ text: 'Für heute ist es geschafft' }),
     };
     bus.emit('objective', table[s.state]());
@@ -131,6 +132,7 @@ export function createDay1(api) {
     }));
     bus.emit('radio:state', {
       mode: s.mode, quality, busy: tx.busy, text: s.text,
+      needed: ['send1', 'send2', 'dispatch'].includes(s.state) && (tx.phase !== 'idle' || ready().length > 0) && !(s.state === 'send1' && s.timers.some((t) => t.action === 'advice')),
       phase: tx.phase, battery: Math.round(s.battery), current: tx.id ?? ready()[0] ?? null, readback: rows || null,
       messages: Object.keys(REQUESTS).filter((id) => !['new', 'compose'].includes(s.req[id].status))
         .map((id) => ({ id, title: REQUESTS[id].title, urgent: REQUESTS[id].answer.urgency === 'dringend', status: s.req[id].status === 'ready' ? 'ready' : 'sent' })),
@@ -231,7 +233,7 @@ export function createDay1(api) {
     placeCheck() {
       s.placing = false;
       const p = api.playerPos?.() ?? place('kreuzbergl');
-      s.node = { x: p.x, z: p.z };
+      s.node = { x: p.x, z: p.z, ...(Number.isFinite(p.yaw) ? { yaw: p.yaw } : {}) };
       bus.emit('node:placed', { ...s.node });
       let ok = false;
       try { ok = !!api.route('mesh', ['leuchtturm', 'leitstelle'])?.ok; } catch { /* no path */ }
@@ -239,6 +241,7 @@ export function createDay1(api) {
         s.linked = true;
         s.fails = 0;
         log(NAMES.player, NAMES.mentor, 'Node am Kreuzbergl läuft', 'verbunden');
+        s.text = 'Bereit.';
         refresh();
         if (s.state === 'place' || s.state === 'climb') say('placed'); else { toast('Der Node läuft.'); objective(); }
       } else if (++s.placeFails >= FAILS_UNTIL_RELAY) say('relay');
@@ -364,6 +367,7 @@ export function createDay1(api) {
   }
   function arrive(id) {
     s.req[id].status = 'arrived';
+    if (id === 'insulin') objective();
     bus.emit('help:arrived', { requestId: id });
     log(NAMES.leitstelle, NAMES.player, REQUESTS[id].title, 'Hilfe ist da');
     say({ insulin: 'arriveInsulin', blankets: 'arriveBlankets', lift: 'arriveLift' }[id]);
@@ -413,6 +417,7 @@ export function createDay1(api) {
           s.mode = event.mode;
           if (s.tx.phase === 'message') s.tx = { id: null, phase: 'idle', busy: false, heard: null, hint: null };
           quality = route().quality;
+          if (s.state === 'send2') objective();
           radio(s.tx.phase === 'readback' ? undefined : event.mode === 'pmr' ? 'PMR: Sprechfunk auf kurze Strecke.' : 'Mesh: Text von Gerät zu Gerät.');
         }
         break;
@@ -461,7 +466,10 @@ export function createDay1(api) {
     if (s.state === 'return' && isNear('leuchtturm')) enter('send2');
     if (s.state === 'arrival' && !s.modal && s.req.insulin.status === 'done') {
       const waited = s.elapsed - s.arrivalAt;
-      if (waited > T.arriveLatest || (waited > T.arriveSoon && isNear('leuchtturm') && (api.helpReady?.() ?? true))) arrive('insulin');
+      if (isNear('leuchtturm') !== !!s.waiting) { s.waiting = !s.waiting; objective(); }
+      // Only with the player on the spot: nobody talks to Frau Moser from the hill.
+      if (isNear('leuchtturm') && (waited > T.arriveLatest || (waited > T.arriveSoon && (api.helpReady?.() ?? true)))) arrive('insulin');
+      else if (!isNear('leuchtturm')) s.arrivalAt = Math.max(s.arrivalAt, s.elapsed - T.arriveSoon);
     }
   }
 
@@ -473,6 +481,8 @@ export function createDay1(api) {
     enter('intro');
     say('intro');
   }
+  /** The clock moves on without the player waiting, for example on a shortened walk. */
+  function pass(minutes) { const d = (minutes * 60) / CLOCK_SPEED; s.elapsed += d; s.arrivalAt += d; }
   /** Plain JSON, safe for localStorage. */
   const snapshot = () => clone(s);
   /** Replays the visible situation on the bus; events carry restored: true for the world. */
@@ -500,5 +510,5 @@ export function createDay1(api) {
     return () => bus.off(type, fn);
   });
 
-  return { get state() { return s.state; }, start, handle, update, snapshot, restore, dispose() { offs.forEach((f) => f()); } };
+  return { get state() { return s.state; }, start, handle, update, pass, snapshot, restore, dispose() { offs.forEach((f) => f()); } };
 }

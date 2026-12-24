@@ -29,7 +29,7 @@ export function createMap(canvas) {
   let relief = null;
   return {
     setData(d) { data = { ...data, ...d }; relief = null; },
-    draw({ player, target, node }) {
+    draw({ player, target, node, path }) {
       const r = canvas.getBoundingClientRect();
       if (r.width < 2 || r.height < 2) return;
       const ratio = Math.min(2, devicePixelRatio || 1);
@@ -43,7 +43,7 @@ export function createMap(canvas) {
       g.fillRect(0, 0, r.width, r.height);
 
       const places = data.places ?? [];
-      const pts = [player, target, node, ...places].filter(Boolean);
+      const pts = (target ? [player, target, node] : [player, node, ...places]).filter(Boolean); // on the way, show the way
       if (!pts.length) pts.push({ x: 0, z: 0 });
       const xs = pts.map((p) => p.x);
       const zs = pts.map((p) => p.z);
@@ -71,6 +71,12 @@ export function createMap(canvas) {
       g.beginPath();
       for (const road of data.roads ?? []) road.forEach((p, i) => (i ? g.lineTo(X(p.x), Z(p.z)) : g.moveTo(X(p.x), Z(p.z))));
       g.stroke();
+
+      if (path?.length > 1) {
+        g.strokeStyle = COLORS.accent; g.lineWidth = 3; g.setLineDash([2, 7]); g.lineCap = 'round';
+        g.beginPath(); path.forEach((p, i) => (i ? g.lineTo(X(p.x), Z(p.z)) : g.moveTo(X(p.x), Z(p.z)))); g.stroke();
+        g.setLineDash([]); g.lineCap = 'butt';
+      }
 
       g.font = '600 13px system-ui, sans-serif';
       g.textBaseline = 'middle';

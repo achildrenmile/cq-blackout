@@ -1,0 +1,63 @@
+// Walking route to a target: a cost field over a grid, cheap on roads and dear in the forest. Pure, runs in Node.
+const CELL = 3, MARGIN = 170, WALL = 0.9, BUSY = 9; // BUSY: people and things stand there, possible but better around it
+
+/** env = { near(x,z,r) -> footprints {pts, box}, inside(pts,x,z), roadsIn(box) -> [{pts,width}], heightAt, coverAt?, bump?(x,z) -> true where something small is in the way } */
+export function createGuide(env, from, to) {
+  const x0 = Math.min(from.x, to.x) - MARGIN, z0 = Math.min(from.z, to.z) - MARGIN;
+  const nx = Math.ceil((Math.abs(from.x - to.x) + 2 * MARGIN) / CELL), nz = Math.ceil((Math.abs(from.z - to.z) + 2 * MARGIN) / CELL), n = nx * nz;
+  const ix = (x) => Math.floor((x - x0) / CELL), iz = (z) => Math.floor((z - z0) / CELL), X = (k) => x0 + ((k % nx) + 0.5) * CELL, Z = (k) => z0 + (Math.floor(k / nx) + 0.5) * CELL;
+  const cost = new Float32Array(n), h = new Float32Array(n), dist = new Float64Array(n).fill(Infinity), len = new Float32Array(n), via = new Int32Array(n).fill(-1);
+  for (let k = 0; k < n; k++) { h[k] = env.heightAt(X(k), Z(k)); cost[k] = env.coverAt?.(X(k), Z(k)) === 3 ? 1.7 : 1.15; }
+  const paint = (a, b, r) => { if (Math.max(a[0], b[0]) < x0 || Math.max(a[1], b[1]) < z0 || Math.min(a[0], b[0]) > x0 + nx * CELL || Math.min(a[1], b[1]) > z0 + nz * CELL) return; const l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.ceil(l / 2) || 1; for (let s = 0; s <= m; s++) { const x = a[0] + ((b[0] - a[0]) * s) / m, z = a[1] + ((b[1] - a[1]) * s) / m; for (let dz = -r; dz <= r; dz += 2) for (let dx = -r; dx <= r; dx += 2) { const i = ix(x + dx), j = iz(z + dz); if (i >= 0 && j >= 0 && i < nx && j < nz) cost[i + j * nx] = 0.8; } } };
+  for (const r of env.roadsIn([x0, z0, x0 + nx * CELL, z0 + nz * CELL])) for (let i = 1; i < r.pts.length; i++) paint(r.pts[i - 1], r.pts[i], Math.max(0, r.width / 2 - 1));
+  for (const b of env.near((x0 + (nx * CELL) / 2), z0 + (nz * CELL) / 2, (Math.max(nx, nz) * CELL) / 2)) {
+    for (let j = Math.max(0, iz(b.box[1] - WALL)); j <= Math.min(nz - 1, iz(b.box[3] + WALL)); j++) for (let i = Math.max(0, ix(b.box[0] - WALL)); i <= Math.min(nx - 1, ix(b.box[2] + WALL)); i++) {
+      const k = i + j * nx; if (cost[k] === Infinity) continue;
+      if (touches(b.pts, X(k), Z(k), CELL * 0.5 + WALL - 0.4) || env.inside(b.pts, X(k), Z(k))) cost[k] = Infinity;
+    }
+  }
+  if (env.bump) for (let k = 0; k < n; k++) if (cost[k] !== Infinity && [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]].some(([a, b]) => env.bump(X(k) + a, Z(k) + b))) cost[k] = BUSY;
+  const cellOf = (p) => { // nearest free cell
+    const i = ix(p.x), j = iz(p.z); if (i < 0 || j < 0 || i >= nx || j >= nz) return -1; let best = -1, bd = 1e9;
+    for (let r = 0; r < 8 && best < 0; r++) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const u = i + a, v = j + b; if (u < 0 || v < 0 || u >= nx || v >= nz) continue; const k = u + v * nx; if (cost[k] === Infinity) continue; const d = Math.hypot(X(k) - p.x, Z(k) - p.z); if (d < bd) { bd = d; best = k; } }
+    return best;
+  };
+  const goal = cellOf(to), heap = [];
+  const push = (d, k) => { let i = heap.push([d, k]) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= d) break; [heap[i], heap[p]] = [heap[p], heap[i]]; i = p; } };
+  const pop = () => { const top = heap[0], e = heap.pop(); if (heap.length) { heap[0] = e; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[c][0] >= heap[i][0]) break; [heap[i], heap[c]] = [heap[c], heap[i]]; i = c; } } return top; };
+  if (goal >= 0) { dist[goal] = 0; push(0, goal); }
+  while (heap.length) {
+    const [d, k] = pop(); if (d > dist[k]) continue; const i = k % nx, j = (k - i) / nx;
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
+      if (!a && !b) continue; const u = i + a, v = j + b; if (u < 0 || v < 0 || u >= nx || v >= nz) continue; const m = u + v * nx; if (cost[m] === Infinity) continue;
+      if (a && b && (cost[i + v * nx] === Infinity || cost[u + j * nx] === Infinity)) continue; // no cutting corners of houses
+      const l = Math.hypot(a, b) * CELL, slope = Math.abs(h[m] - h[k]) / l, e = d + l * ((cost[m] + cost[k]) / 2) * (1 + 2.5 * slope * slope + slope);
+      if (e < dist[m]) { dist[m] = e; len[m] = len[k] + l; via[m] = k; push(e, m); }
+    }
+  }
+  const clear = (p, q) => { const l = Math.hypot(q.x - p.x, q.z - p.z), m = Math.ceil(l / 1.5); for (let s = 1; s < m; s++) { const i = ix(p.x + ((q.x - p.x) * s) / m), j = iz(p.z + ((q.z - p.z) * s) / m); if (i < 0 || j < 0 || i >= nx || j >= nz || cost[i + j * nx] >= BUSY) return false; } return true; };
+  return {
+    /** Where to walk now: { x, z, length } or null outside the grid. */
+    next(p, ahead = 30) {
+      let k = cellOf(p); if (k < 0 || dist[k] === Infinity) return null; const length = len[k] + Math.hypot(X(k) - p.x, Z(k) - p.z);
+      if (length < 12) return { x: to.x, z: to.z, length: Math.hypot(to.x - p.x, to.z - p.z) };
+      const first = via[k] >= 0 ? via[k] : k; let best = { x: X(first), z: Z(first) }; const start = len[k]; for (let m = via[k]; m >= 0 && start - len[m] <= ahead; m = via[m]) { const q = { x: X(m), z: Z(m) }; if (Math.hypot(q.x - p.x, q.z - p.z) < 4 || clear(p, q)) best = q; else break; }
+      return { ...best, length };
+    },
+    /** The whole way as points, for the map. */
+    path(p, step = 4) { const out = [{ x: p.x, z: p.z }]; let i = 0; for (let k = cellOf(p); k >= 0; k = via[k]) if (i++ % step === 0) out.push({ x: X(k), z: Z(k) }); out.push({ x: to.x, z: to.z }); return out; },
+    /** Point on the way with about `left` metres to go. */
+    before(p, left) { let k = cellOf(p); if (k < 0 || dist[k] === Infinity) return null; while (via[k] >= 0 && len[k] > left) k = via[k]; return { x: X(k), z: Z(k) }; },
+  };
+}
+function touches(p, x, z, r) {
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const ex = p[i][0] - p[j][0], ez = p[i][1] - p[j][1], t = Math.min(1, Math.max(0, ((x - p[j][0]) * ex + (z - p[j][1]) * ez) / (ex * ex + ez * ez || 1))); if (Math.hypot(x - p[j][0] - ex * t, z - p[j][1] - ez * t) < r) return true; }
+  return false;
+}
+/** Adapter for the parsed city data. */
+export function cityEnv(data, inside, terrain) {
+  return {
+    near: data.near, inside, heightAt: terrain.heightAt, coverAt: terrain.coverAt,
+    roadsIn: ([a, b, c, d]) => { const out = []; for (const k of data.chunks.values()) if (k.ox < c && k.ox + data.size > a && k.oz < d && k.oz + data.size > b) out.push(...data.read(k).roads); return out; },
+  };
+}

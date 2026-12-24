@@ -1,3 +1,4 @@
+import { pushBox, pushRound } from '../core/push.js';
 import { CLEARINGS } from './places.js';
 import { createRng } from '../core/rng.js';
 import * as THREE from 'three';
@@ -87,7 +88,9 @@ export function createProps(ctx, terrain, data) {
   }
   return {
     trees: T, flush,
-    collide(pos, radius) { // trunks only, near trees
+    collide(pos, radius) { // trunks only, near trees; parked cars and lamp posts
+      for (const l of chunkCars.values()) for (const o of l) if (Math.abs(o.x - pos.x) < 4 && Math.abs(o.z - pos.z) < 4) pushBox(pos, radius, o, Math.cos(o.a), -Math.sin(o.a), 2.15, .86);
+      for (const l of chunkLamps.values()) for (const o of l) if (Math.abs(o.x - pos.x) < 1 && Math.abs(o.z - pos.z) < 1) pushRound(pos, radius, o, .08);
       for (const [m, tr] of [[T.con, .22], [T.leaf, .2]]) { const e = m.instanceMatrix.array; for (let i = 0; i < m.count; i++) { const dx = pos.x - e[i * 16 + 12], dz = pos.z - e[i * 16 + 14], k = radius + tr; if (dx > k || dx < -k || dz > k || dz < -k) continue; const d = Math.hypot(dx, dz) || .001; if (d < k) { pos.x += dx / d * (k - d); pos.z += dz / d * (k - d); } } }
       return pos;
     },

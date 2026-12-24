@@ -12,7 +12,6 @@ export async function createScene(ctx, { terrain, city, site }) {
   for (const [id, role, x, z, f, action] of crowd.slice(0, quality.people)) { people?.spawn({ id, role, ...W(x, z), facing: out + f }); if (action !== 'idle') people?.setAction(id, action); }
   const path = approach(city.data, site.front.x, site.front.z, 200), last = path.at(-1) ?? site.front;
   const slot = { insulin: W(3, 21), blankets: W(-6, 21) }, KIND = { insulin: 'ambulance', blankets: 'car', lift: 'fire' }, here = new Set(), alive = new Set();
-  const spots = () => [...alive].filter((id) => here.has(id)).map((id) => slot[id]);
   function add(id, p, heading) { if (alive.has(id)) return; alive.add(id); cars?.spawn({ id, kind: KIND[id], x: p.x, z: p.z, heading }); }
   function arriveAt(id, restored) {
     if (!cars || !path.length) { here.add(id); return; }
@@ -34,8 +33,9 @@ export async function createScene(ctx, { terrain, city, site }) {
     reset() { for (const id of alive) cars?.remove?.(id); alive.clear(); here.clear(); people?.remove?.('medic'); sent = false; },
     collide(p, r) {
       const push = (o, k) => { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz) || 0.001; if (d < k + r) { p.x = o.x + (dx / d) * (k + r); p.z = o.z + (dz / d) * (k + r); } };
-      for (const [, , x, z] of people ? crowd.slice(0, quality.people) : []) push(W(x, z), 0.3); for (const s of spots()) push(s, 1.7); return p;
+      for (const [, , x, z] of people ? crowd.slice(0, quality.people) : []) push(W(x, z), 0.3); const m = people?.position('medic'); if (m) push(m, 0.3); cars?.collide(p, r); return p;
     },
-    update(dt, t, p, state) { if (state === 'arrival' && !sent) { sent = true; if (!here.has('insulin')) arriveAt('insulin', false); } people?.update(dt, t, p); cars?.update(dt, t, p); },
+    update(dt, t, p, state) { if (state === 'arrival' && !sent && (!p || Math.hypot(p.x - site.front.x, p.z - site.front.z) < 90)) { // drives up when the player is there to see it
+      sent = true; if (!here.has('insulin')) arriveAt('insulin', false); } people?.update(dt, t, p); cars?.update(dt, t, p); },
   };
 }

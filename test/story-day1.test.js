@@ -274,6 +274,60 @@ test('arrival waits for the vehicle, but not forever', () => {
   finish(g);
 });
 
+test('help does not arrive while the player is away, whatever the time', () => {
+  const g = game();
+  g.day.start();
+  until(g, () => g.day.state === 'arrival');
+  g.pos = { ...HILL };
+  g.wait(200);
+  g.day.pass(20);
+  g.wait(1);
+  assert.equal(g.count('help:arrived'), 0);
+  g.api.helpReady = () => false;
+  g.pos = { ...HOME };
+  g.wait(20);
+  assert.equal(g.count('help:arrived'), 0, 'the vehicle still gets its time to drive up');
+  g.api.helpReady = () => true;
+  g.wait(1);
+  assert.equal(g.count('help:arrived'), 1);
+});
+
+test('the radio is wanted only while there is something to send', () => {
+  const g = game();
+  const wanted = {};
+  g.bus.on('radio:state', (r) => { (wanted[g.day.state] ??= new Set()).add(r.needed); });
+  g.day.start();
+  finish(g);
+  for (const s of ['intro', 'request', 'compose', 'climb', 'place', 'arrival', 'done']) assert.ok(!wanted[s]?.has(true), s);
+  for (const s of ['send1', 'send2', 'dispatch']) assert.ok(wanted[s].has(true), s);
+});
+
+test('objectives: Frau Moser herself is the target, mesh is asked for only until it is on', () => {
+  const g = game();
+  g.api.spot = (id) => (id === 'moser' ? { x: 3, z: 4 } : null);
+  const last = () => g.events.filter((e) => e.type === 'objective').at(-1).data;
+  g.day.start();
+  until(g, () => g.day.state === 'request');
+  assert.deepEqual([last().target.x, last().target.z, last().target.label], [3, 4, 'Frau Moser']);
+  until(g, () => g.day.state === 'send2' && !g.dialog && !g.form);
+  assert.match(last().text, /Schalt auf Mesh/);
+  g.bus.emit('radio:mode', { mode: 'mesh' });
+  assert.doesNotMatch(last().text, /Schalt/);
+});
+
+test('the placed node keeps its direction in the save', () => {
+  const g = game();
+  g.day.start();
+  until(g, () => g.day.state === 'place');
+  g.pos = { ...HILL, yaw: 1.25 };
+  g.bus.emit('player:interact', { id: 'kreuzbergl' });
+  g.wait(3);
+  assert.equal(g.node.yaw, 1.25);
+  const h = game();
+  h.day.restore(g.day.snapshot());
+  assert.equal(h.node.yaw, 1.25);
+});
+
 test('start resets a running game', () => {
   const g = game();
   g.day.start();

@@ -2,8 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { parseCity, collideCity } from '../src/world/city-data.js';
+import { parseCity, collideCity, inside } from '../src/world/city-data.js';
 import { parseTerrain } from '../src/world/terrain-data.js';
+import { createGuide, cityEnv } from '../src/core/guide.js';
+import { pushBox } from '../src/core/push.js';
 import { approach } from '../src/world/routes.js';
 import { PLACES } from '../src/world/places.js';
 import { createNetwork } from '../src/radio/network.js';
@@ -35,4 +37,22 @@ test('the hill can be reached on foot without getting stuck', () => {
 test('help has a road to the Leuchtturm', () => {
   const r = approach(city, -1351, -43, 330), e = r.at(-1); assert.ok(r.length > 5); assert.ok(Math.hypot(e.x + 1351, e.z + 43) < 40);
   for (let i = 1; i < r.length; i++) assert.ok(Math.hypot(r[i].x - r[i - 1].x, r[i].z - r[i - 1].z) < 80);
+});
+test('the arrow leads to the hill and back without running into a house', () => {
+  const yard = { x: -1351, z: -43 }, env = cityEnv(city, inside, terrain);
+  for (const [from, to] of [[yard, K], [K, yard]]) {
+    const way = createGuide(env, from, to); let p = { ...from }, d = 0;
+    while (d < 1000 && Math.hypot(p.x - to.x, p.z - to.z) > 3) { // walks straight at the arrow, no cleverness
+      const q = way.next(p), l = Math.hypot(q.x - p.x, q.z - p.z) || 1, n = collideCity(city, { x: p.x + ((q.x - p.x) / l) * 0.3, z: p.z + ((q.z - p.z) / l) * 0.3 }, 0.38); d += 0.3; p = n;
+    }
+    assert.ok(d < 800, `did not arrive, at ${p.x.toFixed(0)},${p.z.toFixed(0)}`);
+    const near = way.before(from, 34), left = way.next(near).length; assert.ok(left > 20 && left < 45, `shortcut ends ${left} m before`);
+  }
+});
+test('boxes push out on the nearest side, also from inside', () => {
+  const o = { x: 10, z: 5 }, out = (x, z) => pushBox({ x, z }, 0.4, o, 0, 1, 3, 1); // long side along z
+  assert.deepEqual(out(12, 5), { x: 12, z: 5 });
+  assert.ok(Math.abs(Math.abs(out(11.2, 5).x - 10) - 1.4) < 1e-9);
+  assert.ok(Math.abs(Math.abs(out(10.6, 5.5).x - 10) - 1.4) < 1e-9);
+  assert.ok(Math.abs(out(10, 8.2).z - 8.4) < 1e-9);
 });

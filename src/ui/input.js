@@ -4,7 +4,7 @@ const KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1],
 const STICK = 52;
 const isField = (el) => !!el?.closest?.('input, textarea, select, [contenteditable]');
 
-export function createInput({ bus, layer, stick, knob, blocked, command, onDevice }) {
+export function createInput({ bus, layer, stick, knob, blocked, command, onDevice, wanted = () => true }) {
   const down = new Set();
   const off = [];
   const listen = (el, type, fn, opt) => { el.addEventListener(type, fn, opt); off.push(() => el.removeEventListener(type, fn, opt)); };
@@ -48,7 +48,7 @@ export function createInput({ bus, layer, stick, knob, blocked, command, onDevic
     if (blocked()) { if (command('modalKey', e)) e.preventDefault(); return; }
     if (KEYS[e.code] || e.code.startsWith('Shift')) { onDevice('keys'); down.add(e.code); e.preventDefault(); flush(); return; }
     if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest?.('button')) return; // the focused button handles it
-    const cmd = { KeyE: 'action', KeyR: 'radio', KeyL: 'log', KeyM: 'map', KeyT: 'ptt', Space: 'ptt', Digit1: 'pmr', Digit2: 'mesh' }[e.code];
+    const cmd = { KeyE: 'action', KeyF: 'action', KeyG: 'skip', KeyJ: 'yes', KeyN: 'no', KeyR: 'radio', KeyL: 'log', KeyM: 'map', KeyT: 'ptt', Space: 'ptt', Digit1: 'pmr', Digit2: 'mesh' }[e.code];
     if (!cmd) return;
     e.preventDefault();
     if (!e.repeat) command(cmd, true);
@@ -61,11 +61,15 @@ export function createInput({ bus, layer, stick, knob, blocked, command, onDevic
 
   // ---- mouse and touch ----
   const locked = () => document.pointerLockElement === layer;
-  function lock() {
+  let again = 0;
+  function lock(retried = false) {
     if (locked() || !layer.requestPointerLock || matchMedia('(pointer: coarse)').matches) return;
-    try { layer.requestPointerLock()?.catch?.(() => {}); } catch { /* dragging still works */ }
+    clearTimeout(again);
+    // Browsers refuse a new lock for about a second after Esc: try once more, dragging works meanwhile.
+    const retry = () => { if (!retried) again = setTimeout(() => { if (!blocked() && wanted()) lock(true); }, 1400); };
+    try { layer.requestPointerLock()?.catch?.(retry); } catch { /* dragging still works */ }
   }
-  function unlock() { if (locked()) { releasing = true; document.exitPointerLock(); } }
+  function unlock() { clearTimeout(again); if (locked()) { releasing = true; document.exitPointerLock(); } }
   listen(document, 'pointerlockchange', () => {
     if (locked()) { if (blocked()) unlock(); return; }
     if (!releasing) command('lockLost');
@@ -150,5 +154,5 @@ export function createInput({ bus, layer, stick, knob, blocked, command, onDevic
   listen(window, 'gamepadconnected', wake);
   if ([...(navigator.getGamepads?.() ?? [])].some(Boolean)) wake();
 
-  return { reset, lock, unlock, flush, dispose() { cancelAnimationFrame(raf); unlock(); off.forEach((f) => f()); } };
+  return { get moving() { return sent !== '0,0' && sent !== '0.000,0.000'; }, reset, lock: () => lock(), unlock, flush, dispose() { cancelAnimationFrame(raf); unlock(); off.forEach((f) => f()); } };
 }

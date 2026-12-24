@@ -18,14 +18,16 @@ export function createUI(bus, options = {}) {
   const settings = { quality: options.quality ?? 'medium', muted: !!options.muted };
   const offs = [];
   const on = (type, fn) => { bus.on(type, fn); offs.push(() => bus.off(type, fn)); };
-  const st = { player: null, target: null, node: null, radio: null, started: false, open: null, story: null, pause: false, title: true, end: false, radioOpen: false, radioShown: false, devTouch: matchMedia('(pointer: coarse)').matches };
+  const st = { player: null, way: null, needed: false, target: null, node: null, radio: null, started: false, open: null, story: null, pause: false, title: true, end: false, radioOpen: false, devTouch: matchMedia('(pointer: coarse)').matches };
 
   // ---- HUD --------------------------------------------------------------
   const objText = h('p', { class: 'obj-text' });
   const arrow = icon('arrow');
   const objDist = h('span');
   const objWay = h('p', { class: 'obj-way', hidden: true }, arrow, objDist);
-  const objective = h('section', { class: 'plate objective', 'aria-label': 'Auftrag', 'aria-live': 'polite', hidden: true }, objText, objWay);
+  const skipBtn = h('button', { type: 'button', class: 'skip', hidden: true, onclick: (e) => { e.currentTarget.blur(); command('skip'); } }, 'Weg abkürzen', h('kbd', {}, 'G'));
+  const marker = h('i', { class: 'marker', hidden: true, 'aria-hidden': 'true' });
+  const objective = h('section', { class: 'plate objective', 'aria-label': 'Auftrag', hidden: true }, h('div', { 'aria-live': 'polite' }, objText), objWay, skipBtn);
   const clock = h('time', { class: 'clock' }, '--:--');
   const batteryFill = h('i');
   const batteryText = h('span');
@@ -57,9 +59,9 @@ export function createUI(bus, options = {}) {
   const ptt = h('button', { type: 'button', class: 'ptt' }, pttLabel, h('kbd', {}, 'T'));
   const radio = h('section', { class: 'radio', 'aria-label': 'Funkgerät', hidden: true },
     h('i', { class: 'antenna', 'aria-hidden': 'true' }),
-    h('header', {}, h('b', {}, 'Funkbrücke 7'), h('button', { type: 'button', class: 'close', 'aria-label': 'Funkgerät einstecken', onclick: () => toggleRadio(false) }, '×')),
+    h('header', {}, h('b', {}, 'Funkbrücke 7'), h('button', { type: 'button', class: 'close', 'aria-label': 'Funkgerät einstecken', onclick: () => toggleRadio() }, '×')),
     h('div', { class: 'radio-body' }, h('div', { class: 'display' }, meter, radioText), modes, messages, readback), ptt);
-  const hud = h('div', { class: 'hud' }, layer, h('i', { class: 'dot', 'aria-hidden': 'true' }), objective,
+  const hud = h('div', { class: 'hud' }, layer, marker, h('i', { class: 'dot', 'aria-hidden': 'true' }), objective,
     h('div', { class: 'status' }, h('div', { class: 'plate gauges' }, clock, battery), tools), stick, actionBtn, prompt, radio);
 
   let chosen = null;
@@ -120,8 +122,8 @@ export function createUI(bus, options = {}) {
         h('table', {}, h('thead', {}, h('tr', {}, h('th', {}), h('th', { scope: 'col' }, 'Dein Zettel'), h('th', { scope: 'col' }, 'Leitstelle liest'))),
           h('tbody', {}, r.readback.map((row) => h('tr', { class: row.hint ? 'hint' : undefined }, h('th', { scope: 'row' }, row.label), h('td', {}, row.sent), h('td', {}, row.heard))))),
         h('div', { class: 'answer' },
-          h('button', { type: 'button', disabled: !!r.busy, onclick: () => bus.emit('radio:readback', { ok: false }) }, 'Nein, berichtigen'),
-          h('button', { type: 'button', disabled: !!r.busy, onclick: () => bus.emit('radio:readback', { ok: true }) }, 'Stimmt alles')));
+          h('button', { type: 'button', disabled: !!r.busy, onclick: () => bus.emit('radio:readback', { ok: false }) }, 'Nein, berichtigen ', h('kbd', {}, 'N')),
+          h('button', { type: 'button', disabled: !!r.busy, onclick: () => bus.emit('radio:readback', { ok: true }) }, 'Stimmt alles ', h('kbd', {}, 'J'))));
     }
     const mesh = r.mode === 'mesh';
     const ok = canSend();
@@ -133,10 +135,18 @@ export function createUI(bus, options = {}) {
   }
   function toggleRadio(force) {
     st.radioOpen = force ?? !st.radioOpen;
-    if (st.radioOpen) { st.radioShown = true; input.unlock(); } else press(false);
+    if (!st.radioOpen) press(false); else if (!input.moving) input.unlock(); // on the move the mouse keeps steering, T sends
     radio.hidden = !st.radioOpen;
     root.classList.toggle('radio-open', st.radioOpen);
     renderRadio();
+    if (force === undefined && !st.radioOpen && !st.devTouch && !blocked()) input.lock();
+  }
+  /** The radio comes out when there is something to send and goes away when that is over. */
+  function followRadio() {
+    const needed = !!st.radio?.needed;
+    if (blocked() || needed === st.needed) return;
+    st.needed = needed;
+    if (needed !== st.radioOpen) toggleRadio(needed);
   }
 
   // ---- overlays ---------------------------------------------------------
@@ -186,7 +196,7 @@ export function createUI(bus, options = {}) {
   const pauseMenu = h('div', { class: 'stack' });
   const pauseCredits = h('div', { class: 'sheet', hidden: true });
   const pause = overlay('panel pause', 'Pause', h('div', { class: 'box' }, h('header', {}, h('h2', {}, 'Pause')), pauseMenu), pauseCredits);
-  const help = () => h('p', { class: 'keys' }, st.devTouch ? 'Links gehen, rechts umsehen. Weiter drücken heißt laufen.' : 'WASD gehen · Maus umsehen · Umschalt laufen · E Aktion · R Funk · T sprechen · L Tagebuch · M Karte');
+  const help = () => h('p', { class: 'keys' }, st.devTouch ? 'Links gehen, rechts umsehen. Weiter drücken heißt laufen.' : 'WASD gehen · Maus umsehen · Umschalt laufen · E Aktion · R Funk · T sprechen · J/N Rücklesen · G Weg abkürzen · L Tagebuch · M Karte');
   function fillPause(confirming = false) {
     pauseMenu.replaceChildren(...(confirming
       ? [h('p', {}, 'Von vorn beginnen? Dein Stand geht verloren.'), btn('Ja, neu beginnen', restart), btn('Nein, zurück', () => { fillPause(); focusFirst(pause); }, 'primary')]
@@ -196,7 +206,8 @@ export function createUI(bus, options = {}) {
   const endCredits = h('div', { class: 'sheet', hidden: true });
   const end = overlay('end', 'Tag 1 geschafft', endBox, endCredits);
 
-  const root = h('div', { class: 'cq-ui' }, hud, dialog, form, logPanel, mapPanel, end, pause, title, toasts);
+  const veil = h('div', { class: 'veil', role: 'status' });
+  const root = h('div', { class: 'cq-ui' }, veil, hud, dialog, form, logPanel, mapPanel, end, pause, title, toasts);
   parent.append(root);
 
   function head(text, close) { return h('header', {}, h('h2', {}, text), h('button', { type: 'button', class: 'close', 'aria-label': 'Schließen', onclick: close }, '×')); }
@@ -231,6 +242,7 @@ export function createUI(bus, options = {}) {
     st.open = st.open === name ? null : name;
     sync();
     if (st.open) focusFirst(panels[st.open]);
+    else if (!st.radioOpen && !st.devTouch) { document.activeElement?.blur?.(); input.lock(); }
     if (st.open === 'map') drawMap();
     if (st.open === 'log') logList.lastElementChild?.scrollIntoView({ block: 'end' });
   }
@@ -251,7 +263,8 @@ export function createUI(bus, options = {}) {
   }
   function setSettings(change) { Object.assign(settings, change); renderSettings(); bus.emit('settings', { ...settings }); }
   function clearGame() {
-    Object.assign(st, { story: null, open: null, end: false, pause: false, target: null, node: null, radioShown: false });
+    Object.assign(st, { story: null, open: null, end: false, pause: false, target: null, way: null, node: null, needed: false, radio: null });
+    toasts.replaceChildren();
     logList.replaceChildren();
     logEmpty.hidden = false;
     objective.hidden = true;
@@ -276,8 +289,10 @@ export function createUI(bus, options = {}) {
   // ---- dialog -----------------------------------------------------------
   let talk = null;
   let shownAt = 0;
+  let guard = 150;
   function showDialog(d) {
     talk = { lines: d.lines?.length ? d.lines : [''], choices: d.choices?.length ? d.choices : [{ id: 'close', label: 'Weiter' }], i: 0 };
+    if (!blocked()) guard = 450;
     st.story = 'dialog';
     st.open = null;
     dlgName.textContent = d.speaker ?? '';
@@ -293,17 +308,18 @@ export function createUI(bus, options = {}) {
     dlgChoices.replaceChildren(...(last
       ? talk.choices.map((c, i) => h('button', { type: 'button', onclick: () => choose(c.id) }, h('kbd', {}, i + 1), h('span', {}, c.label)))
       : [h('button', { type: 'button', class: 'next', onclick: advance }, h('span', {}, 'Weiter'))]));
-    if (!st.pause) requestAnimationFrame(() => { if (!dialog.hidden && !dialog.inert) dlgChoices.firstElementChild?.focus({ preventScroll: true }); });
+    if (!st.pause) requestAnimationFrame(() => { if (talk && !dialog.hidden && !dialog.inert) dlgChoices.firstElementChild?.focus({ preventScroll: true }); });
   }
-  function advance() { if (talk.i < talk.lines.length - 1) { talk.i += 1; renderLine(); } }
-  function choose(id) { if (performance.now() - shownAt > 150) bus.emit('dialog:choice', { id }); }
+  const quick = () => performance.now() - shownAt < guard; // a key meant for walking must not answer
+  function advance() { if (quick()) return; guard = 150; if (talk.i < talk.lines.length - 1) { talk.i += 1; renderLine(); } }
+  function choose(id) { if (!quick()) { guard = 150; bus.emit('dialog:choice', { id }); } }
   function endStory() {
     st.story = null;
     sync();
     if (!blocked()) {
       document.activeElement?.blur?.();
-      if (!st.radioShown && st.radio?.messages?.some((m) => m.status === 'ready')) toggleRadio(true);
-      else if (!st.radioOpen && !st.devTouch) input.lock();
+      followRadio();
+      if (!st.radioOpen && !st.devTouch) input.lock();
     }
   }
 
@@ -367,19 +383,21 @@ export function createUI(bus, options = {}) {
   function renderWay() {
     const { player: p, target: t } = st;
     objWay.hidden = !t || !p;
+    skipBtn.hidden = !st.way?.skip;
     if (!t || !p) return;
-    const bearing = Math.atan2(t.x - p.x, -(t.z - p.z));
-    const d = Math.hypot(t.x - p.x, t.z - p.z);
+    const w = st.way ?? t; // follow the walkable way, not the straight line through houses
+    const bearing = Math.atan2(w.x - p.x, -(w.z - p.z));
+    const d = st.way?.length ?? Math.hypot(t.x - p.x, t.z - p.z);
     const dir = DIRS[((Math.round((bearing / Math.PI) * 4) % 8) + 8) % 8];
     const deg = Math.round(((bearing - (p.heading ?? 0)) * 180) / Math.PI);
-    const text = d < 15 ? `${t.label}, du bist da` : `${formatDistance(d)} ${dir}, ${t.label}`;
+    const text = d < 8 ? (t.id === 'ambulance' ? 'Rettungswagen, gleich neben dir' : `${t.label}, du bist da`) : `${formatDistance(d)} ${dir}, ${t.label}`;
     const key = `${text}${deg}`;
     if (key === wayKey) return;
     wayKey = key;
     objDist.textContent = text;
     arrow.style.transform = `rotate(${deg}deg)`;
   }
-  const drawMap = () => map.draw({ player: st.player, target: st.target, node: st.node });
+  const drawMap = () => map.draw({ player: st.player, target: st.target, node: st.node, path: st.target ? options.path?.() : null });
 
   // ---- commands from keyboard and gamepad -----------------------------------
   function command(name, arg) {
@@ -387,7 +405,9 @@ export function createUI(bus, options = {}) {
       case 'action': bus.emit('input:action'); break;
       case 'radio': toggleRadio(); break;
       case 'log': case 'map': toggle(name); break;
-      case 'ptt': press(arg); break;
+      case 'ptt': if (arg && !st.radioOpen && !blocked()) toggleRadio(true); else press(arg); break;
+      case 'yes': case 'no': if (st.radioOpen && st.radio?.phase === 'readback' && !st.radio.busy) bus.emit('radio:readback', { ok: name === 'yes' }); break;
+      case 'skip': if (!blocked() && st.way?.skip) bus.emit('travel:skip', {}); break;
       case 'pmr': case 'mesh': if (st.radioOpen) bus.emit('radio:mode', { mode: name }); break;
       case 'lockLost': if (!blocked()) setPause(true); break;
       case 'escape': {
@@ -433,7 +453,7 @@ export function createUI(bus, options = {}) {
   }
 
   const input = createInput({
-    bus, layer, stick, knob, blocked, command,
+    bus, layer, stick, knob, blocked, command, wanted: () => !st.radioOpen,
     onDevice(kind) { st.devTouch = kind === 'touch'; root.classList.toggle('touch', st.devTouch); },
   });
   root.classList.toggle('touch', st.devTouch);
@@ -452,7 +472,8 @@ export function createUI(bus, options = {}) {
   on('radio:state', (r) => {
     st.radio = r;
     renderRadio();
-    if (!st.radioShown && !blocked() && r.messages?.some((m) => m.status === 'ready')) toggleRadio(true);
+    if (!blocked()) followRadio();
+    if (st.radioOpen && r.phase === 'readback') input.unlock(); // the answer needs the mouse
   });
   on('log:reset', () => { logList.replaceChildren(); logEmpty.hidden = false; st.end = false; sync(); });
   on('log:add', (e) => {
@@ -461,7 +482,8 @@ export function createUI(bus, options = {}) {
   });
   on('toast', (t) => toast(t.text));
   on('clock', (c) => { clock.textContent = c.text; });
-  on('prompt', (p) => { prompt.hidden = !p?.text; promptText.textContent = p?.text ?? ''; actionBtn.classList.toggle('ready', !!p?.text); });
+  on('prompt', (p) => { if (p?.id === 'kreuzbergl' && st.devTouch && st.radioOpen) toggleRadio(false); // the button lies under the radio
+    prompt.hidden = !p?.text; promptText.textContent = p?.text ?? ''; actionBtn.classList.toggle('ready', !!p?.text); });
   on('node:placed', (n) => { st.node = { x: n.x, z: n.z }; });
   on('end', ({ summary: s }) => {
     Object.assign(st, { end: true, story: null, open: null });
@@ -480,13 +502,21 @@ export function createUI(bus, options = {}) {
   const ui = {
     root,
     /** Call once per frame (or less): player = {x, z, heading}; heading in radians, 0 = north, clockwise. */
-    update({ player, clock: c, battery: b } = {}) {
+    update({ player, way, marker: m, clock: c, battery: b } = {}) {
+      if (way !== undefined) st.way = way;
+      if (m !== undefined) { marker.hidden = !m || blocked(); if (m) marker.style.transform = `translate(${m.x.toFixed(1)}px, ${m.y.toFixed(1)}px)`; }
       if (player) { st.player = player; renderWay(); if (st.open === 'map') drawMap(); }
       if (c !== undefined) clock.textContent = c;
       if (b !== undefined) setBattery(b);
     },
     /** { places: [{id,name,x,z}], bounds, heightAt(x,z), roads: [[{x,z}, ...], ...] }, all optional */
     setMapData(d) { map.setData(d); },
+    get target() { return st.target; },
+    /** Black screen with a line of text while the player is moved; `change` runs in the dark. */
+    fade(text, change) {
+      veil.textContent = text; veil.classList.add('on'); input.reset();
+      setTimeout(() => { change(); setTimeout(() => veil.classList.remove('on'), 900); }, 450);
+    },
     /** progress 0..1 disables the start button until 1; text is shown below the title. */
     setLoading(progress, text) {
       const busy = progress < 1;

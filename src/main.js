@@ -2,11 +2,14 @@ import * as THREE from 'three';
 import { createRng } from './core/rng.js';
 import { createBus } from './core/bus.js';
 import { LEVELS, pickQuality } from './core/quality.js';
+import { createGuide, cityEnv } from './core/guide.js';
+import { inside } from './world/city-data.js';
 import { createPlayer } from './core/player.js';
 import { loadTerrain } from './world/terrain.js';
 import { loadCity } from './world/city.js';
 import { createSky } from './world/sky.js';
 import { createSite } from './world/site.js';
+import { createObstacles } from './world/obstacles.js';
 import { createScene } from './world/scene.js';
 import { PLACES } from './world/places.js';
 import { createNetwork } from './radio/network.js';
@@ -24,7 +27,8 @@ const store = { // private mode or blocked storage must not break the game
 const prefs = store.get('settings') ?? {};
 if (!params.has('q') && LEVELS[prefs.quality]) params.set('q', prefs.quality);
 const quality = pickQuality(params), bus = createBus(), saved = store.get('save');
-const ui = createUI(bus, { quality: quality.name, muted: !!prefs.muted, canContinue: !!saved?.story });
+let routeOnMap = () => null;
+const ui = createUI(bus, { path: () => routeOnMap(), quality: quality.name, muted: !!prefs.muted, canContinue: !!saved?.story });
 ui.setLoading(0);
 
 const mark = params.has('test') ? (n) => console.log('boot', n, Math.round(performance.now())) : () => {};
@@ -45,8 +49,9 @@ async function boot() {
   mark('city');
   const site = createSite(ctx, terrain, city), scenery = await createScene(ctx, { terrain, city, site }); ui.setLoading(0.5);
   mark('scene');
-  const player = createPlayer(ctx, { terrain, collide: (p, r) => scenery.collide(site.collide(city.collide(p, r), r), r) });
-  const start = site.world(3, 18), begin = () => player.place(start.x, start.z, site.yaw + 0.1);
+  const yard = createObstacles(site), player = createPlayer(ctx, { terrain, collide: (p, r) => city.collide(scenery.collide(yard.collide(site.collide(p, r), r), r), r) }); // houses last: nothing pushes through a wall
+  const spots = { ...PLACES, leuchtturm: { ...PLACES.leuchtturm, x: site.front.x, z: site.front.z } }; // where people meet, not the middle of the house
+  const start = site.world(0.2, 18.5), begin = () => player.place(start.x, start.z, site.yaw + 0.1);
   begin();
   await city.prime(player.pos, (p) => ui.setLoading(0.5 + p * 0.5));
 
@@ -56,12 +61,12 @@ async function boot() {
   net.addNode({ id: 'leuchtturm', ...site.door, h: 2, modes: ['mesh'] }); // box beside the door
   net.addNode({ id: 'leitstelle', x: PLACES.leitstelle.x, z: PLACES.leitstelle.z, h: city.buildingHeightAt(PLACES.leitstelle.x, PLACES.leitstelle.z) + 8 });
   const body = () => { const n = net.getNode('player'), p = player.pos; if (!n || Math.hypot(n.x - p.x, n.z - p.z) > 1.5) net.addNode({ id: 'player', x: p.x, z: p.z, h: 1.6 }); };
-  const story = createDay1({ bus, places: PLACES, playerPos: () => ({ x: player.pos.x, z: player.pos.z }), helpReady: () => scenery.helpReady('insulin'), route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
+  const story = createDay1({ bus, places: spots, spot: () => { const m = scenery.moser(); return m && { x: m.x, z: m.z }; }, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), helpReady: () => scenery.helpReady('insulin'), route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
   const audio = createAudio(), sound = createRadioSound(bus, audio); audio.setMuted(!!prefs.muted);
 
-  let playing = false, paused = false, nodeUp = false, near = null, promptText = null, saveIn = 3;
+  let playing = false, paused = false, nodeUp = false, near = null, promptText = null, saveIn = 3, guide = null, way = null, wayIn = 0, moving = false;
   const reset = () => { nodeUp = false; net.removeNode('kreuzbergl'); site.node.visible = false; scenery.reset(); };
-  bus.on('node:placed', ({ x, z }) => { net.addNode({ id: 'kreuzbergl', x, z, h: 3, modes: ['mesh'] }); site.placeNode(x + 2.1 * -Math.sin(player.yaw), z + 2.1 * -Math.cos(player.yaw)); nodeUp = net.route('leuchtturm', 'leitstelle', 'mesh').ok; });
+  bus.on('node:placed', ({ x, z, yaw = player.yaw }) => { net.addNode({ id: 'kreuzbergl', x, z, h: 3, modes: ['mesh'] }); site.placeNode(x + 2.1 * -Math.sin(yaw), z + 2.1 * -Math.cos(yaw)); nodeUp = net.route('leuchtturm', 'leitstelle', 'mesh').ok; });
   bus.on('ui:start', ({ continue: resume }) => {
     audio.unlock(); playing = true; reset(); const s = resume && store.get('save');
     if (s?.player) player.place(s.player.x, s.player.z, s.player.yaw); else begin();
@@ -74,8 +79,11 @@ async function boot() {
     store.set('settings', s); audio.setMuted(s.muted);
     if (s.quality !== quality.name) { save(); params.delete('q'); location.href = location.pathname + (params.size ? '?' + params : ''); }
   });
+  bus.on('help:arrived', ({ requestId, restored }) => { const v = requestId === 'insulin' && !restored && scenery.cars?.position('insulin'); if (v) player.face(v); }); // see who is there
   bus.on('player:step', () => audio.step(terrain.coverAt(player.pos.x, player.pos.z) === 5 ? 'asphalt' : 'snow'));
   const save = () => { if (playing && !['intro', 'done'].includes(story.state)) store.set('save', { story: story.snapshot(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw } }); };
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); save(); });
+  canvas.addEventListener('webglcontextrestored', () => location.reload()); // the save brings the player back
   addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 
   const dist = (p) => Math.hypot(p.x - player.pos.x, p.z - player.pos.z);
@@ -85,15 +93,38 @@ async function boot() {
     if (!nodeUp && ['climb', 'place', 'send2', 'return', 'dispatch'].includes(story.state) && dist(PLACES.kreuzbergl) < 30) return ['kreuzbergl', 'Node aufstellen'];
     return null;
   }
-  bus.on('input:action', () => { const f = focus(); if (f) bus.emit('player:interact', { id: f[0] }); });
+  bus.on('input:action', () => { const f = focus(); if (f) { if (f[0] === 'moser') player.face(scenery.moser()); bus.emit('player:interact', { id: f[0] }); } });
   function sense() {
-    const n = Object.values(PLACES).find((p) => dist(p) < 32)?.id ?? null;
+    const n = Object.values(spots).find((p) => dist(p) < 28)?.id ?? null;
     if (n !== near) { near = n; if (n) bus.emit('player:near', { id: n }); }
-    const t = focus()?.[1] ?? null; if (t !== promptText) { promptText = t; bus.emit('prompt', { text: t }); }
+    const t = focus()?.[1] ?? null; if (t !== promptText) { promptText = t; bus.emit('prompt', { text: t, id: focus()?.[0] ?? null }); }
   }
+  // The way to the current target, over streets and paths and around houses.
+  const bump = (x, z) => { if (Math.hypot(x - site.front.x, z - site.front.z) > 26) return false; const q = scenery.collide(yard.collide(site.collide({ x, z }, 0.5), 0.5), 0.5); return Math.hypot(q.x - x, q.z - z) > 0.01; };
+  const env = { ...cityEnv(city.data, inside, terrain), bump }, flag = new THREE.Vector3();
+  function findWay(dt) {
+    const t = ui.target; if (!t) { way = guide = null; return; }
+    const car = t.id === 'ambulance' && scenery.cars?.position('insulin'); if (car) { t.x = car.x; t.z = car.z; way = { x: t.x, z: t.z, length: dist(t) }; return; }
+    if ((wayIn -= dt) > 0) return; wayIn = 0.2;
+    const goal = city.data.buildingAt(t.x, t.z) && dist(t) > 14 ? site.door : t; // through the door
+    if (dist(t) < 14) { way = { ...yard.gate(player.pos, t), length: dist(t) }; return; }
+    if (!guide || Math.hypot(guide.goal.x - goal.x, guide.goal.z - goal.z) > 6) guide = { goal: { x: goal.x, z: goal.z }, field: createGuide(env, player.pos, goal) };
+    way = guide.field.next(player.pos); if (way) { way.skip = way.length > 150 && !moving; if (dist(site.front) < 30) Object.assign(way, yard.gate(player.pos, way)); } else if (Math.hypot((guide.from ?? player.pos).x - player.pos.x, (guide.from ?? player.pos).z - player.pos.z) > 40) guide = null; else guide.from ??= { x: player.pos.x, z: player.pos.z };
+  }
+  const pin = () => {
+    if (!way || !playing) return null; const d = dist(way); flag.set(way.x, terrain.heightAt(way.x, way.z) + (dist(ui.target) < 14 && way.x === ui.target.x ? 2.15 : 1.5), way.z).project(camera);
+    return d < 1.6 || flag.z > 1 || Math.abs(flag.x) > 1 || Math.abs(flag.y) > 1 ? null : { x: (flag.x + 1) / 2 * innerWidth, y: (1 - flag.y) / 2 * innerHeight };
+  };
+  bus.on('travel:skip', () => {
+    if (!way?.skip || moving) return; const to = guide.field.before(player.pos, guide.goal.x === PLACES.kreuzbergl.x ? 22 : 34), minutes = Math.max(1, Math.round(way.length / 75)); if (!to) return;
+    moving = true; ui.fade(`${minutes} Minuten Fußweg später …`, () => {
+      const g = guide.goal; player.place(to.x, to.z, Math.atan2(to.x - g.x, to.z - g.z)); story.pass(minutes); moving = false; wayIn = 0; near = null; save();
+    });
+  });
   const b = terrain.bounds, roads = [];
   for (const c of city.data.chunks.values()) if (Math.hypot(c.ox - PLACES.kreuzbergl.x, c.oz + 500 - PLACES.kreuzbergl.z) < 3600) for (const r of city.data.read(c).roads) if (r.cls === 0 && r.width >= 5) roads.push(r.pts.map(([x, z]) => ({ x, z })));
-  ui.setMapData({ places: Object.values(PLACES), bounds: b, heightAt: terrain.heightAt, roads });
+  routeOnMap = () => (guide && dist(guide.goal) > 14 ? guide.field.path(player.pos) : null);
+  ui.setMapData({ places: Object.values(spots), bounds: b, heightAt: terrain.heightAt, roads });
 
   mark('story');
   let last = performance.now(), time = 0, slow = 0, frames = 0, since = last, fps = 0;
@@ -101,12 +132,12 @@ async function boot() {
     const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now; time += dt;
     if (!playing) { player.update(0); bus.emit('input:look', { dx: Math.sin(time * 0.12) * 0.05, dy: 0 }); } // slow drift behind the title
     if (playing && !paused) {
-      player.update(dt); if (!ui.blocked || story.state !== 'done') story.update(dt); sense();
+      player.update(moving ? 0 : dt); if (!ui.blocked || story.state !== 'done') story.update(moving ? 0 : dt); sense(); findWay(dt);
       if ((saveIn -= dt) < 0) { saveIn = 5; save(); }
     }
     scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos); sky.update(dt, time, player.pos); site.update(dt, time);
     const g = dist(site.front); audio.ambience({ generator: Math.max(0, 1 - g / 70) ** 1.6, wind: 0.35 + Math.min(0.5, player.pos.y / 160) });
-    ui.update({ player: { x: player.pos.x, z: player.pos.z, heading: -player.yaw } });
+    ui.update({ player: { x: player.pos.x, z: player.pos.z, heading: -player.yaw }, way, marker: pin() });
     renderer.info.reset(); renderer.clear(); sky.renderBack(renderer); renderer.render(scene, camera);
     frames++; if (now - since > 1000) { fps = (frames * 1000) / (now - since); frames = 0; since = now; slow = fps < 27 ? slow + 1 : 0; if (slow > 3 && ratio > 0.7 && !document.hidden) { ratio = Math.max(0.7, ratio * 0.85); renderer.setPixelRatio(ratio); resize(); slow = 0; } }
   }
@@ -114,6 +145,6 @@ async function boot() {
   mark('shaders');
   if (params.has('cam')) { const [x, z, yaw, pitch, up] = params.get('cam').split(',').map(Number); player.place(x, z, yaw); bus.emit('input:look', { dx: 0, dy: -(pitch || 0) / 0.0024 }); player.pos.y += (up || 1.7) - 1.7; }
   renderer.setAnimationLoop(frame); ui.setLoading(1); mark('ready');
-  if (params.has('test')) window.__cq = { ready: true, bus, player, story, ui, site, scenery, net, city, terrain, PLACES, audio, get stats() { const r = renderer.info.render; return { fps: +fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
+  if (params.has('test')) window.__cq = { ready: true, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, get stats() { const r = renderer.info.render; return { fps: +fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
 }
 boot().catch((e) => { console.error(e); ui.setLoading(0, 'Das Spiel konnte nicht geladen werden. Der Browser braucht WebGL 2 und eine Verbindung.'); });

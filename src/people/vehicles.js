@@ -1,5 +1,6 @@
 // Vehicles that follow road paths: rounded corners, braking before curves and at the end, wheels and body on the terrain.
 import * as THREE from 'three';
+import { pushBox } from '../core/push.js';
 import { vehicleModel, GLOW } from './vehicle-models.js';
 
 const SPEC = { car: { vmax: 12.5, acc: 2.0, dec: 2.4, lat: 2.4 }, ambulance: { vmax: 14, acc: 1.8, dec: 2.3, lat: 2.2 }, fire: { vmax: 12, acc: 1.3, dec: 1.9, lat: 1.7 } };
@@ -70,10 +71,17 @@ export function createVehicles(ctx, terrain) {
   function lights(id, on) { const v = list.get(id); if (v) v.blue = !!on; }
   function headlights(id, on) { const v = list.get(id); if (v) v.lamps = !!on; }
 
-  function step(v, dt) {
+  // Somebody on the road ahead: brake in time and wait.
+  function blockedBy(v, who) {
+    if (!who) return false; const s = Math.sin(v.heading), co = Math.cos(v.heading), dx = who.x - v.x, dz = who.z - v.z, ahead = dx * s + dz * co - v.m.noseZ, side = Math.abs(dx * co - dz * s);
+    return ahead > -1 && ahead < 2.2 + v.speed * 0.6 + (v.speed * v.speed) / (2 * v.spec.dec * 1.6) && side < v.m.width / 2 + 0.9;
+  }
+  function collide(pos, r) { for (const v of list.values()) { const s = Math.sin(v.heading), co = Math.cos(v.heading), mid = v.m.noseZ - v.m.length / 2; pushBox(pos, r, { x: v.x + s * mid, z: v.z + co * mid }, s, co, v.m.length / 2, v.m.width / 2); } return pos; }
+
+  function step(v, dt, who) {
     const wb = v.m.wheels.z[1] - v.m.wheels.z[0]; const zc = (v.m.wheels.z[0] + v.m.wheels.z[1]) / 2; let turn = 0; const before = v.speed;
     if (v.path) {
-      const P = v.path; const want = P.speedAt(v.s);
+      const P = v.path; const want = blockedBy(v, who) ? 0 : P.speedAt(v.s);
       v.speed = v.speed < want ? Math.min(want, v.speed + v.spec.acc * dt) : Math.max(want, v.speed - v.spec.dec * 1.6 * dt);
       const ds = Math.min(v.speed * dt, P.length - v.s); v.s += ds; v.spin += ds / v.m.wheels.r;
       // Both axles stay on the path, so the body cuts corners like a real vehicle.
@@ -116,10 +124,10 @@ export function createVehicles(ctx, terrain) {
     v.lampOn = on;
   }
 
-  function update(dt, t = 0) {
+  function update(dt, t = 0, who = null) {
     dt = Math.min(dt || 0, 0.1); let best = null; let bd = 90;
     for (const v of list.values()) {
-      if (dt) step(v, dt); lamps(v, t);
+      if (dt) step(v, dt, who); lamps(v, t);
       const d = Math.hypot(camera.position.x - v.x, camera.position.z - v.z); v.root.visible = d < ctx.quality.viewDistance; if (d < bd && v.lampOn) { bd = d; best = v; }
     }
     if (spot) {
@@ -127,7 +135,7 @@ export function createVehicles(ctx, terrain) {
       if (best) { const s = Math.sin(best.heading); const co = Math.cos(best.heading); const n = best.m.noseZ; spot.position.set(best.x + s * n, best.y + best.m.headY + 0.1, best.z + co * n); spot.target.position.set(best.x + s * (n + 12), best.y - 0.2 - best.pitch * 12, best.z + co * (n + 12)); }
     }
   }
-  return { ready: Promise.resolve(), group, spawn, drive, lights, headlights, remove, update, position: (id) => { const v = list.get(id); return v && { x: v.x, z: v.z, heading: v.heading, speed: v.speed, driving: !!v.path }; }, dispose() { for (const id of [...list.keys()]) remove(id); scene.remove(group); } };
+  return { ready: Promise.resolve(), group, spawn, drive, lights, headlights, remove, update, collide, position: (id) => { const v = list.get(id); return v && { x: v.x, z: v.z, heading: v.heading, speed: v.speed, driving: !!v.path }; }, dispose() { for (const id of [...list.keys()]) remove(id); scene.remove(group); } };
 }
 
 const a = {}; const b = {}; const c = {}; const e = new THREE.Euler(); const q = new THREE.Quaternion(); const q2 = new THREE.Quaternion(); const X = new THREE.Vector3(1, 0, 0); const M = new THREE.Matrix4(); const p = new THREE.Vector3(); const one = new THREE.Vector3(1, 1, 1);
