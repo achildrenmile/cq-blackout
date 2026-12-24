@@ -145,7 +145,7 @@ function roadMaterial(low) {
               gCol = mix(gCol, vec3(0.27, 0.255, 0.235) * (0.55 + 0.9 * e), slush * 0.8);
               gCol = mix(gCol, vec3(0.060, 0.062, 0.067) * (0.35 + 1.3 * as.b), bare); gSlope = mix(gSlope, slopeOf(as) * 0.7, bare); gRough = mix(gRough, mix(0.30, 0.62, as.b), bare); gRough = mix(gRough, 0.5, slush * (1.0 - bare)); hard = max(bare, slush * 0.7);
               float bank = smoothstep(hw - 0.1, hw + 0.25, a); gCol = mix(gCol, gCol * mix(vec3(0.80, 0.77, 0.73), vec3(1.0), smoothstep(0.35, 0.65, e)), bank);
-              alpha = 1.0 - smoothstep(hw + 0.45, hw + 1.1, a + (e - 0.5) * 0.7);
+              alpha = (1.0 - smoothstep(hw + 0.45, hw + 1.1, a + (e - 0.5) * 0.7)) * smoothstep(-0.75, -0.25, vR.w + ((e - 0.5) * 1.2 + (n - 0.5) * 0.8) * smoothstep(0.0, -0.2, vR.w));
             } else { // trodden snow with grit
               float grit = vR.w < 1.5 ? smoothstep(0.30, 0.18, texture2D(gAsphalt, p / 0.83).b) * 0.8 : 0.0; gCol = mix(gCol, vec3(0.12, 0.11, 0.10), grit * smoothstep(0.3, 0.5, n));
               alpha = 1.0 - smoothstep(0.62, 1.0, a / hw + (e - 0.5) * 0.6 + (n - 0.5) * 0.4);
@@ -229,13 +229,14 @@ export async function loadCity(ctx, terrain) {
     for (const r of list) {
       const q = []; r.pts.forEach((v, i) => { if (i) { const u = r.pts[i - 1], k = Math.max(1, Math.ceil(Math.hypot(v[0] - u[0], v[1] - u[1]) / (close ? 4 : 9))); for (let s = 1; s <= k; s++) q.push([u[0] + (v[0] - u[0]) * s / k, u[1] + (v[1] - u[1]) * s / k]); } else q.push(v); });
       const h = r.width / 2, street = r.cls === 0, across = street && close ? (low ? [-h - 1.1, -h - .35, -h + .1, 0, h - .1, h + .35, h + 1.1] : [-h - 1.1, -h - .65, -h - .3, -h, -h + .3, 0, h - .3, h, h + .3, h + .65, h + 1.1]) : street ? [-h - 1.1, -h, 0, h, h + 1.1] : [-h, 0, h], w = across.length, base = P.length / 3, lift = street ? .08 : .11, ends = [r.pts[0], r.pts.at(-1)];
+      if (street && q.length > 1) { const past = (a, b) => { const l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; return [a[0] + (a[0] - b[0]) / l * 4, a[1] + (a[1] - b[1]) / l * 4]; }, z = past(q.at(-1), q.at(-2)); q.unshift(past(q[0], q[1])); q.push(z); } // runs on and fades, so pieces blend
       let along = 0;
       q.forEach((v, i) => {
         const a = q[Math.max(0, i - 1)], c = q[Math.min(q.length - 1, i + 1)], dx = c[0] - a[0], dz = c[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l; if (i) along += Math.hypot(v[0] - a[0], v[1] - a[1]);
         let free = 1; if (street) for (const j of [...joints, ...ends]) { const d = Math.hypot(v[0] - j[0], v[1] - j[1]); if (d < 12) free = Math.min(free, Math.max(0, (d - 5) / 7)); }
         for (const s of across) {
           const x = v[0] + nx * s, z = v[1] + nz * s, o = Math.abs(s) - h, wild = Math.sin(x * 1.31 + z * .77) * .5 + Math.sin(x * .43 - z * 1.9) * .5, bank = street && o > -.05 && o < 1 ? (o > .5 ? .55 : o > .1 ? 1 : .25) * (.17 + .09 * wild) * free : 0;
-          P.push(x, terrain.heightAt(x, z) + (o > .9 ? .02 : lift) + bank, z); R.push(s, along, r.width, street ? free * .4 : r.cls);
+          P.push(x, terrain.heightAt(x, z) + (o > .9 ? .02 : lift) + bank, z); R.push(s, along, r.width, street ? (i && i < q.length - 1 ? free * .4 : -1) : r.cls);
         }
         if (i) { const k = base + i * w; for (let s = 0; s < w - 1; s++) I.push(k - w + s, k - w + 1 + s, k + s, k - w + 1 + s, k + 1 + s, k + s); }
       });

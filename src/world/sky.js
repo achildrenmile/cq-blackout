@@ -47,8 +47,15 @@ export function createSky(ctx) {
   const stars = new THREE.Points(sg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { px: { value: 1 } },
     vertexShader: `attribute vec3 tone; uniform float px; varying vec3 c; ${CLOUDS} void main(){ vec3 n = normalize(position); c = tone * (1.0 - cloudAt(n)) * smoothstep(0.03, 0.30, n.y); gl_PointSize = px * (1.0 + 0.9 * tone.g); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: 'varying vec3 c; void main(){ gl_FragColor = vec4(c * 1.15, 1.0); }' })); back.add(stars);
-  if (quality.name !== 'low') { // the sky also lights and mirrors: glass, ice, car paint
-    dome.position.set(0, 0, 0); const pm = new THREE.PMREMGenerator(ctx.renderer), old = ctx.renderer.toneMapping; stars.visible = false; ctx.renderer.toneMapping = THREE.NoToneMapping; scene.environment = pm.fromScene(back, 0, 50, 90000).texture; ctx.renderer.toneMapping = old; stars.visible = true; pm.dispose(); scene.environmentIntensity = 1.1; hemi.intensity = 0.55;
+  { // The clouds are painted once into a cube map; the dome then only reads it. On high the sky also lights and mirrors.
+    const r = ctx.renderer, old = r.toneMapping, high = quality.name === 'high'; r.toneMapping = THREE.NoToneMapping; stars.visible = false;
+    if (high) { const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(back, 0, 50, 90000).texture; pm.dispose(); scene.environmentIntensity = 1.1; hemi.intensity = 0.55; }
+    const cube = new THREE.WebGLCubeRenderTarget(high ? 1536 : quality.name === 'low' ? 512 : 1024, { type: THREE.HalfFloatType }), eye = new THREE.CubeCamera(50, 90000, cube); eye.update(r, back); r.toneMapping = old; stars.visible = true;
+    dome.material.dispose(); dome.material = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { sky: { value: cube.texture } }, vertexShader: dome.material.vertexShader,
+      fragmentShader: `varying vec3 d; uniform samplerCube sky; void main(){ vec3 c = textureCube(sky, d).rgb; c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.003; gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` });
   }
 
   fetch(BASE + 'data/far.bin').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((buf) => {

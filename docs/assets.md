@@ -67,7 +67,7 @@ Change: normal X and Y in red and green, displacement or brightness (stretched t
 | | |
 |---|---|
 | Source | https://polyhaven.com/a/fir_tree_01 (official site), twig colour and alpha, 1K PNG |
-| Author | Poly Haven; see the asset page for the individual authors |
+| Author | Rob Tuytel (photography), Rico Cilliers (modelling), for Poly Haven |
 | Licence | CC0 1.0, https://polyhaven.com/license |
 | Downloaded | 2026-12-24 |
 | Used in | `public/data/tx_twigs.webp` (cropped, 768 px) |
