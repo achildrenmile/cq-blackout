@@ -22,7 +22,7 @@ function spruceTexture(low) {
   for (let i = 0; i < 9; i++) twig(256, 960 - i * 100, -Math.PI / 2 + (r() - .5) * .5, 130, 0, 1);
   // Distant tree: branches hang over each other from bottom to top, dark near the trunk
   stem(768, 1015, 768, 60, 11);
-  for (let i = 44; i >= 0; i--) { const t = i / 44, y = 36 + t * 900, w = 10 + t ** .88 * 205 * (.80 + .28 * r()); for (const d of [-1, 1]) for (let f = .15; f <= 1; f += Math.max(.12, 26 / w)) twig(768 + d * w * f * .86, y + w * .26 * f, Math.PI / 2 - d * (1.05 - .25 * t) + (r() - .5) * .5, 44 + 40 * t, .72 * (1 - f) + .10, f > .3 ? 1.25 : .5); if (i % 3 === 0) twig(768 + (r() - .5) * w * .6, y + 14, Math.PI / 2 + (r() - .5) * .9, 62, .3, 1.2); }
+  for (let i = 44; i >= 0; i--) { const t = i / 44, y = 36 + t * 900, w = 12 + t ** .82 * 212 * (.80 + .28 * r()); for (const d of [-1, 1]) for (let f = .15; f <= 1; f += Math.max(.10, 22 / w)) twig(768 + d * w * f * .86, y + w * .26 * f, Math.PI / 2 - d * (1.32 - .30 * t) + (r() - .5) * .6, Math.min(58 + 46 * t, 20 + w * .62), .72 * (1 - f) + .10, f > .3 ? 1.25 : .5); if (i % 3 === 0) twig(768 + (r() - .5) * w * .6, y + 14, Math.PI / 2 + (r() - .5) * .9, 62, .3, 1.2); }
   twig(768, 66, -Math.PI / 2, 62, 0, .8);
   // Colour under the clear pixels, or the edges turn black in the distance
   const q = g.getImageData(0, 0, S, S), d = q.data; for (let i = 0; i < d.length; i += 4) if (d[i + 3] < 8) { d[i] = 62; d[i + 1] = 70; d[i + 2] = 66; d[i + 3] = 0; }
@@ -34,12 +34,12 @@ function conifer(layers, per) {
   for (let k = 0; k < layers; k++) {
     const t = k / (layers - 1), n = k > layers - 3 ? 5 : per, top = k > layers - 3 ? .55 : 0; // the leader stands up
     for (let i = 0; i < n; i++) {
-      const y = 1.3 + (t + (r() - .5) / layers) * (H - 2.2), L = (3.3 * (1 - t) ** .86 + .5) * (.72 + r() * .45), a = (i + (k % 2) * .5 + r() * .55) / n * 6.283, cx = Math.cos(a), cz = Math.sin(a), w = L * .36, rise = .30 * t - .12 + top * 1.6 + (r() - .5) * .2, sag = .30 + .22 * (1 - t) + r() * .12, b = P.length / 3;
-      for (const v of [0, .45, 1]) { const d = .05 + L * v * (1 - .06 * v), Y = y + L * (rise * v - sag * v * v); for (const e of [-1, 0, 1]) { const o = w * e * (v ? 1 : .55); P.push(cx * d - cz * o, Y - Math.abs(e) * .42 * w * (v ? 1 : .5), cz * d + cx * o); N.push(cx * .5 - cz * e * .45, .8, cz * .5 + cx * e * .45); U.push(.25 + e * .245, 1 - (.02 + v * .97)); const s = .42 + .58 * Math.min(1, v * 1.5); C.push(s, s, s); } }
+      const y = 1.3 + (t + (r() - .5) / layers) * (H - 2.2), L = (3.3 * (1 - t) ** .86 + .5) * (.72 + r() * .45), a = (i + (k % 2) * .5 + r() * .55) / n * 6.283, cx = Math.cos(a), cz = Math.sin(a), w = L * (top ? .13 : .36), rise = .30 * t - .12 + top * 1.1 + (r() - .5) * .2, sag = .30 + .22 * (1 - t) + r() * .12, b = P.length / 3;
+      for (const v of [0, .45, 1]) { const d = .05 + L * v * (1 - .06 * v), Y = y + L * (rise * v - sag * v * v); for (const e of [-1, 0, 1]) { const o = w * e * (v ? 1 : .55); P.push(cx * d - cz * o, Y - Math.abs(e) * .42 * w * (v ? 1 : .5), cz * d + cx * o); N.push(cx * .5 - cz * e * .45, .8, cz * .5 + cx * e * .45); U.push(.25 + e * (top ? .10 : .245), 1 - (top ? .45 + v * .54 : .02 + v * .97)); const s = .42 + .58 * Math.min(1, v * 1.5); C.push(s, s, s); } }
       for (const o of [0, 3]) for (const q of [0, 1]) I.push(b + o + q, b + o + q + 1, b + o + q + 3, b + o + q + 1, b + o + q + 4, b + o + q + 3);
     }
   }
-  const trunk = new THREE.CylinderGeometry(.03, .17, H - 1.5, 6, 1, true).translate(0, H / 2 - .75, 0), b = P.length / 3, q = trunk.attributes; for (let i = 0; i < q.position.count; i++) { P.push(q.position.getX(i), q.position.getY(i), q.position.getZ(i)); N.push(q.normal.getX(i), 0, q.normal.getZ(i)); U.push(.25, .5); C.push(.8, .7, .6); } for (const i of trunk.index.array) I.push(b + i);
+  const trunk = new THREE.CylinderGeometry(.03, .17, H - 1.0, 6, 1, true).translate(0, H / 2 - .5, 0), b = P.length / 3, q = trunk.attributes; for (let i = 0; i < q.position.count; i++) { P.push(q.position.getX(i), q.position.getY(i), q.position.getZ(i)); N.push(q.normal.getX(i), 0, q.normal.getZ(i)); U.push(.25, .5); C.push(.8, .7, .6); } for (const i of trunk.index.array) I.push(b + i);
   return pack(P, N, U, C, I);
 }
 function shrub() { // evergreen bush under snow, waist to shoulder high
@@ -78,10 +78,10 @@ function lamp() {
 export function createProps(ctx, terrain, data) {
   const q = ctx.quality.name, HERO = { low: 16, medium: 34, high: 55 }[q], THINGS = { low: 170, medium: 330, high: 560 }[q], R = { low: 130, medium: 260, high: 420 }[q], near = { low: 40, medium: 72, high: 130 }[q], CAP = { low: 1600, medium: 7000, high: 16000 }[q];
   const mat = surface('planks', { vertexColors: true, roughness: .95, side: THREE.DoubleSide, tile: .8 }), carMat = surface('snow', { vertexColors: true, roughness: .35, metalness: .15, snow: .95 });
-  const needle = new THREE.MeshStandardMaterial({ map: spruceTexture(q === 'low'), vertexColors: true, alphaTest: .38, side: THREE.DoubleSide, roughness: 1 });
+  const needle = new THREE.MeshStandardMaterial({ map: spruceTexture(q === 'low'), vertexColors: true, alphaTest: .30, side: THREE.DoubleSide, roughness: 1 });
   needle.onBeforeCompile = (m) => { m.fragmentShader = m.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n{ float d = length(vViewPosition); if (d < 2.6 && fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.99, 78.23))) * 43758.5) > smoothstep(0.9, 2.6, d)) discard; }').replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); }; // no flip on back faces
   const inst = (g, m, n, shadow) => { const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.castShadow = shadow; o.receiveShadow = true; ctx.scene.add(o); return o; };
-  const T = { hero: inst(conifer(q === 'low' ? 15 : 19, q === 'low' ? 6 : 8), needle, 260, true), con: inst(conifer(11, 5), needle, Math.min(CAP, 2600), true), leaf: inst(broadleaf(), mat, Math.min(CAP, 900), true), far: inst(farConifer(), needle, CAP, false) };
+  const T = { hero: inst(conifer(q === 'low' ? 15 : 19, q === 'low' ? 6 : 8), needle, 260, true), con: inst(conifer(q === 'low' ? 13 : 15, 6), needle, Math.min(CAP, 2600), true), leaf: inst(broadleaf(), mat, Math.min(CAP, 900), true), far: inst(farConifer(), needle, CAP, false) };
   const bushes = inst(shrub(), needle, 1500, true), chunkBushes = new Map(), cars = inst(parkedCar(), carMat, 900, true), lamps = inst(lamp(), mat, 1400, false);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), S = new THREE.Vector3(), chunkCars = new Map(), chunkLamps = new Map(), col = new THREE.Color();
   const paints = ['#7c8288', '#23272c', '#8c1d1d', '#1d3553', '#c9ccd0', '#4d5a4c', '#5b5148'];

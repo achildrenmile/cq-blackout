@@ -136,7 +136,7 @@ function roadMaterial(low) {
             gCol = mix(vec3(0.035, 0.036, 0.040), vec3(0.17, 0.165, 0.16) * (0.4 + 1.2 * as.b), smoothstep(0.55, 0.25, a + (e - 0.5) * 0.5) * smoothstep(0.35, 0.6, big)); gSlope = slopeOf(as) * 0.6;
             alpha = 0.72 * exp(-a * 2.1) * smoothstep(1.5, 1.0, a);
           } else {
-            snowAt(p, vR.w < 0.5 ? 0.45 : vR.w < 1.5 ? 0.80 : 0.62, dist); gCol *= vR.w < 1.5 ? 0.88 : 0.96;
+            snowAt(p, vR.w < 0.5 ? 0.45 : vR.w < 1.5 ? 0.80 : 0.62, dist); gCol *= vR.w < 0.5 ? 0.80 : vR.w < 1.5 ? 0.88 : 0.96;
             if (vR.w < 0.5) {
               float lane = hw > 2.4 ? hw * 0.5 : 0.0, o = abs(a - lane), wob = (n - 0.5) * 0.5; // two wheel tracks per lane
               float calm = smoothstep(0.0, 1.0, vR.w * 2.5), broken = smoothstep(0.30, 0.55, vnoise(vec2(vR.y * 0.13, sign(vR.x) * 3.0)) + (n - 0.5) * 0.6); // tracks dissolve at junctions
