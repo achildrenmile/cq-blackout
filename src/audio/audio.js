@@ -18,7 +18,6 @@ export function createAudio(opts = {}) {
   let noiseQuality = null; // null = squelch closed
   let transmitting = false;
   const ambient = { generator: 0, wind: 0 };
-  let talk = null; // running voice
 
   // ---- graph ----
 
@@ -131,14 +130,14 @@ export function createAudio(opts = {}) {
     const open = q !== null;
     // Full hiss without signal; with a better signal it gets quieter and thinner, and near
     // the FM threshold single pops remain.
-    glide(out.hissGain.gain, open ? 0.3 * (1 - q) ** 1.8 : 0, 0.03);
+    glide(out.hissGain.gain, open ? 0.11 * (1 - q) ** 1.8 : 0, 0.03);
     glide(out.hissThin.frequency, 300 + 1900 * (q ?? 0), 0.05);
-    glide(out.popGain.gain, open ? 1.6 * q * (1 - q) ** 1.2 : 0, 0.03);
+    glide(out.popGain.gain, open ? 0.6 * q * (1 - q) ** 1.2 : 0, 0.03);
   }
 
   function applyAmbience() {
-    glide(out.generator.gain, 0.22 * ambient.generator, 0.6);
-    glide(out.wind.gain, 0.5 * ambient.wind, 0.8);
+    glide(out.generator.gain, 0.06 * ambient.generator, 0.6);
+    glide(out.wind.gain, 0.2 * ambient.wind, 0.8);
   }
 
   // ---- one-shot building blocks ----
@@ -226,50 +225,6 @@ export function createAudio(opts = {}) {
     freeAfter(o, g);
   }
 
-  // ---- voice ----
-
-  // One phrase of nonsense syllables: a buzz through two moving formants. Returns its end time.
-  function phrase(t, target, pitch) {
-    const formants = [[700, 1150], [480, 1750], [320, 2150], [430, 900], [350, 750]];
-    const syllables = Math.floor(rand(4, 10));
-    const o = ctx.createOscillator();
-    o.type = 'sawtooth';
-    const amp = gain(0, target);
-    const f1 = filter('bandpass', 500, 5, amp);
-    const f2 = filter('bandpass', 1400, 7, amp);
-    o.connect(f1);
-    o.connect(f2);
-    o.frequency.setValueAtTime(pitch * 1.1, t);
-    amp.gain.setValueAtTime(0, t);
-    let at = t;
-    for (let i = 0; i < syllables; i++) {
-      const length = rand(0.1, 0.22);
-      const [a, b] = formants[Math.floor(Math.random() * formants.length)];
-      f1.frequency.setTargetAtTime(a, at, 0.025);
-      f2.frequency.setTargetAtTime(b, at, 0.03);
-      // Pitch falls towards the end of the phrase, as in a statement.
-      o.frequency.linearRampToValueAtTime(pitch * (1.12 - (0.25 * i) / syllables) * rand(0.95, 1.06), at + length);
-      if (Math.random() < 0.4) burst(at, { frequency: rand(2000, 3000), level: 0.08, attack: 0.01, decay: 0.05, target });
-      amp.gain.setTargetAtTime(rand(0.6, 0.9), at, 0.018);
-      amp.gain.setTargetAtTime(0.04, at + length * 0.7, 0.02);
-      at += length;
-    }
-    amp.gain.setTargetAtTime(0, at, 0.02);
-    o.start(t);
-    o.stop(at + 0.2);
-    freeAfter(o, f1, f2, amp);
-    return at + 0.1;
-  }
-
-  function stopVoice() {
-    if (!talk) return;
-    const { bus, timer } = talk;
-    clearTimeout(timer);
-    talk = null;
-    glide(bus.gain, 0, 0.02);
-    setTimeout(() => bus.disconnect(), 2500); // after the last scheduled phrase
-  }
-
   // ---- public API ----
 
   return {
@@ -313,7 +268,7 @@ export function createAudio(opts = {}) {
       noiseQuality = null;
       if (!running()) return;
       applyNoise();
-      burst(ctx.currentTime, { type: 'highpass', frequency: 400, Q: 0.5, level: 0.24, attack: 0.004, decay: 0.16, target: out.receive });
+      burst(ctx.currentTime, { type: 'highpass', frequency: 400, Q: 0.5, level: 0.12, attack: 0.004, decay: 0.09, target: out.receive });
     },
 
     /** Push-to-talk click. While pressed the receiver is silent, as on a real handheld. No roger beep. */
@@ -373,29 +328,6 @@ export function createAudio(opts = {}) {
       }
     },
 
-    /**
-     * Radio voice as babble without words. on: true, false, or a duration in seconds.
-     * pitch in Hz tells speakers apart (about 100..220).
-     */
-    voice(on, { pitch = 130 } = {}) {
-      stopVoice();
-      if (!on || !running()) return;
-      const bus = gain(0.5, out.receive);
-      const self = (talk = { bus, timer: 0 });
-      const end = typeof on === 'number' ? ctx.currentTime + on : Infinity;
-      let next = ctx.currentTime + 0.03;
-      const more = () => {
-        if (talk !== self) return;
-        if (ctx.currentTime >= end) return stopVoice();
-        // Keep one phrase ahead; a throttled timer only makes the pause longer.
-        if (next - ctx.currentTime < 0.4 && next < end) {
-          next = phrase(Math.max(next, ctx.currentTime + 0.02), bus, pitch) + rand(0.1, 0.35);
-        }
-        self.timer = setTimeout(more, 100);
-      };
-      more();
-    },
-
     setMuted(value) {
       muted = Boolean(value);
       if (running()) glide(out.mute.gain, muted ? 0 : 1, 0.015);
@@ -403,7 +335,6 @@ export function createAudio(opts = {}) {
 
     /** Stops everything and releases the audio device. */
     dispose() {
-      stopVoice();
       if (ctx && ctx.state !== 'closed') ctx.close?.();
       out = null;
     },

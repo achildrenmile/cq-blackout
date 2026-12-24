@@ -13,7 +13,7 @@ export const MODELS = {
   police: { src: 'Security_Female_01', g: 'f', puff: 0.010, drop: ['pistol'], gloves: 0x1c1e22,
     erase: [{ s: 'body', r: [0.42, 0.22, 0.578, 0.282] }, { s: 'body', r: [0.37, 0.46, 0.438, 0.503] }, { s: 'hat', r: [0.52, 0.74, 0.685, 0.85] }],
     text: [{ s: 'body', t: 'POLIZEI', r: [0.41, 0.215, 0.59, 0.285], flip: true }, { s: 'body', t: 'POLIZEI', r: [0.37, 0.462, 0.438, 0.5] }],
-    recolor: [{ h: [0, 360], s: 0, v: 0, to: 0x3a4a6c, k: 2.2 }] },
+    recolor: [{ h: [0, 360], s: 0, v: 0, to: 0x40527c, k: 3.4 }] },
   man1: { src: 'Male_Adult_03', g: 'm', puff: 0.014, gloves: 0x1f1f22, scarf: { c: 0x3c4a5c, c2: 0x7d8790 }, tint: true },
   man2: { src: 'Male_Adult_04', g: 'm', puff: 0.016, gloves: 0x24262a, beanie: { c: 0x4a4e54 }, recolor: [{ h: [170, 330], s: 0.35, to: 0x3a3f46 }], tint: true },
   man3: { src: 'Delivery_Male_01', g: 'm', puff: 0.016, gloves: 0x2b2622, scarf: { c: 0x4a4438 }, tint: true },

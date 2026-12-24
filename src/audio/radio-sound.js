@@ -6,12 +6,13 @@ export function createRadioSound(bus, audio) {
   bus.on('radio:state', (r) => {
     mode = r.mode;
     if (r.busy && !busy && mode === 'mesh') audio.beep('send');
-    if (!r.busy && busy && mode === 'pmr' && r.phase !== 'idle') { hiss(r.quality, 1700); audio.voice(1.5, { pitch: 118 }); }
+    if (!r.busy && busy && mode === 'pmr' && r.phase !== 'idle') hiss(r.quality, 250);
     busy = r.busy;
   });
   bus.on('log:add', (e) => {
-    if (e.status === 'keine Antwort') { if (mode === 'pmr') hiss(0, 2600); else audio.beep('error'); }
+    if (e.status === 'keine Antwort') { if (mode === 'pmr') hiss(0, 1200); else audio.beep('error'); }
     if (e.status === 'bestätigt' || e.status === 'verbunden') audio.beep('ack');
   });
-  bus.on('dialog', (d) => { if (d.role === 'mentor' || d.role === 'dispatch' || d.role === 'leitstelle') { hiss(0.9, 1500); audio.voice(1.3, { pitch: d.role === 'mentor' ? 178 : 122 }); } });
+  // Somebody calls on the radio: the squelch opens briefly. The words are on screen.
+  bus.on('dialog', (d) => { if (['mentor', 'dispatch', 'leitstelle'].includes(d.role)) hiss(0.9, 150); });
 }

@@ -10,7 +10,7 @@ export async function createScene(ctx, { terrain, city, site }) {
     ['q3', 'crowd', -9.2, 10.9, 3.0, 'idle'], ['f3', 'crowd', 4.6, 6.9, -0.4, 'idle'], ['q4', 'crowd', -10.6, 12.0, 2.7, 'talk'], ['q5', 'crowd', -9.6, 12.8, -0.6, 'talk'], ['w1', 'crowd', 8.5, 15.5, -1.6, 'idle'], ['w2', 'crowd', 7.4, 15.6, 1.6, 'talk'], ['c1', 'crowd', -14, 9, 1.2, 'idle'], ['c2', 'crowd', -13, 9.6, -2.1, 'talk'],
   ];
   for (const [id, role, x, z, f, action] of crowd.slice(0, quality.people)) { people?.spawn({ id, role, ...W(x, z), facing: out + f }); if (action !== 'idle') people?.setAction(id, action); }
-  const path = approach(city.data, site.front.x, site.front.z, 330), last = path.at(-1) ?? site.front;
+  const path = approach(city.data, site.front.x, site.front.z, 200), last = path.at(-1) ?? site.front;
   const slot = { insulin: W(3, 21), blankets: W(-6, 21) }, KIND = { insulin: 'ambulance', blankets: 'car', lift: 'fire' }, here = new Set(), alive = new Set();
   const spots = () => [...alive].filter((id) => here.has(id)).map((id) => slot[id]);
   function add(id, p, heading) { if (alive.has(id)) return; alive.add(id); cars?.spawn({ id, kind: KIND[id], x: p.x, z: p.z, heading }); }

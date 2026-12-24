@@ -43,3 +43,5 @@ Code: MIT, see [LICENSE](LICENSE). Third-party data and assets keep their own li
 - **People:** see [docs/assets.md](docs/assets.md).
 
 All persons, teams, callsigns and the role of every building are invented. In a real emergency call the emergency numbers and follow official information.
+
+People: Microsoft Rocketbox Avatar Library, MIT, modified. Details in [docs/assets.md](docs/assets.md).

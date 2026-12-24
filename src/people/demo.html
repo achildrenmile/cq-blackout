@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>People and vehicles demo</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#ccc;font:13px sans-serif}canvas{display:block}#s{position:fixed;left:8px;top:8px;white-space:pre}</style><div id="s"></div>
+<!-- vite dev, then /src/people/demo.html?q=low|medium|high&light=day|night&cam=line|crowd|far|cars&drive -->
+<script type="module">
+import * as THREE from 'three';
+import { pickQuality } from '../core/quality.js';
+import { createRng } from '../core/rng.js';
+import { createPeople } from './people.js';
+import { createVehicles } from './vehicles.js';
+const Q = new URLSearchParams(location.search); const quality = pickQuality(Q); if (Q.has('people')) quality.people = Number(Q.get('people')); const night = Q.get('light') !== 'day';
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = night ? 1.25 : 1; renderer.shadowMap.enabled = quality.shadows; document.body.append(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(night ? 0x060a12 : 0xaeb6bd); scene.fog = new THREE.Fog(scene.background, night ? 20 : 80, night ? 140 : 400);
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.05, 500);
+scene.add(new THREE.HemisphereLight(night ? 0x5a7196 : 0xffffff, night ? 0x10141c : 0x8a8580, night ? 0.9 : 2.2));
+const sun = new THREE.DirectionalLight(night ? 0x9db6e0 : 0xfff4e4, night ? 0.7 : 2.2); sun.position.set(6, 12, 9); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, far: 40 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; scene.add(sun);
+if (night) for (const x of [-3, 4]) { const l = new THREE.PointLight(0xffb469, 22, 16, 1.8); l.position.set(x, 3, 3); scene.add(l); }
+const heightAt = (x, z) => 0.25 * Math.sin(x * 0.07) * Math.cos(z * 0.06) + (Q.has('hill') ? z * 0.08 : 0);
+const g = new THREE.PlaneGeometry(300, 300, 150, 150).rotateX(-Math.PI / 2); for (let i = 0, a = g.attributes.position; i < a.count; i++) a.setY(i, heightAt(a.getX(i), a.getZ(i))); g.computeVertexNormals();
+const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c2 = cv.getContext('2d'); c2.fillStyle = '#b9bdc2'; c2.fillRect(0, 0, 64, 64); c2.fillStyle = '#a9aeb4'; c2.fillRect(0, 0, 32, 32); c2.fillRect(32, 32, 32, 32);
+const tx = new THREE.CanvasTexture(cv); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(150, 150); tx.colorSpace = THREE.SRGBColorSpace;
+const ground = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tx, roughness: 0.95 })); ground.receiveShadow = true; scene.add(ground);
+const ctx = { scene, camera, renderer, quality, rng: createRng(5) }; const people = createPeople(ctx, { heightAt }); const cars = createVehicles(ctx, { heightAt });
+const cam = Q.get('cam') ?? 'line';
+if (cam !== 'cars') {
+  const roles = ['resident', 'helper', 'medic', 'dispatcher', 'firefighter', 'police'];
+  roles.forEach((r, i) => people.spawn({ id: r, role: r, x: (i - 2.5) * 1.05, z: 0, facing: 0 }));
+  for (let i = 0; i < Number(Q.get('n') ?? 12); i++) people.spawn({ id: `c${i}`, role: 'crowd', x: cam === 'far' ? Math.sin(i * 7) * 9 : ((i % 6) - 2.5) * 1.1, z: cam === 'far' ? -6 - i * 3 : -1.8 - Math.floor(i / 6) * 1.6, facing: cam === 'far' ? i : 0 });
+  const act = Q.get('act'); if (act) for (const id of [...roles, ...Array.from({ length: 12 }, (_, i) => `c${i}`)]) people.setAction(id, act);
+}
+if (!Q.has('nocars')) ['ambulance', 'fire', 'car'].forEach((k, i) => cars.spawn({ id: k, kind: k, x: cam === 'cars' ? [-4, 0.6, 4.4][i] : -7 + i * 7, z: cam === 'cars' ? 0 : -14, heading: cam === 'cars' ? 0.5 : 0.7 }));
+cars.lights('ambulance', true); cars.lights('fire', true);
+const V = { line: [0, 1.6, 4.6, 0, 0.95, 0], crowd: [3.4, 2.1, 3.2, 0, 0.9, -2], far: [0, 2.2, 7, 0, 1, -10], cars: [2, 2.4, 11, 0.5, 1.1, 0] }[cam] ?? [0, 1.6, 4, 0, 1, 0];
+const view = (a) => { camera.position.set(a[0], a[1], a[2]); camera.lookAt(a[3], a[4], a[5]); }; view(V);
+let t = 0; let auto = true; const frame = (dt) => { t += dt; camera.updateMatrixWorld(); people.update(dt, t); cars.update(dt, t); renderer.render(scene, camera); };
+window.demo = { THREE, scene, camera, renderer, people, cars, view, frame, heightAt, get t() { return t; }, set auto(v) { auto = v; }, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, programs: renderer.info.programs.length }) };
+people.whenLoaded().then(() => { window.loaded = true; });
+let last = performance.now(); renderer.setAnimationLoop(() => { const n = performance.now(); if (auto) frame(Math.min(0.05, (n - last) / 1000)); last = n; document.getElementById('s').textContent = JSON.stringify(demo.info()); });
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+</script>

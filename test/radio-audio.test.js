@@ -12,8 +12,6 @@ function useAll(audio) {
   for (const kind of ['send', 'ack', 'error', 'other']) audio.beep(kind);
   audio.step('snow');
   audio.step('asphalt');
-  audio.voice(true);
-  audio.voice(false);
   audio.squelch();
   audio.setMuted(true);
 }

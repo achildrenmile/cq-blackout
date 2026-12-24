@@ -290,10 +290,10 @@ function buildModel(name, cfg) {
   const attr = new Float32Array(P.length / 3 * 5);
   for (let i = 0; i < P.length / 3; i++) attr.set([nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2], uv[i * 2] * 4, uv[i * 2 + 1] * 4], i * 5);
   const full = new Uint32Array(index);
-  const lods = [cfg.tris ?? 4200, 1300, 420].map((n, l) => {
-    let [ix, err] = MeshoptSimplifier.simplifyWithAttributes(full, P, 3, attr, 5, [0.25, 0.25, 0.25, 0.4, 0.4], null, n * 3, 1, l ? ['Prune'] : []);
-    if (ix.length > n * 3 * 1.35) { const r = MeshoptSimplifier.simplify(full, P, 3, n * 3, 1, ['Prune']); if (r[0].length < ix.length) [ix, err] = r; }
-    if (ix.length > n * 3 * 1.6 && l === 2) [ix, err] = MeshoptSimplifier.simplifySloppy(full, P, 3, null, n * 3, 1);
+  const lods = [cfg.tris ?? 4200, 1400, 600].map((n, l) => {
+    let [ix, err] = MeshoptSimplifier.simplifyWithAttributes(full, P, 3, attr, 5, [0.25, 0.25, 0.25, 0.4, 0.4], null, n * 3, 1, []);
+    if (ix.length > n * 3 * 1.35) { const r = MeshoptSimplifier.simplify(full, P, 3, n * 3, 1, []); if (r[0].length < ix.length) [ix, err] = r; }
+    if (ix.length > n * 3 * 2.2 && l === 2) [ix, err] = MeshoptSimplifier.simplifySloppy(full, P, 3, null, n * 3, 1);
     return ix;
   });
   // Drop unused vertices, LOD2 vertices first is not needed: buffers are small.
@@ -409,9 +409,10 @@ function paint(img, W, s, tris, cfg, model) {
       }
     }
     if (cfg.greyHair && s !== 'body' && !/glasses/.test(s)) {
-      const [h, , v] = rgb2hsv(r, g, b);
-      const hair = s === 'head' ? smooth(23, 28, h) * (h < 60 ? 1 : 0) * (y < W * 0.86 || x > W * 0.33 ? 1 : 0) : 1;
-      const m = clamp(lum * 1.1 + 0.08, 0, 0.86) * 255; r += (m * 1.0 - r) * hair * 0.88; g += (m * 0.985 - g) * hair * 0.88; b += (m * 0.96 - b) * hair * 0.88; void v;
+      const [h] = rgb2hsv(r, g, b);
+      const u = x / W; const t = y / W; const skin = Math.hypot((u - 0.5) / 0.24, (t - 0.38) / 0.24) < 1 || (t > 0.525 && t < 0.655); // face and neck of this atlas
+      const hair = s === 'head' ? (skin ? smooth(27, 32, h) : smooth(14, 19, h)) * (h < 60 ? 1 : 0) * (y < W * 0.86 || x > W * 0.33 ? 1 : 0) : 1;
+      const m = clamp(lum * 1.1 + 0.08, 0, 0.86) * 255; r += (m * 1.0 - r) * hair * 0.88; g += (m * 0.985 - g) * hair * 0.88; b += (m * 0.96 - b) * hair * 0.88;
       if (s === 'head' && h > 340 | h < 12) if (y > W * 0.36 && y < W * 0.45 && x > W * 0.43 && x < W * 0.57) { r = r * 0.86 + 12; g = g * 0.9 + 26; b = b * 0.9 + 22; }
     }
     if (s === 'head' && cfg.skin) { const [h] = rgb2hsv(r, g, b); if (h < 40) { r *= cfg.skin[0]; g *= cfg.skin[1]; b *= cfg.skin[2]; } }
@@ -453,13 +454,13 @@ function addBeanie(tris, extra, model, eye) {
   const dirs = (i, j) => { const a = (j / cols) * Math.PI * 2; const t = i / rows; return { a, t }; };
   const R = (d) => { // distance of the head surface in this direction, hair capped
     let m = 0.085; for (const v of headV) { const q = v.p.clone().sub(C); const l = q.length(); if (q.dot(d) / l > 0.965) m = Math.max(m, l); }
-    return Math.min(m, 0.122 + 0.008 * Math.abs(d.z)) + 0.007;
+    return Math.min(m, 0.094 + 0.018 * Math.abs(d.z) + 0.012 * Math.max(0, d.y)) + 0.007;
   };
   const el0 = []; for (let j = 0; j < cols; j++) { const a = (j / cols) * Math.PI * 2; el0.push(Math.asin(clamp((rimY(C.z + Math.cos(a) * 0.1) - C.y) / 0.115, -0.6, 0.6))); }
   const rad = Array.from({ length: rows + 1 }, (_, i) => Array.from({ length: cols }, (_, j) => { const { a, t } = dirs(i, j); const e = el0[j] + (Math.PI / 2 - el0[j]) * (1 - t); return R(V(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e))); }));
   const point = (i, j, off = 0) => {
     const { a, t } = dirs(i, j); const e = el0[j] + (Math.PI / 2 - el0[j]) * (1 - t); const jj = (k) => rad[i][(j + k + cols) % cols];
-    const r = i === 0 ? rad[0].reduce((x, y) => x + y) / cols + 0.012 : (jj(-1) + jj(0) * 2 + jj(1)) / 4 + off;
+    const r = i === 0 ? rad[0].reduce((x, y) => x + y) / cols + 0.003 : (jj(-1) + jj(0) * 2 + jj(1)) / 4 + off;
     return C.clone().add(V(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(r));
   };
   const w = () => only(['Head', 1]);

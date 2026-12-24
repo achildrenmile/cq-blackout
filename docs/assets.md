@@ -1,0 +1,50 @@
+# Third-party assets: people and vehicles
+
+## People and animations: Microsoft Rocketbox Avatar Library
+
+| | |
+|---|---|
+| Source | https://github.com/microsoft/Microsoft-Rocketbox (official Microsoft repository, `master`) |
+| Author | Microsoft Research; original avatar creation team: Rocketbox (Markus Wojcik) |
+| Licence | MIT, https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md |
+| Checked and downloaded | 2026-12-24 |
+| Used in | `public/models/people/*` |
+
+Quotes from the publisher's pages:
+
+- README, "November 2020 License Update": "The library of avatars is now released under MIT License."
+- LICENSE.md: "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software".
+- Condition: "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software."
+
+The notice is in `public/models/people/LICENSE-rocketbox.txt` and is therefore part of every build.
+
+The README asks researchers to cite: M. Gonzalez-Franco et al., "The Rocketbox library and the utility of freely available rigged avatars", Frontiers in Virtual Reality, DOI 10.3389/frvir.2020.561558.
+
+### Which avatar became what
+
+| Model | Rocketbox avatar | Changes |
+|---|---|---|
+| `resident` (Frau Moser) | Business_Female_02 | grey hair, gloves, scarf, padding |
+| `helper` | Male_Adult_05 | hi-vis vest, "HELFER", beanie, scarf, gloves |
+| `medic` | Medical_Male_02 | badges and English text removed, "RETTUNG", gloves |
+| `dispatcher` | Female_Adult_09 | neckline closed, socks |
+| `firefighter` | Fire_Male_01 | badges and name removed, "FEUERWEHR" |
+| `police` | Security_Female_01 | English text and pistol removed, dark blue, "POLIZEI", gloves |
+| `man1` to `man4` | Male_Adult_03, Male_Adult_04, Delivery_Male_01, Male_Adult_02 | winter clothing, recoloured |
+| `woman1`, `woman2` | Female_Adult_07, Female_Adult_14 | winter clothing |
+
+Animations (`anims.bin`), each as `m_` and `f_`: `walk_neutral`, `idle_neutral_01`, `idle_look_around_01`, `gestic_talk_neutral_01`. The carry pose is our own (inverse kinematics), as are beanies, scarves, box and all lettering.
+
+### Rebuilding
+
+`node src/people/tools/build-models.mjs <download dir> public/models/people` converts the original FBX and TGA files (`<download dir>/src`, `<download dir>/anim`). It needs ImageMagick. The original files are not in this repository. `src/people/tools/models.mjs` lists the avatars and their changes.
+
+Per model: one mesh with three levels of detail (about 4200 to 5000, 1400 and 600 to 850 triangles), 23 bones, one 1024 px atlas. All people files together: 2.0 MB.
+
+## Vehicles
+
+Ambulance, fire engine and passenger car are built in code (`src/people/vehicle-models.js`), MIT like the rest of the code. Markings, plates and lettering are invented; no real organisation, manufacturer logo or protected emblem is shown.
+
+## Not used
+
+Mixamo files and the three.js example models: their terms do not clearly allow redistribution as files in a public repository.
