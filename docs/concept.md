@@ -70,7 +70,9 @@ Status: requirements interview in progress, started 2026-12-24. No code yet. Lin
 - **Escalation (2026-12-24):** "ruhig etwas eskalieren lassen" – situations may escalate (crowds at a supermarket, arguments over fuel, break-ins, a Leuchtturm getting overrun). Agreed frame: tension rises over the days and real consequences happen, but no gore, the player stays non-violent, and resolution comes through communication and the emergency services; "es wird geholfen" stays the ending. ANNAHME: aim for an age rating around 12 so it works for young newcomers and courses.
 
 ## Users and roles
-OPEN
+- **Devices (2026-12-24):** PC and phone are equal targets. Touch controls and keyboard/mouse/gamepad from the start.
+- Conflict with "everything realistic": resolved by quality levels on the same world and story, not by two games. Phones get fewer people at once, lower-detail models and textures, shorter view distance (darkness and fog help) and simpler shadows; PCs get the full look. Everything is built and tested on a mid-range phone first.
+- ANNAHME, to be measured in the prototype: about 30 fps on a mid-range phone, 60 fps on a normal PC, first playable scene after at most about 30 MB of download, the rest streamed by city district.
 
 ## Use cases
 OPEN
