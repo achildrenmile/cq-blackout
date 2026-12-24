@@ -106,6 +106,7 @@ async function boot() {
     const t = ui.target; if (!t) { way = guide = null; return; }
     const car = t.id === 'ambulance' && scenery.cars?.position('insulin'); if (car) { t.x = car.x; t.z = car.z; way = { x: t.x, z: t.z, length: dist(t) }; return; }
     if ((wayIn -= dt) > 0) return; wayIn = 0.2;
+    if (site.inside > 0.5) { way = { ...(t.id === 'leuchtturm' || dist(t) < 14 ? t : site.door), length: dist(t) }; return; } // out through the door first
     const goal = city.data.buildingAt(t.x, t.z) && dist(t) > 14 ? site.door : t; // through the door
     if (dist(t) < 14) { way = { ...yard.gate(player.pos, t), length: dist(t) }; return; }
     if (!guide || Math.hypot(guide.goal.x - goal.x, guide.goal.z - goal.z) > 6) guide = { goal: { x: goal.x, z: goal.z }, field: createGuide(env, player.pos, goal) };
@@ -145,6 +146,6 @@ async function boot() {
   mark('shaders');
   if (params.has('cam')) { const [x, z, yaw, pitch, up] = params.get('cam').split(',').map(Number); player.place(x, z, yaw); bus.emit('input:look', { dx: 0, dy: -(pitch || 0) / 0.0024 }); player.pos.y += (up || 1.7) - 1.7; }
   renderer.setAnimationLoop(frame); ui.setLoading(1); mark('ready');
-  if (params.has('test')) window.__cq = { ready: true, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, get stats() { const r = renderer.info.render; return { fps: +fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
+  if (params.has('test')) window.__cq = { ready: true, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, get stats() { const r = renderer.info.render; return { fps: +fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
 }
 boot().catch((e) => { console.error(e); ui.setLoading(0, 'Das Spiel konnte nicht geladen werden. Der Browser braucht WebGL 2 und eine Verbindung.'); });
