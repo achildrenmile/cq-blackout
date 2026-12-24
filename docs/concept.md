@@ -7,7 +7,7 @@ Status: requirements interview in progress, started 2026-12-24. No code yet. Lin
 - **Goal (2026-12-24):** show how radio helps in a disaster scenario, the blackout. The player experiences what each radio type can do when power, phones and internet are gone.
 - ANNAHME: this also makes newcomers want to start themselves (local radio groups, mesh networks, licence courses); for radio operators it is an entertaining game with real radio physics. Secondary: the author's own learning project.
 - ANNAHME: Success criterion: at a radio event or course, 20 people without radio experience play 15 minutes without explanation, and at least 5 ask afterwards about getting into mesh or the course.
-- ANNAHME: Stop criterion: if the first playable prototype (one valley, one mission) holds nobody longer than 10 minutes in a test with 5 people, it is not expanded.
+- ANNAHME: Stop criterion: if the first playable prototype (day 1 in Klagenfurt) holds nobody longer than 10 minutes in a test with 5 people, it is not expanded.
 
 - **Title (2026-12-24):** CQ Blackout, tagline "Radio until the lights come back on". No game with that title found on the web.
 
@@ -53,7 +53,7 @@ Status: requirements interview in progress, started 2026-12-24. No code yet. Lin
 - challenges:
   - The Leitstelle interior is invented, not a copy of the real LAWZ layout: real dispatch centres are critical infrastructure, their floor plans and security details stay out.
   - Many people in 3D is the most expensive part of a browser game (models, rigging, animation, crowd performance).
-- **Decision (2026-12-24): everything realistic, people included.** Consequences: realistic characters have to be bought, scanned or generated (e.g. scanned-people libraries, animation libraries; licences to be checked, MetaHuman use outside Unreal to be verified), they are the biggest cost and download driver, and they risk the uncanny valley. Mitigation: a few detailed key characters up close, crowds with level of detail and simpler distant figures, convincing motion matters more than faces. Budget for character assets is OPEN.
+- **Decision (2026-12-24): everything realistic, people included.** Consequences: realistic characters have to be bought, scanned or generated (e.g. scanned-people libraries, animation libraries; licences to be checked, MetaHuman use outside Unreal to be verified), they are the biggest cost and download driver, and they risk the uncanny valley. Mitigation: a few detailed key characters up close, crowds with level of detail and simpler distant figures, convincing motion matters more than faces.
   - Handover is a real procedure (situation report: what happened, what is open, who is where); the game can teach it as a short structured scene.
 
 - **Processes beside the radio (2026-12-24):** the game also shows what happens around the radio work. examples: at the Leuchtturm registering people, distributing water, refuelling the generator, first aid until the ambulance comes; in the Leitstelle the situation map, the incident log, staff arriving, shift handover, and the crisis staff meeting. ANNAHME (from general knowledge, verify): Austrian staff work follows the SKKM guideline with functions S1 personnel, S2 situation, S3 operations, S4 supply, S5 media, S6 communication; radio amateurs would work with S6.
@@ -75,14 +75,35 @@ Status: requirements interview in progress, started 2026-12-24. No code yet. Lin
 - ANNAHME, to be measured in the prototype: about 30 fps on a mid-range phone, 60 fps on a normal PC, first playable scene after at most about 30 MB of download, the rest streamed by city district.
 
 ## Use cases
-OPEN
+Prototype = day 1, winter, proposal awaiting confirmation. Actor is always the player (newcomer).
+
+**UC1 Take a request (MVP).** Trigger: a resident comes to the Leuchtturm. Flow: talk, ask back, fill in who, what, where, how many, how urgent. Error: a missing field makes the Leitstelle ask back and costs time.
+- Given a resident needs insulin, when the player asks for name, place and urgency, then a complete message is ready to send.
+
+**UC2 Send a message by radio (MVP).** Trigger: a message is ready. Flow: pick PMR or mesh, call, send, get the readback or acknowledgement, log it. Variant: no path, see UC3. Error: a wrong readback must be corrected.
+- Given a blocked path, when the player sends, then noise or no acknowledgement shows that it did not get through.
+
+**UC3 Create a radio path (MVP).** Trigger: a message does not get through. Flow: travel through the city, climb the Kreuzbergl, place a mesh node, check the link. Real terrain decides.
+- Given a node with line of sight to both sides, when the player switches it on, then the waiting message arrives and is acknowledged.
+
+**UC4 Help arrives (MVP).** Trigger: the Leitstelle has the message. Flow: it decides, a vehicle drives off visibly, the resident is helped.
+- Given an acknowledged request, when the Leitstelle dispatches, then the player sees the help arrive at the Leuchtturm.
+
+Later: walkable Leitstelle with arriving staff and handover, supplies, escalation events, Gerlitzen repeater, HF, QO-100, days 2 and 3, other seasons, local app. Never (for now): fighting, multiplayer, accounts.
 
 ## Out of scope
 - 2D-only or map-only version.
 - Installed desktop or console builds (for now).
 
 ## Constraints
-OPEN
+- **Budget (2026-12-24):** 0 EUR until the prototype; free characters and animations only. Paid assets are decided after the prototype.
+- Hosting: static files, no server logic. Privacy: no accounts, no tracking, progress saved only in the browser.
+- Licences: free assets need a licence that allows redistribution in a public repo; Copernicus and OpenStreetMap attribution shown in the game.
+
+## Weakest points (roast)
+1. Realistic people, phone and 0 EUR pull in different directions; the prototype will look plainer than "everything realistic".
+2. Scope: the full story is far bigger than a hobby project usually finishes. Only day 1 is planned until the test with 5 people.
+3. Writing messages can feel like paperwork; the fun has to come from finding the radio path in the city.
 
 ## Options and decision
 - Engine comparison (2026-12-24): Unreal 5 has no browser export since 4.24 (only Pixel Streaming: a server GPU per concurrent player, running costs); Unity 6 and Godot 4 export to web and desktop but are editor-centric; Babylon.js / three.js on WebGPU are browser-native, desktop via a Tauri wrapper, fully code-driven.
