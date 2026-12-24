@@ -31,7 +31,7 @@ export function createSite(ctx, terrain, city) {
   const tx = -9, tz = 6.5, ty = gy(tx, tz);
   for (const x of [-2.5, 2.5]) for (const z of [-2, 2]) parts.push(tube(.04, [tx + x, ty, tz + z], [tx + x, ty + 2.3, tz + z], '#8d9298'));
   const roof = new THREE.BufferGeometry(); roof.setAttribute('position', new THREE.Float32BufferAttribute([-2.8, 2.25, -2.3, 2.8, 2.25, -2.3, 2.8, 3.3, 0, -2.8, 3.3, 0, -2.8, 2.25, 2.3, 2.8, 2.25, 2.3], 3)); roof.setIndex([0, 3, 2, 0, 2, 1, 4, 5, 2, 4, 2, 3]); roof.computeVertexNormals(); roof.translate(tx, ty, tz); roof.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(12).fill(0), 2));
-  const cloth = new THREE.Mesh(roof, surface('cloth', { color: '#b9b3a2', side: THREE.DoubleSide, flatShading: true, emissive: '#ffb36b', emissiveIntensity: .05 })); cloth.castShadow = true; g.add(cloth);
+  const cloth = new THREE.Mesh(roof, surface('cloth', { color: '#a8a28f', snow: .85, tile: .5, side: THREE.DoubleSide, flatShading: true, emissive: '#ffb36b', emissiveIntensity: .05 })); cloth.castShadow = true; g.add(cloth);
   parts.push(box(3.6, .07, .8, tx, ty + .78, tz + .4, '#8a6b4a')); for (const x of [-1.6, 1.6]) parts.push(box(.06, .78, .7, tx + x, ty + .39, tz + .4, '#4a4e53'));
   for (let i = 0; i < 9; i++) parts.push(box(.42, .28, .34, tx - 1.9 + (i % 3) * .5, ty + .14 + (i / 3 | 0) * .29, tz - 1.2, ['#87643f', '#7a5a39', '#94724b'][i % 3]));
   for (let i = 0; i < 6; i++) parts.push(box(.55, .10, .42, tx + .6 + (i % 2) * .62, ty + .06 + (i / 2 | 0) * .11, tz - 1.2, ['#5b6b7c', '#7b3f35', '#8b8368'][i % 3])); // blankets

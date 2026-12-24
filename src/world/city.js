@@ -139,9 +139,10 @@ function roadMaterial(low) {
             snowAt(p, vR.w < 0.5 ? 0.45 : vR.w < 1.5 ? 0.80 : 0.62, dist); gCol *= vR.w < 1.5 ? 0.88 : 0.96;
             if (vR.w < 0.5) {
               float lane = hw > 2.4 ? hw * 0.5 : 0.0, o = abs(a - lane), wob = (n - 0.5) * 0.5; // two wheel tracks per lane
-              float track = 1.0 - smoothstep(0.08, 0.36, abs(o - 0.74 + wob * 0.35)), worn = smoothstep(0.45, 0.75, big - 0.10) * (1.0 - smoothstep(hw * 0.70, hw * 0.98, a + wob));
-              float bare = smoothstep(0.42, 0.60, max(track * 0.92, worn * 0.8) + (e - 0.5) * 0.75 + (n - 0.5) * 0.5), slush = smoothstep(0.12, 0.45, max(track, worn * 0.7) + (e - 0.5) * 0.6) * (1.0 - smoothstep(hw * 0.86, hw + 0.2, a));
-              gCol = mix(gCol, vec3(0.235, 0.225, 0.21) * (0.55 + 0.9 * e), slush * 0.85);
+              float calm = smoothstep(0.0, 1.0, vR.w * 2.5), broken = smoothstep(0.30, 0.55, vnoise(vec2(vR.y * 0.13, sign(vR.x) * 3.0)) + (n - 0.5) * 0.6); // tracks dissolve at junctions
+              float track = 1.0 - smoothstep(0.08, 0.36, abs(o - 0.74 + wob * 0.35 + sin(vR.y * 0.21) * 0.10)) * mix(0.35, 1.0, calm) * mix(0.55, 1.0, broken), worn = mix(0.95, 1.0, calm) * smoothstep(0.45, 0.75, big - 0.10 + 0.22 * (1.0 - calm)) * (1.0 - smoothstep(hw * 0.70, hw * 0.98, a + wob));
+              float bare = smoothstep(0.42, 0.60, max(track * 0.92, worn * 0.56) + (e - 0.5) * 0.75 + (n - 0.5) * 0.5), slush = smoothstep(0.05, 0.50, max(1.0 - smoothstep(0.10, 0.75, abs(o - 0.74)), worn * 0.8) * 0.75 + (e - 0.5) * 0.5 + (n - 0.5) * 0.3) * (1.0 - smoothstep(hw * 0.86, hw + 0.2, a));
+              gCol = mix(gCol, vec3(0.27, 0.255, 0.235) * (0.55 + 0.9 * e), slush * 0.8);
               gCol = mix(gCol, vec3(0.060, 0.062, 0.067) * (0.35 + 1.3 * as.b), bare); gSlope = mix(gSlope, slopeOf(as) * 0.7, bare); gRough = mix(gRough, mix(0.30, 0.62, as.b), bare); gRough = mix(gRough, 0.5, slush * (1.0 - bare)); hard = max(bare, slush * 0.7);
               float bank = smoothstep(hw - 0.1, hw + 0.25, a); gCol = mix(gCol, gCol * mix(vec3(0.80, 0.77, 0.73), vec3(1.0), smoothstep(0.35, 0.65, e)), bank);
               alpha = 1.0 - smoothstep(hw + 0.45, hw + 1.1, a + (e - 0.5) * 0.7);
@@ -192,6 +193,9 @@ export async function loadCity(ctx, terrain) {
         const eave = (e, r, s) => { const ex = e[0] - r[0], ez = e[1] - r[1], l = Math.hypot(ex, ez) || 1; return [e[0] + ex / l * o + ux * s, y1 - rise * (o / l), e[1] + ez / l * o + uz * s]; };
         const R0 = [r0[0] - ux, y1 + rise, r0[1] - uz], R1 = [r1[0] + ux, y1 + rise, r1[1] + uz], a0 = eave(q[0], r0, -1), a1 = eave(q[1], r1, 1), a2 = eave(q[2], r1, 1), a3 = eave(q[3], r0, -1);
         tri(a0, a1, R1, rc, ra); tri(a0, R1, R0, rc, ra); tri(a2, a3, R0, rc, ra); tri(a2, R0, R1, rc, ra);
+        const edge = tint.set('#6a665e').clone(), ea = [1, 1, b.seed, 4], ox = (q[0][0] + q[2][0]) / 2, oz = (q[0][1] + q[2][1]) / 2, T = .2;
+        for (const [u, v] of [[a0, a1], [a1, R1], [R0, a0], [a2, a3], [a3, R0], [R1, a2]]) { // thickness of the roof
+          const dx = v[0] - u[0], dz = v[2] - u[2], l = Math.hypot(dx, dz) || 1; let nn = [-dz / l, 0, dx / l]; const w = [[u[0], u[1] - T, u[2]], [v[0], v[1] - T, v[2]], v, u]; let f = [0, 1, 2, 0, 2, 3]; if (nn[0] * ((u[0] + v[0]) / 2 - ox) + nn[2] * ((u[2] + v[2]) / 2 - oz) < 0) { nn = nn.map((t) => -t); f = [0, 2, 1, 0, 3, 2]; } for (const i of f) put(...w[i], nn, edge, 0, 9, ea); }
         const gable = (u, v, r) => { const dx = v[0] - u[0], dz = v[1] - u[1], L = Math.hypot(dx, dz) || 1; let nn = [-dz / L, 0, dx / L]; const cx = (q[0][0] + q[2][0]) / 2, cz = (q[0][1] + q[2][1]) / 2; let A1 = u, B1 = v;
           if (nn[0] * (r[0] - cx) + nn[2] * (r[1] - cz) < 0) { nn = nn.map((t) => -t); A1 = v; B1 = u; } const x = [1, 1, b.seed, 4]; put(A1[0], y1, A1[1], nn, col, 0, 9, x); put(B1[0], y1, B1[1], nn, col, 0, 9, x); put(r[0], y1 + rise, r[1], nn, col, 0, 9, x); };
         gable(q[3], q[0], r0); gable(q[1], q[2], r1);
@@ -231,7 +235,7 @@ export async function loadCity(ctx, terrain) {
         let free = 1; if (street) for (const j of [...joints, ...ends]) { const d = Math.hypot(v[0] - j[0], v[1] - j[1]); if (d < 12) free = Math.min(free, Math.max(0, (d - 5) / 7)); }
         for (const s of across) {
           const x = v[0] + nx * s, z = v[1] + nz * s, o = Math.abs(s) - h, wild = Math.sin(x * 1.31 + z * .77) * .5 + Math.sin(x * .43 - z * 1.9) * .5, bank = street && o > -.05 && o < 1 ? (o > .5 ? .55 : o > .1 ? 1 : .25) * (.17 + .09 * wild) * free : 0;
-          P.push(x, terrain.heightAt(x, z) + (o > .9 ? .02 : lift) + bank, z); R.push(s, along, r.width, r.cls);
+          P.push(x, terrain.heightAt(x, z) + (o > .9 ? .02 : lift) + bank, z); R.push(s, along, r.width, street ? free * .4 : r.cls);
         }
         if (i) { const k = base + i * w; for (let s = 0; s < w - 1; s++) I.push(k - w + s, k - w + 1 + s, k + s, k - w + 1 + s, k + 1 + s, k + s); }
       });

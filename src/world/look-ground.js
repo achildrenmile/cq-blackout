@@ -27,9 +27,6 @@ void snowAt(vec2 p, float wear, float dist){ // wear 0 = untouched, 1 = trodden 
   float h = mix(b.b, c.b, smoothstep(0.2, 0.6, wear));
   gCol = mix(vec3(0.70, 0.735, 0.79), vec3(0.50, 0.515, 0.54), wear * 0.75) * (0.80 + 0.22 * a.b + 0.26 * (h - 0.5) + 0.22 * (d.b - 0.5) + 0.14 * n);
   float mud = smoothstep(0.70, 1.0, wear) * smoothstep(0.56, 0.30, h); gCol = mix(gCol, vec3(0.20, 0.185, 0.165), mud * 0.55);
-  #ifndef LOOK_LOW
-  float tuft = smoothstep(0.60, 0.72, vnoise(p * 0.27 + 31.0)) * smoothstep(0.30, 0.12, a.b + (vnoise(p * 9.0) - 0.5) * 0.25) * step(wear, 0.7); gCol = mix(gCol, vec3(0.105, 0.095, 0.062), tuft * 0.8); // dead grass that sticks out
-  #endif
   gRough = mix(0.93, 0.72, wear * (1.0 - h));
 }
 void yardAt(vec2 p, float hard){ // painted map: height, dirt, bare ground, occlusion
