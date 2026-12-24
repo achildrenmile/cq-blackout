@@ -8,11 +8,11 @@ const FILES = { // full literals: tools/build-site.sh rewrites these paths by te
   asphalt: ['data/tx_asphalt.jpg', 'data/tx_asphalt_s.jpg'], plaster: ['data/tx_plaster.jpg', 'data/tx_plaster_s.jpg'], roof: ['data/tx_roof.jpg', 'data/tx_roof_s.jpg'], planks: ['data/tx_planks.jpg', 'data/tx_planks_s.jpg'],
   paint: ['data/tx_paint.jpg'], cloth: ['data/tx_cloth.jpg'], parquet: ['data/tx_parquet.jpg'], terrazzo: ['data/tx_terrazzo.jpg'], twigs: ['data/tx_twigs.webp'],
 };
-const cache = new Map(); let small = false;
+const cache = new Map(); let small = false, fine = 4;
 /** Loads one shared texture; asking again returns the same one. It is flat grey until the picture is there. */
 export function lookTexture(name) {
   if (cache.has(name)) return cache.get(name).tex;
-  const f = FILES[name], tex = new THREE.Texture(); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = small ? 2 : 8;
+  const f = FILES[name], tex = new THREE.Texture(); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = fine;
   if (name === 'twigs') tex.colorSpace = THREE.SRGBColorSpace;
   const c = document.createElement('canvas'); c.width = c.height = 2; const g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 2, 2); tex.image = c; tex.needsUpdate = true;
   const ready = new Promise((ok) => { const i = new Image(); i.onload = () => { tex.dispose(); tex.image = i; tex.needsUpdate = true; ok(tex); }; i.onerror = () => { console.warn('texture missing', name); ok(tex); }; i.src = BASE + (small && f[1] || f[0]); });
@@ -20,7 +20,7 @@ export function lookTexture(name) {
 }
 /** Call once before the world is built. Resolves when the outdoor textures are ready. */
 export function loadLook(quality) {
-  small = quality.name === 'low'; const names = ['trod', 'tracks', 'snow', 'asphalt', 'plaster', 'roof', 'planks', 'paint', 'twigs'];
+  small = quality.name === 'low'; fine = { low: 2, medium: 4, high: 8 }[quality.name]; const names = ['trod', 'tracks', 'snow', 'asphalt', 'plaster', 'roof', 'planks', 'paint', 'twigs'];
   return Promise.all(names.map((n) => (lookTexture(n), cache.get(n).ready)));
 }
 const KIND = { // texture, metres per tile, relief, brightness variation, roughness
