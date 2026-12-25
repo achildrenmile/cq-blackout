@@ -11,16 +11,27 @@ export function groundUniforms(s) {
   Object.assign(s.uniforms, uniforms, { gWet: wetness, gTrod: { value: lookTexture('trod') }, gTracks: { value: lookTexture('tracks') }, gSnow: { value: lookTexture('snow') }, gAsphalt: { value: lookTexture('asphalt') } });
 }
 // Without snow: grass that is worn to earth where people walk. Same inputs and outputs as snowAt.
-const GRASS = { spring: ['0.085, 0.150, 0.040', '0.130, 0.170, 0.060'], summer: ['0.075, 0.115, 0.035', '0.170, 0.155, 0.070'], autumn: ['0.095, 0.100, 0.040', '0.190, 0.120, 0.045'] };
-const soil = () => { const [a, b] = GRASS[climate.season]; return `void snowAt(vec2 p, float wear, float dist){
+export const GRASS = { spring: ['0.088, 0.126, 0.052', '0.130, 0.152, 0.072'], summer: ['0.078, 0.102, 0.045', '0.160, 0.146, 0.078'], autumn: ['0.092, 0.094, 0.048', '0.165, 0.118, 0.056'] };
+// Autumn: one leaf per square, turned, shifted and coloured by chance. Far away only their average is left.
+const LEAF = `
+vec4 leafLayer(vec2 p, float cell, float seed, float thick, float px){ // colour, cover; leaves its tilt in gSlope
+  vec2 id = floor(p / cell), h = vec2(hash21(id + seed), hash21(id * 1.7 + seed + 31.0)); float there = step(h.x, thick); if (there == 0.0) return vec4(0.0);
+  float a = h.y * 6.283, s = 0.30 + 0.16 * fract(h.x * 57.0), kind = fract(h.y * 23.0); vec2 q = (p / cell - id - 0.5 - (h.yx - 0.5) * 0.30); q = mat2(cos(a), -sin(a), sin(a), cos(a)) * q / s; q.y += 0.18 * q.x * q.x * (h.x - 0.5);
+  float x = clamp(q.x, -1.0, 1.0), w = (0.62 - 0.22 * kind) * (1.0 - x * x) * (1.0 - 0.42 * x) * (1.0 + (kind > 0.6 ? 0.22 * sin(x * 17.0) : 0.0)); float e = max(0.03, px / (cell * s)), d = max(abs(q.y) - w, abs(q.x) - 1.0), inside = 1.0 - smoothstep(-e * 0.5, e * 0.5, d), stalk = (1.0 - smoothstep(0.02, 0.05 + e, abs(q.y))) * step(-1.45, q.x) * step(q.x, -0.9);
+  float t = fract(h.x * 13.0 + h.y * 7.0), vein = smoothstep(0.0, 0.05 + e, abs(q.y)) * (0.86 + 0.14 * smoothstep(0.0, 0.25, abs(fract(q.x * 3.0 + abs(q.y) * 2.0) - 0.5))); vec3 c = t < 0.35 ? vec3(0.235, 0.105, 0.032) : t < 0.6 ? vec3(0.300, 0.195, 0.050) : t < 0.85 ? vec3(0.130, 0.068, 0.034) : vec3(0.215, 0.060, 0.026);
+  float on = max(inside, stalk); gSlope = mix(gSlope, (h - 0.5) * 0.9 + vec2(q.y, 0.0) * 0.5, on); return vec4(c * (0.62 + 0.75 * fract(h.y * 71.0)) * (0.72 + 0.28 * vein), on);
+}`;
+const soil = () => { const [a, b] = GRASS[climate.season]; return `${climate.season === 'autumn' ? LEAF : ''}
+void snowAt(vec2 p, float wear, float dist){
   float n = vnoise(p * 0.11) * 0.65 + vnoise(p * 0.53) * 0.35, far = smoothstep(10.0, 60.0, dist); wear = clamp(wear + (n - 0.5) * 0.9 * step(0.02, wear), 0.0, 1.0);
   vec3 g = texture2D(gTrod, R1 * p / 1.3).rgb, c = texture2D(gTrod, R2 * p / 5.3).rgb, as = texture2D(gAsphalt, p / 1.8).rgb;
   float blade = mix(vnoise(vec2(p.x * 34.0 + n * 9.0, p.y * 21.0)) * 0.6 + vnoise(p * 71.0) * 0.4, 0.5, far), tuft = vnoise(p * 2.3) * 0.5 + c.b * 0.5;
-  vec3 green = mix(vec3(${a}), vec3(${b}), clamp(n * 1.3 - 0.25 + (tuft - 0.5) * 0.7, 0.0, 1.0)) * (0.45 + 1.1 * blade) * (0.7 + 0.6 * tuft);
-  ${climate.season === 'autumn' ? 'float leaf = step(0.80, vnoise(p * 9.0) * 0.6 + vnoise(p * 1.1) * 0.5) * (1.0 - far); green = mix(green, mix(vec3(0.33, 0.15, 0.04), vec3(0.36, 0.26, 0.06), hash21(floor(p * 9.0))), leaf * 0.8);' : ''}
+  vec3 green = mix(vec3(${a}), vec3(${b}), clamp(n * 1.3 - 0.25 + (tuft - 0.5) * 0.7, 0.0, 1.0)) * (0.66 + 0.68 * blade) * (0.7 + 0.6 * tuft);
   vec3 earth = vec3(0.150, 0.125, 0.095) * (0.55 + 0.9 * as.b); float worn = smoothstep(0.45, 0.80, wear + (g.b - 0.5) * 0.5);
   gCol = mix(green, earth, worn) * 1.25; gSlope = mix(slopeOf(g) * 0.8 + vec2(blade - 0.5) * 0.5, slopeOf(as) * 0.6 + slopeOf(c) * 0.5, worn);
   gRough = mix(0.97, mix(0.70, mix(0.18, 0.60, smoothstep(0.35, 0.6, c.b)), worn), gWet);
+  ${climate.season === 'autumn' ? `{ float px = length(fwidth(p)) * 0.7, thick = smoothstep(0.30, 0.78, vnoise(p * 0.23) * 0.55 + vnoise(p * 1.3) * 0.45), near = 1.0 - smoothstep(0.022, 0.060, px); // px: metres per pixel
+    vec3 heap = vec3(0.150, 0.082, 0.032); if (near > 0.0) { gCol *= 1.0 - 0.30 * thick; vec4 l = leafLayer(p, 0.125, 3.0, thick * 0.85, px); vec3 with = mix(gCol, l.rgb, l.a); l = leafLayer(R1 * p, 0.115, 57.0, thick * 0.75, px); with *= 1.0 - 0.35 * l.a * (1.0 - l.a); gCol = mix(mix(gCol, heap, thick * 0.42), mix(with, l.rgb, l.a), near); } else gCol = mix(gCol * (1.0 - 0.30 * thick), heap, thick * 0.42); }` : ''}
 }`; };
 export const groundGLSL = (low) => `
 ${low ? '#define LOOK_LOW' : ''}
