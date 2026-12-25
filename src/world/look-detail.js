@@ -3,13 +3,15 @@ import * as THREE from 'three';
 import { stock } from './stock.js';
 import { square } from './roof.js';
 import { surface } from './look-materials.js';
+import { Floats, around } from './lists.js';
 // Gutters, eaves, downpipes, balconies and chimneys as real geometry, but only on the houses around the player: one mesh, one draw call.
 const CELL = [9, 3.1, 7, 2.9, 5], FLOOR = [2.6, 3.0, 5.0, 3.3, 9];
 const hash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 export function createDetail(ctx, { city, site }) {
   const q = ctx.quality.name, R = { low: 55, medium: 110, high: 190 }[q], mat = surface('plaster', { vertexColors: true, snow: 1, side: THREE.DoubleSide, roughness: .8 }); let mesh = null, lx = 1e9, lz = 1e9;
-  const P = [], N = [], C = [], col = new THREE.Color();
-  const quad = (a, b, c, d, n) => { for (const v of [a, b, c, a, c, d]) { P.push(...v); N.push(...n); C.push(col.r, col.g, col.b); } };
+  const P = new Floats(), N = new Floats(), C = new Floats(), col = new THREE.Color();
+  const point = (v, n) => { const i = P.n, p = P.a, q = N.a, c = C.a; p[i] = v[0]; p[i + 1] = v[1]; p[i + 2] = v[2]; q[i] = n[0]; q[i + 1] = n[1]; q[i + 2] = n[2]; c[i] = col.r; c[i + 1] = col.g; c[i + 2] = col.b; P.n = N.n = C.n = i + 3; };
+  const quad = (a, b, c, d, n) => { P.room(18); N.room(18); C.room(18); point(a, n); point(b, n); point(c, n); point(a, n); point(c, n); point(d, n); };
   // Box along a wall: origin o on the wall, t = direction along it, n = outwards; u, v, w = ranges along, up, out
   const box = (o, t, n, u0, u1, y0, y1, w0, w1, back = false) => {
     const p = (u, y, w) => [o[0] + t[0] * u + n[0] * w, y, o[1] + t[1] * u + n[1] * w], T = [t[0], 0, t[1]], M = [n[0], 0, n[1]], neg = (v) => v.map((x) => -x);
@@ -44,12 +46,14 @@ export function createDetail(ctx, { city, site }) {
       }
     }
   }
-  function build(p) {
-    lx = p.x; lz = p.z; P.length = N.length = C.length = 0; const own = site.front && city.data.near(site.world(0, -1).x, site.world(0, -1).z, 1), mine = new Set(own ? [...own] : []);
-    for (const b of city.data.near(p.x, p.z, R)) if (b.cls !== 4) house(b, mine.has(b));
-    if (mesh) { mesh.geometry.dispose(); ctx.scene.remove(mesh); mesh = null; } if (!P.length) return;
-    const g = new THREE.BufferGeometry(); for (const [k, a] of [['position', P], ['normal', N], ['color', C]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, 3));
+  // Finished houses are kept while the player is around, so a walk only adds the new ones, a few in every frame.
+  let made = new Map(), todo = [], next = null; const own = new Set(site.front ? city.data.near(site.world(0, -1).x, site.world(0, -1).z, 1) : []);
+  function start(p) { lx = p.x; lz = p.z; const l = city.data.near(p.x, p.z, R).filter((b) => b.cls !== 4); next = new Map(l.map((b) => [b, made.get(b) ?? null])); todo = l.filter((b) => !next.get(b)); }
+  function build(ms) {
+    const end = performance.now() + ms; for (let b; (b = todo.pop());) { house(b, own.has(b)); next.set(b, { P: P.take(), N: N.take(), C: C.take() }); if (performance.now() > end) return; }
+    made = next; next = null; if (mesh) { mesh.geometry.dispose(); ctx.scene.remove(mesh); mesh = null; } let n = 0; for (const h of made.values()) n += h.P.length; if (!n) return;
+    const g = new THREE.BufferGeometry(); for (const [k, f] of [['position', 'P'], ['normal', 'N'], ['color', 'C']]) { const a = new Float32Array(n); let at = 0; for (const h of made.values()) { a.set(h[f], at); at += h[f].length; } g.setAttribute(k, new THREE.BufferAttribute(a, 3)); } g.boundingSphere = around(g.attributes.position.array, new THREE.Sphere());
     mesh = new THREE.Mesh(g, mat); mesh.castShadow = mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; ctx.scene.add(mesh);
   }
-  return { update(p) { if (Math.hypot(p.x - lx, p.z - lz) > R * .3) build(p); } };
+  return { update(p) { const d = Math.hypot(p.x - lx, p.z - lz); if (d > R * .3) { start(p); build(d > R ? 1e9 : 3); } else if (next) build(3); } }; // at the start and after a jump all at once
 }
