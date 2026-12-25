@@ -1,5 +1,6 @@
 import { climate } from '../core/climate.js';
 import * as THREE from 'three';
+import { stock } from './stock.js';
 import { square } from './roof.js';
 import { surface } from './look-materials.js';
 // Gutters, eaves, downpipes, balconies and chimneys as real geometry, but only on the houses around the player: one mesh, one draw call.
@@ -30,7 +31,7 @@ export function createDetail(ctx, { city, site }) {
       }
       if (L > 5 && b.cls !== 0 && out[i][2] > 0 && hash(s, i) < .55) { col.set('#6f7275'); box(p[i], t, w, .28, .38, b.base - .4, y1 - .05, .05, .15); for (let y = 2; y < b.height; y += 2.4) box(p[i], t, w, .25, .41, b.base + y, b.base + y + .05, .02, .17); }
       // Balconies
-      const cells = Math.floor(L / CELL[b.cls] + .45), cw = L / Math.max(1, cells), wants = b.cls === 3 ? hash(s, 5) > .42 : b.cls === 1 && hash(s, 6) > .52; if (own || !wants || cells < 3 || L < 8 || hash(s, i * 3 + 1) < .35) continue;
+      const cells = Math.floor(L / CELL[b.cls] + .45), cw = L / Math.max(1, cells), wants = b.cls === 3 ? hash(s, 5) > .42 : b.cls === 1 && hash(s, 6) > .52; if (own || !wants || (b.cls === 3 && stock(b).style) || cells < 3 || L < 8 || hash(s, i * 3 + 1) < .35) continue;
       const wood = b.cls === 1, colour = wood ? ['#4a3220', '#5b4029', '#6b665c'][s % 3 | 0] : ['#8f9694', '#77604a', '#5d6a72'][s % 3 | 0], every = b.cls === 3 ? 3 : cells, first = wood ? 0 : 1 + (s % 2 | 0);
       // The wall shader counts its cells from the other end
       for (let c = first; c < cells; c += every) { const u0 = L - (wood ? L - .4 : (c + 1) * cw - .12), u1 = L - (wood ? .4 : c * cw + .12); if (u1 - u0 < 1.4) continue;

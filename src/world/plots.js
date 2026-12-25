@@ -53,11 +53,11 @@ function hedgeMaterial(low) {
   return m;
 }
 function picket() {
-  const l = [box(LEN, .07, .03, 0, .28, -.03, '#8a8074'), box(LEN, .07, .03, 0, .78, -.03, '#8a8074'), box(.09, 1.08, .09, -LEN / 2, 0, -.05, '#6f665b')], n = 13; for (let i = 0; i < n; i++) { const c = ['#9c9184', '#93887b', '#a59a8c'][i % 3]; l.push(box(.095, .92 + .02 * (i % 3), .022, -LEN / 2 + (i + .5) * LEN / n, .08, 0, c)); }
+  const l = [box(LEN, .07, .03, 0, .28, -.03, '#8a8074'), box(LEN, .07, .03, 0, .78, -.03, '#8a8074'), ...[-1, 1].map((s) => box(.09, 1.08, .09, s * LEN / 2, 0, -.05, '#6f665b'))], n = 13; for (let i = 0; i < n; i++) { const c = ['#9c9184', '#93887b', '#a59a8c'][i % 3]; l.push(box(.095, .92 + .02 * (i % 3), .022, -LEN / 2 + (i + .5) * LEN / n, .08, 0, c)); }
   return mergeGeometries(l);
 }
 function lowWall() {
-  const l = [box(LEN + .01, .55, .2, 0, -.1, 0, '#8f8b82'), box(LEN + .01, .05, .28, 0, .45, 0, '#a5a198'), box(LEN, .03, .035, 0, 1.12, 0, '#2c3032'), box(LEN, .03, .035, 0, .62, 0, '#2c3032'), box(.28, 1.3, .28, -LEN / 2, -.1, 0, '#99958b'), box(.36, .06, .36, -LEN / 2, 1.2, 0, '#aaa69c')], n = 15; for (let i = 1; i < n; i++) l.push(box(.018, .68, .018, -LEN / 2 + i * LEN / n, .5, 0, '#2c3032'));
+  const l = [box(LEN + .01, .55, .2, 0, -.1, 0, '#8f8b82'), box(LEN + .01, .05, .28, 0, .45, 0, '#a5a198'), box(LEN, .03, .035, 0, 1.12, 0, '#2c3032'), box(LEN, .03, .035, 0, .62, 0, '#2c3032'), ...[-1, 1].flatMap((s) => [box(.28, 1.3, .28, s * LEN / 2, -.1, 0, '#99958b'), box(.36, .06, .36, s * LEN / 2, 1.2, 0, '#aaa69c')])], n = 15; for (let i = 1; i < n; i++) l.push(box(.018, .68, .018, -LEN / 2 + i * LEN / n, .5, 0, '#2c3032'));
   return mergeGeometries(l);
 }
 export function createPlots(ctx, terrain, data, streets) {

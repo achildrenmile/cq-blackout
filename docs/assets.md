@@ -100,3 +100,21 @@ Change: normal X and Y in red and green, displacement or brightness (stretched t
 | Licence | CC0 1.0, https://polyhaven.com/license |
 | Downloaded | 2026-12-24 |
 | Used in | `public/data/tx_twigs.webp` (cropped, 768 px) |
+
+## Klagenfurt: places, names and looks
+
+No file was taken over and no photograph copied. The buildings are generated in code; the sources below gave positions, sizes and looks. Read on 2026-12-25.
+
+**OpenStreetMap** (© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright, through the Overpass API): footprints and roads as before, plus street names, corners and house numbers in `src/world/street-names.js`, and the places of the landmarks: St. Egid (way 43473643, tower part way 914158116), cathedral (way 30266001), Landhaus (way 43596350), church on the Kreuzbergl (way 320598062), Lindwurm fountain (node 5911751906).
+
+| Landmark (`src/world/landmarks.js`) | Height in the game | Where the height comes from |
+|---|---|---|
+| St. Egid, tower | 91.7 m | kaernten.at, "Stadtpfarrturm Klagenfurt": 91.7 m; OSM: 92 m |
+| Cathedral, tower | 69.2 m | de.wikipedia.org/wiki/Klagenfurter_Dom: "almost 70 m" |
+| Landhaus, two towers | 41 m | **estimate** from photographs, no published figure found |
+| Church on the Kreuzbergl, two towers | 25.5 m with cross | **estimate** from photographs, no published figure found |
+| Lindwurm fountain | about 6 m | **estimate**; layout after de.wikipedia.org/wiki/Lindwurmbrunnen_(Klagenfurt), simplified |
+
+Looks (only looked at, on Wikimedia Commons): categories "Stadthauptpfarrkirche hl. Egid, Klagenfurt", "Klagenfurt Cathedral", "Landhaus Klagenfurt"; files "Klagenfurt Landhaus Grundriss.png" (place of the two towers), "Kreuzberglkirche, Klagenfurt 1.jpg", "Klagenfurt - Lindwurm-2.jpg", and photographs of Alter Platz and of street signs in Klagenfurt (dark blue enamel, white letters, white line). Also de.wikipedia.org/wiki/Landhaus_Klagenfurt and /Kreuzberglkirche.
+
+House types (`src/world/stock.js`) are a rule, not a survey: footprint, height and distance to Neuer Platz decide between old town front, plain block and villa. The colour of a single house is not the real one, except for the landmarks. The Leuchtturm is invented and carries no number.

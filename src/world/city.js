@@ -3,6 +3,9 @@ import { wetness } from '../core/weather.js';
 import * as THREE from 'three';
 import { parseCity, collideCity, inside } from './city-data.js';
 import { createProps } from './props.js';
+import { createLandmarks } from './landmarks.js';
+import { createSigns } from './signs.js';
+import { stock } from './stock.js';
 import { createPlots } from './plots.js';
 import { hipRoof, square } from './roof.js';
 import { createStreets, paved, PAVE } from './streets.js';
@@ -11,10 +14,7 @@ import { lookTexture } from './look-materials.js';
 import { streetGLSL } from './look-street.js';
 import { groundGLSL, groundUniforms } from './look-ground.js';
 const BASE = import.meta.env.BASE_URL;
-const WALLS = ['#d9cfb8', '#cfc4a4', '#c9b18c', '#d8d5cc', '#b9b6ad', '#c79f7c', '#d5c08f', '#bfc3b8', '#cbb0a0', '#aeb4ba'].map((c) => new THREE.Color(c));
-const ROOFS = ['#5c3a30', '#4a3b36', '#3d3f44', '#6a4538'].map((c) => new THREE.Color(c));
-
-const FLOOR_H = [2.6, 3.0, 5.0, 3.3, 9];
+const FLOOR_H = [2.6, 3.0, 5.0, 3.3, 40];
 const CELL_W = [9, 3.1, 7, 2.9, 5];
 
 // What the lamps of one room look like from the street: colour and brightness. The strip at the wall foot asks the same question.
@@ -45,7 +45,7 @@ function facadeMaterial(uni, low) {
       vec3 streetGlow(vec3 r){ // what a dark pane mirrors: night sky above, snow below
         float up = smoothstep(-0.10, 0.12, r.y); vec3 sky = mix(vec3(0.060, 0.075, 0.105), vec3(0.018, 0.024, 0.040), clamp(r.y * 1.6, 0.0, 1.0)); return mix(vec3(${climate.snow ? '0.085, 0.10, 0.135' : '0.022, 0.026, 0.030'}), sky, up); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        float dist = length(vViewPosition); power = grid.w * step(grid.z, distance(vP.xz, grid.xy) * (0.75 + 0.5 * vA.z)); float kind = mod(floor(vA.w + 0.5), 16.0), floors = floor((vA.w + 0.5) / 16.0); bool attic = kind > 5.5; gN = normalize(vN0);
+        float dist = length(vViewPosition); power = grid.w * step(grid.z, distance(vP.xz, grid.xy) * (0.75 + 0.5 * vA.z)); float code = floor(vA.w + 0.5), style = floor(code / 1024.0), shops = step(3.5, style), kind = mod(code, 16.0), floors = floor(mod(code, 1024.0) / 16.0); style -= shops * 4.0; bool church = kind > 6.5, attic = kind > 5.5 && !church; gN = normalize(vN0);
         if (kind < 0.5) { // roof: tiles under snow that has slid off in places
           vec2 side = normalize(vN0.xz + vec2(0.0001, 0.0)); vec2 ru = vec2(dot(vP.xz, vec2(-side.y, side.x)), vP.y / max(0.25, sqrt(1.0 - vN0.y * vN0.y)));
           vec3 t = texture2D(gRoof, ru / 2.9).rgb, sn = texture2D(gSnow, vP.xz / 3.1).rgb, big = texture2D(gSnow, vP.xz / 23.0 + vA.z).rgb;
@@ -60,24 +60,24 @@ function facadeMaterial(uni, low) {
           float stain = fbm(wall * vec2(0.35, 0.14) + vA.z * 90.0), runs = fbm(vec2(wall.x * 3.1, wall.y * 0.16) + vA.z * 31.0);
           vec3 paint = diffuseColor.rgb * (0.72 + 0.34 * stain) * (0.90 + 0.35 * (pt.b - 0.5)); paint = mix(paint, paint * vec3(0.62, 0.62, 0.60), smoothstep(0.52, 0.78, runs) * 0.55);
           float s1 = hash21(vec2(floor(vA.z * 255.0 + 0.5), 3.0)), s2 = hash21(vec2(floor(vA.z * 255.0 + 0.5), 11.0)), s3 = hash21(vec2(floor(vA.z * 255.0 + 0.5), 23.0));
-          bool town = kind > 2.5 && kind < 3.5, home = kind < 1.5 || attic, old = town ? s1 < 0.62 : s1 < 0.30; vec2 slope = ps * 0.55; vec2 w = max(fwidth(wall) * 0.75, vec2(0.002)); float far = clamp(max(w.x, w.y) * 9.0 - 0.25, 0.0, 1.0), blur = clamp(w.y * 55.0 - 0.35, 0.0, 1.0);
-          vec3 trim = mix(vec3(0.60, 0.585, 0.55), paint * 1.18, 0.35); if (s2 > 0.7) trim = paint * 0.72;
+          bool town = (kind > 2.5 && kind < 3.5) || church, home = kind < 1.5 || attic, old = church || (style > 0.5 && (town || home)); vec2 slope = ps * 0.55; vec2 w = max(fwidth(wall) * 0.75, vec2(0.002)); float far = clamp(max(w.x, w.y) * 9.0 - 0.25, 0.0, 1.0), blur = clamp(w.y * 55.0 - 0.35, 0.0, 1.0);
+          vec3 trim = mix(vec3(0.66, 0.645, 0.60), paint * 1.18, 0.30); if (s2 > 0.85) trim = paint * 0.72;
           // Plinth, floor band
           float plinth = smoothstep(0.56 + w.y, 0.56 - w.y, wall.y + 0.1 * s3) * step(kind, 3.5); paint = mix(paint, mix(vec3(0.21, 0.205, 0.195), paint * 0.55, 0.35) * (0.6 + 0.8 * pt.b), plinth);
-          if (town && old) { float band = box(vec2(0.5, wall.y), vec2(0.0, vA.y - 0.16), vec2(1.0, vA.y + 0.10), w); paint = mix(paint, trim, band); slope.y += band * (smoothstep(vA.y + 0.02, vA.y + 0.10, wall.y) - smoothstep(vA.y - 0.10, vA.y - 0.16, wall.y)) * 1.4 * (1.0 - far); paint *= 1.0 - 0.35 * smoothstep(0.30, 0.0, vA.y - 0.16 - wall.y) * step(wall.y, vA.y - 0.16);
+          if (town && old && !church) { float band = box(vec2(0.5, wall.y), vec2(0.0, vA.y - 0.16), vec2(1.0, vA.y + 0.10), w); paint = mix(paint, trim, band); slope.y += band * (smoothstep(vA.y + 0.02, vA.y + 0.10, wall.y) - smoothstep(vA.y - 0.10, vA.y - 0.16, wall.y)) * 1.4 * (1.0 - far); paint *= 1.0 - 0.35 * smoothstep(0.30, 0.0, vA.y - 0.16 - wall.y) * step(wall.y, vA.y - 0.16);
             if (vC.y < 1.0 && wall.y > 0.5) { float jy = fract(wall.y / 0.42), jl = smoothstep(0.0, 0.05, jy) * smoothstep(1.0, 0.95, jy); slope.y += (1.0 - jl) * (jy < 0.5 ? -0.9 : 0.9) * (1.0 - far); paint *= mix(1.0, 0.72 + 0.28 * jl, 1.0 - far); } } // grooved ground floor
           float below = attic ? 9.0 : floors * vA.y - wall.y; // metres under the eaves
-          if (home && (attic ? s1 > 0.52 : s1 > 0.80 && vC.y > 1.0 && floors > 1.5)) { // boarded gable or upper floor
+          if (home && style < 0.5 && (attic ? s1 > 0.55 : s1 > 0.93 && vC.y > 1.0 && floors > 1.5)) { // boarded gable or upper floor
             float bx = wall.x / 0.17, bf = fract(bx), gap = smoothstep(0.0, 0.07, bf) * smoothstep(1.0, 0.93, bf); vec3 wood = mix(vec3(0.105, 0.060, 0.034), vec3(0.175, 0.125, 0.085), s2) * (0.65 + 0.6 * hash21(vec2(floor(bx), s1 * 90.0))) * (0.75 + 0.5 * vnoise(vec2(wall.x * 24.0, wall.y * 1.1)));
             paint = mix(wood * mix(0.35 + 0.65 * gap, 0.87, blur), paint * 0.5, attic ? 0.0 : box(vec2(0.5, wall.y), vec2(0.0, vA.y - 0.02), vec2(1.0, vA.y + 0.12), w) * 0.7); slope = vec2((bf < 0.5 ? -0.5 : 0.5) * (1.0 - gap) * (1.0 - far), 0.0); plinth = 0.0; }
-          if (kind < 3.5 && !attic) { // cornice, stepped on old town houses, and the shadow of the eaves
+          if (kind < 3.5 || church) { // cornice, stepped on old town houses, and the shadow of the eaves
             float ch = town ? 0.42 : 0.20, cor = smoothstep(ch + w.y, ch - w.y, below), lip = smoothstep(ch * 0.5 + w.y, ch * 0.5 - w.y, below); paint = mix(paint, trim * (0.86 + 0.16 * lip), cor * (town || old ? 1.0 : 0.55)); slope.y += (cor - lip) * (1.0 - far) * (town ? -0.5 : 0.0);
             paint *= 1.0 - 0.38 * smoothstep(ch + 0.55, ch, below) * (1.0 - cor); paint *= mix(1.0, 0.42, smoothstep(0.62, 0.12, below)); }
           if (town && !old && floors > 2.5) { float sb = box(vec2(0.5, c0.y), vec2(0.0, vA.y - 0.05), vec2(1.0, vA.y + 0.05), w); paint *= 1.0 - 0.25 * sb; } // joint between slabs
           if (!attic) paint *= mix(0.60, 1.0, smoothstep(-0.1, 1.0, wall.y + (stain - 0.5) * 0.9));                          // splash zone and contact shadow
           vec2 id = floor(vC), c = c0, cs = vA.xy; if (attic) { id = vec2(0.0, 9.0); c = wall + vec2(2.0, 0.0); cs = vec2(4.0, vA.y); } float rnd = hash21(id + floor(vA.z * 977.0)), r2 = hash21(id * 1.7 + floor(vA.z * 733.0));
           // Opening in metres inside the cell
-          float ww = home ? mix(1.05, 1.45, s2) : 1.25, wh = home ? 1.32 : 1.55 + 0.25 * s3, y0 = home ? 0.88 : 0.82; bool shop = town && id.y < 0.5 && cs.x > 1.7;
+          float ww = home ? mix(1.05, 1.45, s2) : 1.25, wh = home ? 1.32 : 1.55 + 0.25 * s3, y0 = home ? 0.88 : 0.82; bool shop = shops > 0.5 && id.y < 0.5 && cs.x > 1.7;
           if (home && s3 > 0.72 && hash21(vec2(id.x, floor(vA.z * 91.0))) > 0.5) ww = 0.75;
           vec2 a = vec2((cs.x - ww) * 0.5, y0), b = a + vec2(ww, min(wh, cs.y - y0 - 0.28));
           if (kind > 1.5 && kind < 2.5) { a = vec2(cs.x * 0.10, cs.y * 0.60); b = vec2(cs.x * 0.90, cs.y * 0.84); }
@@ -85,8 +85,9 @@ function facadeMaterial(uni, low) {
           bool door = false; // real doors: doors.js
           if (door) { a = vec2(cs.x * 0.5 - 0.55, 0.05); b = vec2(cs.x * 0.5 + 0.55, 2.15); }
           if (attic) { a = vec2(1.52, 0.50); b = vec2(2.48, 1.62); }
-          bool none = (attic ? cs.y < 2.5 || s2 < 0.22 : kind > 3.5) || (rnd < 0.05 && !shop) || cs.x < ww + 0.3;
-          if (kind > 4.5 && !attic && id.y < 0.5 && vC.y > 0.0) { // garage or shed: one ribbed door on some walls
+          if (church) { a = vec2((cs.x - 1.7) * 0.5, cs.y * 0.26); b = vec2((cs.x + 1.7) * 0.5, cs.y * 0.76); }
+          bool none = church ? rnd < 0.0 : (attic ? cs.y < 2.5 || s2 < 0.22 : kind > 3.5) || (rnd < 0.05 && !shop) || cs.x < ww + 0.3;
+          if (kind > 4.5 && kind < 5.5 && id.y < 0.5 && vC.y > 0.0) { // garage or shed: one ribbed door on some walls
             float has = step(0.45, rnd); vec2 ga = vec2(cs.x * 0.28, 0.0), gb = vec2(cs.x * 0.62, 2.1); float dr = box(c, ga, gb, w) * has, fr = box(c, ga - vec2(0.1, 0.0), gb + 0.1, w) * has, rib = fract(c.y * 6.0);
             vec3 dc = mix(vec3(0.16, 0.105, 0.065), vec3(0.30, 0.31, 0.31), step(0.6, hash21(vec2(vA.z * 50.0, 3.0))));
             paint = mix(paint, paint * 0.45, fr); paint = mix(paint, dc * (0.7 + 0.5 * pt.b) * mix(0.55 + 0.45 * smoothstep(0.0, 0.10, rib), 1.0, far), dr); slope = mix(slope, vec2(0.0, (rib < 0.12 ? 0.8 : 0.0) * (1.0 - far)), dr); paint *= 1.0 - 0.5 * dr * smoothstep(gb.y - 0.25, gb.y, c.y);
@@ -96,8 +97,8 @@ function facadeMaterial(uni, low) {
             float open = box(c, a, b, w), k = 1.0 - far;
             // Surround, shutters, sill and the streaks under it
             float fw = old ? 0.15 : s3 > 0.35 ? 0.075 : 0.0; if (shop) fw = 0.0;
-            if (fw > 0.0) { float rim = box(c, a - vec2(fw, 0.0), b + vec2(fw, fw), w) * (1.0 - open); diffuseColor.rgb = mix(diffuseColor.rgb, trim * (0.9 + 0.3 * pt.b), rim * 0.9); if (town && old) { float cap = box(c, vec2(a.x - fw - 0.08, b.y + fw), vec2(b.x + fw + 0.08, b.y + fw + 0.10), w); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.66, 0.72), cap * k); diffuseColor.rgb *= 1.0 - 0.45 * box(c, vec2(a.x - fw - 0.05, b.y + fw - 0.10), vec2(b.x + fw + 0.05, b.y + fw), w * 4.0) * k; } }
-            if (home && !attic && s2 < 0.42 && !door && cs.x > ww * 2.0 + 0.3) { float hw = ww * 0.5, L = box(c, vec2(a.x - hw - 0.04, a.y), vec2(a.x - 0.04, b.y), w) + box(c, vec2(b.x + 0.04, a.y), vec2(b.x + hw + 0.04, b.y), w), sl = fract((c.y - a.y) * 13.0);
+            if (fw > 0.0) { float rim = box(c, a - vec2(fw, 0.0), b + vec2(fw, fw), w) * (1.0 - open); diffuseColor.rgb = mix(diffuseColor.rgb, trim * (0.9 + 0.3 * pt.b), rim * 0.9); if (town && old && id.y > 0.5) { float cap = box(c, vec2(a.x - fw - 0.08, b.y + fw), vec2(b.x + fw + 0.08, b.y + fw + 0.10), w); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.66, 0.72), cap * k); diffuseColor.rgb *= 1.0 - 0.45 * box(c, vec2(a.x - fw - 0.05, b.y + fw - 0.10), vec2(b.x + fw + 0.05, b.y + fw), w * 4.0) * k; } }
+            if (home && !attic && (style > 1.5 ? s2 < 0.80 : s2 < 0.30) && !door && cs.x > ww * 2.0 + 0.3) { float hw = ww * 0.5, L = box(c, vec2(a.x - hw - 0.04, a.y), vec2(a.x - 0.04, b.y), w) + box(c, vec2(b.x + 0.04, a.y), vec2(b.x + hw + 0.04, b.y), w), sl = fract((c.y - a.y) * 13.0);
               vec3 sc = s1 < 0.45 ? vec3(0.055, 0.095, 0.065) : vec3(0.15, 0.085, 0.05); diffuseColor.rgb = mix(diffuseColor.rgb, sc * (0.7 + 0.7 * pt.b) * mix(0.45 + 0.75 * sl, 0.82, blur), L); bodyN = normalize(mix(bodyN, gN + vec3(0.0, 0.7 * (1.0 - blur), 0.0), L * 0.7)); diffuseColor.rgb *= 1.0 - 0.35 * k * box(c, vec2(a.x - hw - 0.02, a.y - 0.10), vec2(b.x + hw + 0.12, b.y - 0.05), w * 5.0) * (1.0 - L) * (1.0 - open); }
             if (!door && !shop) {
               float sill = box(c, vec2(a.x - fw - 0.05, a.y - 0.07), vec2(b.x + fw + 0.05, a.y), w), under = (a.y - 0.07 - c.y);
@@ -117,22 +118,22 @@ function facadeMaterial(uni, low) {
                 if (door) { vec2 pq = abs(fract(vec2(rel.x * 2.0, rel.y * 3.0)) - 0.5); float pan = smoothstep(0.36, 0.40, max(pq.x, pq.y)); vec3 dc = s1 < 0.3 ? vec3(0.055, 0.075, 0.065) : s1 < 0.65 ? vec3(0.125, 0.07, 0.04) : vec3(0.19, 0.185, 0.175); col = dc * (0.7 + 0.6 * pt.b) * (0.75 + 0.25 * pan); n2 = normalize(gN + T * sign(rel.x - 0.5) * pan * 0.15); rough = 0.55; if (rel.y > 0.70 && pan < 0.5) { glass = 0.8; col = vec3(0.012); } }
                 else {
                   // Roller shutter, half or fully down
-                  float down = shop ? step(0.80, rnd) : home || !old ? (rnd > 0.66 ? (rnd > 0.84 ? 1.0 : 0.25 + 3.0 * (rnd - 0.66)) : 0.0) : 0.0; shut = smoothstep(-ew, ew, rel.y * (b.y - a.y) - (1.0 - down) * (b.y - a.y)) * step(0.001, down);
+                  float down = church ? 0.0 : shop ? step(0.80, rnd) : home || !old ? (rnd > 0.66 ? (rnd > 0.84 ? 1.0 : 0.25 + 3.0 * (rnd - 0.66)) : 0.0) : 0.0; shut = smoothstep(-ew, ew, rel.y * (b.y - a.y) - (1.0 - down) * (b.y - a.y)) * step(0.001, down);
                   // Frame: outer frame, casements, transom
                   float fr = 1.0 - smoothstep(0.055 - ew, 0.055 + ew, min(edge.x, edge.y)); float n = shop ? floor((b.x - a.x) / 1.1 + 0.5) : ww > 0.9 ? 2.0 : 1.0, px = abs(fract(rel.x * n + 0.5) - 0.5) / n * (b.x - a.x), side_ = step(0.02, rel.x) * step(rel.x, 0.98);
                   float mull = (1.0 - smoothstep(0.045 - ew, 0.045 + ew, px)) * side_, tr = old || shop ? 1.0 - smoothstep(0.035 - ew, 0.035 + ew, abs(q.y - mix(a.y, b.y, 0.70))) : 0.0; fr = max(fr, max(mull, tr));
-                  vec3 fc = shop ? vec3(0.13, 0.135, 0.14) : s3 < 0.72 ? vec3(0.58, 0.575, 0.55) : vec3(0.16, 0.09, 0.05); fc *= 0.82 + 0.25 * smoothstep(0.0, 0.03, min(edge.x, edge.y));
+                  vec3 fc = shop ? vec3(0.13, 0.135, 0.14) : old || s3 < 0.72 ? vec3(0.58, 0.575, 0.55) : vec3(0.16, 0.09, 0.05); fc *= 0.82 + 0.25 * smoothstep(0.0, 0.03, min(edge.x, edge.y));
                   // Behind the pane: curtains, then a dark room; candles and torches in a few of them
-                  vec2 cq = q + rd.xy / rd.z * 0.16, cr = clamp((cq - a) / (b - a), 0.0, 1.0); float has = hash21(id * 3.1 + s1 * 50.0), hang = has < 0.62 ? smoothstep(0.22 + 0.10 * r2, 0.17 + 0.10 * r2, min(cr.x, 1.0 - cr.x)) : has < 0.75 ? smoothstep(0.45, 0.5, cr.y) : 0.0; hang *= shop ? 0.0 : 1.0;
+                  vec2 cq = q + rd.xy / rd.z * 0.16, cr = clamp((cq - a) / (b - a), 0.0, 1.0); float has = hash21(id * 3.1 + s1 * 50.0), hang = has < 0.62 ? smoothstep(0.22 + 0.10 * r2, 0.17 + 0.10 * r2, min(cr.x, 1.0 - cr.x)) : has < 0.75 ? smoothstep(0.45, 0.5, cr.y) : 0.0; hang *= shop || church ? 0.0 : 1.0;
                   float fold = 0.65 + 0.35 * sin(cr.x * 70.0 + sin(cr.y * 5.0) * 1.5); vec2 rq = q + rd.xy / rd.z * 1.6; 
                   vec3 room = vec3(0.010, 0.011, 0.014) + 0.010 * vnoise(rq * 1.4 + id * 7.0); vec3 cur = (r2 < 0.5 ? vec3(0.13, 0.125, 0.115) : vec3(0.10, 0.075, 0.06)) * fold;
                   vec2 cp = (cq - vec2(mid.x + (rnd - 0.5) * 0.5, a.y + 0.10));
                   if (power < 0.01) { // candles, now and then a torch that wanders over the ceiling
-                    float h4 = hash21(id * 4.7 + s2 * 80.0), candle = step(0.945, r2) * (0.78 + 0.22 * vnoise(vec2(clock * (2.2 + 2.0 * h4) + r2 * 90.0, r2 * 50.0))) * mix(0.45, 1.25, h4); bool torch = h4 > 0.80;
+                    float h4 = hash21(id * 4.7 + s2 * 80.0), candle = (church ? 0.0 : step(0.945, r2)) * (0.78 + 0.22 * vnoise(vec2(clock * (2.2 + 2.0 * h4) + r2 * 90.0, r2 * 50.0))) * mix(0.45, 1.25, h4); bool torch = h4 > 0.80;
                     vec2 tp = torch ? rq - mid - vec2(0.45, 0.25) * vec2(sin(clock * 0.31 + h4 * 40.0), sin(clock * 0.23 + h4 * 9.0) + 1.0) : cp; float pool = 0.14 + 1.1 * exp(-dot(tp, tp) * (torch ? 1.3 : 2.2)), body_ = torch ? 0.0 : exp(-dot(cp * vec2(26.0, 9.0), cp * vec2(26.0, 9.0)));
                     glow = (torch ? vec3(0.62, 0.72, 0.85) : mix(vec3(1.0, 0.42, 0.12), vec3(1.0, 0.56, 0.24), hash21(id + 5.0))) * candle * (pool * mix(0.55, 0.42 * fold, hang) + 3.0 * body_ * (1.0 - hang)) * 0.55;
                   } else { // rooms with their lamps on: every room its own bulb, brightness, wall and furniture
-                    vec4 L = shop ? shopLight(id, vA.z) : roomLight(id, vA.z); float lampy = b.y - 0.25 + 0.3 * r2; vec2 lp = rq - vec2(mid.x + (rnd - 0.5) * 0.8, lampy); float fall = 0.38 + 0.75 * exp(-dot(lp, lp) * 0.9);
+                    vec4 L = church ? vec4(1.0, 0.6, 0.3, 0.05) : shop ? shopLight(id, vA.z) : roomLight(id, vA.z); float lampy = b.y - 0.25 + 0.3 * r2; vec2 lp = rq - vec2(mid.x + (rnd - 0.5) * 0.8, lampy); float fall = 0.38 + 0.75 * exp(-dot(lp, lp) * 0.9);
                     if (shop) { float sh = floor(rq.y * 2.4), up_ = step(rq.y, b.y - 0.75), goods = step(fract(rq.y * 2.4), 0.25 + 0.6 * hash21(vec2(floor(rq.x * 3.6), sh))); L.rgb *= mix(vec3(1.0), mix(vec3(0.20), 0.62 + 0.42 * vec3(hash21(vec2(floor(rq.x * 3.6), sh + 3.0)), hash21(vec2(floor(rq.x * 3.6), sh + 8.0)), hash21(vec2(floor(rq.x * 2.0), sh + 5.0))), goods), up_ * (1.0 - blur * 0.7)); fall = 0.55 + 0.9 * smoothstep(b.y - 0.9, b.y, rq.y); }
                     float stuff = shop ? 0.0 : step(rq.y, a.y + 0.25 + 0.75 * hash21(vec2(floor(rq.x * 1.3), rnd * 70.0))) * 0.62; stuff *= 1.0 - 0.8 * blur;
                     float bulb = shop ? 0.0 : exp(-dot(lp * vec2(5.0, 7.0), lp * vec2(5.0, 7.0))) * step(0.45, rnd); vec3 drape = L.rgb * mix(vec3(1.0), r2 < 0.5 ? vec3(1.0, 0.96, 0.86) : vec3(1.0, 0.74, 0.56), 0.8);
@@ -217,12 +218,12 @@ export async function loadCity(ctx, terrain) {
       const l = Math.hypot(...n) || 1; n = n.map((v) => v / l); for (const q of [a, b, c]) put(q[0], q[1], q[2], n, col, 0, 0, aux);
     };
     for (const b of list) {
-      const p = b.pts, n = p.length, y1 = b.base + b.height, fh = b.height / Math.max(1, Math.round(b.height / FLOOR_H[b.cls]));
-      const col = tint.copy(WALLS[(b.seed * 997 | 0) % WALLS.length]).multiplyScalar(b.cls === 2 ? 0.7 : 0.72 + 0.25 * ((b.seed * 37) % 1)).clone(); { const y = (col.r + col.g + col.b) / 3; col.lerp(tint.setRGB(y, y, y * .97), .38); } const rc = ROOFS[(b.seed * 331 | 0) % ROOFS.length];
-      const kind = b.cls === 0 ? 5 : b.cls === 4 ? 4 : b.cls;
+      const p = b.pts, n = p.length, own = stock(b), tall = own.tall ?? b.height, y1 = b.base + tall, fh = tall / Math.max(1, Math.round(tall / FLOOR_H[b.cls]));
+      const col = tint.set(own.wall).multiplyScalar(b.cls === 2 ? .7 : .80 + .16 * ((b.seed * 37) % 1)).clone(); { const y = (col.r + col.g + col.b) / 3; col.lerp(tint.setRGB(y, y * .985, y * .94), .30); } const rc = new THREE.Color(own.tile).multiplyScalar(.62); if (b.cls === 0 || b.cls === 2) rc.set(['#46444a', '#4f4a47', '#5d4238'][b.seed * 255 % 3 | 0]);
+      const kind = b.cls === 0 ? 5 : b.cls === 4 ? 7 : b.cls;
       const wall = (a, c, top0, top1, y0 = b.base - 1.2) => {
         const dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz); if (L < 0.05) return; const nn = [-dz / L, 0, dx / L];
-        const cells = Math.floor(L / CELL_W[b.cls] + 0.45), k = (L < 2 || cells < 1) && kind !== 1 && kind !== 3 ? 4 : kind, cw = L / Math.max(1, cells), aux = [cw, fh, b.seed, k + 16 * Math.round(b.height / fh)], v = (y) => (y - b.base) / fh, uL = Math.max(1, cells);
+        const cells = Math.floor(L / CELL_W[b.cls] + 0.45), k = (L < 2 || cells < 1) && kind !== 1 && kind !== 3 ? 4 : kind, cw = L / Math.max(1, cells), aux = [cw, fh, b.seed, k + 16 * Math.round(tall / fh) + 1024 * (own.style + (own.shops ? 4 : 0))], v = (y) => (y - b.base) / fh, uL = Math.max(1, cells);
         put(a[0], y0, a[1], nn, col, 0, v(y0), aux); put(c[0], y0, c[1], nn, col, uL, v(y0), aux); put(c[0], top1, c[1], nn, col, uL, v(top1), aux);
         put(a[0], y0, a[1], nn, col, 0, v(y0), aux); put(c[0], top1, c[1], nn, col, uL, v(top1), aux); put(a[0], top0, a[1], nn, col, 0, v(top0), aux);
       };
@@ -240,7 +241,7 @@ export async function loadCity(ctx, terrain) {
         for (const [u, v] of [[a0, a1], [a1, R1], [R0, a0], [a2, a3], [a3, R0], [R1, a2]]) { // thickness of the roof
           const dx = v[0] - u[0], dz = v[2] - u[2], l = Math.hypot(dx, dz) || 1; let nn = [-dz / l, 0, dx / l]; const w = [[u[0], u[1] - T, u[2]], [v[0], v[1] - T, v[2]], v, u]; let f = [0, 1, 2, 0, 2, 3]; if (nn[0] * ((u[0] + v[0]) / 2 - ox) + nn[2] * ((u[2] + v[2]) / 2 - oz) < 0) { nn = nn.map((t) => -t); f = [0, 2, 1, 0, 3, 2]; } for (const i of f) put(...w[i], nn, edge, 0, 9, ea); }
         const gable = (u, v, r) => { const dx = v[0] - u[0], dz = v[1] - u[1], L = Math.hypot(dx, dz) || 1; let nn = [-dz / L, 0, dx / L]; const cx = (q[0][0] + q[2][0]) / 2, cz = (q[0][1] + q[2][1]) / 2; let A1 = u, B1 = v;
-          if (nn[0] * (r[0] - cx) + nn[2] * (r[1] - cz) < 0) { nn = nn.map((t) => -t); A1 = v; B1 = u; } const x = [1, rise, b.seed, 6], w = L / 2; put(A1[0], y1, A1[1], nn, col, -w, 0, x); put(B1[0], y1, B1[1], nn, col, w, 0, x); put(r[0], y1 + rise, r[1], nn, col, 0, 1, x); };
+          if (nn[0] * (r[0] - cx) + nn[2] * (r[1] - cz) < 0) { nn = nn.map((t) => -t); A1 = v; B1 = u; } const x = [1, rise, b.seed, 6 + 1024 * own.style], w = L / 2; put(A1[0], y1, A1[1], nn, col, -w, 0, x); put(B1[0], y1, B1[1], nn, col, w, 0, x); put(r[0], y1 + rise, r[1], nn, col, 0, 1, x); };
         gable(q[3], q[0], r0); gable(q[1], q[2], r1);
       } else {
         const lid = (l, y) => { for (const f of THREE.ShapeUtils.triangulateShape(l.map((v) => new THREE.Vector2(v[0], v[1])), [])) tri(...f.map((i) => [l[i][0], y, l[i][1]]), rc, ra); };
@@ -301,14 +302,14 @@ export async function loadCity(ctx, terrain) {
       let count = 0; const reach = low || b.cls === 0 ? [0, .5, 1.5] : [0, .5, 1.5, 3.2];
       for (let i = 0; i < n; i++) { const j = (i + 1) % n, L = Math.hypot(p[j][0] - p[i][0], p[j][1] - p[i][1]), k = Math.max(1, Math.ceil(L / 5)), cells = L < 2 || b.cls === 0 || b.cls === 4 ? -9 : Math.max(1, Math.floor(L / CELL_W[b.cls] + 0.45));
         for (let s = 0; s <= k; s++) { const t = s / k, x = p[i][0] + (p[j][0] - p[i][0]) * t, z = p[i][1] + (p[j][1] - p[i][1]) * t, ox = out[i][0] + (out[j][0] - out[i][0]) * t, oz = out[i][1] + (out[j][1] - out[i][1]) * t;
-          for (const d of reach) { P.push(x + ox * d, terrain.heightAt(x + ox * d, z + oz * d) + .05 + (d && !SNOW ? .1 : 0), z + oz * d); R.push(d, cells > 0 ? (1 - t) * cells : -9, b.seed, b.cls === 3 ? 6 : 5); E.push(13, 0, 0); }
+          for (const d of reach) { P.push(x + ox * d, terrain.heightAt(x + ox * d, z + oz * d) + .05 + (d && !SNOW ? .1 : 0), z + oz * d); R.push(d, cells > 0 ? (1 - t) * cells : -9, b.seed, stock(b).shops ? 6 : 5); E.push(13, 0, 0); }
           if (s) { const m = reach.length, q = base + count * m; for (let e = 0; e < m - 1; e++) I.push(q - m + e, q - m + 1 + e, q + e, q - m + 1 + e, q + 1 + e, q + e); } count++; } }
     }
     if (!P.length) return null;
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('rd', new THREE.Float32BufferAttribute(R, 4)); g.setAttribute('re', new THREE.Float32BufferAttribute(E, 3)); g.setIndex(I); g.computeVertexNormals(); const nn = g.attributes.normal; for (let i = 0; i < nn.count; i++) if (nn.getY(i) < 0) nn.setXYZ(i, -nn.getX(i), -nn.getY(i), -nn.getZ(i)); for (let i = 0; i < flat.length; i += 2) { const [x, y, z] = flat[i + 1], l = Math.hypot(x, y, z); nn.setXYZ(flat[i], x / l, y / l, z / l); } // light on the street comes from its surface, not from the kerb
     const m = new THREE.Mesh(g, roadMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = -1; return m;
   }
-  const plots = createPlots(ctx, terrain, data, streets);
+  const plots = createPlots(ctx, terrain, data, streets), landmarks = createLandmarks(ctx, terrain, uni), signs = createSigns(ctx, terrain, data, streets);
   const CLOSE = low ? 200 : 420; // full road profile and wall contact strips only this near
   function load(key, c, d0) { const d = data.read(c), g = new THREE.Group(), old = live.get(key); streets.around(c); g.userData.close = d0 < CLOSE; for (const m of [old ? old.userData.houses : buildBuildings(d.buildings), buildRoads(d.roads, d.buildings, g.userData.close)]) if (m) g.add(m); g.userData.houses = old ? old.userData.houses : g.children.find((m) => m.material === facade); group.add(g); live.set(key, g); if (old) { old.traverse((o) => o.geometry?.dispose()); group.remove(old); } else props.addChunk(key, c, d), plots.addChunk(key, d); }
   function unload(key) { const g = live.get(key); g.traverse((o) => o.geometry?.dispose()); group.remove(g); live.delete(key); props.removeChunk(key); plots.removeChunk(key); }
@@ -321,7 +322,7 @@ export async function loadCity(ctx, terrain) {
   let queue = [], lx = 1e9, lz = 1e9;
   function refresh(p) { lx = p.x; lz = p.z; const w = wanted(p), keep = new Set(w.map((q) => q[1])); for (const k of [...live.keys()]) if (!keep.has(k)) unload(k); queue = w.filter((q) => !live.has(q[1]) || (q[0] < CLOSE && !live.get(q[1]).userData.close)); }
   return {
-    group, data, props,
+    group, data, props, signs, landmarks,
     prime(p, onProgress) { refresh(p); const n = queue.length; return new Promise((done) => { const step = () => { const t0 = performance.now(); while (queue.length && performance.now() - t0 < 24) { const [d, k, c] = queue.shift(); load(k, c, d); } onProgress?.(1 - queue.length / n); queue.length ? setTimeout(step) : (props.flush(p), plots.flush(p), done()); }; step(); }); },
     update(dt, t, p) { uni.clock.value = t; if (Math.hypot(p.x - lx, p.z - lz) > 60) refresh(p); if (queue.length) { const [d, k, c] = queue.shift(); load(k, c, d); } props.update(dt, t, p); plots.update(p); },
     collide: (pos, radius) => props.collide(collideCity(data, pos, radius), radius),
