@@ -35,7 +35,7 @@ while (Date.now() - T0 < 1500e3) {
   if (skip) { await snap('skip'); if (mobile) await g.hit('.skip'); else await g.press('KeyG'); await sleep(2600); await snap('skipped'); await sleep(300); if ((await g.S()).x === s.x) g.log('skip did nothing'); }
   if (s.st === 'climb') { await g.walk(P.k.x, P.k.z, { stop: 6, max: 420, arrow: true, until: (q) => q.st !== 'climb', tick: async (q, d) => { for (const m of [600, 350, 150]) if (d < m && !shots['way' + m]) await snap('way' + m); } }); await sleep(300); continue; }
   if (s.st === 'place') { await snap('place'); g.log('prompt', s.prompt); if (mobile) await g.hit('.action'); else await g.press('KeyE'); await sleep(2600); continue; }
-  if (s.st === 'return' || s.st === 'arrival') { const d = Math.hypot(s.x - P.y.x, s.z - P.y.z); if (d > 6 && !idle) { await g.walk(P.y.x, P.y.z, { stop: 5, max: 420, arrow: true, until: (q) => q.st === 'send2' && Math.hypot(q.x - P.y.x, q.z - P.y.z) < 6 }); } else { if (idle % 4 === 0) await g.shot('wait' + idle); await sleep(1500); if (++idle > 80) { g.log('waiting too long'); break; } } continue; }
+  if (s.st === 'return' || s.st === 'arrival') { const d = Math.hypot(s.x - P.y.x, s.z - P.y.z); if (d > 6 && !idle) { await g.walk(P.y.x, P.y.z, { stop: 5, max: 420, arrow: true, until: (q) => q.st === 'send2' && (mobile && q.radio || Math.hypot(q.x - P.y.x, q.z - P.y.z) < 6) }); } else { if (idle % 4 === 0) await g.shot('wait' + idle); await sleep(1500); if (++idle > 80) { g.log('waiting too long'); break; } } continue; }
   if (['send1', 'send2', 'dispatch'].includes(s.st)) { if (!s.radio) { g.log('radio closed, open it'); if (mobile) await g.hit('.tool-radio'); else await g.press('KeyR'); await sleep(300); continue; }
     const r = await g.ev(`(()=>{const D=document,vis=(e)=>e&&!e.closest('[hidden]');return {rb:vis(D.querySelector('.readback'))?[...D.querySelectorAll('.readback tbody tr')].map(r=>[r.children[1].textContent,r.children[2].textContent]):null,mesh:D.querySelector('[data-mode=mesh]').getAttribute('aria-pressed')==='true',dis:D.querySelector('.ptt').getAttribute('aria-disabled')==='true',txt:D.querySelector('.radio-text').textContent,busy:D.querySelector('.radio').classList.contains('busy')}})()`);
     if (r.busy) { await sleep(300); continue; } await snap('radio-' + s.st);
@@ -45,5 +45,5 @@ while (Date.now() - T0 < 1500e3) {
     if (mobile) await g.hit('.ptt', 900); else await g.press('KeyT', 900); await sleep(500); g.log('  radio:', r.txt); continue; }
   await sleep(300);
 }
-g.log('NEAR', JSON.stringify(await g.ev('Object.fromEntries(Object.entries(__near).filter(([k,d])=>d<1.2))')));
+g.log('NEAR', JSON.stringify(await g.ev('Object.fromEntries(Object.entries(window.__near??{}).filter(([k,d])=>d<1.2))')));
 fps.sort((a, b) => a - b); g.log('END', JSON.stringify(await g.S()), 'fps median', fps[fps.length >> 1]); g.log('ERR', g.errs()); g.close();

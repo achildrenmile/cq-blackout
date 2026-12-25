@@ -74,14 +74,16 @@ export function createVehicles(ctx, terrain) {
   // Somebody on the road ahead: brake in time and wait.
   function blockedBy(v, who) {
     if (!who) return false; const s = Math.sin(v.heading), co = Math.cos(v.heading), dx = who.x - v.x, dz = who.z - v.z, ahead = dx * s + dz * co - v.m.noseZ, side = Math.abs(dx * co - dz * s);
-    return ahead > -1 && ahead < 2.2 + v.speed * 0.6 + (v.speed * v.speed) / (2 * v.spec.dec * 1.6) && side < v.m.width / 2 + 0.9;
+const look = 2.2 + v.speed * 0.6 + (v.speed * v.speed) / (2 * v.spec.dec * 1.6), near = v.m.width / 2 + 0.9; if (ahead > -1 && ahead < look && side < near) return true;
+    for (let k = v.m.noseZ; k < v.m.noseZ + look; k += 0.7) { v.path.at(v.s + k, c); if (Math.hypot(c.x - who.x, c.z - who.z) < near + 0.3) return true; } return false; // round the bend too
   }
   function collide(pos, r) { for (const v of list.values()) { const s = Math.sin(v.heading), co = Math.cos(v.heading), mid = v.m.noseZ - v.m.length / 2; pushBox(pos, r, { x: v.x + s * mid, z: v.z + co * mid }, s, co, v.m.length / 2, v.m.width / 2); } return pos; }
 
   function step(v, dt, who) {
     const wb = v.m.wheels.z[1] - v.m.wheels.z[0]; const zc = (v.m.wheels.z[0] + v.m.wheels.z[1]) / 2; let turn = 0; const before = v.speed;
     if (v.path) {
-      const P = v.path; const want = blockedBy(v, who) ? 0 : P.speedAt(v.s);
+      const P = v.path; const stop = blockedBy(v, who), want = stop ? 0 : P.speedAt(v.s); v.wait = stop && v.speed < 0.1 ? (v.wait ?? 0) + dt : 0;
+      if (v.wait > 2 && v.wait - dt <= 2) ctx.bus?.emit('toast', { text: 'Der Wagen will vorbei. Geh einen Schritt zur Seite.' });
       v.speed = v.speed < want ? Math.min(want, v.speed + v.spec.acc * dt) : Math.max(want, v.speed - v.spec.dec * 1.6 * dt);
       const ds = Math.min(v.speed * dt, P.length - v.s); v.s += ds; v.spin += ds / v.m.wheels.r;
       // Both axles stay on the path, so the body cuts corners like a real vehicle.

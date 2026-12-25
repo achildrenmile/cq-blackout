@@ -13,7 +13,7 @@ export async function createScene(ctx, { terrain, city, site }) {
   ];
   for (const [id, role, x, z, f, action] of crowd.slice(0, quality.people)) { people?.spawn({ id, role, ...W(x, z), facing: out + f }); if (action !== 'idle') people?.setAction(id, action); }
   const life = createLife(ctx, { site, people, moserAt }), doors = createDoors(ctx, terrain, city.data); bus.on('player:interact', ({ id }) => { if (id === 'door') doors.knock(); });
-  const path = approach(city.data, site.front.x, site.front.z, 200), last = path.at(-1) ?? site.front;
+  const path = approach(city.data, site.front.x, site.front.z, 200);
   const slot = { insulin: W(3, 21), blankets: W(-6, 21) }, KIND = { insulin: 'ambulance', blankets: 'car', lift: 'fire' }, here = new Set(), alive = new Set();
   function add(id, p, heading) { if (alive.has(id)) return; alive.add(id); cars?.spawn({ id, kind: KIND[id], x: p.x, z: p.z, heading }); }
   function arriveAt(id, restored) {
@@ -25,10 +25,10 @@ export async function createScene(ctx, { terrain, city, site }) {
   function deliver() {
     const a = W(3, 18.2), b = W(1.1, 7.4); people?.spawn({ id: 'medic', role: 'medic', ...a, facing: out + Math.PI }); people?.setAction('medic', 'carry'); people?.walkTo('medic', b.x, b.z);
   }
-  let sent = false;
+  let sent = false, me = null;
   bus.on('help:dispatched', ({ requestId, restored }) => {
     if (requestId === 'blankets') arriveAt('blankets', restored);
-    if (requestId === 'lift' && cars && path.length && !restored) { add('lift', last, 0); cars.lights('lift', true); cars.drive('lift', [...path].reverse(), () => { cars.remove?.('lift'); alive.delete('lift'); }); }
+    if (requestId === 'lift' && cars && path.length && !restored) { const way = [...path].reverse(), i = way.findIndex((q) => !me || Math.hypot(q.x - me.x, q.z - me.z) > 14), from = i > 0 && i < way.length - 1 ? way.slice(i) : way; add('lift', from[0], Math.atan2(from[1].x - from[0].x, from[1].z - from[0].z)); /* never on top of the player */ cars.lights('lift', true); cars.drive('lift', from, () => { cars.remove?.('lift'); alive.delete('lift'); }); }
   });
   bus.on('help:arrived', ({ requestId, restored }) => { if (restored && requestId === 'insulin') arriveAt('insulin', true); });
   return {
@@ -38,6 +38,6 @@ export async function createScene(ctx, { terrain, city, site }) {
       const push = (o, k) => { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz) || 0.001; if (d < k + r) { p.x = o.x + (dx / d) * (k + r); p.z = o.z + (dz / d) * (k + r); } };
       if (site.inside > 0.3) return p; for (const [id, , x, z] of people ? crowd.slice(0, quality.people) : []) if (id !== 'moser' || life.outside()) push(W(x, z), 0.3); const m = people?.position('medic'); if (m) push(m, 0.3); cars?.collide(p, r); return p;
     },
-    update(dt, t, p, state) { if (state === 'arrival' && !sent && (!p || Math.hypot(p.x - site.front.x, p.z - site.front.z) < 90)) { /* drives up when the player is there to see it */ sent = true; if (!here.has('insulin')) arriveAt('insulin', false); } life.update(p, state); doors.update(p); const seen = site.view.outdoors; doors.mesh.visible = seen; for (const [id] of crowd) if (id !== 'moser' || life.outside()) people?.setHidden(id, !seen); people?.setHidden('medic', !seen); people?.update(dt, t, p); cars?.update(dt, t, p); },
+    update(dt, t, p, state) { me = p; if (state === 'arrival' && !sent && (!p || Math.hypot(p.x - site.front.x, p.z - site.front.z) < 90)) { /* drives up when the player is there to see it */ sent = true; if (!here.has('insulin')) arriveAt('insulin', false); } life.update(p, state); doors.update(p); const seen = site.view.outdoors; doors.mesh.visible = seen; for (const [id] of crowd) if (id !== 'moser' || life.outside()) people?.setHidden(id, !seen); people?.setHidden('medic', !seen); people?.update(dt, t, p); cars?.update(dt, t, p); },
   };
 }
