@@ -45,6 +45,7 @@
 .cq-ui .battery { white-space: nowrap; display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
 .cq-ui .cell { width: 26px; height: 13px; border: 1.5px solid var(--muted); border-radius: 3px; padding: 1.5px; }
 .cq-ui .cell i { display: block; height: 100%; background: var(--text); }
+.cq-ui .battery .of { display: grid; } .cq-ui .battery .of .icon { width: 17px; height: 17px; }
 .cq-ui .battery.low .cell i { background: var(--accent); }
 .cq-ui .tools { display: flex; gap: 6px; }
 .cq-ui .tool { position: relative; min-width: 48px; padding: 0 11px; display: flex; align-items: center; justify-content: center; gap: 7px; background: #14181ae0; border-color: transparent; }
@@ -81,7 +82,11 @@
 /* Handheld radio */
 .cq-ui .radio { position: absolute; right: var(--r); bottom: var(--b); width: 360px; max-height: calc(100% - var(--t) - var(--b) - 118px); display: flex; flex-direction: column; gap: 10px; padding: 8px 14px 14px; background: var(--panel); border: 1px solid var(--edge); border-radius: 16px 16px 10px 10px; pointer-events: auto; }
 .cq-ui .antenna { position: absolute; left: 26px; bottom: 100%; width: 14px; height: 52px; background: var(--panel); border: 1px solid var(--edge); border-bottom: 0; border-radius: 7px 7px 0 0; }
-.cq-ui .radio header { display: flex; align-items: center; justify-content: space-between; flex: none; }
+.cq-ui .radio header { display: flex; align-items: center; gap: 10px; flex: none; }
+.cq-ui .radio .dev { flex: 1; min-width: 0; line-height: 1.2; } .cq-ui .radio .dev b { display: block; } .cq-ui .radio .dev small { font-size: 13px; color: var(--muted); }
+.cq-ui .dev-icon .icon { display: block; width: 34px; height: 34px; stroke-width: 1.6; color: var(--dev); } .cq-ui .dev-line { display: none; }
+.cq-ui .radio { --dev: #f0b23c; } .cq-ui .radio[data-device=mesh] { --dev: #4fc4b2; } .cq-ui .radio[data-device=cb] { --dev: #f0853a; } .cq-ui .radio[data-device=ham] { --dev: #7db4ee; }
+.cq-ui .radio .antenna { display: none; }
 .cq-ui .radio .close { margin: 0 -8px 0 0; }
 .cq-ui .radio-body { display: grid; gap: 10px; overflow-y: auto; min-height: 0; padding: 2px; margin: -2px; }
 .cq-ui .display { background: #0c0f10; border-radius: 6px; padding: 10px 12px; }
@@ -90,11 +95,14 @@
 .cq-ui .bars i { width: 7px; height: calc(30% + var(--n, 0) * 7%); background: #333c40; border-radius: 1px; }
 .cq-ui .bars i:nth-child(2) { --n: 1; } .cq-ui .bars i:nth-child(3) { --n: 2; } .cq-ui .bars i:nth-child(4) { --n: 3; } .cq-ui .bars i:nth-child(5) { --n: 4; }
 .cq-ui .bars i:nth-child(6) { --n: 5; } .cq-ui .bars i:nth-child(7) { --n: 6; } .cq-ui .bars i:nth-child(8) { --n: 7; } .cq-ui .bars i:nth-child(9) { --n: 8; } .cq-ui .bars i:nth-child(10) { --n: 9; }
-.cq-ui .bars i.on { background: var(--accent); }
+.cq-ui .bars i.on { background: var(--dev); }
 .cq-ui .radio-text { margin-top: 8px; min-height: 2.9em; }
 .cq-ui .segment { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
-.cq-ui .modes { display: flex; gap: 6px; }
-.cq-ui .modes button { flex: 1 1 0; }
+.cq-ui .modes { display: grid; grid-template-columns: 1.42fr 1fr; gap: 12px; }
+.cq-ui .modes .group p { font-size: 13px; line-height: 18px; margin: 0 0 4px; white-space: nowrap; overflow: hidden; color: var(--muted); border-bottom: 2px solid #f0b23c99; } .cq-ui .modes .group[data-group=ham] p { border-color: #7db4ee99; } .cq-ui .modes .group p b { color: var(--text); font-weight: 650; }
+.cq-ui .keys-of { display: flex; gap: 5px; } .cq-ui .keys-of button { flex: 1 1 0; min-width: 0; font-size: 15px; } .cq-ui .keys-of span { display: flex; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; } .cq-ui .keys-of .icon { width: 16px; height: 16px; flex: none; stroke-width: 1.8; }
+.cq-ui .modes [data-group=ham] .icon { color: #7db4ee; } .cq-ui .modes [data-group=free] .icon { color: #f0b23c; }
+.cq-ui .modes .locked { color: var(--muted); background: none; border-style: dashed; } .cq-ui .modes .locked .icon { color: inherit; } .cq-ui .modes .locked small { font-size: 12px; }
 .cq-ui .segment small { display: block; font-size: 12px; font-weight: 400; line-height: 1.25; color: var(--muted); }
 .cq-ui .modes button { padding: 6px 2px; line-height: 1.2; }
 .cq-ui .modes small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
@@ -112,6 +120,11 @@
 .cq-ui .answer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .cq-ui .answer button { padding: 8px; line-height: 1.2; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .cq-ui .ptt { flex: none; min-height: 68px !important; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--accent) !important; border-color: var(--accent) !important; color: var(--on-accent) !important; touch-action: none !important; }
+.cq-ui .ptt .icon { display: none; }
+/* The text device: a message in a bubble and a key to send, instead of a talk key */
+.cq-ui .radio[data-device=mesh] .display { background: #0c1719; border: 1px solid #2b5653; } .cq-ui .radio[data-device=mesh] .ptt { border-radius: 26px; background: var(--dev) !important; border-color: var(--dev) !important; color: #06201d !important; } .cq-ui .radio[data-device=mesh] .ptt .icon { display: block; }
+.cq-ui .radio[data-device=mesh] .ptt[aria-disabled='true'] { background: var(--raised) !important; border-color: var(--edge) !important; color: var(--muted) !important; }
+.cq-ui .radio-text[data-from=me], .cq-ui .radio-text[data-from=them] { min-height: 0; width: fit-content; max-width: 92%; padding: 6px 11px; border-radius: 11px 11px 11px 3px; background: #2b383c; } .cq-ui .radio-text[data-from=me] { margin-left: auto; border-radius: 11px 11px 3px 11px; background: #1f6a62; }
 .cq-ui .ptt kbd { color: inherit; border-color: currentColor; }
 .cq-ui .ptt.down { background: #c9841f !important; }
 .cq-ui .ptt[aria-disabled='true']:not(.down) { background: var(--raised) !important; border-color: var(--edge) !important; color: var(--muted) !important; cursor: default; }
@@ -300,7 +313,8 @@
   .cq-ui .antenna { display: none; }
   .cq-ui .radio { padding-top: 8px; }
   .cq-ui .radio header { position: absolute; z-index: 1; top: 7px; right: 14px; }
-  .cq-ui .radio header b { display: none; }
+  .cq-ui .radio header :is(.dev, .dev-icon) { display: none; } .cq-ui .dev-line { display: block; font-size: 13px; line-height: 16px; margin: 0 0 2px; color: var(--dev); }
+  .cq-ui .modes .group p { margin-bottom: 3px; line-height: 16px; } .cq-ui .keys-of button { min-height: 44px; }
   .cq-ui .radio .display { margin-right: 46px; }
   .cq-ui .bars { gap: 2px; } .cq-ui .bars i { width: 5px; }
   .cq-ui .radio-text { min-height: 0; margin-top: 4px; }

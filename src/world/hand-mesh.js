@@ -6,7 +6,7 @@ import { DEVICES, KEYBOARD, KEYPAD, wearsOf } from './devices.js';
 // The shapes of the four devices, of the hand that holds each of them, and of the sleeve, for the worker of crew.js.
 const SEASON = { winter: { sleeve: '#1d2b45', quilt: true }, autumn: { sleeve: '#39422f' }, spring: { sleeve: '#2f4a56' }, summer: {} }, SKIN = '#c08a6b', NAIL = '#cf9f88';
 // full: thin knitted gloves whose light tips work on keys and screens; half: wool without fingertips
-const WEAR = { full: { c: '#4a525c', cuff: '#5c6672', tip: '#98a0a6', k: 1.14 }, half: { c: '#6a5646', cuff: '#7a6654', k: 1.13 }, bare: { c: SKIN, k: 1 } };
+const WEAR = { full: { c: '#4a525c', cuff: '#5c6672', tip: '#98a0a6', k: 1.14 }, half: { c: '#46545a', cuff: '#56666c', k: 1.13 }, bare: { c: SKIN, k: 1 } };
 const paint = (g, hex, shade) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const c = new THREE.Color(hex), p = g.attributes.position, a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const k = shade ? shade(p.getX(i), p.getY(i), p.getZ(i)) : 1; a.set([c.r * k, c.g * k, c.b * k], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
 const V = (a) => new THREE.Vector3(...a), box = (w, h, d, x, y, z, c, r = .003, seg = 1) => paint((seg ? new RoundedBoxGeometry(w, h, d, seg, Math.min(r, w * .45, h * .45, d * .45)) : new THREE.BoxGeometry(w, h, d)).translate(x, y, z), c);
 const rod = (r0, r1, h, x, y, z, c, n = 12) => paint(new THREE.CylinderGeometry(r1, r0, h, n).translate(x, y + h / 2, z), c);

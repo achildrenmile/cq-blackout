@@ -1,5 +1,5 @@
 // All DOM of the game. Talks to the rest only through the bus.
-import { HANDHELD, OPERATORS } from '../radio/operators.js';
+import { GROUPS, HANDHELD, KIT, OPERATORS } from '../radio/operators.js';
 import { LIVE, SEASONS, weatherChoices } from '../core/climate.js';
 import './ui.css';
 import { h, icon, formatDistance } from './dom.js';
@@ -36,7 +36,7 @@ export function createUI(bus, options = {}) {
   const temp = h('span', { class: 'temp' });
   const batteryFill = h('i');
   const batteryText = h('span');
-  const battery = h('span', { class: 'battery', title: 'Akku Funkgerät' }, h('span', { class: 'cell' }, batteryFill), batteryText);
+  const batteryOf = h('span', { class: 'of', 'aria-hidden': 'true' }), battery = h('span', { class: 'battery', role: 'img' }, batteryOf, h('span', { class: 'cell' }, batteryFill), batteryText);
   const tool = (name, label, key, fn) => h('button', { class: `tool tool-${name}`, type: 'button', 'aria-label': label, title: `${label} (${key})`, onclick: (e) => { e.currentTarget.blur(); fn(); } }, icon(name), h('kbd', {}, key));
   const radioTool = tool('radio', 'Funkgerät', 'R', () => toggleRadio());
   const tools = h('nav', { class: 'tools', 'aria-label': 'Werkzeuge' }, radioTool,
@@ -54,8 +54,13 @@ export function createUI(bus, options = {}) {
   const layer = h('div', { class: 'look-layer' });
 
   // ---- radio ------------------------------------------------------------
-  const modeBtn = (mode, label, sub) => h('button', { type: 'button', 'data-mode': mode, onclick: (e) => { e.currentTarget.blur(); bus.emit('radio:mode', { mode }); } }, label, h('small', {}, sub));
-  const modes = h('div', { class: 'modes', role: 'group', 'aria-label': 'Betriebsart' }, Object.entries(HANDHELD).map(([id, m]) => modeBtn(id, m.label, m.sub)));
+  const modeBtn = (mode, label, sub) => h('button', { type: 'button', 'data-mode': mode, onclick: (e) => { e.currentTarget.blur(); bus.emit('radio:mode', { mode }); } }, h('span', {}, icon(HANDHELD[mode].device), label), h('small', {}, sub));
+  // Two worlds: radio for everybody, and amateur radio. Without the exam the second one is there to see, but greyed out, and says why.
+  const locked = h('button', { type: 'button', class: 'locked', hidden: true, 'aria-label': GROUPS.ham.why, onclick: (e) => { e.currentTarget.blur(); needExam(); } }, h('span', {}, icon('lock'), GROUPS.ham.modes.map((m) => HANDHELD[m].label).join(', ')), h('small', {}, 'Prüfung, Rufzeichen'));
+  let told = 0; const needExam = () => { if (Date.now() - told > 4000) { told = Date.now(); toast(GROUPS.ham.why); } };
+  const groups = Object.entries(GROUPS).map(([id, k]) => h('div', { class: 'group', role: 'group', 'aria-label': `${k.label}, ${k.sub}`, 'data-group': id }, h('p', {}, h('b', {}, k.label), ' ', h('span', {}, k.sub)), h('div', { class: 'keys-of' }, k.modes.map((m) => modeBtn(m, HANDHELD[m].label, HANDHELD[m].sub)), id === 'ham' && locked)));
+  const modes = h('div', { class: 'modes', role: 'group', 'aria-label': 'Gerät wählen' }, groups), modeBtns = groups.flatMap((k) => [...k.querySelectorAll('[data-mode]')]);
+  const devIcon = h('span', { class: 'dev-icon' }), devName = h('b'), devNote = h('small'), devLine = h('p', { class: 'dev-line', 'aria-hidden': 'true' });
   const bars = Array.from({ length: 10 }, () => h('i'));
   const meterText = h('span', { class: 'meter-text' });
   const meter = h('div', { class: 'meter' }, h('span', { class: 'bars', 'aria-hidden': 'true' }, bars), meterText);
@@ -63,11 +68,11 @@ export function createUI(bus, options = {}) {
   const messages = h('div', { class: 'messages', role: 'radiogroup', 'aria-label': 'Meldung wählen' });
   const readback = h('div', { class: 'readback' });
   const pttLabel = h('span');
-  const ptt = h('button', { type: 'button', class: 'ptt' }, pttLabel, h('kbd', {}, 'T'));
+  const ptt = h('button', { type: 'button', class: 'ptt' }, icon('send'), pttLabel, h('kbd', {}, 'T'));
   const radio = h('section', { class: 'radio', 'aria-label': 'Funkgerät', hidden: true },
     h('i', { class: 'antenna', 'aria-hidden': 'true' }),
-    h('header', {}, h('b', {}, 'Funkbrücke 7'), h('button', { type: 'button', class: 'close', 'aria-label': 'Funkgerät einstecken', onclick: () => toggleRadio() }, '×')),
-    h('div', { class: 'radio-body' }, h('div', { class: 'display' }, meter, radioText), modes, messages, readback), ptt);
+    h('header', {}, devIcon, h('div', { class: 'dev' }, devName, devNote), h('button', { type: 'button', class: 'close', 'aria-label': 'Funkgerät einstecken', onclick: () => toggleRadio() }, '×')),
+    h('div', { class: 'radio-body' }, h('div', { class: 'display' }, devLine, meter, radioText), modes, messages, readback), ptt);
   const hud = h('div', { class: 'hud' }, layer, marker, h('i', { class: 'dot', 'aria-hidden': 'true' }), objective,
     h('div', { class: 'status' }, h('div', { class: 'plate gauges' }, clock, temp, battery), tools), stick, actionBtn, prompt, radio);
 
@@ -100,15 +105,24 @@ export function createUI(bus, options = {}) {
   window.addEventListener('pointercancel', lift);
   offs.push(() => { window.removeEventListener('pointerup', lift); window.removeEventListener('pointercancel', lift); });
 
+  let device = null;
+  /** Name and picture of the device in the hand. The PMR set stays switched on at the belt, that is how Gerti is heard. */
+  function showDevice(r) {
+    const id = HANDHELD[r.mode]?.device ?? 'pmr'; if (id === device) return; device = id;
+    radio.dataset.device = id; devIcon.replaceChildren(icon(id)); batteryOf.replaceChildren(icon(id)); devName.textContent = KIT[id].name; const ear = id === 'pmr' ? '' : 'PMR am Gürtel hört mit';
+    devNote.textContent = ear || 'Funkbrücke 7'; devLine.textContent = [KIT[id].short, ear].filter(Boolean).join(' · ');
+  }
   function renderRadio() {
     const r = st.radio;
     if (!r) return;
-    for (const b of modes.children) { b.setAttribute('aria-pressed', String(b.dataset.mode === r.mode)); b.disabled = !!r.busy; b.hidden = !(r.modes ?? ['pmr', 'mesh']).includes(b.dataset.mode); }
+    showDevice(r);
+    for (const b of modeBtns) { b.setAttribute('aria-pressed', String(b.dataset.mode === r.mode)); b.disabled = !!r.busy; b.hidden = !(r.modes ?? ['pmr', 'mesh']).includes(b.dataset.mode); }
+    locked.hidden = !GROUPS.ham.modes.every((m) => !(r.modes ?? []).includes(m));
     const q = Math.max(0, Math.min(1, r.quality ?? 0));
     const lit = Math.round(q * 10);
     bars.forEach((b, i) => b.classList.toggle('on', i < lit));
     meterText.textContent = q < 0.2 ? 'kein Weg zur Leitstelle' : q < 0.45 ? 'schwach' : q < 0.7 ? 'brauchbar' : 'gut';
-    radioText.textContent = r.text || 'Bereit.';
+    radioText.textContent = r.text || 'Bereit.'; radioText.dataset.from = r.mode !== 'mesh' || !r.text ? '' : /^Leitstelle:/.test(r.text) ? 'them' : /^(An Leitstelle|Du )/.test(r.text) ? 'me' : '';
     radio.classList.toggle('busy', !!r.busy);
 
     const open = (r.messages ?? []).filter((m) => m.status === 'ready');
@@ -456,7 +470,7 @@ export function createUI(bus, options = {}) {
     setTimeout(() => t.remove(), 4200);
   }
   function setBattery(v) {
-    batteryText.textContent = `${Math.round(v)} %`;
+    batteryText.textContent = `${Math.round(v)} %`; battery.title = `Akku ${KIT[device ?? 'pmr'].short}`; battery.setAttribute('aria-label', `${battery.title}: ${Math.round(v)} %`);
     batteryFill.style.width = `${Math.max(0, Math.min(100, v))}%`;
     battery.classList.toggle('low', v < 25);
   }
@@ -491,7 +505,7 @@ export function createUI(bus, options = {}) {
       case 'yes': case 'no': if (st.radioOpen && st.radio?.phase === 'readback' && !st.radio.busy) bus.emit('radio:readback', { ok: name === 'yes' }); break;
       case 'skip': if (!blocked() && st.way?.skip) bus.emit('travel:skip', {}); break;
       case 'modeStep': { const m = st.radio?.modes ?? [], mode = m[m.indexOf(st.radio?.mode) + arg]; if (st.radioOpen && mode) bus.emit('radio:mode', { mode }); break; }
-      case 'mode1': case 'mode2': case 'mode3': case 'mode4': case 'mode5': { const mode = st.radio?.modes?.[name.at(-1) - 1]; if (st.radioOpen && mode) bus.emit('radio:mode', { mode }); break; }
+      case 'mode1': case 'mode2': case 'mode3': case 'mode4': case 'mode5': { const mode = st.radio?.modes?.[name.at(-1) - 1]; if (st.radioOpen && mode) bus.emit('radio:mode', { mode }); else if (st.radioOpen && st.radio) needExam(); break; }
       case 'lockLost': if (!blocked()) setPause(true); break;
       case 'escape': {
         const sheet = [titleCredits, pauseCredits, endCredits].find((s) => !s.hidden && s.offsetParent !== null);
