@@ -88,5 +88,6 @@ test('the line in the radio panel follows what is possible', () => {
 });
 test('help tells licence-free radio and amateur radio apart', () => {
   const names = HELP.map(([n]) => n); assert.ok(names.includes(LICENCE.free.name) && names.includes(LICENCE.ham.name));
+  assert.match(LICENCE.ham.more.join(' '), /nennt jeder sein Rufzeichen, am Anfang und am Ende/); // mandatory on the air, so the game names them too
   assert.ok(!LICENCE.free.devices.flat().join().includes('70 cm'));
 });
