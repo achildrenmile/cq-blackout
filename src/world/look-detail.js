@@ -1,5 +1,7 @@
 import { climate } from '../core/climate.js';
 import * as THREE from 'three';
+import { stock } from './stock.js';
+import { square } from './roof.js';
 import { surface } from './look-materials.js';
 // Gutters, eaves, downpipes, balconies and chimneys as real geometry, but only on the houses around the player: one mesh, one draw call.
 const CELL = [9, 3.1, 7, 2.9, 5], FLOOR = [2.6, 3.0, 5.0, 3.3, 9];
@@ -18,7 +20,7 @@ export function createDetail(ctx, { city, site }) {
   function house(b, own) {
     const p = b.pts, n = p.length, y1 = b.base + b.height, fh = b.height / Math.max(1, Math.round(b.height / FLOOR[b.cls])), floors = Math.round(b.height / fh), s = b.seed * 255;
     const out = p.map((v, i) => { const a = p[(i + n - 1) % n], c = p[(i + 1) % n], e = [v[0] - a[0], v[1] - a[1]], f = [c[0] - v[0], c[1] - v[1]], l1 = Math.hypot(...e) || 1, l2 = Math.hypot(...f) || 1, n1 = [e[1] / l1, -e[0] / l1], n2 = [f[1] / l2, -f[0] / l2], k = Math.max(.5, 1 + n1[0] * n2[0] + n1[1] * n2[1]); return [(n1[0] + n2[0]) / k, (n1[1] + n2[1]) / k, e[0] * f[1] - e[1] * f[0]]; });
-    const deep = b.cls === 3 ? .48 : .38, gable = b.roof === 1 && n === 4, at = (i, d, y) => [p[i][0] + out[i][0] * d, y, p[i][1] + out[i][1] * d];
+    const deep = b.cls === 3 ? .48 : .38, gable = b.roof === 1 && square(p), at = (i, d, y) => [p[i][0] + out[i][0] * d, y, p[i][1] + out[i][1] * d];
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n, L = Math.hypot(p[j][0] - p[i][0], p[j][1] - p[i][1]); if (L < .3) continue; const t = [(p[j][0] - p[i][0]) / L, (p[j][1] - p[i][1]) / L], w = [t[1], -t[0]], nn = [w[0], 0, w[1]];
       if (!gable) { // soffit, board, gutter lip and the snow that hangs over it
@@ -29,7 +31,7 @@ export function createDetail(ctx, { city, site }) {
       }
       if (L > 5 && b.cls !== 0 && out[i][2] > 0 && hash(s, i) < .55) { col.set('#6f7275'); box(p[i], t, w, .28, .38, b.base - .4, y1 - .05, .05, .15); for (let y = 2; y < b.height; y += 2.4) box(p[i], t, w, .25, .41, b.base + y, b.base + y + .05, .02, .17); }
       // Balconies
-      const cells = Math.floor(L / CELL[b.cls] + .45), cw = L / Math.max(1, cells), wants = b.cls === 3 ? hash(s, 5) > .42 : b.cls === 1 && hash(s, 6) > .52; if (own || !wants || cells < 3 || L < 8 || hash(s, i * 3 + 1) < .35) continue;
+      const cells = Math.floor(L / CELL[b.cls] + .45), cw = L / Math.max(1, cells), wants = b.cls === 3 ? hash(s, 5) > .42 : b.cls === 1 && hash(s, 6) > .52; if (own || !wants || (b.cls === 3 && stock(b).style) || cells < 3 || L < 8 || hash(s, i * 3 + 1) < .35) continue;
       const wood = b.cls === 1, colour = wood ? ['#4a3220', '#5b4029', '#6b665c'][s % 3 | 0] : ['#8f9694', '#77604a', '#5d6a72'][s % 3 | 0], every = b.cls === 3 ? 3 : cells, first = wood ? 0 : 1 + (s % 2 | 0);
       // The wall shader counts its cells from the other end
       for (let c = first; c < cells; c += every) { const u0 = L - (wood ? L - .4 : (c + 1) * cw - .12), u1 = L - (wood ? .4 : c * cw + .12); if (u1 - u0 < 1.4) continue;

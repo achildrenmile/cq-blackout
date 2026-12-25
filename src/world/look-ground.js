@@ -73,14 +73,20 @@ void yardAt(vec2 p, float hard){ // painted map: height, dirt, bare ground, occl
   vec4 t = texture2D(gYard, u); float e = gRect.w; t = mix(vec4(0.5, 0.0, 0.0, 1.0), t, in_); gY = t;
   vec2 s = vec2(texture2D(gYard, u - vec2(e, 0.0)).r - texture2D(gYard, u + vec2(e, 0.0)).r, texture2D(gYard, u - vec2(0.0, e)).r - texture2D(gYard, u + vec2(0.0, e)).r);
   vec3 as = texture2D(gAsphalt, p / 1.8).rgb; float edge = texture2D(gSnow, p / 0.9).b;
-  ${climate.snow ? '' : 'hard = max(hard, 0.85); t.b = max(t.b, smoothstep(0.50, 0.40, distance(u, vec2(0.5)))); in_ *= 0.4;'}
+  ${climate.snow ? '' : `{ // without snow a forecourt: asphalt with seams and patches, a row of edging stones, then grass
+    vec2 m = (u - 0.5) / gRect.z, a = abs(m) - vec2(14.0); float d = length(max(a, 0.0)) - 10.0, w = max((fwidth(p.x) + fwidth(p.y)) * 0.6, 0.004), in2 = smoothstep(w, -w, d), big = vnoise(p * 0.13), n = vnoise(p * 0.9);
+    vec3 c = vec3(0.072, 0.072, 0.074) * (0.45 + 1.1 * as.b) * (0.78 + 0.45 * big) * (0.9 + 0.2 * n); vec2 g = abs(fract(m / 7.25 + 0.5) - 0.5) * 7.25; c *= 1.0 - 0.45 * smoothstep(0.02 + w, 0.004, min(g.x, g.y));
+    vec2 q = floor(m / 7.25), l = mod(m, 7.25) - 3.6; float pd = max(abs(l.x) - 0.8 - 1.3 * hash21(q + 1.0), abs(l.y) - 0.6 - 1.4 * hash21(q + 2.0)), ph = step(hash21(q + 9.0), 0.36); c *= 1.0 - ph * (0.30 * smoothstep(w, -w, pd) + 0.35 * smoothstep(0.04 + w, 0.0, abs(pd)));
+    float cr = abs(vnoise(p * 0.5) * 0.52 + vnoise(p * 2.1) * 0.26 + vnoise(p * 7.3) * 0.14 + vnoise(p * 23.0) * 0.08 - 0.5); c *= 1.0 - 0.45 * smoothstep(0.008 + w * 0.1, 0.002, cr) * smoothstep(0.45, 0.6, big);
+    c = mix(c, vec3(0.115, 0.105, 0.092) * (0.6 + 0.8 * edge), t.g * 0.28); float rim = smoothstep(-0.14 - w, -0.14 + w, d); float jt = fract((abs(a.x) > abs(a.y) ? m.y : m.x)); c = mix(c, vec3(0.20, 0.198, 0.19) * (0.65 + 0.7 * as.b) * (1.0 - 0.45 * smoothstep(0.03, 0.01, jt)), rim); c *= 1.0 - 0.4 * smoothstep(0.05, 0.0, abs(d + 0.16));
+    gCol = mix(gCol, c, in2) * mix(1.0, t.a, in2); gCol *= 1.0 - 0.35 * smoothstep(0.30, 0.0, d) * (1.0 - in2); float pud = smoothstep(0.42, 0.62, big * 0.6 + n * 0.3 + (edge - 0.5) * 0.25); gSlope = mix(gSlope, slopeOf(as) * mix(0.75, 0.3, gWet * pud), in2);
+    gRough = mix(gRough, mix(0.70 + 0.25 * as.b, mix(0.42, 0.08, pud), gWet), in2); gCol *= 1.0 - 0.35 * gWet * in2; return; }`}
   s *= 1.0 - hard; t.r = mix(t.r, 0.5, hard); t.g *= 1.0 - hard;
   gSlope = gSlope * (1.0 - 0.45 * smoothstep(0.0, 0.3, abs(t.r - 0.5) * 2.0)) + s * 2.6 * in_;
   gCol *= 1.0 - 0.75 * clamp(0.5 - t.r, 0.0, 0.5);
   gCol = mix(gCol, vec3(0.235, 0.215, 0.19) * (0.6 + 0.8 * edge), t.g * smoothstep(0.25, 0.75, t.g + (edge - 0.5) * 0.9) * 0.8);
   float bk = t.b + (edge - 0.5) * 0.55, bare = smoothstep(0.44, 0.60, bk); gCol = mix(gCol, vec3(0.24, 0.23, 0.215) * (0.6 + 0.7 * edge), smoothstep(0.18, 0.44, bk) * 0.75); gRough = mix(gRough, 0.6, smoothstep(0.18, 0.44, bk)); gCol = mix(gCol, vec3(0.085, 0.085, 0.09) * (0.4 + 1.2 * as.b), bare);
   gSlope = mix(gSlope, slopeOf(as) * 0.8, bare); gRough = mix(gRough, 0.42 + 0.3 * edge, bare);
-  ${climate.snow ? '' : `gRough = mix(gRough, mix(0.82, mix(0.12, 0.45, smoothstep(0.35, 0.6, vnoise(p * 0.8) + (edge - 0.5) * 0.3)), gWet), bare);`}
   gCol *= t.a;
 }
 float glitter(vec2 p, vec3 v, float dist){ vec2 c = floor(p * 120.0); float r = hash21(c), q = fract(r * 7.31 + dot(v, vec3(3.1, 5.7, 4.3)) * 2.6); return step(0.95, r) * smoothstep(0.93, 1.0, q) * (1.0 - smoothstep(1.5, 6.0, dist)); }
