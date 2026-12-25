@@ -54,11 +54,11 @@ export function createUI(bus, options = {}) {
   const layer = h('div', { class: 'look-layer' });
 
   // ---- radio ------------------------------------------------------------
-  const modeBtn = (mode, label, sub) => h('button', { type: 'button', 'data-mode': mode, onclick: (e) => { e.currentTarget.blur(); bus.emit('radio:mode', { mode }); } }, h('span', {}, icon(HANDHELD[mode].device), label), h('small', {}, sub));
+  const modeBtn = (mode, label, sub) => h('button', { type: 'button', 'data-mode': mode, onclick: (e) => { e.currentTarget.blur(); bus.emit('radio:mode', { mode }); } }, h('span', {}, HANDHELD[mode].device !== 'ham' && icon(HANDHELD[mode].device), label), h('small', {}, sub));
   // Two worlds: radio for everybody, and amateur radio. Without the exam the second one is there to see, but greyed out, and says why.
-  const locked = h('button', { type: 'button', class: 'locked', hidden: true, 'aria-label': GROUPS.ham.why, onclick: (e) => { e.currentTarget.blur(); needExam(); } }, h('span', {}, icon('lock'), GROUPS.ham.modes.map((m) => HANDHELD[m].label).join(', ')), h('small', {}, 'Prüfung, Rufzeichen'));
-  let told = 0; const needExam = () => { if (Date.now() - told > 4000) { told = Date.now(); toast(GROUPS.ham.why); } };
-  const groups = Object.entries(GROUPS).map(([id, k]) => h('div', { class: 'group', role: 'group', 'aria-label': `${k.label}, ${k.sub}`, 'data-group': id }, h('p', {}, h('b', {}, k.label), ' ', h('span', {}, id === 'ham' ? 'mit Prüfung' : k.sub)), h('div', { class: 'keys-of' }, k.modes.map((m) => modeBtn(m, HANDHELD[m].label, HANDHELD[m].sub)), id === 'ham' && locked)));
+  const locked = h('button', { type: 'button', class: 'locked', hidden: true, 'aria-label': GROUPS.ham.why, onclick: (e) => { e.currentTarget.blur(); needExam(); } }, h('span', {}, icon('lock'), GROUPS.ham.modes.map((m) => HANDHELD[m].label).join(', ')), h('small', {}, 'für dich gesperrt'));
+  let told = 0; const needExam = () => { if (Date.now() - told > 4000) { told = Date.now(); bus.emit('radio:denied', {}); toast(GROUPS.ham.why); } };
+  const groups = Object.entries(GROUPS).map(([id, k]) => h('div', { class: 'group', role: 'group', 'aria-label': `${k.label}, ${k.sub}`, 'data-group': id }, h('p', {}, h('b', {}, k.label), h('span', {}, k.short)), id === 'ham' && h('i', { class: 'own' }, icon('ham')), h('div', { class: 'keys-of' }, k.modes.map((m) => modeBtn(m, HANDHELD[m].label, HANDHELD[m].sub)), id === 'ham' && locked)));
   const modes = h('div', { class: 'modes', role: 'group', 'aria-label': 'Gerät wählen' }, groups), modeBtns = groups.flatMap((k) => [...k.querySelectorAll('[data-mode]')]);
   const devIcon = h('span', { class: 'dev-icon' }), devName = h('b'), devNote = h('small'), devLine = h('p', { class: 'dev-line', 'aria-hidden': 'true' });
   const bars = Array.from({ length: 10 }, () => h('i'));
@@ -109,9 +109,9 @@ export function createUI(bus, options = {}) {
   /** Name and picture of the device in the hand. The PMR set stays switched on at the belt, that is how Gerti is heard. */
   function showDevice(r) {
     const id = HANDHELD[r.mode]?.device ?? 'pmr'; if (id === device) return; device = id;
-    radio.dataset.device = id; devIcon.replaceChildren(icon(id)); batteryOf.replaceChildren(icon(id)); devName.textContent = KIT[id].name; const ear = id === 'pmr' ? '' : 'PMR am Gürtel hört mit';
+    radio.dataset.device = id; devIcon.replaceChildren(icon(id)); batteryOf.replaceChildren(icon(id)); devName.textContent = KIT[id].name; const ear = id === 'pmr' ? '' : 'PMR hört mit';
     const call = id === 'ham' && h('span', { class: 'call' }, OWN_CALL.text ?? OWN_CALL.none); // amateur radio: never without the own callsign
-    devNote.replaceChildren(...[call, ear || 'Funkbrücke 7'].filter(Boolean)); devLine.replaceChildren(...[KIT[id].short, call && call.cloneNode(true), ear].filter(Boolean).flatMap((e, i) => (i ? [' · ', e] : [e])));
+    devNote.replaceChildren(...[call, ear || 'Funkbrücke 7'].filter(Boolean)); devLine.replaceChildren(...[call ? GROUPS.ham.label : KIT[id].short, call && call.cloneNode(true), ear].filter(Boolean).flatMap((e, i) => (i ? [' · ', e] : [e])));
   }
   function renderRadio() {
     const r = st.radio;

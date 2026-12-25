@@ -9,7 +9,7 @@ const WARM = [1, .62, .28], WHITE = [1, .94, .80], GREEN = [.55, 1, .42];
 const WHO = {
   neighbour: [{ model: 'woman2', look: { face: 2 }, pose: 'cup' }],
   child: [{ model: 'woman2', look: { face: 0 }, scale: .74, off: [0, 0] }, { model: 'woman1', look: { face: 2 }, off: [.75, -.45], pose: 'fold' }],
-  radio: [{ model: 'man3', look: { face: 2 }, pose: 'radio' }],
+  radio: [{ model: 'man3', look: { face: 2 }, pose: 'listen' }],
   light: [{ model: 'man2', look: { face: 1 }, pose: 'cup' }], fox: [],
 };
 /** sound: createAudio(); torch: the lamp of the player; the spots are WAYSIDE in places.js. */
@@ -50,7 +50,7 @@ export function createStage(ctx, { terrain, people, sound, torch }) {
       me = player; let i = 0; px.value = ctx.renderer.getPixelRatio() * innerHeight / (2 * Math.tan(ctx.camera.fov * Math.PI / 360)); let lamp = null;
       for (const [m, s] of on) {
         s.t += dt; s.since += dt; const p = people?.position(id(m, 0)), who = WHO[m];
-        who.forEach((w, k) => { const talks = !!speaker && (m === 'child' ? k === 1 && speaker === 'Mutter' : m === 'light' ? speaker.startsWith('Mann') : m === 'neighbour' ? speaker === 'Nachbarin' : speaker === 'Nachbar'); if (!!s[`talk${k}`] !== talks) { s[`talk${k}`] = talks; people?.setAction(id(m, k), talks ? 'talk' : 'idle'); if (w.pose === 'radio') people?.setPose(id(m, k), talks ? null : 'radio'); } });
+        who.forEach((w, k) => { const talks = !!speaker && (m === 'child' ? k === 1 && speaker === 'Mutter' : m === 'light' ? speaker.startsWith('Mann') : m === 'neighbour' ? speaker === 'Nachbarin' : speaker === 'Nachbar'); if (!!s[`talk${k}`] !== talks) { s[`talk${k}`] = talks; people?.setAction(id(m, k), talks ? 'talk' : 'idle'); if (w.pose === 'listen') people?.setPose(id(m, k), talks ? null : 'listen'); } });
         if (p && s.does !== 'leave' && s.does !== 'home' && m !== 'light' && Math.hypot(p.x - me.x, p.z - me.z) < 14) people.face(id(m, 0), Math.atan2(me.x - p.x, me.z - p.z)), who[1] && people.face(id(m, 1), Math.atan2(me.x - p.x, me.z - p.z)); else if (p && s.does === null && m !== 'light') people.face(id(m, 0), s.spot.yaw);
         if (p) {
           const y = terrain.heightAt(p.x, p.z), a = Math.sin(p.facing), c = Math.cos(p.facing), hand = (f, r, h) => [p.x + a * f - c * r, y + h, p.z + c * f + a * r], flick = .86 + .14 * Math.sin(s.t * 11) * Math.sin(s.t * 6.3); // r: to the right of the person

@@ -101,10 +101,10 @@ function hand(id, wear) {
   const cover = (cut) => (wear === 'half' ? { cut, c2: SKIN, thin: 1 / f, step: 16, shade: knit(cut) } : tip ? { cut: .84, c2: tip, step: 16, shade: knit(1) } : { shade: knit(0) });
   // Four fingers come round the left edge and rest on the front; the first one lies on the talk key
   g.fingers.forEach(([y, r, reach], i) => {
-    r *= f; const out = L - .0035 - r * .92, end = L + reach, z = front; parts.push(limb([[.006, y - .012, -.034 + back, r * 1.2], [-.020 * wide, y - .004, -.036 + back, r * 1.16], [out + .001, y, -.016, r * 1.08], [out, y + .001, .006 + z, r], [Math.min(out + .012, end), y, .0245 + z, r * .95], [end, y - .002, .0268 + z, r * .86]], c, i < 2 || wear === 'half' ? cover(.55) : { step: 16, shade: knit(1) }));
+    r *= f; const out = L - .0035 - r * .92, end = L + reach, z = front; parts.push(limb([[.006, y - .012, -.034 + back, r * 1.2], [-.020 * wide, y - .004, -.036 + back, r * 1.16], [out + .001, y, -.016, r * 1.08], [out, y + .001, .006 + z, r], [Math.min(out + .012, end), y, .0245 + z, r * .95], [end, y - .002, .0268 + z, r * .86]], c, i < 2 || wear === 'half' ? cover(.74) : { step: 16, shade: knit(1) }));
     if (open) { const q = wear === 'half' ? r / f : r; parts.push(paint(new THREE.SphereGeometry(1, 8, 5).scale(q * .64, q * .56, q * .16).translate(end + .0026, y - .0018, .0268 + z + q * .78), NAIL)); }
   });
-  const T = g.thumb ?? [[.016, -.058, -.028 + back, .0165], [.034 * wide, -.040, -.018, .0140], [.0415 * wide, -.018, -.001, .0108], [.036 * wide, .002, .018 + front, .0098], [.0265 * wide, .012, .0255 + front, .0084]], thumb = [limb(T.map(([x, y, z, r]) => [x, y, z, r * f]), c, { side: 12, ...cover(.62) })];
+  const T = g.thumb ?? [[.016, -.058, -.028 + back, .0165], [.034 * wide, -.040, -.018, .0140], [.0415 * wide, -.018, -.001, .0108], [.036 * wide, .002, .018 + front, .0098], [.0265 * wide, .012, .0255 + front, .0084]], thumb = [limb(T.map(([x, y, z, r]) => [x, y, z, r * f]), c, { side: 12, ...cover(wear === 'half' ? .74 : .62) })];
   if (open) { const [x, y, z, r] = T.at(-1), [px, py] = T.at(-2), a = Math.atan2(y - py, x - px); thumb.push(paint(new THREE.SphereGeometry(1, 8, 5).scale(.0064, .0052, .0016).rotateZ(a).translate(x, y, z + r * .92), NAIL)); }
   // Back of the hand and wrist, then the sleeve
   const B = (pts, k = 1) => pts.map(([x, y, z, r]) => [x, y, z + back, r * k]);
