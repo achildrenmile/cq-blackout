@@ -435,3 +435,13 @@ test('news from Hochau can be passed on once, also after a reload, and only when
     g.bus.emit('dialog:choice', { id: 'beds' }); assert.equal(thanks, 1); assert.equal(g.day.snapshot().beds, true); const n = offers; finish(g); assert.equal(g.day.state, 'done'); assert.equal(offers, n);
   }
 });
+
+test('every device has its own battery, older saves share the one they had', () => {
+  const g = game();
+  g.day.start();
+  until(g, () => g.day.state === 'compose'); g.wait(60);
+  g.bus.emit('radio:mode', { mode: 'cb' }); const cb = g.radio.battery;
+  g.bus.emit('radio:mode', { mode: 'pmr' }); assert.ok(g.radio.battery < cb);
+  const old = g.day.snapshot(); delete old.cells; old.battery = 61;
+  const h = game(); assert.ok(h.day.restore(old)); assert.equal(h.radio.battery, 61); h.bus.emit('radio:mode', { mode: 'mesh' }); assert.equal(h.radio.battery, 61);
+});

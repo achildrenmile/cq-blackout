@@ -1,5 +1,5 @@
 // All DOM of the game. Talks to the rest only through the bus.
-import { HANDHELD, OPERATORS } from '../radio/operators.js';
+import { GROUPS, HANDHELD, KIT, OPERATORS, OWN_CALL } from '../radio/operators.js';
 import { LIVE, SEASONS, weatherChoices } from '../core/climate.js';
 import './ui.css';
 import { h, icon, formatDistance } from './dom.js';
@@ -8,6 +8,7 @@ import { endPage } from './end-page.js';
 import { createInput } from './input.js';
 import { createMap } from './map.js';
 import { createHints, hintText, nowLine, pieces } from './hints.js';
+import { createMinimap } from './minimap.js';
 
 const QUALITY = [['low', 'Niedrig'], ['medium', 'Mittel'], ['high', 'Hoch']];
 const HOLD_MS = 450;
@@ -20,7 +21,7 @@ const ROLES = { mentor: 'Funk', dispatch: 'Funk', helper: 'Leuchtturm', radio: '
  */
 export function createUI(bus, options = {}) {
   const parent = options.root ?? document.body;
-  const settings = { quality: options.quality ?? 'medium', muted: !!options.muted, music: options.music !== false, hints: options.hints !== false, season: options.season ?? 'winter', weather: options.weather ?? LIVE, operator: options.operator ?? 'free' };
+  const settings = { quality: options.quality ?? 'medium', muted: !!options.muted, music: options.music !== false, hints: options.hints !== false, season: options.season ?? 'winter', weather: options.weather ?? LIVE, operator: options.operator ?? 'free', minimap: options.minimap !== false };
   const offs = [];
   const on = (type, fn) => { bus.on(type, fn); offs.push(() => bus.off(type, fn)); };
   const st = { player: null, way: null, needed: false, target: null, node: null, radio: null, started: false, open: null, story: null, pause: false, title: true, end: false, radioOpen: false, free: false, devTouch: matchMedia('(pointer: coarse)').matches };
@@ -37,7 +38,7 @@ export function createUI(bus, options = {}) {
   const temp = h('span', { class: 'temp' });
   const batteryFill = h('i');
   const batteryText = h('span');
-  const battery = h('span', { class: 'battery', title: 'Akku Funkgerät' }, h('span', { class: 'cell' }, batteryFill), batteryText);
+  const batteryOf = h('span', { class: 'of', 'aria-hidden': 'true' }), battery = h('span', { class: 'battery', role: 'img' }, batteryOf, h('span', { class: 'cell' }, batteryFill), batteryText);
   const tool = (name, label, key, fn) => h('button', { class: `tool tool-${name}`, type: 'button', 'aria-label': label, title: `${label} (${key})`, onclick: (e) => { e.currentTarget.blur(); fn(); } }, icon(name), h('kbd', {}, key));
   const radioTool = tool('radio', 'Funkgerät', 'R', () => { command('radio'); if (st.radioOpen && !input.locked) { st.free = true; showNow(); } }); // opened with the pointer, so the pointer may stay
   const tools = h('nav', { class: 'tools', 'aria-label': 'Werkzeuge' }, radioTool,
@@ -53,10 +54,16 @@ export function createUI(bus, options = {}) {
   actionBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); bus.emit('input:action'); });
   actionBtn.addEventListener('click', (e) => { if (e.detail === 0) bus.emit('input:action'); });
   const layer = h('div', { class: 'look-layer' });
+  const minimap = createMinimap({ open: () => toggle('map'), path: options.path });
 
   // ---- radio ------------------------------------------------------------
-  const modeBtn = (mode, label, sub) => h('button', { type: 'button', 'data-mode': mode, onclick: (e) => { e.currentTarget.blur(); bus.emit('radio:mode', { mode }); } }, label, h('small', {}, sub));
-  const modes = h('div', { class: 'modes', role: 'group', 'aria-label': 'Betriebsart' }, Object.entries(HANDHELD).map(([id, m]) => modeBtn(id, m.label, m.sub)));
+  const modeBtn = (mode, label, sub) => h('button', { type: 'button', 'data-mode': mode, onclick: (e) => { e.currentTarget.blur(); bus.emit('radio:mode', { mode }); } }, h('span', {}, HANDHELD[mode].device !== 'ham' && icon(HANDHELD[mode].device), label), h('small', {}, sub));
+  // Two worlds: radio for everybody, and amateur radio. Without the exam the second one is there to see, but greyed out, and says why.
+  const locked = h('button', { type: 'button', class: 'locked', hidden: true, 'aria-label': GROUPS.ham.why, onclick: (e) => { e.currentTarget.blur(); needExam(); } }, h('span', {}, icon('lock'), GROUPS.ham.modes.map((m) => HANDHELD[m].label).join(', ')), h('small', {}, 'für dich gesperrt'));
+  const needExam = () => { bus.emit('radio:denied', {}); if (!hints.enabled) toast(GROUPS.ham.why); }; // the hint says it, without hints a toast does
+  const groups = Object.entries(GROUPS).map(([id, k]) => h('div', { class: 'group', role: 'group', 'aria-label': `${k.label}, ${k.sub}`, 'data-group': id }, h('p', {}, h('b', {}, k.label), h('span', {}, k.short)), id === 'ham' && h('i', { class: 'own' }, icon('ham')), h('div', { class: 'keys-of' }, k.modes.map((m) => modeBtn(m, HANDHELD[m].label, HANDHELD[m].sub)), id === 'ham' && locked)));
+  const modes = h('div', { class: 'modes', role: 'group', 'aria-label': 'Gerät wählen' }, groups), modeBtns = groups.flatMap((k) => [...k.querySelectorAll('[data-mode]')]);
+  const devIcon = h('span', { class: 'dev-icon' }), devName = h('b'), devNote = h('small'), devLine = h('p', { class: 'dev-line', 'aria-hidden': 'true' });
   const bars = Array.from({ length: 10 }, () => h('i'));
   const meterText = h('span', { class: 'meter-text' });
   const meter = h('div', { class: 'meter' }, h('span', { class: 'bars', 'aria-hidden': 'true' }, bars), meterText);
@@ -64,15 +71,15 @@ export function createUI(bus, options = {}) {
   const messages = h('div', { class: 'messages', role: 'radiogroup', 'aria-label': 'Meldung wählen' });
   const readback = h('div', { class: 'readback' });
   const pttLabel = h('span');
-  const ptt = h('button', { type: 'button', class: 'ptt' }, pttLabel, h('kbd', {}, 'T'));
+  const ptt = h('button', { type: 'button', class: 'ptt' }, icon('send'), pttLabel, h('kbd', {}, 'T'));
   const now = h('p', { class: 'now' });
   const radio = h('section', { class: 'radio', 'aria-label': 'Funkgerät', hidden: true },
     h('i', { class: 'antenna', 'aria-hidden': 'true' }),
-    h('header', {}, h('b', {}, 'Funkbrücke 7'), h('button', { type: 'button', class: 'onward', title: 'Funkgerät einstecken und weitergehen', onclick: (e) => { e.currentTarget.blur(); toggleRadio(false); } }, 'Weitergehen', h('kbd', {}, 'R'))),
-    h('div', { class: 'radio-body' }, h('div', { class: 'display' }, meter, radioText), modes, messages, readback), ptt, now);
+    h('header', {}, devIcon, h('div', { class: 'dev' }, devName, devNote), h('button', { type: 'button', class: 'onward', title: 'Funkgerät einstecken und weitergehen', onclick: (e) => { e.currentTarget.blur(); toggleRadio(false); } }, 'Weitergehen', h('kbd', {}, 'R'))),
+    h('div', { class: 'radio-body' }, h('div', { class: 'display' }, devLine, meter, radioText), modes, messages, readback), ptt, now);
   const hint = h('p', { class: 'hint', role: 'status', hidden: true });
   const hud = h('div', { class: 'hud' }, layer, marker, h('i', { class: 'dot', 'aria-hidden': 'true' }), objective,
-    h('div', { class: 'status' }, h('div', { class: 'plate gauges' }, clock, temp, battery), tools), stick, actionBtn, prompt, radio, hint);
+    h('div', { class: 'status' }, h('div', { class: 'plate gauges' }, clock, temp, battery), tools), minimap.el, stick, actionBtn, prompt, radio, hint);
 
   let chosen = null;
   let held = null; // running press of the talk key
@@ -104,15 +111,25 @@ export function createUI(bus, options = {}) {
   window.addEventListener('pointercancel', lift);
   offs.push(() => { window.removeEventListener('pointerup', lift); window.removeEventListener('pointercancel', lift); });
 
+  let device = null;
+  /** Name and picture of the device in the hand. The PMR set stays switched on at the belt, that is how Gerti is heard. */
+  function showDevice(r) {
+    const id = HANDHELD[r.mode]?.device ?? 'pmr'; if (id === device) return; device = id;
+    radio.dataset.device = id; devIcon.replaceChildren(icon(id)); batteryOf.replaceChildren(icon(id)); devName.textContent = KIT[id].name; const ear = id === 'pmr' ? '' : 'PMR hört mit';
+    const call = id === 'ham' && h('span', { class: 'call' }, OWN_CALL.text ?? OWN_CALL.none); // amateur radio: never without the own callsign
+    devNote.replaceChildren(...[call, ear || 'Funkbrücke 7'].filter(Boolean)); devLine.replaceChildren(...[call ? GROUPS.ham.label : KIT[id].short, call && call.cloneNode(true), ear].filter(Boolean).flatMap((e, i) => (i ? [' · ', e] : [e])));
+  }
   function renderRadio() {
     const r = st.radio;
     if (!r) return;
-    for (const b of modes.children) { b.setAttribute('aria-pressed', String(b.dataset.mode === r.mode)); b.disabled = !!r.busy; b.hidden = !(r.modes ?? ['pmr', 'mesh']).includes(b.dataset.mode); }
+    showDevice(r);
+    for (const b of modeBtns) { b.setAttribute('aria-pressed', String(b.dataset.mode === r.mode)); b.disabled = !!r.busy; b.hidden = !(r.modes ?? ['pmr', 'mesh']).includes(b.dataset.mode); }
+    locked.hidden = !GROUPS.ham.modes.every((m) => !(r.modes ?? []).includes(m));
     const q = Math.max(0, Math.min(1, r.quality ?? 0));
     const lit = Math.round(q * 10);
     bars.forEach((b, i) => b.classList.toggle('on', i < lit));
     meterText.textContent = q < 0.2 ? 'kein Weg zur Leitstelle' : q < 0.45 ? 'schwach' : q < 0.7 ? 'brauchbar' : 'gut';
-    radioText.textContent = r.text || 'Bereit.';
+    radioText.textContent = r.text || 'Bereit.'; radioText.dataset.from = r.mode !== 'mesh' || !r.text ? '' : /^Leitstelle:/.test(r.text) ? 'them' : /^(An Leitstelle|Du )/.test(r.text) ? 'me' : '';
     radio.classList.toggle('busy', !!r.busy);
 
     const open = (r.messages ?? []).filter((m) => m.status === 'ready');
@@ -205,7 +222,7 @@ export function createUI(bus, options = {}) {
   // Who you are changes the story from the next start on, not the world.
   const operatorGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wer funkt' }, Object.entries(OPERATORS).map(([id, o]) => btn(h('span', {}, o.label, h('small', {}, o.sub)), () => setSettings({ operator: id }))));
   const setup = h('div', { class: 'setup' }, h('span', {}, 'Du funkst'), operatorGroup, h('span', {}, 'Jahreszeit'), seasonGroup, h('span', {}, 'Wetter'), weatherGroup);
-  const titleQuality = segmentQuality(), titleMute = btn('', () => setSettings({ muted: !settings.muted })), titleMusic = btn('', () => setSettings({ music: !settings.music }));
+  const titleQuality = segmentQuality(), titleMute = btn('', () => setSettings({ muted: !settings.muted })), titleMusic = btn('', () => setSettings({ music: !settings.music })), titleMap = btn('', () => setSettings({ minimap: !settings.minimap }));
   const hintButtons = () => [btn('', () => setSettings({ hints: !settings.hints })), btn('Tipps von vorn', (e) => { hints.reset(); setSettings({ hints: true }); e.currentTarget.textContent = 'Kommen wieder'; })], titleHints = hintButtons(), pauseHints = hintButtons();
   const titleCredits = h('div', { class: 'sheet', hidden: true });
   const back = () => btn('Zurück', () => { early = null; showLoading(); showPage('home'); }, 'back');
@@ -213,7 +230,7 @@ export function createUI(bus, options = {}) {
     sure: h('nav', { class: 'menu sure', 'aria-label': 'Neues Spiel' }, h('p', {}, 'Von vorn beginnen? Dein Stand geht verloren.'), btn('Nein, zurück', () => showPage('home'), 'primary'), btn('Ja, neu beginnen', () => showPage('setup'))),
     home: h('nav', { class: 'menu', 'aria-label': 'Menü' }, continueBtn, newBtn, btn('Einstellungen', () => showPage('options')), btn('Hilfe', () => showHelp(titleCredits)), btn('Quellen und Hinweise', () => showCredits(titleCredits))),
     setup: h('div', { class: 'page', hidden: true }, setup, h('div', { class: 'go' }, startBtn, back())),
-    options: h('div', { class: 'page', hidden: true }, h('div', { class: 'setup' }, h('span', {}, 'Grafik'), titleQuality, h('span', {}, 'Ton'), h('div', { class: 'segment' }, titleMute, titleMusic), h('span', {}, 'Tipps im Spiel'), h('div', { class: 'segment' }, titleHints)), h('div', { class: 'go' }, back())),
+    options: h('div', { class: 'page', hidden: true }, h('div', { class: 'setup' }, h('span', {}, 'Grafik'), titleQuality, h('span', {}, 'Ton'), h('div', { class: 'segment' }, titleMute, titleMusic), h('span', {}, 'Karte und Tipps im Bild'), h('div', { class: 'segment' }, titleMap, titleHints)), h('div', { class: 'go' }, back())),
   };
   const title = overlay('title', 'CQ Blackout', h('div', { class: 'title-inner' }, morse, wordmark('h1'), h('p', { class: 'tagline' }, 'Funk, bis die Lichter wieder angehen', h('span', { class: 'beta' }, 'Beta')), loadText,
     pages.home, pages.sure, pages.setup, pages.options, h('p', { class: 'legal' }, ...legal())), titleCredits);
@@ -231,13 +248,16 @@ export function createUI(bus, options = {}) {
   const logEmpty = h('p', { class: 'empty' }, 'Noch keine Einträge. Jeder Funkspruch wird hier festgehalten.');
   const logPanel = overlay('panel', 'Funktagebuch', h('div', { class: 'box' }, head('Funktagebuch', () => toggle('log')), logEmpty, logList));
   const canvas = h('canvas', { role: 'img', 'aria-label': 'Karte mit Standort und Ziel' });
-  const mapPanel = overlay('panel map', 'Karte', h('div', { class: 'box' }, head('Karte', () => toggle('map')), canvas));
+  const mapInfo = h('span', { role: 'status' });
+  const mapPanel = overlay('panel map', 'Karte', h('div', { class: 'box' }, h('header', {}, h('h2', {}, 'Karte'), mapInfo, h('button', { type: 'button', class: 'shut', onclick: () => toggle('map') }, 'Schließen ', h('kbd', {}, 'M'))), canvas));
+  mapPanel.addEventListener('click', (e) => { if (e.target === mapPanel) toggle('map'); });
   const map = createMap(canvas);
   const panels = { log: logPanel, map: mapPanel };
 
   const qualityGroup = segmentQuality();
   const muteBtn = btn('', () => setSettings({ muted: !settings.muted }));
   const musicBtn = btn('', () => setSettings({ music: !settings.music }));
+  const mapBtn = btn('', () => setSettings({ minimap: !settings.minimap }));
   const pauseMenu = h('div', { class: 'stack' });
   const pauseCredits = h('div', { class: 'sheet', hidden: true });
   const pause = overlay('panel pause', 'Pause', h('div', { class: 'box' }, h('header', {}, h('h2', {}, 'Pause')), pauseMenu), pauseCredits);
@@ -245,7 +265,7 @@ export function createUI(bus, options = {}) {
   function fillPause(confirming = false) {
     pauseMenu.replaceChildren(...(confirming
       ? [h('p', {}, 'Von vorn beginnen? Dein Stand geht verloren.'), btn('Ja, neu beginnen', restart), btn('Nein, zurück', () => { fillPause(); focusFirst(pause); }, 'primary')]
-      : [btn('Weiterspielen', () => setPause(false), 'primary'), h('div', { class: 'row' }, h('span', {}, 'Grafik'), qualityGroup), muteBtn, musicBtn, h('div', { class: 'segment' }, pauseHints), btn('Neu beginnen', () => { fillPause(true); focusFirst(pause); }), btn('Hilfe', () => showHelp(pauseCredits)), btn('Quellen und Hinweise', () => showCredits(pauseCredits)), help()]));
+      : [btn('Weiterspielen', () => setPause(false), 'primary'), h('div', { class: 'row' }, h('span', {}, 'Grafik'), qualityGroup), h('div', { class: 'pair' }, muteBtn, musicBtn), mapBtn, h('div', { class: 'segment' }, pauseHints), btn('Neu beginnen', () => { fillPause(true); focusFirst(pause); }), btn('Hilfe', () => showHelp(pauseCredits)), btn('Quellen und Hinweise', () => showCredits(pauseCredits)), help()]));
   }
   const endBox = h('div', { class: 'box' });
   const endCredits = h('div', { class: 'sheet', hidden: true });
@@ -330,6 +350,7 @@ export function createUI(bus, options = {}) {
     for (const b of [muteBtn, titleMute]) b.textContent = settings.muted ? 'Ton einschalten' : 'Ton ausschalten';
     for (const g of [titleHints, pauseHints]) g[0].textContent = settings.hints ? 'Tipps aus' : 'Tipps ein';
     for (const b of [musicBtn, titleMusic]) b.textContent = settings.music ? 'Musik ausschalten' : 'Musik einschalten';
+    for (const b of [mapBtn, titleMap]) b.textContent = settings.minimap ? 'Kleine Karte ausblenden' : 'Kleine Karte einblenden';
   }
   function setSettings(change) { Object.assign(settings, change); hints.enabled = settings.hints; renderSettings(); bus.emit('settings', { ...settings }); }
   function clearGame() {
@@ -467,7 +488,7 @@ export function createUI(bus, options = {}) {
     setTimeout(() => t.remove(), 4200);
   }
   function setBattery(v) {
-    batteryText.textContent = `${Math.round(v)} %`;
+    batteryText.textContent = `${Math.round(v)} %`; battery.title = `Akku ${KIT[device ?? 'pmr'].short}`; battery.setAttribute('aria-label', `${battery.title}: ${Math.round(v)} %`);
     batteryFill.style.width = `${Math.max(0, Math.min(100, v))}%`;
     battery.classList.toggle('low', v < 25);
   }
@@ -490,7 +511,11 @@ export function createUI(bus, options = {}) {
     objDist.textContent = text;
     arrow.style.transform = `rotate(${deg}deg)`;
   }
-  const drawMap = () => map.draw({ player: st.player, target: st.target, node: st.node, path: st.target ? options.path?.() : null });
+  const drawMap = () => {
+    const { player: p, target: t } = st, d = t && p && (st.way?.length ?? Math.hypot(t.x - p.x, t.z - p.z)), text = p && `Du schaust nach ${DIRS[((Math.round((p.heading ?? 0) / Math.PI * 4) % 8) + 8) % 8]}en.${t ? d < 8 ? ' Du bist am Ziel.' : ` Ziel: ${t.label}, ${formatDistance(d)}.` : ''}`;
+    if (text && mapInfo.textContent !== text) mapInfo.textContent = text;
+    map.draw({ player: p, target: t, node: st.node, path: t ? options.path?.() : null, distance: d });
+  };
 
   // ---- commands from keyboard and gamepad -----------------------------------
   function command(name, arg) {
@@ -502,7 +527,7 @@ export function createUI(bus, options = {}) {
       case 'yes': case 'no': if (st.radioOpen && st.radio?.phase === 'readback' && !st.radio.busy) bus.emit('radio:readback', { ok: name === 'yes' }); else fumbled(); break;
       case 'skip': if (!blocked() && st.way?.skip) bus.emit('travel:skip', {}); else fumbled(); break;
       case 'modeStep': { const m = st.radio?.modes ?? [], mode = m[m.indexOf(st.radio?.mode) + arg]; if (st.radioOpen && mode) bus.emit('radio:mode', { mode }); break; }
-      case 'mode1': case 'mode2': case 'mode3': case 'mode4': case 'mode5': { const mode = st.radio?.modes?.[name.at(-1) - 1]; if (st.radioOpen && mode) bus.emit('radio:mode', { mode }); else if (st.radioOpen && !licensed()) hints.call('licence'); else fumbled(); break; }
+      case 'mode1': case 'mode2': case 'mode3': case 'mode4': case 'mode5': { const mode = st.radio?.modes?.[name.at(-1) - 1]; if (st.radioOpen && mode) bus.emit('radio:mode', { mode }); else if (st.radioOpen && !licensed()) needExam(); else fumbled(); break; }
       case 'unknown': fumbled(); break;
       case 'pointer': if (st.radioOpen && !blocked()) { st.free = true; input.unlock(); showNow(); } break; // a click with the radio in the hand: show me the mouse
       case 'steer': if (st.free) { st.free = false; showNow(); } break;
@@ -571,7 +596,7 @@ export function createUI(bus, options = {}) {
     const r = st.radio;
     return { touch: st.devTouch, quiet: blocked() || !st.started || veil.classList.contains('on'), moving: input.moving, running: input.running, looked, idle, fumble: fumbles.length,
       locked: input.locked, free: st.free, pointer: !coarse.matches, prompt: !prompt.hidden && prompt.offsetParent !== null, target: !!st.target, way: st.target ? st.way?.length ?? 0 : 0, skip: !!st.way?.skip,
-      radio: st.radioOpen, needed: !!r?.needed, canSend: canSend(), busy: !!r?.busy, phase: r?.phase ?? 'idle', mode: r?.mode, modes: r?.modes?.length ?? 0, quality: r?.quality ?? 0, licensed: licensed(), covered: hint.classList.contains('covered') };
+      radio: st.radioOpen, needed: !!r?.needed, canSend: canSend(), busy: !!r?.busy, phase: r?.phase ?? 'idle', mode: r?.mode, modes: r?.modes?.length ?? 0, quality: r?.quality ?? 0, licensed: licensed(), minimap: minimap.el.classList.contains('on'), covered: hint.classList.contains('covered') };
   };
   const withKeys = (text) => pieces(text).map((t, i) => (i % 2 ? h('kbd', {}, t) : t)).filter((t) => t !== '');
   function showNow() { now.replaceChildren(...nowLine(situation()).map((t) => h('span', {}, ...withKeys(t)))); }
@@ -579,7 +604,7 @@ export function createUI(bus, options = {}) {
   function covered() {
     const a = hint.getBoundingClientRect();
     return [...hud.children, ...toasts.children, radio.querySelector('.onward')].some((e) => {
-      if (e === hint || e === layer || e === marker || e.hidden) return false;
+      if (e === hint || e === layer || e === marker || e.hidden || getComputedStyle(e).visibility === 'hidden') return false;
       const b = e.getBoundingClientRect();
       return b.width > 8 && b.height > 8 && b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top;
     });
@@ -657,16 +682,16 @@ export function createUI(bus, options = {}) {
   const ui = {
     root,
     /** Call once per frame (or less): player = {x, z, heading}; heading in radians, 0 = north, clockwise. */
-    update({ player, way, marker: m, clock: c, battery: b } = {}) {
+    update({ player, way, marker: m, clock: c, battery: b, indoors } = {}) {
       if (way !== undefined) st.way = way;
       if (m !== undefined) { marker.hidden = !m || blocked(); if (m) marker.style.transform = `translate(${m.x.toFixed(1)}px, ${m.y.toFixed(1)}px)`; }
-      if (player) { st.player = player; renderWay(); if (st.open === 'map') drawMap(); }
+      if (player) { st.player = player; renderWay(); if (st.open === 'map') drawMap(); minimap.update({ player, target: st.target, node: st.node, ready: st.started && !st.title && !st.cinema, show: settings.minimap && !blocked() && !indoors }); }
       if (c !== undefined) clock.textContent = c;
       if (b !== undefined) setBattery(b);
       renderHints();
     },
-    /** { places: [{id,name,x,z}], bounds, heightAt(x,z), roads: [[{x,z}, ...], ...] }, all optional */
-    setMapData(d) { map.setData(d); },
+    /** Ground, streets and houses, see sheet.js; all optional */
+    setMapData(d) { map.setData(d); minimap.setData(d); },
     get target() { return st.target; },
     cinema: {
       /** kind: 'opening' or 'closing', for the style. */
@@ -693,7 +718,7 @@ export function createUI(bus, options = {}) {
     get blocked() { return blocked(); },
     /** Nothing moves that anybody looks at: five pictures a second are enough. */
     get still() { return st.pause || st.open === 'map'; },
-    dispose() { stayAwake(false); input.dispose(); press(false); offs.forEach((f) => f()); root.remove(); },
+    dispose() { stayAwake(false); input.dispose(); minimap.dispose(); press(false); offs.forEach((f) => f()); root.remove(); },
   };
   ui.setCanContinue(!!options.canContinue);
   { let was = 'home'; try { was = sessionStorage.getItem('cq-page') ?? 'home'; } catch { /* private window */ } showPage(pages[was] ? was : 'home', false); }

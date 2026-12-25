@@ -153,7 +153,7 @@ export function createPeople(ctx, terrain) {
       // Rest axes of the spine chain: local x runs up the neck, local z is the nodding axis.
       for (const [name, k] of [['Spine2', 0.22], ['Neck', 0.32], ['Head', 0.46]]) p.bones[ix[name]].quaternion.multiply(tq.setFromAxisAngle(AX, p.headYaw * k)).multiply(tq.setFromAxisAngle(AZ, -p.headPitch * k));
     }
-    if (!p.sit && p.poseK > 0.01) armPose(p);
+    if (!p.sit && p.poseK > 0.01 && ARMS[p.pose0]) armPose(p);
     if (p.sit) sitDown(p); // last, the arms hang on the neck bone
   }
 
@@ -187,7 +187,7 @@ export function createPeople(ctx, terrain) {
     b[ix.Spine2].quaternion.multiply(tq.setFromAxisAngle(AZ, 0.014 * Math.sin(t * 1.7)));
   }
   // Arms towards something: over the fire, a cup, a radio at the mouth. Directions of upper arm and forearm in the space of the model, x outwards.
-  const ARMS = { warm: { L: [[0.20, -1, 0.42], [-0.10, 0.02, 1]], R: [[0.24, -1, 0.36], [-0.14, -0.02, 1]] }, cup: { R: [[0.16, -1, 0.22], [-0.42, 0.42, 1]] }, radio: { R: [[0.34, -0.85, 0.55], [-0.62, 1, 0.42]] }, greet: { R: [[0.62, -0.42, 0.42], [0.22, 1, 0.24]] }, fold: { L: [[0.10, -1, 0.34], [-1, 0.10, 0.52]], R: [[0.12, -1, 0.36], [-1, 0.22, 0.30]] } };
+  const ARMS = { warm: { L: [[0.20, -1, 0.42], [-0.10, 0.02, 1]], R: [[0.24, -1, 0.36], [-0.14, -0.02, 1]] }, cup: { R: [[0.16, -1, 0.22], [-0.42, 0.42, 1]] }, radio: { R: [[0.34, -0.85, 0.55], [-0.62, 1, 0.42]] }, listen: { R: [[0.20, -1, 0.30], [-0.48, 0.55, 0.9]] }, text: { R: [[0.16, -1, 0.26], [-0.46, 0.50, 1]] }, greet: { R: [[0.62, -0.42, 0.42], [0.22, 1, 0.24]] }, fold: { L: [[0.10, -1, 0.34], [-1, 0.10, 0.52]], R: [[0.12, -1, 0.36], [-1, 0.22, 0.30]] } };
   function armPose(p) {
     const ix = anims.index, h = p.m.head, t = p.life ?? 0, k0 = p.poseK * p.poseK * (3 - 2 * p.poseK), world = (n, o) => { o.identity(); const c = []; for (let i = ix[n]; i >= 0; i = anims.parents[i]) c.push(i); while (c.length) o.multiply(p.bones[c.pop()].quaternion); return o; };
     for (const side of ['L', 'R']) {
@@ -199,10 +199,11 @@ export function createPeople(ctx, terrain) {
       const hand = p.bones[ix[`${side}_Hand`]].quaternion; hand.slerp(qa.identity(), k0 * 0.8);
     }
   }
-  const PROPS = { cup: cupProp, radio: radioProp };
+  const PROPS = { cup: cupProp, radio: radioProp, listen: receiverProp, text: phoneProp };
+  const TURN = { radio: [-0.15, 2.7, 0.35], listen: [0, 0.35, -0.08], text: [0.75, Math.PI, 0] };
   function propUpdate(p) { // held things follow the hand, upright
     const kind = p.poseK > 0.25 && PROPS[p.pose0] ? p.pose0 : null; if ((p.propKind ?? null) !== kind) { if (p.prop) { p.root.remove(p.prop); p.prop = null; } p.propKind = kind; if (kind) { p.prop = new THREE.Mesh(PROPS[kind](), p.room ? warmGear(p.room) : gearMat); p.root.add(p.prop); } }
-    if (!p.prop) return; p.root.updateMatrixWorld(true); const ix = anims.index; va.setFromMatrixPosition(p.bones[ix.R_Hand].matrixWorld); vb.setFromMatrixPosition(p.bones[ix.R_Forearm].matrixWorld); p.root.worldToLocal(va); p.root.worldToLocal(vb); vn.copy(va).sub(vb).normalize(); p.prop.position.copy(va).addScaledVector(vn, 0.085); p.prop.position.x += kind === 'cup' ? 0.035 : 0.03; p.prop.position.z += 0.012; p.prop.rotation.set(kind === 'radio' ? -0.15 : 0, kind === 'radio' ? 2.7 : 0, kind === 'radio' ? 0.35 : 0);
+    if (!p.prop) return; p.root.updateMatrixWorld(true); const ix = anims.index; va.setFromMatrixPosition(p.bones[ix.R_Hand].matrixWorld); vb.setFromMatrixPosition(p.bones[ix.R_Forearm].matrixWorld); p.root.worldToLocal(va); p.root.worldToLocal(vb); vn.copy(va).sub(vb).normalize(); p.prop.position.copy(va).addScaledVector(vn, 0.085); p.prop.position.x += kind === 'cup' ? 0.035 : 0.03; p.prop.position.z += 0.012; p.prop.rotation.set(...(TURN[kind] ?? [0, 0, 0]));
   }
 
   function placeRoot(p) {
@@ -218,8 +219,8 @@ export function createPeople(ctx, terrain) {
   function walkTo(id, x, z, onDone) { const p = people.get(id); if (!p) return; p.target = { x, z }; p.onDone = onDone ?? null; }
   function sit(id, height) { const p = people.get(id); if (p) p.sit = height; }
   function setHidden(id, on) { const p = people.get(id); if (p) p.hidden = on; }
-  /** 'warm', 'cup', 'radio', 'fold', 'greet' or null. */
-  function setPose(id, pose) { const p = people.get(id); if (p) p.wish = pose; }
+  /** 'warm', 'cup', 'radio' (PMR set at the mouth), 'listen' (broadcast receiver), 'text' (phone with a mesh tag), 'fold', 'greet' or null. */
+  function setPose(id, pose) { const p = people.get(id); if (p) p.wish = ARMS[pose] ? pose : null; }
   function hold(id, on) { const p = people.get(id); if (p) p.held = on; }
   function face(id, angle) { const p = people.get(id); if (p) p.want = angle; }
   function lookAt(id, on = true) { const p = people.get(id); if (p) p.look = on; }
@@ -368,9 +369,14 @@ function setBlob(mesh, i, p, terrain, x, z, w, l) {
 
 // Small things in hands, built once.
 const tint = (g, hex) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const k = new THREE.Color(hex), a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i += 3) a.set([k.r, k.g, k.b], i); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
-let cupGeo = null, radioGeo = null;
+let cupGeo = null, radioGeo = null, receiverGeo = null, phoneGeo = null;
 function cupProp() { return (cupGeo ??= mergeGeometries([tint(new THREE.CylinderGeometry(0.041, 0.035, 0.092, 14, 1, true), 0xb8452a), tint(new THREE.CircleGeometry(0.036, 14).rotateX(-Math.PI / 2).translate(0, 0.036, 0), 0x3a1c0c), tint(new THREE.TorusGeometry(0.024, 0.006, 5, 10).translate(-0.05, 0, 0), 0xb8452a)])); }
-function radioProp() { return (radioGeo ??= mergeGeometries([tint(new THREE.BoxGeometry(0.056, 0.115, 0.032), 0x17191b), tint(new THREE.CylinderGeometry(0.0055, 0.007, 0.13, 7).translate(-0.017, 0.12, 0), 0x0d0e0f), tint(new THREE.CylinderGeometry(0.008, 0.008, 0.016, 8).translate(0.012, 0.065, 0), 0x2a2d30), tint(new THREE.BoxGeometry(0.036, 0.022, 0.002).translate(0, 0.028, 0.017), 0xb8c45a), tint(new THREE.BoxGeometry(0.038, 0.034, 0.002).translate(0, -0.022, 0.017), 0x303438)])); }
+/** The small PMR set of the helpers: 56 x 100 x 30 mm, yellow, stub antenna. */
+function radioProp() { return (radioGeo ??= mergeGeometries([tint(new THREE.BoxGeometry(0.056, 0.100, 0.030), 0xc98a14), tint(new THREE.BoxGeometry(0.044, 0.080, 0.002).translate(0, 0.001, 0.0155), 0x1b1e20), tint(new THREE.CylinderGeometry(0.0058, 0.0085, 0.05, 8).translate(-0.0165, 0.075, 0), 0x121416), tint(new THREE.CylinderGeometry(0.007, 0.007, 0.011, 8).translate(0.0135, 0.0555, 0), 0x22262a), tint(new THREE.BoxGeometry(0.026, 0.018, 0.002).translate(0, 0.026, 0.0165), 0xb4c878)])); }
+/** The battery radio of the man on the street: broadcast, 170 x 95 x 45 mm, handle and telescopic antenna. It only receives. */
+function receiverProp() { return (receiverGeo ??= mergeGeometries([tint(new THREE.BoxGeometry(0.17, 0.095, 0.045), 0x7a2f25), tint(new THREE.BoxGeometry(0.085, 0.078, 0.003).translate(-0.036, 0, 0.0235), 0x2a2826), tint(new THREE.BoxGeometry(0.066, 0.024, 0.003).translate(0.044, 0.022, 0.0235), 0xe8d9a8), tint(new THREE.CylinderGeometry(0.011, 0.011, 0.008, 12).rotateX(Math.PI / 2).translate(0.03, -0.022, 0.025), 0xc9c4b6), tint(new THREE.CylinderGeometry(0.011, 0.011, 0.008, 12).rotateX(Math.PI / 2).translate(0.058, -0.022, 0.025), 0xc9c4b6), tint(new THREE.TorusGeometry(0.07, 0.005, 5, 14, Math.PI).scale(1, 0.5, 1).translate(0, 0.045, 0), 0x2a2826), tint(new THREE.CylinderGeometry(0.0015, 0.0025, 0.32, 6).translate(0, 0.16, 0).rotateZ(0.45).translate(-0.075, 0.045, -0.015), 0xb9bdc0)])); }
+/** Phone in the hand, the mesh tag hangs from it: the phone shows what the tag receives. */
+function phoneProp() { return (phoneGeo ??= mergeGeometries([tint(new THREE.BoxGeometry(0.074, 0.152, 0.008), 0x17191b), tint(new THREE.BoxGeometry(0.066, 0.138, 0.001).translate(0, 0, 0.0045), 0x2f9c8d), tint(new THREE.BoxGeometry(0.059, 0.092, 0.0075).translate(0.012, -0.01, -0.0085), 0x26303a)])); }
 
 // Plain cardboard box for the carry action.
 function carryBox() {

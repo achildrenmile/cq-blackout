@@ -7,7 +7,7 @@ import { LICENCE } from './help.js';
  * The situation c, filled in by ui.js:
  * touch, quiet (dialog, map, pause, film: no hints), moving, running, looked (pixels since the last call), idle (seconds without walking and looking),
  * locked, free (the player asked for the mouse pointer), pointer (there is a mouse), prompt, target, way (metres), skip,
- * radio (open), needed, canSend, busy, phase, mode, modes, quality, licensed, fumble (keys without effect in the last seconds), covered (something lies over the hint)
+ * radio (open), needed, canSend, busy, phase, mode, modes, quality, licensed, minimap (the small map is on the screen), fumble (keys without effect in the last seconds), covered (something lies over the hint)
  */
 const reading = (c) => c.phase === 'readback' && !c.busy;
 const free = (c) => !c.radio && !c.prompt;
@@ -29,7 +29,7 @@ export const HINTS = [
   { id: 'lost', after: 15, again: true, when: (c) => free(c) && c.target && c.way > 8 && c.idle > 1, pc: 'Der gelbe Pfeil oben links zeigt dir den Weg. [M] öffnet die Karte.', touch: 'Der gelbe Pfeil oben links zeigt dir den Weg. Die Karte ist oben rechts.' },
   { id: 'run', after: 5, when: (c) => free(c) && c.moving && c.way > 40, pc: 'Halte [Umschalt], dann läufst du.', touch: 'Schieb den linken Daumen weiter hinaus, dann läufst du.' },
   { id: 'skip', after: 12, when: (c) => free(c) && c.moving && c.skip, pc: 'Ist dir der Weg zu weit? [G] bringt dich fast bis hin.', touch: 'Ist dir der Weg zu weit? Tipp oben links auf „Weg abkürzen“.' },
-  { id: 'map', after: 25, when: (c) => free(c) && c.moving && c.way > 60, pc: '[M] zeigt dir auf der Karte, wo du bist.', touch: 'Die Karte oben rechts zeigt dir, wo du bist.' },
+  { id: 'map', after: 25, when: (c) => free(c) && c.moving && c.way > 60, pc: (c) => (c.minimap ? 'Die kleine Karte zeigt dir, wo du bist. [M] macht sie groß.' : '[M] zeigt dir auf der Karte, wo du bist.'), touch: (c) => (c.minimap ? 'Tipp auf die kleine Karte, dann wird sie groß.' : 'Die Karte oben rechts zeigt dir, wo du bist.') },
 ];
 const BY_ID = Object.fromEntries(HINTS.map((e) => [e.id, e]));
 const HOLD = 14, REST = 45, TIMES = 3, GAP = 1; // seconds on screen, seconds until the same one may come again, times a visit, seconds between two

@@ -10,7 +10,7 @@
 //   places,                   optional: [{ id, name, x, z }] for objective targets
 // }
 import { climate } from '../core/climate.js';
-import { HANDHELD, OPERATORS, operatorOf } from '../radio/operators.js';
+import { HANDHELD, KIT, OPERATORS, operatorOf } from '../radio/operators.js';
 import { toLocal } from '../core/geo.js';
 import { ASIDES, DIALOGS, FIELDS, NAMES, REQUESTS, SUMMARY } from './day1-content.js';
 
@@ -28,7 +28,7 @@ const clone = (v) => JSON.parse(JSON.stringify(v));
 
 function fresh() {
   return {
-    v: 1, state: 'intro', operator: 'free', forAll: false, contacts: [], beds: false, started: false, elapsed: 0, mode: 'pmr', text: '', battery: 100,
+    v: 1, state: 'intro', operator: 'free', forAll: false, contacts: [], beds: false, started: false, elapsed: 0, mode: 'pmr', text: '', battery: 100, cells: {},
     modal: null, queue: [], timers: [],
     req: Object.fromEntries(Object.keys(REQUESTS).map((id) => [id, { status: 'new', values: {}, asked: [], slipped: false }])),
     tx: { id: null, phase: 'idle', busy: false, heard: null, hint: null },
@@ -289,7 +289,9 @@ export function createDay1(api) {
   };
 
   // ---- transmission -----------------------------------------------------
-  function transmit(action, text) { s.tx.busy = true; if (!s.used.includes(s.mode)) s.used.push(s.mode); s.battery = Math.max(20, s.battery - 0.7); after(T.transmit, action); radio(text); }
+  /** Every device has its own battery; `s.battery` is that of the device in the hand. Older saves know only that one. */
+  function drain(device, amount) { s.cells[device] = Math.max(20, (s.cells[device] ?? 100) - amount); s.battery = s.cells[HANDHELD[s.mode].device] ?? 100; }
+  function transmit(action, text) { s.tx.busy = true; if (!s.used.includes(s.mode)) s.used.push(s.mode); drain(HANDHELD[s.mode].device, s.mode === 'cb' ? 1.4 : 0.7); after(T.transmit, action); radio(text); }
   /** Ends a transmission. Without a path there is only noise, and never an acknowledgement. */
   function check() {
     const { tx } = s;
@@ -438,7 +440,7 @@ export function createDay1(api) {
       case 'form:submit': submit(event.requestId, event.values); break;
       case 'radio:mode':
         if (modes().includes(event.mode) && !s.tx.busy && event.mode !== s.mode) {
-          s.mode = event.mode;
+          s.mode = event.mode; drain(HANDHELD[s.mode].device, 0);
           if (s.tx.phase === 'message') s.tx = { id: null, phase: 'idle', busy: false, heard: null, hint: null };
           quality = route().quality;
           if (s.state === 'send2') objective();
@@ -473,7 +475,7 @@ export function createDay1(api) {
   function update(dt) {
     if (!s.started || !(dt > 0)) return;
     s.elapsed += dt;
-    s.battery = Math.max(20, s.battery - dt * 0.02);
+    drain('pmr', dt * 0.02); if (HANDHELD[s.mode].device !== 'pmr') drain(HANDHELD[s.mode].device, dt * 0.02); // PMR always listens
     const c = clock();
     if (c !== lastClock) { lastClock = c; bus.emit('clock', { text: c }); }
     if (s.state === 'done') return;
@@ -521,6 +523,7 @@ export function createDay1(api) {
     s = { ...fresh(), ...clone(data), started: true };
     s.operator = operatorOf(s.operator); if (!Array.isArray(s.contacts)) s.contacts = [];
     if (!modes().includes(s.mode)) s.mode = 'pmr';
+    if (!data.cells) s.cells = Object.fromEntries(Object.keys(KIT).map((id) => [id, s.battery]));
     closing = 0; goal = '';
     // Saves from before the closing scene: there the help came one by one, in dialogs that no longer exist.
     if (!Array.isArray(s.used)) s.used = [];

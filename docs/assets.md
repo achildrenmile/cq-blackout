@@ -151,3 +151,17 @@ No file was taken over and no photograph copied. The buildings are generated in 
 Looks (only looked at, on Wikimedia Commons): categories "Stadthauptpfarrkirche hl. Egid, Klagenfurt", "Klagenfurt Cathedral", "Landhaus Klagenfurt"; files "Klagenfurt Landhaus Grundriss.png" (place of the two towers), "Kreuzberglkirche, Klagenfurt 1.jpg", "Klagenfurt - Lindwurm-2.jpg", and photographs of Alter Platz and of street signs in Klagenfurt (dark blue enamel, white letters, white line). Also de.wikipedia.org/wiki/Landhaus_Klagenfurt and /Kreuzberglkirche.
 
 House types (`src/world/stock.js`) are a rule, not a survey: footprint, height and distance to Neuer Platz decide between old town front, plain block and villa. The colour of a single house is not the real one, except for the landmarks. The Leuchtturm is invented and carries no number.
+
+## Radio devices
+
+Built in code (`src/world/devices.js`, `src/world/hand-mesh.js`, props in `src/world/interior-geo.js` and `src/people/people.js`). They are no copies of a product and carry no names or logos. Only sizes and the usual layout come from real devices; no picture or model was taken over.
+
+| Device | Size in the game (mm) | Orientation for the size |
+|---|---|---|
+| PMR446 handheld | 56 x 100 x 30, fixed 50 mm antenna, 0.5 W | common PMR sets, 58 x 100 x 33 and 60 x 113 x 27 |
+| Mesh device (LoRa) | 72 x 115 x 20, screen 320 x 240, trackball, keyboard, 22 dBm | LILYGO T-Deck Plus, https://www.cnx-software.com/2024/08/30/lilygo-t-deck-plus-a-blackberry-like-esp32-s3-devkit-with-qwerty-keyboard-trackball-lora-gps-battery-and-more/ |
+| Mesh tag beside a phone | 59 x 92 x 7.5 | WisMesh Tag, https://docs.rakwireless.com/product-categories/meshtastic/wismesh-tag/overview |
+| CB handheld | 70 x 140 x 32, 250 mm antenna, 4 W FM | Midland Alan 42 DS, https://www.thomann.de/gr/midland_alan_42_ds.htm |
+| 2 m / 70 cm handheld | 52.5 x 104.5 x 31, 170 mm antenna, 5 W | Yaesu FT-65, https://www.rigpix.com/yaesu/ft65re_manual.pdf |
+
+The antenna lengths are estimates from pictures.

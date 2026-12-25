@@ -45,6 +45,7 @@
 .cq-ui .battery { white-space: nowrap; display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
 .cq-ui .cell { width: 26px; height: 13px; border: 1.5px solid var(--muted); border-radius: 3px; padding: 1.5px; }
 .cq-ui .cell i { display: block; height: 100%; background: var(--text); }
+.cq-ui .battery .of { display: grid; } .cq-ui .battery .of .icon { width: 17px; height: 17px; }
 .cq-ui .battery.low .cell i { background: var(--accent); }
 .cq-ui .tools { display: flex; gap: 6px; }
 .cq-ui .tool { position: relative; min-width: 48px; padding: 0 11px; display: flex; align-items: center; justify-content: center; gap: 7px; background: #14181ae0; border-color: transparent; }
@@ -78,10 +79,29 @@
 /* Overlays own the screen: nothing of the HUD may cover or shine through them. */
 .cq-ui.blocked :is(.radio, .prompt, .toasts, .skip), .cq-ui.on-title .hud { visibility: hidden; }
 
+/* Small map (minimap.js): PC bottom left. On glass the stick is there, so it hangs under the tools and makes room for the radio. */
+.cq-ui .minimap { position: absolute; left: var(--l); bottom: var(--b); width: clamp(180px, 28vh, 270px); aspect-ratio: 1; padding: 0; overflow: hidden; background: #d9cfb7; border: 2px solid #14181a; border-radius: 4px; box-shadow: 0 2px 10px #000a; opacity: 0; visibility: hidden; }
+.cq-ui .minimap.on { opacity: 1; visibility: visible; }
+.cq-ui.blocked .minimap { visibility: hidden; }
+.cq-ui .minimap canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cq-ui .minimap .fold { position: absolute; inset: 0; background: linear-gradient(90deg, #0000 49.4%, #0002 50%, #fff3 50.6%, #0000 53%), linear-gradient(0deg, #0000 49.4%, #0002 50%, #fff3 50.6%, #0000 53%), radial-gradient(ellipse at center, #0b0f1200 45%, #0b0f1255 100%); }
+.cq-ui .minimap .open { position: absolute; right: 5px; bottom: 5px; padding: 3px 6px; border-radius: 4px; background: #14181ae0; font-size: 12px; line-height: 1.2; }
+.cq-ui.touch .minimap { left: auto; bottom: auto; right: var(--r); top: calc(var(--t) + 118px); width: 150px; }
+.cq-ui.touch .minimap .open, .cq-ui.touch.radio-open .minimap { display: none; }
+@media (max-width: 640px) { .cq-ui.touch .minimap { top: auto; bottom: calc(var(--b) + 190px); width: 112px; } .cq-ui.radio-open .minimap { display: none; } }
+@media (max-height: 480px) { .cq-ui.touch .minimap { bottom: auto; top: calc(var(--t) + 56px); width: auto; height: min(118px, calc(100% - var(--t) - var(--b) - 236px)); min-height: 0; } }
+@media (max-height: 325px) { .cq-ui.touch .minimap { display: none; } }
+
 /* Handheld radio */
 .cq-ui .radio { position: absolute; right: var(--r); bottom: var(--b); width: 360px; max-height: calc(100% - var(--t) - var(--b) - 118px); display: flex; flex-direction: column; gap: 10px; padding: 8px 14px 14px; background: var(--panel); border: 1px solid var(--edge); border-radius: 16px 16px 10px 10px; pointer-events: auto; }
 .cq-ui .antenna { position: absolute; left: 26px; bottom: 100%; width: 14px; height: 52px; background: var(--panel); border: 1px solid var(--edge); border-bottom: 0; border-radius: 7px 7px 0 0; }
-.cq-ui .radio header { display: flex; align-items: center; justify-content: space-between; flex: none; }
+.cq-ui .radio header { display: flex; align-items: center; gap: 10px; flex: none; }
+.cq-ui .radio .dev { flex: 1; min-width: 0; line-height: 1.2; } .cq-ui .radio .dev b { display: block; } .cq-ui .radio .dev small { font-size: 13px; color: var(--muted); }
+.cq-ui .call { color: var(--dev); font-weight: 650; letter-spacing: .03em; } .cq-ui .dev small .call { margin-right: 8px; }
+.cq-ui .dev-icon .icon { display: block; width: 34px; height: 34px; stroke-width: 1.6; color: var(--dev); } .cq-ui .dev-line { display: none; }
+.cq-ui .radio { --dev: #f0b23c; } .cq-ui .radio[data-device=mesh] { --dev: #4fc4b2; } .cq-ui .radio[data-device=cb] { --dev: #f0853a; } .cq-ui .radio[data-device=ham] { --dev: #7db4ee; }
+.cq-ui .radio .antenna { display: none; }
+.cq-ui .radio-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; overflow-y: auto; min-height: 0; padding: 2px; margin: -2px; }
 .cq-ui .onward { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 8px 12px; white-space: nowrap; }
 .cq-ui .now { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; min-height: 22px; font-size: 14px; line-height: 1.5; color: var(--muted); gap: 2px 14px; }
 .cq-ui .now span { white-space: nowrap; }
@@ -92,20 +112,26 @@
 /* Hints: one at a time at the lower edge, on phones over the left thumb. Whatever lies there hides them (ui.js). */
 .cq-ui .hint { position: absolute; left: 50%; bottom: var(--b); transform: translateX(-50%); width: max-content; max-width: min(620px, calc(100% - 32px)); padding: 9px 16px; border-radius: 6px; border-bottom: 3px solid var(--accent); background: #14181af2; font-weight: 550; line-height: 1.5; text-align: center; text-wrap: balance; }
 .cq-ui .hint.covered, .cq-ui.blocked .hint { visibility: hidden; }
-.cq-ui.radio-open .hint { left: calc((100% - 372px - var(--r)) / 2); max-width: min(560px, calc(100% - 440px)); }
+.cq-ui { --map: calc(var(--l) + clamp(180px, 28vh, 270px) + 16px); } /* what the small map takes on a PC */
+.cq-ui:not(.touch) .hint { max-width: min(620px, calc(100% - 2 * var(--map))); }
+.cq-ui.radio-open:not(.touch) .hint { left: calc((100% - 376px - var(--r) + var(--map)) / 2); max-width: min(560px, calc(100% - 376px - var(--r) - var(--map))); }
 .cq-ui.touch .hint { left: var(--l); transform: none; bottom: calc(var(--b) + 150px); max-width: min(300px, calc(100% - 380px)); padding: 8px 14px; font-size: 15px; line-height: 1.35; text-align: left; }
-.cq-ui .radio-body { display: grid; gap: 10px; overflow-y: auto; min-height: 0; padding: 2px; margin: -2px; }
 .cq-ui .display { background: #0c0f10; border-radius: 6px; padding: 10px 12px; }
 .cq-ui .meter { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--muted); }
 .cq-ui .bars { display: flex; align-items: flex-end; gap: 3px; height: 20px; }
 .cq-ui .bars i { width: 7px; height: calc(30% + var(--n, 0) * 7%); background: #333c40; border-radius: 1px; }
 .cq-ui .bars i:nth-child(2) { --n: 1; } .cq-ui .bars i:nth-child(3) { --n: 2; } .cq-ui .bars i:nth-child(4) { --n: 3; } .cq-ui .bars i:nth-child(5) { --n: 4; }
 .cq-ui .bars i:nth-child(6) { --n: 5; } .cq-ui .bars i:nth-child(7) { --n: 6; } .cq-ui .bars i:nth-child(8) { --n: 7; } .cq-ui .bars i:nth-child(9) { --n: 8; } .cq-ui .bars i:nth-child(10) { --n: 9; }
-.cq-ui .bars i.on { background: var(--accent); }
+.cq-ui .bars i.on { background: var(--dev); }
 .cq-ui .radio-text { margin-top: 8px; min-height: 2.9em; }
 .cq-ui .segment { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
-.cq-ui .modes { display: flex; gap: 6px; }
-.cq-ui .modes button { flex: 1 1 0; }
+.cq-ui .modes { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px; }
+.cq-ui .modes .group { position: relative; } .cq-ui .modes .group p { font-size: 12px; line-height: 15px; margin: 0 0 5px; padding-bottom: 2px; white-space: nowrap; color: var(--muted); border-bottom: 2px solid #f0b23c99; } .cq-ui .modes .group[data-group=ham] p { border-color: #7db4ee99; } .cq-ui .modes .group p b { display: block; font-size: 13px; color: var(--text); font-weight: 650; }
+.cq-ui .modes .own { position: absolute; right: 0; top: 0; } .cq-ui .modes .own .icon { width: 17px; height: 17px; }
+.cq-ui .keys-of { display: flex; gap: 5px; } .cq-ui .keys-of button { flex: 1 1 0; min-width: 0; font-size: 15px; } .cq-ui .keys-of span { display: flex; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; } .cq-ui .keys-of .icon { width: 16px; height: 16px; flex: none; stroke-width: 1.8; }
+.cq-ui .modes [data-group=ham] .icon { color: #7db4ee; } .cq-ui .modes [data-group=free] .icon { color: #f0b23c; }
+.cq-ui .modes .locked { color: var(--muted); background: none; border-style: dashed; } .cq-ui .modes .locked .icon { color: inherit; } .cq-ui .modes .locked small { font-size: 12px; }
+.cq-ui .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .cq-ui .pair button { padding: 8px; } @media (max-height: 480px) { .cq-ui .pair { display: contents; } }
 .cq-ui .segment small { display: block; font-size: 12px; font-weight: 400; line-height: 1.25; color: var(--muted); }
 .cq-ui .modes button { padding: 6px 2px; line-height: 1.2; }
 .cq-ui .modes small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
@@ -123,6 +149,11 @@
 .cq-ui .answer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .cq-ui .answer button { padding: 8px; line-height: 1.2; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .cq-ui .ptt { flex: none; min-height: 68px !important; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--accent) !important; border-color: var(--accent) !important; color: var(--on-accent) !important; touch-action: none !important; }
+.cq-ui .ptt .icon { display: none; }
+/* The text device: a message in a bubble and a key to send, instead of a talk key */
+.cq-ui .radio[data-device=mesh] .display { background: #0c1719; border: 1px solid #2b5653; } .cq-ui .radio[data-device=mesh] .ptt { border-radius: 26px; background: var(--dev) !important; border-color: var(--dev) !important; color: #06201d !important; } .cq-ui .radio[data-device=mesh] .ptt .icon { display: block; }
+.cq-ui .radio[data-device=mesh] .ptt[aria-disabled='true'] { background: var(--raised) !important; border-color: var(--edge) !important; color: var(--muted) !important; }
+.cq-ui .radio-text[data-from=me], .cq-ui .radio-text[data-from=them] { min-height: 0; width: fit-content; max-width: 92%; padding: 6px 11px; border-radius: 11px 11px 11px 3px; background: #2b383c; } .cq-ui .radio-text[data-from=me] { margin-left: auto; border-radius: 11px 11px 3px 11px; background: #1f6a62; }
 .cq-ui .ptt kbd { color: inherit; border-color: currentColor; }
 .cq-ui .ptt.down { background: #c9841f !important; }
 .cq-ui .ptt[aria-disabled='true']:not(.down) { background: var(--raised) !important; border-color: var(--edge) !important; color: var(--muted) !important; cursor: default; }
@@ -140,7 +171,7 @@
 .cq-ui .sheet { position: absolute; inset: 0; z-index: 2; display: flex; padding: var(--t) var(--r) var(--b) var(--l); }
 .cq-ui .credits { padding: 0 18px 20px; display: grid; gap: 8px; user-select: text; -webkit-user-select: text; }
 .cq-ui .credits h3 { margin-top: 10px; }
-.cq-ui .help dl { display: grid; grid-template-columns: minmax(84px, max-content) 1fr; gap: 6px 16px; margin: 0; } .cq-ui .help dt { font-weight: 600; color: #ffcf8a; } .cq-ui .help dd { margin: 0; }
+.cq-ui .help dl { display: grid; grid-template-columns: minmax(84px, max-content) minmax(0, 1fr); gap: 6px 16px; margin: 0; } .cq-ui .help dt { font-weight: 600; color: #ffcf8a; } .cq-ui .help dd { margin: 0; }
 .cq-ui .beta { display: inline-block; margin-left: 12px; padding: 1px 9px 2px; font-size: .72em; letter-spacing: .06em; color: #14100a; background: #ffb44a; border-radius: 4px; vertical-align: .1em; }
 
 /* Title */
@@ -229,7 +260,9 @@
 .cq-ui .log b { font-weight: 600; font-size: 15px; }
 .cq-ui .log .state { color: var(--muted); font-size: 15px; text-align: right; }
 .cq-ui .empty { padding: 4px 18px 22px !important; color: var(--muted); }
-.cq-ui .map .box { max-width: 940px; height: 100%; max-height: 720px; }
+.cq-ui .map .box { max-width: 1040px; height: 100%; max-height: 820px; }
+.cq-ui .map .box > header span { flex: 1; text-align: left; color: var(--text); } .cq-ui .map .shut { flex: none; margin-right: -8px; }
+@media (max-height: 480px) { .cq-ui .map .shut { min-height: 40px; padding: 4px 14px; } }
 .cq-ui canvas { flex: 1; width: 100%; min-height: 0; height: 0; display: block; }
 .cq-ui .pause .box { max-width: 420px; }
 .cq-ui .pause .stack { padding: 0 18px 18px; overflow-y: auto; }
@@ -278,8 +311,8 @@
   .cq-ui .toasts { top: calc(var(--t) + 142px); }
   .cq-ui .radio { left: 0; right: 0; bottom: 0; width: auto; max-height: 68%; border-width: 1px 0 0; border-radius: 16px 16px 0 0; padding: 4px var(--r) var(--b) var(--l); }
   .cq-ui.radio-open :is(.stick, .action, .prompt) { display: none !important; }
-  .cq-ui.touch .hint { max-width: calc(100% - var(--l) - var(--r)); bottom: calc(var(--b) + 216px); }
-  .cq-ui.radio-open .hint { left: var(--l); right: var(--r); width: auto; max-width: none; transform: none; bottom: calc(68% + 44px); }
+  .cq-ui.touch .hint { max-width: calc(100% - var(--l) - var(--r) - 124px); bottom: calc(var(--b) + 190px); } /* the small map is on the right */
+  .cq-ui.touch.radio-open .hint { left: var(--l); right: var(--r); width: auto; max-width: none; transform: none; bottom: calc(68% + 44px); }
   .cq-ui .antenna { height: 34px; }
   .cq-ui .cols { grid-template-columns: 1fr; gap: 16px; }
   .cq-ui .log li { grid-template-columns: 46px 1fr; }
@@ -313,11 +346,13 @@
   .cq-ui .antenna { display: none; }
   .cq-ui .radio { padding-top: 8px; }
   .cq-ui .radio header { position: absolute; z-index: 1; right: calc(100% + 10px); bottom: var(--b); } /* beside the radio, where the right thumb is */
-  .cq-ui .radio header b { display: none; }
   .cq-ui .onward { min-height: 52px; background: #2a3236f2; }
-  .cq-ui .bars { gap: 2px; } .cq-ui .bars i { width: 5px; }
+  .cq-ui .radio-text[data-from=me], .cq-ui .radio-text[data-from=them] { padding: 3px 9px; max-width: 100%; }
+  .cq-ui .radio header :is(.dev, .dev-icon) { display: none; } .cq-ui .dev-line { display: block; font-size: 13px; line-height: 16px; margin: 0 0 2px; color: var(--dev); }
+  .cq-ui .modes .group p { margin-bottom: 4px; line-height: 14px; } .cq-ui .modes button { min-height: 44px; padding: 3px 2px; line-height: 1.15; } .cq-ui .radio-text { font-size: 15px; line-height: 1.3; } .cq-ui .messages button { min-height: 44px; padding: 5px 12px; } .cq-ui .radio .display { padding: 7px 11px; } .cq-ui .meter { line-height: 16px; }
+  .cq-ui .bars { gap: 2px; height: 14px; } .cq-ui .bars i { width: 5px; }
   .cq-ui .radio-text { min-height: 0; margin-top: 4px; }
-  .cq-ui .ptt { min-height: 60px !important; }
+  .cq-ui .ptt { min-height: 50px !important; }
   .cq-ui.radio-open :is(.action, .prompt) { display: none !important; }
   .cq-ui.radio-open .toasts { left: calc((100% - 340px) / 2); width: calc(100% - 380px); }
   .cq-ui .radio.reading { width: 440px; }

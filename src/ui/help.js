@@ -3,10 +3,10 @@
 export const LICENCE = {
   intro: 'Es gibt zwei Arten von Funk. Die eine darf jeder benutzen, die andere nur, wer eine Prüfung gemacht hat.',
   free: { name: 'Jedermannfunk: PMR, CB und Mesh', about: 'Darf jeder, ohne Prüfung, mit zugelassenen Geräten.', devices: [
-    ['PMR', 'Kleines Handgerät für Haus, Straße und Nachbarn.'], ['CB', 'Am besten mit einer Antenne am Auto oder am Dach. Als Handgerät kommt es kaum weiter als PMR.'], ['Mesh', 'Kurze Texte. Boxen auf Dächern und Bergen geben sie weiter.'],
+    ['PMR-Gerät', 'Kleines Handgerät für Haus, Straße und Nachbarn.'], ['CB-Gerät', 'Am besten mit einer Antenne am Auto oder am Dach. Als Handgerät kommt es kaum weiter als PMR.'], ['Mesh-Gerät', 'Kurze Texte. Boxen auf Dächern und Bergen geben sie weiter.'],
   ] },
   ham: { name: 'Amateurfunk', about: 'Nur mit Prüfung, Bewilligung und eigenem Rufzeichen. Dafür mehr Leistung, Relais am Berg, Kurzwelle und Satellit.', devices: [
-    ['2 m, 70 cm', 'Handfunkgerät für Stadt und Umgebung.'], ['Am Funktisch', 'Kurzwelle bis in andere Länder, Funk über einen Satelliten und Morsen.'],
+    ['Amateurfunk-Handgerät', '2 m und 70 cm, für Stadt und Umgebung.'], ['Am Funktisch', 'Kurzwelle bis in andere Länder, Funk über einen Satelliten und Morsen.'],
   ], more: ['Funkamateure reden sonst nur untereinander. Im Notfall dürfen sie auch Meldungen für andere weitergeben.', 'Im Amateurfunk nennt jeder sein Rufzeichen, am Anfang und am Ende. Bei PMR, CB und Mesh gibt es keines. Die Rufzeichen im Spiel sind erfunden.'] },
   all: ['Am Funk hört jeder mit. Sag nur, was nötig ist.', 'Feuerwehr, Rettung und Polizei haben ihren eigenen Funk. Der gehört nur ihnen.'],
   hint: {
@@ -36,7 +36,7 @@ export const HELP = [
   [LICENCE.ham.name, [LICENCE.ham.about], LICENCE.ham.devices, LICENCE.ham.more],
   ['Für jeden Funk gilt', LICENCE.all],
   ['Wenn etwas nicht klappt', null, [
-    ['Kein Ton', 'Tipp oder klick einmal ins Bild. Schau dann, ob der Ton im Spiel, im Browser-Tab oder am Gerät aus ist.'], ['Es ruckelt', 'Stell die Grafik auf „Niedrig“ und schließ andere Tabs.'], ['Keine Maus im Bild', 'Klick ins Bild oder drück W, dann schaust du dich wieder um.'], ['Kein Weg', 'Der gelbe Pfeil zeigt den Weg. Mit „Weg abkürzen“ bist du gleich fast dort.'], ['Weitermachen', 'Das Spiel merkt sich deinen Stand in diesem Browser. „Fortsetzen“ steht im Menü.'], ['Tipps', 'In der Pause kannst du sie ausschalten oder noch einmal von vorn zeigen lassen.'],
+    ['Kein Ton', 'Tipp oder klick einmal ins Bild. Schau dann, ob der Ton im Spiel, im Browser-Tab oder am Gerät aus ist.'], ['Es ruckelt', 'Stell die Grafik auf „Niedrig“ und schließ andere Tabs.'], ['Keine Maus im Bild', 'Klick ins Bild oder drück W, dann schaust du dich wieder um.'], ['Kein Weg', 'Der gelbe Pfeil zeigt den Weg. Mit „Weg abkürzen“ bist du gleich fast dort.'], ['Wo bin ich?', 'Die kleine Karte am Rand zeigt dich als Pfeil. Tipp darauf oder drück M, dann wird sie groß. Ausblenden kannst du sie im Menü.'], ['Weitermachen', 'Das Spiel merkt sich deinen Stand in diesem Browser. „Fortsetzen“ steht im Menü.'], ['Tipps', 'In der Pause kannst du sie ausschalten oder noch einmal von vorn zeigen lassen.'],
   ]],
   ['Und in echt?', ['In einem echten Notfall wähl den Notruf: 112, Feuerwehr 122, Polizei 133, Rettung 144. Geht kein Telefon: zum Leuchtturm, zur Feuerwehr oder zur Polizei.', 'Bei echten Einsätzen und Übungen machen das ausgebildete Freiwillige. Diese Geschichte ist erfunden und gehört zu keinem Verein.']],
 ];
