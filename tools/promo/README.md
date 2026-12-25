@@ -30,4 +30,11 @@ node $T/assemble.mjs quer                  # out/cq-blackout-promo.mp4
 
 Repeat `shoot.mjs` for every scene of the film in `films.mjs`. After changing a scene raise its `take` in `films.mjs`, then it gets a new folder and the older pictures stay. `CQ_URL` (default `http://127.0.0.1:5255/`), `CQ_VAAPI` (default `/dev/dri/renderD128`), `CQ_QP` (quality) and `CQ_LOCK` (a lock file shared with other jobs) can be set.
 
+A smaller copy for a website (constant quality: with a fixed bit rate the falling snow turns blocky):
+
+```sh
+ffmpeg -vaapi_device /dev/dri/renderD128 -i out/cq-blackout-promo.mp4 -vf scale=1280:720:flags=lanczos,format=nv12,hwupload \
+  -c:v h264_vaapi -qp 28 -g 60 -c:a copy -movflags +faststart out/cq-blackout-promo-720p.mp4
+```
+
 If a text or voice line of the game changes, check `SAY` in `sound.py`, the lines in `films.mjs` and the subtitles.
