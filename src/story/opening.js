@@ -90,8 +90,8 @@ export function createOpening(ctx, { site, city, terrain, sky, audio, music, voi
     /** The view behind the title: a slow swing around the one lit house in the dark city, closer on the page for a new game. */
     behindTitle(dt, page) {
       titleTime += dt; near += ((page === 'setup' ? 1 : 0) - near) * Math.min(1, dt * 1.6);
-      const a = Math.sin(titleTime * 0.05) * 0.42 - 0.35, r = mix(66, 34, near), p = site.world(Math.sin(a) * r, Math.cos(a) * r + 4), side = innerWidth > innerHeight ? mix(-15, -8, near) : 0, f = site.world(Math.cos(a) * side, -Math.sin(a) * side), floor = ground(p.x, p.z);
-      look(p.x, Math.max(site.base + mix(21, 7, near), floor + 3), p.z, f.x, site.base + (innerWidth > innerHeight ? mix(7, 4.5, near) : mix(-6, 1, near)), f.z); camera.position.copy(eye); camera.quaternion.copy(quat); camera.rotation.setFromQuaternion(quat, 'YXZ');
+      const wide = innerWidth > innerHeight, a = Math.sin(titleTime * 0.045) * mix(0.16, 0.07, near) + mix(0.30, 0.02, near), r = mix(58, 27, near), p = site.world(Math.sin(a) * r, Math.cos(a) * r), aside = wide ? mix(-19, -8, near) : 0, f = site.world(Math.cos(a) * aside, -Math.sin(a) * aside), floor = ground(p.x, p.z);
+      look(p.x, Math.max(site.base + mix(15, 6, near), floor + 3), p.z, f.x, site.base + (wide ? mix(6.5, 4.5, near) : mix(-7, 0, near)), f.z); camera.position.copy(eye); camera.quaternion.copy(quat); camera.rotation.setFromQuaternion(quat, 'YXZ');
     },
     skip() { if (done) { music.hush(); finish(); } },
     /** After the player has set the camera. */

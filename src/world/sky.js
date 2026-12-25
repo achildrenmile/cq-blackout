@@ -61,7 +61,7 @@ export function createSky(ctx) {
     const paint = (size, c) => { cover.value = c; const cube = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType }); new THREE.CubeCamera(50, 90000, cube).update(r, back); return { value: cube.texture }; };
     const open = paint(high ? 1536 : quality.name === 'low' ? 512 : 1024, 0.6), closed = paint(high ? 1024 : quality.name === 'low' ? 256 : 512, 0.2); r.toneMapping = old; stars.visible = true;
     dome.material.dispose(); dome.material = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { open, closed, haze: { value: HAZE }, cloud: { value: 0 }, fog: { value: 0 } }, vertexShader: dome.material.vertexShader,
-      fragmentShader: `varying vec3 d; uniform samplerCube open, closed; uniform vec3 haze; uniform float cloud, fog; void main(){ vec3 c = mix(textureCube(open, d).rgb, textureCube(closed, d).rgb, cloud); c = mix(c, haze, fog * (0.55 + 0.45 * smoothstep(0.5, 0.0, normalize(d).y))); c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.003; gl_FragColor = vec4(c, 1.0);
+      fragmentShader: `varying vec3 d; uniform samplerCube open, closed; uniform vec3 haze; uniform float cloud, fog; void main(){ vec3 c = mix(textureCube(open, d).rgb, textureCube(closed, d).rgb, cloud); c = mix(min(c, mix(vec3(9.0), haze * 2.2, fog)), haze, fog * (0.78 + 0.22 * smoothstep(0.5, 0.0, normalize(d).y))); c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.003; gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });
@@ -140,8 +140,8 @@ export function createSky(ctx) {
     live(cloud, fall, mist) {
       const { dim } = this, k = Math.max(0, (cloud - 0.1) / 0.9), low = quality.viewDistance; scene.fog.color.copy(HAZE.copy(NIGHT).lerp(MIST, mist)); cover.value = lerp(0.6, 0.2, k);
       const thin = lerp(1.6, 2.2, fall) / low; scene.fog.density = lerp(thin, Math.max(thin, 0.028), mist ** 1.6) * (mist > 0.2 ? dim.fog : 1); murk.value = 1 / lerp(1 / 30000, 1 / 9000, fall) * lerp(1, 0.08, mist);
-      moon.intensity = 1.75 * (climate.snow ? 1 : 1.5) * lerp(1.1, 0.75, k) * lerp(1, 0.85, mist) * dim.moon; hemi.intensity = base * dim.hemi;
-      stars.material.uniforms.veil.value = mist; const d = dome.material.uniforms; d.cloud.value = k; d.fog.value = mist;
+      moon.intensity = 1.75 * (climate.snow ? 1 : 1.5) * lerp(1.1, 0.2, k) * lerp(1, 0.4, mist) * dim.moon; hemi.intensity = base * lerp(0.85, 1.25, Math.max(k, mist)) * dim.hemi; // clouds and fog spread what the moon gives
+      stars.material.uniforms.veil.value = Math.max(mist, k * k); const d = dome.material.uniforms; d.cloud.value = k; d.fog.value = mist;
     },
     update(dt, t, p) {
       // Snap to texels so shadows do not shimmer while walking.

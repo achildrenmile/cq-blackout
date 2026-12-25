@@ -250,7 +250,7 @@ export function createUI(bus, options = {}) {
   const visibleOverlay = () => [title, pause, end, form, dialog, logPanel, mapPanel].find((o) => !o.hidden);
   const blocked = () => st.title || st.cinema || st.pause || st.end || !!st.story || !!st.open;
   const focusables = (el) => [...el.querySelectorAll('button, input')].filter((e) => !e.disabled && e.offsetParent !== null);
-  const focusFirst = (el) => { (el.querySelector('.primary:not([hidden])') ?? focusables(el)[0])?.focus({ preventScroll: true }); };
+  const focusFirst = (el) => { (focusables(el).find((e) => e.classList.contains('primary')) ?? focusables(el)[0])?.focus({ preventScroll: true }); };
   let wasBlocked = null;
   function sync() {
     title.hidden = !st.title;
@@ -307,6 +307,7 @@ export function createUI(bus, options = {}) {
   function begin(resume) {
     clearGame();
     st.title = false;
+    showPage('home', false); // for the next visit
     st.started = true;
     sync();
     bus.emit('ui:start', { continue: resume });
