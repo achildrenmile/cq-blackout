@@ -139,7 +139,7 @@ async function boot() {
     if (!nodeUp && ['climb', 'place', 'send2', 'return', 'dispatch'].includes(story.state) && dist(PLACES.kogel) < 30) return ['kogel', 'Node aufstellen'];
     if (!own && fallen.at && dist(fallen.at) < 3.2 && seen(fallen.at) > 0.4) return ['branch', 'Ast wegziehen'];
     if (outage.on && !outage.asking && (own?.[0] === 'yard:power' || (dist(site.generator) < 2.6 && seen(site.generator) > 0.3))) return ['generator', 'Aggregat prüfen'];
-    return own;
+    return outage.on && own?.[0] === 'yard:power' ? null : own; // it does not hum now
   }
   bus.on('player:interact', ({ id }) => { if (id === 'generator') outage.look(); if (id === 'branch') { fallen.pull(); audio.rustle(); bus.emit('toast', { text: 'Der Weg ist wieder frei.' }); } });
   bus.on('input:action', () => { const f = focus(); if (f) { bus.emit('player:interact', { id: f[0] }); } });
