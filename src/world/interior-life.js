@@ -1,0 +1,64 @@
+// People in the Leuchtturm and the small things to do there. Coordinates are site coordinates, see interior-geo.js.
+const LIGHT = { hall: [1.0, 0.87, 0.69], warm: [0.95, 0.68, 0.43], canteen: [0.98, 0.77, 0.54], corridor: [0.5, 0.52, 0.53] }, SEAT = 0.45, P = Math.PI;
+// id, role, room, x, z, facing (0 looks at the door side), seat height, action, wishes; the first ones also exist on phones
+const PEOPLE = [
+  ['jakob', 'helper', 'hall', 2.2, -4.28, 0, 0, 'idle'], ['vera', 'dispatcher', 'hall', -2.95, -4.95, P, SEAT, 'idle'], ['hall1', 'crowd', 'hall', 3.2, -0.76, P, SEAT, 'idle', { model: 'woman2' }], ['mitzi', 'crowd', 'canteen', -6.55, -5.2, 0, 0, 'idle', { model: 'woman1' }],
+  ['warm1', 'crowd', 'warm', 8.95, -0.78, P, SEAT, 'talk', { model: 'man3' }], ['kid', 'crowd', 'warm', 9.72, -0.78, P + 0.25, SEAT, 'idle', { model: 'woman2', scale: 0.74 }], ['eat1', 'crowd', 'canteen', -6.75, -0.86, P, SEAT, 'idle', { model: 'man1' }],
+  ['bed1', 'crowd', 'warm', 6.35, -4.02, 0, 0.42, 'idle', { model: 'man2' }], ['eat2', 'crowd', 'canteen', -6.1, -2.22, 0, SEAT, 'talk', { model: 'man4' }], ['load', 'crowd', 'canteen', -9.75, -3.6, -P / 2, 0, 'idle', { model: 'man3' }], ['read', 'crowd', 'corridor', -0.75, -7.35, P, 0, 'idle', { model: 'man4' }],
+  ['warm2', 'crowd', 'warm', 5.8, -0.78, P, SEAT, 'idle', { model: 'woman1' }], ['eat3', 'crowd', 'canteen', -9.0, -0.86, P, SEAT, 'idle', { model: 'woman2' }], ['wait', 'crowd', 'corridor', -5.9, -7.95, 0, SEAT, 'idle', { model: 'man2' }],
+];
+const COUNT = { low: 7, medium: 11, high: 14 }, MOSER_SEAT = [2.35, -0.76];
+const INSIDE_STATES = ['climb', 'place', 'return', 'send2', 'dispatch'];
+
+export function createLife(ctx, { site, people, moserAt }) {
+  const { bus, quality } = ctx, W = site.world, room = site.interior, list = PEOPLE.slice(0, COUNT[quality.name] ?? 11), out = site.yaw;
+  let taken = false, mine = false, talking = null, state = 'intro', moser = 'yard', walking = null, warmed = false, back = false;
+  const put = ([id, role, r, x, z, f, seat, action, wish]) => { people?.spawn({ id, role, ...W(x, z), facing: out + f, room: LIGHT[r], ...wish }); if (seat) people?.sit(id, seat); else room.person(id, { x, z }); if (action !== 'idle') people?.setAction(id, action); };
+  list.forEach(put);
+  function seat(where) { // Frau Moser waits in the warm while the player is on the way
+    moser = where; people?.remove('moser'); room.person('moser', null); walking = null;
+    if (where === 'bench') { people?.spawn({ id: 'moser', role: 'resident', ...W(...MOSER_SEAT), facing: out + P, room: LIGHT.hall }); people?.sit('moser', SEAT); } else people?.spawn({ id: 'moser', role: 'resident', ...moserAt, facing: out });
+  }
+  function leave() { // the car is there: she walks out to the yard
+    moser = 'leaving'; walking = [[1.0, -1.7], [0, -0.9], [0, 2.2], [1.6, 6.2]]; people?.sit('moser', 0);
+    const next = () => { const q = walking?.shift(); if (!q) { if (moser === 'leaving') seat('yard'); return; } const p = W(...q); people.walkTo('moser', p.x, p.z, next); }; if (people) next(); else moser = 'yard';
+  }
+
+  // ---- things to do ----------------------------------------------------------
+  const say = (speaker, role, lines, label, then) => { mine = true; talking = then ?? (() => {}); bus.emit('dialog', { speaker, role, lines, choices: [{ id: 'world:ok', label }] }); mine = false; };
+  for (const t of ['dialog', 'form:open', 'end']) bus.on(t, () => { if (!mine) talking = null; });
+  bus.on('dialog:choice', ({ id }) => { if (id !== 'world:ok' || !talking) return; const f = talking; talking = null; bus.emit('dialog:close', {}); f(); });
+  const toast = (text) => bus.emit('toast', { text }), nodeHere = () => room.node.visible;
+  const spots = {
+    'in:node': { at: [-3.7, -3.75], r: 1.5, label: () => (!nodeHere() ? null : state === 'climb' ? 'Mesh-Node mitnehmen' : 'Mesh-Node ansehen'), run() {
+      if (state === 'climb') { taken = true; toast('Node eingepackt. Auf zum Kreuzbergl.'); } else toast('Eine Box mit Antenne. Sie gibt Textnachrichten von Gerät zu Gerät weiter.'); } },
+    'in:board': { at: [0, -8.1], r: 1.7, label: () => 'Anschlagtafel lesen', run: () => say('Anschlagtafel', 'notice', ['„Oma Hedi: Wir sind bei Tante Gitti. Alles gut! Lukas und Mama.“', '„Suche Windeln, Größe 4.“ Darunter in anderer Schrift: „Liegen an der Anmeldung.“', '„Beim Nachbarn klopfen. Ein Zimmer heizen. Kerzen nie allein lassen.“'], 'Weiter') },
+    'in:jakob': { at: [2.2, -3.5], r: 1.75, label: () => 'Mit Jakob sprechen', run() {
+      const lines = { intro: ['Servus! Ich bin der Jakob. Wer herein kommt, meldet sich bei mir.'], request: ['Du bist vom Funk? Gut. Die Frau Moser steht draußen vor der Tür und wartet auf dich.'], climb: [nodeHere() ? 'Der Node steht drüben am Funktisch. Nimm ihn nur mit.' : 'Hast den Node? Dann pass auf dich auf, oben ist es glatt.', 'Ich schau inzwischen auf die Frau Moser.'], dispatch: ['Ich hab am Funk mitgehört. Die Leitstelle schickt wen, das hilft uns sehr.'], arrival: ['Draußen tut sich was. Schau, der Wagen kommt.'] }[state] ?? ['Vierzig Leute hab ich heut schon aufgeschrieben. Alle haben einen Platz.', 'Tee gibt es links, Betten rechts. Und wer was weiß, sagt es mir.'];
+      say('Jakob', 'helper', lines, 'Danke, Jakob.'); } },
+    'in:map': { at: [-3.0, -5.4], r: 1.6, label: () => 'Karte ansehen', run: () => say('Karte am Funktisch', 'notice', ['Jemand hat die Gegend mit Filzstift gezeichnet. Der Kreuzbergl liegt genau zwischen uns und der Leitstelle.', 'Eine blaue Linie geht vom Leuchtturm hinauf und auf der anderen Seite hinunter. Daneben steht: „guter Platz!“'], 'Aha.') },
+    'in:tea': { at: [-6.6, -4.2], r: 1.6, label: () => 'Tee nehmen', run: () => say('Mitzi', 'helper', warmed ? ['Noch einer? Ist genug da, der Kessel steht am Gas.'] : ['Da, nimm. Vorsicht, der ist heiß.', 'Suppe gibt es auch. Und bring das Häferl wieder zurück, gell?'], 'Danke, das tut gut.', () => { warmed = true; toast('Du wärmst dir die Hände am Häferl.'); }) },
+    'in:phones': { at: [-10.4, -3.75], r: 1.35, label: () => 'Ladetisch ansehen', run: () => toast('Elf Handys hängen am Generatorstrom. Netz hat keines, aber die Taschenlampe geht wieder.') },
+    'in:family': { at: [9.3, -1.2], r: 2.2, label: () => 'Mit der Familie sprechen', run: () => say('Herr Reiter', 'resident', ['Daheim hat es nur mehr acht Grad. Da ist es hier richtig gemütlich.', 'Die Kleine hat gleich gefragt, ob wir morgen wieder herkommen.'], 'Schlaft gut hier.') },
+  };
+  bus.on('player:interact', ({ id }) => spots[id]?.run());
+  return {
+    moser: () => (moser === 'bench' ? W(MOSER_SEAT[0], -1.5) : moser === 'leaving' ? null : moserAt),
+    outside: () => moser === 'yard',
+    get taken() { return taken; }, resume(v) { taken = !!v; back = true; }, // part of the save
+    reset() { taken = false; warmed = false; if (moser !== 'yard') seat('yard'); },
+    focus(pos, yaw) {
+      if (site.inside < 0.6) return null; const l = site.local(pos.x, pos.z); let best = null, near = 9;
+      for (const [id, s] of Object.entries(spots)) { const dx = s.at[0] - l.x, dz = s.at[1] - l.z, d = Math.hypot(dx, dz); if (d > s.r || room.room(l.x, l.z) !== room.room(s.at[0], Math.max(-8, s.at[1]))) continue; const a = yaw - site.yaw, face = (-Math.sin(a) * dx - Math.cos(a) * dz) / (d || 1); if (face < 0.45) continue; const k = d - face; const t = s.label(); if (t && k < near) { near = k; best = [id, t]; } }
+      return best;
+    },
+    update(p, story) {
+      state = story; const v = site.view, l = site.local(p.x, p.z), away = Math.hypot(l.x, l.z);
+      if (state === 'climb' && away > 45) taken = true; // the dialog already said that the player takes it along
+      room.node.visible = ['intro', 'request', 'compose', 'send1', 'advice'].includes(state) || (state === 'climb' && !taken);
+      const want = INSIDE_STATES.includes(state); if (want && moser === 'yard' && (back || away > 30 || site.inside > 0.9 && !v.outdoors)) seat('bench'); else if (!want && moser === 'bench') { if (away > 40 || !['arrival'].includes(state)) seat('yard'); else leave(); }
+      if (state !== 'intro') back = false;
+      for (const [id] of list) people?.setHidden(id, !v.rooms); if (moser === 'bench') people?.setHidden('moser', !v.rooms);
+    },
+  };
+}

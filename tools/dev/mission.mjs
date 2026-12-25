@@ -1,0 +1,49 @@
+// node mission.mjs <tag> <w>x<h> <pc|mobile> [port] [slow]: whole mission with real input. Env CQ_WALK=1 never uses the shortcut.
+import { human, sleep } from './human.mjs';
+const [tag, size, dev, port = 5212] = process.argv.slice(2), [w, h] = size.split('x').map(Number), mobile = dev === 'mobile';
+const g = await human({ w, h, mobile, tag, url: `http://127.0.0.1:${port}/`, q: process.env.CQ_Q ?? (mobile ? 'low' : 'medium') }); await g.open(); await g.hit('Spiel starten'); await sleep(700);
+const A = { insulin: ['Karl Moser', 'Insulin', 'Nebelgasse 14', 1, 'Dringend'], blankets: ['Leute, die', 'Decken', 'Leuchtturm', 20, 'Normal'], lift: ['Bewohner', 'Aus dem', 'Stiege 2', 3, 'Dringend'] };
+const T0 = Date.now(), fps = []; let last = '', idle = 0, shots = {};
+const P = await g.ev('({k:__cq.PLACES.kreuzbergl,y:__cq.site.world(3,16)})'), moser = () => g.ev('(()=>{const m=__cq.scenery.moser();return {x:m.x,z:m.z}})()');
+await g.ev(`(()=>{const c=__cq,st={ambulance:[2.0,5.85,2.93],car:[1.8,4.36,2.17],fire:[2.5,7.1,3.5]},K={insulin:'ambulance',blankets:'car',lift:'fire'};window.__near={};window.__tr=[];
+ const ids=['moser','helper1','helper2','q1','q2','f1','f2','police1','q3','f3','q4','q5','w1','w2','c1','c2','medic'],bar=[[-4.5,13],[-2.1,13],[2.5,13],[4.9,13]].flatMap(([x,z])=>[-1,0,1].map(d=>['barrier',c.site.world(x+d,z)]));
+ setInterval(()=>{for(const id in K){const v=c.scenery.cars?.position(id);if(!v||!v.driving)continue;const [w,l,n]=st[K[id]],s=Math.sin(v.heading),o=Math.cos(v.heading);const chk=(k,p,r)=>{if(!p)return;const dx=p.x-v.x,dz=p.z-v.z,a=dx*s+dz*o-(n-l/2),b=dx*o-dz*s,d=Math.hypot(Math.max(0,Math.abs(a)-l/2),Math.max(0,Math.abs(b)-w/2))-r;const q=id+'>'+k;if(!(__near[q]<d))__near[q]=+d.toFixed(2)};
+ for(const p of ids)chk(p,c.scenery.people?.position(p),.3);for(const [k,p] of bar)chk(k,p,.1);chk('player',c.player.pos,.38);const d=c.city.data.buildingAt(v.x+s*n,v.z+o*n);if(d)__near[id+'>house']=0}},100)})()`);
+const snap = async (n) => { if ((shots[n] = (shots[n] ?? 0) + 1) <= 2) await g.shot(n); };
+while (Date.now() - T0 < 1500e3) {
+  const s = await g.S(); fps.push(s.fps); for (const e of await g.events()) g.log('  ev', e[0], e[1]);
+  if (s.st !== last) { g.log('STATE', last, '->', s.st, 'fps', s.fps, '|', s.obj); last = s.st; idle = 0; await sleep(300); await snap('st-' + s.st); }
+  const key = s.st + (s.dialog ? '+dlg' : s.form ? '+form' : s.radio ? '+radio' : '');
+  if (process.env.CQ_RELOAD && !s.end && s.st !== 'intro' && !(g.done ??= new Set()).has(key)) { g.done.add(key); await sleep(300); const a = await g.S(); await g.b.cmd('Page.reload'); await g.ready(); if (!await g.hit('Fortsetzen')) { g.log('NO CONTINUE in', key); await g.hit('Spiel starten'); } await sleep(900); const c = await g.S(); const bad = ['st', 'dialog', 'form'].filter((k) => a[k] !== c[k]); g.log('RELOAD', key, bad.length ? 'DIFF ' + bad.map((k) => k + ' ' + a[k] + '->' + c[k]) : 'same', 'moved', Math.hypot(a.x - c.x, a.z - c.z).toFixed(1), 'radio', a.radio, c.radio, '|', c.obj); continue; }
+  if (s.end) { await g.shot('end'); break; }
+  if (s.form) { await snap('form'); const t = await g.ev(`document.querySelector('.form header span').textContent`), v = t.includes('Insulin') ? A.insulin : t.includes('Decken') ? A.blankets : A.lift;
+    for (let i = 0; i < 5; i++) { if (i === 3) { for (let k = 0; k < 40; k++) { const c = await g.ev(`+document.querySelector('.form input.digits').value||0`); if (c === v[3]) break; await g.hit(c < v[3] ? '[aria-label="Eins mehr"]' : '[aria-label="Eins weniger"]', 25); } } else { await g.ev(`(()=>{const f=document.querySelectorAll('.form fieldset')[${i}];document.querySelectorAll('[data-want]').forEach(e=>e.removeAttribute('data-want'));[...f.querySelectorAll('label')].find(l=>l.textContent.includes(${JSON.stringify(v[i])})).setAttribute('data-want','1')})()`); await g.hit('[data-want]'); } }
+    await snap('formfull'); await g.hit('Meldung fertig'); await sleep(400); continue; }
+  if (s.dialog) { const txt = await g.ev(`document.querySelector('.dialog .line').textContent`); await snap('dlg-' + s.st); await sleep(450); const c = await g.ev(`[...document.querySelectorAll('.dialog .choices button')].map(e=>[e.querySelector('span')?.textContent??e.textContent][0])`); const pick = c.find((x) => /zurück zum Leuchtturm/.test(x)) ?? c[0]; g.log('  say', txt.slice(0, 70), '=>', pick);
+    if (mobile) await g.hit(pick); else if (c.length === 1) await g.press(['Space', 'KeyE', 'Enter'][Math.random() * 3 | 0]); else await g.press('Digit' + (c.indexOf(pick) + 1)); await sleep(350); continue; }
+  if (s.pause) { g.log('unexpected pause'); await g.shot('pause'); await g.hit('Weiterspielen'); await sleep(1500); continue; }
+  if (s.st === 'request') { const m = await moser(); await g.walk(m.x, m.z, { stop: 2.6, max: 60, run: false, arrow: true }); await sleep(200); const q = await g.S(); g.log('prompt', q.prompt); await snap('moser'); if (mobile) await g.hit('.action'); else await g.press('KeyE'); await sleep(500); continue; }
+  if (s.st === 'climb' && process.env.CQ_IN && !g.inn) { g.inn = 1; const L = async (x, z, o = {}) => { const p = await g.ev(`__cq.site.world(${x},${z})`); return g.walk(p.x, p.z, { stop: .7, max: 25, run: false, ...o }); };
+    const st = () => g.ev(`(()=>{const c=__cq,l=c.site.local(c.player.pos.x,c.player.pos.z),m=c.scenery.moser();return JSON.stringify({x:+l.x.toFixed(1),z:+l.z.toFixed(1),y:+c.player.pos.y.toFixed(1),inside:+c.site.inside.toFixed(2),taken:c.scenery.life.taken,node:c.site.interior.node.visible,moser:m&&c.site.local(m.x,m.z),outside:c.scenery.life.outside(),way:c.way})})()`);
+    const act = async () => { const q = await g.S(); g.log('prompt', q.prompt); if (mobile) await g.hit('.action'); else await g.press('KeyE'); await sleep(600); };
+    const talk = async () => { for (let i = 0; i < 8; i++) { const q = await g.S(); if (!q.dialog) break; g.log('  says', await g.ev(`document.querySelector('.dialog .line').textContent`)); if (mobile) await g.hit('.dialog .choices button'); else await g.press('KeyE'); await sleep(650); } };
+    const look = async (x, z) => { const p = await g.ev(`__cq.site.world(${x},${z})`); await g.walk(p.x, p.z, { stop: .1, max: 1.1, run: false }); };
+    await L(0, 3); await L(0, -2.2); g.log('in', await st(), (await g.S()).obj); await g.shot('inside'); await L(-3, -3.4); await look(-3.7, -3.75); await g.shot('node'); await act(); g.log('after taking', await st());
+    await g.b.cmd('Page.reload'); await g.ready(); await g.shot('title2'); await g.hit('Fortsetzen'); await sleep(1200); g.log('after reload', await st(), (await g.S()).obj); await g.shot('reloaded');
+    await L(1.2, -2.4); await look(2.35, -1.2); await g.shot('moser-in'); await act(); await talk(); await L(1.6, -3.2); await look(2.2, -4.28); await act(); await talk(); await L(0, -2.4); await L(0, -5.9); await g.shot('corridor'); g.log('corridor', await st()); await L(0, -2); await L(0, 3); g.log('out', await st()); await g.shot('out'); continue; }
+  const skip = (!process.env.CQ_WALK || (process.env.CQ_WALK === 'back' && s.st === 'climb')) && ['climb', 'return', 'arrival'].includes(s.st) && await g.ev(`!!document.querySelector('.skip')?.offsetParent`);
+  if (skip) { await snap('skip'); if (mobile) await g.hit('.skip'); else await g.press('KeyG'); await sleep(2600); await snap('skipped'); await sleep(300); if ((await g.S()).x === s.x) g.log('skip did nothing'); }
+  if (s.st === 'climb') { await g.walk(P.k.x, P.k.z, { stop: 6, max: 420, arrow: true, until: (q) => q.st !== 'climb', tick: async (q, d) => { for (const m of [600, 350, 150]) if (d < m && !shots['way' + m]) await snap('way' + m); } }); await sleep(300); continue; }
+  if (s.st === 'place') { await snap('place'); g.log('prompt', s.prompt); if (mobile) await g.hit('.action'); else await g.press('KeyE'); await sleep(2600); continue; }
+  if (s.st === 'return' || s.st === 'arrival') { const d = Math.hypot(s.x - P.y.x, s.z - P.y.z); if (d > 6 && !idle) { await g.walk(P.y.x, P.y.z, { stop: 5, max: 420, arrow: true, until: (q) => q.st === 'send2' && Math.hypot(q.x - P.y.x, q.z - P.y.z) < 6 }); } else { if (idle % 4 === 0) await g.shot('wait' + idle); await sleep(1500); if (++idle > 80) { g.log('waiting too long'); break; } } continue; }
+  if (['send1', 'send2', 'dispatch'].includes(s.st)) { if (!s.radio) { g.log('radio closed, open it'); if (mobile) await g.hit('.tool-radio'); else await g.press('KeyR'); await sleep(300); continue; }
+    const r = await g.ev(`(()=>{const D=document,vis=(e)=>e&&!e.closest('[hidden]');return {rb:vis(D.querySelector('.readback'))?[...D.querySelectorAll('.readback tbody tr')].map(r=>[r.children[1].textContent,r.children[2].textContent]):null,mesh:D.querySelector('[data-mode=mesh]').getAttribute('aria-pressed')==='true',dis:D.querySelector('.ptt').getAttribute('aria-disabled')==='true',txt:D.querySelector('.radio-text').textContent,busy:D.querySelector('.radio').classList.contains('busy')}})()`);
+    if (r.busy) { await sleep(300); continue; } await snap('radio-' + s.st);
+    if (r.rb) { await snap('readback'); await g.hit(r.rb.some(([a, b]) => a !== b) ? 'Nein, berichtigen' : 'Stimmt alles'); await sleep(600); continue; }
+    if (s.st !== 'send1' && !r.mesh) { if (mobile) await g.hit('[data-mode=mesh]'); else await g.press('Digit2'); await sleep(200); continue; }
+    if (r.dis) { await sleep(500); if (++idle > 80) { g.log('nothing to send', r.txt); break; } continue; }
+    if (mobile) await g.hit('.ptt', 900); else await g.press('KeyT', 900); await sleep(500); g.log('  radio:', r.txt); continue; }
+  await sleep(300);
+}
+g.log('NEAR', JSON.stringify(await g.ev('Object.fromEntries(Object.entries(__near).filter(([k,d])=>d<1.2))')));
+fps.sort((a, b) => a - b); g.log('END', JSON.stringify(await g.S()), 'fps median', fps[fps.length >> 1]); g.log('ERR', g.errs()); g.close();

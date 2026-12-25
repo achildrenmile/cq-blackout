@@ -1,0 +1,63 @@
+import * as THREE from 'three';
+import { NOISE_GLSL } from './glsl.js';
+// Shared surfaces. Every texture holds the slope of the normal in red and green and height or brightness (mean 0.5) in blue,
+// so one small file gives relief and variation; the colour comes from the material or the vertices.
+const BASE = import.meta.env.BASE_URL;
+const FILES = { // full literals: tools/build-site.sh rewrites these paths by text. [medium and high, low]
+  trod: ['data/tx_trod.jpg', 'data/tx_trod_s.jpg'], tracks: ['data/tx_tracks.jpg', 'data/tx_tracks_s.jpg'], snow: ['data/tx_snow.jpg', 'data/tx_snow_s.jpg'],
+  asphalt: ['data/tx_asphalt.jpg', 'data/tx_asphalt_s.jpg'], plaster: ['data/tx_plaster.jpg', 'data/tx_plaster_s.jpg'], roof: ['data/tx_roof.jpg', 'data/tx_roof_s.jpg'], planks: ['data/tx_planks.jpg', 'data/tx_planks_s.jpg'],
+  paint: ['data/tx_paint.jpg'], cloth: ['data/tx_cloth.jpg'], parquet: ['data/tx_parquet.jpg'], terrazzo: ['data/tx_terrazzo.jpg'], twigs: ['data/tx_twigs.webp'],
+};
+const cache = new Map(); let small = false, fine = 4;
+/** Loads one shared texture; asking again returns the same one. It is flat grey until the picture is there. */
+export function lookTexture(name) {
+  if (cache.has(name)) return cache.get(name).tex;
+  const f = FILES[name], tex = new THREE.Texture(); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = fine;
+  if (name === 'twigs') tex.colorSpace = THREE.SRGBColorSpace;
+  const c = document.createElement('canvas'); c.width = c.height = 2; const g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 2, 2); tex.image = c; tex.needsUpdate = true;
+  const ready = new Promise((ok) => { const i = new Image(); i.onload = () => { tex.dispose(); tex.image = i; tex.needsUpdate = true; ok(tex); }; i.onerror = () => { console.warn('texture missing', name); ok(tex); }; i.src = BASE + (small && f[1] || f[0]); });
+  cache.set(name, { tex, ready }); return tex;
+}
+/** Call once before the world is built. Resolves when the outdoor textures are ready. */
+export function loadLook(quality) {
+  small = quality.name === 'low'; fine = { low: 2, medium: 4, high: 8 }[quality.name]; const names = ['trod', 'tracks', 'snow', 'asphalt', 'plaster', 'roof', 'planks', 'paint', 'twigs'];
+  return Promise.all(names.map((n) => (lookTexture(n), cache.get(n).ready)));
+}
+const KIND = { // texture, metres per tile, relief, brightness variation, roughness
+  plaster: ['plaster', 2.2, .7, .35, .92], concrete: ['asphalt', 1.6, .5, .4, .9], asphalt: ['asphalt', 1.8, 1, .7, .9], planks: ['planks', 1.7, 1, .8, .75], wood: ['planks', 2.6, .35, .7, .6],
+  parquet: ['parquet', 1.6, .3, .45, .45], terrazzo: ['terrazzo', .9, .2, .4, .35], paint: ['paint', 1.1, .35, .28, .55], cloth: ['cloth', .35, .8, .3, .95], snow: ['snow', 1.3, 1, .2, .95],
+};
+/**
+ * MeshStandardMaterial with real surface detail, projected along the main axis in object space, so boxes need no uv.
+ * surface('paint' | 'plaster' | 'concrete' | 'asphalt' | 'planks' | 'wood' | 'parquet' | 'terrazzo' | 'cloth' | 'snow', options)
+ * options: every MeshStandardMaterial parameter, plus snow 0..1 (lies on upward faces, outdoors only), grime 0..1 (dirt from the
+ * floor up, y = 0 is the floor), tile (metres per repeat).
+ */
+export function surface(kind = 'paint', { snow = 0, grime = 0, tile, ...params } = {}) {
+  const [tex, size, relief, vary, rough] = KIND[kind] ?? KIND.paint, m = new THREE.MeshStandardMaterial({ roughness: rough, ...params });
+  m.onBeforeCompile = (s) => {
+    s.uniforms.lookMap = { value: lookTexture(tex) };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 lkP, lkN, lkW;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      lkP = position; lkN = normal; 
+#ifdef USE_INSTANCING
+      lkW = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
+#else
+      lkW = normalize(mat3(modelMatrix) * normal);
+#endif
+`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 lkP, lkN, lkW; uniform sampler2D lookMap; vec3 lkBump = vec3(0.0); float lkSnow = 0.0;
+      ${NOISE_GLSL}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        { vec3 an = abs(lkN); vec2 uv = an.y > max(an.x, an.z) ? lkP.xz : an.x > an.z ? lkP.zy : lkP.xy;
+          vec3 t = texture2D(lookMap, uv / ${(tile ?? size).toFixed(3)}).rgb; vec2 sl = (t.xy * 2.0 - 1.0) * ${relief.toFixed(3)};
+          lkBump = an.y > max(an.x, an.z) ? vec3(sl.x, 0.0, sl.y) : an.x > an.z ? vec3(0.0, sl.y, sl.x) : vec3(sl.x, sl.y, 0.0);
+          diffuseColor.rgb *= 1.0 + (t.b - 0.5) * 2.0 * ${vary.toFixed(3)};
+          ${grime ? `float gr = fbm(uv * 3.1) * ${grime.toFixed(3)}; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.115, 0.10), clamp(gr * (0.35 + 1.1 * (1.0 - smoothstep(0.0, 0.7, lkP.y))), 0.0, 0.85));` : ''}
+          ${snow ? `lkSnow = smoothstep(0.62, 0.86, normalize(lkW).y + (fbm(uv * 2.3) - 0.5) * 0.5) * ${snow.toFixed(3)}; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.74, 0.78, 0.84) * (0.86 + 0.24 * t.b), lkSnow);` : ''} }`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.95, lkSnow);')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(normal + (viewMatrix * vec4(lkBump, 0.0)).xyz * faceDirection);');
+  };
+  m.customProgramCacheKey = () => `look-${kind}-${snow}-${grime}-${tile ?? size}`;
+  return m;
+}

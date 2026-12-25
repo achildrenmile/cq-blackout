@@ -63,7 +63,7 @@ export function createPeople(ctx, terrain) {
     return p;
   }
 
-  function makeMaterial(map, tint) {
+  function makeMaterial(map, tint, room) {
     const Mat = q().name === 'low' ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
     const m = new Mat({ map, alphaTest: 0.4, side: THREE.DoubleSide });
     if (m.isMeshStandardMaterial) { m.roughness = 0.86; m.metalness = 0; }
@@ -71,10 +71,10 @@ export function createPeople(ctx, terrain) {
     // Clothes sit in the lower half of the atlas, faces and hair in the upper half; only clothes are tinted.
     const u = { value: new THREE.Vector3(...(tint ?? [1, 1, 1])) };
     m.onBeforeCompile = (s) => {
-      s.uniforms.uTint = u;
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uTint;')
+      s.uniforms.uTint = u; s.uniforms.uRoom = { value: new THREE.Vector3(...(room ?? [0, 0, 0])) };
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uTint, uRoom;')
         .replace('#include <map_fragment>', '#include <map_fragment>\n if (vMapUv.y > 0.5) diffuseColor.rgb *= uTint;')
-        .replace('#include <opaque_fragment>', 'const vec3 LW = vec3(0.3, 0.59, 0.11); float lit = max(1e-4, dot(outgoingLight, LW) / max(0.02, dot(diffuseColor.rgb, LW))); float over = max(0.0, lit - 0.4); outgoingLight *= (min(lit, 0.4) + over / (1.0 + over * 1.6)) / lit;\n#include <opaque_fragment>');
+        .replace('#include <opaque_fragment>', 'const vec3 LW = vec3(0.3, 0.59, 0.11); float lit = max(1e-4, dot(outgoingLight, LW) / max(0.02, dot(diffuseColor.rgb, LW))); float over = max(0.0, lit - 0.4); outgoingLight *= (min(lit, 0.4) + over / (1.0 + over * 1.6)) / lit;\n if (uRoom.x > 0.0) { vec3 up = viewMatrix[1].xyz, N = normalize(normal); outgoingLight = diffuseColor.rgb * uRoom * (0.62 + 0.42 * dot(N, up) + 0.18 * max(N.z, 0.0)); }\n#include <opaque_fragment>');
     };
     m.customProgramCacheKey = () => 'cq-person';
     return m;
@@ -84,20 +84,22 @@ export function createPeople(ctx, terrain) {
   const blobs = blobShadows(64); blobs.material.opacity = q().shadows ? 0.4 : 0.62; group.add(blobs);
   const box = carryBox();
 
-  function spawn({ id, role = 'crowd', x, z, facing = 0 }) {
+  // room: light colour for people indoors, who do not count as crowd; scale and head shape a child.
+  function spawn({ id, role = 'crowd', x, z, facing = 0, room = null, scale = 0, model: wish = null }) {
     if (people.has(id)) remove(id);
-    if (role === 'crowd' && [...people.values()].filter((p) => p.role === 'crowd').length >= q().people) return null;
+    if (role === 'crowd' && !room && [...people.values()].filter((p) => p.role === 'crowd' && !p.room).length >= q().people) return null;
     const list = ROLES[role] ?? ROLES.crowd;
-    const n = role === 'crowd' ? crowdNo++ : 0;
-    const model = list[n % list.length];
+    const n = role !== 'crowd' ? 0 : room ? [...id].reduce((a, c) => a + c.charCodeAt(0), 0) : crowdNo++;
+    const model = wish ?? list[n % list.length];
     const p = {
       id, role, model, x, z, y: terrain.heightAt(x, z), facing, want: facing, speed: 0, target: null, action: 'idle', carry: false, seed: rng(),
       clip: 'idle', time: rng() * 9, fade: 1, acc: 0, headYaw: 0, headPitch: 0, jaw: 0, nextLook: 4 + rng() * 14, ready: false, onDone: null, carryK: 0, lod: -1,
       scale: role === 'resident' ? 0.97 : 0.955 + rng() * 0.085, girth: role === 'crowd' ? 0.97 + rng() * 0.09 : 1,
       tint: role === 'crowd' ? TINTS[(Math.floor(n / list.length) * 3 + n) % TINTS.length] : null,
-      root: new THREE.Group(),
+      root: new THREE.Group(), room, sit: 0, hidden: false,
     };
-    people.set(id, p); group.add(p.root); placeRoot(p);
+    if (scale) { p.scale = scale; p.child = scale < 0.85; p.girth = 1; }
+    p.root.userData.warm = !!room; people.set(id, p); group.add(p.root); placeRoot(p);
     loadModel(model).then((m) => { if (people.get(id) === p && !disposed) build(p, m); });
     return p.root;
   }
@@ -106,7 +108,7 @@ export function createPeople(ctx, terrain) {
     p.m = m;
     p.bones = anims.bones.map((n, i) => { const b = new THREE.Bone(); b.name = n; b.position.fromArray(m.head.offset, i * 3); return b; });
     anims.parents.forEach((q0, i) => { if (q0 >= 0) p.bones[q0].add(p.bones[i]); });
-    const material = p.tint && m.head.tint ? makeMaterial(m.map, p.tint) : m.plain;
+    const material = p.room ? makeMaterial(m.map, p.tint && m.head.tint ? p.tint : null, p.room) : p.tint && m.head.tint ? makeMaterial(m.map, p.tint) : m.plain;
     p.ownMaterial = material !== m.plain ? material : null;
     p.mesh = new THREE.SkinnedMesh(m.geometries[1], material);
     p.mesh.boundingSphere = m.sphere; p.mesh.boundingBox = m.box;
@@ -114,7 +116,7 @@ export function createPeople(ctx, terrain) {
     p.mesh.bind(new THREE.Skeleton(p.bones, m.inverses), new THREE.Matrix4());
     const n = anims.bones.length;
     p.pose = new Float32Array(n * 4 + 3); p.from = new Float32Array(n * 4 + 3); p.live = new Float32Array(n * 4 + 3);
-    p.carryQ = carryQuats(m.head.g);
+    p.carryQ = carryQuats(m.head.g); if (p.child) p.bones[anims.index.Head].scale.setScalar(1.2);
     p.ready = true; if (p.carry) p.carryK = 1;
     sample(p, p.pose); p.live.set(p.pose); apply(p);
   }
@@ -155,6 +157,24 @@ export function createPeople(ctx, terrain) {
       // Rest axes of the spine chain: local x runs up the neck, local z is the nodding axis.
       for (const [name, k] of [['Neck', 0.4], ['Head', 0.6]]) p.bones[ix[name]].quaternion.multiply(tq.setFromAxisAngle(AX, p.headYaw * k)).multiply(tq.setFromAxisAngle(AZ, -p.headPitch * k));
     }
+    if (p.sit) sitDown(p); // last, the arms hang on the neck bone
+  }
+
+  // Sitting: legs and arms get fixed directions in the space of the model, the clip keeps moving the upper body.
+  function sitDown(p) {
+    const ix = anims.index, h = p.m.head, s = p.seed - 0.5;
+    p.bones[0].position.set(0, p.sit / p.scale + 0.1, -0.02);
+    const bind = (n) => qa.fromArray(h.bindQ, ix[n] * 4); const at = (n, o) => o.fromArray(h.bindP, ix[n] * 3);
+    const aim = (n, end, x, y, z, parentWorld) => { at(n, va); at(end, vb).sub(va).normalize(); const want = qb.setFromUnitVectors(vb, vn.set(x, y, z).normalize()).multiply(bind(n)); p.bones[ix[n]].quaternion.copy(qs.copy(parentWorld).invert().multiply(want)); parentWorld.copy(want); };
+    const feet = p.child ? -0.15 : 0;
+    for (const [side, k] of [['L', 1], ['R', -1]]) {
+      qp.copy(rot('Spine')); aim(`${side}_Thigh`, `${side}_Calf`, k * (0.16 + 0.1 * p.seed), -0.1 + feet, 1, qp); aim(`${side}_Calf`, `${side}_Foot`, k * 0.02, -1, (k * s > 0 ? -0.18 : 0.06) + (p.child ? 0.25 : 0), qp);
+      p.bones[ix[`${side}_Foot`]].quaternion.copy(qs.copy(qp).invert().multiply(bind(`${side}_Foot`)));
+      if (p.clip === 'talk') continue;
+      qp.copy(rot(`${side}_Clavicle`)); aim(`${side}_UpperArm`, `${side}_Forearm`, k * 0.14, -1, 0.34 + 0.1 * s, qp); aim(`${side}_Forearm`, `${side}_Hand`, -k * (0.42 + 0.2 * s), -0.30, 0.95, qp);
+      p.bones[ix[`${side}_Hand`]].quaternion.copy(qa.identity());
+    }
+    function rot(n) { const chain = []; for (let i = ix[n]; i >= 0; i = anims.parents[i]) chain.push(i); qa.identity(); while (chain.length) qa.multiply(p.bones[chain.pop()].quaternion); return qa; }
   }
 
   function placeRoot(p) {
@@ -168,6 +188,8 @@ export function createPeople(ctx, terrain) {
     if (action === 'idle' || action === 'talk') p.target = null;
   }
   function walkTo(id, x, z, onDone) { const p = people.get(id); if (!p) return; p.target = { x, z }; p.onDone = onDone ?? null; }
+  function sit(id, height) { const p = people.get(id); if (p) p.sit = height; }
+  function setHidden(id, on) { const p = people.get(id); if (p) p.hidden = on; }
   function face(id, angle) { const p = people.get(id); if (p) p.want = angle; }
   function lookAt(id, on = true) { const p = people.get(id); if (p) p.look = on; }
 
@@ -243,12 +265,12 @@ export function createPeople(ctx, terrain) {
       const step = move(p, dt); placeRoot(p);
       const dist = Math.hypot(camera.position.x - p.x, camera.position.y - p.y - 1, camera.position.z - p.z);
       const far = q().viewDistance * 0.45;
-      p.root.visible = dist < far;
+      p.root.visible = dist < far && !p.hidden; if (p.hidden) continue;
       if (nb < blobs.instanceMatrix.count && dist < 60) setBlob(blobs, nb++, p, terrain);
       if (!p.ready) continue;
       const lod = dist < level[0] * (p.lod === 0 ? 1.1 : 1) ? 0 : dist < level[1] * (p.lod === 1 ? 1.08 : 1) ? 1 : 2;
       if (lod !== p.lod) { p.lod = lod; p.mesh.geometry = p.m.geometries[lod]; }
-      p.mesh.castShadow = !!q().shadows && dist < 32;
+      p.mesh.castShadow = !!q().shadows && dist < 32 && !p.room;
       p.acc += dt; p.stepAcc = (p.stepAcc ?? 0) + step;
       sph.center.set(p.x, p.y + 1, p.z); sph.radius = 1.6;
       const seen = p.root.visible && (dist < 12 || frustum.intersectsSphere(sph));
@@ -270,14 +292,14 @@ export function createPeople(ctx, terrain) {
   // Preload what the first scene needs; crowd models follow as they are spawned.
   const ready = Promise.all(['resident', 'helper'].map(loadModel)).then(() => {});
   return {
-    ready, group, spawn, setAction, walkTo, face, lookAt, remove, update,
+    ready, group, spawn, setAction, walkTo, face, lookAt, sit, setHidden, remove, update,
     position: (id) => { const p = people.get(id); return p && { x: p.x, y: p.y, z: p.z, facing: p.facing, walking: !!p.target }; },
     whenLoaded: () => Promise.all([...models.values()]),
     dispose() { disposed = true; for (const id of [...people.keys()]) remove(id); scene.remove(group); },
   };
 }
 
-const tq = new THREE.Quaternion(); const AX = new THREE.Vector3(1, 0, 0); const AZ = new THREE.Vector3(0, 0, 1);
+const tq = new THREE.Quaternion(); const qa = new THREE.Quaternion(); const qb = new THREE.Quaternion(); const qs = new THREE.Quaternion(); const qp = new THREE.Quaternion(); const AX = new THREE.Vector3(1, 0, 0); const AZ = new THREE.Vector3(0, 0, 1);
 const pv = new THREE.Matrix4(); const frustum = new THREE.Frustum(); const sph = new THREE.Sphere();
 const va = new THREE.Vector3(); const vb = new THREE.Vector3(); const vn = new THREE.Vector3(); const UP = new THREE.Vector3(0, 1, 0); const bm = new THREE.Matrix4();
 

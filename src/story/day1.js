@@ -431,7 +431,7 @@ export function createDay1(api) {
       case 'player:interact': interact(event.id); break;
       case 'input:action':
         // Fallback in case the world has no interaction point there.
-        if (api.spot) break;
+        if (api.spot || api.hasFocus?.()) break;
         if (['climb', 'place'].includes(s.state) && isNear('kreuzbergl')) interact('kreuzbergl');
         else if (s.state === 'request' && isNear('leuchtturm', 12)) interact('leuchtturm');
         break;

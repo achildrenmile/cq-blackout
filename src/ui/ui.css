@@ -238,7 +238,7 @@
   .cq-ui .readback table { font-size: 14px; line-height: 1.2; }
   .cq-ui .readback :is(th, td) { padding: 4px 8px 4px 0; }
   .cq-ui .readback thead th:first-child { width: 88px; }
-  .cq-ui .answer { margin-top: 6px; }
+  .cq-ui .answer { margin-top: 0; padding: 4px 0; position: sticky; bottom: -2px; background: var(--panel); }
   .cq-ui aside { position: sticky; top: 0; }
   .cq-ui .panel.pause .stack { grid-template-columns: 1fr 1fr; align-items: end; }
   .cq-ui .pause .box { max-width: 640px; }
@@ -263,3 +263,4 @@
 
 .cq-ui .legal { margin: 14px 0 0; font-size: 13px; opacity: .8; }
 .cq-ui :is(.legal, .credits) a { color: inherit; text-underline-offset: 3px; }
+@media (max-width: 385px) { .cq-ui .battery > span:last-child { display: none; } .cq-ui .battery.low > span:last-child { display: inline; } .cq-ui .battery.low { font-size: 12px; } }

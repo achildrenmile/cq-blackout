@@ -58,6 +58,7 @@ export function createInput({ bus, layer, stick, knob, blocked, command, onDevic
     if (down.delete(e.code)) flush();
   });
   listen(window, 'blur', reset);
+  listen(document, 'gesturestart', (e) => e.preventDefault()); // iOS: two thumbs are not a pinch
 
   // ---- mouse and touch ----
   const locked = () => document.pointerLockElement === layer;
