@@ -13,7 +13,8 @@ export function groundUniforms(s) {
 }
 /** Tells the shader where the wood is: cover is the class per pixel of `size` metres, 3 is forest. */
 export function setLand(cover, w, h, x0, z0, size) {
-  const t = new THREE.DataTexture(Uint8Array.from(cover, (c) => (c === 3 ? 255 : 0)), w, h, THREE.RedFormat); t.unpackAlignment = 1; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; uniforms.gForest.value = t; uniforms.gLand.value.set(x0, z0, 1 / (w * size), 1 / (h * size));
+  const wood = new Uint8Array(cover.length); for (let i = 0; i < wood.length; i++) wood[i] = cover[i] === 3 ? 255 : 0;
+  const t = new THREE.DataTexture(wood, w, h, THREE.RedFormat); t.unpackAlignment = 1; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; uniforms.gForest.value = t; uniforms.gLand.value.set(x0, z0, 1 / (w * size), 1 / (h * size));
 }
 /** The forecourt of the Leuchtturm: no grass there. */
 export const inYard = (x, z) => { const r = uniforms.gRect.value, k = .5 / r.z; return r.z < 1 && Math.hypot(Math.max(0, Math.abs(x - r.x - k) - 14), Math.max(0, Math.abs(z - r.y - k) - 14)) < 10.6; };
