@@ -218,14 +218,26 @@
 .cq-ui .keys { font-size: 14px; color: var(--muted); }
 .cq-ui .sheet .box { max-width: 560px; }
 
-.cq-ui .end .box { max-width: 640px; }
-.cq-ui .end > .box > header { padding-top: 18px; }
-.cq-ui .end h2 { font-size: 28px; }
-.cq-ui .end .scroll { padding: 0 18px 18px; display: grid; gap: 12px; }
-.cq-ui .end ul { padding-left: 20px; display: grid; gap: 6px; }
-.cq-ui .end .done { font-size: 18px; }
-.cq-ui .end :is(.stats, .real) { color: var(--muted); font-size: 15px; }
-.cq-ui .closing { font-weight: 600; }
+.cq-ui .end > .box { max-width: 920px; background: #171c1ff0; }
+.cq-ui .overlay.end { background: radial-gradient(ellipse at center, #0b0e0f99, #0b0e0f55); }
+.cq-ui .end > .box > header { padding: 16px 24px 8px; align-items: baseline; }
+.cq-ui .end h2 { font: 700 clamp(28px, 3.4vw, 42px)/1.05 'CQ Schild', system-ui, sans-serif; color: #ffcf8a; }
+.cq-ui .halves { display: grid; grid-template-columns: 1.12fr 1fr; min-height: 0; }
+.cq-ui .halves > * { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.cq-ui .end .scroll { padding: 8px 24px 18px; display: grid; gap: 12px; align-content: start; }
+.cq-ui .end ul { padding-left: 18px; display: grid; gap: 5px; }
+.cq-ui .end .done { font-size: 16px; }
+.cq-ui .end .learned { font-size: 15px; color: #c9cdca; }
+.cq-ui .end .last { padding: 0 24px 6px; font-size: 18px; }
+.cq-ui .end .figures { padding: 0; list-style: none; grid-template-columns: repeat(3, 1fr); gap: 14px; padding-bottom: 4px; }
+.cq-ui .figures b { display: block; font: 700 54px/.95 'CQ Schild', system-ui, sans-serif; color: #ffb44a; }
+.cq-ui .figures span { display: block; font-size: 15px; line-height: 1.25; } .cq-ui .figures small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+.cq-ui .ways { padding: 10px 24px 14px; display: grid; gap: 10px; align-content: start; border-left: 1px solid var(--line); }
+.cq-ui .way { text-align: left; font-size: 18px; font-weight: 650; padding: 11px 16px; line-height: 1.25; } .cq-ui .way small { display: block; font-size: 14px; font-weight: 450; opacity: .85; }
+.cq-ui .untried { margin-top: 4px; } .cq-ui .untried dl { margin: 5px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: 15px; line-height: 1.3; } .cq-ui .untried dt { color: #ffcf8a; font-weight: 600; } .cq-ui .untried dd { margin: 0; }
+.cq-ui .ways .small { display: flex; flex-wrap: wrap; gap: 0 18px; } .cq-ui button.link { min-height: 44px; padding: 0; background: none; border: 0; font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.cq-ui .end > .box > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; padding: 10px 24px 12px; font-size: 14px; color: var(--muted); } .cq-ui .end footer a { color: #ffcf8a; text-underline-offset: 3px; pointer-events: auto; }
+
 
 @media (max-width: 640px) {
   .cq-ui .setup .segment { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); margin-bottom: 6px; }
@@ -249,7 +261,6 @@
   .cq-ui .cols { grid-template-columns: 1fr; gap: 16px; }
   .cq-ui .log li { grid-template-columns: 46px 1fr; }
   .cq-ui .log .state { grid-column: 2; text-align: left; }
-  .cq-ui .end .box > footer { flex-direction: column-reverse; align-items: stretch; }
 }
 @media (max-height: 480px) {
   .cq-ui .title { align-items: center; }
@@ -354,7 +365,8 @@
 .cq-ui .caption small { display: block; font-size: clamp(14px, 1.4vw, 18px); color: #d9d4c8; }
 .cq-ui .caption.big { bottom: auto; top: 50%; transform: translateY(-50%); text-align: center; transition-duration: .08s; }
 .cq-ui .caption.big p { font: 700 clamp(56px, 11vw, 170px)/1 'CQ Schild', system-ui, sans-serif; letter-spacing: -.01em; }
-.cq-ui .caption.call { text-align: center; }
+.cq-ui .caption:is(.call, .talk) { text-align: center; } .cq-ui .caption.talk small { color: #ffcf8a; }
+.cq-ui .closing .caption { bottom: 13.5%; } .cq-ui .closing .caption p { font-size: clamp(18px, 2.2vw, 30px); } .cq-ui .closing .big-title { background: linear-gradient(#000a, #0000 48%); align-content: start; padding-top: calc(11vh + 2.5vh); gap: 2px; } .cq-ui .closing .wordmark.huge { font-size: clamp(56px, min(9.5vw, 17vh), 170px); }
 .cq-ui .caption.call small { color: var(--accent); }
 .cq-ui .big-title { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; background: #000a; opacity: 0; transition: opacity 1s; }
 .cq-ui .big-title.on { opacity: 1; transition-duration: .06s; }
@@ -379,3 +391,15 @@ html, body { overscroll-behavior: none; } /* a pull in a dialog must not reload 
 .cq-ui.touch :focus-visible { outline: none; } /* on glass the ring looks like an answer already chosen */
 .cq-ui.touch:not(.blocked) .action:not(.ready) { opacity: .55; pointer-events: none; } /* nothing to do here: the thumb looks around */
 @media (pointer: coarse) { .cq-ui .legal a { display: inline-block; padding: 14px 0; } .cq-ui .legal { margin-top: 0; } }
+
+/* End page on phones */
+@media (max-width: 640px) { .cq-ui .halves { display: block; overflow-y: auto; } .cq-ui .halves > * { overflow: visible; } .cq-ui .ways { border: 0; } .cq-ui .end .figures { gap: 10px; } .cq-ui .figures b { font-size: 44px; } }
+@media (max-height: 480px) and (min-width: 641px) {
+  .cq-ui .end > .box { max-width: 860px; } .cq-ui .end > .box > header { min-height: 0; padding: 8px 16px 4px; } .cq-ui .end h2 { font-size: 26px; }
+  .cq-ui .end .last { padding: 0 16px 2px; font-size: 15px; }
+  .cq-ui .end .scroll { padding: 4px 16px 10px; gap: 8px; } .cq-ui .figures b { font-size: 36px; } .cq-ui .figures span { font-size: 13px; line-height: 1.2; } .cq-ui .figures small { font-size: 12px; } .cq-ui .end .figures { gap: 10px; }
+  .cq-ui .end .done { font-size: 15px; line-height: 1.3; gap: 3px; } .cq-ui .end .scroll > p { font-size: 15px; line-height: 1.35; }
+  .cq-ui .ways { padding: 4px 16px 6px; gap: 6px; } .cq-ui .way { font-size: 16px; padding: 5px 14px; min-height: 46px; } .cq-ui .way small { font-size: 13px; line-height: 1.2; }
+  .cq-ui .untried { margin-top: 0; } .cq-ui .untried dl { font-size: 13px; gap: 1px 10px; margin-top: 2px; line-height: 1.25; } .cq-ui .ways .small button { min-height: 40px; font-size: 14px; }
+  .cq-ui .end > .box > footer { padding: 0 16px; font-size: 13px; line-height: 1.2; align-items: center; } .cq-ui .end footer a { display: inline-block; padding: 9px 4px; }
+}

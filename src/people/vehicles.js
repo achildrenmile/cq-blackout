@@ -40,9 +40,9 @@ export function createVehicles(ctx, terrain) {
     return m;
   }
 
-  function spawn({ id, kind = 'car', x, z, heading = 0 }) {
+  function spawn({ id, kind = 'car', x, z, heading = 0, speed = 0 }) {
     remove(id);
-    const m = vehicleModel(kind); const v = { id, kind, m, spec: SPEC[kind] ?? SPEC.car, x, z, heading, speed: 0, spin: 0, steer: 0, pitch: 0, roll: 0, lean: 0, y: terrain.heightAt(x, z), blue: false, lamps: true, path: null, phase: Math.random(), root: new THREE.Group(), brake: 0 };
+    const m = vehicleModel(kind); const v = { id, kind, m, spec: SPEC[kind] ?? SPEC.car, x, z, heading, speed, spin: 0, steer: 0, pitch: 0, roll: 0, lean: 0, y: terrain.heightAt(x, z), blue: false, lamps: true, path: null, phase: Math.random(), root: new THREE.Group(), brake: 0 };
     const mat = bodyMaterial(v);
     v.body = new THREE.Mesh(m.body, mat); v.body.castShadow = !!ctx.quality.shadows; v.body.receiveShadow = !!ctx.quality.shadows;
     const dual = m.wheels.dual !== undefined;
