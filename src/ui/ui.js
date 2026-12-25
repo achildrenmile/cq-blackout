@@ -249,6 +249,7 @@ export function createUI(bus, options = {}) {
   function head(text, close) { return h('header', {}, h('h2', {}, text), h('button', { type: 'button', class: 'close', 'aria-label': 'Schließen', onclick: close }, '×')); }
   const showCredits = (sheet) => showSheet(sheet, 'Quellen und Hinweise', credits), showHelp = (sheet) => showSheet(sheet, 'Hilfe', helpText);
   function showSheet(sheet, name, content) {
+    if (early !== null) { early = null; showLoading(); } // reading comes first
     const back = document.activeElement;
     sheet.replaceChildren(h('div', { class: 'box' }, head(name, () => { sheet.hidden = true; back?.focus?.(); }), content()));
     sheet.hidden = false;
