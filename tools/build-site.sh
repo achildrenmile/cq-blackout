@@ -6,7 +6,7 @@ set -euo pipefail
 out=$(realpath -m "$1"); tmp=$(mktemp -d); trap 'rm -r "$tmp"' EXIT; cd "$(dirname "$0")/.."
 mkdir -p "$out"
 [ -z "$(ls -A "$out")" ] || { echo "output directory is not empty: $out" >&2; exit 1; }
-CQ_SINGLE=1 npx vite build --base ./ --assetsDir . --outDir "$tmp" --emptyOutDir --logLevel error
+CQ_SINGLE=1 npx --no-install vite build --base ./ --assetsDir . --outDir "$tmp" --emptyOutDir --logLevel error
 python3 - "$tmp" "$out" <<'PY'
 import base64, re, shutil, sys
 from pathlib import Path
