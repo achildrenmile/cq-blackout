@@ -31,7 +31,7 @@ export async function createScene(ctx, { terrain, city, site }) {
     cars.drive(id, [...path, slot[id]], () => { here.add(id); if (id === 'insulin') deliver(); });
   }
   function deliver() {
-    const a = W(3, 18.2), b = W(1.1, 7.4); people?.spawn({ id: 'medic', role: 'medic', ...a, facing: out + Math.PI }); people?.setAction('medic', 'carry'); people?.walkTo('medic', b.x, b.z);
+    const a = W(3, 18.2), way = [W(0.3, 14.2), W(0.3, 12), W(0.3, 6.9)], next = () => { const q = way.shift(); if (q) people?.walkTo('medic', q.x, q.z, next); else people?.face('medic', out + Math.atan2(1.3, -0.7)); }; /* through the gap in the barriers, to the side of Frau Moser: nobody stands before her while she speaks */ people?.spawn({ id: 'medic', role: 'medic', ...a, facing: out + Math.PI }); people?.setAction('medic', 'carry'); next();
   }
   let sent = false;
   bus.on('help:dispatched', ({ requestId, restored }) => {
