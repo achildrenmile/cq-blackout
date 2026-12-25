@@ -3,6 +3,7 @@ import { HANDHELD, OPERATORS } from '../radio/operators.js';
 import { LIVE, SEASONS, weatherChoices } from '../core/climate.js';
 import './ui.css';
 import { h, icon, formatDistance } from './dom.js';
+import { HELP, ISSUES } from './help.js';
 import { createInput } from './input.js';
 import { createMap } from './map.js';
 
@@ -174,6 +175,9 @@ export function createUI(bus, options = {}) {
     h('h3', {}, 'Anbieter'),
     h('p', {}, ...legal()));
 
+  const helpText = () => h('div', { class: 'credits help' }, ...HELP.filter(([name]) => name !== (st.devTouch ? 'Steuerung am PC' : 'Steuerung am Handy')).flatMap(([name, texts, keys]) => [h('h3', {}, name), ...(texts ?? []).map((t) => h('p', {}, t)), ...(keys ? [h('dl', {}, ...keys.flatMap(([k, t]) => [h('dt', {}, k), h('dd', {}, t)]))] : [])]),
+    h('h3', {}, 'Beta: Sag uns, was nicht passt'), h('p', {}, 'Dieses Spiel ist noch nicht fertig, Tag 1 kannst du schon spielen. Schreib uns, welches Gerät und welchen Browser du hast und was passiert ist: ', link(ISSUES, 'Fehler melden auf GitHub'), '.'));
+
   // The name: CQ is keyed in Morse code, the lamps of BLACKOUT flicker.
   const wordmark = (tag, cls = '') => h(tag, { class: `wordmark ${cls}`, 'aria-label': 'CQ Blackout' }, ...['CQ', 'BLACKOUT'].map((w, k) => h('span', { class: k ? 'dark' : 'lit', 'aria-hidden': 'true' }, [...w].map((c, n) => h('i', { style: `--n:${n}` }, c)))));
   const morse = h('div', { class: 'morse', 'aria-hidden': 'true' }, ...['-.-.', '--.-'].map((l, k) => { let at = k * 14; return h('span', {}, [...l].map((c) => { const i = h('i', { class: c === '-' ? 'dah' : 'dit', style: `--at:${at}` }); at += c === '-' ? 4 : 2; return i; })); }));
@@ -191,11 +195,11 @@ export function createUI(bus, options = {}) {
   const titleCredits = h('div', { class: 'sheet', hidden: true });
   const back = () => btn('Zurück', () => showPage('home'), 'back');
   const pages = {
-    home: h('nav', { class: 'menu', 'aria-label': 'Menü' }, continueBtn, newBtn, btn('Einstellungen', () => showPage('options')), btn('Quellen und Hinweise', () => showCredits(titleCredits))),
+    home: h('nav', { class: 'menu', 'aria-label': 'Menü' }, continueBtn, newBtn, btn('Einstellungen', () => showPage('options')), btn('Hilfe', () => showHelp(titleCredits)), btn('Quellen und Hinweise', () => showCredits(titleCredits))),
     setup: h('div', { class: 'page', hidden: true }, setup, h('div', { class: 'go' }, startBtn, back())),
     options: h('div', { class: 'page', hidden: true }, h('div', { class: 'setup' }, h('span', {}, 'Grafik'), titleQuality, h('span', {}, 'Ton'), h('div', { class: 'segment' }, titleMute, titleMusic)), h('div', { class: 'go' }, back())),
   };
-  const title = overlay('title', 'CQ Blackout', h('div', { class: 'title-inner' }, morse, wordmark('h1'), h('p', { class: 'tagline' }, 'Funk, bis die Lichter wieder angehen'), loadText,
+  const title = overlay('title', 'CQ Blackout', h('div', { class: 'title-inner' }, morse, wordmark('h1'), h('p', { class: 'tagline' }, 'Funk, bis die Lichter wieder angehen', h('span', { class: 'beta' }, 'Beta')), loadText,
     pages.home, pages.setup, pages.options, h('p', { class: 'legal' }, ...legal())), titleCredits);
   let page = 'home';
   function showPage(name, focus = true) { page = name; for (const [k, p] of Object.entries(pages)) p.hidden = k !== name; title.dataset.page = name; try { sessionStorage.setItem('cq-page', name); } catch { /* only for coming back after a change of season */ } if (focus) focusFirst(pages[name]); }
@@ -225,7 +229,7 @@ export function createUI(bus, options = {}) {
   function fillPause(confirming = false) {
     pauseMenu.replaceChildren(...(confirming
       ? [h('p', {}, 'Von vorn beginnen? Dein Stand geht verloren.'), btn('Ja, neu beginnen', restart), btn('Nein, zurück', () => { fillPause(); focusFirst(pause); }, 'primary')]
-      : [btn('Weiterspielen', () => setPause(false), 'primary'), h('div', { class: 'row' }, h('span', {}, 'Grafik'), qualityGroup), muteBtn, musicBtn, btn('Neu beginnen', () => { fillPause(true); focusFirst(pause); }), btn('Quellen und Hinweise', () => showCredits(pauseCredits)), help()]));
+      : [btn('Weiterspielen', () => setPause(false), 'primary'), h('div', { class: 'row' }, h('span', {}, 'Grafik'), qualityGroup), muteBtn, musicBtn, btn('Neu beginnen', () => { fillPause(true); focusFirst(pause); }), btn('Hilfe', () => showHelp(pauseCredits)), btn('Quellen und Hinweise', () => showCredits(pauseCredits)), help()]));
   }
   const endBox = h('div', { class: 'box' });
   const endCredits = h('div', { class: 'sheet', hidden: true });
@@ -241,9 +245,10 @@ export function createUI(bus, options = {}) {
   parent.append(root);
 
   function head(text, close) { return h('header', {}, h('h2', {}, text), h('button', { type: 'button', class: 'close', 'aria-label': 'Schließen', onclick: close }, '×')); }
-  function showCredits(sheet) {
+  const showCredits = (sheet) => showSheet(sheet, 'Quellen und Hinweise', credits), showHelp = (sheet) => showSheet(sheet, 'Hilfe', helpText);
+  function showSheet(sheet, name, content) {
     const back = document.activeElement;
-    sheet.replaceChildren(h('div', { class: 'box' }, head('Quellen und Hinweise', () => { sheet.hidden = true; back?.focus?.(); }), credits()));
+    sheet.replaceChildren(h('div', { class: 'box' }, head(name, () => { sheet.hidden = true; back?.focus?.(); }), content()));
     sheet.hidden = false;
     focusFirst(sheet);
   }
