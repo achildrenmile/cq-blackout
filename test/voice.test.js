@@ -32,7 +32,7 @@ test('women sound like women and men like men', () => {
 });
 
 test('behind strange doors speaks nobody the player knows from somewhere else', () => {
-  const known = new Set(lines.filter((l) => !l.door).map((l) => l.voice)), doors = lines.filter((l) => l.door);
+  const known = new Set(lines.filter((l) => !l.door && !l.stranger).map((l) => l.voice)), doors = lines.filter((l) => l.door || l.stranger);
   assert.ok(doors.length >= 4); for (const l of doors) assert.ok(!known.has(l.voice), `${l.id}: ${l.voice} is also heard elsewhere`);
 });
 

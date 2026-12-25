@@ -1,6 +1,7 @@
 // Which sentences are spoken, by whom, and in which file. Used by the game, by tools/voice and by the test.
 
 import { SWAPS } from '../story/seasons.js';
+import { spoken } from '../story/moments.js';
 
 const VOICES = { mentor: 'gerti', dispatch: 'leitstelle' };
 /** Women speak with a woman's voice, men with a man's: the test checks the pitch of every recording. */
@@ -11,9 +12,9 @@ const BY_NAME = [['Moser', 'moser'], ['Jakob', 'jakob'], ['Petek', 'petek']];
 const CALLS = ['blankets', 'lift'];
 
 /** -> [{ id, text, voice, radio }], file: voice/<id>.mp3 */
-export function voiceLines({ DIALOGS, REQUESTS, FIELDS, TALK = {}, DOORS = [], OPENING, CLOSING = {}, CONTACTS = {} }) {
+export function voiceLines({ DIALOGS, REQUESTS, FIELDS, TALK = {}, DOORS = [], OPENING, CLOSING = {}, ASIDES = {}, CONTACTS = {} }) {
   const list = [];
-  const add = (id, text, voice, radio, door) => list.push({ id, text, voice, radio, ...(door ? { door } : {}) });
+  const add = (id, text, voice, radio, door, stranger) => { if (!list.some((l) => l.text === text && l.voice === voice && l.radio === radio)) list.push({ id, text, voice, radio, ...(door ? { door } : {}), ...(stranger ? { stranger } : {}) }); }; // the same sentence is recorded once
   const who = (d) => VOICES[d.role] ?? BY_NAME.find(([name]) => d.speaker.includes(name))[1];
   for (const [id, d] of Object.entries(DIALOGS)) {
     const radio = d.role in VOICES || CALLS.includes(id);
@@ -21,6 +22,8 @@ export function voiceLines({ DIALOGS, REQUESTS, FIELDS, TALK = {}, DOORS = [], O
   }
   OPENING?.call.forEach((text, i) => add(`opening-${i}`, text, 'gerti', true));
   for (const [id, d] of Object.entries(CLOSING)) d.lines.forEach((text, i) => add(`${id}-${i}`, text, who(d), d.role in VOICES));
+  for (const [id, text] of Object.entries(ASIDES)) add(id, text, 'gerti', true);
+  for (const l of spoken()) add(l.id, l.text, l.voice, !!l.radio, false, l.voice !== 'gerti'); // strangers share the voices behind the doors
   for (const [id, r] of Object.entries(REQUESTS)) {
     const d = Object.values(DIALOGS).find((e) => e.hub === id);
     for (const q of r.questions ?? []) q.lines.forEach((text, i) => add(`${id}-${q.id}-${i}`, text, who(d), false));

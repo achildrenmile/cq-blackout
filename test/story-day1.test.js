@@ -411,3 +411,27 @@ test('a contact is logged once and counted at the end', () => {
   const g = game({ operator: 'ham' }); g.day.start(); g.day.contact('ssb', 'Wien', 'x'); g.day.contact('ssb', 'Wien', 'x');
   assert.equal(g.events.filter((e) => e.type === 'log:add' && e.data.status === 'Funkkontakt').length, 1); finish(g); assert.equal(g.end.stats.contacts, 1);
 });
+
+test('the first steps: two sentences at most, the rest is said while the player walks', () => {
+  for (const [operator, knows, windows] of [['free', false, 2], ['free', true, 1], ['ham', true, 1]]) {
+    const g = game({ operator }), said = []; g.bus.on('aside:say', ({ lines }) => said.push(...lines)); g.day.start({ knows }); let n = 0;
+    while (g.dialog && n < 9) { n += g.dialog.lines.length; const c = g.dialog.choices.find((e) => !e.id.startsWith('ask:')); g.bus.emit('dialog:choice', { id: c.id }); }
+    assert.equal(n, windows); assert.equal(g.day.state, 'request'); const text = said.map((l) => l.text).join(' '); assert.match(text, /Leuchtturm Mitte/); assert.match(text, /Frau Moser/);
+    if (operator === 'ham') { assert.match(text, /Lizenz/); assert.doesNotMatch(text, /zum ersten Mal/); } else assert.match(text, /zum ersten Mal/);
+  }
+});
+
+test('a save with a window that no longer exists still loads', () => {
+  const a = game(); a.day.start(); const s = JSON.parse(JSON.stringify(a.day.snapshot())); s.state = 'intro'; s.modal = { kind: 'dialog', id: 'introTask', line: 0 };
+  const b = game(); assert.ok(b.day.restore(s)); b.wait(1); assert.ok(b.dialog || b.day.state !== 'intro', 'the player can go on');
+});
+
+test('news from Hochau can be passed on once, also after a reload, and only when heard', () => {
+  for (const heard of [true, false]) {
+    const g = game({ operator: 'ham' }); g.day.start(); if (heard) g.day.contact('dmr', 'Hochau', 'x'); let offers = 0, thanks = 0;
+    g.bus.on('dialog', (d) => { if (d.choices?.some((c) => c.id === 'beds')) offers++; if (d.lines[0].startsWith('Zehn Feldbetten')) thanks++; });
+    until(g, () => g.dialog?.choices.some((c) => c.id === 'beds') || g.day.state === 'done');
+    assert.equal(offers > 0, heard); if (!heard) continue;
+    g.bus.emit('dialog:choice', { id: 'beds' }); assert.equal(thanks, 1); assert.equal(g.day.snapshot().beds, true); const n = offers; finish(g); assert.equal(g.day.state, 'done'); assert.equal(offers, n);
+  }
+});

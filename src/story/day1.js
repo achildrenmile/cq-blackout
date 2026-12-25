@@ -12,7 +12,7 @@
 import { climate } from '../core/climate.js';
 import { HANDHELD, OPERATORS, operatorOf } from '../radio/operators.js';
 import { toLocal } from '../core/geo.js';
-import { DIALOGS, FIELDS, NAMES, REQUESTS, SUMMARY } from './day1-content.js';
+import { ASIDES, DIALOGS, FIELDS, NAMES, REQUESTS, SUMMARY } from './day1-content.js';
 
 export const STATES = ['intro', 'request', 'compose', 'send1', 'advice', 'climb', 'place', 'return', 'send2', 'dispatch', 'arrival', 'done'];
 export const HANDLED = ['dialog:choice', 'form:submit', 'radio:mode', 'radio:send', 'radio:readback', 'player:near', 'player:interact', 'input:action', 'closing:done'];
@@ -20,19 +20,19 @@ export const HANDLED = ['dialog:choice', 'form:submit', 'radio:mode', 'radio:sen
 const FALLBACK_PLACES = { leuchtturm: { x: 0, z: 0 }, kogel: toLocal(46.631, 14.291) };
 const CLOCK_SPEED = 6; // game seconds per real second
 const NEAR = 35;
-const NEAR_HILL = 28; // everywhere inside, the node closes the gap (test/world.test.js)
-const T = { transmit: 1.6, noise: 2.2, place: 2, blankets: 20, comes: 1.5, closing: 90 };
+const NEAR_HILL = 10; // the lookout; the node closes the gap up to 30 m around it (test/world.test.js)
+const T = { transmit: 1.6, noise: 2.2, place: 2.9, proud: 2.6, blankets: 20, comes: 1.5, closing: 90 };
 const FAILS_UNTIL_RELAY = 3;
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
 function fresh() {
   return {
-    v: 1, state: 'intro', operator: 'free', forAll: false, contacts: [], started: false, elapsed: 0, mode: 'pmr', text: '', battery: 100,
+    v: 1, state: 'intro', operator: 'free', forAll: false, contacts: [], beds: false, started: false, elapsed: 0, mode: 'pmr', text: '', battery: 100,
     modal: null, queue: [], timers: [],
     req: Object.fromEntries(Object.keys(REQUESTS).map((id) => [id, { status: 'new', values: {}, asked: [], slipped: false }])),
     tx: { id: null, phase: 'idle', busy: false, heard: null, hint: null },
-    node: null, linked: false, relay: false, fails: 0, placeFails: 0, at: null,
+    node: null, raise: null, knows: false, linked: false, relay: false, fails: 0, placeFails: 0, at: null,
     told: false, used: [], log: [], stats: { questions: 0, corrections: 0, noPath: 0 },
   };
 }
@@ -145,6 +145,7 @@ export function createDay1(api) {
   }
 
   // ---- modals: one at a time, the rest waits ------------------------------
+  const hasNews = (id) => Object.values(DISPATCH_DIALOG).includes(id) && s.contacts.includes('dmr') && !s.beds;
   function dialogData(id) {
     const d = DIALOGS[id];
     let { lines } = d;
@@ -156,6 +157,8 @@ export function createDay1(api) {
       choices = REQUESTS[d.hub].questions.filter((q) => !asked.includes(q.id)).map((q) => ({ id: `ask:${q.id}`, label: q.label }));
       choices.push({ id: 'write', label: asked.length ? 'Danke. Ich schreib die Meldung.' : 'Ich schreib gleich die Meldung.' });
     }
+    if (hasNews(id)) choices = [...choices, { id: 'beds', label: 'Verstanden. Und Hochau hat zehn Feldbetten frei.' }];
+    if (id === 'intro' && s.knows) lines = lines.slice(0, 1);
     return { speaker: d.speaker, role: d.role, lines: [...lines], choices: choices.map(({ id: c, label }) => ({ id: c, label })) };
   }
   function show() {
@@ -190,7 +193,7 @@ export function createDay1(api) {
     s.state = state;
     objective();
     if (state === 'climb') { after(T.blankets, 'blankets'); if (isNear('kogel')) enter('place'); }
-    if (state === 'place') toast('Du bist oben. Stell den Node auf.');
+    if (state === 'place') toast('Du bist oben! Schau zurück: Das eine Licht da unten ist der Leuchtturm.');
     if (state === 'done') {
       const { questions, corrections, noPath } = s.stats;
       bus.emit('end', { summary: { ...clone(SUMMARY), time: clock(), operator: s.operator, stats: { delivered: 3, freed: REQUESTS.lift.answer.count, questions, corrections, noPath, contacts: s.contacts.length, modes: s.used.map((m) => HANDHELD[m].name) } } });
@@ -212,8 +215,11 @@ export function createDay1(api) {
   const actions = {
     close() {},
     introNervous() { say('introNervous', true); },
-    introDone() { say('introTask', true); },
-    goRequest() { enter('request'); },
+    introDone() {
+      enter('request');
+      const lines = [['introTask-0', ['request']], ['introTask-1', ['request']], [s.operator === 'ham' ? 'intro-ham' : 'intro-2', ['request', 'climb']]];
+      bus.emit('aside:say', { lines: lines.map(([id, states]) => ({ speaker: 'Gerti, über Funk', text: ASIDES[id], states, keep: true })) });
+    },
     adviceWhy() { say('adviceWhy', true); },
     goClimb() { enter('climb'); },
     goSend2() { enter('send2'); },
@@ -235,12 +241,12 @@ export function createDay1(api) {
     advice() { if (s.state === 'send1' && s.req.insulin.status !== 'done') { enter('advice'); say('advice'); } },
     blankets() {
       if (s.req.blankets.status !== 'new' || !['climb', 'place', 'return', 'send2'].includes(s.state)) return;
-      // Jakob calls on the radio, so not while the player still stands next to him.
-      if (s.tx.phase !== 'idle' || s.modal || s.placing || isNear('leuchtturm')) after(3, 'blankets'); else say('blankets');
+      // Jakob calls on the radio, so not while the player still stands next to him, and not into the view from the top.
+      if (s.state === 'place' || s.tx.phase !== 'idle' || s.modal || s.placing || api.busy?.() || isNear('leuchtturm')) after(3, 'blankets'); else say('blankets');
     },
     placeCheck() {
       s.placing = false;
-      const p = api.playerPos?.() ?? place('kogel');
+      const p = s.raise ?? api.playerPos?.() ?? place('kogel');
       s.node = { x: p.x, z: p.z, ...(Number.isFinite(p.yaw) ? { yaw: p.yaw } : {}) };
       bus.emit('node:placed', { ...s.node });
       let ok = false;
@@ -251,10 +257,11 @@ export function createDay1(api) {
         log(NAMES.player, NAMES.mentor, 'Node am Föhrenkogel läuft', 'verbunden');
         s.text = 'Bereit.';
         refresh();
-        if (s.state === 'place' || s.state === 'climb') say(s.forAll ? 'placedAll' : 'placed'); else { toast('Der Node läuft.'); objective(); }
+        if (s.state === 'place' || s.state === 'climb') after(T.proud, 'placed'); else { toast('Der Node läuft.'); objective(); }
       } else if (++s.placeFails >= FAILS_UNTIL_RELAY) say('relay');
       else say('placeFail');
     },
+    placed() { if (['place', 'climb'].includes(s.state)) say(s.forAll ? 'placedAll' : 'placed'); }, // first the lamp and the view, then Gerti
     txCall() {
       if (!check()) return;
       s.tx.phase = 'message';
@@ -366,7 +373,8 @@ export function createDay1(api) {
     if (!placeable() || s.tx.busy) return;
     s.placing = true;
     if (s.state === 'climb') enter('place');
-    toast('Der Node startet …');
+    bus.emit('node:raise', { seconds: T.place }); // the world puts it up and says where
+    const p = api.playerPos?.(); s.raise = p && Number.isFinite(p.x) ? { x: p.x, z: p.z, yaw: p.yaw } : null;
     after(T.place, 'placeCheck');
   }
   function interact(id) {
@@ -403,6 +411,7 @@ export function createDay1(api) {
       show();
       return;
     }
+    if (id === 'beds' && hasNews(m.id)) { s.beds = true; closeModal(); log(NAMES.player, NAMES.leitstelle, 'Hochau hat zehn Feldbetten frei', 'bestätigt'); say('beds', true); return; }
     const c = d.choices.find((e) => e.id === id);
     if (!c) return;
     closeModal();
@@ -440,7 +449,7 @@ export function createDay1(api) {
       case 'radio:readback': answerReadback(!!event.ok); break;
       case 'player:near':
         s.at = event.id;
-        if (event.id === 'kogel' && s.state === 'climb') enter('place');
+        if (event.id === 'kogel' && s.state === 'climb' && isNear('kogel')) enter('place');
         if (event.id === 'leuchtturm' && s.state === 'return') enter('send2');
         break;
       case 'player:interact': interact(event.id); break;
@@ -489,8 +498,9 @@ export function createDay1(api) {
     }
   }
 
-  function start() {
-    s = fresh();
+  /** knows: the player has just seen the opening. */
+  function start({ knows = false } = {}) {
+    s = fresh(); s.knows = knows;
     closing = 0;
     s.operator = operatorOf(api.operator?.());
     s.started = true;
@@ -530,7 +540,7 @@ export function createDay1(api) {
     bus.emit('dialog:close', {});
     quality = route().quality;
     if (s.state === 'done') enter('done'); else { objective(); radio(); }
-    show();
+    if (s.state === 'intro' && !s.modal && !s.queue.length) actions.introDone(); else show();
     return true;
   }
 

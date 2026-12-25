@@ -102,6 +102,13 @@ Way, collision and panels
 - `src/story/incidents.js`: troubles at random on top of the mission (snow storm, hail, cloudburst, gale, fog bank, a branch on the path, generator failure), only what fits the season in Auenbruck and the chosen weather, never in the opening, in a dialog or at the end. None of them can stop the mission. `weather.burst()` lends the air to an incident and gives it back.
 - `src/world/fallen.js`: the branch. `src/story/outage.js`: the generator fails; `site.setPower(level)` darkens yard, house, halos and rim light. Three causes, found in a dialog; after 75 seconds the helpers have repaired it. The radios run on batteries.
 
+## On the way up
+
+- `src/story/moments.js`: small meetings on the way to the Föhrenkogel (a neighbour, a child with a torch, an old radio, a light in the wood, a fox) and Gerti's radio check. `choose()` picks two for the streets and one for the wood, never the same as in the game before (`cq-way`). They never stop the player; walking on ends them. New ones: an entry in `MOMENTS`, its people in `WHO` of `src/world/moment-stage.js`. The third place is found on the way itself (`woodSpot()`), so it also works after the shortcut.
+- `src/story/asides.js`: sentences without a window while the player walks (`aside:say {lines}` in, `aside {speaker, text, signal}` to the UI). They wait for other voices and dialogs; lines with `keep` come again after a dialog. `aside:signal {quality}` moves the bars, and Gerti's noise is the real link to `GERTI` in `places.js`.
+- Strangers use the voices behind the doors (`neighbour1` to `4`), never one of a known person.
+- The top: `node:raise {seconds}` turns the player to the lit yard and lets the node grow, `node:placed` follows, then Jakob blinks with the flood light (`wayside()` in `main.js`) and Gerti speaks.
+
 ## People and town
 
 - `src/people/looks.js`, `patrol.js`: clothes by season, beards, glasses, caps, high-vis vests, and the helpers who walk their rounds.

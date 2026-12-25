@@ -1,0 +1,29 @@
+// Sentences that are spoken while the player goes on: no window, no key. One after the other, never over a dialog or another voice.
+// `aside:say` puts lines on the list, `aside` tells the UI what to show (text null: nothing).
+
+/** say(text) -> Promise, true when the recording was heard to its end; speaking(), blocked(), state() of the game. */
+export function createAsides({ bus, say, speaking = () => false, blocked = () => false, state = () => null }) {
+  let list = [], cur = null, gap = 0;
+  const hide = () => { if (cur) { cur = null; bus.emit('aside', { text: null }); } };
+  const valid = (l) => !l.states || l.states.includes(state());
+  function add(lines) { list.push(...lines); }
+  function clear() { list = []; hide(); }
+  function begin(l) {
+    const mine = { l, t: 0, heard: null, least: 1.4 + l.text.length * 0.055 }; cur = mine; // time to read it when there is no sound
+    bus.emit('aside', { speaker: l.speaker, text: l.text, signal: !!l.signal });
+    if (l.quiet) mine.heard = false; else say(l.text).then((ok) => { mine.heard = !!ok; }, () => { mine.heard = false; });
+  }
+  bus.on('aside:say', ({ lines }) => add(lines));
+  for (const type of ['log:reset', 'ui:restart', 'ui:start', 'end']) bus.on(type, clear);
+  return {
+    add, clear, get busy() { return !!cur || list.length > 0; }, /** The line on screen or null. */ get now() { return cur?.l ?? null; },
+    /** Every frame of the running game. */
+    update(dt) {
+      if (blocked()) { // a dialog has come: what must be known is said again afterwards, the rest is dropped
+        const was = cur?.l; hide(); list = [...(was ? [was] : []), ...list].filter((l) => l.keep); gap = 0.6; return;
+      }
+      if (cur) { cur.t += dt; if (!valid(cur.l)) hide(); else if (cur.heard === true ? (gap += dt) > 0.35 : cur.heard === false && cur.t > cur.least) { hide(); gap = 0.25; } else if (cur.heard !== true) gap = 0; return; }
+      if ((gap -= dt) > 0 || speaking()) return; list = list.filter(valid); if (list.length) { gap = 0; begin(list.shift()); }
+    },
+  };
+}

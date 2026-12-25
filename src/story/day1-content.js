@@ -69,6 +69,7 @@ export const REQUESTS = {
 };
 
 const G = NAMES.mentor;
+const PROUD = 'Schau hinunter, der Jakob blinkt dir mit dem Licht! Vorher war da ein Berg. Jetzt ist da eine Brücke, und die hast du gebaut.';
 
 // The opening. Gerti calls into the dark, nobody has answered yet.
 export const OPENING = {
@@ -78,14 +79,21 @@ export const OPENING = {
   call: ['CQ, CQ. Hier ist Funkbrücke 1. Hört mich jemand?', 'Der Strom ist weg. Das Telefon ist tot. Aber der Funk geht noch.', 'Wer ein Funkgerät hat und helfen kann: Wir brauchen jetzt jeden.'],
 };
 
+// Gerti on the radio while the player already walks. By voice file.
+export const ASIDES = {
+  'introTask-0': 'Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.',
+  'introTask-1': 'Da wartet eine Frau Moser. Red bitte mit ihr.',
+  'intro-2': 'Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.',
+  'intro-ham': 'Du hast die Lizenz, gell? Dann weißt du ja, wie das geht. Ich bleib am Funk bei dir.',
+};
+
 // choice: { id, label, do }  `do` names an action in day1.js
 export const DIALOGS = {
   intro: {
     speaker: G, role: 'mentor',
     lines: [
       'Funkbrücke 7 von Funkbrücke 1. Servus, hörst mich? Ich bin die Gerti.',
-      'Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.',
-      'Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.',
+      'Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.', // left out when the opening has just told it
     ],
     choices: [
       { id: 'ready', label: 'Ich hör dich gut. Was soll ich tun?', do: 'introDone' },
@@ -96,11 +104,6 @@ export const DIALOGS = {
     speaker: G, role: 'mentor',
     lines: ['War ich beim ersten Mal auch. Eins nach dem andern: zuhören, aufschreiben, weitersagen.', 'Mehr ist es nicht. Und keiner macht das allein.'],
     choices: [{ id: 'ready', label: 'Gut. Wo fang ich an?', do: 'introDone' }],
-  },
-  introTask: {
-    speaker: G, role: 'mentor',
-    lines: ['Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.', 'Da wartet eine Frau Moser. Red bitte mit ihr.'],
-    choices: [{ id: 'go', label: 'Mach ich.', do: 'goRequest' }],
   },
   moser: {
     speaker: 'Frau Moser', role: 'resident',
@@ -147,7 +150,7 @@ export const DIALOGS = {
   },
   placed: {
     speaker: G, role: 'mentor',
-    lines: ['Da ist er! Ich seh deinen Node, und die Leitstelle sieht ihn auch.', 'Schalt dein Gerät auf Mesh und schick das Insulin zuerst. Dringendes geht vor.'],
+    lines: ['Da ist er! Ich seh deinen Node, und die Leitstelle sieht ihn auch.', PROUD, 'Schalt dein Gerät auf Mesh und schick das Insulin zuerst. Dringendes geht vor.'],
     choices: [
       { id: 'here', label: 'Ich sende gleich von hier.', do: 'goSend2' },
       { id: 'back', label: 'Ich geh zuerst zurück zum Leuchtturm.', do: 'goReturn' },
@@ -170,7 +173,7 @@ export const DIALOGS = {
   },
   placedAll: {
     speaker: G, role: 'mentor',
-    lines: ['Der Node läuft, und die Leitstelle sieht ihn auch. Jetzt kann im Leuchtturm jeder schreiben, auch ohne Lizenz.'],
+    lines: [PROUD, 'Der Node läuft, und die Leitstelle sieht ihn auch. Jetzt kann im Leuchtturm jeder schreiben, auch ohne Lizenz.'],
     choices: [{ id: 'ok', label: 'Gut. Ich bleib dran.', do: 'goDispatch' }],
   },
   relay: {
@@ -197,6 +200,12 @@ export const DIALOGS = {
     speaker: NAMES.leitstelle, role: 'dispatch',
     lines: ['Die Feuerwehr ist zum Sonnwendhof unterwegs.', 'Sagen Sie Herrn Petek bitte: am Lift nichts selber versuchen, nur mit den Leuten reden.'],
     choices: [{ id: 'ok', label: 'Ich richte es aus.', do: 'dispatchNext' }],
+  },
+  // Only for whoever heard Hochau over DMR (station.js): offered in the next talk with the dispatch centre.
+  beds: {
+    speaker: NAMES.leitstelle, role: 'dispatch',
+    lines: ['Zehn Feldbetten in Hochau, das ist notiert. Die können wir heute noch brauchen. Danke!'],
+    choices: [{ id: 'ok', label: 'Gern. Funkbrücke 7, Ende.', do: 'dispatchNext' }],
   },
   lift: {
     speaker: 'Herr Petek, Sonnwendhof', role: 'resident',

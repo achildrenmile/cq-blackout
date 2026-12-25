@@ -17,15 +17,6 @@
   "pitch": 267,
   "heard": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch."
  },
- "intro-2": {
-  "text": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
-  "spoken": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
-  "voice": "gerti",
-  "engine": "qwen",
-  "seed": 1,
-  "heard": "Du bist heut zum ersten Mal dabei, gell? Passt schon! Ich bleib am Funk bei dir!",
-  "pitch": 235
- },
  "introNervous-0": {
   "text": "War ich beim ersten Mal auch. Eins nach dem andern: zuhören, aufschreiben, weitersagen.",
   "spoken": "War ich beim ersten Mal auch. Eins nach dem andern: zuhören, aufschreiben, weitersagen.",
@@ -43,24 +34,6 @@
   "seed": 1,
   "heard": "Mehr ist es nicht und keiner macht das allein.",
   "pitch": 235
- },
- "introTask-0": {
-  "text": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.",
-  "spoken": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.",
-  "voice": "gerti",
-  "engine": "qwen",
-  "seed": 1,
-  "heard": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.",
-  "pitch": 254
- },
- "introTask-1": {
-  "text": "Da wartet eine Frau Moser. Red bitte mit ihr.",
-  "spoken": "Da wartet eine Frau Moser. Red bitte mit ihr.",
-  "voice": "gerti",
-  "engine": "qwen",
-  "seed": 1,
-  "heard": "Da wartet eine Frau Moser. Red bitte mit ihr!",
-  "pitch": 267
  },
  "moser-0": {
   "text": "Sind Sie vom Funk? Gott sei Dank.",
@@ -213,6 +186,15 @@
   "pitch": 262
  },
  "placed-1": {
+  "text": "Schau hinunter, der Jakob blinkt dir mit dem Licht! Vorher war da ein Berg. Jetzt ist da eine Brücke, und die hast du gebaut.",
+  "spoken": "Schau hinunter, der Jakob blinkt dir mit dem Licht! Vorher war da ein Berg. Jetzt ist da eine Brücke, und die hast du gebaut.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 258,
+  "heard": "Schau hinunter, der Jakob blinkt dir mit dem Licht. Vorher war da ein Berg, jetzt ist da eine Brücke und die hast du gebaut."
+ },
+ "placed-2": {
   "text": "Schalt dein Gerät auf Mesh und schick das Insulin zuerst. Dringendes geht vor.",
   "spoken": "Schalt dein Gerät auf Mesch und schick das Insulin zuerst. Dringendes geht vor.",
   "voice": "gerti",
@@ -257,16 +239,7 @@
   "pitch": 267,
   "heard": "Grad noch durchgekommen. Aber das ist schwach. Und zwei Schritte weiter ist es wieder weg."
  },
- "nodeForSure-1": {
-  "text": "Nimm die Box vom Funktisch und stell sie oben auf den Föhrenkogel.",
-  "spoken": "Nimm die Box vom Funktisch und stell sie oben auf den Föhrenkogel.",
-  "voice": "gerti",
-  "engine": "qwen",
-  "seed": 1,
-  "pitch": 258,
-  "heard": "Nimm die Box vom Funktisch und stell sie oben auf den Föhrenkogel!"
- },
- "placedAll-0": {
+ "placedAll-1": {
   "text": "Der Node läuft, und die Leitstelle sieht ihn auch. Jetzt kann im Leuchtturm jeder schreiben, auch ohne Lizenz.",
   "spoken": "Der Nowd läuft, und die Leitstelle sieht ihn auch. Jetzt kann im Leuchtturm jeder schreiben, auch ohne Lizenz.",
   "voice": "gerti",
@@ -352,6 +325,15 @@
   "seed": 2,
   "heard": "Sagen Sie Herrn Petek bitte, am Lift nicht selber versuchen, nur mit den Leuten reden.",
   "pitch": 96
+ },
+ "beds-0": {
+  "text": "Zehn Feldbetten in Hochau, das ist notiert. Die können wir heute noch brauchen. Danke!",
+  "spoken": "Zehn Feldbetten in Hochau, das ist notiert. Die können wir heute noch brauchen. Danke!",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 100,
+  "heard": "Zehn Feldbetten in Hochau, das ist notiert. Die können wir heute noch brauchen. Danke."
  },
  "lift-0": {
   "text": "Hallo? Hört mich wer? Das ist das Funkgerät von meiner Enkelin.",
@@ -465,6 +447,132 @@
   "seed": 1,
   "pitch": 262,
   "heard": "Weißt, heute Abend habe ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir."
+ },
+ "introTask-0": {
+  "text": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.",
+  "spoken": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "heard": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.",
+  "pitch": 254
+ },
+ "introTask-1": {
+  "text": "Da wartet eine Frau Moser. Red bitte mit ihr.",
+  "spoken": "Da wartet eine Frau Moser. Red bitte mit ihr.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "heard": "Da wartet eine Frau Moser. Red bitte mit ihr!",
+  "pitch": 267
+ },
+ "intro-2": {
+  "text": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
+  "spoken": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "heard": "Du bist heut zum ersten Mal dabei, gell? Passt schon! Ich bleib am Funk bei dir!",
+  "pitch": 235
+ },
+ "intro-ham": {
+  "text": "Du hast die Lizenz, gell? Dann weißt du ja, wie das geht. Ich bleib am Funk bei dir.",
+  "spoken": "Du hast die Lizenz, gell? Dann weißt du ja, wie das geht. Ich bleib am Funk bei dir.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 258,
+  "heard": "Du hast die Lizenz, gell? Dann weißt du ja, wie das geht. Ich bleib am Funk bei dir!"
+ },
+ "way-weak-0": {
+  "text": "Funkprobe! Du rauschst ganz schön. Zwischen uns stehen lauter Häuser. Geh nur weiter hinauf.",
+  "spoken": "Funkprobe! Du rauschst ganz schön. Zwischen uns stehen lauter Häuser. Geh nur weiter hinauf.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 250,
+  "heard": "\"Funkprobe! Du rauschst ganz schön! Zwischen uns stehen lauter Häuser! Geh nur weiter hinauf!\""
+ },
+ "way-clear-0": {
+  "text": "Da bist du ja, ganz klar! Siehst, je höher du bist, desto weiter kommt der Funk.",
+  "spoken": "Da bist du ja, ganz klar! Siehst, je höher du bist, desto weiter kommt der Funk.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 276,
+  "heard": "Da bist du ja ganz klar. Siehst, je höher du bist, desto weiter kommt der Funk."
+ },
+ "way-neighbour-0": {
+  "text": "Hallo? Wissen Sie, was los ist? Bei uns ist alles finster.",
+  "spoken": "Hallo? Wissen Sie, was los ist? Bei uns ist alles finster.",
+  "voice": "neighbour1",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 182,
+  "heard": "Hallo? Wissen Sie, was los ist? Bei uns ist alles finster."
+ },
+ "way-neighbour-1": {
+  "text": "Im Leuchtturm? Danke! Dann nehme ich die alte Frau Huber von nebenan gleich mit.",
+  "spoken": "Im Leuchtturm? Danke! Dann nehme ich die alte Frau Huber von nebenan gleich mit.",
+  "voice": "neighbour1",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 186,
+  "heard": "Im Leuchtturm? Danke. Dann nehme ich die alte Frau Huber von nebenan gleich mit."
+ },
+ "way-child-0": {
+  "text": "Sie blinkt schon die ganze Zeit in die Nacht hinaus. Und keiner blinkt zurück.",
+  "spoken": "Sie blinkt schon die ganze Zeit in die Nacht hinaus. Und keiner blinkt zurück.",
+  "voice": "neighbour4",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 205,
+  "heard": "Sie blinkt schon die ganze Zeit in die Nacht hinaus und keiner blinkt zurück."
+ },
+ "way-child-1": {
+  "text": "Schau, es hat dir wer geantwortet! Das vergisst sie nie.",
+  "spoken": "Schau, es hat dir wer geantwortet! Das vergisst sie nie.",
+  "voice": "neighbour4",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 216,
+  "heard": "Schau, es hat dir wer geantwortet. Das vergisst sie nie."
+ },
+ "way-radio-0": {
+  "text": "Hier ist das Notprogramm. Der Strom ist in weiten Teilen des Landes weg. Schauen Sie bitte auf Ihre Nachbarn.",
+  "spoken": "Hier ist das Notprogramm. Der Strom ist in weiten Teilen des Landes weg. Schauen Sie bitte auf Ihre Nachbarn.",
+  "voice": "neighbour2",
+  "engine": "pocket",
+  "seed": 3,
+  "pitch": 95,
+  "heard": "Hier ist das Notprogramm. Der Strom ist in weiten Teilen des Landes weg. Schauen Sie bitte auf Ihre Nachbarn."
+ },
+ "way-radio-1": {
+  "text": "Hast das gehört? Zwei Batterien, und das alte Radio redet noch. Das Handy ist tot.",
+  "spoken": "Hast das gehört? Zwei Batterien, und das alte Radio redet noch. Das Handy ist tot.",
+  "voice": "neighbour3",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 76,
+  "heard": "»Hast das gehört? Zwei Batterien und das alte Radio redet noch. Das Handy ist tot.«"
+ },
+ "way-light-0": {
+  "text": "Nicht erschrecken, ich bin es nur! Ich suche unsere Katze. Hast du sie vielleicht gesehen?",
+  "spoken": "Nicht erschrecken, ich bin es nur! Ich suche unsere Katze. Hast du sie vielleicht gesehen?",
+  "voice": "neighbour2",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 105,
+  "heard": "Nicht erschrecken, ich bin es nur. Ich suche unsere Katze. Hast du sie vielleicht gesehen?"
+ },
+ "way-light-1": {
+  "text": "Da ist sie ja! Du alter Gauner, jetzt gehen wir heim.",
+  "spoken": "Da ist sie ja! Du alter Gauner, jetzt gehen wir heim.",
+  "voice": "neighbour2",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 90,
+  "heard": "Da ist sie ja. Du alter Gauner, jetzt gehen wir heim."
  },
  "insulin-who-0": {
   "text": "Für meinen Vater. Karl Moser, achtundsiebzig ist er.",
