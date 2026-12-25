@@ -11,6 +11,7 @@ import { createGuide, createRoomGuide, cityEnv } from './core/guide.js';
 import { inside } from './world/city-data.js';
 import { createHand } from './world/hand.js';
 import { createPlayer } from './core/player.js';
+import { createTalk } from './core/talk.js';
 import { loadTerrain } from './world/terrain.js';
 import { loadCity } from './world/city.js';
 import { createSky } from './world/sky.js';
@@ -77,6 +78,7 @@ async function boot() {
   const look = createLook(ctx, { terrain, city, site, sky });
   const yard = createObstacles(site), player = createPlayer(ctx, { terrain: site.terrain, collide: (p, r) => site.collide(scenery.collide(site.inside > 0.3 ? p : yard.collide(p, r), r), r) }); // houses last: nothing pushes through a wall
   const hand = createHand(ctx, { player, site });
+  const talk = createTalk({ player, camera, bus, speaker: scenery.life.speaker, car: () => site.inside < 0.3 && story.state === 'arrival' && scenery.cars?.position('insulin') || null, still: () => !ui.blocked && player.speed < 0.3 }); // who speaks is in view
   const spots = { ...PLACES, leuchtturm: { ...PLACES.leuchtturm, x: site.front.x, z: site.front.z } }; // where people meet, not the middle of the house
   const start = site.world(0.2, 18.5), begin = () => player.place(start.x, start.z, site.yaw + 0.1);
   begin();
@@ -119,7 +121,6 @@ async function boot() {
     audio.setMuted(s.muted); music.set(s.music !== false);
     if (s.quality !== quality.name || s.season !== climate.season || s.weather !== climate.weather) { save(); for (const k of ['q', 'season', 'weather', 'operator']) params.delete(k); location.href = location.pathname + (params.size ? '?' + params : ''); }
   });
-  bus.on('help:arrived', ({ requestId, restored }) => { const v = requestId === 'insulin' && !restored && scenery.cars?.position('insulin'); if (v) player.face(v); }); // see who is there
   bus.on('player:step', () => audio.step(site.inside > 0.4 || terrain.coverAt(player.pos.x, player.pos.z) === 5 ? 'asphalt' : climate.snow ? 'snow' : 'grass'));
   bus.on('weather:thunder', ({ delay }) => { if (playing || opening.active) audio.thunder(delay); });
   bus.on('weather', (e) => { const text = playing && report(e, climate.season, dist(PLACES.kogel) < 60); if (text) bus.emit('toast', { text }); });
@@ -141,7 +142,7 @@ async function boot() {
     return own;
   }
   bus.on('player:interact', ({ id }) => { if (id === 'generator') outage.look(); if (id === 'branch') { fallen.pull(); audio.rustle(); bus.emit('toast', { text: 'Der Weg ist wieder frei.' }); } });
-  bus.on('input:action', () => { const f = focus(); if (f) { if (f[0] === 'moser') player.face(scenery.moser()); bus.emit('player:interact', { id: f[0] }); } });
+  bus.on('input:action', () => { const f = focus(); if (f) { bus.emit('player:interact', { id: f[0] }); } });
   function sense() {
     const n = Object.values(spots).find((p) => dist(p) < 28)?.id ?? null;
     if (n !== near) { near = n; if (n) bus.emit('player:near', { id: n }); }
@@ -186,7 +187,7 @@ async function boot() {
     if (opening.active) { player.update(0); opening.update(Math.min(0.25, raw)); }
     else if (!playing) { player.update(0); opening.behindTitle(Math.min(0.1, raw), ui.titlePage); }
     if (playing && !paused) {
-      player.update(moving ? 0 : dt); if (!ui.blocked || story.state !== 'done') story.update(moving ? 0 : dt); sense(); findWay(dt); if (!moving) incidents.update(dt, story.state); fallen.update(dt); outage.update(dt); site.setPower(outage.level);
+      talk.update(moving ? 0 : dt); player.update(moving ? 0 : dt); if (!ui.blocked || story.state !== 'done') story.update(moving ? 0 : dt); sense(); findWay(dt); if (!moving) incidents.update(dt, story.state); fallen.update(dt); outage.update(dt); site.setPower(outage.level);
       if ((saveIn -= dt) < 0) { saveIn = 5; save(); }
     }
     if (!paused) weather.update(dt, playing); showTemp(); scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos);
