@@ -82,7 +82,18 @@
 .cq-ui .radio { position: absolute; right: var(--r); bottom: var(--b); width: 360px; max-height: calc(100% - var(--t) - var(--b) - 118px); display: flex; flex-direction: column; gap: 10px; padding: 8px 14px 14px; background: var(--panel); border: 1px solid var(--edge); border-radius: 16px 16px 10px 10px; pointer-events: auto; }
 .cq-ui .antenna { position: absolute; left: 26px; bottom: 100%; width: 14px; height: 52px; background: var(--panel); border: 1px solid var(--edge); border-bottom: 0; border-radius: 7px 7px 0 0; }
 .cq-ui .radio header { display: flex; align-items: center; justify-content: space-between; flex: none; }
-.cq-ui .radio .close { margin: 0 -8px 0 0; }
+.cq-ui .onward { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 8px 12px; white-space: nowrap; }
+.cq-ui .now { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; min-height: 22px; font-size: 14px; line-height: 1.5; color: var(--muted); gap: 2px 14px; }
+.cq-ui .now span { white-space: nowrap; }
+.cq-ui.touch .now { display: none; }
+.cq-ui .now kbd, .cq-ui .hint kbd { color: var(--text); margin: 0 3px; }
+.cq-ui .now kbd:first-child { margin-left: 0; }
+
+/* Hints: one at a time at the lower edge, on phones over the left thumb. Whatever lies there hides them (ui.js). */
+.cq-ui .hint { position: absolute; left: 50%; bottom: var(--b); transform: translateX(-50%); width: max-content; max-width: min(620px, calc(100% - 32px)); padding: 9px 16px; border-radius: 6px; border-bottom: 3px solid var(--accent); background: #14181af2; font-weight: 550; line-height: 1.5; text-align: center; text-wrap: balance; }
+.cq-ui .hint.covered, .cq-ui.blocked .hint { visibility: hidden; }
+.cq-ui.radio-open .hint { left: calc((100% - 372px - var(--r)) / 2); max-width: min(560px, calc(100% - 440px)); }
+.cq-ui.touch .hint { left: var(--l); transform: none; bottom: calc(var(--b) + 150px); max-width: min(300px, calc(100% - 380px)); padding: 8px 14px; font-size: 15px; line-height: 1.35; text-align: left; }
 .cq-ui .radio-body { display: grid; gap: 10px; overflow-y: auto; min-height: 0; padding: 2px; margin: -2px; }
 .cq-ui .display { background: #0c0f10; border-radius: 6px; padding: 10px 12px; }
 .cq-ui .meter { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--muted); }
@@ -267,6 +278,8 @@
   .cq-ui .toasts { top: calc(var(--t) + 142px); }
   .cq-ui .radio { left: 0; right: 0; bottom: 0; width: auto; max-height: 68%; border-width: 1px 0 0; border-radius: 16px 16px 0 0; padding: 4px var(--r) var(--b) var(--l); }
   .cq-ui.radio-open :is(.stick, .action, .prompt) { display: none !important; }
+  .cq-ui.touch .hint { max-width: calc(100% - var(--l) - var(--r)); bottom: calc(var(--b) + 216px); }
+  .cq-ui.radio-open .hint { left: var(--l); right: var(--r); width: auto; max-width: none; transform: none; bottom: calc(68% + 44px); }
   .cq-ui .antenna { height: 34px; }
   .cq-ui .cols { grid-template-columns: 1fr; gap: 16px; }
   .cq-ui .log li { grid-template-columns: 46px 1fr; }
@@ -299,9 +312,9 @@
   .cq-ui .radio { width: 340px; max-height: none; top: calc(var(--t) + 54px); bottom: 0; padding-top: 0; border-radius: 12px 12px 0 0; border-bottom: 0; gap: 8px; padding-bottom: var(--b); }
   .cq-ui .antenna { display: none; }
   .cq-ui .radio { padding-top: 8px; }
-  .cq-ui .radio header { position: absolute; z-index: 1; top: 7px; right: 14px; }
+  .cq-ui .radio header { position: absolute; z-index: 1; right: calc(100% + 10px); bottom: var(--b); } /* beside the radio, where the right thumb is */
   .cq-ui .radio header b { display: none; }
-  .cq-ui .radio .display { margin-right: 46px; }
+  .cq-ui .onward { min-height: 52px; background: #2a3236f2; }
   .cq-ui .bars { gap: 2px; } .cq-ui .bars i { width: 5px; }
   .cq-ui .radio-text { min-height: 0; margin-top: 4px; }
   .cq-ui .ptt { min-height: 60px !important; }

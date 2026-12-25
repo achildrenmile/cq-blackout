@@ -1,0 +1,94 @@
+// Short hints on the screen: what can I do now? Pure logic without DOM, ui.js draws them.
+// A hint comes when it is needed and not yet learned, one at a time, and goes when the player has done it.
+// Text: [T] is a key. A text can be a function of the situation.
+import { LICENCE } from './help.js';
+
+/**
+ * The situation c, filled in by ui.js:
+ * touch, quiet (dialog, map, pause, film: no hints), moving, running, looked (pixels since the last call), idle (seconds without walking and looking),
+ * locked, free (the player asked for the mouse pointer), pointer (there is a mouse), prompt, target, way (metres), skip,
+ * radio (open), needed, canSend, busy, phase, mode, modes, quality, licensed, fumble (keys without effect in the last seconds), covered (something lies over the hint)
+ */
+const reading = (c) => c.phase === 'readback' && !c.busy;
+const free = (c) => !c.radio && !c.prompt;
+
+// In order of importance. after: seconds the situation must last first. info: read once is enough, seconds. again: comes back every time, at most three times a visit.
+export const HINTS = [
+  { id: 'cursor', after: 2, again: true, when: (c) => !c.touch && c.pointer && !c.locked && !c.free && c.idle > 1, pc: 'Klick ins Bild, dann schaust du dich mit der Maus um.' },
+  { id: 'readback', after: 1.5, when: (c) => c.radio && reading(c), pc: 'Vergleich die zwei Spalten. Alles gleich: [J]. Etwas falsch: [N].', touch: 'Vergleich die zwei Spalten. Ist etwas falsch, tipp auf „Nein, berichtigen“.' },
+  { id: 'message', after: 2.5, when: (c) => c.radio && c.canSend && c.phase === 'message', pc: (c) => (c.mode === 'mesh' ? 'Die Leitstelle liest mit. Drück noch einmal [T], dann geht die Meldung hinaus.' : 'Die Leitstelle hört zu. Halte [T], dann gibst du die Meldung durch.'), touch: (c) => (c.mode === 'mesh' ? 'Die Leitstelle liest mit. Tipp noch einmal auf die gelbe Taste.' : 'Die Leitstelle hört zu. Halte die gelbe Taste, dann gibst du die Meldung durch.') },
+  { id: 'talk', after: 1, when: (c) => c.radio && c.canSend && c.phase !== 'message', pc: (c) => (c.mode === 'mesh' ? 'Drück [T], dann geht deine Nachricht hinaus.' : 'Halte [T] gedrückt, solange du sprichst.'), touch: (c) => (c.mode === 'mesh' ? 'Tipp auf die gelbe Taste, dann geht deine Nachricht hinaus.' : 'Halte die gelbe Taste gedrückt, solange du sprichst.') },
+  { id: 'licence', after: 0.6, info: 9, when: (c) => c.radio && !c.busy && c.phase !== 'readback', pc: (c) => LICENCE.hint[c.licensed ? 'ham' : 'free'] },
+  { id: 'device', after: 2, when: (c) => c.radio && c.canSend && c.quality < 0.2 && c.modes > 1, pc: (c) => `Mit diesem Gerät kommst du hier nicht durch. Probier ein anderes: [1] bis [${c.modes}].`, touch: 'Mit diesem Gerät kommst du hier nicht durch. Tipp auf ein anderes.' },
+  { id: 'onward', after: 1.5, when: (c) => c.radio && !c.canSend && !c.busy && c.phase === 'idle', pc: 'Du kannst mit dem Funkgerät weitergehen. [R] steckt es ein.', touch: 'Fertig gefunkt? Tipp auf „Weitergehen“.' },
+  { id: 'act', after: 3, when: (c) => c.prompt, pc: 'Drück [E], dann machst du, was da steht.', touch: 'Tipp auf den gelben Knopf, dann machst du, was da steht.' },
+  { id: 'radio', after: 5, when: (c) => c.needed && !c.radio, pc: 'Zum Senden brauchst du dein Funkgerät: [R].', touch: 'Zum Senden tipp oben auf das Funkgerät.' },
+  { id: 'walk', after: 2, when: (c) => free(c) && c.target, pc: 'Mit [W] [A] [S] [D] gehst du.', touch: 'Schieb den linken Daumen über das Bild, dann gehst du.' },
+  { id: 'look', after: 1.5, when: (c) => free(c) && (c.touch || c.locked), pc: 'Mit der Maus schaust du dich um.', touch: 'Wisch mit dem rechten Daumen, dann schaust du dich um.' },
+  { id: 'fumble', after: 0, again: true, when: (c) => !c.touch && c.fumble >= 3, hold: 8, pc: (c) => (c.radio ? '[T] sprechen, [R] Funkgerät einstecken, [Esc] Pause mit Hilfe' : '[W] [A] [S] [D] gehen, [E] reden und nehmen, [R] Funkgerät, [Esc] Pause mit Hilfe') },
+  { id: 'lost', after: 15, again: true, when: (c) => free(c) && c.target && c.way > 8 && c.idle > 1, pc: 'Der gelbe Pfeil oben links zeigt dir den Weg. [M] öffnet die Karte.', touch: 'Der gelbe Pfeil oben links zeigt dir den Weg. Die Karte ist oben rechts.' },
+  { id: 'run', after: 5, when: (c) => free(c) && c.moving && c.way > 40, pc: 'Halte [Umschalt], dann läufst du.', touch: 'Schieb den linken Daumen weiter hinaus, dann läufst du.' },
+  { id: 'skip', after: 12, when: (c) => free(c) && c.moving && c.skip, pc: 'Ist dir der Weg zu weit? [G] bringt dich fast bis hin.', touch: 'Ist dir der Weg zu weit? Tipp oben links auf „Weg abkürzen“.' },
+  { id: 'map', after: 25, when: (c) => free(c) && c.moving && c.way > 60, pc: '[M] zeigt dir auf der Karte, wo du bist.', touch: 'Die Karte oben rechts zeigt dir, wo du bist.' },
+];
+const BY_ID = Object.fromEntries(HINTS.map((e) => [e.id, e]));
+const HOLD = 14, REST = 45, TIMES = 3, GAP = 1; // seconds on screen, seconds until the same one may come again, times a visit, seconds between two
+
+/** save(learned) is called with a plain object whenever something was learned. */
+export function createHints({ learned = {}, save = () => {} } = {}) {
+  let known = learned && typeof learned === 'object' ? { ...learned } : {};
+  let wait = {}, rest = {}, times = {}, cur = null, shown = 0, gap = 0, called = null, enabled = true;
+  const does = { walk: 0, look: 0, run: 0, onward: 0 };
+  const drop = () => { if (cur) { rest[cur] = REST; cur = null; shown = 0; gap = GAP; } };
+  function did(id) {
+    if (!known[id] && BY_ID[id] && !BY_ID[id].again) { known[id] = 1; save({ ...known }); }
+    if (cur === id) drop();
+  }
+  /** What the player does counts as learned, with or without a hint. */
+  function watch(dt, c) {
+    const count = (id, on, much, need) => { if (on && !known[id] && (does[id] += much) >= need) did(id); };
+    count('walk', c.moving, dt, 0.8); count('run', c.running && c.moving, dt, 0.8); count('look', !c.quiet, c.looked ?? 0, 150);
+    count('onward', c.radio && c.moving && !c.busy, dt, 1.5);
+  }
+  return {
+    did,
+    /** Show this one now, even if it is known: for example somebody without a licence reaches for an amateur set. */
+    call(id) { if (enabled && BY_ID[id]) { called = id; if (cur !== id) { cur = null; gap = 0; } } },
+    get enabled() { return enabled; }, set enabled(v) { enabled = !!v; if (!v) { cur = called = null; } },
+    /** Everything is new again. */
+    reset() { known = {}; wait = {}; rest = {}; times = {}; for (const k in does) does[k] = 0; cur = called = null; gap = 0; save({}); },
+    get learned() { return { ...known }; },
+    /** Returns the id of the hint to show, or null. */
+    update(dt, c) {
+      if (!c.quiet) watch(dt, c);
+      if (!enabled) return null;
+      if (c.quiet) { cur = called = null; shown = 0; wait = {}; return null; }
+      for (const id in rest) if ((rest[id] -= dt) <= 0) delete rest[id];
+      for (const e of HINTS) wait[e.id] = e.when(c) ? (wait[e.id] ?? 0) + dt : 0;
+      if (cur) {
+        const e = BY_ID[cur]; if (!c.covered) shown += dt;
+        if (e.info && shown >= e.info) { called = null; did(cur); } // it has been read
+        else if ((!wait[cur] && !(e.hold && shown < e.hold)) || shown >= (e.info ?? e.hold ?? HOLD)) { if (called === cur) called = null; drop(); }
+      }
+      const open = (e) => (called === e.id ? wait[e.id] > 0 : !known[e.id] && !rest[e.id] && (times[e.id] ?? 0) < TIMES && wait[e.id] > 0 && wait[e.id] >= e.after);
+      const soon = (e) => e.after <= 3 && !known[e.id] && !rest[e.id] && (times[e.id] ?? 0) < TIMES && wait[e.id] > 0; // a lesser one does not flash up just before it
+      const first = HINTS.find((e) => open(e) || soon(e));
+      const next = (called && open(BY_ID[called]) && BY_ID[called]) || (first && open(first) && first) || null;
+      if (cur && next && next.id !== cur && (called === next.id || HINTS.indexOf(next) < HINTS.indexOf(BY_ID[cur])) && !(called === cur)) { cur = null; gap = 0; } // something more urgent
+      if (!cur) { if ((gap -= dt) > 0 || !next) return null; cur = next.id; shown = 0; times[cur] = (times[cur] ?? 0) + 1; }
+      return cur;
+    },
+  };
+}
+
+const say = (t, c) => (typeof t === 'function' ? t(c) : t);
+export const hintText = (id, c) => { const e = BY_ID[id]; return say((c.touch && e.touch) || e.pc, c); };
+/** The line in the radio panel on the PC: what can I press now? A list of short parts. */
+export function nowLine(c) {
+  const mouse = c.free ? 'Klick ins Bild: umsehen' : 'Klick: Mauszeiger', device = c.modes > 1 ? [`[1]–[${c.modes}] Gerät`] : [];
+  if (c.busy) return [mouse];
+  if (c.phase === 'readback') return ['[J] stimmt', '[N] berichtigen', mouse];
+  return [...(c.canSend ? [c.mode === 'mesh' ? '[T] senden' : '[T] halten'] : []), ...device, mouse];
+}
+/** Splits a text at its keys: [text, key, text, key, ...]. */
+export const pieces = (text) => text.split(/\[([^\]]+)\]/);

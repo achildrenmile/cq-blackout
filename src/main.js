@@ -66,7 +66,7 @@ dress({ dialogs: day1.DIALOGS, requests: day1.REQUESTS, summary: day1.SUMMARY, c
 const quality = pickQuality(params), bus = createBus(), saved = store.get('save');
 let routeOnMap = () => null, operator = operatorOf(params.get('operator') ?? prefs.operator);
 const progress = createProgress(bus, store, climate); // hears the end before the end page is drawn
-const ui = createUI(bus, { next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), quality: quality.name, muted: !!prefs.muted, music: prefs.music !== false, season: climate.season, weather: climate.weather, operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: !!saved?.story });
+const ui = createUI(bus, { next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), quality: quality.name, muted: !!prefs.muted, music: prefs.music !== false, hints: prefs.hints !== false, learned: store.get('hints') ?? {}, saveLearned: (l) => store.set('hints', l), season: climate.season, weather: climate.weather, operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: !!saved?.story });
 bus.on('settings', (s) => { operator = operatorOf(s.operator); store.set('settings', s); }); // from the start: the menu works while the city loads
 ui.setLoading(0);
 
