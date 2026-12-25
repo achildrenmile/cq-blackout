@@ -13,13 +13,13 @@ const hash = (x, z, k = 0) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(
 const paint = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
 
 // Drawn once from photographed fir twigs: left half a whole branch seen from above, right half a whole tree for the distance.
-function spruceTexture(low) {
+export function spruceTexture(low) {
   const S = low ? 512 : 1024, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d', { willReadFrequently: true }); g.scale(S / 1024, S / 1024); const r = createRng(11), img = lookTexture('twigs').image;
-  const white = document.createElement('canvas'); white.width = white.height = 768; { const w = white.getContext('2d'); w.drawImage(img, 0, 0, 768, 768); w.globalCompositeOperation = 'source-atop'; w.fillStyle = '#d5dce6'; w.fillRect(0, 0, 768, 768); }
+  const white = TWIGS.map((t) => { const k = document.createElement('canvas'); k.width = t[2]; k.height = t[3]; const w = k.getContext('2d', { willReadFrequently: true }); w.drawImage(img, t[0], t[1], t[2], t[3], 0, 0, t[2], t[3]); w.globalCompositeOperation = 'source-atop'; w.fillStyle = '#d5dce6'; w.fillRect(0, 0, t[2], t[3]); return g.createPattern(k, 'no-repeat'); });
   // One twig from (x, y) in direction a, l pixels long, with snow lying along its middle
-  const twig = (x, y, a, l, shade, snow) => { if (!climate.snow) snow = 0; const t = TWIGS[r() * 4 | 0], k = l / t[3]; g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); g.scale(k * (r() < .5 ? -1 : 1), k); g.filter = 'none'; g.drawImage(img, t[0], t[1], t[2], t[3], -t[4], -t[5], t[2], t[3]);
+  const twig = (x, y, a, l, shade, snow) => { if (!climate.snow) snow = 0; const n = r() * 4 | 0, t = TWIGS[n], k = l / t[3]; g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); g.scale(k * (r() < .5 ? -1 : 1), k); g.filter = 'none'; g.drawImage(img, t[0], t[1], t[2], t[3], -t[4], -t[5], t[2], t[3]);
     if (shade > 0) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(6,9,8,${shade})`; g.fillRect(-t[4], -t[5], t[2], t[3]); g.globalCompositeOperation = 'source-over'; }
-    if (snow > 0) { g.beginPath(); for (let i = 0; i < 9; i++) { const q = r(), px = (r() - .5) * t[2] * .75 * q, py = -t[5] * (.12 + .8 * q) + (r() - .5) * 30; g.moveTo(px + 40, py); g.ellipse(px, py, (16 + r() * 40) * snow, (12 + r() * 34) * snow, r() * 3, 0, 7); } g.clip(); g.globalAlpha = .92; g.drawImage(white, t[0], t[1], t[2], t[3], -t[4], -t[5], t[2], t[3]); } g.restore(); };
+    if (snow > 0) { g.translate(-t[4], -t[5]); g.beginPath(); for (let i = 0; i < 9; i++) { const q = r(), px = t[4] + (r() - .5) * t[2] * .75 * q, py = t[5] - t[5] * (.12 + .8 * q) + (r() - .5) * 30; g.moveTo(px + 40, py); g.ellipse(px, py, (16 + r() * 40) * snow, (12 + r() * 34) * snow, r() * 3, 0, 7); } g.globalAlpha = .92; g.fillStyle = white[n]; g.fill(); } g.restore(); };
   // Branch: stem from the bottom to the top of the left half
   const stem = (x0, y0, x1, y1, w) => { g.strokeStyle = '#2a211b'; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
   stem(256, 1020, 256, 90, 9);
