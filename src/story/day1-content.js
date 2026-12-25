@@ -38,7 +38,7 @@ export const REQUESTS = {
       { id: 'who', label: 'Für wen ist es?', fact: 'Karl Moser, 78, der Vater', lines: ['Für meinen Vater. Karl Moser, achtundsiebzig ist er.', 'Er wartet daheim, die Nachbarin sitzt bei ihm.'] },
       { id: 'what', label: 'Was genau braucht er?', fact: 'Insulin, eine Packung', lines: ['Insulin, eine Packung. Seine ist aufgebraucht.', 'Die Apotheke hat zu, und das Telefon geht ja nicht.'] },
       { id: 'where', label: 'Wo ist er?', fact: 'Nebelgasse 14', lines: ['Nebelgasse 14, im Erdgeschoß.', 'Den Schlüssel hab ich eingesteckt. Ich fahr mit, wenn mich wer mitnimmt.'] },
-      { id: 'urgency', label: 'Bis wann?', fact: 'Er braucht es noch heute Abend', lines: ['Heute Abend noch. Bis morgen warten geht nicht.'] },
+      { id: 'urgency', label: 'Bis wann?', fact: 'Er braucht es noch heute Abend', lines: ['Heute Abend noch. Bis morgen warten geht nicht.', 'Er sagt, es geht schon. Das sagt er immer, auch wenn es nicht geht.'] },
     ],
   },
   blankets: {
@@ -84,7 +84,7 @@ export const DIALOGS = {
     speaker: G, role: 'mentor',
     lines: [
       'Funkbrücke 7 von Funkbrücke 1. Servus, hörst mich? Ich bin die Gerti.',
-      'Seit dem Nachmittag ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.',
+      'Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.',
       'Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.',
     ],
     choices: [
@@ -209,7 +209,7 @@ export const DIALOGS = {
   },
   arriveInsulin: {
     speaker: 'Frau Moser', role: 'resident',
-    lines: ['Der Wagen ist da! Sie haben das Insulin mit, und ich darf gleich mitfahren.', 'Der Papa wird schauen. Danke Ihnen. Wirklich.'],
+    lines: ['Der Wagen ist da, und das Insulin ist mit! Ich sag nur noch dem Jakob Bescheid, dann fahren wir zum Papa.', 'Der Papa wird schauen. Danke Ihnen. Wirklich.'],
     choices: [{ id: 'ok', label: 'Alles Gute, und Grüße an den Vater.', do: 'arriveNext' }],
   },
   arriveBlankets: {
@@ -219,15 +219,15 @@ export const DIALOGS = {
   },
   arriveLift: {
     speaker: G, role: 'mentor',
-    lines: ['Funkbrücke 7, noch was Schönes: Im Sonnwendhof sind alle drei aus dem Lift heraußen.', 'Der Herr Petek hat für die Feuerwehr am Gaskocher Kaffee gemacht.', 'Das war gute Arbeit heute. Setz dich hin und trink deinen Tee. Ich pass derweil auf den Funk auf.'],
-    choices: [{ id: 'ok', label: 'Danke, Gerti. Ende.', do: 'finish' }],
+    lines: ['Funkbrücke 7, noch was Schönes: Im Sonnwendhof sind alle drei aus dem Lift heraußen.', 'Der Herr Petek hat für die Feuerwehr am Gaskocher Kaffee gemacht.', 'Weißt, heut Abend hab ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir.'],
+    choices: [{ id: 'ok', label: 'Ich hab dich gehört, Gerti. Ende.', do: 'finish' }],
   },
   chatMoser: { speaker: 'Frau Moser', role: 'resident', lines: ['Haben Sie schon was gehört? Ich wart da, ich geh nirgends hin.'], choices: [{ id: 'ok', label: 'Ich bin dran.', do: 'close' }] },
   chatMoserSoon: { speaker: 'Frau Moser', role: 'resident', lines: ['Ein Wagen kommt? Ach, da fällt mir ein Stein vom Herzen.'], choices: [{ id: 'ok', label: 'Er ist unterwegs.', do: 'close' }] },
 };
 
 export const SUMMARY = {
-  title: 'Es wurde geholfen.',
+  title: 'Die Hilfe ist angekommen.',
   lines: [
     'Karl Moser hat sein Insulin.',
     'Im Leuchtturm Mitte schlafen heute alle unter warmen Decken.',

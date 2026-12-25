@@ -4,7 +4,8 @@ import { HANDHELD, OPERATORS, operatorOf } from '../src/radio/operators.js';
 import { MODES } from '../src/radio/propagation.js';
 import { CONTACTS, GROUPS, forecast } from '../src/story/station.js';
 import { createStation } from '../src/world/station.js';
-import { LIVE, setClimate } from '../src/core/climate.js';
+import { INCIDENTS } from '../src/story/incidents.js';
+import { LIVE, WEATHER, setClimate } from '../src/core/climate.js';
 import { createWeather } from '../src/core/weather.js';
 import { createBus } from '../src/core/bus.js';
 import { morseUnits } from '../src/audio/audio.js';
@@ -45,4 +46,11 @@ test('no antenna in a thunderstorm, no station without a licence', () => {
   assert.equal(desk('free').station.label(), null); setClimate();
 });
 
-test('forecast reads like a teleprinter', () => assert.equal(forecast({ label: 'Schwül', temperature: 23, next: ['Gewitter'] }), '„AUENBRUCK: SCHWÜL, 23 GRAD. SPAETER GEWITTER MOEGLICH.“'));
+test('forecast reads like a teleprinter', () => assert.equal(forecast({ label: 'Schwül', temperature: 23, next: ['Gewitter'] }), '„AUENBRUCK: SCHWUEL, 23 GRAD. SPAETER GEWITTER MOEGLICH.“'));
+
+test('no teleprinter text can contain an umlaut, whatever the weather', () => {
+  const labels = [...new Set([...Object.values(WEATHER).flatMap((w) => Object.values(w).map((e) => e.label)), ...Object.values(INCIDENTS).filter((i) => i.air).map((i) => i.label)])];
+  assert.ok(labels.some((l) => /[äöü]/i.test(l)));
+  for (const label of labels) for (const temperature of [-7, 23]) assert.match(forecast({ label, temperature, next: labels }), /^„[A-Z0-9 .,:-]+“$/, label);
+  assert.match(forecast({ label: 'Äöüß', temperature: 0, next: [] }), /AEOEUESS/);
+});

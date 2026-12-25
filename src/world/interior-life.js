@@ -38,7 +38,7 @@ export function createLife(ctx, { site, people, moserAt }) {
   const spots = {
     'in:node': { at: [-3.7, -3.75], r: 1.5, label: () => (!nodeHere() ? null : state === 'climb' ? 'Mesh-Node mitnehmen' : 'Mesh-Node ansehen'), run() {
       if (state === 'climb') { taken = true; toast('Node eingepackt. Auf zum Föhrenkogel.'); } else toast('Eine Box mit Antenne. Sie gibt Textnachrichten von Gerät zu Gerät weiter.'); } },
-    'in:board': { at: [0, -8.1], r: 1.7, label: () => 'Anschlagtafel lesen', run: () => say('Anschlagtafel', 'notice', ['„Oma Hedi: Wir sind bei Tante Gitti. Alles gut! Lukas und Mama.“', '„Suche Windeln, Größe 4.“ Darunter in anderer Schrift: „Liegen an der Anmeldung.“', (climate.snow ? '„Beim Nachbarn klopfen. Ein Zimmer heizen. Kerzen nie allein lassen.“' : '„Beim Nachbarn klopfen. Wasser abfüllen. Kerzen nie allein lassen.“')], 'Weiter') },
+    'in:board': { at: [0, -8.1], r: 1.7, label: () => 'Anschlagtafel lesen', run: () => say('Anschlagtafel', 'notice', ['„Oma Hedi: Wir sind bei Tante Gitti. Alles gut! Lukas und Mama.“', '„Suche Windeln, Größe 4.“ Darunter in anderer Schrift: „Liegen an der Anmeldung.“', (climate.snow ? '„Beim Nachbarn klopfen. Alle in ein Zimmer, das bleibt warm. Kerzen nie allein lassen.“' : '„Beim Nachbarn klopfen. Wasser abfüllen. Kerzen nie allein lassen.“')], 'Weiter') },
     'in:jakob': { at: [2.2, -3.5], r: 1.75, label: () => 'Mit Jakob sprechen', run() {
       const J = TALK.jakob, lines = state === 'climb' ? [...(nodeHere() ? J.nodeHere : J.nodeTaken), ...J.climb] : ['intro', 'request', 'dispatch', 'arrival'].includes(state) ? J[state] : J.other;
       say('Jakob', 'helper', lines, 'Danke, Jakob.'); } },
@@ -46,11 +46,11 @@ export function createLife(ctx, { site, people, moserAt }) {
     'in:station': { at: [-2.35, -5.0], r: 1.7, label: () => station?.label() ?? null, run: () => station.open(ask) },
     'in:tea': { at: [-6.6, -4.2], r: 1.6, label: () => 'Tee nehmen', run: () => say('Mitzi', 'helper', warmed ? TALK.mitzi.again : TALK.mitzi.tea, 'Danke, das tut gut.', () => { warmed = true; toast(climate.snow ? 'Du wärmst dir die Hände am Häferl.' : 'Der Tee tut gut.'); }) },
     'in:phones': { at: [-10.4, -3.75], r: 1.35, label: () => 'Ladetisch ansehen', run: () => toast('Elf Handys hängen am Generatorstrom. Netz hat keines, aber die Taschenlampe geht wieder.') },
-    'in:family': { at: [9.3, -1.2], r: 2.2, label: () => 'Mit der Familie sprechen', run: () => say('Herr Reiter', 'resident', TALK.reiter.family, 'Schlaft gut hier.') },
+    'in:family': { at: [9.3, -1.2], r: 2.2, label: () => 'Mit der Familie sprechen', run: () => say('Herr Reiter', 'resident', TALK.reiter.family, 'Schlaft dann gut.') },
   };
   // Outdoors, in the yard
   const yard = {
-    'yard:power': { at: site.power.at, r: 3.4, label: () => 'Notstromaggregat ansehen', run: () => say('Notstromaggregat', 'notice', ['Der Diesel brummt gleichmäßig. Er versorgt das Licht, die Funkgeräte und den Ladetisch im Leuchtturm.', 'Auf einem Zettel am Gehäuse steht: „Nur im Freien! Abgase im Haus sind lebensgefährlich. Tanken nur, wenn der Motor aus und kalt ist.“'], 'Gut zu wissen.') },
+    'yard:power': { at: site.power.at, r: 3.4, label: () => 'Notstromaggregat ansehen', run: () => say('Notstromaggregat', 'notice', ['Der Diesel brummt gleichmäßig. Er macht Licht und lädt die Akkus der Funkgeräte und die Handys im Leuchtturm.', 'Auf einem Zettel am Gehäuse steht: „Nur im Freien! Abgase im Haus sind lebensgefährlich. Tanken nur, wenn der Motor aus und kalt ist.“'], 'Gut zu wissen.') },
     'yard:small': { at: site.power.small, r: 2.4, label: () => 'Kleines Aggregat ansehen', run: () => toast('Ein tragbares Aggregat mit Benzinmotor. Es reicht für das Licht am Zelt und das Teewasser.') },
   };
   bus.on('player:interact', ({ id }) => (spots[id] ?? yard[id])?.run());

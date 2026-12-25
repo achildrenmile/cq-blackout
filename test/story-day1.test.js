@@ -168,6 +168,9 @@ test('urgent message goes first', () => {
   g.day.start();
   until(g, () => g.day.state === 'climb');
   g.wait(21);
+  assert.equal(g.dialog, null, 'no radio call from the man next door');
+  g.pos = { x: 300, z: 0 };
+  g.wait(4);
   assert.match(g.dialog.speaker, /Jakob/);
   until(g, () => g.radio.messages.length === 2 && g.day.state === 'send2');
   g.bus.emit('radio:mode', { mode: 'mesh' });

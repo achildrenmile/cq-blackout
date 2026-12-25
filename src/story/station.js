@@ -20,7 +20,7 @@ export const CONTACTS = {
   },
   ssb: {
     label: 'Kurzwelle, 80 Meter (SSB)', speaker: 'Station in Wien, 80 Meter', signal: 'hf',
-    lines: [{ text: 'Auf 80 Metern geht die Welle steil hinauf und kommt in ganz Österreich wieder herunter. Kein Berg steht ihr im Weg.' }, { voice: 'wien', text: 'Hier ist Wien. Bei uns ist es auch finster. Die Kraftwerke fahren Stück für Stück wieder hoch, aber das dauert.' }],
+    lines: [{ text: 'Auf 80 Metern geht die Welle steil zum Himmel und kommt weit hinter den Bergen wieder herunter. Das klappt nicht jeden Abend, im Winter reißt es oft ab. Heute geht es.' }, { voice: 'wien', text: 'Hier ist Wien. Bei uns ist es auch finster. Die Kraftwerke fahren Stück für Stück wieder hoch, aber das dauert.' }],
     note: 'Auch Wien ist ohne Strom, das Netz wird aufgebaut',
   },
   qo100: {
@@ -33,7 +33,7 @@ export const CONTACTS = {
     lines: [{ text: 'Eine einzelne Station, ganz leise. Lang kurz lang kurz, lang lang kurz lang. Und noch einmal.' }],
     quiz: { ask: 'Was heißt das?', options: [{ id: 'sos', label: 'SOS, ein Notruf' }, { id: 'cq', label: 'CQ, ein Ruf an alle' }, { id: 'ok', label: 'OK, alles gut' }], right: 'cq',
       wrong: 'Noch einmal hinhören: — · — ·   — — · —. SOS wäre dreimal kurz, dreimal lang, dreimal kurz.',
-      done: 'Genau, CQ: ein Ruf an alle. Du antwortest, und Lienz meldet: „Alles in Ordnung.“ Morsen kommt durch, wenn sonst nichts mehr geht.' },
+      done: 'Genau, CQ: ein Ruf an alle. Du antwortest, und Lienz meldet: „Alles in Ordnung.“ Morsen kommt oft noch durch, wenn man eine Stimme nicht mehr versteht.' },
     note: 'Lienz meldet: alles in Ordnung',
   },
   js8: {
@@ -43,7 +43,7 @@ export const CONTACTS = {
   },
   winlink: {
     label: 'E-Mail über Funk (Winlink)', speaker: 'Winlink', signal: 'data',
-    lines: [{ text: 'Eine E-Mail ohne Internet: Eine Station im Ausland nimmt sie über Kurzwelle an und stellt sie zu.' }, { text: 'Herr Reiter schreibt seiner Mutter in Linz: „Uns geht es gut. Wir sind im Leuchtturm.“ Zugestellt.' }],
+    lines: [{ text: 'Eine E-Mail ohne Internet: Eine Station im Ausland nimmt sie über Kurzwelle an und stellt sie zu.' }, { text: 'Herr Reiter schreibt seiner Schwester in Kiel, dort gibt es Strom: „Uns geht es gut. Wir sind im Leuchtturm.“ Zugestellt.' }],
     note: 'Nachricht der Familie Reiter ist zugestellt',
   },
   aprs: {
@@ -51,15 +51,18 @@ export const CONTACTS = {
     lines: [{ text: 'Kleine Sender melden, wo sie gerade sind. Auf der Karte wandert ein Punkt über die Uferstraße.' }, { text: 'Das ist der Versorgungswagen. Jetzt weißt du, dass er kommt, ohne zu fragen.' }],
     note: 'Versorgungswagen ist auf der Karte',
   },
-  rtty: { label: 'Fernschreiber (RTTY)', speaker: 'RTTY, Wetterbericht', signal: 'rtty', lines: [{ text: 'Zwei Töne, hin und her, seit hundert Jahren. Es kommt der Wetterbericht für den Funkdienst.' }], forecast: true, note: 'Wetterbericht empfangen' },
+  rtty: { label: 'Fernschreiber (RTTY)', speaker: 'RTTY, Wetterbericht', signal: 'rtty', lines: [{ text: 'Zwei Töne, hin und her, so schrieben schon die alten Fernschreiber. Umlaute kennen sie nicht. Es kommt der Wetterbericht.' }], forecast: true, note: 'Wetterbericht empfangen' },
   sstv: {
     label: 'Ein Bild senden (SSTV)', speaker: 'SSTV', signal: 'sstv',
     lines: [{ text: 'Das Bild wird zu Ton, Zeile für Zeile. Du schickst ein Foto von der Anschlagtafel nach Seewalden.' }, { text: 'Dort schreibt jemand die Namen ab. Drei Familien wissen jetzt, wo ihre Leute sind.' }],
     note: 'Anschlagtafel ist in Seewalden, drei Familien wissen Bescheid',
   },
 };
+const UMLAUT = { Ä: 'AE', Ö: 'OE', Ü: 'UE', ß: 'SS' };
+/** Capitals as a teleprinter writes them: its five-bit code has no umlauts. (JS8 does have them.) */
+export const teleprint = (text) => text.toUpperCase().replace(/[ÄÖÜß]/g, (c) => UMLAUT[c]);
 /** Weather report in the style of a teleprinter. next: what may follow, as in climate.js. */
 export function forecast({ label, temperature, next }) {
-  const soon = next.length ? ` SPAETER ${next.join(' ODER ')} MOEGLICH.` : '';
-  return `„AUENBRUCK: ${label}, ${temperature} GRAD.${soon}“`.toUpperCase();
+  const soon = next.length ? ` Später ${next.join(' oder ')} möglich.` : '';
+  return `„${teleprint(`Auenbruck: ${label}, ${temperature} Grad.${soon}`)}“`;
 }

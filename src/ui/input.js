@@ -85,7 +85,7 @@ export function createInput({ bus, layer, stick, knob, blocked, command, onDevic
     e.preventDefault();
     try { layer.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
     const r = layer.getBoundingClientRect();
-    const point = { id: e.pointerId, x: e.clientX, y: e.clientY, gain: e.pointerType === 'mouse' ? 1 : 1.6 };
+    const point = { id: e.pointerId, x: e.clientX, y: e.clientY, gain: e.pointerType === 'mouse' ? 1 : 2.2 };
     if (e.pointerType !== 'mouse' && e.clientX < r.width / 2) {
       if (stickPointer) return;
       stickPointer = point;

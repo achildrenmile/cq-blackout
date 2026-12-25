@@ -232,7 +232,8 @@ export function createDay1(api) {
     advice() { if (s.state === 'send1' && s.req.insulin.status !== 'done') { enter('advice'); say('advice'); } },
     blankets() {
       if (s.req.blankets.status !== 'new' || !['climb', 'place', 'return', 'send2'].includes(s.state)) return;
-      if (s.tx.phase !== 'idle' || s.modal || s.placing) after(3, 'blankets'); else say('blankets');
+      // Jakob calls on the radio, so not while the player still stands next to him.
+      if (s.tx.phase !== 'idle' || s.modal || s.placing || isNear('leuchtturm')) after(3, 'blankets'); else say('blankets');
     },
     placeCheck() {
       s.placing = false;
