@@ -68,6 +68,14 @@ Way, collision and panels
 - The save also holds `taken` (node picked up from the radio desk).
 - `tools/dev/mission.mjs` plays the whole mission with real key, mouse and touch events. Copy `tools/dev` to a scratch folder, serve a build with `serve.mjs`, then `node mission.mjs <tag> <w>x<h> <pc|mobile>`; `CQ_WALK=1` walks the whole way, `CQ_RELOAD=1` reloads in every state, `CQ_IN=1` visits the rooms, `CQ_Q=high` sets the quality.
 
+## Map
+
+- `src/ui/sheet.js` prints the town map (land cover, relief, contour lines every 10 m, streets, houses) and draws the signs on it. Fiction: nobody has a network, so it is paper. `print()` is a generator: the small map prints 2 ms per picture, the big one at once. The helpers without a canvas (`frame`, `atRim`, `leaves`, `ahead`, `settle`, `contours`) are tested in `test/sheet.test.js`.
+- `src/ui/minimap.js`: the small map while walking. Ahead is up, so it agrees with the view and with the arrow of the objective (`TURNS = false` makes north up; on the way back everything was then upside down). One sheet of 960 m covers the mission and is printed after the start, not during the title; if the player walks out of it, a new one follows. At most 30 pictures a second, none while nothing changes, the way is read every 0.7 s. The orange arrow at the rim sits where the way leaves the window.
+- It is hidden in dialogs, films, pause and indoors, on a touch screen also while the radio is open. Switch: `settings.minimap`. PC bottom left, touch under the tools on the right.
+- `src/ui/map.js`: the big map, north up, always with the Leuchtturm and the hill, "Du bist hier", goal and distance on foot. `ui.setMapData({ places, heightAt, town })`, `town` is the `env` of the guide.
+- Gerti is not on it: nobody stands at `GERTI`, players would search for her.
+
 ## Picture
 
 - `src/core/post.js`: medium and high quality draw into one half-float target with 4x MSAA, then glow, vignette and a little noise against banding; low quality draws straight to the screen. Broken pixels are caught before the glow. The colour grade sits in the tone mapping, so every quality has it. A `ShaderMaterial` that writes colours itself ends with `raw()`.

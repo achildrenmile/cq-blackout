@@ -66,7 +66,7 @@ dress({ dialogs: day1.DIALOGS, requests: day1.REQUESTS, summary: day1.SUMMARY, c
 const quality = pickQuality(params), bus = createBus(), saved = store.get('save');
 let routeOnMap = () => null, operator = operatorOf(params.get('operator') ?? prefs.operator);
 const progress = createProgress(bus, store, climate); // hears the end before the end page is drawn
-const ui = createUI(bus, { next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), quality: quality.name, muted: !!prefs.muted, music: prefs.music !== false, season: climate.season, weather: climate.weather, operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: !!saved?.story });
+const ui = createUI(bus, { next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), quality: quality.name, muted: !!prefs.muted, music: prefs.music !== false, minimap: prefs.minimap !== false, season: climate.season, weather: climate.weather, operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: !!saved?.story });
 bus.on('settings', (s) => { operator = operatorOf(s.operator); store.set('settings', s); }); // from the start: the menu works while the city loads
 ui.setLoading(0);
 
@@ -206,11 +206,9 @@ async function boot() {
       const g = guide.goal; player.place(to.x, to.z, Math.atan2(to.x - g.x, to.z - g.z)); story.pass(minutes); moving = false; wayIn = 0; near = null; save();
     });
   });
-  const b = terrain.bounds, roads = [];
-  for (const c of city.data.chunks.values()) if (Math.hypot(c.ox - PLACES.kogel.x, c.oz + 500 - PLACES.kogel.z) < 3600) for (const r of city.data.read(c).roads) if (r.cls === 0 && r.width >= 5) roads.push(r.pts.map(([x, z]) => ({ x, z })));
   routeOnMap = () => (guide && dist(guide.goal) > 14 ? guide.field.path(player.pos) : null);
   scenery.setWay(() => routeOnMap());
-  ui.setMapData({ places: Object.values(spots), bounds: b, heightAt: terrain.heightAt, roads });
+  ui.setMapData({ places: Object.values(PLACES), heightAt: terrain.heightAt, town: env });
 
   let inWood = null; const NOWHERE = { x: 1e6, z: 1e6 };
   function wood() { // chosen once per game, as soon as the last part of the way is certain
@@ -242,7 +240,7 @@ async function boot() {
     }
     if (!paused) weather.update(dt, playing); showTemp(); scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos);
     const g = dist(site.front), hush = site.inside; if (playing) music.update(paused ? 0 : dt, closing.active ? 'done' : story.state, { outdoors: hush < 0.3, quiet: !audio.speaking && !paused }); const sound = { rain: climate.snow ? 0 : air.fall, hail: air.hail, crickets: climate.season === 'summer' ? Math.max(0, 1 - air.fall * 4) * (1 - 0.7 * air.wind) : 0 }, gale = 0.55 + 1.1 * air.wind; audio.ambience(opening.active || closing.active ? { ...sound, ...(opening.active ? opening : closing).ambience } : { ...sound, generator: outage.level * Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: gale * (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
-    ui.update({ player: { x: player.pos.x, z: player.pos.z, heading: -player.yaw }, way, marker: pin() });
+    ui.update({ player: { x: player.pos.x, z: player.pos.z, heading: -player.yaw }, way, marker: pin(), indoors: site.inside > 0.5 });
     hand.update(paused ? 0 : dt, { active: playing && !paused && !opening.active && !closing.active && story.state !== 'done', blocked: ui.blocked });
     if (!show) return; const finer = pace.judge(now, ui.still); if (finer) { renderer.setPixelRatio(finer); resize(); } draw();
   }

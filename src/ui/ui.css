@@ -79,6 +79,19 @@
 /* Overlays own the screen: nothing of the HUD may cover or shine through them. */
 .cq-ui.blocked :is(.radio, .prompt, .toasts, .skip), .cq-ui.on-title .hud { visibility: hidden; }
 
+/* Small map (minimap.js): PC bottom left. On glass the stick is there, so it hangs under the tools and makes room for the radio. */
+.cq-ui .minimap { position: absolute; left: var(--l); bottom: var(--b); width: clamp(180px, 28vh, 270px); aspect-ratio: 1; padding: 0; overflow: hidden; background: #d9cfb7; border: 2px solid #14181a; border-radius: 4px; box-shadow: 0 2px 10px #000a; opacity: 0; visibility: hidden; }
+.cq-ui .minimap.on { opacity: 1; visibility: visible; }
+.cq-ui.blocked .minimap { visibility: hidden; }
+.cq-ui .minimap canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cq-ui .minimap .fold { position: absolute; inset: 0; background: linear-gradient(90deg, #0000 49.4%, #0002 50%, #fff3 50.6%, #0000 53%), linear-gradient(0deg, #0000 49.4%, #0002 50%, #fff3 50.6%, #0000 53%), radial-gradient(ellipse at center, #0b0f1200 45%, #0b0f1255 100%); }
+.cq-ui .minimap .open { position: absolute; right: 5px; bottom: 5px; padding: 3px 6px; border-radius: 4px; background: #14181ae0; font-size: 12px; line-height: 1.2; }
+.cq-ui.touch .minimap { left: auto; bottom: auto; right: var(--r); top: calc(var(--t) + 118px); width: 150px; }
+.cq-ui.touch .minimap .open, .cq-ui.touch.radio-open .minimap { display: none; }
+@media (max-width: 640px) { .cq-ui.touch .minimap { top: auto; bottom: calc(var(--b) + 190px); width: 112px; } .cq-ui.radio-open .minimap { display: none; } }
+@media (max-height: 480px) { .cq-ui.touch .minimap { bottom: auto; top: calc(var(--t) + 56px); width: auto; height: min(118px, calc(100% - var(--t) - var(--b) - 236px)); min-height: 0; } }
+@media (max-height: 325px) { .cq-ui.touch .minimap { display: none; } }
+
 /* Handheld radio */
 .cq-ui .radio { position: absolute; right: var(--r); bottom: var(--b); width: 360px; max-height: calc(100% - var(--t) - var(--b) - 118px); display: flex; flex-direction: column; gap: 10px; padding: 8px 14px 14px; background: var(--panel); border: 1px solid var(--edge); border-radius: 16px 16px 10px 10px; pointer-events: auto; }
 .cq-ui .antenna { position: absolute; left: 26px; bottom: 100%; width: 14px; height: 52px; background: var(--panel); border: 1px solid var(--edge); border-bottom: 0; border-radius: 7px 7px 0 0; }
@@ -233,7 +246,9 @@
 .cq-ui .log b { font-weight: 600; font-size: 15px; }
 .cq-ui .log .state { color: var(--muted); font-size: 15px; text-align: right; }
 .cq-ui .empty { padding: 4px 18px 22px !important; color: var(--muted); }
-.cq-ui .map .box { max-width: 940px; height: 100%; max-height: 720px; }
+.cq-ui .map .box { max-width: 1040px; height: 100%; max-height: 820px; }
+.cq-ui .map .box > header span { flex: 1; text-align: left; color: var(--text); } .cq-ui .map .shut { flex: none; margin-right: -8px; }
+@media (max-height: 480px) { .cq-ui .map .shut { min-height: 40px; padding: 4px 14px; } }
 .cq-ui canvas { flex: 1; width: 100%; min-height: 0; height: 0; display: block; }
 .cq-ui .pause .box { max-width: 420px; }
 .cq-ui .pause .stack { padding: 0 18px 18px; overflow-y: auto; }
