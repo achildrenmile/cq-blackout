@@ -77,8 +77,10 @@ Way, collision and panels
 
 - `index.html` asks for the world's files itself (`ask()`), before the script is there; `src/core/files.js` picks them up. A new file the title needs belongs in that list. Workers fetch their own files.
 - The menu stands over a still (`data/title_<season>.avif`; later visits show the last real view, `src/core/poster.js`) while the world is built. "Spiel starten" pressed early waits and begins by itself. If the title view changes, take new stills.
+- `src/world/crew.js` keeps two workers that make the numbers while the page only builds meshes: `town` has terrain and city and makes ground, chunks, towers and signs; `yard` makes rooms, parked cars and far mountains and paints yard and papers. The work itself is in `src/world/jobs.js` and the modules it uses (`*-mesh.js`, `rooms-pack.js`, `yard-paint.js`, `car-shapes.js`, `plot-line.js`). They run without a page: no `document`, and what they return is arrays and pictures. `three` is allowed there only for geometry. Without workers, or when a job fails, the page runs the same functions, so the picture is the same.
+- `city.prime()` first builds what is near and what the title camera can see (`titleViews()` in `opening.js`); the rest of the town follows while the title is shown. If the title camera moves elsewhere, change `titleViews()` too.
 - `src/core/warm.js` compiles the shaders early and hands everything to the graphics card in small portions before the title is revealed. Shader logs are only read with `?test=shaders`.
-- `tools/pack.mjs` packs `public/data/*.bin` in the build (sorted bytes, then gzip); on disk they stay as the tools write them. `loadBin()` reads both forms.
+- `tools/pack.mjs` packs `public/data/*.bin` in the build (sorted bytes, then gzip); on disk they stay as the tools write them. `loadBin()` reads both forms; the workers get the packed bytes and unpack them there.
 - `performance.mark` names the stages: start, terrain, city, scene, chunks, story, foliage, programs, textures, warm, ready.
 
 ## Opening and music

@@ -49,7 +49,7 @@ const KINDS = {
   maple: { form: 2, bark: [1.2, 1.25, 1.3], spring: ['#88964e'], summer: ['#3d5029', '#46592f'], autumn: ['#a9702c', '#97472a', '#b08a36'] },
   fruit: { form: 2, bark: [1, .95, .95], spring: ['#7f9152'], summer: ['#4a5e33'], autumn: ['#96823a', '#9a6330'] },
 };
-export function createProps(ctx, terrain, data) {
+export function createProps(ctx, terrain, data, shells) {
   const q = ctx.quality.name, low = q === 'low', HERO = { low: 16, medium: 30, high: 52 }[q], THINGS = { low: 170, medium: 330, high: 560 }[q], R = { low: 150, medium: 290, high: 450 }[q], NEAR = { low: 33, medium: 68, high: 90 }[q], CAP = { low: 1900, medium: 8000, high: 17000 }[q];
   const STEP = low ? 6 : 8, WALK = low ? 22 : 35, SWAP = low ? 7 : 10; // metres until the versions are sorted again, until the wood is planted again, width of the change
   const Foliage = low ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial; // leaves cover each other many times: no shine on phones
@@ -61,7 +61,7 @@ export function createProps(ctx, terrain, data) {
   const T = { hero: inst(conifer(low ? 15 : 19, low ? 6 : 8), needles(first), 300, true), con: inst(conifer(low ? 13 : 15, 6), needles(second), Math.min(CAP, 2600), true), far: inst(cards(low ? 2 : 3, 13, 3.3, .505, .995, climate.snow ? .85 : .55), needles(last), CAP, false), farLeaf: inst(cards(2, 10, 3.7, ...FAR_UV, .95, .35), pickedLeaves(last), CAP, false) };
   const [barkMat, bark] = barkMaterial(), wood = banded(barkMat, close, bark), crownMat = leaves(close), pineMat = needles(close), SHAPES = low ? [1, 2, 3] : [0, 1, 2, 3, 4], FORM = low ? [1, 0, 1, 2, 0] : SHAPES, forms = SHAPES.map((f) => { const g = broadleaf(f, low), n = q === 'high' ? 900 : 420; return { wood: inst(g.wood, wood, n, true), crown: inst(g.crown, f === PINE ? pineMat : crownMat, n, !climate.snow || f === PINE) }; });
   const pick = new THREE.InstancedBufferAttribute(new Float32Array(CAP), 1); T.farLeaf.geometry.setAttribute('pick', pick); T.far.renderOrder = T.farLeaf.renderOrder = 1; // after everything that may hide them
-  const bushes = inst(shrub(), needles([0, 0, BUSH - 20, BUSH - 9]), 1500, true), chunkBushes = new Map(), cars = createCars(ctx, terrain), lamps = inst(lamp(), surface('paint', { vertexColors: true, roughness: .5, metalness: .4 }), 1400, false);
+  const bushes = inst(shrub(), needles([0, 0, BUSH - 20, BUSH - 9]), 1500, true), chunkBushes = new Map(), cars = createCars(ctx, terrain, shells), lamps = inst(lamp(), surface('paint', { vertexColors: true, roughness: .5, metalness: .4 }), 1400, false);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), S = new THREE.Vector3(), chunkCars = new Map(), chunkLamps = new Map(), col = new THREE.Color();
   const BLOSSOM = new THREE.Color('#b9a2a6'), kinds = Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, { form: v.form, bark: new THREE.Color().setRGB(...v.bark), tones: (v[climate.season] ?? ['#ffffff']).map((c) => new THREE.Color(c)) }]));
   for (const o of [T.farLeaf, ...forms.flatMap((f) => [f.wood, f.crown])]) o?.setColorAt(0, col.set('#ffffff'));
