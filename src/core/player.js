@@ -4,20 +4,22 @@ const WALK = 3.8, RUN = 7.2; // brisk: the way up the hill is about 650 m
 // First-person body. Input arrives on the bus, so keyboard, touch, gamepad and tests all drive it the same way.
 export function createPlayer(ctx, { terrain, collide }) {
   const { bus, camera, scene } = ctx, pos = new THREE.Vector3(), vel = new THREE.Vector2(), move = { x: 0, y: 0 };
-  let yaw = 0, pitch = 0, run = false, frozen = false, stride = 0, groundY = 0, aim = null;
+  let yaw = 0, pitch = 0, run = false, frozen = false, stride = 0, groundY = 0, hands = 0;
   camera.rotation.order = 'YXZ'; scene.add(camera);
   const torch = new THREE.SpotLight(0xfff0d8, 11, 60, 0.62, 1, 0.95); torch.position.set(0.22, -0.28, 0); torch.target.position.set(0.05, -0.75, -7); camera.add(torch, torch.target);
   bus.on('input:move', ({ x, y }) => { move.x = x; move.y = y; });
-  bus.on('input:look', ({ dx, dy }) => { if (frozen) return; aim = null; yaw -= dx * SENS; pitch = Math.max(-1.35, Math.min(1.35, pitch - dy * SENS)); });
+  bus.on('input:look', ({ dx, dy }) => { if (frozen) return; hands++; yaw -= dx * SENS; pitch = Math.max(-1.35, Math.min(1.35, pitch - dy * SENS)); });
   bus.on('input:run', ({ on }) => { run = on; });
   return {
     pos, torch, get yaw() { return yaw; }, get pitch() { return pitch; }, get speed() { return vel.length(); },
-    place(x, z, face = 0) { pos.set(x, terrain.heightAt(x, z), z); groundY = pos.y; yaw = face; pitch = 0; aim = null; vel.set(0, 0); },
-    /** Turns towards somebody and looks a little below the face, so the talk box does not cover it. */
-    face(p) { aim = p ? { yaw: Math.atan2(pos.x - p.x, pos.z - p.z), pitch: -0.12 } : null; },
+    place(x, z, face = 0) { pos.set(x, terrain.heightAt(x, z), z); groundY = pos.y; yaw = face; pitch = 0; vel.set(0, 0); },
+    /** Counts how often the player looked around himself, so talk.js never works against him. */
+    get hands() { return hands; },
+    turn(y, p) { yaw = y; pitch = p; },
+    /** One small step for a better view, stopped by everything that stops the player. */
+    nudge(dx, dz, d) { const q = collide({ x: pos.x + dx * d, z: pos.z + dz * d }, 0.38); pos.x = q.x; pos.z = q.z; },
     freeze(v) { frozen = v; if (v) { move.x = move.y = 0; } },
     update(dt) {
-      if (aim) { const k = 1 - Math.exp(-dt * 7), e = aim.yaw - yaw, d = e - 2 * Math.PI * Math.round(e / (2 * Math.PI)); yaw += d * k; pitch += (aim.pitch - pitch) * k; if (Math.abs(d) < 0.004) aim = null; }
       const l = Math.hypot(move.x, move.y), k = frozen || l < 0.05 ? 0 : Math.min(1, l) / l, top = run ? RUN : WALK, s = Math.sin(yaw), c = Math.cos(yaw), mx = move.x * k, my = move.y * k; // y: forward
       const slope = Math.max(0, (terrain.heightAt(pos.x + vel.x * 0.4, pos.z + vel.y * 0.4) - groundY)) * 0.35, v = top * Math.max(0.55, 1 - slope), a = 1 - Math.exp(-dt * 9);
       vel.x += ((mx * c - my * s) * v - vel.x) * a; vel.y += ((-mx * s - my * c) * v - vel.y) * a;

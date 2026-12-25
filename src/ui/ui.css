@@ -306,6 +306,8 @@
   .cq-ui .dialog .box { max-width: 760px; }
   .cq-ui .dialog .choices:has(button:nth-child(5)) { grid-template-columns: 1fr 1fr 1fr; }
 }
+/* A short picture: the head of whoever speaks is free */
+@media (max-height: 480px) and (min-width: 641px) { .cq-ui:has(.dialog:not([hidden])) .status { visibility: hidden; } }
 @media (max-height: 480px) and (min-width: 641px) and (max-width: 860px) {
   .cq-ui .tool { padding: 0; }
   .cq-ui .tool kbd { display: none; }

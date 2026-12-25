@@ -24,6 +24,7 @@ Vite + three.js (WebGLRenderer), plain ES modules, no framework, no server logic
 | `story/day1.js` | `createDay1(api)` | data-driven state machine, no DOM, no three.js; testable in Node |
 | `ui/ui.js` | `createUI(bus)` | all DOM: HUD, dialogs, message form, radio panel, logbook, map, touch controls, pause, credits |
 | `people/people.js` | `createPeople(ctx, terrain)` | `spawn({id,role,x,z,facing})`, `setAction(id, 'idle'|'walk'|'talk'|'carry')`, `walkTo(id,x,z)`, `update` |
+| `core/talk.js` | `createTalk({player, camera, bus, speaker, car, still})` | turns the eyes softly to whoever speaks, so that head and upper body are above the dialog box, and to the ambulance when it comes; ends as soon as the player looks around |
 | `people/vehicles.js` | `createVehicles(ctx, terrain)` | `spawn({id,kind,x,z,heading})`, `drive(id, path, onDone)`, `lights(id,on)`, `update` |
 
 ## Content rules
@@ -53,14 +54,14 @@ Added while building
 
 Rooms of the Leuchtturm
 - `world/interior-geo.js` builds rooms, furniture and collision boxes (no DOM), `interior.js` draws them, `interior-papers.js` paints signs and notices, `interior-life.js` holds people and actions, `doors.js` the front doors of other buildings. Site coordinates: `site.world(x, z)` and `site.local(x, z)`.
-- Light is baked into `public/data/interior.bin`. After any change of `interior-geo.js` run `node tools/bake-interior.mjs 24` (about 5 minutes); if the vertex count differs, the rooms fall back to flat light and the console says so.
+- Light is baked into `public/data/interior.bin`. After any change of `interior-geo.js` run `node tools/bake-interior.mjs 24` (about 5 minutes); if the vertex count differs, the rooms fall back to flat light and the console says so. Papers have one value per corner, so `interior.js` limits their light more than that of the walls: they stay readable beside every lamp.
 - `site.inside`: 0 outdoors, 1 inside, in between in the doorway. `audio.ambience()` gets it as `inside`. `site.terrain` is the terrain with the floor on top, for everything that walks.
 - `site.view = { indoor, rooms, outdoors }` says what is drawn. Indoors the city is cut to the strip in front of the windows, and hidden when no window or door is in view.
-- Bus: `player:interact` with `in:*` (things in the rooms) and `door`; `door:knock {x, z, says?}`: knock sound, then the voice behind the door. Texts of the people indoors and behind doors are in `world/talk.js`.
+- Bus: `player:interact` with `in:*` (things in the rooms) and `door`; `door:knock {x, z, says?}`: knock sound, then the voice behind the door. Texts of the people indoors and behind doors are in `world/talk.js`. Neighbours behind doors have voices that nobody else has (`neighbour1` to `4`; a test watches this).
 
 Way, collision and panels
 - `core/guide.js`: `createGuide(env, from, to)` is a cost field over streets, paths and open ground around houses. `next(pos)` gives the point to walk to and the length of the way, `before(pos, metres)` a point shortly before the goal. `cityEnv()` builds `env` from the city data. `main.js` feeds the arrow, the marker and the dashed line on the map with it; indoors the arrow points to the door first.
-- `core/push.js` pushes a circle out of a box or a round post. `world/obstacles.js` uses it for barriers, posts, tables and the generator in the yard, `props.js` for parked cars and lamp posts, `vehicles.js` for vehicles. Order in `main.js`: yard, people and vehicles, then `site.collide` with the houses, so nothing pushes a player through a wall.
+- `core/push.js` pushes a circle out of a box or a round post. `world/obstacles.js` uses it for barriers, posts, tables and the generator in the yard, `props.js` for parked cars and lamp posts, `vehicles.js` for vehicles. Order in `main.js`: yard, people and vehicles, then `site.collide` with the houses, so nothing pushes a player through a wall. Vehicles brake for the player, harder the closer, and never drive the last 0.1 m (`gapTo` in `vehicles.js`).
 - `createDay1(api)` also takes `spot()` (where Frau Moser is) and `hasFocus()`; it has `pass(minutes)`, which moves the clock when the player takes the shortcut. Help only arrives while the player is near.
 - Bus: `travel:skip` ("Weg abkürzen", key G); `radio:state.needed` opens and closes the radio panel; `prompt` also carries `id`; `node:placed` also carries `yaw`.
 - Keys: E or F act, R radio, T hold to send (opens the radio first), J and N answer a readback, L logbook, M map, G shortcut, Esc pause.

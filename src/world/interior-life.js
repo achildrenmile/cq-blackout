@@ -9,12 +9,14 @@ const PEOPLE = [
   ['bed1', 'crowd', 'warm', 6.35, -4.02, 0, 0.42, 'idle', { model: 'man2' }], ['eat2', 'crowd', 'canteen', -6.1, -2.22, 0, SEAT, 'talk', { model: 'man4' }], ['load', 'crowd', 'canteen', -9.75, -3.6, -P / 2, 0, 'idle', { model: 'man3' }], ['read', 'crowd', 'corridor', -0.75, -7.35, P, 0, 'idle', { model: 'man4' }],
   ['warm2', 'crowd', 'warm', 5.8, -0.78, P, SEAT, 'idle', { model: 'woman1' }], ['eat3', 'crowd', 'canteen', -9.0, -0.86, P, SEAT, 'idle', { model: 'woman2' }], ['wait', 'crowd', 'corridor', -5.9, -7.95, 0, SEAT, 'idle', { model: 'man2' }],
 ];
+// Name in a dialog -> who that is
+const SPEAKS = [['Moser', 'moser'], ['Jakob', 'jakob'], ['Mitzi', 'mitzi'], ['Reiter', 'warm1']];
 const COUNT = { low: 7, medium: 11, high: 14 }, MOSER_SEAT = [2.35, -0.76];
 const INSIDE_STATES = ['climb', 'place', 'return', 'send2', 'dispatch'];
 
 export function createLife(ctx, { site, people, moserAt }) {
   const { bus, quality } = ctx, W = site.world, room = site.interior, list = PEOPLE.slice(0, COUNT[quality.name] ?? 11), out = site.yaw;
-  let taken = false, mine = false, talking = null, state = 'intro', moser = 'yard', walking = null, warmed = false, back = false;
+  let me = site.front, taken = false, mine = false, talking = null, state = 'intro', moser = 'yard', walking = null, warmed = false, back = false;
   const put = ([id, role, r, x, z, f, seat, action, wish]) => { people?.spawn({ id, role, ...W(x, z), facing: out + f, room: LIGHT[r], ...wish }); if (seat) people?.sit(id, seat); else room.person(id, { x, z }); if (action !== 'idle') people?.setAction(id, action); };
   list.forEach(put);
   function seat(where) { // Frau Moser waits in the warm while the player is on the way
@@ -25,6 +27,13 @@ export function createLife(ctx, { site, people, moserAt }) {
     moser = 'leaving'; walking = [[1.0, -1.7], [0, -0.9], [0, 2.2], [1.6, 6.2]]; people?.sit('moser', 0);
     const next = () => { const q = walking?.shift(); if (!q) { if (moser === 'leaving') seat('yard'); return; } const p = W(...q); people.walkTo('moser', p.x, p.z, next); }; if (people) next(); else moser = 'yard';
   }
+
+  // Frau Moser is on her way: Jakob comes to the door, he has the next word.
+  let met = false;
+  bus.on('help:arrived', ({ requestId, restored }) => {
+    if (requestId !== 'insulin' || restored || met || !people || site.inside > 0.3) return; met = true; room.person('jakob', null);
+    const way = [[0.6, -4.45], [0.3, -2.0], [0, -0.6], [-0.5, 1.1]], next = () => { const q = way.shift(); if (!met) return; if (!q) { people.face('jakob', out); return; } const p = W(...q); people.walkTo('jakob', p.x, p.z, next); }; next();
+  });
 
   // ---- things to do ----------------------------------------------------------
   const say = (speaker, role, lines, label, then) => { mine = true; talking = then ?? (() => {}); bus.emit('dialog', { speaker, role, lines, choices: [{ id: 'world:ok', label }] }); mine = false; };
@@ -56,9 +65,11 @@ export function createLife(ctx, { site, people, moserAt }) {
   bus.on('player:interact', ({ id }) => (spots[id] ?? yard[id])?.run());
   return {
     moser: () => (moser === 'bench' ? W(MOSER_SEAT[0], -1.5) : moser === 'leaving' ? null : moserAt),
+    /** Eyes of the person who speaks, null if it is a voice on the radio or somebody behind a wall. */
+    speaker(name) { const id = SPEAKS.find(([n]) => name.includes(n))?.[1], e = id && people?.eyes(id); if (!e) return null; const indoors = site.local(e.x, e.z).z < 0; return indoors === site.inside > 0.5 || (state === 'arrival' && Math.hypot(e.x - me.x, e.z - me.z) < 40) ? e : null; },
     outside: () => moser === 'yard', useStation(v) { station = v; },
     get taken() { return taken; }, resume(v) { taken = !!v; back = true; }, // part of the save
-    reset() { taken = false; warmed = false; if (moser !== 'yard') seat('yard'); },
+    reset() { if (met) { met = false; put(PEOPLE[0]); } taken = false; warmed = false; if (moser !== 'yard') seat('yard'); },
     focus(pos, yaw) {
       const l = site.local(pos.x, pos.z); let best = null, near = 9;
       if (site.inside < 0.6) { // look at it, stand near it
@@ -69,7 +80,7 @@ export function createLife(ctx, { site, people, moserAt }) {
       return best;
     },
     update(p, story) {
-      state = story; const v = site.view, l = site.local(p.x, p.z), away = Math.hypot(l.x, l.z);
+      me = p; state = story; const v = site.view, l = site.local(p.x, p.z), away = Math.hypot(l.x, l.z);
       if (state === 'climb' && away > 45) taken = true; // the dialog already said that the player takes it along
       room.node.visible = ['intro', 'request', 'compose', 'send1', 'advice'].includes(state) || (state === 'climb' && !taken);
       const want = INSIDE_STATES.includes(state); if (want && moser === 'yard' && (back || away > 30 || site.inside > 0.9 && !v.outdoors)) seat('bench'); else if (!want && moser === 'bench') { if (away > 40 || !['arrival'].includes(state)) seat('yard'); else leave(); }
