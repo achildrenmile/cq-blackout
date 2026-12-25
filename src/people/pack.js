@@ -9,9 +9,10 @@ export async function unpack(res) {
   return { head, view(Type, count) { const a = new Type(buf, off, count); off += (a.byteLength + 3) & ~3; return a; } };
 }
 
+const files = new Map(); // one face is wanted twice at the same time, dressed and for its beard (body.js)
+const file = (url, priority) => { if (!files.has(url)) files.set(url, fetch(url, { priority }).then((res) => { if (!res.ok) throw new Error(`texture ${url}: ${res.status}`); return res.blob(); }).finally(() => files.delete(url))); return files.get(url); };
 export async function loadBitmap(url, size, priority) {
-  const res = await fetch(url, { priority }); if (!res.ok) throw new Error(`texture ${url}: ${res.status}`);
   const opt = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
   if (size) Object.assign(opt, { resizeWidth: size, resizeHeight: size, resizeQuality: 'medium' });
-  return createImageBitmap(await res.blob(), opt);
+  return createImageBitmap(await file(url, priority), opt);
 }

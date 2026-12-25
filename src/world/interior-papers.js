@@ -1,12 +1,13 @@
 import { PAPERS } from './interior-geo.js';
 import { createRng } from '../core/rng.js';
 import { climate } from '../core/climate.js';
+import { canvas } from './canvas.js';
 // Signs, notices, forms, the hand-drawn map and children's drawings on one canvas sheet. All names are invented.
 const HAND = '"Segoe Print","Bradley Hand","Chalkboard SE","Comic Neue","Patrick Hand",cursive', SANS = 'system-ui,"Segoe UI",Roboto,sans-serif';
 export function drawPapers(scale = 1) {
   const summer = climate.season === 'summer', room = summer ? 'Ruheraum' : 'Wärmeraum';
   const now = climate.start + 7, hour = Math.floor(climate.start / 60); // the house opened after the blackout: plan and clock follow the season
-  const cv = document.createElement('canvas'); cv.width = 2048 * scale; cv.height = 1024 * scale; const g = cv.getContext('2d'), r = createRng(21); g.scale(scale, scale); g.fillStyle = '#777'; g.fillRect(0, 0, 2048, 1024);
+  const cv = canvas(2048 * scale, 1024 * scale), g = cv.getContext('2d'), r = createRng(21); g.scale(scale, scale); g.fillStyle = '#777'; g.fillRect(0, 0, 2048, 1024);
   const on = (id, bg, fn) => { const [x, y, w, h] = PAPERS[id]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); g.fillStyle = bg; g.fillRect(0, 0, w, h); if (!['exit', 'phone', 'dial'].includes(id)) for (let i = 0; i < w * h / 700; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '90,70,40' : '255,255,255'},${r() * 0.07})`; g.fillRect(r() * w, r() * h, 2 + r() * 14, 1 + r() * 3); } fn(w, h); g.restore(); };
   // Handwriting: every letter is slightly off
   const hand = (t, x, y, s, c = '#1c2a4a', max = 1e9) => { g.fillStyle = c; g.font = `italic 600 ${s}px ${HAND}`; g.textBaseline = 'alphabetic'; const full = [...t].reduce((a, ch) => a + g.measureText(ch).width, 0), k = Math.min(1, max / full); for (const ch of t) { g.save(); g.translate(x, y + (r() - 0.5) * s * 0.09); g.rotate((r() - 0.5) * 0.09); g.scale(k, 1); g.fillText(ch, 0, 0); g.restore(); x += g.measureText(ch).width * k; } };

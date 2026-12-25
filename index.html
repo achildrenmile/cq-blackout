@@ -14,7 +14,7 @@
 // This list and what the game loads must match: src/core/quality.js, look-materials.js. The people come with src/people/early.js. A miss costs time, never the game.
 var early = {}, ask = (priority, list) => { for (const f of list) (early[f] = fetch(f, { priority }).then((r) => (r.ok ? f.endsWith('.bin') ? r.arrayBuffer() : r.blob() : Promise.reject(r.status)))).catch(() => {}); }; // src/core/files.js takes them from here and asks again for what failed
 var askPicture = (href) => document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href, fetchPriority: 'high' }));
-ask('high', ['data/terrain.bin']); askPicture('data/landcover.png'); // small ones that are needed first; the page itself brings the menu and must not wait
+ask('high', ['data/terrain.bin', 'data/landcover.png']); // small ones that are needed first; the page itself brings the menu and must not wait
 </script>
 </head>
 <body><canvas id="view"></canvas><div id="poster"></div>
