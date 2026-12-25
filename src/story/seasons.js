@@ -1,11 +1,9 @@
 // Sentences that only fit winter, and what is said instead. `except` lists the seasons in which the original stays.
 // The replacements have their own recordings: voice/<id>-mild.mp3.
 export const SWAPS = [
-  { except: ['winter'], from: 'Seit dem Nachmittag ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.', to: 'Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.' },
   { except: ['winter'], from: 'Frau Moser bleibt inzwischen im Warmen. Der Jakob macht ihr einen Tee.', to: 'Frau Moser bleibt inzwischen im Leuchtturm. Der Jakob macht ihr einen Tee.' },
   { except: ['winter'], from: 'Hast den Node? Dann pass auf dich auf, oben ist es glatt.', to: 'Hast den Node? Dann pass auf dich auf, oben ist es stockfinster.' },
   { except: ['winter'], from: 'Magst einen Tee? Du schaust durchgefroren aus.', to: 'Magst einen Tee? Du schaust müde aus.' },
-  { except: ['winter'], from: 'Daheim hat es nur mehr acht Grad. Da ist es hier richtig gemütlich.', to: 'Daheim ist es stockfinster. Da ist es hier richtig gemütlich.' },
   { except: ['winter'], from: 'Wir sitzen alle in der Küche, da ist es warm. Alles in Ordnung!', to: 'Wir sitzen alle in der Küche und spielen Karten. Alles in Ordnung!' },
   { except: ['winter', 'spring', 'autumn'], from: 'Bei uns im Sonnwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen.', to: 'Bei uns im Sonnwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen.' },
   { except: ['winter', 'spring', 'autumn'], from: 'Es ist kalt drin, sie sollen heute noch heraus', to: 'Es ist heiß drin, sie sollen heute noch heraus' },
@@ -26,7 +24,7 @@ export const SWAPS = [
 
 /** What Gerti says on the radio when the weather turns. `hill`: the player stands on the Föhrenkogel. */
 export function report({ from, to }, season, hill) {
-  if (to === 'storm') return hill ? 'Gerti: „Gewitter! Eine Antenne am Berg zieht den Blitz an. Stell den Node hin und geh gleich hinunter.“' : 'Gerti: „Im Westen blitzt es. Das Gewitter kommt zu uns herein.“';
+  if (to === 'storm') return hill ? 'Gerti: „Gewitter! Oben am Berg ist es jetzt gefährlich. Node hinstellen und sofort hinunter!“' : 'Gerti: „Im Westen blitzt es. Das Gewitter kommt zu uns herein.“';
   if (from === 'storm') return 'Gerti: „Das Ärgste vom Gewitter ist durch.“';
   if (to === 'heavy') return 'Gerti: „Jetzt schneit es richtig. Pass auf Äste auf, der Schnee ist schwer.“';
   if (to === 'fog') return 'Gerti: „Der Nebel zieht ein. Bleib auf dem Weg.“';

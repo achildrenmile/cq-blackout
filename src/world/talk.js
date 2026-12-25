@@ -1,7 +1,7 @@
 // What people in the Leuchtturm and behind front doors say. Every sentence here has a voice file, see tools/voice/README.md.
 export const TALK = {
   jakob: {
-    intro: ['Servus! Ich bin der Jakob. Wer herein kommt, meldet sich bei mir.'],
+    intro: ['Servus! Ich bin der Jakob. Wer hereinkommt, meldet sich bei mir.'],
     request: ['Du bist vom Funk? Gut. Die Frau Moser steht draußen vor der Tür und wartet auf dich.'],
     nodeHere: ['Der Node steht drüben am Funktisch. Nimm ihn nur mit.'],
     nodeTaken: ['Hast den Node? Dann pass auf dich auf, oben ist es glatt.'],
@@ -14,7 +14,7 @@ export const TALK = {
     tea: ['Da, nimm. Vorsicht, der ist heiß.', 'Suppe gibt es auch. Und bring das Häferl wieder zurück, gell?'],
     again: ['Noch einer? Ist genug da, der Kessel steht am Gas.'],
   },
-  reiter: { family: ['Daheim hat es nur mehr acht Grad. Da ist es hier richtig gemütlich.', 'Die Kleine hat gleich gefragt, ob wir morgen wieder herkommen.'] },
+  reiter: { family: ['Daheim ist es stockfinster. Da ist es hier richtig gemütlich.', 'Die Kleine hat gleich gefragt, ob wir morgen wieder herkommen.'] },
 };
 
 // Answers to a knock: `voice` speaks behind the door, `text` alone is only read.
