@@ -24,13 +24,14 @@ Vite + three.js (WebGLRenderer), plain ES modules, no framework, no server logic
 | `story/day1.js` | `createDay1(api)` | data-driven state machine, no DOM, no three.js; testable in Node |
 | `ui/ui.js` | `createUI(bus)` | all DOM: HUD, dialogs, message form, radio panel, logbook, map, touch controls, pause, credits |
 | `people/people.js` | `createPeople(ctx, terrain)` | `spawn({id,role,x,z,facing})`, `setAction(id, 'idle'|'walk'|'talk'|'carry')`, `walkTo(id,x,z)`, `update` |
+| `core/talk.js` | `createTalk({player, camera, bus, speaker})` | turns the eyes softly to whoever speaks, so that head and upper body are above the dialog box; ends as soon as the player looks around |
 | `people/vehicles.js` | `createVehicles(ctx, terrain)` | `spawn({id,kind,x,z,heading})`, `drive(id, path, onDone)`, `lights(id,on)`, `update` |
 
 ## Content rules
 Fictional people, teams, callsigns and buildings. No real clubs, organisations, logos; no red cross emblem. The dispatch centre leads, radio operators only connect. No violence. Medical content stays at "bring the medicine", never treatment advice.
 
 ## Day-1 mission and events
-State ids in order: `intro` (mentor on the radio), `request` (resident Frau Moser needs insulin for her father), `compose` (message form), `send1` (path is blocked by the hill, noise), `advice` (mentor: go up the Föhrenkogel with the mesh node), `climb`, `place` (node placed, link checked), `return` optional, `send2` (delivered, readback, acknowledgement), `dispatch` (dispatch centre decides), `arrival` (vehicle reaches the Leuchtturm), `done` (summary). Two smaller requests (blankets, a lift with people trapped) come in during `climb` and `dispatch`, so there are three messages in total.
+State ids in order: `intro` (mentor on the radio), `request` (resident Frau Moser needs insulin for her father), `compose` (message form), `send1` (path is blocked by the hill, noise), `advice` (mentor: go up the Föhrenkogel with the mesh node), `climb`, `place` (node placed, link checked), `return` optional, `send2` (delivered, readback, acknowledgement), `dispatch` (dispatch centre decides), `arrival` (tell Frau Moser, then the closing scene), `done` (end page). Two smaller requests (blankets, a lift with people trapped) come in during `climb` and `dispatch`, so there are three messages in total.
 
 `createDay1(api)` with `api = { bus, route(mode, nodes), playerPos(), now() }`; it exposes `{ state, start(), handle(event), update(dt), snapshot(), restore(s) }`.
 
@@ -53,15 +54,15 @@ Added while building
 
 Rooms of the Leuchtturm
 - `world/interior-geo.js` builds rooms, furniture and collision boxes (no DOM), `interior.js` draws them, `interior-papers.js` paints signs and notices, `interior-life.js` holds people and actions, `doors.js` the front doors of other buildings. Site coordinates: `site.world(x, z)` and `site.local(x, z)`.
-- Light is baked into `public/data/interior.bin`. After any change of `interior-geo.js` run `node tools/bake-interior.mjs 24` (about 5 minutes); if the vertex count differs, the rooms fall back to flat light and the console says so.
+- Light is baked into `public/data/interior.bin`. After any change of `interior-geo.js` run `node tools/bake-interior.mjs 24` (about 5 minutes); if the vertex count differs, the rooms fall back to flat light and the console says so. Papers have one value per corner, so `interior.js` limits their light more than that of the walls: they stay readable beside every lamp.
 - `site.inside`: 0 outdoors, 1 inside, in between in the doorway. `audio.ambience()` gets it as `inside`. `site.terrain` is the terrain with the floor on top, for everything that walks.
 - `site.view = { indoor, rooms, outdoors }` says what is drawn. Indoors the city is cut to the strip in front of the windows, and hidden when no window or door is in view.
-- Bus: `player:interact` with `in:*` (things in the rooms) and `door`; `door:knock {x, z, says?}`: knock sound, then the voice behind the door. Texts of the people indoors and behind doors are in `world/talk.js`.
+- Bus: `player:interact` with `in:*` (things in the rooms) and `door`; `door:knock {x, z, says?}`: knock sound, then the voice behind the door. Texts of the people indoors and behind doors are in `world/talk.js`. Neighbours behind doors have voices that nobody else has (`neighbour1` to `4`; a test watches this).
 
 Way, collision and panels
 - `core/guide.js`: `createGuide(env, from, to)` is a cost field over streets, paths and open ground around houses. `next(pos)` gives the point to walk to and the length of the way, `before(pos, metres)` a point shortly before the goal. `cityEnv()` builds `env` from the city data. `main.js` feeds the arrow, the marker and the dashed line on the map with it; indoors the arrow points to the door first.
-- `core/push.js` pushes a circle out of a box or a round post. `world/obstacles.js` uses it for barriers, posts, tables and the generator in the yard, `props.js` for parked cars and lamp posts, `vehicles.js` for vehicles. Order in `main.js`: yard, people and vehicles, then `site.collide` with the houses, so nothing pushes a player through a wall.
-- `createDay1(api)` also takes `spot()` (where Frau Moser is) and `hasFocus()`; it has `pass(minutes)`, which moves the clock when the player takes the shortcut. Help only arrives while the player is near.
+- `core/push.js` pushes a circle out of a box or a round post. `world/obstacles.js` uses it for barriers, posts, tables and the generator in the yard, `props.js` for parked cars and lamp posts, `vehicles.js` for vehicles. Order in `main.js`: yard, people and vehicles, then `site.collide` with the houses, so nothing pushes a player through a wall. Vehicles brake for the player, harder the closer, and never drive the last 0.1 m (`gapTo` in `vehicles.js`).
+- `createDay1(api)` also takes `spot()` (where Frau Moser is) and `hasFocus()`; it has `pass(minutes)`, which moves the clock when the player takes the shortcut. The closing scene only starts while the player is near and `busy()` is false.
 - Bus: `travel:skip` ("Weg abkürzen", key G); `radio:state.needed` opens and closes the radio panel; `prompt` also carries `id`; `node:placed` also carries `yaw`.
 - Keys: E or F act, R radio, T hold to send (opens the radio first), J and N answer a readback, L logbook, M map, G shortcut, Esc pause.
 - The save also holds `taken` (node picked up from the radio desk).
@@ -72,10 +73,20 @@ Way, collision and panels
 - `src/core/post.js`: medium and high quality draw into one half-float target with 4x MSAA, then glow, vignette and a little noise against banding; low quality draws straight to the screen. Broken pixels are caught before the glow. The colour grade sits in the tone mapping, so every quality has it. A `ShaderMaterial` that writes colours itself ends with `raw()`.
 - `src/world/hand.js`: the radio in the player's hand, hidden in dialogs and in portrait.
 
+## Loading
+
+- `index.html` asks for the world's files itself (`ask()`), before the script is there; `src/core/files.js` picks them up. A new file the title needs belongs in that list. Workers fetch their own files.
+- The menu stands over a still (`data/title_<season>.avif`; later visits show the last real view, `src/core/poster.js`) while the world is built. "Spiel starten" pressed early waits and begins by itself. If the title view changes, take new stills.
+- `src/core/warm.js` compiles the shaders early and hands everything to the graphics card in small portions before the title is revealed. Shader logs are only read with `?test=shaders`.
+- `tools/pack.mjs` packs `public/data/*.bin` in the build (sorted bytes, then gzip); on disk they stay as the tools write them. `loadBin()` reads both forms.
+- `performance.mark` names the stages: start, terrain, city, scene, chunks, story, foliage, programs, textures, warm, ready.
+
 ## Opening and music
 
 - Title: `ui.js` has three pages (`home`, `setup`, `options`), `opening.behindTitle()` moves the camera around the Leuchtturm behind them. `ui:awake` is the first touch; from then on the browser allows sound.
 - `src/story/opening.js`: about 50 seconds on the real city, played on a new game, not on "Fortsetzen" or a restart. `city.setPower(on, x, z, dark)` lights the windows; `dark` is the radius in which the power is already gone. The last shot ends at the player's start, so there is no cut. Key, tap, or hiding the tab skips it (`ui:skip`).
+- `src/story/closing.js`: under 40 seconds, six shots: the ambulance comes, Frau Moser says thank you, she gets in, blankets (water in summer), the three from the lift, up over the roofs where candles appear (`city.setCandles`). The power stays off, day 1 ends in the dark. `day1.js` emits `closing:start {time}`, `main.js` plays it and answers `closing:done`; without an answer the story ends by itself after 90 s. While it plays `scenery.stage.on` hides the patrols, and `stage.at` tells the doors where the picture is. The camera keeps flying behind the end page until a new game begins. It can be skipped. Without sound (hidden tab) the pictures wait for the voice, as in the opening.
+- `src/story/progress.js`: what somebody has seen over all rounds (`cq-progress` in the browser: seasons, operators, radio contacts, incidents). It listens to `end`, `contact {id}` and `incident {id}`, and gives `src/ui/end-page.js` the list "Das kennst du noch nicht" and the next season. A new contact or incident appears there by itself; give an incident a name in `NAMES`.
 - `src/audio/music.js`: a looped bed per mission state (`SCORE`), single hits for the opening, a distant siren now and then. Music has its own switch in the pause menu and steps back while somebody speaks.
 
 ## Season and weather

@@ -1,5 +1,6 @@
 import { raw } from '../core/post.js';
 import { climate } from '../core/climate.js';
+import { air } from '../core/weather.js';
 import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -100,6 +101,9 @@ export function createSite(ctx, terrain, city) {
   const Z = PLACES.leitstelle, zb = city.data.buildingAt(Z.x, Z.z) ?? [...city.data.near(Z.x, Z.z, 25)][0], zp = [], zy = zb.base + zb.height;
   zp.push(tube(.09, [Z.x, zy - 1, Z.z], [Z.x, zy + 11, Z.z], '#9aa0a6')); for (let i = 0; i < 4; i++) zp.push(tube(.02, [Z.x + .6, zy + 3 + i * 2, Z.z - .2 * i], [Z.x + .6, zy + 4.6 + i * 2, Z.z - .2 * i], '#d9dde1'), tube(.02, [Z.x, zy + 3.6 + i * 2, Z.z], [Z.x + .6, zy + 3.6 + i * 2, Z.z - .2 * i], '#9aa0a6'));
   const zm = new THREE.Mesh(mergeGeometries(zp), solid); scene.add(zm); const beacon = new THREE.Mesh(new THREE.SphereGeometry(.22, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(6, .3, .2), fog: false })); beacon.position.set(Z.x, zy + 11.2, Z.z); scene.add(beacon);
+  // From far away and from the hill: the one warm light in the dark town
+  const gc = document.createElement('canvas'); gc.width = gc.height = 64; { const c = gc.getContext('2d'), k = c.createRadialGradient(32, 32, 0, 32, 32, 32); for (const [at, a] of [[0, 1], [.06, .85], [.16, .32], [.4, .10], [.7, .025], [1, 0]]) k.addColorStop(at, `rgba(255,255,255,${a})`); c.fillStyle = k; c.fillRect(0, 0, 64, 64); }
+  const glowFar = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), color: new THREE.Color(2.9, 1.7, .78), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); glowFar.position.set(0, 15, 8); glowFar.scale.set(66, 46, 1); glowFar.visible = false; g.add(glowFar);
   // Mesh node, placed by the player on the hill
   const nodeG = new THREE.Group(), np = [tube(.022, [0, 0, 0], [0, 2.6, 0], '#8f959b'), tube(.012, [0, 0, 0], [.6, 0, .35], '#6d7277'), box(.17, .24, .09, 0, 1.55, .07, '#3c4a3d'), box(.36, .02, .26, 0, 1.98, .10, '#10151f'), tube(.009, [0, 2.6, 0], [0, 3.1, 0], '#1a1c1f')]; for (const a of [0, 2.1, 4.2]) np.push(tube(.014, [0, 1.0, 0], [Math.cos(a) * .7, 0, Math.sin(a) * .7], '#6d7277'));
   nodeG.add(new THREE.Mesh(mergeGeometries(np), solid)); nodeG.children[0].castShadow = true; const led = new THREE.Mesh(new THREE.SphereGeometry(.018, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(.3, 5, 1.2) })); led.position.set(.04, 1.62, .125); nodeG.add(led); nodeG.visible = false; scene.add(nodeG);
@@ -124,6 +128,7 @@ export function createSite(ctx, terrain, city) {
     update(dt, t, p) {
       const l = local(p.x, p.z), s = Math.abs(l.x) < OUT.x && l.z > OUT.back ? Math.min(1, Math.max(0, (0.5 - l.z) / 2)) : 0; this.inside = s * s * (3 - 2 * s);
       this.view = interior.view(); const out = this.view.outdoors; interior.update(t); for (const o of [city.group, terrain.group, merged, stone, ...cloths, ...city.props.all]) o.visible = out; power.update(dt, out); if (this.view.indoor !== indoors) trim(indoors = this.view.indoor, p);
+      const hot = THREE.MathUtils.smoothstep(Math.hypot(l.x, l.z), 140, 320) * live * (1 - .9 * Math.min(1, air.fog)); glowFar.visible = hot > .01; glowFar.material.opacity = hot;
       flame.material.uniforms.t.value = t; fire.intensity = burning ? 13 + 3.5 * Math.sin(t * 9.1) * Math.sin(t * 5.3) + 2 * Math.sin(t * 17) : 3.2; beacon.visible = t % 2 < 1.1; led.visible = t % 1.6 < .25;
     },
   };

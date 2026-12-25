@@ -44,7 +44,7 @@ test('Gerti warns on the hill', () => {
   assert.equal(report({ from: 'clear', to: 'cloudy' }, 'summer'), null);
 });
 
-const all = () => structuredClone({ dialogs: day1.DIALOGS, requests: day1.REQUESTS, summary: day1.SUMMARY, TALK, DOORS });
+const all = () => structuredClone({ dialogs: day1.DIALOGS, requests: day1.REQUESTS, summary: day1.SUMMARY, closing: day1.CLOSING, TALK, DOORS });
 const texts = (o) => (typeof o === 'string' ? [o] : o && typeof o === 'object' ? Object.values(o).flatMap(texts) : []);
 
 test('every winter sentence still exists and is replaced in its seasons', () => {

@@ -187,14 +187,14 @@ export function createPeople(ctx, terrain) {
     b[ix.Spine2].quaternion.multiply(tq.setFromAxisAngle(AZ, 0.014 * Math.sin(t * 1.7)));
   }
   // Arms towards something: over the fire, a cup, a radio at the mouth. Directions of upper arm and forearm in the space of the model, x outwards.
-  const ARMS = { warm: { L: [[0.20, -1, 0.42], [-0.10, 0.02, 1]], R: [[0.24, -1, 0.36], [-0.14, -0.02, 1]] }, cup: { R: [[0.16, -1, 0.22], [-0.42, 0.42, 1]] }, radio: { R: [[0.34, -0.85, 0.55], [-0.62, 1, 0.42]] }, fold: { L: [[0.10, -1, 0.34], [-1, 0.10, 0.52]], R: [[0.12, -1, 0.36], [-1, 0.22, 0.30]] } };
+  const ARMS = { warm: { L: [[0.20, -1, 0.42], [-0.10, 0.02, 1]], R: [[0.24, -1, 0.36], [-0.14, -0.02, 1]] }, cup: { R: [[0.16, -1, 0.22], [-0.42, 0.42, 1]] }, radio: { R: [[0.34, -0.85, 0.55], [-0.62, 1, 0.42]] }, greet: { R: [[0.62, -0.42, 0.42], [0.22, 1, 0.24]] }, fold: { L: [[0.10, -1, 0.34], [-1, 0.10, 0.52]], R: [[0.12, -1, 0.36], [-1, 0.22, 0.30]] } };
   function armPose(p) {
     const ix = anims.index, h = p.m.head, t = p.life ?? 0, k0 = p.poseK * p.poseK * (3 - 2 * p.poseK), world = (n, o) => { o.identity(); const c = []; for (let i = ix[n]; i >= 0; i = anims.parents[i]) c.push(i); while (c.length) o.multiply(p.bones[c.pop()].quaternion); return o; };
     for (const side of ['L', 'R']) {
-      const A = ARMS[p.pose0][side]; if (!A) continue; const m = side === 'L' ? 1 : -1, live = p.pose0 === 'warm' ? 0.05 * Math.sin(t * 1.3 + m + p.seed * 9) : p.pose0 === 'cup' ? 0.22 * Math.max(0, Math.sin(t * 0.5 + p.seed * 9) - 0.6) * 2.5 : 0; world(`${side}_Clavicle`, qp);
+      const A = ARMS[p.pose0][side]; if (!A) continue; const m = side === 'L' ? 1 : -1, live = p.pose0 === 'warm' ? 0.05 * Math.sin(t * 1.3 + m + p.seed * 9) : p.pose0 === 'greet' ? 0 : p.pose0 === 'cup' ? 0.22 * Math.max(0, Math.sin(t * 0.5 + p.seed * 9) - 0.6) * 2.5 : 0; world(`${side}_Clavicle`, qp);
       [['UpperArm', 'Forearm'], ['Forearm', 'Hand']].forEach(([n, end], i) => {
         const d = A[i], q0 = p.bones[ix[`${side}_${n}`]].quaternion; va.fromArray(h.bindP, ix[`${side}_${n}`] * 3); vb.fromArray(h.bindP, ix[`${side}_${end}`] * 3).sub(va).normalize();
-        qb.setFromUnitVectors(vb, vn.set(m * d[0], d[1] + live * (i ? 1.6 : 0.4), d[2]).normalize()).multiply(qa.fromArray(h.bindQ, ix[`${side}_${n}`] * 4)); q0.slerp(qs.copy(qp).invert().multiply(qb), k0); qp.multiply(q0);
+        qb.setFromUnitVectors(vb, vn.set(m * d[0] + (i && p.pose0 === 'greet' ? 0.24 * Math.sin(t * 8) : 0), d[1] + live * (i ? 1.6 : 0.4), d[2]).normalize()).multiply(qa.fromArray(h.bindQ, ix[`${side}_${n}`] * 4)); q0.slerp(qs.copy(qp).invert().multiply(qb), k0); qp.multiply(q0);
       });
       const hand = p.bones[ix[`${side}_Hand`]].quaternion; hand.slerp(qa.identity(), k0 * 0.8);
     }
@@ -218,7 +218,7 @@ export function createPeople(ctx, terrain) {
   function walkTo(id, x, z, onDone) { const p = people.get(id); if (!p) return; p.target = { x, z }; p.onDone = onDone ?? null; }
   function sit(id, height) { const p = people.get(id); if (p) p.sit = height; }
   function setHidden(id, on) { const p = people.get(id); if (p) p.hidden = on; }
-  /** 'warm', 'cup', 'radio', 'fold' or null. */
+  /** 'warm', 'cup', 'radio', 'fold', 'greet' or null. */
   function setPose(id, pose) { const p = people.get(id); if (p) p.wish = pose; }
   function hold(id, on) { const p = people.get(id); if (p) p.held = on; }
   function face(id, angle) { const p = people.get(id); if (p) p.want = angle; }
@@ -331,6 +331,8 @@ export function createPeople(ctx, terrain) {
   return {
     ready, group, spawn, setAction, setPose, hold, walkTo, face, lookAt, sit, setHidden, remove, update,
     position: (id) => { const p = people.get(id); return p && { x: p.x, y: p.y, z: p.z, facing: p.facing, walking: !!p.target }; },
+    /** Where the eyes are, also of somebody who sits. */
+    eyes(id) { const p = people.get(id); if (!p) return null; const b = p.ready && p.bones[anims.index.Head]; if (!b) return { x: p.x, y: p.y + (p.sit ? 1.2 : 1.6) * p.scale, z: p.z }; p.root.updateMatrixWorld(true); va.setFromMatrixPosition(b.matrixWorld); return { x: va.x, y: va.y + 0.08, z: va.z }; },
     whenLoaded: () => Promise.all([...models.values()]),
     dispose() { disposed = true; for (const id of [...people.keys()]) remove(id); scene.remove(group); },
   };

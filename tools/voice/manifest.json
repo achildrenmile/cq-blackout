@@ -377,67 +377,6 @@
   "seed": 1,
   "pitch": 114
  },
- "arriveInsulin-0": {
-  "text": "Der Wagen ist da, und das Insulin ist mit! Ich sag nur noch dem Jakob Bescheid, dann fahren wir zum Papa.",
-  "spoken": "Der Wagen ist da, und das Insulin ist mit! Ich sag nur noch dem Jakob Bescheid, dann fahren wir zum Papa.",
-  "voice": "moser",
-  "engine": "qwen",
-  "seed": 1,
-  "pitch": 271,
-  "heard": "Der Wagen ist da und das Insulin ist mit. Ich sag nur noch dem Jakob Bescheid, dann fahren wir zum Papa."
- },
- "arriveInsulin-1": {
-  "text": "Der Papa wird schauen. Danke Ihnen. Wirklich.",
-  "spoken": "Der Papa wird schauen. Danke Ihnen. Wirklich.",
-  "voice": "moser",
-  "engine": "qwen",
-  "seed": 1,
-  "heard": "Der Papa wird schauen. Danke Ihnen. Wirklich.",
-  "pitch": 264
- },
- "arriveBlankets-0": {
-  "text": "Zwanzig Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut.",
-  "spoken": "Zwanzig Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut.",
-  "voice": "jakob",
-  "engine": "pocket",
-  "seed": 1,
-  "pitch": 126
- },
- "arriveBlankets-1": {
-  "text": "Magst einen Tee? Du schaust durchgefroren aus.",
-  "spoken": "Magst einen Tee? Du schaust durchgefroren aus.",
-  "voice": "jakob",
-  "engine": "pocket",
-  "seed": 1,
-  "pitch": 118
- },
- "arriveLift-0": {
-  "text": "Funkbrücke 7, noch was Schönes: Im Sonnwendhof sind alle drei aus dem Lift heraußen.",
-  "spoken": "Funkbrücke sieben, noch was Schönes: Im Sonnwend-Hof sind alle drei aus dem Lift heraußen.",
-  "voice": "gerti",
-  "engine": "qwen",
-  "seed": 1,
-  "heard": "\"Funkbrücke 7, noch was Schönes! Im Sonnenwendhof sind alle drei aus dem Lift heraussen!\"",
-  "pitch": 254
- },
- "arriveLift-1": {
-  "text": "Der Herr Petek hat für die Feuerwehr am Gaskocher Kaffee gemacht.",
-  "spoken": "Der Herr Peteck hat für die Feuerwehr am Gaskocher Kaffee gemacht.",
-  "voice": "gerti",
-  "engine": "qwen",
-  "seed": 1,
-  "heard": "Der Herr Pitek hat für die Feuerwehr am Gaskocher Kaffee gemacht!",
-  "pitch": 232
- },
- "arriveLift-2": {
-  "text": "Weißt, heut Abend hab ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir.",
-  "spoken": "Weißt, heut Abend hab ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir.",
-  "voice": "gerti",
-  "engine": "qwen",
-  "seed": 1,
-  "pitch": 262,
-  "heard": "Weißt, heute Abend habe ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir."
- },
  "chatMoser-0": {
   "text": "Haben Sie schon was gehört? Ich wart da, ich geh nirgends hin.",
   "spoken": "Haben Sie schon was gehört? Ich warte da, ich geh nirgends hin.",
@@ -482,6 +421,50 @@
   "seed": 1,
   "heard": "Wer ein Funkgerät hat und helfen kann, wir brauchen jetzt jeden.",
   "pitch": 229
+ },
+ "arriveInsulin-0": {
+  "text": "Der Wagen ist da! Sie haben das Insulin mit, und ich darf gleich mitfahren.",
+  "spoken": "Der Wagen ist da! Sie haben das Insulin mit, und ich darf gleich mitfahren.",
+  "voice": "moser",
+  "engine": "qwen",
+  "seed": 1,
+  "heard": "Der Wagen ist da. Sie haben das Insulin mit und ich darf gleich mitfahren.",
+  "pitch": 283
+ },
+ "arriveInsulin-1": {
+  "text": "Der Papa wird schauen. Danke Ihnen. Wirklich.",
+  "spoken": "Der Papa wird schauen. Danke Ihnen. Wirklich.",
+  "voice": "moser",
+  "engine": "qwen",
+  "seed": 1,
+  "heard": "Der Papa wird schauen. Danke Ihnen. Wirklich.",
+  "pitch": 264
+ },
+ "arriveBlankets-0": {
+  "text": "Zwanzig Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut.",
+  "spoken": "Zwanzig Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 126
+ },
+ "arriveLift-0": {
+  "text": "Funkbrücke 7, noch was Schönes: Im Sonnwendhof sind alle drei aus dem Lift heraußen.",
+  "spoken": "Funkbrücke sieben, noch was Schönes: Im Sonnwend-Hof sind alle drei aus dem Lift heraußen.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "heard": "\"Funkbrücke 7, noch was Schönes! Im Sonnenwendhof sind alle drei aus dem Lift heraussen!\"",
+  "pitch": 254
+ },
+ "arriveLift-1": {
+  "text": "Weißt, heut Abend hab ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir.",
+  "spoken": "Weißt, heut Abend hab ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 262,
+  "heard": "Weißt, heute Abend habe ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir."
  },
  "insulin-who-0": {
   "text": "Für meinen Vater. Karl Moser, achtundsiebzig ist er.",
@@ -742,37 +725,38 @@
  "door-1": {
   "text": "Uns geht es gut, danke! Schau lieber bei der Nachbarin.",
   "spoken": "Uns geht es gut, danke! Schau lieber bei der Nachbarin.",
-  "voice": "mitzi",
-  "engine": "qwen",
+  "voice": "neighbour1",
+  "engine": "pocket",
   "seed": 1,
-  "pitch": 211,
-  "heard": "Uns geht es gut. Danke. Schau lieber bei der Nachbarin."
+  "pitch": 174,
+  "heard": "Uns geht es gut, danke. Schau lieber bei der Nachbarin."
  },
  "door-3": {
   "text": "Wer ist da? … Vom Funk? Gut, dass es euch gibt!",
   "spoken": "Wer ist da? … Vom Funk? Gut, dass es euch gibt!",
-  "voice": "petek",
+  "voice": "neighbour2",
   "engine": "pocket",
-  "seed": 3,
-  "heard": "»Wer ist da?« »Vom Funk?« »Gut, dass es euch gibt.«",
-  "pitch": 151
+  "seed": 2,
+  "pitch": 134,
+  "heard": "Wer ist da? Vom Funk. Gut, dass es euch gibt."
  },
  "door-5": {
   "text": "Wir sitzen alle in der Küche, da ist es warm. Alles in Ordnung!",
   "spoken": "Wir sitzen alle in der Küche, da ist es warm. Alles in Ordnung!",
-  "voice": "reiter",
+  "voice": "neighbour3",
   "engine": "pocket",
   "seed": 1,
-  "pitch": 115
+  "pitch": 82,
+  "heard": "Wir sitzen alle in der Küche, da ist es warm. Alles in Ordnung."
  },
  "door-6": {
   "text": "Danke fürs Nachschauen! Wir haben genug Decken.",
   "spoken": "Danke fürs Nachschauen! Wir haben genug Decken.",
-  "voice": "moser",
-  "engine": "qwen",
+  "voice": "neighbour4",
+  "engine": "pocket",
   "seed": 1,
-  "heard": "Danke fürs Nachschauen. Wir haben genug Decken.",
-  "pitch": 278
+  "pitch": 205,
+  "heard": "Danke fürs Nachschauen, wir haben genug Decken."
  },
  "station-relais-1": {
   "text": "Hier Leuchtturm Seewalden. Bei uns ist alles ruhig, und das Wasser läuft. Wenn ihr was braucht, ruft uns.",
@@ -855,15 +839,6 @@
   "pitch": 115,
   "heard": "20 Kisten, ich habe nachgezählt. Die Kleinen haben gleich beim Tragen geholfen."
  },
- "arriveBlankets-1-mild": {
-  "text": "Magst einen Tee? Du schaust müde aus.",
-  "spoken": "Magst einen Tee? Du schaust müde aus.",
-  "voice": "jakob",
-  "engine": "pocket",
-  "seed": 1,
-  "pitch": 123,
-  "heard": "Magst einen Tee? Du schaust müde aus."
- },
  "insulin-urgency-0-mild": {
   "text": "So schnell wie möglich. Bis morgen warten geht nicht.",
   "spoken": "So schnell wie möglich. Bis morgen warten geht nicht.",
@@ -885,19 +860,19 @@
  "door-5-mild": {
   "text": "Wir sitzen alle in der Küche und spielen Karten. Alles in Ordnung!",
   "spoken": "Wir sitzen alle in der Küche und spielen Karten. Alles in Ordnung!",
-  "voice": "reiter",
+  "voice": "neighbour3",
   "engine": "pocket",
   "seed": 1,
-  "pitch": 119,
-  "heard": "Wir sitzen alle in der Küche und spielen Karten. Alles in Ordnung."
+  "pitch": 88,
+  "heard": "»Wir sitzen alle in der Küche und spielen Karten. Alles in Ordnung.«"
  },
  "door-6-mild": {
   "text": "Danke fürs Nachschauen! Wir haben genug Wasser.",
   "spoken": "Danke fürs Nachschauen! Wir haben genug Wasser.",
-  "voice": "moser",
-  "engine": "qwen",
+  "voice": "neighbour4",
+  "engine": "pocket",
   "seed": 1,
-  "pitch": 276,
+  "pitch": 205,
   "heard": "Danke fürs Nachschauen. Wir haben genug Wasser."
  }
 }

@@ -1,0 +1,22 @@
+name: Idee / Idea
+description: Geschichten, Funkarten, Orte, Leute, Zwischenfälle. English is welcome.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Deine Idee
+      description: Was soll im Spiel passieren? Ein paar Sätze reichen.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Was hat man davon?
+      description: Was erlebt oder lernt man dabei? Wenn es um Funk geht, gern mit Quelle.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Mitmachen
+      options:
+        - label: Ich würde gern selbst daran mitarbeiten.

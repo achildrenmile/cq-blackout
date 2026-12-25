@@ -5,7 +5,7 @@ import { pushBox } from '../core/push.js';
 import { vehicleModel, GLOW } from './vehicle-models.js';
 
 const SPEC = { car: { vmax: 12.5, acc: 2.0, dec: 2.4, lat: 2.4 }, ambulance: { vmax: 14, acc: 1.8, dec: 2.3, lat: 2.2 }, fire: { vmax: 12, acc: 1.3, dec: 1.9, lat: 1.7 } };
-const TAU = Math.PI * 2;
+const TAU = Math.PI * 2, BODY = 0.38; // radius of the player
 const wrap = (a) => a - TAU * Math.round(a / TAU);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -40,9 +40,9 @@ export function createVehicles(ctx, terrain) {
     return m;
   }
 
-  function spawn({ id, kind = 'car', x, z, heading = 0 }) {
+  function spawn({ id, kind = 'car', x, z, heading = 0, speed = 0 }) {
     remove(id);
-    const m = vehicleModel(kind); const v = { id, kind, m, spec: SPEC[kind] ?? SPEC.car, x, z, heading, speed: 0, spin: 0, steer: 0, pitch: 0, roll: 0, lean: 0, y: terrain.heightAt(x, z), blue: false, lamps: true, path: null, phase: Math.random(), root: new THREE.Group(), brake: 0 };
+    const m = vehicleModel(kind); const v = { id, kind, m, spec: SPEC[kind] ?? SPEC.car, x, z, heading, speed, spin: 0, steer: 0, pitch: 0, roll: 0, lean: 0, y: terrain.heightAt(x, z), blue: false, lamps: true, path: null, phase: Math.random(), root: new THREE.Group(), brake: 0 };
     const mat = bodyMaterial(v);
     v.body = new THREE.Mesh(m.body, mat); v.body.castShadow = !!ctx.quality.shadows; v.body.receiveShadow = !!ctx.quality.shadows;
     const dual = m.wheels.dual !== undefined;
@@ -72,22 +72,31 @@ export function createVehicles(ctx, terrain) {
   function lights(id, on) { const v = list.get(id); if (v) v.blue = !!on; }
   function headlights(id, on) { const v = list.get(id); if (v) v.lamps = !!on; }
 
-  // Somebody on the road ahead: brake in time and wait.
-  function blockedBy(v, who) {
-    if (!who) return false; const s = Math.sin(v.heading), co = Math.cos(v.heading), dx = who.x - v.x, dz = who.z - v.z, ahead = dx * s + dz * co - v.m.noseZ, side = Math.abs(dx * co - dz * s);
-    if (ahead < 0.3 && ahead > -v.m.length - 0.3 && side < v.m.width / 2 + 0.3) return true; // wedged against something: do not push on
-const look = 2.2 + v.speed * 0.6 + (v.speed * v.speed) / (2 * v.spec.dec * 1.6), near = v.m.width / 2 + 0.9; if (ahead > -1 && ahead < look && side < near) return true;
-    for (let k = v.m.noseZ; k < v.m.noseZ + look; k += 0.7) { v.path.at(v.s + k, c); if (Math.hypot(c.x - who.x, c.z - who.z) < near + 0.3) return true; } return false; // round the bend too
+  // Somebody on the road ahead: how many metres are left, Infinity if the way is free.
+  function gapTo(v, who) {
+    if (!who) return Infinity; const s = Math.sin(v.heading), co = Math.cos(v.heading), dx = who.x - v.x, dz = who.z - v.z, ahead = dx * s + dz * co - v.m.noseZ, side = Math.abs(dx * co - dz * s), half = v.m.width / 2;
+    if (ahead < BODY && ahead > -0.6 && side < half + BODY) return 0; // touches the front: do not push on
+    if (ahead <= 0 && ahead > -v.m.length && side < half + 1.2) { // beside it: goes on only if the side does not swing out against him
+      const wb = v.m.wheels.z[1] - v.m.wheels.z[0], zc = (v.m.wheels.z[0] + v.m.wheels.z[1]) / 2;
+      for (let u = 0.6; u < 3.2; u += 0.6) {
+        v.path.at(v.s + u + wb / 2, a); v.path.at(v.s + u - wb / 2, b); const h = Math.hypot(a.x - b.x, a.z - b.z) || 1, hs = (a.x - b.x) / h, hc = (a.z - b.z) / h, ex = who.x - (a.x + b.x) / 2, ez = who.z - (a.z + b.z) / 2, f = ex * hs + ez * hc + zc - v.m.noseZ;
+        if (f < BODY && f > -v.m.length && Math.abs(ex * hc - ez * hs) < half + BODY - 0.04) return u - 0.6;
+      }
+      return Infinity;
+    }
+    const look = 2.2 + v.speed * 0.6 + (v.speed * v.speed) / (2 * v.spec.dec * 1.6), near = half + 0.9; if (ahead > 0 && ahead < look && side < near) return ahead - BODY;
+    for (let k = 0; k < look; k += 0.7) { v.path.at(v.s + v.m.noseZ + k, c); if (Math.hypot(c.x - who.x, c.z - who.z) < near + 0.3) return Math.max(0, k); } return Infinity; // round the bend too
   }
   function collide(pos, r) { for (const v of list.values()) { const s = Math.sin(v.heading), co = Math.cos(v.heading), mid = v.m.noseZ - v.m.length / 2; pushBox(pos, r, { x: v.x + s * mid, z: v.z + co * mid }, s, co, v.m.length / 2, v.m.width / 2); } return pos; }
 
   function step(v, dt, who) {
     const wb = v.m.wheels.z[1] - v.m.wheels.z[0]; const zc = (v.m.wheels.z[0] + v.m.wheels.z[1]) / 2; let turn = 0; const before = v.speed;
     if (v.path) {
-      const P = v.path; const stop = blockedBy(v, who), want = stop ? 0 : P.speedAt(v.s); v.wait = stop && v.speed < 0.1 ? (v.wait ?? 0) + dt : 0;
+      const P = v.path; const gap = gapTo(v, who), stop = gap < Infinity, want = stop ? 0 : P.speedAt(v.s); v.wait = stop && v.speed < 0.1 ? (v.wait ?? 0) + dt : 0;
       if (v.wait > 2 && v.wait - dt <= 2) ctx.bus?.emit('toast', { text: 'Der Wagen will vorbei. Geh einen Schritt zur Seite.' });
-      v.speed = v.speed < want ? Math.min(want, v.speed + v.spec.acc * dt) : Math.max(want, v.speed - v.spec.dec * 1.6 * dt);
-      const ds = Math.min(v.speed * dt, P.length - v.s); v.s += ds; v.spin += ds / v.m.wheels.r;
+      v.speed = v.speed < want ? Math.min(want, v.speed + v.spec.acc * dt) : Math.max(want, v.speed - (stop ? clamp(v.speed * v.speed / (2 * Math.max(0.1, gap - 0.8)), v.spec.dec * 1.6, 14) : v.spec.dec * 1.6) * dt); // the closer, the harder
+      const ds = Math.min(v.speed * dt, P.length - v.s, Math.max(0, gap - 0.1)); if (stop && gap < 0.12) v.speed = 0; // never into somebody, however late they step out
+      v.s += ds; v.spin += ds / v.m.wheels.r;
       // Both axles stay on the path, so the body cuts corners like a real vehicle.
       P.at(v.s + wb / 2, a); P.at(v.s - wb / 2, b);
       const h = Math.atan2(a.x - b.x, a.z - b.z); const d = wrap(h - v.heading); v.heading = wrap(v.heading + clamp(d, -1.6 * dt, 1.6 * dt));

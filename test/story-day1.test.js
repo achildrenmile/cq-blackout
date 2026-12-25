@@ -7,7 +7,7 @@ import { DIALOGS, REQUESTS, FIELDS } from '../src/story/day1-content.js';
 
 const HILL = { x: -1500, z: -900 };
 const HOME = { x: 0, z: 0 };
-const OUT = ['objective', 'dialog', 'dialog:close', 'form:open', 'radio:state', 'log:add', 'log:reset', 'toast', 'end', 'clock', 'help:dispatched', 'help:arrived', 'node:placed'];
+const OUT = ['objective', 'dialog', 'dialog:close', 'form:open', 'radio:state', 'log:add', 'log:reset', 'toast', 'end', 'clock', 'help:dispatched', 'help:arrived', 'node:placed', 'closing:start', 'contact'];
 
 /** Fake game: mesh reaches the dispatch centre once the node stands (unless told otherwise). */
 function game({ route, before, operator } = {}) {
@@ -53,7 +53,8 @@ function step(g) {
   else if (was === 'request') bus.emit('player:interact', { id: 'moser' });
   else if (was === 'climb') { g.pos = { ...HILL }; g.wait(1); }
   else if (was === 'place') { bus.emit('player:interact', { id: 'kogel' }); g.wait(3); }
-  else if (was === 'return' || was === 'arrival') { g.pos = { ...HOME }; g.wait(7); }
+  else if (was === 'arrival') { g.pos = { ...HOME }; if (!day.told) bus.emit('player:interact', { id: 'moser' }); else { g.wait(4); bus.emit('closing:done', {}); } }
+  else if (was === 'return') { g.pos = { ...HOME }; g.wait(7); }
   else {
     if (was !== 'send1' && g.radio.mode !== 'mesh') bus.emit('radio:mode', { mode: 'mesh' });
     g.send(g.radio.current);
@@ -265,35 +266,66 @@ test('odd event order never causes a dead end', () => {
   }
 });
 
-test('arrival waits for the vehicle, but not forever', () => {
+test('arrival: Frau Moser is told first, then the closing scene begins, once', () => {
   const g = game();
-  g.api.helpReady = () => false;
+  g.api.spot = () => ({ x: 3, z: 4 });
   g.day.start();
   until(g, () => g.day.state === 'arrival');
   g.pos = { ...HOME };
-  g.wait(60);
+  g.wait(120);
+  const goal = g.events.filter((e) => e.type === 'objective').at(-1).data;
+  assert.match(goal.text, /Frau Moser/); assert.equal(goal.target.x, 3);
+  assert.equal(g.count('closing:start'), 0, 'nothing happens before she knows');
+  g.bus.emit('player:interact', { id: 'moser' });
+  assert.match(g.dialog.lines[0], /Wagen/);
+  g.wait(20);
+  assert.equal(g.count('closing:start'), 0, 'not into the dialog');
+  g.bus.emit('dialog:choice', { id: 'ok' });
+  g.wait(5);
+  assert.equal(g.count('closing:start'), 1);
   assert.equal(g.count('help:arrived'), 0);
-  g.wait(40);
-  assert.equal(g.count('help:arrived'), 1);
-  finish(g);
+  g.bus.emit('closing:done', {}); g.bus.emit('closing:done', {});
+  assert.equal(g.day.state, 'done'); assert.equal(g.count('help:arrived'), 3); assert.equal(g.count('end'), 1);
+  assert.deepEqual([g.end.stats.freed, g.end.stats.modes.length > 0, g.end.operator], [3, true, 'free']);
 });
 
-test('help does not arrive while the player is away, whatever the time', () => {
+test('the closing scene waits until the player is back and nothing else is open, and never blocks the end', () => {
   const g = game();
   g.day.start();
   until(g, () => g.day.state === 'arrival');
+  until(g, () => g.day.told);
   g.pos = { ...HILL };
-  g.wait(200);
-  g.day.pass(20);
-  g.wait(1);
-  assert.equal(g.count('help:arrived'), 0);
-  g.api.helpReady = () => false;
-  g.pos = { ...HOME };
+  g.wait(100);
+  assert.equal(g.count('closing:start'), 0);
+  g.pos = { ...HOME }; g.api.busy = () => true;
   g.wait(20);
-  assert.equal(g.count('help:arrived'), 0, 'the vehicle still gets its time to drive up');
-  g.api.helpReady = () => true;
-  g.wait(1);
-  assert.equal(g.count('help:arrived'), 1);
+  assert.equal(g.count('closing:start'), 0);
+  g.api.busy = () => false;
+  g.wait(5);
+  assert.equal(g.count('closing:start'), 1);
+  const h = game(); h.day.restore(g.day.snapshot()); // reload in the middle of the scene
+  assert.equal(h.day.state, 'arrival'); h.wait(5); assert.equal(h.count('closing:start'), 1);
+  g.wait(100);
+  assert.equal(g.day.state, 'done', 'a scene that never reports back');
+});
+
+test('Frau Moser can hear the news before the last message is out', () => {
+  const g = game();
+  g.day.start();
+  until(g, () => g.day.state === 'dispatch' && !g.dialog && !g.form);
+  g.bus.emit('player:interact', { id: 'moser' }); g.bus.emit('dialog:choice', { id: 'ok' });
+  assert.ok(g.day.told); finish(g);
+});
+
+test('a save from before the closing scene still leads to the end', () => {
+  const g = game();
+  g.day.start();
+  until(g, () => g.day.state === 'arrival');
+  for (const [modal, status] of [['arriveInsulin', ['arrived', 'done', 'done']], ['arriveBlankets', ['arrived', 'arrived', 'done']], ['arriveLift', ['arrived', 'arrived', 'arrived']], [null, ['done', 'done', 'done']]]) {
+    const old = g.day.snapshot(); for (const k of ['told', 'used']) delete old[k];
+    Object.assign(old, { arrivalAt: 12, waiting: true, modal: modal && { kind: 'dialog', id: modal } }); ['insulin', 'blankets', 'lift'].forEach((k, i) => { old.req[k].status = status[i]; });
+    const h = game(); assert.ok(h.day.restore(old)); assert.equal(h.dialog, null); assert.equal(h.day.told, modal !== null); finish(h); assert.equal(h.count('help:arrived'), 3);
+  }
 });
 
 test('the radio is wanted only while there is something to send', () => {
