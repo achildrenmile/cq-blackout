@@ -207,23 +207,15 @@ export const DIALOGS = {
     ],
     choices: [{ id: 'write', label: 'Ich hör Sie, Herr Petek. Ich geb es weiter.', do: 'writeLift' }],
   },
-  arriveInsulin: {
-    speaker: 'Frau Moser', role: 'resident',
-    lines: ['Der Wagen ist da, und das Insulin ist mit! Ich sag nur noch dem Jakob Bescheid, dann fahren wir zum Papa.', 'Der Papa wird schauen. Danke Ihnen. Wirklich.'],
-    choices: [{ id: 'ok', label: 'Alles Gute, und Grüße an den Vater.', do: 'arriveNext' }],
-  },
-  arriveBlankets: {
-    speaker: NAMES.desk, role: 'helper',
-    lines: ['Zwanzig Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut.', 'Magst einen Tee? Du schaust durchgefroren aus.'],
-    choices: [{ id: 'ok', label: 'Gern.', do: 'arriveNext' }],
-  },
-  arriveLift: {
-    speaker: G, role: 'mentor',
-    lines: ['Funkbrücke 7, noch was Schönes: Im Sonnwendhof sind alle drei aus dem Lift heraußen.', 'Der Herr Petek hat für die Feuerwehr am Gaskocher Kaffee gemacht.', 'Weißt, heut Abend hab ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir.'],
-    choices: [{ id: 'ok', label: 'Ich hab dich gehört, Gerti. Ende.', do: 'finish' }],
-  },
   chatMoser: { speaker: 'Frau Moser', role: 'resident', lines: ['Haben Sie schon was gehört? Ich wart da, ich geh nirgends hin.'], choices: [{ id: 'ok', label: 'Ich bin dran.', do: 'close' }] },
-  chatMoserSoon: { speaker: 'Frau Moser', role: 'resident', lines: ['Ein Wagen kommt? Ach, da fällt mir ein Stein vom Herzen.'], choices: [{ id: 'ok', label: 'Er ist unterwegs.', do: 'close' }] },
+  chatMoserSoon: { speaker: 'Frau Moser', role: 'resident', lines: ['Ein Wagen kommt? Ach, da fällt mir ein Stein vom Herzen.'], choices: [{ id: 'ok', label: 'Er bringt das Insulin und nimmt Sie gleich mit.', do: 'told' }] },
+};
+
+// The closing scene, see closing.js. The keys are the names of the recordings.
+export const CLOSING = {
+  arriveInsulin: { speaker: 'Frau Moser', role: 'resident', lines: ['Der Wagen ist da! Sie haben das Insulin mit, und ich darf gleich mitfahren.', 'Der Papa wird schauen. Danke Ihnen. Wirklich.'] },
+  arriveBlankets: { speaker: NAMES.desk, role: 'helper', lines: ['Zwanzig Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut.'] },
+  arriveLift: { speaker: G, role: 'mentor', lines: ['Funkbrücke 7, noch was Schönes: Im Sonnwendhof sind alle drei aus dem Lift heraußen.', 'Weißt, heut Abend hab ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir.'] },
 };
 
 export const SUMMARY = {

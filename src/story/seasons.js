@@ -3,7 +3,6 @@
 export const SWAPS = [
   { except: ['winter'], from: 'Frau Moser bleibt inzwischen im Warmen. Der Jakob macht ihr einen Tee.', to: 'Frau Moser bleibt inzwischen im Leuchtturm. Der Jakob macht ihr einen Tee.' },
   { except: ['winter'], from: 'Hast den Node? Dann pass auf dich auf, oben ist es glatt.', to: 'Hast den Node? Dann pass auf dich auf, oben ist es stockfinster.' },
-  { except: ['winter'], from: 'Magst einen Tee? Du schaust durchgefroren aus.', to: 'Magst einen Tee? Du schaust müde aus.' },
   { except: ['winter'], from: 'Wir sitzen alle in der Küche, da ist es warm. Alles in Ordnung!', to: 'Wir sitzen alle in der Küche und spielen Karten. Alles in Ordnung!' },
   { except: ['winter', 'spring', 'autumn'], from: 'Bei uns im Sonnwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen.', to: 'Bei uns im Sonnwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen.' },
   { except: ['winter', 'spring', 'autumn'], from: 'Es ist kalt drin, sie sollen heute noch heraus', to: 'Es ist heiß drin, sie sollen heute noch heraus' },

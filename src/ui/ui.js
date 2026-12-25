@@ -4,6 +4,7 @@ import { LIVE, SEASONS, weatherChoices } from '../core/climate.js';
 import './ui.css';
 import { h, icon, formatDistance } from './dom.js';
 import { HELP, ISSUES } from './help.js';
+import { endPage } from './end-page.js';
 import { createInput } from './input.js';
 import { createMap } from './map.js';
 
@@ -239,7 +240,7 @@ export function createUI(bus, options = {}) {
   const capText = h('p'), capSmall = h('small'), caption = h('div', { class: 'caption', role: 'status' }, capSmall, capText);
   const bigTitle = h('div', { class: 'big-title' }, wordmark('b', 'huge'), h('span', {}, 'Funk, bis die Lichter wieder angehen'));
   const cinema = h('div', { class: 'cinema', hidden: true }, h('i', { class: 'blackness' }), caption, bigTitle, btn([ 'Überspringen ', h('kbd', {}, 'Leertaste') ], () => bus.emit('ui:skip', {}), 'skip-cinema'));
-  const showCinema = (on) => { st.cinema = on; cinema.hidden = !on; sync(); };
+  const showCinema = (on) => { st.cinema = on; cinema.hidden = !on; sync(); }; // false, 'opening' or 'closing'
   const veil = h('div', { class: 'veil', role: 'status' });
   const root = h('div', { class: 'cq-ui' }, veil, cinema, hud, dialog, form, logPanel, mapPanel, end, pause, title, toasts);
   parent.append(root);
@@ -280,7 +281,7 @@ export function createUI(bus, options = {}) {
     const top = visibleOverlay();
     for (const o of [title, pause, end, form, dialog, logPanel, mapPanel]) o.inert = o !== top;
     root.classList.toggle('blocked', b);
-    root.classList.toggle('on-title', st.title || !!st.cinema);
+    root.classList.toggle('on-title', st.title || !!st.cinema || st.end); root.classList.toggle('on-pause', !!st.pause);
     stayAwake(st.started && !st.title && !st.pause && !st.end);
     if (b !== wasBlocked) { wasBlocked = b; if (b) { input.reset(); input.unlock(); } else input.flush(); }
   }
@@ -294,7 +295,7 @@ export function createUI(bus, options = {}) {
     if (st.open === 'log') logList.lastElementChild?.scrollIntoView({ block: 'end' });
   }
   function setPause(value) {
-    if (value === st.pause || st.title || st.cinema || (value && st.end)) return;
+    if (value === st.pause || st.title || st.cinema === 'opening' || (value && st.end)) return;
     st.pause = value;
     pauseCredits.hidden = true;
     if (value) { fillPause(); renderSettings(); }
@@ -314,6 +315,7 @@ export function createUI(bus, options = {}) {
   }
   function setSettings(change) { Object.assign(settings, change); renderSettings(); bus.emit('settings', { ...settings }); }
   function clearGame() {
+    if (st.cinema) showCinema(false);
     Object.assign(st, { story: null, open: null, end: false, pause: false, target: null, way: null, node: null, needed: false, radio: null });
     toasts.replaceChildren();
     logList.replaceChildren();
@@ -452,7 +454,7 @@ export function createUI(bus, options = {}) {
     const d = st.way?.length ?? Math.hypot(t.x - p.x, t.z - p.z);
     const dir = DIRS[((Math.round((bearing / Math.PI) * 4) % 8) + 8) % 8];
     const deg = Math.round(((bearing - (p.heading ?? 0)) * 180) / Math.PI);
-    const text = d < 8 ? (t.id === 'ambulance' ? 'Rettungswagen, gleich neben dir' : `${t.label}, du bist da`) : `${formatDistance(d)} ${dir}, ${t.label}`;
+    const text = d < 8 ? `${t.label}, du bist da` : `${formatDistance(d)} ${dir}, ${t.label}`;
     const key = `${text}${deg}`;
     if (key === wayKey) return;
     wayKey = key;
@@ -476,7 +478,7 @@ export function createUI(bus, options = {}) {
       case 'escape': {
         const sheet = [titleCredits, pauseCredits, endCredits].find((s) => !s.hidden && s.offsetParent !== null);
         if (sheet) sheet.querySelector('.close').click();
-        else if (st.cinema) bus.emit('ui:skip', {});
+        else if (st.cinema && !st.pause) bus.emit('ui:skip', {});
         else if (st.title) { if (page !== 'home') showPage('home'); break; }
         else if (st.end) break;
         else if (st.pause) setPause(false);
@@ -500,7 +502,7 @@ export function createUI(bus, options = {}) {
     list[(i + step + list.length) % list.length]?.focus();
   }
   function modalKey(e) {
-    if (st.cinema) { if (!e.repeat && ['Space', 'Enter', 'KeyE'].includes(e.code)) bus.emit('ui:skip', {}); return true; }
+    if (st.cinema && !st.pause) { if (!e.repeat && ['Space', 'Enter', 'KeyE'].includes(e.code)) bus.emit('ui:skip', {}); return true; }
     if (st.pause || st.title || st.end) return false;
     if (st.open && ((st.open === 'log' && e.code === 'KeyL') || (st.open === 'map' && e.code === 'KeyM'))) { if (!e.repeat) toggle(st.open); return true; }
     if (st.story !== 'dialog') return false;
@@ -523,7 +525,7 @@ export function createUI(bus, options = {}) {
     onDevice(kind) { st.devTouch = kind === 'touch'; root.classList.toggle('touch', st.devTouch); },
   });
   root.classList.toggle('touch', st.devTouch);
-  const hide = () => { if (document.hidden && st.cinema) bus.emit('ui:skip', {}); if (document.hidden && st.started && !st.pause && !st.end) setPause(true); };
+  const hide = () => { if (document.hidden && st.cinema === 'opening') bus.emit('ui:skip', {}); if (document.hidden && st.started && !st.pause && !st.end) setPause(true); };
   const resize = () => { if (st.open === 'map') drawMap(); };
   root.addEventListener('pointerdown', () => { if (st.started && !st.title && !st.pause && !st.end) stayAwake(true); }, true);
   document.addEventListener('visibilitychange', hide);
@@ -555,14 +557,11 @@ export function createUI(bus, options = {}) {
   on('node:placed', (n) => { st.node = { x: n.x, z: n.z }; });
   on('end', ({ summary: s }) => {
     Object.assign(st, { end: true, story: null, open: null });
-    const { stats } = s;
-    const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-    endBox.replaceChildren(h('header', {}, h('h2', {}, s.title), h('span', {}, `Tag 1, ${s.time} Uhr`)),
-      h('div', { class: 'scroll' }, h('ul', { class: 'done' }, s.lines.map((l) => h('li', {}, l))),
-        stats && h('p', { class: 'stats' }, `${stats.delivered} Meldungen durchgebracht, ${count(stats.corrections, 'Fehler', 'Fehler')} beim Zurücklesen berichtigt, ${count(stats.questions, 'Rückfrage', 'Rückfragen')}, ${stats.noPath}-mal nur Rauschen.${stats.contacts ? ` ${count(stats.contacts, 'Funkkontakt', 'Funkkontakte')} über Amateurfunk.` : ''}`),
-        h('h3', {}, 'Was heute geholfen hat'), h('ul', {}, s.learned.map((l) => h('li', {}, l))), h('p', { class: 'closing' }, s.closing),
-        h('p', { class: 'real' }, 'Im echten Notfall: Notruf 112 und den offiziellen Informationen folgen.')),
-      h('footer', {}, btn('Quellen und Hinweise', () => showCredits(endCredits)), btn('Noch einmal spielen', restart, 'primary')));
+    endBox.replaceChildren(...endPage(s, options.next?.() ?? { season: 'summer', untried: [] }, {
+      season(id) { showPage('setup', false); setSettings({ season: id, weather: weatherChoices(id).some(([w]) => w === settings.weather) ? settings.weather : LIVE }); }, // loads the city anew and comes back on the page to start from
+      operator(id) { setSettings({ operator: id }); restart(); },
+      again: restart, credits: () => showCredits(endCredits),
+    }));
     sync();
     focusFirst(end);
   });
@@ -581,9 +580,10 @@ export function createUI(bus, options = {}) {
     setMapData(d) { map.setData(d); },
     get target() { return st.target; },
     cinema: {
-      begin() { cinema.className = 'cinema dark'; caption.className = 'caption'; bigTitle.classList.remove('on'); showCinema(true); },
+      /** kind: 'opening' or 'closing'; the closing scene can be paused. */
+      begin(kind = 'opening') { toggleRadio(false); cinema.className = `cinema dark ${kind}`; caption.className = 'caption'; bigTitle.classList.remove('on'); showCinema(kind); },
       black(on) { cinema.classList.toggle('dark', on); },
-      caption(text, small, cls = '') { if (text) { capText.textContent = text; capSmall.textContent = small ?? ''; } caption.className = `caption ${text ? 'on' : ''} ${cls}`; },
+      caption(text, small, cls = '') { if (text) { capText.textContent = text; capSmall.textContent = small ?? ''; } if (text) caption.className = `caption on ${cls}`; else caption.classList.remove('on'); },
       title(on) { bigTitle.classList.toggle('on', on); },
       end() { showCinema(false); },
     },
