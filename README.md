@@ -44,4 +44,4 @@ Code: MIT, see [LICENSE](LICENSE). Third-party data and assets keep their own li
 
 All persons, teams, callsigns and the role of every building are invented. In a real emergency call the emergency numbers and follow official information.
 
-People: Microsoft Rocketbox Avatar Library, MIT, modified. Voices: generated with Kyutai Pocket TTS, CC BY 4.0. Surfaces: ambientCG and Poly Haven, CC0. Details in [docs/assets.md](docs/assets.md).
+People: Microsoft Rocketbox Avatar Library, MIT, modified. Voices: generated with Qwen3-TTS, Apache 2.0, and Kyutai Pocket TTS, CC BY 4.0. Music: made for the game, MIT. Surfaces: ambientCG and Poly Haven, CC0. Details in [docs/assets.md](docs/assets.md).

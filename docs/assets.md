@@ -45,7 +45,7 @@ Per model: one mesh with three levels of detail (about 4200 to 5000, 1400 and 60
 
 Ambulance, fire engine and passenger car are built in code (`src/people/vehicle-models.js`), MIT like the rest of the code. Markings, plates and lettering are invented; no real organisation, manufacturer logo or protected emblem is shown.
 
-## Voices: Kyutai Pocket TTS
+## Voices: Kyutai Pocket TTS and Qwen3-TTS
 
 Generated offline on 2026-12-24 with `tools/voice/generate.py`; the game ships only the finished audio files `public/voice/*.mp3`, no model.
 
@@ -59,15 +59,14 @@ Generated offline on 2026-12-24 with `tools/voice/generate.py`; the game ships o
 
 | Speaker | Library voice | Source and licence of the voice |
 |---|---|---|
-| Gerti | `caro_davy` | Voice-Zero, from LibriVox, CC0 |
-| Frau Moser | `anna` | VCTK corpus, speaker p228, CC BY 4.0, https://datashare.ed.ac.uk/handle/10283/3443 |
-| Jakob | `george` | VCTK corpus, speaker p315, CC BY 4.0 |
+| Jakob | `george` | VCTK corpus, speaker p315, CC BY 4.0, https://datashare.ed.ac.uk/handle/10283/3443 |
 | Leitstelle | `peter_yearsley` | Voice-Zero, from LibriVox, CC0 |
 | Herr Petek | `bill_boerst` | Voice-Zero, from LibriVox, CC0 |
-| Mitzi | `vera` | VCTK corpus, speaker p229, CC BY 4.0 |
 | Herr Reiter | `paul` | VCTK corpus, speaker p259, CC BY 4.0 |
 
-Compared and not used: Piper `thorsten-high` and `kerstin-medium` (CC0, clearly more misheard words), Qwen3-TTS (Apache 2.0, about 50 seconds of work per second of speech on the processor used).
+Gerti, Frau Moser and Mitzi speak with Qwen3-TTS (Alibaba, Apache 2.0, `Qwen3-TTS-12Hz-0.6B-Base`), since the library voices had a foreign accent in German. Their voices belong to nobody: `tools/voice/design.py` invented them from the descriptions in `tools/voice/voices.json` (`Qwen3-TTS-12Hz-1.7B-VoiceDesign`).
+
+Compared and not used: Piper `thorsten-high` and `kerstin-medium` (CC0, clearly more misheard words).
 
 ## Music and far sounds
 

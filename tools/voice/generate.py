@@ -21,7 +21,7 @@ def spoken(text):
 
 class Pocket:
     """Kyutai Pocket TTS, library voices only."""
-    VOICES = dict(gerti='caro_davy', moser='anna', jakob='george', leitstelle='peter_yearsley', petek='bill_boerst', mitzi='vera', reiter='paul')
+    VOICES = dict(jakob='george', leitstelle='peter_yearsley', petek='bill_boerst', reiter='paul')
     def __init__(self):
         from pocket_tts import TTSModel
         self.model = TTSModel.load_model(language='german_24l'); self.rate = self.model.sample_rate; self.states = {}
@@ -60,16 +60,17 @@ def encode(a, rate, target, tempo=1):
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', f'{base},volume={gain:.2f}dB,alimiter=limit=0.89:level=0', '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '48k', '-map_metadata', '-1', target], check=True)
 
 def main():
-    p = argparse.ArgumentParser(); p.add_argument('--engine', default='pocket', choices=['pocket', 'qwen']); p.add_argument('--only', default=''); p.add_argument('--voice', default=''); p.add_argument('--force', action='store_true'); p.add_argument('--takes', type=int, default=4); p.add_argument('--quick', action='store_true', help='one take, not checked'); p.add_argument('--seed', type=int, default=1)
+    p = argparse.ArgumentParser(); p.add_argument('--engine', default='pocket', choices=['pocket', 'qwen'], help='speaks only the voices of this engine: qwen those in voices.json, pocket the others'); p.add_argument('--only', default=''); p.add_argument('--voice', default=''); p.add_argument('--force', action='store_true'); p.add_argument('--takes', type=int, default=4); p.add_argument('--quick', action='store_true', help='one take, not checked'); p.add_argument('--seed', type=int, default=1)
     o = p.parse_args(); OUT.mkdir(parents=True, exist_ok=True)
     lines = json.loads(subprocess.run(['node', str(HERE / 'lines.mjs')], capture_output=True, text=True, check=True).stdout)
     done = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
     ids = {l['id'] for l in lines}; done = {k: v for k, v in done.items() if k in ids}
     for f in OUT.glob('*.mp3'):
         if f.stem not in ids: f.unlink()
-    only = set(filter(None, o.only.split(','))); engine = None
+    only = set(filter(None, o.only.split(','))); engine = None; native = json.loads((HERE / 'voices.json').read_text())
     for l in lines:
         want = {'text': l['text'], 'spoken': spoken(l['text']), 'voice': l['voice'], 'engine': o.engine}; have = done.get(l['id'], {})
+        if (l['voice'] in native) != (o.engine == 'qwen'): continue
         if (only and l['id'] not in only) or (o.voice and l['voice'] not in o.voice.split(',')): continue
         if not o.force and (OUT / f"{l['id']}.mp3").exists() and all(have.get(k) == v for k, v in want.items()): continue
         engine = engine or dict(pocket=Pocket, qwen=Qwen)[o.engine](); best = None; t = time.time()

@@ -10,6 +10,7 @@ uv pip install -p ~/.cache/cq-voice/small/bin/python --torch-backend cpu pocket-
 ~/.cache/cq-voice/small/bin/python tools/voice/check.py public/voice       # word error rate per speaker
 ```
 
+- Gerti, Frau Moser and Mitzi: `generate.py --engine qwen` in an environment with `qwen-tts` (about 90 seconds per line on the processor). `voices/*.wav` are the invented voices they copy, made by `design.py` from `voices.json`.
 - `spoken.json`: how a word is written for the model when it would mispronounce it. The text on screen stays as it is.
 - `manifest.json`: text, spoken form, take and what Whisper understood, per line.
 - Faster check with whisper.cpp: set `WHISPER_CLI`, `WHISPER_MODEL` and, if needed, `WHISPER_ARGS="-dev 1"` (graphics card).

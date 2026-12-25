@@ -163,7 +163,7 @@ export function createUI(bus, options = {}) {
     h('p', {}, 'Kartendaten: © OpenStreetMap-Mitwirkende (ODbL)'),
     h('p', {}, 'Figuren: Microsoft Rocketbox Avatar Library, © Microsoft Corporation, MIT-Lizenz, für das Spiel verändert.'),
     h('p', {}, 'Oberflächen: ambientCG (Lennart Demes), CC0. Tannenzweige: Poly Haven (Rob Tuytel, Rico Cilliers), CC0.'),
-    h('p', {}, 'Stimmen: künstlich erzeugt mit Pocket TTS von Kyutai (CC BY 4.0), Stimmvorlagen aus dem VCTK Corpus, University of Edinburgh (CC BY 4.0), und Voice-Zero/LibriVox (CC0); geschnitten und in der Lautstärke angepasst.'),
+    h('p', {}, 'Stimmen: künstlich erzeugt mit Qwen3-TTS (Apache 2.0) und Pocket TTS von Kyutai (CC BY 4.0), Stimmvorlagen für Pocket TTS aus dem VCTK Corpus, University of Edinburgh (CC BY 4.0), und Voice-Zero/LibriVox (CC0); geschnitten und in der Lautstärke angepasst.'),
     h('p', {}, 'Musik und Geräusche: für dieses Spiel per Programm erzeugt, MIT-Lizenz.'),
     h('h3', {}, 'Software'),
     h('p', {}, 'CQ Blackout und three.js stehen unter der MIT-Lizenz.'),
