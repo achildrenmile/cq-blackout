@@ -256,6 +256,17 @@ export function createUI(bus, options = {}) {
   const blocked = () => st.title || st.cinema || st.pause || st.end || !!st.story || !!st.open;
   const focusables = (el) => [...el.querySelectorAll('button, input')].filter((e) => !e.disabled && e.offsetParent !== null);
   const focusFirst = (el) => { (focusables(el).find((e) => e.classList.contains('primary')) ?? focusables(el)[0])?.focus({ preventScroll: true }); };
+  // The opening is 50 seconds without a touch and many phones go dark after 30: keep the screen on while somebody plays, at most five minutes after the last touch.
+  let screenLock = null, asking = false, wantScreen = false, tired = 0;
+  function stayAwake(on) {
+    if (!navigator.wakeLock || !st.devTouch) return;
+    clearTimeout(tired); if (on) tired = setTimeout(() => stayAwake(false), 300e3);
+    wantScreen = on;
+    if (!on) { screenLock?.release().catch(() => {}); screenLock = null; return; }
+    if (asking || (screenLock && !screenLock.released)) return;
+    asking = true;
+    navigator.wakeLock.request('screen').then((l) => { if (wantScreen) screenLock = l; else l.release(); }).catch(() => {}).finally(() => { asking = false; }); // refused with a low battery, for example
+  }
   let wasBlocked = null;
   function sync() {
     title.hidden = !st.title;
@@ -270,6 +281,7 @@ export function createUI(bus, options = {}) {
     for (const o of [title, pause, end, form, dialog, logPanel, mapPanel]) o.inert = o !== top;
     root.classList.toggle('blocked', b);
     root.classList.toggle('on-title', st.title || !!st.cinema);
+    stayAwake(st.started && !st.title && !st.pause && !st.end);
     if (b !== wasBlocked) { wasBlocked = b; if (b) { input.reset(); input.unlock(); } else input.flush(); }
   }
   function toggle(name) {
@@ -513,6 +525,7 @@ export function createUI(bus, options = {}) {
   root.classList.toggle('touch', st.devTouch);
   const hide = () => { if (document.hidden && st.cinema) bus.emit('ui:skip', {}); if (document.hidden && st.started && !st.pause && !st.end) setPause(true); };
   const resize = () => { if (st.open === 'map') drawMap(); };
+  root.addEventListener('pointerdown', () => { if (st.started && !st.title && !st.pause && !st.end) stayAwake(true); }, true);
   document.addEventListener('visibilitychange', hide);
   window.addEventListener('resize', resize);
   offs.push(() => { document.removeEventListener('visibilitychange', hide); window.removeEventListener('resize', resize); });
@@ -592,7 +605,7 @@ export function createUI(bus, options = {}) {
     showTitle() { clearGame(); st.title = true; st.started = false; sync(); showPage('home'); },
     get titlePage() { return page; },
     get blocked() { return blocked(); },
-    dispose() { input.dispose(); press(false); offs.forEach((f) => f()); root.remove(); },
+    dispose() { stayAwake(false); input.dispose(); press(false); offs.forEach((f) => f()); root.remove(); },
   };
   ui.setCanContinue(!!options.canContinue);
   { let was = 'home'; try { was = sessionStorage.getItem('cq-page') ?? 'home'; } catch { /* private window */ } showPage(pages[was] ? was : 'home', false); }
