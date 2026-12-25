@@ -4,7 +4,7 @@ import { TALK } from './talk.js';
 const LIGHT = { hall: [1.0, 0.87, 0.69], warm: [0.95, 0.68, 0.43], canteen: [0.98, 0.77, 0.54], corridor: [0.5, 0.52, 0.53] }, SEAT = 0.45, P = Math.PI;
 // id, role, room, x, z, facing (0 looks at the door side), seat height, action, wishes; the first ones also exist on phones
 const PEOPLE = [
-  ['jakob', 'helper', 'hall', 2.2, -4.28, 0, 0, 'idle'], ['vera', 'dispatcher', 'hall', -2.95, -4.95, P, SEAT, 'idle'], ['hall1', 'crowd', 'hall', 3.2, -0.76, P, SEAT, 'idle', { model: 'woman2' }], ['mitzi', 'crowd', 'canteen', -6.55, -5.2, 0, 0, 'idle', { model: 'woman1' }],
+  ['jakob', 'helper', 'hall', 2.2, -4.28, 0, 0, 'idle'], ['vera', 'helper', 'hall', 3.02, -4.3, 0, 0, 'idle'], ['hall1', 'crowd', 'hall', 3.2, -0.76, P, SEAT, 'idle', { model: 'woman2' }], ['mitzi', 'crowd', 'canteen', -6.55, -5.2, 0, 0, 'idle', { model: 'woman1' }],
   ['warm1', 'crowd', 'warm', 8.95, -0.78, P, SEAT, 'talk', { model: 'man3' }], ['kid', 'crowd', 'warm', 9.72, -0.78, P + 0.25, SEAT, 'idle', { model: 'woman2', scale: 0.74 }], ['eat1', 'crowd', 'canteen', -6.75, -0.86, P, SEAT, 'idle', { model: 'man1' }],
   ['bed1', 'crowd', 'warm', 6.35, -4.02, 0, 0.42, 'idle', { model: 'man2' }], ['eat2', 'crowd', 'canteen', -6.1, -2.22, 0, SEAT, 'talk', { model: 'man4' }], ['load', 'crowd', 'canteen', -9.75, -3.6, -P / 2, 0, 'idle', { model: 'man3' }], ['read', 'crowd', 'corridor', -0.75, -7.35, P, 0, 'idle', { model: 'man4' }],
   ['warm2', 'crowd', 'warm', 5.8, -0.78, P, SEAT, 'idle', { model: 'woman1' }], ['eat3', 'crowd', 'canteen', -9.0, -0.86, P, SEAT, 'idle', { model: 'woman2' }], ['wait', 'crowd', 'corridor', -5.9, -7.95, 0, SEAT, 'idle', { model: 'man2' }],
@@ -38,7 +38,7 @@ export function createLife(ctx, { site, people, moserAt }) {
   const toast = (text) => bus.emit('toast', { text }), nodeHere = () => room.node.visible;
   const spots = {
     'in:node': { at: [-3.7, -3.75], r: 1.5, label: () => (!nodeHere() ? null : state === 'climb' ? 'Mesh-Node mitnehmen' : 'Mesh-Node ansehen'), run() {
-      if (state === 'climb') { taken = true; toast('Node eingepackt. Auf zum Föhrenkogel.'); } else toast('Eine Box mit Antenne. Sie gibt Textnachrichten von Gerät zu Gerät weiter.'); } },
+      if (state === 'climb') { taken = true; toast('Node eingepackt. Auf zum Föhrenkogel.'); } else toast('Eine Box mit Antenne. Sie gibt Textnachrichten weiter.'); } },
     'in:board': { at: [0, -8.1], r: 1.7, label: () => 'Anschlagtafel lesen', run: () => say('Anschlagtafel', 'notice', ['„Oma Hedi: Wir sind bei Tante Gitti. Alles gut! Lukas und Mama.“', '„Suche Windeln, Größe 4.“ Darunter in anderer Schrift: „Liegen an der Anmeldung.“', (climate.snow ? '„Beim Nachbarn klopfen. Alle in ein Zimmer, das bleibt warm. Kerzen nie allein lassen.“' : '„Beim Nachbarn klopfen. Wasser abfüllen. Kerzen nie allein lassen.“')], 'Weiter') },
     'in:jakob': { at: [2.2, -3.5], r: 1.75, label: () => 'Mit Jakob sprechen', run() {
       const J = TALK.jakob, lines = state === 'climb' ? [...(nodeHere() ? J.nodeHere : J.nodeTaken), ...J.climb] : ['intro', 'request', 'dispatch', 'arrival'].includes(state) ? J[state] : J.other;
