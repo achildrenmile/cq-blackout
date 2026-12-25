@@ -507,6 +507,11 @@ export function createAudio(opts = {}) {
       for (const [at, f, l] of [[0, 1400, 0.5], [0.07, 900, 0.7], [0.16, 1900, 0.35], [0.24, 700, 0.6]]) burst(t + at, { frequency: f, Q: 1.6, level: l, attack: 0.001, decay: 0.05 });
       burst(t + 0.7, { type: 'lowpass', frequency: 260, Q: 0.7, level: 0.55, attack: 0.01, decay: 0.35 }); burst(t + 0.72, { type: 'highpass', frequency: 2200, Q: 0.5, level: 0.16, attack: 0.03, decay: 0.6 });
     },
+    /** The sliding door of a van: it rolls and falls shut. */
+    door() {
+      if (!running()) return; const t = ctx.currentTime;
+      burst(t, { type: 'lowpass', frequency: 520, Q: 0.8, level: 0.16, attack: 0.12, decay: 0.4 }); burst(t + 0.5, { type: 'lowpass', frequency: 130, Q: 1.8, level: 0.9, attack: 0.002, decay: 0.12 }); burst(t + 0.5, { frequency: 640, Q: 1.2, level: 0.3, attack: 0.001, decay: 0.05 });
+    },
     /** The generator dies with a few last beats, or is cranked and catches. */
     genset(what) {
       if (!running()) return; const t = ctx.currentTime, beat = (at, f, l) => burst(t + at, { type: 'lowpass', frequency: f, Q: 1.4, level: l, attack: 0.006, decay: 0.09 });

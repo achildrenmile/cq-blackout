@@ -29,32 +29,27 @@ export async function createScene(ctx, { terrain, city, site }) {
     if ((still += dt) > (hints ? 11 : 1.5)) { still = 0; hints++; bus.emit('toast', { text: how() }); }
   }
   let me = null, mine = null, hellos = 0; const free = (x, z) => !city.data.buildingAt(x, z) && ![[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].some(([a, c]) => city.data.buildingAt(x + a, z + c));
-  const patrol = people && (await mods['../people/patrol.js']?.())?.createPatrol(people, { world: W, facing: out, count: rounds, centre: PLACES.leitstelle, clear: free, way: () => mine?.(), greet: () => bus.emit('toast', { text: HELLO[hellos++ % HELLO.length] }), busy: () => [people.position('medic'), ...(life.moser() ? [] : [people.position('moser')])] });
+  const patrol = people && (await mods['../people/patrol.js']?.())?.createPatrol(people, { world: W, facing: out, count: rounds, centre: PLACES.leitstelle, clear: free, way: () => mine?.(), greet: () => bus.emit('toast', { text: HELLO[hellos++ % HELLO.length] }), busy: () => (life.moser() ? [] : [people.position('moser')]) });
   const path = approach(city.data, site.front.x, site.front.z, 200);
-  const slot = { insulin: W(3, 21), blankets: W(-6, 19.7) }, KIND = { insulin: 'ambulance', blankets: 'car', lift: 'fire' }, here = new Set(), alive = new Set();
+  const slot = { blankets: W(-6, 19.7) }, KIND = { blankets: 'car', lift: 'fire' }, alive = new Set(), stage = { on: false, at: null }; // the ambulance belongs to the closing scene
   function add(id, p, heading) { if (alive.has(id)) return; alive.add(id); cars?.spawn({ id, kind: KIND[id], x: p.x, z: p.z, heading }); }
   function arriveAt(id, restored) {
-    if (!cars || !path.length) { here.add(id); return; }
-    if (restored) { add(id, slot[id], 0); here.add(id); return; }
+    if (!cars || !path.length) return;
+    if (restored) { add(id, slot[id], 0); return; }
     add(id, path[0], Math.atan2(path[1].x - path[0].x, path[1].z - path[0].z)); cars.lights(id, true);
-    cars.drive(id, [...path, slot[id]], () => { here.add(id); if (id === 'insulin') deliver(); });
+    cars.drive(id, [...path, slot[id]]);
   }
-  function deliver() {
-    const a = W(3, 18.2), way = [W(0.3, 14.2), W(0.3, 12), W(0.3, 6.9)], next = () => { const q = way.shift(); if (q) people?.walkTo('medic', q.x, q.z, next); else people?.face('medic', out + Math.atan2(1.3, -0.7)); }; /* through the gap in the barriers, to the side of Frau Moser: nobody stands before her while she speaks */ people?.spawn({ id: 'medic', role: 'medic', ...a, facing: out + Math.PI }); people?.setAction('medic', 'carry'); next();
-  }
-  let sent = false;
   bus.on('help:dispatched', ({ requestId, restored }) => {
     if (requestId === 'blankets') arriveAt('blankets', restored);
     if (requestId === 'lift' && cars && path.length && !restored) { const way = [...path].reverse(), i = way.findIndex((q) => !me || Math.hypot(q.x - me.x, q.z - me.z) > 14), from = i > 0 && i < way.length - 1 ? way.slice(i) : way; add('lift', from[0], Math.atan2(from[1].x - from[0].x, from[1].z - from[0].z)); /* never on top of the player */ cars.lights('lift', true); cars.drive('lift', from, () => { cars.remove?.('lift'); alive.delete('lift'); }); }
   });
-  bus.on('help:arrived', ({ requestId, restored }) => { if (restored && requestId === 'insulin') arriveAt('insulin', true); });
   return {
-    people, cars, life, doors, moser: life.moser, /** f() returns the way on the map. */ setWay(f) { mine = f; }, focus: (pos, yaw) => life.focus(pos, yaw) ?? doors.focus(pos, yaw), helpReady: (id) => here.has(id),
-    reset() { for (const id of alive) cars?.remove?.(id); alive.clear(); here.clear(); people?.remove?.('medic'); life.reset(); sent = false; },
+    people, cars, life, doors, path, moser: life.moser, /** f() returns the way on the map. */ setWay(f) { mine = f; }, focus: (pos, yaw) => life.focus(pos, yaw) ?? doors.focus(pos, yaw), /** The closing scene: nobody walks a round, vehicles do not wait for the player, doors stand where it plays. */ stage,
+    reset() { for (const id of alive) cars?.remove?.(id); alive.clear(); life.reset(); },
     collide(p, r) {
       const push = (o, k) => { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz) || 0.001; if (d < k + r) { p.x = o.x + (dx / d) * (k + r); p.z = o.z + (dz / d) * (k + r); } };
-      if (site.inside > 0.3) return p; for (const [id, , x, z] of people ? crowd : []) if (id !== 'moser' || life.outside()) push(W(x, z), 0.3); for (const o of patrol?.positions() ?? []) push(o, 0.28); const m = people?.position('medic'); if (m) push(m, 0.3); cars?.collide(p, r); return p;
+      if (site.inside > 0.3) return p; for (const [id, , x, z] of people ? crowd : []) if (id !== 'moser' || life.outside()) push(W(x, z), 0.3); for (const o of patrol?.positions() ?? []) push(o, 0.28); cars?.collide(p, r); return p;
     },
-    update(dt, t, p, state) { me = p; steps(dt, p, state); if (state === 'arrival' && !sent && (!p || Math.hypot(p.x - site.front.x, p.z - site.front.z) < 90)) { /* drives up when the player is there to see it */ sent = true; if (!here.has('insulin')) arriveAt('insulin', false); } life.update(p, state); doors.update(p); const seen = site.view.outdoors; doors.mesh.visible = seen; for (const [id] of crowd) if (id !== 'moser' || life.outside()) people?.setHidden(id, !seen); people?.setHidden('medic', !seen); patrol?.update(dt, p, Math.hypot(p.x - site.front.x, p.z - site.front.z), seen); people?.update(dt, t, p); cars?.update(dt, t, p); },
+    update(dt, t, p, state) { me = p; steps(dt, p, state); life.update(p, state); doors.update(stage.at ?? p); const seen = site.view.outdoors; doors.mesh.visible = seen; for (const [id] of crowd) if (id !== 'moser' || life.outside()) people?.setHidden(id, !seen); patrol?.update(dt, p, Math.hypot(p.x - site.front.x, p.z - site.front.z), seen && !stage.on); people?.update(dt, t, p); cars?.update(dt, t, stage.on ? null : p); },
   };
 }

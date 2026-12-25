@@ -33,7 +33,7 @@ function facadeMaterial(uni, low) {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvC = cell; vA = aux; vP = position; vN0 = normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       ${low ? '#define LOOK_LOW' : ''}
-      varying vec2 vC; varying vec4 vA; varying vec3 vP, vN0; uniform float clock; uniform float gWet; uniform vec4 grid; uniform sampler2D gPlaster, gRoof, gSnow;
+      varying vec2 vC; varying vec4 vA; varying vec3 vP, vN0; uniform float clock, tapers; uniform float gWet; uniform vec4 grid; uniform sampler2D gPlaster, gRoof, gSnow;
       float power = 0.0, gGlass = 0.0, gR = 0.92; vec3 gGlow = vec3(0.0), gN = vec3(0.0, 1.0, 0.0);
       ${NOISE_GLSL}
       ${ROOM_GLSL}
@@ -126,7 +126,7 @@ function facadeMaterial(uni, low) {
                   vec3 room = vec3(0.010, 0.011, 0.014) + 0.010 * vnoise(rq * 1.4 + id * 7.0); vec3 cur = (r2 < 0.5 ? vec3(0.13, 0.125, 0.115) : vec3(0.10, 0.075, 0.06)) * fold;
                   vec2 cp = (cq - vec2(mid.x + (rnd - 0.5) * 0.5, a.y + 0.10));
                   if (power < 0.01) { // candles, now and then a torch that wanders over the ceiling
-                    float h4 = hash21(id * 4.7 + s2 * 80.0), candle = (church ? 0.0 : step(0.945, r2)) * (0.78 + 0.22 * vnoise(vec2(clock * (2.2 + 2.0 * h4) + r2 * 90.0, r2 * 50.0))) * mix(0.45, 1.25, h4); bool torch = h4 > 0.80;
+                    float h4 = hash21(id * 4.7 + s2 * 80.0), candle = (church ? 0.0 : step(0.945 - 0.36 * tapers, r2)) * (1.0 + tapers * 8.0 * smoothstep(25.0, 170.0, dist)) * (0.78 + 0.22 * vnoise(vec2(clock * (2.2 + 2.0 * h4) + r2 * 90.0, r2 * 50.0))) * mix(0.45, 1.25, h4); bool torch = h4 > 0.80;
                     vec2 tp = torch ? rq - mid - vec2(0.45, 0.25) * vec2(sin(clock * 0.31 + h4 * 40.0), sin(clock * 0.23 + h4 * 9.0) + 1.0) : cp; float pool = 0.14 + 1.1 * exp(-dot(tp, tp) * (torch ? 1.3 : 2.2)), body_ = torch ? 0.0 : exp(-dot(cp * vec2(26.0, 9.0), cp * vec2(26.0, 9.0)));
                     glow = (torch ? vec3(0.62, 0.72, 0.85) : mix(vec3(1.0, 0.42, 0.12), vec3(1.0, 0.56, 0.24), hash21(id + 5.0))) * candle * (pool * mix(0.55, 0.42 * fold, hang) + 3.0 * body_ * (1.0 - hang)) * 0.55;
                   } else { // rooms with their lamps on: every room its own bulb, brightness, wall and furniture
@@ -204,7 +204,7 @@ const SIZES = { position: 3, normal: 3, color: 3, cell: 2, aux: 4, rd: 4, re: 3 
 export async function loadCity(ctx, terrain) {
   const [buf, shells] = await Promise.all([loadTown(), carShells()]);
   const data = parseCity(buf), group = new THREE.Group(); group.name = 'city'; ctx.scene.add(group);
-  const low = ctx.quality.name === 'low', uni = { grid: { value: new THREE.Vector4(0, 0, 0, 0) }, clock: { value: 0 } }, facade = facadeMaterial(uni, low), roadMat = roadMaterial(uni, low);
+  const low = ctx.quality.name === 'low', uni = { grid: { value: new THREE.Vector4(0, 0, 0, 0) }, tapers: { value: 0 }, clock: { value: 0 } }, facade = facadeMaterial(uni, low), roadMat = roadMaterial(uni, low);
   const live = new Map(), props = createProps(ctx, terrain, data, shells), streets = createStreets(data);
   const mesh = (a, mat) => { // arrays of city-mesh.js as a mesh
     const g = new THREE.BufferGeometry(); for (const n in SIZES) if (a[n]) g.setAttribute(n, new THREE.BufferAttribute(a[n], SIZES[n])); if (a.index) g.setIndex(new THREE.BufferAttribute(a.index, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(...a.ball), a.ball[3]);
@@ -271,6 +271,6 @@ export async function loadCity(ctx, terrain) {
     collide: (pos, radius) => props.collide(collideCity(data, pos, radius), radius),
     buildingHeightAt: data.heightAt,
     /** Mains power, only seen in the opening. dark: radius around x, z in which it is already gone. */
-    setPower(on, x = 0, z = 0, dark = 0) { uni.grid.value.set(x, z, dark, on ? 1 : 0); }, grid: uni.grid.value, // x, z, radius that is already dark, power on
+    setPower(on, x = 0, z = 0, dark = 0) { uni.grid.value.set(x, z, dark, on ? 1 : 0); }, grid: uni.grid.value, /** Closing scene: 0..1, more and more windows get a candle. */ setCandles(k) { uni.tapers.value = k; }, // x, z, radius that is already dark, power on
   };
 }

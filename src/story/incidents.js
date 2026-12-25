@@ -23,7 +23,7 @@ export function createIncidents({ world, act, random = Math.random }) {
     const i = INCIDENTS[id], w = world(); if (!i || (i.when && !i.when(w))) return false;
     if (id === 'branch' && !act.branch()) return false; if (id === 'outage') act.outage();
     if (i.air) { const time = between(i.time); spell = { id, left: time }; act.weather(i, time); }
-    act.say(w.onHill && i.hill ? i.hill : i.start); used.push(id); left = between(GAP); return true;
+    act.say(w.onHill && i.hill ? i.hill : i.start); act.seen?.(id); used.push(id); left = between(GAP); return true;
   }
   return {
     get now() { return spell?.id ?? null; }, begin,

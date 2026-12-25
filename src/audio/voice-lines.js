@@ -11,7 +11,7 @@ const BY_NAME = [['Moser', 'moser'], ['Jakob', 'jakob'], ['Petek', 'petek']];
 const CALLS = ['blankets', 'lift'];
 
 /** -> [{ id, text, voice, radio }], file: voice/<id>.mp3 */
-export function voiceLines({ DIALOGS, REQUESTS, FIELDS, TALK = {}, DOORS = [], OPENING, CONTACTS = {} }) {
+export function voiceLines({ DIALOGS, REQUESTS, FIELDS, TALK = {}, DOORS = [], OPENING, CLOSING = {}, CONTACTS = {} }) {
   const list = [];
   const add = (id, text, voice, radio, door) => list.push({ id, text, voice, radio, ...(door ? { door } : {}) });
   const who = (d) => VOICES[d.role] ?? BY_NAME.find(([name]) => d.speaker.includes(name))[1];
@@ -20,6 +20,7 @@ export function voiceLines({ DIALOGS, REQUESTS, FIELDS, TALK = {}, DOORS = [], O
     d.lines.forEach((text, i) => add(`${id}-${i}`, text, who(d), radio));
   }
   OPENING?.call.forEach((text, i) => add(`opening-${i}`, text, 'gerti', true));
+  for (const [id, d] of Object.entries(CLOSING)) d.lines.forEach((text, i) => add(`${id}-${i}`, text, who(d), d.role in VOICES));
   for (const [id, r] of Object.entries(REQUESTS)) {
     const d = Object.values(DIALOGS).find((e) => e.hub === id);
     for (const q of r.questions ?? []) q.lines.forEach((text, i) => add(`${id}-${q.id}-${i}`, text, who(d), false));

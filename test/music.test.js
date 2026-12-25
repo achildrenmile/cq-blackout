@@ -12,7 +12,7 @@ function setup() {
 }
 
 test('every piece named in the code exists as a file', () => {
-  for (const f of ['src/audio/music.js', 'src/story/opening.js']) {
+  for (const f of ['src/audio/music.js', 'src/story/opening.js', 'src/story/closing.js']) {
     const code = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
     for (const [, n] of code.matchAll(/(?:once|bed|file)\('(\w+)'/g)) assert.ok(existsSync(new URL(`../public/music/${n}.mp3`, import.meta.url)), n);
   }

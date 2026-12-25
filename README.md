@@ -1,44 +1,119 @@
-# CQ Blackout
+<p align="center">
+  <a href="https://cqblackout.oeradio.at"><img src="docs/img/title.jpg" alt="CQ Blackout: a snowy town without power, one building still lit" width="100%"></a>
+</p>
 
-*Radio until the lights come back on.*
+<h1 align="center">CQ Blackout</h1>
 
-A realistic 3D radio adventure in the browser. The Austrian town of Auenbruck goes dark: no power, no mobile network, no internet. You are a newcomer in a fictional emergency-radio team. With PMR, LoRa mesh, mountain repeaters, shortwave and the QO-100 satellite you keep the municipal blackout contact points (Leuchttürme) connected to the dispatch centre, and you help the population together with the fire brigade, ambulance, police and army until the lights come back on.
+<p align="center"><code>-.-. --.-</code> &nbsp; <em>Radio until the lights come back on.</em></p>
 
-**Status: prototype.** Day 1 is playable from start to end (German). The idea and what comes later: [docs/concept.md](docs/concept.md).
+<h2 align="center"><a href="https://cqblackout.oeradio.at">▶ Play now: cqblackout.oeradio.at</a></h2>
 
-## Run it
+<p align="center">Free. In the browser, on PC and phone. No account, nothing to install. In German.</p>
+
+---
+
+> **"Can anybody hear me?"**
+>
+> No power. No phone. No internet. The town of Auenbruck has gone dark, and a voice is calling into the night.
+> You have a radio in your hand. It is your first evening.
+>
+> *Answer her.*
+
+**Auf Deutsch:** Das Spiel soll Menschen für den Funk begeistern und zeigen, was er kann, zum Beispiel bei einem Blackout. [Gleich losspielen](https://cqblackout.oeradio.at), [erzählen, wie es war](https://github.com/achildrenmile/cq-blackout/issues/new?template=rueckmeldung.yml) oder [mitmachen](CONTRIBUTING.md).
+
+## The message form
+
+In the game every call for help becomes a message with five answers. So here is ours:
+
+| | |
+|---|---|
+| **Who** | You, new in an invented emergency radio team, with Gerti as your mentor on the air |
+| **What** | A 3D radio adventure: listen, write it down, get it through, check the readback |
+| **Where** | Auenbruck, a town that does not exist, on terrain that does |
+| **How many** | One evening so far: day 1, from the first call to the ambulance leaving |
+| **How urgent** | A woman's father needs his insulin tonight |
+
+*Readback correct? Then over to you.*
+
+## There is a hill in the way
+
+```text
+                          your mesh node
+                                ▲
+                            .-''|''-.
+                        .-'           '-.
+   Leuchtturm       .-'   Föhrenkogel    '-.       dispatch centre
+  ____[ you ]____.-'                        '-.____[ can help ]____
+
+   PMR            ))) ) )  ✕                        nothing but noise
+   LoRa mesh      )))  up  ▲  and down again  )))   "Received."
+```
+
+That is the heart of the game. With PMR, mesh, CB, 2 m and 70 cm the game does not decide by script whether you get through, it calculates it: distance, ground reflection, Fresnel zone, diffraction over the hill, houses in the way, all on real elevation data. If it does not work from here, you put on your jacket and climb.
+
+(A game model, not a planning tool. Values we had to estimate are marked `UNSURE` in [`src/radio/propagation.js`](src/radio/propagation.js).)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/leuchtturm.jpg" alt="The Leuchtturm, a lit contact point with a tent and helpers"><br><sub>The Leuchtturm: warmth, light, information, and somebody with a radio.</sub></td>
+    <td width="50%"><img src="docs/img/radio.jpg" alt="Radio panel with PMR, mesh and CB"><br><sub>Hold to talk. But who can hear you from here?</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/snow.jpg" alt="Walking through heavy snow at night"><br><sub>Weather does not wait for you.</sub></td>
+    <td><img src="docs/img/readback.jpg" alt="Table comparing your note with the readback"><br><sub>14 or 41? One wrong digit and help stands at the wrong door.</sub></td>
+  </tr>
+</table>
+
+## What is in your radio bag
+
+| Without a licence | With an amateur radio licence, also |
+|---|---|
+| **PMR:** talk to the next street | **2 m and 70 cm** handheld |
+| **LoRa mesh:** short texts, passed on from node to node | **Repeater** on the mountain and **DMR** |
+| **CB:** talk further, from the right spot | **Shortwave** by voice and Morse, **QO-100** by satellite |
+| | **JS8, Winlink, APRS, RTTY, SSTV** |
+
+Four seasons, each with its own weather. Snow storms, hail, fog, a branch on the path or a generator that gives up: no two evenings are the same.
+
+And one promise: **help arrives.** There is tension, but no violence, no zombies and no doom.
+
+## Take part
+
+You need neither code nor a licence. Really.
+
+- 🎮 **Play and tell us how it was:** [feedback form](https://github.com/achildrenmile/cq-blackout/issues/new?template=rueckmeldung.yml), device and browser included. This helps most.
+- 💡 **Send an idea:** [what should happen on day 2?](https://github.com/achildrenmile/cq-blackout/issues/new?template=idee.yml)
+- 📻 **You know radio?** Tell us what we got wrong.
+- 🛠️ **You build things?** Code, models, sound: start with [CONTRIBUTING.md](CONTRIBUTING.md).
+
+No GitHub account? Write to [kontakt@oeradio.at](mailto:kontakt@oeradio.at).
+
+## Under the hood
+
+[three.js](https://threejs.org), plain JavaScript modules, no game engine, no server: the finished game is a folder of static files.
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # radio model, story and the mission on the real map
+npm test         # radio model, story, and the mission on the real map
 npm run build    # static files in dist/
 ```
 
-Any WebGL 2 browser. PC: WASD, mouse, Shift to run, E action, R radio, T talk, L log, M map, Esc menu. Phone: left thumb walks, right thumb looks. `?q=low|medium|high` forces a graphics level.
+| | PC | Phone |
+|---|---|---|
+| Walk, look | WASD, mouse (Shift runs) | left thumb, right thumb |
+| Act, radio, talk | E, R, hold T | buttons |
+| Log, map, menu | L, M, Esc | buttons |
 
-## Choose
+Needs a browser with WebGL 2. `?q=low`, `medium` or `high` sets the graphics.
 
-- **Who you are:** without a licence PMR, LoRa mesh and CB; with an amateur radio licence also 2 m, 70 cm and a station with repeater, DMR, SSB, CW, QO-100 and digital modes.
-- **Season and weather:** all four seasons, with the weather and temperatures of an Alpine basin. It can change while you play.
-- **Every game is different:** snow storm, hail, fog, a branch on the path or a failing generator come at random, as the season allows.
+- How it works: [docs/architecture.md](docs/architecture.md)
+- Where the story is going: [docs/concept.md](docs/concept.md)
+- Where every texture, voice and map comes from: [docs/assets.md](docs/assets.md)
 
-## Day 1
+**Status: beta.** Day 1 is playable from start to end, in German. The days after it are still to be built. Much of the game was made with the help of AI (Claude, Anthropic); voices are synthetic.
 
-A woman at the Leuchtturm needs insulin for her father. You take the request, write the message and call the dispatch centre, but the Föhrenkogel is in the way. Carry a mesh node up the hill, close the gap, pass on three messages, and see help arrive.
-
-The link budget is calculated on the real terrain and building heights: free-space loss, ground reflection, Fresnel zone, knife-edge diffraction. It is a game model, not a planning tool; the constants marked UNSURE in `src/radio/propagation.js` are estimates.
-
-## Idea in one paragraph
-
-The game shows how radio helps when everything else is down. Every request at a Leuchtturm becomes a message, every message needs a radio path, and the terrain decides whether it gets through. Between messages you travel the city to make links possible: climb the Föhrenkogel with an antenna, swap a repeater battery, place a mesh node in a radio shadow. The situation escalates over the days, but the message stays: help arrives.
-
-## Principles
-
-- Runs in the browser, one code base; a local app later from the same code.
-- Auenbruck is an invented stand-in: town, hill and street names do not exist. Terrain (Copernicus DEM) and buildings (OpenStreetMap) come from real map data, and so does the radio propagation. Sources: `docs/assets.md`.
-- Fictional people, teams and buildings: no real persons, clubs or organisations by name, no protected emblems.
-- Correct facts about emergency radio and blackout preparedness.
+Auenbruck is an invented stand-in: town, hill, streets, people and teams do not exist. Terrain (Copernicus DEM) and buildings (OpenStreetMap) come from real map data.
 
 ## License
 
@@ -51,3 +126,7 @@ Code: MIT, see [LICENSE](LICENSE). Third-party data and assets keep their own li
 All persons, teams, callsigns and the role of every building are invented. In a real emergency call the emergency numbers and follow official information.
 
 People: Microsoft Rocketbox Avatar Library, MIT, modified. Voices: generated with Qwen3-TTS, Apache 2.0, and Kyutai Pocket TTS, CC BY 4.0. Music: made for the game, MIT. Surfaces: ambientCG and Poly Haven, CC0. Details in [docs/assets.md](docs/assets.md).
+
+---
+
+<p align="center"><strong>In a real emergency call 112 and follow the official information.</strong><br><br><a href="https://cqblackout.oeradio.at">▶ cqblackout.oeradio.at</a> &nbsp; <code>...-.-</code></p>

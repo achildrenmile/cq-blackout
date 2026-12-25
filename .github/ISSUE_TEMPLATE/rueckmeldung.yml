@@ -1,0 +1,31 @@
+name: Rückmeldung / Feedback
+description: Wie war das Spiel? Fehler, Unklares, Lob und Kritik. English is welcome.
+body:
+  - type: markdown
+    attributes:
+      value: Danke fürs Spielen! Nur das erste Feld ist Pflicht. Issues sind öffentlich, bitte keine persönlichen Daten.
+  - type: textarea
+    id: what
+    attributes:
+      label: Was ist dir aufgefallen?
+      description: Bei einem Fehler auch, wo du warst und was du gerade getan hast.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Gerät und Browser
+      placeholder: z. B. Handy mit Android und Chrome, PC mit Firefox
+  - type: dropdown
+    id: smooth
+    attributes:
+      label: Lief es flüssig?
+      options:
+        - Ja
+        - Meistens
+        - Nein, es hat geruckelt
+        - Es hat gar nicht gestartet
+  - type: textarea
+    id: more
+    attributes:
+      label: Was hat dir gefallen, was nicht?
