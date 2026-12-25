@@ -148,10 +148,11 @@
  },
  "placeFail-0": {
   "text": "Der Node läuft, aber er sieht die andere Seite noch nicht.",
-  "spoken": "Der Nohd läuft, aber er sieht die andere Seite noch nicht.",
+  "spoken": "Der Nowd läuft, aber er sieht die andere Seite noch nicht.",
   "voice": "gerti",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "heard": "Der Note läuft, aber er sieht die andere Seite noch nicht."
  },
  "placeFail-1": {
   "text": "Geh ein Stück weiter hinauf, weg von den Bäumen, und probier es noch einmal.",
@@ -162,10 +163,11 @@
  },
  "placed-0": {
   "text": "Da ist er! Ich seh deinen Node, und die Leitstelle sieht ihn auch.",
-  "spoken": "Da ist er! Ich seh deinen Nohd, und die Leitstelle sieht ihn auch.",
+  "spoken": "Da ist er! Ich seh deinen Nowd, und die Leitstelle sieht ihn auch.",
   "voice": "gerti",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "heard": "Da ist er. Ich sehe deinen Note und die Leitstelle sieht ihn auch."
  },
  "placed-1": {
   "text": "Schalt dein Gerät auf Mesh und schick das Insulin zuerst. Dringendes geht vor.",
@@ -186,14 +188,16 @@
   "spoken": "Sende ganz normal, ich geb alles Wort für Wort weiter. Das heißt Relais und ist ganz üblich.",
   "voice": "gerti",
   "engine": "pocket",
-  "seed": 1
+  "seed": 2,
+  "heard": "Sende ganz normal, ich gebe alles Wort für Wort weiter. Das heißt Relays und ist ganz üblich."
  },
  "missedSlip-0": {
   "text": "Wart kurz. Leg deinen Zettel daneben und lies noch einmal Zeile für Zeile.",
-  "spoken": "Wart kurz. Leg deinen Zettel daneben und lies noch einmal Zeile für Zeile.",
+  "spoken": "Warte kurz. Leg deinen Zettel daneben und lies noch einmal Zeile für Zeile.",
   "voice": "gerti",
   "engine": "pocket",
-  "seed": 1
+  "seed": 2,
+  "heard": "Warte kurz. Leg deinen Zettel daneben und lies noch einmal Zeile für Zeile."
  },
  "missedSlip-1": {
   "text": "Da ist was anders angekommen. Macht nichts, genau dafür lesen sie es zurück.",
@@ -207,7 +211,8 @@
   "spoken": "Funkbrücke sieben, wir haben entschieden: Ein Rettungswagen bringt das Insulin.",
   "voice": "leitstelle",
   "engine": "pocket",
-  "seed": 1
+  "seed": 2,
+  "heard": "Funkbrücke 7. Wir haben entschieden. Ein Rettungswagen bringt das Insulin."
  },
  "dispatchInsulin-1": {
   "text": "Er holt Frau Moser beim Leuchtturm ab und fährt mit ihr zum Vater. Bitte sagen Sie es ihr.",
@@ -232,10 +237,11 @@
  },
  "dispatchLift-1": {
   "text": "Sagen Sie Herrn Petek bitte: am Lift nichts selber versuchen, nur mit den Leuten reden.",
-  "spoken": "Sagen Sie Herrn Petteck bitte: am Lift nichts selber versuchen, nur mit den Leuten reden.",
+  "spoken": "Sagen Sie Herrn Peteck bitte: am Lift nichts selber versuchen, nur mit den Leuten reden.",
   "voice": "leitstelle",
   "engine": "pocket",
-  "seed": 1
+  "seed": 2,
+  "heard": "Sagen Sie Herrn Petek bitte, am Lift nicht selber versuchen, nur mit den Leuten reden."
  },
  "lift-0": {
   "text": "Hallo? Hört mich wer? Das ist das Funkgerät von meiner Enkelin.",
@@ -270,7 +276,8 @@
   "spoken": "Der Papa wird schauen. Danke Ihnen. Wirklich.",
   "voice": "moser",
   "engine": "pocket",
-  "seed": 1
+  "seed": 2,
+  "heard": "Der Papa wird schauen. Danke Ihnen. Wirklich."
  },
  "arriveBlankets-0": {
   "text": "Zwanzig Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut.",
@@ -295,10 +302,11 @@
  },
  "arriveLift-1": {
   "text": "Der Herr Petek hat für die Feuerwehr am Gaskocher Kaffee gemacht.",
-  "spoken": "Der Herr Petteck hat für die Feuerwehr am Gaskocher Kaffee gemacht.",
+  "spoken": "Der Herr Peteck hat für die Feuerwehr am Gaskocher Kaffee gemacht.",
   "voice": "gerti",
   "engine": "pocket",
-  "seed": 1
+  "seed": 5,
+  "heard": "Der Herr Petteck hat für die Feuerwehr am Gaskocher Kaffee gemacht."
  },
  "arriveLift-2": {
   "text": "Das war gute Arbeit heute. Setz dich hin und trink deinen Tee. Ich pass derweil auf den Funk auf.",
@@ -309,10 +317,11 @@
  },
  "chatMoser-0": {
   "text": "Haben Sie schon was gehört? Ich wart da, ich geh nirgends hin.",
-  "spoken": "Haben Sie schon was gehört? Ich wart da, ich geh nirgends hin.",
+  "spoken": "Haben Sie schon was gehört? Ich warte da, ich geh nirgends hin.",
   "voice": "moser",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "heard": "Haben Sie schon was gehört? Ich warte da, ich gehe nirgends hin."
  },
  "chatMoserSoon-0": {
   "text": "Ein Wagen kommt? Ach, da fällt mir ein Stein vom Herzen.",
@@ -340,7 +349,8 @@
   "spoken": "Insulin, eine Packung. Seine ist aufgebraucht.",
   "voice": "moser",
   "engine": "pocket",
-  "seed": 1
+  "seed": 2,
+  "heard": "Insulin eine Packung. Seine ist aufgebraucht."
  },
  "insulin-what-1": {
   "text": "Die Apotheke hat zu, und das Telefon geht ja nicht.",
@@ -375,7 +385,8 @@
   "spoken": "Hier Leitstelle. Senden Sie Ihre Meldung, kommen.",
   "voice": "leitstelle",
   "engine": "pocket",
-  "seed": 1
+  "seed": 2,
+  "heard": "Hier Leitstelle. Senden Sie Ihre Meldung. Kommen."
  },
  "leitstelle-1": {
   "text": "Da fehlt uns noch etwas.",
@@ -438,21 +449,24 @@
   "spoken": "Du bist vom Funk? Gut. Die Frau Moser steht draußen vor der Tür und wartet auf dich.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1
+  "seed": 2,
+  "heard": "Du bist vom Funk? Gut. Die Frau Moser steht draußen vor der Tür und wartet auf dich."
  },
  "jakob-nodeHere-0": {
   "text": "Der Node steht drüben am Funktisch. Nimm ihn nur mit.",
-  "spoken": "Der Nohd steht drüben am Funktisch. Nimm ihn nur mit.",
+  "spoken": "Der Nowd steht drüben am Funktisch. Nimm ihn nur mit.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "heard": "Der Naut steht drüben am Funktisch. Nimm ihn nur mit."
  },
  "jakob-nodeTaken-0": {
   "text": "Hast den Node? Dann pass auf dich auf, oben ist es glatt.",
-  "spoken": "Hast den Nohd? Dann pass auf dich auf, oben ist es glatt.",
+  "spoken": "Hast den Nowd? Dann pass auf dich auf, oben ist es glatt.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "heard": "Hast den Note? Dann pass auf dich auf, oben ist es glatt."
  },
  "jakob-climb-0": {
   "text": "Ich schau inzwischen auf die Frau Moser.",
@@ -498,10 +512,11 @@
  },
  "mitzi-tea-1": {
   "text": "Suppe gibt es auch. Und bring das Häferl wieder zurück, gell?",
-  "spoken": "Suppe gibt es auch. Und bring das Häferl wieder zurück, gell?",
+  "spoken": "Suppe gibt es auch. Und bring das Häfferl wieder zurück, gell?",
   "voice": "mitzi",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "heard": "Suppe gibt es auch und bring das Hefferl wieder zurück, gell?"
  },
  "mitzi-again-0": {
   "text": "Noch einer? Ist genug da, der Kessel steht am Gas.",
@@ -536,7 +551,8 @@
   "spoken": "Wer ist da? … Vom Funk? Gut, dass es euch gibt!",
   "voice": "petek",
   "engine": "pocket",
-  "seed": 1
+  "seed": 3,
+  "heard": "»Wer ist da?« »Vom Funk?« »Gut, dass es euch gibt.«"
  },
  "door-5": {
   "text": "Wir sitzen alle in der Küche, da ist es warm. Alles in Ordnung!",
