@@ -69,14 +69,15 @@ const KINDS = {
 export function createProps(ctx, terrain, data) {
   const q = ctx.quality.name, low = q === 'low', HERO = { low: 16, medium: 30, high: 52 }[q], THINGS = { low: 170, medium: 330, high: 560 }[q], R = { low: 150, medium: 290, high: 450 }[q], NEAR = { low: 33, medium: 68, high: 125 }[q], CAP = { low: 1900, medium: 8000, high: 17000 }[q];
   const STEP = low ? 6 : 8, WALK = low ? 22 : 35, SWAP = low ? 7 : 10; // metres until the versions are sorted again, until the wood is planted again, width of the change
-  const { map, canvas: fir } = spruceTexture(low), needles = (band) => banded(new THREE.MeshStandardMaterial({ map, vertexColors: true, alphaTest: .30, alphaToCoverage: !low, side: THREE.DoubleSide, roughness: 1, color: climate.snow ? '#ffffff' : '#a9b698' }), band, leafy);
-  const leafMap = leafTexture(low, fir), leaves = (band, before = leafy) => banded(new THREE.MeshStandardMaterial({ map: leafMap, vertexColors: true, alphaTest: .35, alphaToCoverage: !low, side: THREE.DoubleSide, roughness: .9 }), band, before);
+  const Foliage = low ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial; // leaves cover each other many times: no shine on phones
+  const { map, canvas: fir } = spruceTexture(low), needles = (band) => banded(new Foliage({ map, vertexColors: true, alphaTest: .30, alphaToCoverage: !low, side: THREE.DoubleSide, ...(low ? {} : { roughness: 1 }), color: climate.snow ? '#ffffff' : '#a9b698' }), band, leafy);
+  const leafMap = leafTexture(low, fir), leaves = (band, before = leafy) => banded(new Foliage({ map: leafMap, vertexColors: true, alphaTest: .35, alphaToCoverage: !low, side: THREE.DoubleSide, ...(low ? {} : { roughness: .9 }) }), band, before);
   const ALL = [0, 0, 1e6, 2e6], first = [0, 0, HERO - SWAP * .6, HERO], second = [HERO - SWAP * .6, HERO, NEAR - SWAP, NEAR], close = [0, 0, NEAR - SWAP, NEAR], last = [NEAR - SWAP, NEAR, R - WALK - 26, R - WALK - 2], BUSH = low ? 48 : 120;
   const inst = (g, m, n, shadow) => { const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.castShadow = shadow; o.receiveShadow = true; ctx.scene.add(o); return o; };
   const pickedLeaves = (band) => { const m = leaves(band, picked); m.customProgramCacheKey = () => 'picked'; return m; };
-  const T = { hero: inst(conifer(low ? 15 : 19, low ? 6 : 8), needles(first), 300, true), con: inst(conifer(low ? 13 : 15, 6), needles(second), Math.min(CAP, 2600), true), far: inst(cards(low ? 2 : 3, 13, 3.3, .505, .995, climate.snow ? .85 : .55), needles(last), CAP, false), farLeaf: inst(cards(2, 10, 5, ...FAR_UV, .95, .35), pickedLeaves(last), CAP, false) };
+  const T = { hero: inst(conifer(low ? 15 : 19, low ? 6 : 8), needles(first), 300, true), con: inst(conifer(low ? 13 : 15, 6), needles(second), Math.min(CAP, 2600), true), far: inst(cards(low ? 2 : 3, 13, 3.3, .505, .995, climate.snow ? .85 : .55), needles(last), CAP, false), farLeaf: inst(cards(2, 10, 3.7, ...FAR_UV, .95, .35), pickedLeaves(last), CAP, false) };
   const [barkMat, bark] = barkMaterial(), wood = banded(barkMat, close, bark), crownMat = leaves(close), pineMat = needles(close), SHAPES = low ? [1, 2, 3] : [0, 1, 2, 3, 4], FORM = low ? [1, 0, 1, 2, 0] : SHAPES, forms = SHAPES.map((f) => { const g = broadleaf(f, low), n = q === 'high' ? 900 : 420; return { wood: inst(g.wood, wood, n, true), crown: inst(g.crown, f === PINE ? pineMat : crownMat, n, !climate.snow || f === PINE) }; });
-  const pick = new THREE.InstancedBufferAttribute(new Float32Array(CAP), 1); T.farLeaf.geometry.setAttribute('pick', pick);
+  const pick = new THREE.InstancedBufferAttribute(new Float32Array(CAP), 1); T.farLeaf.geometry.setAttribute('pick', pick); T.far.renderOrder = T.farLeaf.renderOrder = 1; // after everything that may hide them
   const bushes = inst(shrub(), needles([0, 0, BUSH - 20, BUSH - 9]), 1500, true), chunkBushes = new Map(), cars = createCars(ctx, terrain), lamps = inst(lamp(), surface('paint', { vertexColors: true, roughness: .5, metalness: .4 }), 1400, false);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), S = new THREE.Vector3(), chunkCars = new Map(), chunkLamps = new Map(), col = new THREE.Color();
   const BLOSSOM = new THREE.Color('#b9a2a6'), kinds = Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, { form: v.form, bark: new THREE.Color().setRGB(...v.bark), tones: (v[climate.season] ?? ['#ffffff']).map((c) => new THREE.Color(c)) }]));
@@ -88,7 +89,7 @@ export function createProps(ctx, terrain, data) {
   function roadGap(x, z) { const l = kerbs.get(kerbKey(x, z)); let best = 9; if (l) for (let i = 0; i < l.length; i += 5) { const ex = l[i + 2] - l[i], ez = l[i + 3] - l[i + 1], t = Math.min(1, Math.max(0, ((x - l[i]) * ex + (z - l[i + 1]) * ez) / (ex * ex + ez * ez || 1))), dx = x - l[i] - ex * t, dz = z - l[i + 1] - ez * t; best = Math.min(best, Math.sqrt(dx * dx + dz * dz) - l[i + 4]); } return best; }
   const grass = createGrass(ctx, { coverAt: terrain.coverAt, heightAt: terrain.heightAt, roadGap, blocked: (x, z) => inYard(x, z) || !!data.buildingAt(x, z) });
   let tx = 1e9, tz = 1e9, sx = 1e9, sz = 1e9, dirty = false; const cells = new Map(), stand = []; // stand: the trees around the player
-  const put = (mesh, o, s, c) => { const i = mesh.count; if (i >= mesh.instanceMatrix.count) return; M.compose(V.set(o.x, o.y, o.z), Q.setFromAxisAngle(UP, o.r), S.set(s * o.w, s, s * o.w)); mesh.setMatrixAt(i, M); if (c) mesh.setColorAt(i, c); mesh.count = i + 1; }, sent = (mesh) => { mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; };
+  const put = (mesh, o, s, c) => { const i = mesh.count; if (i >= mesh.instanceMatrix.count) return; M.compose(V.set(o.x, o.y, o.z), Q.setFromAxisAngle(UP, o.r), S.set(s * o.w, s, s * o.w)); mesh.setMatrixAt(i, M); if (c) mesh.setColorAt(i, c); mesh.count = i + 1; }, sent = (mesh) => { for (const [a, n] of [[mesh.instanceMatrix, 16], [mesh.instanceColor, 3]]) if (a && mesh.count) { a.clearUpdateRanges(); a.addUpdateRange(0, mesh.count * n); a.needsUpdate = true; } }; // only what is used goes to the card
   function tree(i, j) { // what stands in this square of the wood, always the same
     const G = 6.5, h = hash(i, j), x = (i + hash(i, j, 1)) * G, z = (j + hash(i, j, 2)) * G, cover = terrain.coverAt(x, z); if (!(cover === 3 ? h < .80 : cover === 6 ? h < .16 : cover === 1 ? h < .035 : false)) return null;
     if (CLEARINGS.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < r * r) || roadCells.has(cellKey(x, z)) || data.buildingAt(x, z)) return null; const y = terrain.heightAt(x, z) - .15, u = hash(i, j, 3), v = hash(i, j, 5), wild = cover === 3; let kind;
@@ -100,6 +101,7 @@ export function createProps(ctx, terrain, data) {
   function plant(p) {
     tx = p.x; tz = p.z; const G = 6.5; stand.length = 0; if (cells.size > 60000) cells.clear();
     for (let j = Math.floor((p.z - R) / G); j <= Math.ceil((p.z + R) / G); j++) for (let i = Math.floor((p.x - R) / G); i <= Math.ceil((p.x + R) / G); i++) { const k = (i + 5000) * 16384 + j + 5000; let o = cells.get(k); if (o === undefined) cells.set(k, (o = tree(i, j))); if (o && (o.x - p.x) ** 2 + (o.z - p.z) ** 2 < R * R) stand.push(o); }
+    if (low) { for (const o of stand) o.d = (o.x - p.x) ** 2 + (o.z - p.z) ** 2; stand.sort((a, b) => a.d - b.d); } // near ones first: they hide the rest, and phones save the shading
     T.far.count = T.farLeaf.count = 0; for (const o of stand) if ((o.x - p.x) ** 2 + (o.z - p.z) ** 2 > (NEAR - SWAP - WALK - 2) ** 2) { if (o.kind === 'spruce') { put(T.far, o, o.s); continue; } const f = SHAPES[o.form]; pick.array[T.farLeaf.count] = f; put(T.farLeaf, o, o.s * tall(f) / 10, o.c); } pick.needsUpdate = true; sent(T.far); sent(T.farLeaf);
     sort(p); things(p);
   }
@@ -109,7 +111,7 @@ export function createProps(ctx, terrain, data) {
     sent(T.hero); sent(T.con); for (const f of forms) { sent(f.wood); sent(f.crown); }
   }
   function things(p) { // bushes, cars and street lamps near the player
-    const fill = (mesh, map, cap, reach) => { let i = 0; for (const l of map.values()) for (const o of l) if (i < cap && (o.x - p.x) ** 2 + (o.z - p.z) ** 2 < reach * reach) { M.compose(V.set(o.x, o.y, o.z), Q.setFromAxisAngle(UP, o.a), S.setScalar(o.s ?? 1)); mesh.setMatrixAt(i++, M); } mesh.count = i; mesh.instanceMatrix.needsUpdate = true; };
+    const fill = (mesh, map, cap, reach) => { let i = 0; for (const l of map.values()) for (const o of l) if (i < cap && (o.x - p.x) ** 2 + (o.z - p.z) ** 2 < reach * reach) { M.compose(V.set(o.x, o.y, o.z), Q.setFromAxisAngle(UP, o.a), S.setScalar(o.s ?? 1)); mesh.setMatrixAt(i++, M); } mesh.count = i; sent(mesh); };
     cars.fill(chunkCars, p, THINGS); fill(lamps, chunkLamps, 1400, THINGS); fill(bushes, chunkBushes, 1500, BUSH);
   }
   function flush(p) { dirty = false; if (p) plant(p); else things({ x: tx, z: tz }); }

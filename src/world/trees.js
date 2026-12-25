@@ -103,7 +103,7 @@ export function broadleaf(form, low) {
 }
 /** Picks the picture of a form for every instance of the far cards: attribute `pick`, 0 to 4. */
 export const picked = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float pick;').replace('#include <uv_vertex>', `#include <uv_vertex>\nvMapUv.x += pick / ${COLS.toFixed(1)};`); leafy(s); };
-export const FAR_UV = [1.01 / COLS, 1.99 / COLS];
+export const FAR_UV = [1.13 / COLS, 1.87 / COLS]; // no form fills the sides of its picture: narrower cards cost less
 export const pack = (P, N, U, C, I) => { const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); g.setIndex([...I]); return g; };
 /** Two or three crossed cards with the picture of a whole tree. Normals turn outwards, so one side catches the moon and the other stays dark. */
 export function cards(n, H, W, u0, u1, light, round = .85) {
