@@ -321,7 +321,7 @@ export async function loadCity(ctx, terrain) {
   }
   const plots = createPlots(ctx, terrain, data, streets), landmarks = createLandmarks(ctx, terrain, uni), signs = createSigns(ctx, terrain, data, streets);
   const CLOSE = low ? 200 : 420; // full road profile and wall contact strips only this near
-  function load(key, c, d0) { const d = data.read(c), g = new THREE.Group(), old = live.get(key); streets.around(c); g.userData.close = d0 < CLOSE; for (const m of [old ? old.userData.houses : buildBuildings(d.buildings), buildRoads(d.roads, d.buildings, g.userData.close)]) if (m) g.add(m); g.userData.houses = old ? old.userData.houses : g.children.find((m) => m.material === facade); group.add(g); live.set(key, g); if (old) { old.traverse((o) => o.geometry?.dispose()); group.remove(old); } else props.addChunk(key, c, d), plots.addChunk(key, d); }
+  function load(key, c, d0) { const d = data.read(c), g = new THREE.Group(), old = live.get(key); streets.around(c); g.userData.close = d0 < CLOSE; for (const m of [old ? old.userData.houses : buildBuildings(d.buildings), buildRoads(d.roads, d.buildings, g.userData.close)]) if (m) g.add(m); g.userData.houses = old ? old.userData.houses : g.children.find((m) => m.material === facade); group.add(g); live.set(key, g); if (old) { old.traverse((o) => o.geometry?.dispose()); group.remove(old); } else props.addChunk(key, c, d), plots.addChunk(key, c); }
   function unload(key) { const g = live.get(key); g.traverse((o) => o.geometry?.dispose()); group.remove(g); live.delete(key); props.removeChunk(key); plots.removeChunk(key); }
 
   function wanted(p) {
