@@ -1,5 +1,6 @@
 import { climate } from '../core/climate.js';
 import * as THREE from 'three';
+import { square } from './roof.js';
 import { surface } from './look-materials.js';
 // Gutters, eaves, downpipes, balconies and chimneys as real geometry, but only on the houses around the player: one mesh, one draw call.
 const CELL = [9, 3.1, 7, 2.9, 5], FLOOR = [2.6, 3.0, 5.0, 3.3, 9];
@@ -18,7 +19,7 @@ export function createDetail(ctx, { city, site }) {
   function house(b, own) {
     const p = b.pts, n = p.length, y1 = b.base + b.height, fh = b.height / Math.max(1, Math.round(b.height / FLOOR[b.cls])), floors = Math.round(b.height / fh), s = b.seed * 255;
     const out = p.map((v, i) => { const a = p[(i + n - 1) % n], c = p[(i + 1) % n], e = [v[0] - a[0], v[1] - a[1]], f = [c[0] - v[0], c[1] - v[1]], l1 = Math.hypot(...e) || 1, l2 = Math.hypot(...f) || 1, n1 = [e[1] / l1, -e[0] / l1], n2 = [f[1] / l2, -f[0] / l2], k = Math.max(.5, 1 + n1[0] * n2[0] + n1[1] * n2[1]); return [(n1[0] + n2[0]) / k, (n1[1] + n2[1]) / k, e[0] * f[1] - e[1] * f[0]]; });
-    const deep = b.cls === 3 ? .48 : .38, gable = b.roof === 1 && n === 4, at = (i, d, y) => [p[i][0] + out[i][0] * d, y, p[i][1] + out[i][1] * d];
+    const deep = b.cls === 3 ? .48 : .38, gable = b.roof === 1 && square(p), at = (i, d, y) => [p[i][0] + out[i][0] * d, y, p[i][1] + out[i][1] * d];
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n, L = Math.hypot(p[j][0] - p[i][0], p[j][1] - p[i][1]); if (L < .3) continue; const t = [(p[j][0] - p[i][0]) / L, (p[j][1] - p[i][1]) / L], w = [t[1], -t[0]], nn = [w[0], 0, w[1]];
       if (!gable) { // soffit, board, gutter lip and the snow that hangs over it
