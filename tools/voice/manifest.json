@@ -742,37 +742,38 @@
  "door-1": {
   "text": "Uns geht es gut, danke! Schau lieber bei der Nachbarin.",
   "spoken": "Uns geht es gut, danke! Schau lieber bei der Nachbarin.",
-  "voice": "mitzi",
-  "engine": "qwen",
+  "voice": "neighbour1",
+  "engine": "pocket",
   "seed": 1,
-  "pitch": 211,
-  "heard": "Uns geht es gut. Danke. Schau lieber bei der Nachbarin."
+  "pitch": 174,
+  "heard": "Uns geht es gut, danke. Schau lieber bei der Nachbarin."
  },
  "door-3": {
   "text": "Wer ist da? … Vom Funk? Gut, dass es euch gibt!",
   "spoken": "Wer ist da? … Vom Funk? Gut, dass es euch gibt!",
-  "voice": "petek",
+  "voice": "neighbour2",
   "engine": "pocket",
-  "seed": 3,
-  "heard": "»Wer ist da?« »Vom Funk?« »Gut, dass es euch gibt.«",
-  "pitch": 151
+  "seed": 2,
+  "pitch": 134,
+  "heard": "Wer ist da? Vom Funk. Gut, dass es euch gibt."
  },
  "door-5": {
   "text": "Wir sitzen alle in der Küche, da ist es warm. Alles in Ordnung!",
   "spoken": "Wir sitzen alle in der Küche, da ist es warm. Alles in Ordnung!",
-  "voice": "reiter",
+  "voice": "neighbour3",
   "engine": "pocket",
   "seed": 1,
-  "pitch": 115
+  "pitch": 82,
+  "heard": "Wir sitzen alle in der Küche, da ist es warm. Alles in Ordnung."
  },
  "door-6": {
   "text": "Danke fürs Nachschauen! Wir haben genug Decken.",
   "spoken": "Danke fürs Nachschauen! Wir haben genug Decken.",
-  "voice": "moser",
-  "engine": "qwen",
+  "voice": "neighbour4",
+  "engine": "pocket",
   "seed": 1,
-  "heard": "Danke fürs Nachschauen. Wir haben genug Decken.",
-  "pitch": 278
+  "pitch": 205,
+  "heard": "Danke fürs Nachschauen, wir haben genug Decken."
  },
  "station-relais-1": {
   "text": "Hier Leuchtturm Seewalden. Bei uns ist alles ruhig, und das Wasser läuft. Wenn ihr was braucht, ruft uns.",
@@ -885,19 +886,19 @@
  "door-5-mild": {
   "text": "Wir sitzen alle in der Küche und spielen Karten. Alles in Ordnung!",
   "spoken": "Wir sitzen alle in der Küche und spielen Karten. Alles in Ordnung!",
-  "voice": "reiter",
+  "voice": "neighbour3",
   "engine": "pocket",
   "seed": 1,
-  "pitch": 119,
-  "heard": "Wir sitzen alle in der Küche und spielen Karten. Alles in Ordnung."
+  "pitch": 88,
+  "heard": "»Wir sitzen alle in der Küche und spielen Karten. Alles in Ordnung.«"
  },
  "door-6-mild": {
   "text": "Danke fürs Nachschauen! Wir haben genug Wasser.",
   "spoken": "Danke fürs Nachschauen! Wir haben genug Wasser.",
-  "voice": "moser",
-  "engine": "qwen",
+  "voice": "neighbour4",
+  "engine": "pocket",
   "seed": 1,
-  "pitch": 276,
+  "pitch": 205,
   "heard": "Danke fürs Nachschauen. Wir haben genug Wasser."
  }
 }
