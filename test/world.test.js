@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parseCity, collideCity, inside } from '../src/world/city-data.js';
 import { parseTerrain } from '../src/world/terrain-data.js';
-import { createGuide, cityEnv } from '../src/core/guide.js';
+import { createGuide, createRoomGuide, cityEnv } from '../src/core/guide.js';
 import { pushBox } from '../src/core/push.js';
 import { approach } from '../src/world/routes.js';
 import { PLACES } from '../src/world/places.js';
@@ -55,4 +55,9 @@ test('boxes push out on the nearest side, also from inside', () => {
   assert.ok(Math.abs(Math.abs(out(11.2, 5).x - 10) - 1.4) < 1e-9);
   assert.ok(Math.abs(Math.abs(out(10.6, 5.5).x - 10) - 1.4) < 1e-9);
   assert.ok(Math.abs(out(10, 8.2).z - 8.4) < 1e-9);
+});
+test('the way out of a room goes around a table', () => {
+  const free = (x, z) => x > 0 && x < 6 && z > 0 && z < 6 && !(x > 1 && x < 6 && z > 2 && z < 3), g = createRoomGuide(free, [0, 0, 6, 6], { x: 3, z: 0.6 }), p = { x: 4, z: 5 };
+  for (let i = 0; i < 400 && Math.hypot(p.x - 3, p.z - 0.6) > 0.4; i++) { const n = g.next(p), d = Math.hypot(n.x - p.x, n.z - p.z) || 1, s = Math.min(0.1, d); p.x += (n.x - p.x) / d * s; p.z += (n.z - p.z) / d * s; assert.ok(!(p.x > 1.2 && p.z > 2.2 && p.z < 2.8), `${p.x} ${p.z}`); }
+  assert.ok(Math.hypot(p.x - 3, p.z - 0.6) <= 0.4);
 });

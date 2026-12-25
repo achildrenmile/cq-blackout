@@ -61,3 +61,18 @@ export function cityEnv(data, inside, terrain) {
     roadsIn: ([a, b, c, d]) => { const out = []; for (const k of data.chunks.values()) if (k.ox < c && k.ox + data.size > a && k.oz < d && k.oz + data.size > b) out.push(...data.read(k).roads); return out; },
   };
 }
+
+/** Way out of the rooms: distance field from the goal on a 0.3 m grid. `free(x, z)` says where a person can stand. */
+export function createRoomGuide(free, [x0, z0, x1, z1], goal) {
+  const C = 0.3, w = Math.ceil((x1 - x0) / C) + 1, h = Math.ceil((z1 - z0) / C) + 1, D = new Int32Array(w * h).fill(-1), at = (i) => ({ x: x0 + (i % w) * C, z: z0 + Math.floor(i / w) * C });
+  const cell = (p) => Math.max(0, Math.min(w - 1, Math.round((p.x - x0) / C))) + w * Math.max(0, Math.min(h - 1, Math.round((p.z - z0) / C))), first = cell(goal), queue = [first]; D[first] = 0;
+  const around = (i) => [i % w ? i - 1 : -1, i % w < w - 1 ? i + 1 : -1, i - w, i + w].filter((k) => k >= 0 && k < w * h);
+  for (let q = 0; q < queue.length; q++) for (const k of around(queue[q])) if (D[k] < 0) { const p = at(k); if (free(p.x, p.z)) { D[k] = D[queue[q]] + 1; queue.push(k); } }
+  const clear = (a, b) => { const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.15); for (let i = 1; i < n; i++) if (!free(a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n)) return false; return true; };
+  return {
+    next(pos) { // the farthest point of the way in a straight line
+      let i = cell(pos); if (D[i] < 0) { let best = -1; for (let k = 0; k < D.length; k++) if (D[k] >= 0) { const p = at(k), d = Math.hypot(p.x - pos.x, p.z - pos.z); if (best < 0 || d < best) { best = d; i = k; } } if (best < 0 || best > 1.5) return null; }
+      let to = at(i); while (D[i] > 0) { i = around(i).find((k) => D[k] === D[i] - 1); const p = at(i); if (!clear(pos, p) && Math.hypot(to.x - pos.x, to.z - pos.z) > 0.6) break; to = p; } return to;
+    },
+  };
+}

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { createRng } from './core/rng.js';
 import { createBus } from './core/bus.js';
 import { LEVELS, pickQuality } from './core/quality.js';
-import { createGuide, cityEnv } from './core/guide.js';
+import { createGuide, createRoomGuide, cityEnv } from './core/guide.js';
 import { inside } from './world/city-data.js';
 import { createPlayer } from './core/player.js';
 import { loadTerrain } from './world/terrain.js';
@@ -16,6 +16,10 @@ import { PLACES } from './world/places.js';
 import { createNetwork } from './radio/network.js';
 import { createAudio } from './audio/audio.js';
 import { createRadioSound } from './audio/radio-sound.js';
+import { createVoice } from './audio/voice.js';
+import { voiceLines } from './audio/voice-lines.js';
+import * as day1 from './story/day1-content.js';
+import { TALK, DOORS } from './world/talk.js';
 import { createDay1 } from './story/day1.js';
 import { createUI } from './ui/ui.js';
 
@@ -65,6 +69,7 @@ async function boot() {
   const body = () => { const n = net.getNode('player'), p = site.inside > 0.5 ? site.door : player.pos; if (!n || Math.hypot(n.x - p.x, n.z - p.z) > 1.5) net.addNode({ id: 'player', x: p.x, z: p.z, h: 1.6 }); };
   const story = createDay1({ bus, places: spots, spot: () => { const m = scenery.moser(); return m && { x: m.x, z: m.z }; }, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), hasFocus: () => !!focus(), helpReady: () => scenery.helpReady('insulin'), route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
   const audio = createAudio(), sound = createRadioSound(bus, audio); audio.setMuted(!!prefs.muted);
+  const voice = createVoice(bus, audio, { lines: voiceLines({ ...day1, TALK, DOORS }) });
 
   let playing = false, paused = false, nodeUp = false, near = null, promptText = null, saveIn = 3, guide = null, way = null, wayIn = 0, moving = false;
   const reset = () => { nodeUp = false; net.removeNode('kreuzbergl'); site.node.visible = false; scenery.reset(); };
@@ -110,7 +115,10 @@ async function boot() {
     const t = ui.target; if (!t) { way = guide = null; return; }
     const car = t.id === 'ambulance' && scenery.cars?.position('insulin'); if (car) { t.x = car.x; t.z = car.z; way = { x: t.x, z: t.z, length: dist(t) }; return; }
     if ((wayIn -= dt) > 0) return; wayIn = 0.2;
-    if (site.inside > 0.5) { way = { ...(t.id === 'leuchtturm' || dist(t) < 14 ? t : site.door), length: dist(t) }; return; } // out through the door first
+    if (site.inside > 0.5) { // out through the door first, around tables and people
+      const free = (x, z) => { const q = site.interior.collide({ x, z }, 0.4); return !q || Math.hypot(q.x - x, q.z - z) < 0.02; }, me = site.local(player.pos.x, player.pos.z), out = createRoomGuide(free, [-11.4, -9.6, 11.4, 0.3], { x: 0, z: 0.3 }).next(me) ?? { x: 0, z: 0.3 };
+      wayIn = 0.5; way = { ...(me.z > -1 && Math.abs(me.x) < 0.6 ? site.world(0, 2.5) : site.world(out.x, out.z)), length: dist(t) }; return;
+    }
     const goal = city.data.buildingAt(t.x, t.z) && dist(t) > 14 ? site.door : t; // through the door
     if (dist(t) < 14) { way = { ...yard.gate(player.pos, t), length: dist(t) }; return; }
     if (!guide || Math.hypot(guide.goal.x - goal.x, guide.goal.z - goal.z) > 6) guide = { goal: { x: goal.x, z: goal.z }, field: createGuide(env, player.pos, goal) };
@@ -149,7 +157,7 @@ async function boot() {
   await renderer.compileAsync(scene, camera).catch(() => {});
   mark('shaders');
   if (params.has('cam')) { const [x, z, yaw, pitch, up] = params.get('cam').split(',').map(Number); player.place(x, z, yaw); bus.emit('input:look', { dx: 0, dy: -(pitch || 0) / 0.0024 }); player.pos.y += (up || 1.7) - 1.7; }
-  renderer.setAnimationLoop(frame); ui.setLoading(1); mark('ready');
+  renderer.setAnimationLoop(frame); ui.setLoading(1); mark('ready'); voice.preload();
   if (params.has('test')) window.__cq = { ready: true, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, get stats() { const r = renderer.info.render; return { fps: +fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
 }
 boot().catch((e) => { console.error(e); ui.setLoading(0, 'Das Spiel konnte nicht geladen werden. Der Browser braucht WebGL 2 und eine Verbindung.'); });

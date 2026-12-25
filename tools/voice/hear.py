@@ -1,0 +1,31 @@
+"""Whisper transcript and word errors, shared by generate.py and check.py."""
+import os,re,sys,subprocess,tempfile
+import numpy as np
+_m=None
+def model():
+    global _m
+    from faster_whisper import WhisperModel
+    if _m is None: _m=WhisperModel('Systran/faster-whisper-medium',device='cpu',compute_type='int8',cpu_threads=4,download_root=os.path.expanduser('~/.cache/huggingface/hub'))
+    return _m
+def load(f): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar','16000','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32)
+def hear(f): return ' '.join(s.text.strip() for s in model().transcribe(load(f),language='de',beam_size=5,condition_on_previous_text=False)[0])
+def hear_all(files):
+    """All files at once with whisper.cpp when WHISPER_CLI and WHISPER_MODEL are set (much faster), else one by one."""
+    cli=os.environ.get('WHISPER_CLI')
+    if not cli: return [hear(f) for f in files]
+    with tempfile.TemporaryDirectory() as tmp:
+        wavs=[f'{tmp}/{i}.wav' for i in range(len(files))]
+        for f,w in zip(files,wavs): subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar','16000',w],check=True)
+        subprocess.run([cli,'-m',os.environ['WHISPER_MODEL'],*os.environ.get('WHISPER_ARGS','').split(),'-l','de','-nt','-np','-otxt',*wavs],check=True,capture_output=True)
+        return [' '.join(open(w+'.txt').read().split()) for w in wavs]
+NUM={'8':'acht','40':'vierzig','1':'eins','2':'zwei','3':'drei','7':'sieben','14':'vierzehn','20':'zwanzig','78':'achtundsiebzig'}
+# The same word for the listener: Whisper writes colloquial forms (hab, heut) in full
+SAME={'gertie':'gerti','heut':'heute','andern':'anderen','okay':'ok','note':'node','kreuzbergel':'kreuzbergl','sonnenwendhof':'sonnwendhof',**{w:w+'e' for w in 'hab seh erreich geb hör steh red pass schau geh wart bleib fahr'.split()}}
+def norm(s):
+    s=s.lower().replace('ß','ss'); s=re.sub(r'\d+',lambda m:NUM.get(m[0],m[0]),s); s=re.sub(r"[-–']",' ',s); return [SAME.get(w,w) for w in re.sub(r'[^\wäöü ]','',s).split()]
+def dist(a,b):
+    d=list(range(len(b)+1))
+    for i,x in enumerate(a,1):
+        p,d[0]=d[0],i
+        for j,y in enumerate(b,1): p,d[j]=d[j],min(d[j]+1,d[j-1]+1,p+(x!=y))
+    return d[-1]

@@ -1,0 +1,94 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { createBus } from '../src/core/bus.js';
+import * as day1 from '../src/story/day1-content.js';
+import { DOORS, TALK } from '../src/world/talk.js';
+import { PHRASES, voiceLines } from '../src/audio/voice-lines.js';
+import { createVoice } from '../src/audio/voice.js';
+
+const root = new URL('../', import.meta.url);
+const lines = voiceLines({ ...day1, TALK, DOORS });
+const again = 'run tools/voice/generate.py, see tools/voice/README.md';
+
+test('every spoken line has a voice file made from its present text', () => {
+  const manifest = JSON.parse(readFileSync(new URL('tools/voice/manifest.json', root)));
+  assert.equal(new Set(lines.map((l) => l.id)).size, lines.length, 'ids are unique');
+  for (const l of lines) {
+    const file = new URL(`public/voice/${l.id}.mp3`, root);
+    assert.ok(existsSync(file) && statSync(file).size > 2000, `no voice file for ${l.id} "${l.text}": ${again}`);
+    assert.equal(manifest[l.id]?.text, l.text, `the text of ${l.id} has changed: ${again}`);
+    assert.equal(manifest[l.id].voice, l.voice);
+  }
+});
+
+test('every voice file belongs to a line', () => {
+  const ids = new Set(lines.map((l) => l.id));
+  const extra = readdirSync(new URL('public/voice/', root)).filter((f) => f.endsWith('.mp3') && !ids.has(f.slice(0, -4)));
+  assert.deepEqual(extra, [], again);
+});
+
+test('fixed phrases of the dispatch centre are the ones in the story', () => {
+  const story = readFileSync(new URL('src/story/day1.js', root), 'utf8');
+  for (const p of PHRASES) assert.ok(story.includes(p), p);
+});
+
+// Audio that notes what it is told to say; a line ends only when finish() is called.
+function setup(load = async (id) => id) {
+  const bus = createBus();
+  const said = [];
+  let end = null;
+  const audio = {
+    hush() { end?.(false); end = null; },
+    async say(data, { radio }) {
+      audio.hush();
+      const id = await data;
+      if (!id) return false;
+      said.push(id + (radio ? ' radio' : ''));
+      return new Promise((r) => { end = r; });
+    },
+  };
+  const voice = createVoice(bus, audio, { lines, load });
+  const settle = () => new Promise((r) => setTimeout(r, 2));
+  return { bus, said, voice, settle, speaking: () => !!end, async finish() { end?.(true); end = null; await settle(); } };
+}
+const line = (id) => ({ text: lines.find((l) => l.id === id).text });
+
+test('a new line replaces the old one, closing the dialog stops it', async () => {
+  const t = setup();
+  for (const id of ['intro-0', 'intro-1', 'moser-0']) { t.bus.emit('dialog:line', line(id)); await t.settle(); }
+  assert.deepEqual(t.said, ['intro-0 radio', 'intro-1 radio', 'moser-0']);
+  assert.ok(t.speaking());
+  t.bus.emit('dialog:close', {});
+  assert.ok(!t.speaking());
+});
+
+test('pause stops the line and says it again afterwards', async () => {
+  const t = setup();
+  t.bus.emit('dialog:line', line('intro-0')); await t.settle();
+  t.bus.emit('ui:pause', { on: true });
+  assert.ok(!t.speaking());
+  t.bus.emit('ui:pause', { on: false }); await t.settle();
+  assert.equal(t.said.length, 2);
+});
+
+test('the dispatch centre asks its questions one after the other on voice radio, not in mesh text', async () => {
+  const t = setup();
+  const text = 'Leitstelle: „Da fehlt uns noch etwas. Wo genau? Wie viele?“';
+  for (const mode of ['mesh', 'pmr']) {
+    t.bus.emit('radio:state', { mode, busy: true, text: '' });
+    t.bus.emit('radio:state', { mode, busy: false, text });
+    await t.settle();
+  }
+  t.bus.emit('radio:state', { mode: 'pmr', busy: false, text }); // only a refresh
+  await t.finish(); await t.finish(); await t.finish();
+  assert.deepEqual(t.said, ['leitstelle-1 radio', 'leitstelle-where radio', 'leitstelle-count radio']);
+});
+
+test('missing files leave the game silent but running', async () => {
+  const t = setup(async () => { throw new Error('404'); });
+  t.bus.emit('dialog:line', line('intro-0'));
+  t.bus.emit('dialog:line', { text: 'kein Text aus dem Spiel' });
+  await t.voice.preload();
+  assert.deepEqual(t.said, []);
+});

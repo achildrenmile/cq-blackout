@@ -9,10 +9,9 @@ export function createRadioSound(bus, audio) {
     if (!r.busy && busy && mode === 'pmr' && r.phase !== 'idle') hiss(r.quality, 250);
     busy = r.busy;
   });
+  bus.on('door:knock', () => audio.knock());
   bus.on('log:add', (e) => {
     if (e.status === 'keine Antwort') { if (mode === 'pmr') hiss(0, 1200); else audio.beep('error'); }
     if (e.status === 'bestätigt' || e.status === 'verbunden') audio.beep('ack');
   });
-  // Somebody calls on the radio: the squelch opens briefly. The words are on screen.
-  bus.on('dialog', (d) => { if (['mentor', 'dispatch', 'leitstelle'].includes(d.role)) hiss(0.9, 150); });
 }

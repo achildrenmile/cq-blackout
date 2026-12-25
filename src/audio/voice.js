@@ -1,0 +1,61 @@
+// Speaks the lines that are on screen. Listens to the bus, so story and UI know nothing about sound files.
+
+/** opts: lines from voiceLines(), load(id) -> Promise<ArrayBuffer|null> (default: fetch voice/<id>.mp3). */
+export function createVoice(bus, audio, { lines, load = fetchLine }) {
+  const byText = new Map(lines.map((l) => [l.text, l]));
+  const files = new Map(); // id -> promise of the bytes; all lines together are about 1 MB
+  let current = null; // dialog line on screen
+  let turn = 0;
+  let busy = false;
+
+  function file(id) {
+    if (!files.has(id)) {
+      files.set(id, load(id).catch(() => null).then((bytes) => { if (!bytes) files.delete(id); return bytes; }));
+    }
+    return files.get(id);
+  }
+  async function speak(list) {
+    const mine = ++turn;
+    list.forEach((l) => file(l.id));
+    for (const l of list) if (mine !== turn || !(await audio.say(file(l.id), { radio: l.radio, door: l.door }))) return;
+  }
+  function stop() { turn++; current = null; audio.hush(); }
+
+  bus.on('dialog:line', ({ text, next = [] }) => {
+    stop();
+    current = byText.get(text) ?? null;
+    if (current) speak([current]);
+    for (const t of next) if (byText.has(t)) file(byText.get(t).id);
+  });
+  for (const type of ['dialog:close', 'radio:mode', 'ui:start', 'ui:restart', 'log:reset', 'end']) bus.on(type, stop);
+  bus.on('radio:ptt', ({ on }) => { if (on) stop(); });
+  bus.on('log:reset', () => { busy = false; });
+  // Somebody answers behind the door, a moment after the knock.
+  let answer = 0;
+  bus.on('door:knock', ({ says }) => {
+    clearTimeout(answer);
+    const l = byText.get(says);
+    if (l) answer = setTimeout(() => { if (!current) speak([l]); }, 900);
+  });
+  bus.on('ui:pause', ({ on }) => {
+    if (on) { turn++; audio.hush(); } else if (current) speak([current]); // once more from the start
+  });
+  // Voice radio: an answer arrives when the transmission ends.
+  bus.on('radio:state', (r) => {
+    const answered = busy && !r.busy && r.mode === 'pmr';
+    busy = r.busy;
+    if (!answered) return;
+    const heard = lines.filter((l) => l.voice === 'leitstelle' && r.text?.includes(l.text)).sort((a, b) => r.text.indexOf(a.text) - r.text.indexOf(b.text));
+    if (heard.length) speak(heard);
+  });
+
+  return {
+    /** Fetches everything one after the other, so later lines start at once and survive a lost connection. */
+    async preload() { for (const l of lines) await file(l.id); },
+  };
+}
+
+async function fetchLine(id) {
+  const r = await fetch(`voice/${id}.mp3`);
+  return r.ok ? r.arrayBuffer() : null;
+}

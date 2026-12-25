@@ -1,3 +1,4 @@
+import { TALK } from './talk.js';
 // People in the Leuchtturm and the small things to do there. Coordinates are site coordinates, see interior-geo.js.
 const LIGHT = { hall: [1.0, 0.87, 0.69], warm: [0.95, 0.68, 0.43], canteen: [0.98, 0.77, 0.54], corridor: [0.5, 0.52, 0.53] }, SEAT = 0.45, P = Math.PI;
 // id, role, room, x, z, facing (0 looks at the door side), seat height, action, wishes; the first ones also exist on phones
@@ -34,12 +35,12 @@ export function createLife(ctx, { site, people, moserAt }) {
       if (state === 'climb') { taken = true; toast('Node eingepackt. Auf zum Kreuzbergl.'); } else toast('Eine Box mit Antenne. Sie gibt Textnachrichten von Gerät zu Gerät weiter.'); } },
     'in:board': { at: [0, -8.1], r: 1.7, label: () => 'Anschlagtafel lesen', run: () => say('Anschlagtafel', 'notice', ['„Oma Hedi: Wir sind bei Tante Gitti. Alles gut! Lukas und Mama.“', '„Suche Windeln, Größe 4.“ Darunter in anderer Schrift: „Liegen an der Anmeldung.“', '„Beim Nachbarn klopfen. Ein Zimmer heizen. Kerzen nie allein lassen.“'], 'Weiter') },
     'in:jakob': { at: [2.2, -3.5], r: 1.75, label: () => 'Mit Jakob sprechen', run() {
-      const lines = { intro: ['Servus! Ich bin der Jakob. Wer herein kommt, meldet sich bei mir.'], request: ['Du bist vom Funk? Gut. Die Frau Moser steht draußen vor der Tür und wartet auf dich.'], climb: [nodeHere() ? 'Der Node steht drüben am Funktisch. Nimm ihn nur mit.' : 'Hast den Node? Dann pass auf dich auf, oben ist es glatt.', 'Ich schau inzwischen auf die Frau Moser.'], dispatch: ['Ich hab am Funk mitgehört. Die Leitstelle schickt wen, das hilft uns sehr.'], arrival: ['Draußen tut sich was. Schau, der Wagen kommt.'] }[state] ?? ['Vierzig Leute hab ich heut schon aufgeschrieben. Alle haben einen Platz.', 'Tee gibt es links, Betten rechts. Und wer was weiß, sagt es mir.'];
+      const J = TALK.jakob, lines = state === 'climb' ? [...(nodeHere() ? J.nodeHere : J.nodeTaken), ...J.climb] : ['intro', 'request', 'dispatch', 'arrival'].includes(state) ? J[state] : J.other;
       say('Jakob', 'helper', lines, 'Danke, Jakob.'); } },
     'in:map': { at: [-3.0, -5.4], r: 1.6, label: () => 'Karte ansehen', run: () => say('Karte am Funktisch', 'notice', ['Jemand hat die Gegend mit Filzstift gezeichnet. Der Kreuzbergl liegt genau zwischen uns und der Leitstelle.', 'Eine blaue Linie geht vom Leuchtturm hinauf und auf der anderen Seite hinunter. Daneben steht: „guter Platz!“'], 'Aha.') },
-    'in:tea': { at: [-6.6, -4.2], r: 1.6, label: () => 'Tee nehmen', run: () => say('Mitzi', 'helper', warmed ? ['Noch einer? Ist genug da, der Kessel steht am Gas.'] : ['Da, nimm. Vorsicht, der ist heiß.', 'Suppe gibt es auch. Und bring das Häferl wieder zurück, gell?'], 'Danke, das tut gut.', () => { warmed = true; toast('Du wärmst dir die Hände am Häferl.'); }) },
+    'in:tea': { at: [-6.6, -4.2], r: 1.6, label: () => 'Tee nehmen', run: () => say('Mitzi', 'helper', warmed ? TALK.mitzi.again : TALK.mitzi.tea, 'Danke, das tut gut.', () => { warmed = true; toast('Du wärmst dir die Hände am Häferl.'); }) },
     'in:phones': { at: [-10.4, -3.75], r: 1.35, label: () => 'Ladetisch ansehen', run: () => toast('Elf Handys hängen am Generatorstrom. Netz hat keines, aber die Taschenlampe geht wieder.') },
-    'in:family': { at: [9.3, -1.2], r: 2.2, label: () => 'Mit der Familie sprechen', run: () => say('Herr Reiter', 'resident', ['Daheim hat es nur mehr acht Grad. Da ist es hier richtig gemütlich.', 'Die Kleine hat gleich gefragt, ob wir morgen wieder herkommen.'], 'Schlaft gut hier.') },
+    'in:family': { at: [9.3, -1.2], r: 2.2, label: () => 'Mit der Familie sprechen', run: () => say('Herr Reiter', 'resident', TALK.reiter.family, 'Schlaft gut hier.') },
   };
   bus.on('player:interact', ({ id }) => spots[id]?.run());
   return {

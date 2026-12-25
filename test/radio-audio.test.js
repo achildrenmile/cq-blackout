@@ -10,6 +10,7 @@ function useAll(audio) {
   audio.ptt(true);
   audio.ptt(false);
   for (const kind of ['send', 'ack', 'error', 'other']) audio.beep(kind);
+  audio.knock();
   audio.step('snow');
   audio.step('asphalt');
   audio.squelch();
