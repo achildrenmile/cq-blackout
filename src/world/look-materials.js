@@ -1,5 +1,6 @@
 import { climate } from '../core/climate.js';
 import * as THREE from 'three';
+import { loadPicture } from '../core/files.js';
 import { NOISE_GLSL } from './glsl.js';
 // Shared surfaces. Every texture holds the slope of the normal in red and green and height or brightness (mean 0.5) in blue,
 // so one small file gives relief and variation; the colour comes from the material or the vertices.
@@ -16,8 +17,9 @@ export function lookTexture(name) {
   const f = FILES[name], tex = new THREE.Texture(); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = fine;
   if (name === 'twigs') tex.colorSpace = THREE.SRGBColorSpace;
   const c = document.createElement('canvas'); c.width = c.height = 2; const g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 2, 2); tex.image = c; tex.needsUpdate = true;
-  const ready = new Promise((ok) => { const i = new Image(); i.onload = () => { tex.dispose(); tex.image = i; tex.needsUpdate = true; ok(tex); }; let old = f[1]; i.onerror = () => { if (old && !i.src.endsWith(old)) { i.src = BASE + old; old = null; return; } console.warn('texture missing', name); ok(tex); }; // no AVIF: take the small JPG
-    i.src = BASE + (small && f[1] || f[0]); });
+  const old = BASE + (f[1] ?? f[0]), url = small ? old : BASE + f[0], show = () => { tex.dispose(); tex.needsUpdate = true; return tex; };
+  const draws = name === 'twigs', get = (u) => (draws ? new Promise((ok, no) => { const i = new Image(); i.onload = () => { tex.image = i; ok(); }; i.onerror = no; i.src = u; }) : loadPicture(tex, u)); // the twigs are also drawn on canvases, so they stay a plain picture
+  const ready = get(url).catch(() => get(old)).then(show, () => { console.warn('texture missing', name); return tex; }); // no large one: take the small one
   cache.set(name, { tex, ready }); return tex;
 }
 /** Call once before the world is built. Resolves when the outdoor textures are ready. */

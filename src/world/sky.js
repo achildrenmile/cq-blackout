@@ -2,6 +2,7 @@ import { raw } from '../core/post.js';
 import { climate } from '../core/climate.js';
 import { air } from '../core/weather.js';
 import * as THREE from 'three';
+import { loadBin } from '../core/files.js';
 import { BASE_Y } from '../core/geo.js';
 import { NOISE_GLSL } from './glsl.js';
 import { lampLight, lampColor } from './look-air.js';
@@ -67,7 +68,7 @@ export function createSky(ctx) {
       }` });
   }
 
-  fetch(BASE + 'data/far.bin').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((buf) => {
+  loadBin(BASE + 'data/far.bin').then((buf) => {
     const v = new DataView(buf), nx = v.getUint16(4, true), nz = v.getUint16(6, true), x0 = v.getInt32(8, true), z0 = v.getInt32(12, true), s = v.getUint16(16, true), k = v.getUint16(18, true), raw = new Uint16Array(buf.slice(20));
     const pos = [], idx = [];
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
