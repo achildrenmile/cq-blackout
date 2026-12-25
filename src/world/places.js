@@ -7,9 +7,10 @@ export const PLACES = {
 };
 /** Where Gerti stands: round the corner from the yard. Between the houses she is weak, on the hill clear (test/moments.test.js). */
 export const GERTI = { x: -1280, z: 130 };
-/** Meetings on the way up (src/story/moments.js). yaw: where people look; away: the way down to the Leuchtturm. The third is found on the way itself, see woodSpot. */
+/** Meetings on the way up (src/story/moments.js). yaw: where people look; away: the way down to the Leuchtturm. The third is found on the way itself, see woodSpot.
+ * The first is so far away that a runner has heard the radio check before; the second stands where the two ways to the hill part. */
 export const WAYSIDE = {
-  street: [{ x: -1408.5, z: -227, yaw: .18, away: { x: .15, z: .99 } }, { x: -1432.5, z: -330, yaw: .6, away: { x: .5, z: .86 } }],
+  street: [{ x: -1397, z: -269.5, yaw: -.14, away: { x: -.14, z: .99 } }, { x: -1432.5, z: -330, yaw: .6, away: { x: .5, z: .86 } }],
 };
 // No trees here: the yard, the lookout on the hill and the last bend before it, where the shortcut ends.
 export const CLEARINGS = [[-1355, -37, 27], [-1430, -600, 19], [-1424, -572, 12], [-1418, -550, 10], [-1408, -520, 7], [-1485, -559, 9]];

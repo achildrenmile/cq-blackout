@@ -62,12 +62,18 @@ test('no random incident begins right before a meeting, but there is time left f
   }
 });
 
+test('nobody talks to the back of the player', async () => {
+  const bus = createBus(), asides = createAsides({ bus, say: async () => false, state: () => 'climb', blocked: () => false }); let seen = false; const at = SPOTS.street[0];
+  const m = createMoments({ spots: SPOTS, asides, stage: { show() {}, hide() {}, act() {}, at: () => null }, world: () => ({ pos: { x: at.x + 5, z: at.z }, height: 0, gone: 200, signal: 1, busy: false, sees: () => seen }) }); m.restore({ plan: PLANS[0], done: ['weak', 'clear'] });
+  for (let i = 0; i < 50; i++) m.update(0.1, 'climb'); assert.equal(m.now, null); seen = true; m.update(0.1, 'climb'); assert.equal(m.now, PLANS[0].street[0]);
+});
+
 test('the shortcut still has the meeting right before the top', async () => {
   for (const wood of ['light', 'fox']) { const g = climb({ plan: { street: ['child', 'radio'], wood }, from: guide.before(HOME, 86) }); await g.run(200); assert.ok(g.began.includes(wood), `${g.began}`); assert.ok(!g.began.includes('child')); }
 });
 
 test('an answer goes on with the talk, no answer ends it', async () => {
-  const stand = async (answer) => { const g = climb({ plan: { street: ['child', 'radio'], wood: 'fox' }, speed: 0, from: { x: -1406, z: -221 }, answer }); g.signal = 1; await g.run(60); return g; };
+  const stand = async (answer) => { const g = climb({ plan: { street: ['child', 'radio'], wood: 'fox' }, speed: 0, from: { x: -1400, z: -258 }, answer }); g.signal = 1; await g.run(60); return g; };
   const yes = await stand(true), no = await stand(false); assert.ok(yes.acts.includes('flash') && yes.moments.signed); assert.ok(yes.said.some((t) => t.includes('CQ')));
   assert.ok(!no.acts.includes('flash') && !no.moments.signed); assert.equal(no.moments.now, null); assert.equal(no.moments.offer, null);
 });

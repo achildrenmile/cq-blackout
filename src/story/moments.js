@@ -36,7 +36,7 @@ export function choose(random, last) {
 }
 
 /**
- * world(): { pos, height, gone (metres from the Leuchtturm), signal (Gerti, 0..1), busy (a dialog, another voice) }
+ * world(): { pos, height, gone (metres from the Leuchtturm), signal (Gerti, 0..1), sees(p) (is it in front of the player), busy (a dialog, another voice) }
  * spots: { street: [{x,z}, {x,z}], wood: {x,z} }; stage: { show(id, spot), hide(id), act(id, name), at(id) -> where the person is now }
  * asides: see asides.js; remember(plan): called when a plan is made, last(): the plan of the game before
  */
@@ -56,11 +56,11 @@ export function createMoments({ world, spots, stage, asides, random = Math.rando
     if (s.say ? answered || !asides.busy : s.act ? true : s.wait ? clock > s.wait : s.reach ? far(w, stage.at(now) ?? p) < s.reach : false) advance(); else if (s.reach && clock > s.for) finish();
   }
   return {
-    /** The moment that is happening, or null. */ get now() { return now; }, get plan() { return plan; }, /** Somebody waits just ahead: no random incident now. */ get soon() { return soon; }, /** What the action button offers: text or null. */ get offer() { return offer; }, /** The child has got an answer. */ get signed() { return signed; },
+    /** The moment that is happening, or null. */ get now() { return now; }, get plan() { return plan; }, /** Somebody waits just ahead: no random incident now, and Jakob does not call. */ get soon() { return soon; }, /** What the action button offers: text or null. */ get offer() { return offer; }, /** The child has got an answer. */ get signed() { return signed; },
     answer() { if (offer) { answered = true; offer = null; } },
     /** Something bigger begins: the talk is over. */
     stop() { if (now) { asides.clear(); finish(); } },
-    reset() { for (const id of shown) stage.hide(id); asides.clear(); shown.clear(); done.clear(); plan = now = offer = null; signed = false; rest = 0; },
+    reset() { for (const id of shown) stage.hide(id); asides.clear(); shown.clear(); done.clear(); plan = now = offer = null; signed = soon = false; rest = 0; },
     /** Every frame of the running game, only on the way up. */
     update(dt, state) {
       soon = false;
@@ -71,7 +71,7 @@ export function createMoments({ world, spots, stage, asides, random = Math.rando
       for (const id of [...plan.street, plan.wood]) { const d = far(w, spotOf(id)); if (!done.has(id)) { near ||= id === plan.wood && d < 50; soon ||= d < MOMENTS[id].near + AHEAD; } if (!shown.has(id) && !done.has(id) && d < 95) { shown.add(id); stage.show(id, spotOf(id)); } else if (shown.has(id) && d > 110) { shown.delete(id); stage.hide(id); } }
       if (now) { if (!w.busy) run(dt, w); return; }
       if (w.busy || asides.busy || (rest -= dt) > 0) return;
-      for (const id of ids()) { if (done.has(id)) continue; const m = MOMENTS[id]; if (m.at ? far(w, spotOf(id)) < m.near : m.when({ ...w, meeting: near })) { now = id; step = clock = 0; answered = false; quiet = -1; enter(); return; } }
+      for (const id of ids()) { if (done.has(id)) continue; const m = MOMENTS[id]; if (m.at ? far(w, spotOf(id)) < m.near && (w.sees?.(spotOf(id)) ?? true) : !soon && m.when({ ...w, meeting: near })) { now = id; step = clock = 0; answered = false; quiet = -1; enter(); return; } }
     },
     /** Plain JSON for the save. A moment that was cut off begins again. */
     snapshot: () => plan && { plan, done: [...done], signed },
