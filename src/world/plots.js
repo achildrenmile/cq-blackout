@@ -65,7 +65,7 @@ export function createPlots(ctx, terrain, data, streets) {
   const q = ctx.quality.name, low = q === 'low', R = { low: 70, medium: 150, high: 240 }[q], CAP = { low: 220, medium: 700, high: 1500 }[q], chunks = new Map(), M = new THREE.Matrix4(), col = new THREE.Color();
   const meshes = [[hedge(low), hedgeMaterial(low)], [picket(), surface('planks', { vertexColors: true, roughness: .85, snow: .8 })], [lowWall(), surface('concrete', { vertexColors: true, snow: .9 })]].map(([g, m]) => { const o = new THREE.InstancedMesh(g, m, CAP); o.count = 0; o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.visible = false; ctx.scene.add(o); return o; });
   const TONES = [['#ffffff', '#e2f0d2', '#f3e6cf'], ['#ffffff', '#8a6a50', '#c8d0d2', '#6f7f70'], ['#ffffff', '#efe4cf', '#d9dadc']]; let lx = 1e9, lz = 1e9, dirty = false;
-  function lineOf(c) { const l = plotLine(data, c.d, streets, terrain.coverAt); for (const o of l) { const h = (s) => terrain.heightAt(o.x + o.ux * s, o.z + o.uz * s); o.y = (h(-1) + h(1)) / 2 - .06; o.tilt = (h(1) - h(-1)) / 2; } return l; }
+  function lineOf(c) { streets.around(c.c); const l = plotLine(data, c.d, streets, terrain.coverAt); for (const o of l) { const h = (s) => terrain.heightAt(o.x + o.ux * s, o.z + o.uz * s); o.y = (h(-1) + h(1)) / 2 - .06; o.tilt = (h(1) - h(-1)) / 2; } return l; }
   function flush(p) {
     lx = p.x; lz = p.z; dirty = false; const n = [0, 0, 0];
     for (const c of chunks.values()) if (Math.hypot(Math.max(0, c.ox - p.x, p.x - c.ox - data.size), Math.max(0, c.oz - p.z, p.z - c.oz - data.size)) < R + 30) for (const o of (c.line ??= lineOf(c))) { // laid out when the player comes near: farther away nobody sees them
@@ -76,8 +76,8 @@ export function createPlots(ctx, terrain, data, streets) {
   }
   return {
     meshes, flush,
-    /** c: the chunk of the city data; the streets around it must be known. */
-    addChunk(key, c) { chunks.set(key, { ox: c.ox, oz: c.oz, d: data.read(c), line: null }); dirty = true; },
+    /** c: the chunk of the city data. */
+    addChunk(key, c) { chunks.set(key, { ox: c.ox, oz: c.oz, c, d: data.read(c), line: null }); dirty = true; },
     removeChunk(key) { chunks.delete(key); dirty = true; },
     update(p) { if (dirty || Math.hypot(p.x - lx, p.z - lz) > R * .12) flush(p); },
   };

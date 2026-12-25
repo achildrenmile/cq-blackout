@@ -325,7 +325,7 @@ export async function loadCity(ctx, terrain) {
   const CLOSE = low ? 200 : 420, NEAR_FIRST = low ? 200 : 480; // full road profile and wall contact strips only this near
   // One chunk in small steps: it yields every few houses and roads, so the caller decides how much of a frame it takes. Only one is under way at a time, they share their lists.
   function* load(key, c, d0) {
-    const d = data.read(c), g = new THREE.Group(), old = live.get(key), close = g.userData.close = d0 < CLOSE; streets.around(c); yield;
+    const d = data.read(c), g = new THREE.Group(), old = live.get(key), close = g.userData.close = d0 < CLOSE; streets.around(c, !close); yield;
     const houses = g.userData.houses = old ? old.userData.houses : yield* buildBuildings(d.buildings); yield; const roads = yield* buildRoads(d.roads, d.buildings, close); for (const m of [houses, roads]) if (m) g.add(m);
     if (!old) { yield; props.addChunk(key, c, d); plots.addChunk(key, c); }
     group.add(g); live.set(key, g); if (old) { old.traverse((o) => o.geometry?.dispose()); group.remove(old); }
