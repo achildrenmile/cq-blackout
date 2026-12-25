@@ -315,6 +315,7 @@
   .cq-ui .antenna { display: none; }
   .cq-ui .radio { padding-top: 8px; }
   .cq-ui .radio header { position: absolute; z-index: 1; top: 7px; right: 14px; }
+  .cq-ui .radio-text[data-from=me], .cq-ui .radio-text[data-from=them] { padding: 3px 9px; max-width: 100%; }
   .cq-ui .radio header :is(.dev, .dev-icon) { display: none; } .cq-ui .dev-line { display: block; font-size: 13px; line-height: 16px; margin: 0 0 2px; color: var(--dev); }
   .cq-ui .modes .group p { margin-bottom: 4px; line-height: 14px; } .cq-ui .modes button { min-height: 44px; padding: 3px 2px; line-height: 1.15; } .cq-ui .radio-text { font-size: 15px; line-height: 1.3; } .cq-ui .messages button { min-height: 44px; padding: 5px 12px; } .cq-ui .radio .display { padding: 7px 11px; } .cq-ui .meter { line-height: 16px; }
   .cq-ui .radio .display { margin-right: 46px; }
