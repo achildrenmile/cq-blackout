@@ -29,6 +29,11 @@ export function createPost(renderer, quality) {
   if (!pick.fragmentShader.includes('vec4(safe(')) console.warn('bloom shader changed, broken pixels are not caught');
   return {
     rt,
+    /** Hands the shaders over before the first picture; they compile while the world is built. */
+    compile() {
+      const glow = new THREE.Scene(), last = new THREE.Scene(), eye = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), plane = new THREE.PlaneGeometry(2, 2); for (const m of [pick, ...bloom.separableBlurMaterials, bloom.compositeMaterial, bloom.blendMaterial]) glow.add(new THREE.Mesh(plane, m)); last.add(new THREE.Mesh(plane, quad.material));
+      renderer.setRenderTarget(bloom.renderTargetBright); renderer.compile(glow, eye); renderer.setRenderTarget(null); renderer.compile(last, eye);
+    },
     resize() { renderer.getDrawingBufferSize(size); if (rt.width !== size.x || rt.height !== size.y) { rt.setSize(size.x, size.y); bloom.setSize(size.x, size.y); } },
     begin() { renderer.setRenderTarget(rt); },
     end() { bloom.render(renderer, null, rt); renderer.setRenderTarget(null); quad.render(renderer); },

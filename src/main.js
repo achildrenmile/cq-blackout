@@ -78,7 +78,7 @@ async function boot() {
   const resize = () => { renderer.setSize(innerWidth, innerHeight, false); post?.resize(); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 78 : 68; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize); resize();
 
-  mark('start');
+  mark('start'); post?.compile();
   const weather = createWeather({ onChange: (e) => bus.emit('weather', e) }), sky = createSky(ctx), terrain = await loadTerrain(ctx); ctx.heightAt = terrain.heightAt; ui.setLoading(0.15);
   mark('terrain');
   const city = await loadCity(ctx, terrain); ui.setLoading(0.35);
@@ -91,7 +91,8 @@ async function boot() {
   const spots = { ...PLACES, leuchtturm: { ...PLACES.leuchtturm, x: site.front.x, z: site.front.z } }; // where people meet, not the middle of the house
   const start = site.world(0.2, 18.5), begin = () => player.place(start.x, start.z, site.yaw + 0.1);
   begin();
-  let ahead = false; await city.prime(player.pos, (p) => { ui.setLoading(0.5 + p * 0.3); if (!ahead) { ahead = true; compileAhead(renderer, scene, camera, post); } }); // the first houses are there, and with them every material
+  let ahead = 0; compileAhead(renderer, scene, camera, post);
+  await city.prime(player.pos, (p) => { ui.setLoading(0.5 + p * 0.3); if (ahead < 1 && city.group.children.length || ahead < 2 && p > 0.6) { ahead++; compileAhead(renderer, scene, camera, post); } }); // again with the first houses and streets, and once more for what came later
 
   mark('chunks');
   // Radio: real paths over the real terrain
