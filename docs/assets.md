@@ -100,3 +100,16 @@ Change: normal X and Y in red and green, displacement or brightness (stretched t
 | Licence | CC0 1.0, https://polyhaven.com/license |
 | Downloaded | 2026-12-24 |
 | Used in | `public/data/tx_twigs.webp` (cropped, 768 px) |
+
+## What grows and parks in the game: sources
+
+Only facts were taken from these pages, no pictures and no files. Checked on 2026-12-25. Trees, grass, leaves and parked cars are built in code (`src/world/trees.js`, `grass.js`, `cars.js`), MIT like the rest.
+
+| Subject | What the source says | Source |
+|---|---|---|
+| Woods on the Kreuzbergl | near-natural wood, by site: Scots pine, beech with fir and spruce, beech, oak with hornbeam; meadows and ponds in between | City of Klagenfurt, "Natur in Klagenfurt: Stadtwälder", https://www.klagenfurt.at/fileadmin/user_upload/Stadt_Klagenfurt/01-StadtSERVICE/Klima-Umwelt/Infomaterial/Natur_und_Umwelt/Natur-in-Klagenfurt_Stadtwaelder_Netz.pdf |
+| The same, by aspect | wood type depends on the aspect; spruce and Scots pine dominate the managed stands | https://austria-forum.org/af/AustriaWiki/Kreuzbergl |
+| Number plate | white, black letters, red-white-red lines at top and bottom, blue field on the left, K = Klagenfurt (city); the letter Q is never issued | https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Austria |
+| Car colours | 2023: grey 33 %, black 23 %, white 17 %, red 10 %, blue 10 % | Statistik Austria, reported by https://orf.at/stories/3349620/ |
+
+Our own assumptions, not confirmed by a source: which street and garden trees stand in Klagenfurt (lime, maple, birch and fruit trees are used; no public tree register was found), the birches in the wood, the colours per month, and the shares of the car body types. No larches: the sources do not list them for the Kreuzbergl. Every plate in the game has a Q, so none can be a real one, and it has no coat of arms.

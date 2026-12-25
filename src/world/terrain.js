@@ -3,7 +3,7 @@ import { climate } from '../core/climate.js';
 import { parseTerrain } from './terrain-data.js';
 import { NOISE_GLSL } from './glsl.js';
 import { loadLook } from './look-materials.js';
-import { groundGLSL, groundUniforms } from './look-ground.js';
+import { groundGLSL, groundUniforms, setLand } from './look-ground.js';
 
 const BASE = import.meta.env.BASE_URL;
 const TILE = 20; // grid cells per tile
@@ -29,6 +29,7 @@ export async function loadTerrain(ctx) {
   const lcSize = (t.bounds.maxX - x0) / cv.width;
   const coverAt = (x, z) => cover[Math.min(cv.width - 1, Math.max(0, ((x - x0) / lcSize) | 0)) + cv.width * Math.min(cv.height - 1, Math.max(0, ((z - z0) / lcSize) | 0))];
 
+  setLand(cover, cv.width, cv.height, x0, z0, lcSize);
   const mat = new THREE.MeshStandardMaterial({ map, roughness: 0.92, metalness: 0 });
   mat.onBeforeCompile = (s) => {
     groundUniforms(s);

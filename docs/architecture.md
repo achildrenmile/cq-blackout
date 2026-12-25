@@ -89,3 +89,10 @@ Way, collision and panels
 - With a licence 2 m reaches the dispatch centre from the yard. Whenever the first call gets through without the hill, the story takes another way (`forAll`): the insulin is on its way at once, and the node goes up the hill for everybody without a licence.
 - `src/story/station.js` holds the contacts of the station (repeater, DMR, SSB, QO-100, CW, JS8, Winlink, APRS, RTTY, SSTV), `src/world/station.js` leads through them. They are optional, go to the logbook (`story.contact`) and are counted in the summary. In a thunderstorm the antennas are unplugged.
 - `station:signal {signal, morse}` lets `audio.signal()` play what the receiver hears; all of it is synthesised.
+
+## Trees, grass, parked cars
+
+- `src/world/trees.js`: broadleaf trees and pines, bark, the foliage texture, and `banded()`: near and far versions swap pixel by pixel at a distance the shader measures, so lists may be a few metres out of date. `props.js` decides what grows where (`KINDS`, `tree()`): the mix of the Kreuzbergl by aspect, garden trees elsewhere.
+- `src/world/grass.js`: tufts in a ring around the player, each with a fixed place in the world; the noise is the one of `glsl.js`, so they stand where the shader paints grass. No tufts in winter, on roads, pavements, in the yard or in houses.
+- `src/world/cars.js`: parked cars, four body shapes, near and far version, contact shadow. Sources of the facts: `docs/assets.md`.
+- `look-ground.js`: `setLand()` tells the shader where the wood is; there the ground is litter, needles and moss instead of grass.
