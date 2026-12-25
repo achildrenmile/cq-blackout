@@ -10,6 +10,7 @@
 //   helpReady(),              optional: false while the vehicle is still on its way (90 s at most)
 // }
 import { climate } from '../core/climate.js';
+import { HANDHELD, OPERATORS, operatorOf } from '../radio/operators.js';
 import { toLocal } from '../core/geo.js';
 import { DIALOGS, FIELDS, NAMES, REQUESTS, SUMMARY } from './day1-content.js';
 
@@ -27,7 +28,7 @@ const clone = (v) => JSON.parse(JSON.stringify(v));
 
 function fresh() {
   return {
-    v: 1, state: 'intro', started: false, elapsed: 0, mode: 'pmr', text: '', battery: 100,
+    v: 1, state: 'intro', operator: 'free', forAll: false, contacts: [], started: false, elapsed: 0, mode: 'pmr', text: '', battery: 100,
     modal: null, queue: [], timers: [],
     req: Object.fromEntries(Object.keys(REQUESTS).map((id) => [id, { status: 'new', values: {}, asked: [], slipped: false }])),
     tx: { id: null, phase: 'idle', busy: false, heard: null, hint: null },
@@ -68,6 +69,8 @@ export function createDay1(api) {
     return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   };
   const toast = (text) => bus.emit('toast', { text });
+  const modes = () => OPERATORS[s.operator].modes;
+  const talking = () => s.mode !== 'mesh'; // voice radio, not text
   function log(from, to, text, status) {
     const entry = { time: clock(), from, to, text, status };
     s.log.push(entry);
@@ -109,12 +112,12 @@ export function createDay1(api) {
       intro: () => ({ text: 'Hör zu, was Gerti sagt' }),
       request: () => ({ text: 'Sprich mit Frau Moser', target: { ...target('leuchtturm', 'Frau Moser'), ...api.spot?.('moser') } }),
       compose: () => ({ text: 'Schreib die Meldung' }),
-      send1: () => ({ text: 'Ruf die Leitstelle' }),
+      send1: () => ({ text: s.forAll ? 'Hör zu, was Gerti sagt' : 'Ruf die Leitstelle' }),
       advice: () => ({ text: 'Hör zu, was Gerti rät' }),
       climb: () => ({ text: 'Bring den Node auf den Kreuzbergl', target: target('kreuzbergl', 'Kreuzbergl') }),
       place: () => ({ text: 'Stell den Node auf', target: target('kreuzbergl', 'Kreuzbergl') }),
       return: () => ({ text: 'Geh zurück zum Leuchtturm oder sende von unterwegs', target: target('leuchtturm', 'Leuchtturm Mitte') }),
-      send2: () => ({ text: s.mode === 'mesh' || s.relay ? 'Sende an die Leitstelle: Insulin für Karl Moser' : 'Schalt auf Mesh und sende: Insulin für Karl Moser' }),
+      send2: () => ({ text: s.mode === 'mesh' || s.relay || s.operator === 'ham' ? 'Sende an die Leitstelle: Insulin für Karl Moser' : 'Schalt auf Mesh und sende: Insulin für Karl Moser' }),
       dispatch: () => {
         if (!next) return { text: 'Bleib am Funk' };
         return s.fails && !s.linked && !s.relay ? { ...send(next), target: target('kreuzbergl', 'Kreuzbergl') } : send(next);
@@ -131,7 +134,7 @@ export function createDay1(api) {
       id: f.id, label: f.label, sent: labelOf(tx.id, f.id, s.req[tx.id].values[f.id]), heard: tx.heard[f.id], hint: tx.hint === f.id,
     }));
     bus.emit('radio:state', {
-      mode: s.mode, quality, busy: tx.busy, text: s.text,
+      mode: s.mode, modes: modes(), quality, busy: tx.busy, text: s.text,
       needed: ['send1', 'send2', 'dispatch'].includes(s.state) && (tx.phase !== 'idle' || ready().length > 0) && !(s.state === 'send1' && s.timers.some((t) => t.action === 'advice')),
       phase: tx.phase, battery: Math.round(s.battery), current: tx.id ?? ready()[0] ?? null, readback: rows || null,
       messages: Object.keys(REQUESTS).filter((id) => !['new', 'compose'].includes(s.req[id].status))
@@ -181,7 +184,7 @@ export function createDay1(api) {
   // ---- states -----------------------------------------------------------
   function enter(state) {
     // A direct path can deliver the insulin early: never fall back behind `dispatch` after that.
-    if (s.req.insulin.status === 'done' && STATES.indexOf(state) < STATES.indexOf('dispatch')) state = 'dispatch';
+    if (s.req.insulin.status === 'done' && STATES.indexOf(state) < STATES.indexOf('dispatch') && !(s.forAll && ['climb', 'place'].includes(state))) state = 'dispatch';
     s.state = state;
     objective();
     if (state === 'climb') { after(T.blankets, 'blankets'); if (isNear('kreuzbergl')) enter('place'); }
@@ -189,7 +192,7 @@ export function createDay1(api) {
     if (state === 'arrival') { s.arrivalAt = s.elapsed; }
     if (state === 'done') {
       const { questions, corrections, noPath } = s.stats;
-      bus.emit('end', { summary: { ...clone(SUMMARY), time: clock(), stats: { delivered: 3, questions, corrections, noPath } } });
+      bus.emit('end', { summary: { ...clone(SUMMARY), time: clock(), stats: { delivered: 3, questions, corrections, noPath, contacts: s.contacts.length } } });
     }
     radio();
   }
@@ -214,6 +217,7 @@ export function createDay1(api) {
     goClimb() { enter('climb'); },
     goSend2() { enter('send2'); },
     goReturn() { enter('return'); },
+    goDispatch() { enter('dispatch'); },
     writeBlankets() { compose('blankets'); },
     writeLift() { compose('lift'); },
     relayOn() { s.relay = true; s.fails = 0; if (['climb', 'place', 'return'].includes(s.state)) enter('send2'); radio('Gerti hört mit und gibt weiter.'); },
@@ -225,7 +229,7 @@ export function createDay1(api) {
     finish() { enter('done'); },
 
     // timers
-    advice() { if (s.state === 'send1') { enter('advice'); say('advice'); } },
+    advice() { if (s.state === 'send1' && s.req.insulin.status !== 'done') { enter('advice'); say('advice'); } },
     blankets() {
       if (s.req.blankets.status !== 'new' || !['climb', 'place', 'return', 'send2'].includes(s.state)) return;
       if (s.tx.phase !== 'idle' || s.modal || s.placing) after(3, 'blankets'); else say('blankets');
@@ -243,14 +247,14 @@ export function createDay1(api) {
         log(NAMES.player, NAMES.mentor, 'Node am Kreuzbergl läuft', 'verbunden');
         s.text = 'Bereit.';
         refresh();
-        if (s.state === 'place' || s.state === 'climb') say('placed'); else { toast('Der Node läuft.'); objective(); }
+        if (s.state === 'place' || s.state === 'climb') say(s.forAll ? 'placedAll' : 'placed'); else { toast('Der Node läuft.'); objective(); }
       } else if (++s.placeFails >= FAILS_UNTIL_RELAY) say('relay');
       else say('placeFail');
     },
     txCall() {
       if (!check()) return;
       s.tx.phase = 'message';
-      radio(s.mode === 'pmr' ? '„Hier Leitstelle. Senden Sie Ihre Meldung, kommen.“' : 'Leitstelle: „Wir lesen mit. Bitte Meldung senden.“');
+      radio(talking() ? '„Hier Leitstelle. Senden Sie Ihre Meldung, kommen.“' : 'Leitstelle: „Wir lesen mit. Bitte Meldung senden.“');
     },
     txMessage() {
       if (!check()) return;
@@ -286,9 +290,9 @@ export function createDay1(api) {
     s.stats.noPath += 1;
     // A readback survives one dropout; after that the message starts over with a new call.
     if (tx.phase !== 'readback' || s.fails > 1) { tx.phase = 'idle'; tx.id = null; tx.heard = null; }
-    log(NAMES.player, NAMES.leitstelle, `Ruf über ${s.mode === 'pmr' ? 'PMR' : 'Mesh'}`, 'keine Antwort');
-    let text = s.mode === 'pmr' ? 'Nur Rauschen. Keine Antwort.' : 'Nicht zugestellt. Keine Bestätigung.';
-    if (s.linked && s.mode === 'pmr') text += ' Der Node arbeitet mit Mesh, schalt um.';
+    log(NAMES.player, NAMES.leitstelle, `Ruf über ${HANDHELD[s.mode].name}`, 'keine Antwort');
+    let text = talking() ? 'Nur Rauschen. Keine Antwort.' : 'Nicht zugestellt. Keine Bestätigung.';
+    if (s.linked && talking()) text += ' Der Node arbeitet mit Mesh, schalt um.';
     radio(text);
     if (s.state === 'send1') after(T.noise, 'advice');
     else if (['send2', 'return', 'dispatch'].includes(s.state) && s.fails >= FAILS_UNTIL_RELAY) say('relay');
@@ -314,8 +318,10 @@ export function createDay1(api) {
     log(NAMES.player, NAMES.leitstelle, messageText(id), 'bestätigt');
     radio(`Leitstelle: „Meldung angenommen, ${time}.“`);
     bus.emit('help:dispatched', { requestId: id });
-    if (id === 'insulin' && s.state !== 'dispatch') enter('dispatch');
+    s.forAll ||= id === 'insulin' && s.operator === 'ham' && s.state === 'send1' && !s.linked;
+    if (id === 'insulin' && s.state !== 'dispatch' && !s.forAll) enter('dispatch');
     say(DISPATCH_DIALOG[id]);
+    if (id === 'insulin' && s.forAll) { objective(); say('nodeForAll'); }
   }
   function send(messageId) {
     const { tx } = s;
@@ -330,7 +336,7 @@ export function createDay1(api) {
     tx.id = id;
     tx.phase = 'call';
     if (s.state === 'return') enter('send2');
-    transmit('txCall', s.mode === 'pmr' ? '„Leitstelle von Funkbrücke 7, kommen.“' : 'An Leitstelle: „Funkbrücke 7 hat eine Meldung.“');
+    transmit('txCall', talking() ? '„Leitstelle von Funkbrücke 7, kommen.“' : 'An Leitstelle: „Funkbrücke 7 hat eine Meldung.“');
   }
   function answerReadback(ok) {
     const { tx } = s;
@@ -340,7 +346,7 @@ export function createDay1(api) {
       s.req[tx.id].missed = true;
       radio();
       say('missedSlip');
-    } else if (ok) transmit('txAck', s.mode === 'pmr' ? '„Richtig zurückgelesen, kommen.“' : 'Du bestätigst: „Stimmt so.“');
+    } else if (ok) transmit('txAck', talking() ? '„Richtig zurückgelesen, kommen.“' : 'Du bestätigst: „Stimmt so.“');
     else if (slipOpen()) {
       s.req[tx.id].slipped = true;
       s.stats.corrections += 1;
@@ -363,7 +369,7 @@ export function createDay1(api) {
     if (id === 'kreuzbergl') { placeNode(); return; }
     if (id !== 'moser' && id !== 'leuchtturm') return;
     if (s.state === 'request') say(s.req.insulin.asked.length ? 'moserMore' : 'moser');
-    else if (id === 'moser' && !['intro', 'done', 'arrival'].includes(s.state)) say(s.state === 'dispatch' ? 'chatMoserSoon' : 'chatMoser');
+    else if (id === 'moser' && !['intro', 'done', 'arrival'].includes(s.state)) say(s.req.insulin.status === 'done' ? 'chatMoserSoon' : 'chatMoser');
   }
   function arrive(id) {
     s.req[id].status = 'arrived';
@@ -413,12 +419,12 @@ export function createDay1(api) {
       case 'dialog:choice': choose(event.id); break;
       case 'form:submit': submit(event.requestId, event.values); break;
       case 'radio:mode':
-        if ((event.mode === 'pmr' || event.mode === 'mesh') && !s.tx.busy && event.mode !== s.mode) {
+        if (modes().includes(event.mode) && !s.tx.busy && event.mode !== s.mode) {
           s.mode = event.mode;
           if (s.tx.phase === 'message') s.tx = { id: null, phase: 'idle', busy: false, heard: null, hint: null };
           quality = route().quality;
           if (s.state === 'send2') objective();
-          radio(s.tx.phase === 'readback' ? undefined : event.mode === 'pmr' ? 'PMR: Sprechfunk auf kurze Strecke.' : 'Mesh: Text von Gerät zu Gerät.');
+          radio(s.tx.phase === 'readback' ? undefined : HANDHELD[event.mode].about);
         }
         break;
       case 'radio:send': send(event.messageId); break;
@@ -476,6 +482,7 @@ export function createDay1(api) {
 
   function start() {
     s = fresh();
+    s.operator = operatorOf(api.operator?.());
     s.started = true;
     lastClock = '';
     bus.emit('log:reset', {});
@@ -484,12 +491,16 @@ export function createDay1(api) {
   }
   /** The clock moves on without the player waiting, for example on a shortened walk. */
   function pass(minutes) { const d = (minutes * 60) / CLOCK_SPEED; s.elapsed += d; s.arrivalAt += d; }
+  /** A contact over the amateur radio station is in the log once. */
+  function contact(id, from, text) { if (!s.started || s.contacts.includes(id)) return; s.contacts.push(id); log(from, NAMES.player, text, 'Funkkontakt'); }
   /** Plain JSON, safe for localStorage. */
   const snapshot = () => clone(s);
   /** Replays the visible situation on the bus; events carry restored: true for the world. */
   function restore(data) {
     if (data?.v !== 1 || !STATES.includes(data.state) || !data.req || !data.tx) return false;
     s = { ...fresh(), ...clone(data), started: true };
+    s.operator = operatorOf(s.operator); if (!Array.isArray(s.contacts)) s.contacts = [];
+    if (!modes().includes(s.mode)) s.mode = 'pmr';
     lastClock = '';
     bus.emit('log:reset', {});
     for (const e of s.log) bus.emit('log:add', { ...e });
@@ -511,5 +522,5 @@ export function createDay1(api) {
     return () => bus.off(type, fn);
   });
 
-  return { get state() { return s.state; }, start, handle, update, pass, snapshot, restore, dispose() { offs.forEach((f) => f()); } };
+  return { get state() { return s.state; }, get operator() { return s.operator; }, start, handle, update, pass, contact, snapshot, restore, dispose() { offs.forEach((f) => f()); } };
 }

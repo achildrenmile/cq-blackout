@@ -28,8 +28,12 @@ export function createLife(ctx, { site, people, moserAt }) {
 
   // ---- things to do ----------------------------------------------------------
   const say = (speaker, role, lines, label, then) => { mine = true; talking = then ?? (() => {}); bus.emit('dialog', { speaker, role, lines, choices: [{ id: 'world:ok', label }] }); mine = false; };
-  for (const t of ['dialog', 'form:open', 'end']) bus.on(t, () => { if (!mine) talking = null; });
-  bus.on('dialog:choice', ({ id }) => { if (id !== 'world:ok' || !talking) return; const f = talking; talking = null; bus.emit('dialog:close', {}); f(); });
+  let shown = 0;
+  for (const t of ['dialog', 'form:open', 'end']) bus.on(t, () => { shown++; if (!mine) talking = null; });
+  bus.on('dialog:choice', ({ id }) => { if (!id?.startsWith('world:') || !talking) return; const f = talking, was = shown; talking = null; f(id.slice(6)); if (shown === was) bus.emit('dialog:close', {}); }); // one dialog may follow the other without closing in between
+  /** Several answers: pick(id) gets the chosen one. */
+  const ask = (speaker, role, lines, choices, pick) => { mine = true; talking = pick; bus.emit('dialog', { speaker, role, lines, choices: choices.map((c) => ({ id: `world:${c.id}`, label: c.label })) }); mine = false; };
+  let station = null;
   const toast = (text) => bus.emit('toast', { text }), nodeHere = () => room.node.visible;
   const spots = {
     'in:node': { at: [-3.7, -3.75], r: 1.5, label: () => (!nodeHere() ? null : state === 'climb' ? 'Mesh-Node mitnehmen' : 'Mesh-Node ansehen'), run() {
@@ -39,6 +43,7 @@ export function createLife(ctx, { site, people, moserAt }) {
       const J = TALK.jakob, lines = state === 'climb' ? [...(nodeHere() ? J.nodeHere : J.nodeTaken), ...J.climb] : ['intro', 'request', 'dispatch', 'arrival'].includes(state) ? J[state] : J.other;
       say('Jakob', 'helper', lines, 'Danke, Jakob.'); } },
     'in:map': { at: [-3.0, -5.4], r: 1.6, label: () => 'Karte ansehen', run: () => say('Karte am Funktisch', 'notice', ['Jemand hat die Gegend mit Filzstift gezeichnet. Der Kreuzbergl liegt genau zwischen uns und der Leitstelle.', 'Eine blaue Linie geht vom Leuchtturm hinauf und auf der anderen Seite hinunter. Daneben steht: „guter Platz!“'], 'Aha.') },
+    'in:station': { at: [-2.35, -5.0], r: 1.7, label: () => station?.label() ?? null, run: () => station.open(ask) },
     'in:tea': { at: [-6.6, -4.2], r: 1.6, label: () => 'Tee nehmen', run: () => say('Mitzi', 'helper', warmed ? TALK.mitzi.again : TALK.mitzi.tea, 'Danke, das tut gut.', () => { warmed = true; toast(climate.snow ? 'Du wärmst dir die Hände am Häferl.' : 'Der Tee tut gut.'); }) },
     'in:phones': { at: [-10.4, -3.75], r: 1.35, label: () => 'Ladetisch ansehen', run: () => toast('Elf Handys hängen am Generatorstrom. Netz hat keines, aber die Taschenlampe geht wieder.') },
     'in:family': { at: [9.3, -1.2], r: 2.2, label: () => 'Mit der Familie sprechen', run: () => say('Herr Reiter', 'resident', TALK.reiter.family, 'Schlaft gut hier.') },
@@ -46,7 +51,7 @@ export function createLife(ctx, { site, people, moserAt }) {
   bus.on('player:interact', ({ id }) => spots[id]?.run());
   return {
     moser: () => (moser === 'bench' ? W(MOSER_SEAT[0], -1.5) : moser === 'leaving' ? null : moserAt),
-    outside: () => moser === 'yard',
+    outside: () => moser === 'yard', useStation(v) { station = v; },
     get taken() { return taken; }, resume(v) { taken = !!v; back = true; }, // part of the save
     reset() { taken = false; warmed = false; if (moser !== 'yard') seat('yard'); },
     focus(pos, yaw) {

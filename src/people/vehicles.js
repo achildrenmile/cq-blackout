@@ -74,6 +74,7 @@ export function createVehicles(ctx, terrain) {
   // Somebody on the road ahead: brake in time and wait.
   function blockedBy(v, who) {
     if (!who) return false; const s = Math.sin(v.heading), co = Math.cos(v.heading), dx = who.x - v.x, dz = who.z - v.z, ahead = dx * s + dz * co - v.m.noseZ, side = Math.abs(dx * co - dz * s);
+    if (ahead < 0.3 && ahead > -v.m.length - 0.3 && side < v.m.width / 2 + 0.3) return true; // wedged against something: do not push on
 const look = 2.2 + v.speed * 0.6 + (v.speed * v.speed) / (2 * v.spec.dec * 1.6), near = v.m.width / 2 + 0.9; if (ahead > -1 && ahead < look && side < near) return true;
     for (let k = v.m.noseZ; k < v.m.noseZ + look; k += 0.7) { v.path.at(v.s + k, c); if (Math.hypot(c.x - who.x, c.z - who.z) < near + 0.3) return true; } return false; // round the bend too
   }

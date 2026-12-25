@@ -647,8 +647,8 @@
   "voice": "mitzi",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Suppe gibt es auch und bring das Hefferl wieder zurück, gell?",
-  "pitch": 119
+  "pitch": 229,
+  "heard": "Suppe gibt es auch und bring das Hefferl wieder zurück, gell?"
  },
  "mitzi-again-0": {
   "text": "Noch einer? Ist genug da, der Kessel steht am Gas.",
@@ -656,8 +656,8 @@
   "voice": "mitzi",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Noch einer? Ist genug da, der Kessel steht am Gas.",
-  "pitch": 122
+  "pitch": 232,
+  "heard": "Noch einer ist genug da, der Kessel steht am Gas."
  },
  "reiter-family-0": {
   "text": "Daheim hat es nur mehr acht Grad. Da ist es hier richtig gemütlich.",
@@ -681,8 +681,8 @@
   "voice": "mitzi",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Uns geht es gut, danke. Schau lieber bei der Nachbarin.",
-  "pitch": 105
+  "pitch": 211,
+  "heard": "Uns geht es gut. Danke. Schau lieber bei der Nachbarin."
  },
  "door-3": {
   "text": "Wer ist da? … Vom Funk? Gut, dass es euch gibt!",
@@ -710,6 +710,24 @@
   "heard": "Danke fürs Nachschauen. Wir haben genug Decken.",
   "pitch": 278
  },
+ "station-dmr-1": {
+  "text": "Hier Leuchtturm Sankt Veit. Wir haben noch zehn Feldbetten frei. Sagt es der Leitstelle.",
+  "spoken": "Hier Leuchtturm Sankt Veit. Wir haben noch zehn Feldbetten frei. Sagt es der Leitstelle.",
+  "voice": "stveit",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 102,
+  "heard": "Hier Leuchtturm St. White. Wir haben noch zehn Feldbetten frei, sagt es der Leitstelle."
+ },
+ "station-ssb-1": {
+  "text": "Hier ist Wien. Bei uns ist es auch finster. Die Kraftwerke fahren Stück für Stück wieder hoch, aber das dauert.",
+  "spoken": "Hier ist Wien. Bei uns ist es auch finster. Die Kraftwerke fahren Stück für Stück wieder hoch, aber das dauert.",
+  "voice": "wien",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 127,
+  "heard": "Hier ist Wien. Bei uns ist es auch finster. Die Kraftwerke fahren Stück für Stück wieder hoch, aber das dauert."
+ },
  "intro-1-mild": {
   "text": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.",
   "spoken": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.",
@@ -728,6 +746,24 @@
   "pitch": 246,
   "heard": "Frau Moser bleibt inzwischen im Leuchtturm. Der Jakob macht dir einen Tee."
  },
+ "blankets-1-mild": {
+  "text": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten zwanzig Kisten Trinkwasser hierher.",
+  "spoken": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten zwanzig Kisten Trinkwasser hierher.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 118,
+  "heard": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten 20 Kisten Trinkwasser hierher."
+ },
+ "dispatchBlankets-0-mild": {
+  "text": "Das Trinkwasser ist eingeteilt. Zwanzig Kisten gehen mit dem nächsten Fahrzeug zum Leuchtturm Mitte.",
+  "spoken": "Das Trinkwasser ist eingeteilt. Zwanzig Kisten gehen mit dem nächsten Fahrzeug zum Leuchtturm Mitte.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 95,
+  "heard": "Das Trinkwasser ist eingeteilt. 20 Kisten gehen mit dem nächsten Fahrzeug zum Leuchtturm Mitte."
+ },
  "lift-1-mild": {
   "text": "Bei uns im Sonnwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen.",
   "spoken": "Bei uns im Sonnwend-Hof, Stiege zwei, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen.",
@@ -737,6 +773,15 @@
   "pitch": 120,
   "heard": "Bei uns im Sonnenwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen."
  },
+ "arriveBlankets-0-mild": {
+  "text": "Zwanzig Kisten, ich hab nachgezählt. Die Kleinen haben gleich beim Tragen geholfen.",
+  "spoken": "Zwanzig Kisten, ich hab nachgezählt. Die Kleinen haben gleich beim Tragen geholfen.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 115,
+  "heard": "20 Kisten, ich habe nachgezählt. Die Kleinen haben gleich beim Tragen geholfen."
+ },
  "arriveBlankets-1-mild": {
   "text": "Magst einen Tee? Du schaust müde aus.",
   "spoken": "Magst einen Tee? Du schaust müde aus.",
@@ -745,6 +790,15 @@
   "seed": 1,
   "pitch": 123,
   "heard": "Magst einen Tee? Du schaust müde aus."
+ },
+ "insulin-urgency-0-mild": {
+  "text": "So schnell wie möglich. Bis morgen warten geht nicht.",
+  "spoken": "So schnell wie möglich. Bis morgen warten geht nicht.",
+  "voice": "moser",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 258,
+  "heard": "So schnell wie möglich. Bis morgen warten geht nicht."
  },
  "jakob-nodeTaken-0-mild": {
   "text": "Hast den Node? Dann pass auf dich auf, oben ist es stockfinster.",
@@ -772,5 +826,14 @@
   "seed": 1,
   "pitch": 119,
   "heard": "Wir sitzen alle in der Küche und spielen Karten. Alles in Ordnung."
+ },
+ "door-6-mild": {
+  "text": "Danke fürs Nachschauen! Wir haben genug Wasser.",
+  "spoken": "Danke fürs Nachschauen! Wir haben genug Wasser.",
+  "voice": "moser",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 276,
+  "heard": "Danke fürs Nachschauen. Wir haben genug Wasser."
  }
 }

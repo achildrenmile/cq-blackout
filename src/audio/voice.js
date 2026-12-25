@@ -42,7 +42,7 @@ export function createVoice(bus, audio, { lines, load = fetchLine }) {
   });
   // Voice radio: an answer arrives when the transmission ends.
   bus.on('radio:state', (r) => {
-    const answered = busy && !r.busy && r.mode === 'pmr';
+    const answered = busy && !r.busy && r.mode !== 'mesh';
     busy = r.busy;
     if (!answered) return;
     const heard = lines.filter((l) => l.voice === 'leitstelle' && r.text?.includes(l.text)).sort((a, b) => r.text.indexOf(a.text) - r.text.indexOf(b.text));

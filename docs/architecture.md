@@ -36,7 +36,7 @@ State ids in order: `intro` (mentor on the radio), `request` (resident Frau Mose
 
 Bus events
 - game -> UI: `objective {text, target?:{x,z,label}}`, `dialog {speaker, role, lines:[], choices?:[{id,label}]}`, `dialog:close`, `form:open {requestId, fields, facts}`, `radio:state {mode, quality, busy, text}`, `log:add {time, from, to, text, status}`, `toast {text}`, `end {summary}`
-- UI -> game: `dialog:choice {id}`, `form:submit {requestId, values}`, `radio:mode {mode:'pmr'|'mesh'}`, `radio:send {messageId}`, `radio:readback {ok}`, `input:move {x,y}`, `input:look {dx,dy}`, `input:action`, `input:run {on}`, `ui:pause {on}`, `settings {quality, muted}`
+- UI -> game: `dialog:choice {id}`, `form:submit {requestId, values}`, `radio:mode {mode:'pmr'|'mesh'|'cb'|'vhf'|'uhf'}`, `radio:send {messageId}`, `radio:readback {ok}`, `input:move {x,y}`, `input:look {dx,dy}`, `input:action`, `input:run {on}`, `ui:pause {on}`, `settings {quality, muted}`
 - game -> world: `help:dispatched {requestId}`, `help:arrived {requestId}`, `node:placed {x,z}`
 - world -> game: `player:near {id}`, `player:interact {id}`
 Node ids in the network: `leuchtturm`, `leitstelle`, `player`, `kreuzbergl` (after placing).
@@ -73,7 +73,15 @@ Way, collision and panels
 
 ## Season and weather
 
-- `src/core/climate.js`: four seasons and four kinds of weather, chosen on the title screen, saved with the settings, or `?season=summer&weather=storm`. Fixed before the world is built: a new choice loads the page again, so no shader pays for what is not shown.
+- `src/core/climate.js`: four seasons, and for each only the weather Klagenfurt really has in the evening, with its temperature. Chosen on the title screen, saved with the settings, or `?season=summer&weather=storm`. The season is fixed before the world is built: a new choice loads the page again, so no shader pays for what is not shown.
+- `src/core/weather.js`: the weather is alive. "Wechselhaft" (`live`) moves from state to state along the `next` weights of the season; a fixed choice stays. The shared values `air` (cloud, fall, fog, wind, thunder) and the uniform `wetness` drive sky, ground, sound and the temperature next to the clock. Gerti reports a change (`report()` in `story/seasons.js`).
 - The clock starts after dark in every season. `src/story/seasons.js` replaces the sentences that only fit winter; the replacements have their own recordings (`…-mild.mp3`).
-- Without snow `look-ground.js` brings its own `snowAt()` with grass, earth and leaves; `surface({ snow })` ignores snow; broadleaf trees get crowns.
-- The clothes of the people are the same all year.
+- Without snow `look-ground.js` brings its own `snowAt()` with grass, earth and leaves; `surface({ snow })` ignores snow; broadleaf trees get crowns, in spring some with blossom.
+- `src/people/wardrobe.js` dresses the people: hat, scarf and gloves in winter, a scarf in autumn, short sleeves in summer.
+
+## Operators
+
+- `src/radio/operators.js`: without a licence PMR, mesh and CB; with an amateur radio licence also 2 m and 70 cm on the handheld and the station on the radio desk. Chosen on the title screen, or `?operator=ham`; it counts from the next start and stays in the save (`operator`).
+- With a licence 2 m just reaches the dispatch centre from the yard. Then the story takes another way (`forAll`): the insulin is on its way at once, and the node goes up the hill for everybody without a licence.
+- `src/story/station.js` holds the contacts of the station (repeater, DMR, SSB, QO-100, CW, JS8, Winlink, APRS, RTTY, SSTV), `src/world/station.js` leads through them. They are optional, go to the logbook (`story.contact`) and are counted in the summary. In a thunderstorm the antennas are unplugged.
+- `station:signal {signal, morse}` lets `audio.signal()` play what the receiver hears; all of it is synthesised.

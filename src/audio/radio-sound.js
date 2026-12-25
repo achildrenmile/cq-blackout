@@ -6,12 +6,14 @@ export function createRadioSound(bus, audio) {
   bus.on('radio:state', (r) => {
     mode = r.mode;
     if (r.busy && !busy && mode === 'mesh') audio.beep('send');
-    if (!r.busy && busy && mode === 'pmr' && r.phase !== 'idle') hiss(r.quality, 250);
+    if (!r.busy && busy && mode !== 'mesh' && r.phase !== 'idle') hiss(r.quality, 250);
     busy = r.busy;
   });
+  bus.on('station:signal', ({ signal, morse }) => audio.signal(signal, morse));
+  for (const type of ['dialog', 'dialog:close', 'log:reset', 'ui:pause']) bus.on(type, () => audio.signal(null));
   bus.on('door:knock', () => audio.knock());
   bus.on('log:add', (e) => {
-    if (e.status === 'keine Antwort') { if (mode === 'pmr') hiss(0, 1200); else audio.beep('error'); }
+    if (e.status === 'keine Antwort') { if (mode !== 'mesh') hiss(0, 1200); else audio.beep('error'); }
     if (e.status === 'bestätigt' || e.status === 'verbunden') audio.beep('ack');
   });
 }

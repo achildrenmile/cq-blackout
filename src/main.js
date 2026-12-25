@@ -15,9 +15,12 @@ import { createSky } from './world/sky.js';
 import { createSite } from './world/site.js';
 import { createObstacles } from './world/obstacles.js';
 import { createScene } from './world/scene.js';
+import { createStation } from './world/station.js';
 import { createLook } from './world/look.js';
 import { PLACES } from './world/places.js';
 import { createNetwork } from './radio/network.js';
+import { MODES } from './radio/propagation.js';
+import { operatorOf } from './radio/operators.js';
 import { createAudio } from './audio/audio.js';
 import { createRadioSound } from './audio/radio-sound.js';
 import { createVoice } from './audio/voice.js';
@@ -25,6 +28,7 @@ import { voiceLines } from './audio/voice-lines.js';
 import * as day1 from './story/day1-content.js';
 import { TALK, DOORS } from './world/talk.js';
 import { createDay1 } from './story/day1.js';
+import { CONTACTS } from './story/station.js';
 import { createMusic } from './audio/music.js';
 import { createOpening } from './story/opening.js';
 import { createUI } from './ui/ui.js';
@@ -38,11 +42,11 @@ const store = { // private mode or blocked storage must not break the game
 const prefs = store.get('settings') ?? {};
 if (!params.has('q') && LEVELS[prefs.quality]) params.set('q', prefs.quality);
 setClimate(params.get('season') ?? prefs.season, params.get('weather') ?? prefs.weather);
-const LINES = voiceLines({ ...day1, TALK, DOORS }); // all sentences, before the ones for the season are picked
+const LINES = voiceLines({ ...day1, TALK, DOORS, CONTACTS }); // all sentences, before the ones for the season are picked
 dress({ dialogs: day1.DIALOGS, requests: day1.REQUESTS, summary: day1.SUMMARY, TALK, DOORS }, climate.season);
 const quality = pickQuality(params), bus = createBus(), saved = store.get('save');
-let routeOnMap = () => null;
-const ui = createUI(bus, { path: () => routeOnMap(), quality: quality.name, muted: !!prefs.muted, music: prefs.music !== false, season: climate.season, weather: climate.weather, canContinue: !!saved?.story });
+let routeOnMap = () => null, operator = operatorOf(params.get('operator') ?? prefs.operator);
+const ui = createUI(bus, { path: () => routeOnMap(), quality: quality.name, muted: !!prefs.muted, music: prefs.music !== false, season: climate.season, weather: climate.weather, operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: !!saved?.story });
 ui.setLoading(0);
 
 const mark = params.has('test') ? (n) => console.log('boot', n, Math.round(performance.now())) : () => {};
@@ -74,11 +78,12 @@ async function boot() {
   // Radio: real paths over the real terrain
   const net = createNetwork({ groundAt: terrain.heightAt, clutterAt: city.buildingHeightAt });
   net.addNode({ id: 'leuchtturm', ...site.door, h: 2, modes: ['mesh'] }); // box beside the door
-  net.addNode({ id: 'leitstelle', x: PLACES.leitstelle.x, z: PLACES.leitstelle.z, h: city.buildingHeightAt(PLACES.leitstelle.x, PLACES.leitstelle.z) + 8 });
-  const body = () => { const n = net.getNode('player'), p = site.inside > 0.5 ? site.door : player.pos; if (!n || Math.hypot(n.x - p.x, n.z - p.z) > 1.5) net.addNode({ id: 'player', x: p.x, z: p.z, h: 1.6 }); };
-  const story = createDay1({ bus, places: spots, spot: () => { const m = scenery.moser(); return m && { x: m.x, z: m.z }; }, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), hasFocus: () => !!focus(), helpReady: () => scenery.helpReady('insulin'), route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
+  net.addNode({ id: 'leitstelle', x: PLACES.leitstelle.x, z: PLACES.leitstelle.z, h: city.buildingHeightAt(PLACES.leitstelle.x, PLACES.leitstelle.z) + 8, modes: Object.keys(MODES) });
+  const body = () => { const n = net.getNode('player'), p = site.inside > 0.5 ? site.door : player.pos; if (!n || Math.hypot(n.x - p.x, n.z - p.z) > 1.5) net.addNode({ id: 'player', x: p.x, z: p.z, h: 1.6, modes: Object.keys(MODES) }); };
+  const story = createDay1({ bus, operator: () => operator, places: spots, spot: () => { const m = scenery.moser(); return m && { x: m.x, z: m.z }; }, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), hasFocus: () => !!focus(), helpReady: () => scenery.helpReady('insulin'), route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
   const audio = createAudio(), sound = createRadioSound(bus, audio); audio.setMuted(!!prefs.muted);
   const voice = createVoice(bus, audio, { lines: LINES });
+  const station = createStation({ bus, story, weather, air }); scenery.life.useStation(station);
   const music = createMusic(bus, audio); music.set(prefs.music !== false);
   const opening = createOpening(ctx, { site, city, terrain, sky, audio, music, voice, ui, start });
 
@@ -89,7 +94,7 @@ async function boot() {
     audio.unlock(); playing = true; reset(); const s = resume && store.get('save');
     scenery.life.resume(s?.taken); if (climate.weather === LIVE && s?.weather) weather.settle(s.weather); if (s?.player) player.place(s.player.x, s.player.z, s.player.yaw); else begin();
     music.reset();
-    if (s && story.restore(s.story)) return;
+    if (s && story.restore(s.story)) { station.restore(s.story.contacts ?? []); return; }
     playing = false; opening.start().then(() => { playing = true; begin(); story.start(); });
   });
   bus.on('ui:skip', () => opening.skip());
@@ -97,8 +102,8 @@ async function boot() {
   bus.on('ui:pause', ({ on }) => { paused = on; });
   bus.on('end', () => store.drop('save'));
   bus.on('settings', (s) => {
-    store.set('settings', s); audio.setMuted(s.muted); music.set(s.music !== false);
-    if (s.quality !== quality.name || s.season !== climate.season || s.weather !== climate.weather) { save(); for (const k of ['q', 'season', 'weather']) params.delete(k); location.href = location.pathname + (params.size ? '?' + params : ''); }
+    store.set('settings', s); operator = operatorOf(s.operator); audio.setMuted(s.muted); music.set(s.music !== false);
+    if (s.quality !== quality.name || s.season !== climate.season || s.weather !== climate.weather) { save(); for (const k of ['q', 'season', 'weather', 'operator']) params.delete(k); location.href = location.pathname + (params.size ? '?' + params : ''); }
   });
   bus.on('help:arrived', ({ requestId, restored }) => { const v = requestId === 'insulin' && !restored && scenery.cars?.position('insulin'); if (v) player.face(v); }); // see who is there
   bus.on('player:step', () => audio.step(site.inside > 0.4 || terrain.coverAt(player.pos.x, player.pos.z) === 5 ? 'asphalt' : climate.snow ? 'snow' : 'grass'));

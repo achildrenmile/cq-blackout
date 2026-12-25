@@ -10,6 +10,12 @@ const SILENT = 0.0001; // floor for exponential ramps
 const clamp01 = (n) => Math.min(1, Math.max(0, Number(n) || 0));
 const rand = (min, max) => min + Math.random() * (max - min);
 
+const MORSE = { C: '-.-.', Q: '--.-', S: '...', O: '---', K: '-.-' };
+/** Text -> units: positive = tone, negative = pause. One dit is one unit. */
+export function morseUnits(text) {
+  const u = []; for (const word of text.split(' ')) { for (const c of word) { for (const e of MORSE[c]) u.push(e === '-' ? 3 : 1, -1); u[u.length - 1] = -3; } u[u.length - 1] = -7; } return u;
+}
+
 /** opts.context: use an existing (e.g. offline) AudioContext, for tests. */
 export function createAudio(opts = {}) {
   let ctx = null;
@@ -226,6 +232,24 @@ export function createAudio(opts = {}) {
 
   // LoRa heard as audio: eight rising sweeps, two falling, then data symbols, i.e. sweeps that
   // start at a shifted frequency and wrap around. Slowed down and moved into the audible band.
+  // What the shortwave receiver plays: one oscillator whose pitch or loudness is keyed in advance, over some hiss.
+  let signalGain = null;
+  function stopSignal() { if (!signalGain) return; const g = signalGain, t = ctx.currentTime; signalGain = null; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.03); setTimeout(() => g.disconnect(), 400); }
+  function playSignal(kind, morse) {
+    const t0 = ctx.currentTime + 0.15, bed = (signalGain = gain(1, out.master)), g = gain(0, bed), o = ctx.createOscillator(), f = o.frequency; let t = t0;
+    const at = (freq, d) => { f.setValueAtTime(freq, t); t += d; }, key = (on, d) => { g.gain.setTargetAtTime(on ? 0.13 : 0, t, 0.004); t += d; };
+    if (kind === 'cw') { f.value = 640; for (const l of morseUnits(morse)) key(l > 0, Math.abs(l) * 0.085); } else {
+      g.gain.setTargetAtTime(kind === 'voice' ? 0 : 0.07, t0, 0.01);
+      if (kind === 'rtty') while (t < t0 + 3.2) at(Math.random() < 0.5 ? 1275 : 1445, 0.022);
+      else if (kind === 'js8') while (t < t0 + 4) at(1200 + 6.25 * (Math.random() * 8 | 0), 0.16);
+      else if (kind === 'aprs') while (t < t0 + 0.9) at(Math.random() < 0.5 ? 1200 : 2200, 0.004);
+      else if (kind === 'data') while (t < t0 + 1.8) at(700 + 100 * (Math.random() * 16 | 0), 0.012);
+      else if (kind === 'sstv') { at(1900, 0.3); at(1200, 0.03); while (t < t0 + 4.2) { at(1200, 0.012); for (let i = 0; i < 6; i++) at(1500 + Math.random() * 800, 0.03); } } else t += 1.2;
+    }
+    g.gain.setTargetAtTime(0, t, 0.01); o.connect(g); o.start(t0); o.stop(t + 0.2);
+    const n = ctx.createBufferSource(), hiss = gain(0, bed); n.buffer = out.white; n.loop = true; n.connect(filter('bandpass', 1500, 0.6, hiss)); hiss.gain.setTargetAtTime(kind === 'data' || kind === 'aprs' ? 0.02 : 0.05, t0 - 0.1, 0.05); hiss.gain.setTargetAtTime(0, t + 0.3, 0.15); n.start(t0 - 0.1); n.stop(t + 1.5);
+  }
+
   function chirp(t) {
     const low = 700;
     const high = 1900;
@@ -440,6 +464,9 @@ export function createAudio(opts = {}) {
         tone(t, 1000, 0.08);
       }
     },
+
+    /** Received signal of the station: 'cw' (with morse text), 'rtty', 'js8', 'aprs', 'data', 'sstv', 'hf', 'voice'; null stops it. */
+    signal(kind, morse) { if (!running()) return; stopSignal(); if (kind) playSignal(kind, morse); },
 
     /** {generator: 0..1, wind: 0..1, inside: 0..1}; true means 1, missing keys keep their value. */
     ambience(levels = {}) {

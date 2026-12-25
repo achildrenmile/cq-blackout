@@ -46,6 +46,33 @@ export const MODES = {
     qualityRange: [-3, 17], // Game tuning
     relay: true,
   },
+  cb: { // licence-free in Austria: 4 W FM, no repeaters (Fernmeldebuero, FSB-LN)
+    id: 'cb',
+    freqMHz: 27.205,
+    eirp: 36 - 13, // 4 W into a handheld whip that is far too short for 11 m. UNSURE
+    rxGain: -13, // dBi. UNSURE
+    sensitivity: -107, // external noise, not the receiver, sets the limit on 27 MHz. UNSURE
+    qualityRange: [-6, 24],
+    relay: false,
+  },
+  vhf: { // amateur radio, 2 m FM handheld with 5 W
+    id: 'vhf',
+    freqMHz: 145.5,
+    eirp: 37 - 3, // short helical antenna. UNSURE
+    rxGain: -5, // dBi. UNSURE
+    sensitivity: -119,
+    qualityRange: [-6, 24],
+    relay: false,
+  },
+  uhf: { // amateur radio, 70 cm FM handheld with 5 W
+    id: 'uhf',
+    freqMHz: 433.5,
+    eirp: 37 - 1, // UNSURE
+    rxGain: -5, // dBi. UNSURE
+    sensitivity: -119,
+    qualityRange: [-6, 24],
+    relay: false,
+  },
 };
 
 /** Free-space loss in dB, distance in metres. */

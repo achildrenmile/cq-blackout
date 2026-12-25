@@ -10,5 +10,13 @@
  "mitzi": {
   "text": "Da, nimm. Vorsicht, der ist heiß. Suppe gibt es auch. Ist genug da, der Kessel steht am Gas.",
   "made": "Weibliche Stimme. Eine Frau um die 50, deutsche Muttersprachlerin, helle, warme Frauenstimme in hoher Stimmlage. Akzentfreies Hochdeutsch, herzlich, fröhlich und flott. Klare Aussprache."
+ },
+ "villach": {
+  "text": "Hier Leuchtturm Villach. Bei uns ist alles ruhig, und das Wasser läuft. Wenn ihr was braucht, ruft uns.",
+  "made": "Weibliche Stimme. Eine Frau um die 40, deutsche Muttersprachlerin, klare, ruhige Frauenstimme in mittlerer bis hoher Lage. Akzentfreies Hochdeutsch, freundlich und sachlich, flott."
+ },
+ "hamburg": {
+  "text": "Hier ist Hamburg. Bei uns brennt Licht. Wir hören euch und geben eure Nachrichten weiter.",
+  "made": "Weibliche Stimme. Eine junge Frau um die 28, deutsche Muttersprachlerin, helle, freundliche Frauenstimme in hoher Lage. Akzentfreies Hochdeutsch, zuversichtlich, flott."
  }
 }

@@ -30,7 +30,7 @@ The README asks researchers to cite: M. Gonzalez-Franco et al., "The Rocketbox l
 | `dispatcher` | Female_Adult_09 | neckline closed, socks |
 | `firefighter` | Fire_Male_01 | badges and name removed, "FEUERWEHR" |
 | `police` | Security_Female_01 | English text and pistol removed, dark blue, "POLIZEI", gloves |
-| `man1` to `man4` | Male_Adult_03, Male_Adult_04, Delivery_Male_01, Male_Adult_02 | winter clothing, recoloured |
+| `man1` to `man4` | Male_Adult_03, Male_Adult_04, Delivery_Male_01, Male_Adult_02 | winter clothing, recoloured; changed for the other seasons in `src/people/wardrobe.js` |
 | `woman1`, `woman2` | Female_Adult_07, Female_Adult_14 | winter clothing |
 
 Animations (`anims.bin`), each as `m_` and `f_`: `walk_neutral`, `idle_neutral_01`, `idle_look_around_01`, `gestic_talk_neutral_01`. The carry pose is our own (inverse kinematics), as are beanies, scarves, box and all lettering.
@@ -47,7 +47,7 @@ Ambulance, fire engine and passenger car are built in code (`src/people/vehicle-
 
 ## Voices: Kyutai Pocket TTS and Qwen3-TTS
 
-Generated offline on 2026-12-24 with `tools/voice/generate.py`; the game ships only the finished audio files `public/voice/*.mp3`, no model.
+Generated offline on 2026-12-24 and 25 with `tools/voice/generate.py`; the game ships only the finished audio files `public/voice/*.mp3`, no model.
 
 | | |
 |---|---|
@@ -63,8 +63,10 @@ Generated offline on 2026-12-24 with `tools/voice/generate.py`; the game ships o
 | Leitstelle | `peter_yearsley` | Voice-Zero, from LibriVox, CC0 |
 | Herr Petek | `bill_boerst` | Voice-Zero, from LibriVox, CC0 |
 | Herr Reiter | `paul` | VCTK corpus, speaker p259, CC BY 4.0 |
+| Station in Wien | `stuart_bell` | Voice-Zero, from LibriVox, CC0 |
+| Leuchtturm St. Veit | `michael` | VCTK corpus, speaker p360, CC BY 4.0 |
 
-Gerti, Frau Moser and Mitzi speak with Qwen3-TTS (Alibaba, Apache 2.0, `Qwen3-TTS-12Hz-0.6B-Base`), since the library voices had a foreign accent in German. Their voices belong to nobody: `tools/voice/design.py` invented them from the descriptions in `tools/voice/voices.json` (`Qwen3-TTS-12Hz-1.7B-VoiceDesign`).
+Gerti, Frau Moser, Mitzi and the stations in Villach and Hamburg speak with Qwen3-TTS (Alibaba, Apache 2.0, `Qwen3-TTS-12Hz-0.6B-Base`), since the library voices had a foreign accent in German. Their voices belong to nobody: `tools/voice/design.py` invented them from the descriptions in `tools/voice/voices.json` (`Qwen3-TTS-12Hz-1.7B-VoiceDesign`).
 
 Compared and not used: Piper `thorsten-high` and `kerstin-medium` (CC0, clearly more misheard words).
 

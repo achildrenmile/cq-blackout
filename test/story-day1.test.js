@@ -10,7 +10,7 @@ const HOME = { x: 0, z: 0 };
 const OUT = ['objective', 'dialog', 'dialog:close', 'form:open', 'radio:state', 'log:add', 'log:reset', 'toast', 'end', 'clock', 'help:dispatched', 'help:arrived', 'node:placed'];
 
 /** Fake game: mesh reaches the dispatch centre once the node stands (unless told otherwise). */
-function game({ route, before } = {}) {
+function game({ route, before, operator } = {}) {
   const bus = createBus();
   const g = { bus, pos: { ...HOME }, node: null, events: [], dialog: null, form: null, radio: null, end: null, routes: 0 };
   for (const type of OUT) bus.on(type, (data) => g.events.push({ type, data }));
@@ -23,7 +23,7 @@ function game({ route, before } = {}) {
   bus.on('end', (e) => { g.end = e.summary; });
   before?.(g);
   const api = {
-    bus, playerPos: () => g.pos, places: [{ id: 'leuchtturm', ...HOME }, { id: 'kreuzbergl', ...HILL }],
+    bus, operator: () => operator, playerPos: () => g.pos, places: [{ id: 'leuchtturm', ...HOME }, { id: 'kreuzbergl', ...HILL }],
     route: (mode, nodes) => {
       g.routes += 1;
       assert.equal(nodes.length, 2);
@@ -351,4 +351,27 @@ test('content: options contain the answer, choices lead somewhere, targets exist
   until(g, () => g.day.state === 'climb');
   const o = g.events.filter((e) => e.type === 'objective').at(-1).data;
   assert.deepEqual([o.target.x, o.target.z], [HILL.x, HILL.z]);
+});
+
+test('with a licence 2 m gets through at once, the node goes up for the others', () => {
+  const g = game({ operator: 'ham', route: (mode, n, w) => mode === 'vhf' || (mode === 'mesh' && !!w.node) });
+  g.day.start(); until(g, () => g.day.state === 'send1' && !g.dialog);
+  assert.deepEqual(g.radio.modes, ['pmr', 'mesh', 'cb', 'vhf', 'uhf']);
+  g.bus.emit('radio:mode', { mode: 'vhf' }); assert.equal(g.radio.mode, 'vhf');
+  const seen = finish(g);
+  for (const s of ['climb', 'place', 'dispatch', 'arrival']) assert.ok(seen.includes(s), `${s} in ${seen}`);
+  assert.equal(g.day.state, 'done');
+  assert.ok(g.node); assert.equal(g.end.stats.noPath, 0);
+  const said = g.events.filter((e) => e.type === 'dialog').flatMap((e) => e.data.lines).join(' ');
+  assert.match(said, /auch ohne Lizenz/); assert.doesNotMatch(said, /schick das Insulin zuerst/);
+});
+
+test('without a licence amateur bands stay shut, also from an old save', () => {
+  const g = game(); g.day.start(); g.bus.emit('radio:mode', { mode: 'vhf' }); assert.equal(g.radio.mode, 'pmr'); g.bus.emit('radio:mode', { mode: 'cb' }); assert.equal(g.radio.mode, 'cb');
+  const old = g.day.snapshot(); delete old.operator; delete old.contacts; old.mode = 'vhf'; const h = game({ operator: 'ham' }); assert.ok(h.day.restore(old)); assert.equal(h.day.operator, 'free'); assert.equal(h.radio.mode, 'pmr');
+});
+
+test('a contact is logged once and counted at the end', () => {
+  const g = game({ operator: 'ham' }); g.day.start(); g.day.contact('ssb', 'Wien', 'x'); g.day.contact('ssb', 'Wien', 'x');
+  assert.equal(g.events.filter((e) => e.type === 'log:add' && e.data.status === 'Funkkontakt').length, 1); finish(g); assert.equal(g.end.stats.contacts, 1);
 });

@@ -53,7 +53,7 @@ function shrub() { // evergreen bush under snow, waist to shoulder high
 const pack = (P, N, U, C, I) => { const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); g.setIndex(I); return g; };
 function farConifer() {
   const P = [], N = [], U = [], C = [], I = [], H = 13, W = 3.3;
-  for (let k = 0; k < 2; k++) { const a = k * 1.5708, c = Math.cos(a) * W, s = Math.sin(a) * W, b = P.length / 3; for (const [e, y] of [[-1, 0], [1, 0], [1, H], [-1, H]]) { P.push(c * e, y, s * e); N.push(c * e * .12, .8, s * e * .12); U.push(.75 + e * .245, y ? .01 : .99); C.push(.9, .9, .9); } I.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+  for (let k = 0; k < 2; k++) { const a = k * 1.5708, c = Math.cos(a) * W, s = Math.sin(a) * W, b = P.length / 3; for (const [e, y] of [[-1, 0], [1, 0], [1, H], [-1, H]]) { P.push(c * e, y, s * e); N.push(c * e * .12, .8, s * e * .12); U.push(.75 + e * .245, y ? .01 : .99); const l = climate.snow ? .9 : .6; C.push(l, l, l); } I.push(b, b + 1, b + 2, b, b + 2, b + 3); }
   return pack(P, N, U, C, I);
 }
 function broadleaf() {
@@ -99,11 +99,11 @@ function lamp() {
 export function createProps(ctx, terrain, data) {
   const q = ctx.quality.name, HERO = { low: 16, medium: 34, high: 55 }[q], THINGS = { low: 170, medium: 330, high: 560 }[q], R = { low: 130, medium: 260, high: 420 }[q], near = { low: 40, medium: 72, high: 130 }[q], CAP = { low: 1600, medium: 7000, high: 16000 }[q];
   const mat = surface('planks', { vertexColors: true, roughness: .95, side: THREE.DoubleSide, tile: .8 }), carMat = surface('snow', { vertexColors: true, roughness: .35, metalness: .15, snow: .95 });
-  const needle = new THREE.MeshStandardMaterial({ map: spruceTexture(q === 'low'), vertexColors: true, alphaTest: .30, side: THREE.DoubleSide, roughness: 1 });
+  const needle = new THREE.MeshStandardMaterial({ map: spruceTexture(q === 'low'), vertexColors: true, alphaTest: .30, side: THREE.DoubleSide, roughness: 1, color: climate.snow ? '#ffffff' : '#8fa07c' });
   needle.onBeforeCompile = (m) => { m.fragmentShader = m.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n{ float d = length(vViewPosition); if (d < 2.6 && fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.99, 78.23))) * 43758.5) > smoothstep(0.9, 2.6, d)) discard; }').replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); }; // no flip on back faces
   const inst = (g, m, n, shadow) => { const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.castShadow = shadow; o.receiveShadow = true; ctx.scene.add(o); return o; };
   const T = { hero: inst(conifer(q === 'low' ? 15 : 19, q === 'low' ? 6 : 8), needle, 260, true), con: inst(conifer(q === 'low' ? 13 : 15, 6), needle, Math.min(CAP, 2600), true), leaf: inst(broadleaf(), mat, Math.min(CAP, 900), true), far: inst(farConifer(), needle, CAP, false) };
-  const green = climate.snow ? null : inst(crown(q === 'low'), Object.assign(needle.clone(), { map: leafTexture(q === 'low'), alphaTest: .35, onBeforeCompile: needle.onBeforeCompile }), Math.min(CAP, 900), true); if (green) green.instanceMatrix = T.leaf.instanceMatrix; // the same trees
+  const green = climate.snow ? null : inst(crown(q === 'low'), Object.assign(needle.clone(), { color: new THREE.Color('#ffffff'), map: leafTexture(q === 'low'), alphaTest: .35, onBeforeCompile: needle.onBeforeCompile }), Math.min(CAP, 900), true); if (green) green.instanceMatrix = T.leaf.instanceMatrix; // the same trees
   const bushes = inst(shrub(), needle, 1500, true), chunkBushes = new Map(), cars = inst(parkedCar(), carMat, 900, true), lamps = inst(lamp(), mat, 1400, false);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), S = new THREE.Vector3(), chunkCars = new Map(), chunkLamps = new Map(), col = new THREE.Color();
   const paints = ['#7c8288', '#23272c', '#8c1d1d', '#1d3553', '#c9ccd0', '#4d5a4c', '#5b5148'];

@@ -152,6 +152,21 @@ export const DIALOGS = {
       { id: 'back', label: 'Ich geh zuerst zurück zum Leuchtturm.', do: 'goReturn' },
     ],
   },
+  // With a licence the first call already gets through on 2 m. The node is for all the others.
+  nodeForAll: {
+    speaker: G, role: 'mentor',
+    lines: [
+      'Siehst, mit fünf Watt auf zwei Metern kommst grad noch über den Berg. Dafür hast du die Lizenz gemacht.',
+      'Aber der Jakob und die anderen haben keine. Für die brauchen wir den Mesh-Node, den darf jeder benutzen.',
+      'Nimm die Box vom Funktisch und stell sie oben auf den Kreuzbergl.',
+    ],
+    choices: [{ id: 'go', label: 'Ich nehm den Node und geh los.', do: 'goClimb' }],
+  },
+  placedAll: {
+    speaker: G, role: 'mentor',
+    lines: ['Der Node läuft, und die Leitstelle sieht ihn auch. Jetzt kann im Leuchtturm jeder schreiben, auch ohne Lizenz.'],
+    choices: [{ id: 'ok', label: 'Gut. Ich bleib dran.', do: 'goDispatch' }],
+  },
   relay: {
     speaker: G, role: 'mentor',
     lines: ['Du, ich bin inzwischen aufs Parkhausdach hinauf. Von da hör ich dich und die Leitstelle.', 'Sende ganz normal, ich geb alles Wort für Wort weiter. Das heißt Relais und ist ganz üblich.'],

@@ -83,8 +83,11 @@
 .cq-ui .bars i:nth-child(6) { --n: 5; } .cq-ui .bars i:nth-child(7) { --n: 6; } .cq-ui .bars i:nth-child(8) { --n: 7; } .cq-ui .bars i:nth-child(9) { --n: 8; } .cq-ui .bars i:nth-child(10) { --n: 9; }
 .cq-ui .bars i.on { background: var(--accent); }
 .cq-ui .radio-text { margin-top: 8px; min-height: 2.9em; }
-.cq-ui .modes, .cq-ui .segment { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
-.cq-ui .modes button { padding: 6px 12px; line-height: 1.2; }
+.cq-ui .segment { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.cq-ui .modes { display: flex; gap: 6px; }
+.cq-ui .modes button { flex: 1 1 0; }
+.cq-ui .segment small { display: block; font-size: 12px; font-weight: 400; line-height: 1.25; color: var(--muted); }
+.cq-ui .modes button { padding: 6px 2px; line-height: 1.2; }
 .cq-ui .modes small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
 .cq-ui [aria-pressed='true'], .cq-ui [aria-checked='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .cq-ui .messages { display: grid; gap: 6px; }

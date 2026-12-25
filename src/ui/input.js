@@ -48,7 +48,7 @@ export function createInput({ bus, layer, stick, knob, blocked, command, onDevic
     if (blocked()) { if (command('modalKey', e)) e.preventDefault(); return; }
     if (KEYS[e.code] || e.code.startsWith('Shift')) { onDevice('keys'); down.add(e.code); e.preventDefault(); flush(); return; }
     if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest?.('button')) return; // the focused button handles it
-    const cmd = { KeyE: 'action', KeyF: 'action', KeyG: 'skip', KeyJ: 'yes', KeyN: 'no', KeyR: 'radio', KeyL: 'log', KeyM: 'map', KeyT: 'ptt', Space: 'ptt', Digit1: 'pmr', Digit2: 'mesh' }[e.code];
+    const cmd = { KeyE: 'action', KeyF: 'action', KeyG: 'skip', KeyJ: 'yes', KeyN: 'no', KeyR: 'radio', KeyL: 'log', KeyM: 'map', KeyT: 'ptt', Space: 'ptt', Digit1: 'mode1', Digit2: 'mode2', Digit3: 'mode3', Digit4: 'mode4', Digit5: 'mode5' }[e.code];
     if (!cmd) return;
     e.preventDefault();
     if (!e.repeat) command(cmd, true);

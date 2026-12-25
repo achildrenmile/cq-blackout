@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { HANDHELD, OPERATORS, operatorOf } from '../src/radio/operators.js';
+import { MODES } from '../src/radio/propagation.js';
+import { CONTACTS, GROUPS, forecast } from '../src/story/station.js';
+import { createStation } from '../src/world/station.js';
+import { LIVE, setClimate } from '../src/core/climate.js';
+import { createWeather } from '../src/core/weather.js';
+import { createBus } from '../src/core/bus.js';
+import { morseUnits } from '../src/audio/audio.js';
+
+test('licence-free modes are open to everybody, amateur bands only with a licence', () => {
+  assert.deepEqual(OPERATORS.free.modes, ['pmr', 'mesh', 'cb']);
+  for (const m of OPERATORS.free.modes) assert.ok(OPERATORS.ham.modes.includes(m));
+  for (const o of Object.values(OPERATORS)) for (const m of o.modes) assert.ok(MODES[m] && HANDHELD[m]);
+  assert.equal(MODES.cb.relay, false); assert.equal(operatorOf('toString'), 'free'); assert.equal(operatorOf('ham'), 'ham');
+});
+
+test('every contact is in exactly one group and complete', () => {
+  const all = GROUPS.flatMap((g) => g.contacts); assert.deepEqual([...all].sort(), Object.keys(CONTACTS).sort());
+  for (const [id, c] of Object.entries(CONTACTS)) { assert.ok(c.label && c.speaker && c.note && c.signal && c.lines.length, id); if (c.quiz) assert.ok(c.quiz.options.some((o) => o.id === c.quiz.right)); }
+});
+
+test('morse timing', () => assert.deepEqual(morseUnits('CQ'), [3, -1, 1, -1, 3, -1, 1, -3, 3, -1, 3, -1, 1, -1, 3, -7]));
+
+function desk(operator = 'ham') {
+  setClimate('summer', LIVE); const bus = createBus(), air = { thunder: 0 }, log = [], signals = []; bus.on('station:signal', (e) => signals.push(e.signal));
+  const g = { bus, air, log, signals, view: null, station: createStation({ bus, air, weather: createWeather({ random: () => 0.5 }), story: { operator, contact: (id) => log.push(id) } }) };
+  g.ask = (speaker, role, lines, choices, pick) => { g.view = { speaker, lines, choices, pick }; }; g.pick = (id) => { const v = g.view; assert.ok(v.choices.some((c) => c.id === id), `${id} in ${v.choices.map((c) => c.id)}`); g.view = null; v.pick(id); }; return g;
+}
+
+test('every contact can be made and leads back to the menu', () => {
+  const g = desk(); g.station.open(g.ask);
+  for (const group of GROUPS) for (const id of group.contacts) {
+    g.view = null; g.station.open(g.ask); g.pick(group.id); if (group.contacts.length > 1) g.pick(id);
+    if (CONTACTS[id].quiz) { g.pick('sos'); assert.ok(!g.log.includes(id)); g.pick(CONTACTS[id].quiz.right); }
+    g.pick('next'); assert.ok(g.view.choices.length > 1, id); assert.ok(g.log.includes(id));
+  }
+  assert.equal(new Set(g.log).size, Object.keys(CONTACTS).length); assert.ok(g.signals.length >= 10);
+});
+
+test('no antenna in a thunderstorm, no station without a licence', () => {
+  const g = desk(); g.air.thunder = 1; g.station.open(g.ask); assert.match(g.view.lines[0], /abgesteckt/); assert.equal(g.signals.length, 0);
+  g.air.thunder = 0; g.station.open(g.ask); g.pick('voice'); g.air.thunder = 1; g.pick('ssb'); assert.match(g.view.lines[0], /abgesteckt/); assert.equal(g.log.length, 0);
+  assert.equal(desk('free').station.label(), null); setClimate();
+});
+
+test('forecast reads like a teleprinter', () => assert.equal(forecast({ label: 'Schwül', temperature: 23, next: ['Gewitter'] }), '„KLAGENFURT: SCHWÜL, 23 GRAD. SPAETER GEWITTER MOEGLICH.“'));

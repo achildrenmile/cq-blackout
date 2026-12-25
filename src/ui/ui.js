@@ -1,4 +1,5 @@
 // All DOM of the game. Talks to the rest only through the bus.
+import { HANDHELD, OPERATORS } from '../radio/operators.js';
 import { LIVE, SEASONS, weatherChoices } from '../core/climate.js';
 import './ui.css';
 import { h, icon, formatDistance } from './dom.js';
@@ -7,7 +8,7 @@ import { createMap } from './map.js';
 
 const QUALITY = [['low', 'Niedrig'], ['medium', 'Mittel'], ['high', 'Hoch']];
 const HOLD_MS = 450;
-const ROLES = { mentor: 'Funk', dispatch: 'Funk', helper: 'Leuchtturm', resident: '' };
+const ROLES = { mentor: 'Funk', dispatch: 'Funk', helper: 'Leuchtturm', radio: 'Amateurfunk', resident: '' };
 
 /**
  * createUI(bus, { root, quality, muted, canContinue })
@@ -16,7 +17,7 @@ const ROLES = { mentor: 'Funk', dispatch: 'Funk', helper: 'Leuchtturm', resident
  */
 export function createUI(bus, options = {}) {
   const parent = options.root ?? document.body;
-  const settings = { quality: options.quality ?? 'medium', muted: !!options.muted, music: options.music !== false, season: options.season ?? 'winter', weather: options.weather ?? LIVE };
+  const settings = { quality: options.quality ?? 'medium', muted: !!options.muted, music: options.music !== false, season: options.season ?? 'winter', weather: options.weather ?? LIVE, operator: options.operator ?? 'free' };
   const offs = [];
   const on = (type, fn) => { bus.on(type, fn); offs.push(() => bus.off(type, fn)); };
   const st = { player: null, way: null, needed: false, target: null, node: null, radio: null, started: false, open: null, story: null, pause: false, title: true, end: false, radioOpen: false, devTouch: matchMedia('(pointer: coarse)').matches };
@@ -50,7 +51,7 @@ export function createUI(bus, options = {}) {
 
   // ---- radio ------------------------------------------------------------
   const modeBtn = (mode, label, sub) => h('button', { type: 'button', 'data-mode': mode, onclick: (e) => { e.currentTarget.blur(); bus.emit('radio:mode', { mode }); } }, label, h('small', {}, sub));
-  const modes = h('div', { class: 'modes', role: 'group', 'aria-label': 'Betriebsart' }, modeBtn('pmr', 'PMR', 'Sprache'), modeBtn('mesh', 'Mesh', 'Text'));
+  const modes = h('div', { class: 'modes', role: 'group', 'aria-label': 'Betriebsart' }, Object.entries(HANDHELD).map(([id, m]) => modeBtn(id, m.label, m.sub)));
   const bars = Array.from({ length: 10 }, () => h('i'));
   const meterText = h('span', { class: 'meter-text' });
   const meter = h('div', { class: 'meter' }, h('span', { class: 'bars', 'aria-hidden': 'true' }, bars), meterText);
@@ -98,7 +99,7 @@ export function createUI(bus, options = {}) {
   function renderRadio() {
     const r = st.radio;
     if (!r) return;
-    for (const b of modes.children) { b.setAttribute('aria-pressed', String(b.dataset.mode === r.mode)); b.disabled = !!r.busy; }
+    for (const b of modes.children) { b.setAttribute('aria-pressed', String(b.dataset.mode === r.mode)); b.disabled = !!r.busy; b.hidden = !(r.modes ?? ['pmr', 'mesh']).includes(b.dataset.mode); }
     const q = Math.max(0, Math.min(1, r.quality ?? 0));
     const lit = Math.round(q * 10);
     bars.forEach((b, i) => b.classList.toggle('on', i < lit));
@@ -181,7 +182,9 @@ export function createUI(bus, options = {}) {
   const seasonGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Jahreszeit' }, Object.entries(SEASONS).map(([id, s]) => btn(s.label, () => rebuild({ season: id, weather: weatherChoices(id).some(([w]) => w === settings.weather) ? settings.weather : LIVE }))));
   const weatherGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wetter' }, weatherChoices(settings.season).map(([id, label]) => btn(label, () => rebuild({ weather: id }))));
   const rebuild = (change) => { if (startBtn.disabled || Object.entries(change).every(([k, v]) => settings[k] === v)) return; ui.setLoading(0); setSettings(change); };
-  const setup = h('div', { class: 'setup' }, h('span', {}, 'Jahreszeit'), seasonGroup, h('span', {}, 'Wetter'), weatherGroup);
+  // Who you are changes the story from the next start on, not the world.
+  const operatorGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wer funkt' }, Object.entries(OPERATORS).map(([id, o]) => btn(h('span', {}, o.label, h('small', {}, o.sub)), () => setSettings({ operator: id }))));
+  const setup = h('div', { class: 'setup' }, h('span', {}, 'Du funkst'), operatorGroup, h('span', {}, 'Jahreszeit'), seasonGroup, h('span', {}, 'Wetter'), weatherGroup);
   const titleCredits = h('div', { class: 'sheet', hidden: true });
   const title = overlay('title', 'CQ Blackout', h('div', { class: 'title-inner' }, morse, h('h1', {}, 'CQ Blackout'), h('p', { class: 'tagline' }, 'Funk, bis die Lichter wieder angehen'),
     loadText, h('div', { class: 'stack' }, continueBtn, startBtn, btn('Quellen und Hinweise', () => showCredits(titleCredits))), setup, h('p', { class: 'legal' }, ...legal())), titleCredits);
@@ -275,6 +278,7 @@ export function createUI(bus, options = {}) {
   }
   function renderSettings() {
     [...qualityGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(QUALITY[i][0] === settings.quality)));
+    [...operatorGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(OPERATORS)[i] === settings.operator)));
     [...seasonGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(SEASONS)[i] === settings.season)));
     [...weatherGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(weatherChoices(settings.season)[i]?.[0] === settings.weather)));
     muteBtn.textContent = settings.muted ? 'Ton einschalten' : 'Ton ausschalten';
@@ -294,8 +298,8 @@ export function createUI(bus, options = {}) {
     st.title = false;
     st.started = true;
     sync();
-    if (!st.devTouch && resume) input.lock();
     bus.emit('ui:start', { continue: resume });
+    if (!st.devTouch && resume && !st.radioOpen && !blocked()) input.lock(); // a restored radio or dialog needs the mouse
   }
   function restart() {
     const paused = st.pause;
@@ -428,7 +432,7 @@ export function createUI(bus, options = {}) {
       case 'ptt': if (arg && !st.radioOpen && !blocked()) toggleRadio(true); else press(arg); break;
       case 'yes': case 'no': if (st.radioOpen && st.radio?.phase === 'readback' && !st.radio.busy) bus.emit('radio:readback', { ok: name === 'yes' }); break;
       case 'skip': if (!blocked() && st.way?.skip) bus.emit('travel:skip', {}); break;
-      case 'pmr': case 'mesh': if (st.radioOpen) bus.emit('radio:mode', { mode: name }); break;
+      case 'mode1': case 'mode2': case 'mode3': case 'mode4': case 'mode5': { const mode = st.radio?.modes?.[name.at(-1) - 1]; if (st.radioOpen && mode) bus.emit('radio:mode', { mode }); break; }
       case 'lockLost': if (!blocked()) setPause(true); break;
       case 'escape': {
         const sheet = [titleCredits, pauseCredits, endCredits].find((s) => !s.hidden && s.offsetParent !== null);
@@ -514,7 +518,7 @@ export function createUI(bus, options = {}) {
     const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
     endBox.replaceChildren(h('header', {}, h('h2', {}, s.title), h('span', {}, `Tag 1, ${s.time} Uhr`)),
       h('div', { class: 'scroll' }, h('ul', { class: 'done' }, s.lines.map((l) => h('li', {}, l))),
-        stats && h('p', { class: 'stats' }, `${stats.delivered} Meldungen durchgebracht, ${count(stats.corrections, 'Fehler', 'Fehler')} beim Zurücklesen berichtigt, ${count(stats.questions, 'Rückfrage', 'Rückfragen')}, ${stats.noPath}-mal nur Rauschen.`),
+        stats && h('p', { class: 'stats' }, `${stats.delivered} Meldungen durchgebracht, ${count(stats.corrections, 'Fehler', 'Fehler')} beim Zurücklesen berichtigt, ${count(stats.questions, 'Rückfrage', 'Rückfragen')}, ${stats.noPath}-mal nur Rauschen.${stats.contacts ? ` ${count(stats.contacts, 'Funkkontakt', 'Funkkontakte')} über Amateurfunk.` : ''}`),
         h('h3', {}, 'Was heute geholfen hat'), h('ul', {}, s.learned.map((l) => h('li', {}, l))), h('p', { class: 'closing' }, s.closing),
         h('p', { class: 'real' }, 'Im echten Notfall: Notruf 112 und den offiziellen Informationen folgen.')),
       h('footer', {}, btn('Quellen und Hinweise', () => showCredits(endCredits)), btn('Noch einmal spielen', restart, 'primary')));

@@ -17,6 +17,11 @@ npm run build    # static files in dist/
 
 Any WebGL 2 browser. PC: WASD, mouse, Shift to run, E action, R radio, T talk, L log, M map, Esc menu. Phone: left thumb walks, right thumb looks. `?q=low|medium|high` forces a graphics level.
 
+## Choose
+
+- **Who you are:** without a licence PMR, LoRa mesh and CB; with an amateur radio licence also 2 m, 70 cm and a station with repeater, DMR, SSB, CW, QO-100 and digital modes.
+- **Season and weather:** all four seasons, with the weather and temperatures of Klagenfurt. It can change while you play.
+
 ## Day 1
 
 A woman at the Leuchtturm needs insulin for her father. You take the request, write the message and call the dispatch centre, but the Kreuzbergl is in the way. Carry a mesh node up the hill, close the gap, pass on three messages, and see help arrive.
