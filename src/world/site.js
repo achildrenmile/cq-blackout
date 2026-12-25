@@ -1,7 +1,7 @@
 import { raw } from '../core/post.js';
 import { climate } from '../core/climate.js';
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { PLACES } from './places.js';
 import { createInterior, buildFront, stoneMaterial } from './interior.js';
@@ -41,18 +41,38 @@ export function createSite(ctx, terrain, city) {
   // Supply tent
   const tx = -9, tz = 6.5, ty = gy(tx, tz);
   for (const x of [-2.5, 2.5]) for (const z of [-2, 2]) parts.push(tube(.04, [tx + x, ty, tz + z], [tx + x, ty + 2.3, tz + z], '#8d9298'));
-  const roof = new THREE.BufferGeometry(); roof.setAttribute('position', new THREE.Float32BufferAttribute([-2.8, 2.25, -2.3, 2.8, 2.25, -2.3, 2.8, 3.3, 0, -2.8, 3.3, 0, -2.8, 2.25, 2.3, 2.8, 2.25, 2.3], 3)); roof.setIndex([0, 3, 2, 0, 2, 1, 4, 5, 2, 4, 2, 3]); roof.computeVertexNormals(); roof.translate(tx, ty, tz); roof.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(12).fill(0), 2));
-  const cloth = new THREE.Mesh(roof, surface('cloth', { color: '#a8a28f', snow: .85, tile: .5, side: THREE.DoubleSide, flatShading: true, emissive: '#ffb36b', emissiveIntensity: .05 })); cloth.castShadow = true; g.add(cloth);
-  parts.push(box(3.6, .07, .8, tx, ty + .78, tz + .4, '#8a6b4a')); for (const x of [-1.6, 1.6]) parts.push(box(.06, .78, .7, tx + x, ty + .39, tz + .4, '#4a4e53'));
+  // Cloth: sags between the tubes, hangs down at the edge. Two slopes, two gables, a scalloped valance.
+  const P = [], U = 2.25, R = 3.3, HX = 2.8, HZ = 2.3, X = 8, NZ = 3, quad = (a, b, c, d) => P.push(...a, ...b, ...c, ...a, ...c, ...d);
+  const sheet = (x, t, s) => { const w = 1 - (Math.abs(x) / HX) ** 2; return [x, U + (R - U) * t - .11 * Math.sin(Math.PI * t) * (1 - (Math.abs(x) / HX) ** 5) - (.07 * (1 - t) + .03 * t) * w + .012 * Math.sin(x * 5.1 + t * 4 + s), s * HZ * (1 - t)]; }, at = (i) => -HX + 2 * HX * i / X;
+  for (const s of [-1, 1]) for (let i = 0; i < X; i++) for (let j = 0; j < NZ; j++) { const a = sheet(at(i), j / NZ, s), b = sheet(at(i + 1), j / NZ, s), c = sheet(at(i + 1), (j + 1) / NZ, s), e = sheet(at(i), (j + 1) / NZ, s); if (s > 0) quad(a, b, c, e); else quad(b, a, e, c); }
+  const hem = (k) => .20 + .05 * Math.abs(Math.sin(k * Math.PI)); // scallops
+  for (const s of [-1, 1]) for (let i = 0; i < 14; i++) { const x0 = -HX + 2 * HX * i / 14, x1 = -HX + 2 * HX * (i + 1) / 14, a = sheet(x0, 0, s), b = sheet(x1, 0, s), lo = (p, k) => [p[0], p[1] - hem(k), p[2] + s * .03]; quad(lo(a, i / 2), lo(b, (i + 1) / 2), b, a); }
+  for (const s of [-1, 1]) for (let i = 0; i < 8; i++) { const z0 = -HZ + 2 * HZ * i / 8, z1 = -HZ + 2 * HZ * (i + 1) / 8, up = (z) => { const p = sheet(s * HX, 1 - Math.abs(z) / HZ, 1); return [p[0], p[1], z]; }, lo = (z, k) => [s * (HX + .02), U - hem(k), z]; quad(lo(z0, i / 2), lo(z1, (i + 1) / 2), up(z1), up(z0)); }
+  const roof = new THREE.BufferGeometry(); roof.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); roof.translate(tx, ty, tz); const smoothRoof = toCreasedNormals(roof, .5); smoothRoof.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(P.length / 3 * 2).fill(0), 2));
+  const cloths = []; for (const [side, snow] of [[THREE.FrontSide, .85], [THREE.BackSide, 0]]) { const cloth = new THREE.Mesh(smoothRoof, surface('cloth', { color: '#b9b3a2', ...(snow ? { snow } : {}), tile: .5, side, emissive: '#ffa95c', emissiveIntensity: .085 })); cloth.castShadow = !!snow; g.add(cloth); cloths.push(cloth); } // snow only on top
+  { const y = ty + U, pipe = (a, b, r = .022) => parts.push(tube(r, a, b, '#8d9298')); pipe([tx - 2.75, ty + R - .06, tz], [tx + 2.75, ty + R - .06, tz]); for (const s of [-1, 1]) { pipe([tx - 2.75, y + .02, tz + s * 2.0], [tx + 2.75, y + .02, tz + s * 2.0]); for (const x of [-2.5, 2.5]) pipe([tx + x, y - .02, tz + s * 2.0], [tx + x, ty + R - .14, tz]); }
+    for (const x of [-1, 1]) for (const s of [-1, 1]) { const px = tx + x * 3.05, pz = tz + s * 2.65; parts.push(tube(.006, [tx + x * 2.5, y, tz + s * 2.0], [px, gy(px, pz) + .02, pz], '#cfc8b4'), tube(.012, [px, gy(px, pz) - .05, pz], [px + x * .05, gy(px, pz) + .12, pz + s * .04], '#6d7277')); }
+    parts.push(tube(.006, [tx, ty + R - .08, tz], [tx, ty + 2.62, tz], '#17191b'), tinted(new THREE.CylinderGeometry(.03, .12, .12, 12, 1, true).translate(tx, ty + 2.58, tz), '#2c2e30')); const bulb = new THREE.Mesh(new THREE.SphereGeometry(.05, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.9, 1.05) })); bulb.position.set(tx, ty + 2.52, tz); g.add(bulb); }
+  // Beer garden sets as every fire brigade has them: lacquered spruce on folding steel legs
+  const legs = (x, y, z, h, w, ry) => { for (const s of [-1, 1]) for (const e of [-1, 1]) { const c = Math.cos(ry), n = Math.sin(ry), q = (a, b) => [x + a * c + b * n, z - a * n + b * c], [ax, az] = q(s * (w / 2 - .22), e * .16), [bx, bz] = q(s * (w / 2 - .10), e * .20); parts.push(tube(.015, [ax, y + h - .03, az], [bx, y, bz], '#2f5a3c')); } };
+  const board = (x, y, z, w, d, h, ry = 0) => { for (const o of [-1, 0, 1]) parts.push(box(w, .026, d / 3 - .006, x + Math.sin(ry) * o * d / 3, y + h, z + Math.cos(ry) * o * d / 3, ['#a87a42', '#b0824a', '#a3743d'][o + 1], ry)); legs(x, y, z, h, w, ry); };
+  board(tx - .91, ty, tz + .4, 1.8, .5, .77); board(tx + .91, ty, tz + .4, 1.8, .5, .77);
+  for (const [bx, bz, ry] of [[4.0, 5.55, 0], [-12.6, 6.6, Math.PI / 2]]) { board(bx, gy(bx, bz), bz, 2.2, .25, .47, ry); for (const o of [-.8, 0, .8]) blockers.push({ ...world(bx + Math.cos(ry) * o, bz - Math.sin(ry) * o), r: .24 }); }
+  if (climate.season !== 'summer') parts.push(box(.44, .07, .24, 4.6, gy(4, 5.55) + .52, 5.55, '#7b3f35'));
   for (let i = 0; i < 9; i++) parts.push(box(.42, .28, .34, tx - 1.9 + (i % 3) * .5, ty + .14 + (i / 3 | 0) * .29, tz - 1.2, ['#87643f', '#7a5a39', '#94724b'][i % 3]));
   for (let i = 0; i < 6; i++) parts.push(box(.55, .10, .42, tx + .6 + (i % 2) * .62, ty + .06 + (i / 2 | 0) * .11, tz - 1.2, climate.season === 'summer' ? '#3f6f9a' : ['#5b6b7c', '#7b3f35', '#8b8368'][i % 3])); // blankets, crates of water in summer
-  for (let i = 0; i < 5; i++) parts.push(tinted(new THREE.CylinderGeometry(.13, .15, .34, 10).translate(tx - 1.2 + i * .42, ty + .98, tz + .4), i % 2 ? '#8f979e' : '#4f6f86'));
+  // Tea urns with tap and lid, enamel mugs
+  for (let i = 0; i < 3; i++) { const x = tx - 1.45 + i * .46, y = ty + .79, z = tz + .36; parts.push(tinted(new THREE.CylinderGeometry(.135, .135, .36, 16).translate(x, y + .20, z), '#a7acb0'), tinted(new THREE.CylinderGeometry(.10, .14, .05, 16).translate(x, y + .405, z), '#7f858a'), tinted(new THREE.SphereGeometry(.022, 8, 5).translate(x, y + .445, z), '#17191b'), tube(.012, [x, y + .08, z + .13], [x, y + .08, z + .19], '#7f858a'), box(.018, .05, .018, x, y + .10, z + .185, '#a83a22')); }
+  for (let i = 0; i < 12; i++) parts.push(tinted(new THREE.CylinderGeometry(.04, .034, .085, 10).translate(tx + .15 + (i % 6) * .115, ty + .83, tz + .32 + (i / 6 | 0) * .13), ['#b8452a', '#d6d2c6', '#2f5a7c'][i * 5 % 3]));
+  parts.push(box(.42, .10, .30, tx + 1.25, ty + .84, tz + .40, '#8d6a42'));
+  { const s = climate.season === 'summer' ? sign('TRINKWASSER', 'Auskunft · Bitte hier anstellen', 1.7, .44) : sign('HEISSER TEE · DECKEN', 'Bitte hier anstellen', 1.7, .44); s.position.set(tx, ty + 2.0, tz + 2.36); s.material.side = THREE.DoubleSide; g.add(s); for (const o of [-.7, .7]) parts.push(tube(.005, [tx + o, ty + 2.2, tz + 2.36], [tx + o, ty + 2.32, tz + 2.33], '#cfc8b4')); }
   // Generator and light mast
   const ex = 9.5, ez = 5, ey = gy(ex, ez); // the generator itself: gensets.js
   parts.push(tube(.05, [ex + 1.6, ey, ez], [ex + 1.6, ey + 6.2, ez], '#8d9298')); for (const a of [0, 2.1, 4.2]) parts.push(tube(.03, [ex + 1.6, ey + 1.1, ez], [ex + 1.6 + Math.cos(a) * 1.0, ey, ez + Math.sin(a) * 1.0], '#6d7277'));
   for (const s of [-.45, .45]) { parts.push(box(.62, .42, .16, ex + 1.45, ey + 6.2, ez + s, '#24272b', -1.0)); const l = new THREE.Mesh(new THREE.PlaneGeometry(.52, .32), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 4.3, 3.3) })); l.position.set(ex + 1.37, ey + 6.18, ez + s + .06); l.rotation.set(.45, -1.0, 0); g.add(l); }
   // Barriers and sandbags
   for (let i = 0; i < 4; i++) { const x = -4.5 + i * 2.4 + (i > 1 ? 2.2 : 0), z = 13, y = gy(x, z); parts.push(box(2.0, .16, .05, x, y + .95, z, '#d8d3c6'), box(2.0, .10, .04, x, y + .52, z, '#c9c5ba'), ...[-.9, .9].flatMap((s) => [box(.05, 1.08, .05, x + s, y + .54, z - .05, '#7d8286'), box(.09, .08, .62, x + s, y + .05, z - .02, '#2c2e30')]), ...[-.72, -.24, .24, .72].map((s) => box(.24, .162, .054, x + s, y + .95, z, '#a83a22'))); }
+  { const s = sign('EINSATZZUFAHRT', 'Bitte freihalten!', 1.2, .31); s.position.set(2.5, gy(2.5, 13) + .73, 13.045); g.add(s); }
   // Fire barrel
   const fx = 4.2, fz = 8.2, fy = gy(fx, fz), burning = climate.season !== 'summer'; if (burning) parts.push(tinted(new THREE.CylinderGeometry(.33, .30, .85, 14, 1, true).translate(fx, fy + .43, fz), '#3b2b22'));
   const flame = new THREE.Mesh(new THREE.PlaneGeometry(.75, 1.05), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { t: { value: 0 } },
@@ -99,7 +119,7 @@ export function createSite(ctx, terrain, city) {
     collide(pos, r) { const l = local(pos.x, pos.z); if (interior.covers(l.x, l.z)) { interior.collide(l, r); return Object.assign(pos, world(l.x, l.z)); } pos = city.collide(pos, r); for (const o of blockers) { const dx = pos.x - o.x, dz = pos.z - o.z, k = r + o.r, d = Math.hypot(dx, dz) || .001; if (d < k) { pos.x += dx / d * (k - d); pos.z += dz / d * (k - d); } } return pos; },
     update(dt, t, p) {
       const l = local(p.x, p.z), s = Math.abs(l.x) < OUT.x && l.z > OUT.back ? Math.min(1, Math.max(0, (0.5 - l.z) / 2)) : 0; this.inside = s * s * (3 - 2 * s);
-      this.view = interior.view(); const out = this.view.outdoors; interior.update(t); for (const o of [city.group, terrain.group, merged, stone, cloth, ...city.props.all]) o.visible = out; power.update(dt, out); if (this.view.indoor !== indoors) trim(indoors = this.view.indoor, p);
+      this.view = interior.view(); const out = this.view.outdoors; interior.update(t); for (const o of [city.group, terrain.group, merged, stone, ...cloths, ...city.props.all]) o.visible = out; power.update(dt, out); if (this.view.indoor !== indoors) trim(indoors = this.view.indoor, p);
       flame.material.uniforms.t.value = t; fire.intensity = burning ? 13 + 3.5 * Math.sin(t * 9.1) * Math.sin(t * 5.3) + 2 * Math.sin(t * 17) : 3.2; beacon.visible = t % 2 < 1.1; led.visible = t % 1.6 < .25;
     },
   };
