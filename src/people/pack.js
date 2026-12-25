@@ -9,8 +9,8 @@ export async function unpack(res) {
   return { head, view(Type, count) { const a = new Type(buf, off, count); off += (a.byteLength + 3) & ~3; return a; } };
 }
 
-export async function loadBitmap(url, size) {
-  const res = await fetch(url); if (!res.ok) throw new Error(`texture ${url}: ${res.status}`);
+export async function loadBitmap(url, size, priority) {
+  const res = await fetch(url, { priority }); if (!res.ok) throw new Error(`texture ${url}: ${res.status}`);
   const opt = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
   if (size) Object.assign(opt, { resizeWidth: size, resizeHeight: size, resizeQuality: 'medium' });
   return createImageBitmap(await res.blob(), opt);

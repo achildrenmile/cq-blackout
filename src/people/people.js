@@ -2,18 +2,15 @@
 // One skinned mesh, one atlas texture and one draw call per person; all levels of detail share the vertex buffers.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { unpack, loadBitmap } from './pack.js';
+import { loadBody, loadClips, preloadPeople } from './early.js';
 import { climate } from '../core/climate.js';
 import { dressShader, headgear, coat, lookUniforms, variant } from './looks.js';
-import { WEAR, repaint, slim, undress } from './wardrobe.js';
 
-const BASE = `${import.meta.env?.BASE_URL ?? '/'}models/people/`;
 const ROLES = {
   resident: ['resident'], helper: ['helper'], dispatcher: ['dispatcher'], firefighter: ['firefighter'], police: ['police'], medic: ['medic'],
   patrol: ['man4'],
   crowd: ['man1', 'woman2', 'man4', 'woman1', 'man3', 'man2'],
 };
-const SHARP = new Set(['resident', 'helper', 'dispatcher', 'medic']); // seen close up in dialogs: full texture even on phones
 const TINTS = [[1, 1, 1], [0.75, 0.85, 1.15], [1.15, 0.9, 0.75], [0.8, 1.02, 0.8], [0.7, 0.7, 0.74], [1.2, 1.15, 1.05], [1.05, 0.72, 0.72]];
 const LOD = { low: [7, 24], medium: [11, 36], high: [18, 60] };
 const FADE = 0.32;
@@ -29,44 +26,31 @@ export function createPeople(ctx, terrain) {
   const rng = ctx.rng ? mulberry(Math.floor(ctx.rng() * 2 ** 31)) : mulberry(7);
   const group = new THREE.Group(); group.name = 'people'; scene.add(group);
   const people = new Map();
-  const models = new Map();
+  const models = new Map(), here = new Set();
   let anims = null; let frame = 0; let crowdNo = 0; let disposed = false;
 
-  const animReady = fetch(`${BASE}anims.bin`).then(unpack).then(({ head, view }) => {
-    const clips = {};
-    let len = 0; for (const c of head.clips) len = Math.max(len, c.offset + c.frames * (head.bones.length * 3 + 3));
-    const data = view(Int16Array, len);
-    for (const c of head.clips) clips[c.name] = c;
-    anims = { ...head, clips, data, index: Object.fromEntries(head.bones.map((n, i) => [n, i])) };
+  const animReady = loadClips().then(({ head, data }) => {
+    anims = { ...head, clips: Object.fromEntries(head.clips.map((c) => [c.name, c])), data, index: Object.fromEntries(head.bones.map((n, i) => [n, i])) };
   });
 
-  function loadModel(name) {
+  function loadModel(name) { // files, clothes and texture: body.js, mostly in a worker
     if (models.has(name)) return models.get(name);
-    const small = q().name === 'low' && !SHARP.has(name);
-    const p = Promise.all([animReady, fetch(`${BASE}${name}.bin`).then(unpack), loadBitmap(`${BASE}${name}.webp`, small ? 512 : 0)]).then(async ([, pack, winter]) => {
-      const { head, view } = pack; const n = head.verts;
-      const p16 = view(Int16Array, n * 3); const uv = view(Uint16Array, n * 2);
-      const lods = head.lods.map((l) => view(Uint16Array, l)); const wear = WEAR[climate.season];
-      const nor = view(Int8Array, n * 3); const si = view(Uint8Array, n * 4); const sw = view(Uint8Array, n * 4);
-      const pos = Float32Array.from(p16, (v) => v * 1e-4);
-      const idx = climate.snow ? lods : lods.map((ix) => undress(ix, uv, wear));
-      const image = await repaint(name, wear, winter, { uv, si, sw, index: idx[0], bones: anims.bones });
-      if (!climate.snow) slim(name, wear, { pos, nor, si, sw, uv, bones: anims.bones, pelvisY: head.bindP[1], bindP: head.bindP });
+    const p = Promise.all([loadBody(name, q().name), animReady]).then(([{ head, image, index, pos, uv, si, sw, nor, arm }]) => {
       const attrs = {
-        position: new THREE.BufferAttribute(pos, 3), uv: new THREE.BufferAttribute(uv, 2, true), normal: new THREE.BufferAttribute(padded(nor), 4, true),
-        aArm: new THREE.BufferAttribute(armWeights(si, sw, anims.bones), 2, true), skinIndex: new THREE.BufferAttribute(si, 4), skinWeight: new THREE.BufferAttribute(sw, 4, true),
+        position: new THREE.BufferAttribute(pos, 3), uv: new THREE.BufferAttribute(uv, 2, true), normal: new THREE.BufferAttribute(nor, 4, true),
+        aArm: new THREE.BufferAttribute(arm, 2, true), skinIndex: new THREE.BufferAttribute(si, 4), skinWeight: new THREE.BufferAttribute(sw, 4, true),
       };
       const sphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.35);
       const box = new THREE.Box3(new THREE.Vector3(-0.8, -0.1, -0.8), new THREE.Vector3(0.8, 2.1, 0.8));
-      const geometries = idx.map((ix) => {
+      const geometries = index.map((ix) => {
         const g = new THREE.BufferGeometry(); for (const k in attrs) g.setAttribute(k, attrs[k]);
         g.setIndex(new THREE.BufferAttribute(ix, 1)); g.boundingSphere = sphere; g.boundingBox = box; return g;
       });
-      const map = new THREE.Texture(image); map.flipY = false; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = q().name === 'low' ? 1 : 4; map.needsUpdate = true;
+      const map = new THREE.Texture(image); map.flipY = false; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = q().name === 'low' ? 1 : 4; map.needsUpdate = true; ctx.renderer?.initTexture(map); // one at a time instead of all in the first picture
       const inverses = anims.bones.map((_, i) => new THREE.Matrix4().compose(
         new THREE.Vector3().fromArray(head.bindP, i * 3), new THREE.Quaternion().fromArray(head.bindQ, i * 4), new THREE.Vector3(1, 1, 1)).invert());
       const headForward = new THREE.Vector3(0, 0, 1).applyQuaternion(new THREE.Quaternion().fromArray(head.bindQ, anims.index.Head * 4).invert());
-      const m = { name, head, geometries, map, inverses, sphere, box, headForward }; m.plain = makeMaterial(m, {}); return m;
+      const m = { name, head, geometries, map, inverses, sphere, box, headForward }; m.plain = makeMaterial(m, {}); here.add(name); return m;
     });
     models.set(name, p);
     return p;
@@ -78,8 +62,8 @@ export function createPeople(ctx, terrain) {
     const mat = new Mat({ map: m.map, alphaTest: 0.4, side: THREE.DoubleSide });
     if (mat.isMeshStandardMaterial) { mat.roughness = 0.86; mat.metalness = 0; }
     // Clothes sit in the lower half of the atlas, faces and hair in the upper half; only clothes are tinted.
-    const u = lookUniforms(look, { tint, room, head: m.head, joint: m.head.bindP.slice(anims.index.Head * 3, anims.index.Head * 3 + 3), shoulder: m.head.bindP[anims.index.L_UpperArm * 3], base: BASE, retroCloth: RETRO.has(m.name), lamps: ctx.lamps });
-    mat.onBeforeCompile = (s) => dressShader(s, u); mat.customProgramCacheKey = () => 'cq-person';
+    const u = lookUniforms(look, { tint, room, head: m.head, joint: m.head.bindP.slice(anims.index.Head * 3, anims.index.Head * 3 + 3), shoulder: m.head.bindP[anims.index.L_UpperArm * 3], retroCloth: RETRO.has(m.name), lamps: ctx.lamps });
+    mat.onBeforeCompile = (s) => dressShader(s, u); mat.customProgramCacheKey = () => 'cq-person'; mat.userData.show = u.uShow;
     return mat;
   }
   const gearMat = new (q().name === 'low' ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial)({ vertexColors: true, side: THREE.DoubleSide, ...(q().name === 'low' ? {} : { roughness: 0.9 }) });
@@ -107,7 +91,7 @@ export function createPeople(ctx, terrain) {
     if (climate.snow && p.look0.cap !== undefined && WOOL.has(model)) p.look0 = { ...p.look0, cap: undefined }; // woolly hats in winter
     if (scale) { p.scale = scale; p.child = scale < 0.85; p.girth = 1; }
     p.pose0 = null; p.poseK = 0; p.root.userData.warm = !!room; people.set(id, p); group.add(p.root); placeRoot(p);
-    loadModel(model).then((m) => { if (people.get(id) === p && !disposed) build(p, m); });
+    const waits = !here.has(model); loadModel(model).then((m) => { p.late = waits && frame > 0; if (people.get(id) === p && !disposed) build(p, m); });
     return p.root;
   }
 
@@ -115,7 +99,7 @@ export function createPeople(ctx, terrain) {
     p.m = m;
     p.bones = anims.bones.map((n, i) => { const b = new THREE.Bone(); b.name = n; b.position.fromArray(m.head.offset, i * 3); return b; });
     anims.parents.forEach((q0, i) => { if (q0 >= 0) p.bones[q0].add(p.bones[i]); });
-    const tint = p.tint && m.head.tint && !p.look0.vest ? p.tint : null, material = p.room || tint || Object.values(p.look0).some((v) => v !== undefined) ? makeMaterial(m, p.look0, tint, p.room) : m.plain;
+    const tint = p.tint && m.head.tint && !p.look0.vest ? p.tint : null, material = p.late || p.room || tint || Object.values(p.look0).some((v) => v !== undefined) ? makeMaterial(m, p.look0, tint, p.room) : m.plain;
     p.ownMaterial = material !== m.plain ? material : null;
     p.mesh = new THREE.SkinnedMesh(m.geometries[1], material);
     p.mesh.boundingSphere = m.sphere; p.mesh.boundingBox = m.box;
@@ -125,10 +109,11 @@ export function createPeople(ctx, terrain) {
     const n = anims.bones.length;
     p.pose = new Float32Array(n * 4 + 3); p.from = new Float32Array(n * 4 + 3); p.live = new Float32Array(n * 4 + 3);
     p.carryQ = carryQuats(m.head.g); if (p.child) p.bones[anims.index.Head].scale.setScalar(1.2);
-    p.ready = true; if (p.carry) p.carryK = 1;
+    p.ready = true; if (p.carry) p.carryK = 1; if (p.late) show(p, 0);
     sample(p, p.pose); p.live.set(p.pose); apply(p);
   }
 
+  function show(p, k) { p.show = k; p.ownMaterial.userData.show.value = k; if (p.gear) p.gear.visible = k > 0.6; } // somebody whose files came after the first picture
   function warmGear(room) { return new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, color: new THREE.Color(...room).multiplyScalar(0.8) }); }
 
   function carryQuats(g) {
@@ -314,9 +299,10 @@ export function createPeople(ctx, terrain) {
       const dist = Math.hypot(camera.position.x - p.x, camera.position.y - p.y - 1, camera.position.z - p.z);
       const far = q().viewDistance * 0.45;
       p.root.visible = dist < far && !p.hidden; if (p.hidden) continue;
-      if (nb < blobs.instanceMatrix.count - 3 && dist < 60) {
+      if (p.show < 1) show(p, Math.min(1, p.show + dt / 0.8));
+      if (p.ready && !(p.show < 0.5) && nb < blobs.instanceMatrix.count - 3 && dist < 60) {
         setBlob(blobs, nb++, p, terrain, p.x, p.z, 1.0, 0.85); // wide and soft under the body, small and dark under each shoe
-        if (p.ready && dist < 18 && !p.sit) for (const n of FEET) { va.setFromMatrixPosition(p.bones[anims.index[n]].matrixWorld); if (va.y - p.y < 0.2) setBlob(blobs, nb++, p, terrain, va.x + Math.sin(p.facing) * 0.07, va.z + Math.cos(p.facing) * 0.07, 0.30, 0.46); }
+        if (dist < 18 && !p.sit) for (const n of FEET) { va.setFromMatrixPosition(p.bones[anims.index[n]].matrixWorld); if (va.y - p.y < 0.2) setBlob(blobs, nb++, p, terrain, va.x + Math.sin(p.facing) * 0.07, va.z + Math.cos(p.facing) * 0.07, 0.30, 0.46); }
       }
       if (!p.ready) continue;
       const lod = dist < level[0] * (p.lod === 0 ? 1.1 : 1) ? 0 : dist < level[1] * (p.lod === 1 ? 1.08 : 1) ? 1 : 2;
@@ -340,8 +326,8 @@ export function createPeople(ctx, terrain) {
     blobs.count = nb; blobs.instanceMatrix.needsUpdate = true;
   }
 
-  // Preload what the first scene needs; crowd models follow as they are spawned.
-  const ready = Promise.all(['resident', 'helper'].map(loadModel)).then(() => {});
+  // The first scene needs these two; everybody else is on the way as well (or long here, if preloadPeople() ran early).
+  preloadPeople(q().name); const ready = Promise.all(['resident', 'helper'].map(loadModel)).then(() => {});
   return {
     ready, group, spawn, setAction, setPose, hold, walkTo, face, lookAt, sit, setHidden, remove, update,
     position: (id) => { const p = people.get(id); return p && { x: p.x, y: p.y, z: p.z, facing: p.facing, walking: !!p.target }; },
@@ -354,18 +340,12 @@ const tq = new THREE.Quaternion(); const qa = new THREE.Quaternion(); const qb =
 const pv = new THREE.Matrix4(); const frustum = new THREE.Frustum(); const sph = new THREE.Sphere();
 const va = new THREE.Vector3(); const vb = new THREE.Vector3(); const vn = new THREE.Vector3(); const UP = new THREE.Vector3(0, 1, 0); const bm = new THREE.Matrix4();
 
-// Share of the arm and of the hand in every vertex: where a vest and a sleeve end.
-function armWeights(si, sw, bones) {
-  const set = (l) => new Set(l.map((n) => bones.indexOf(n))), hand = set(['L_Hand', 'R_Hand']), arm = set(['L_UpperArm', 'L_Forearm', 'L_Hand', 'R_UpperArm', 'R_Forearm', 'R_Hand']), out = new Uint8Array(si.length / 2);
-  for (let i = 0; i < si.length / 4; i++) { let t = 0, h = 0; for (let k = 0; k < 4; k++) { if (arm.has(si[i * 4 + k])) t += sw[i * 4 + k]; if (hand.has(si[i * 4 + k])) h += sw[i * 4 + k]; } out[i * 2] = Math.min(255, t); out[i * 2 + 1] = Math.min(255, h); } return out;
-}
 // Normalised lerp along the short arc.
 function mix(out, o, ax, ay, az, aw, bx, by, bz, bw, t) {
   const s = ax * bx + ay * by + az * bz + aw * bw < 0 ? -t : t; const r = 1 - t;
   const x = ax * r + bx * s; const y = ay * r + by * s; const z = az * r + bz * s; const w = aw * r + bw * s; const l = 1 / Math.hypot(x, y, z, w);
   out[o] = x * l; out[o + 1] = y * l; out[o + 2] = z * l; out[o + 3] = w * l;
 }
-function padded(a) { const n = a.length / 3; const o = new Int8Array(n * 4); for (let i = 0; i < n; i++) { o[i * 4] = a[i * 3]; o[i * 4 + 1] = a[i * 3 + 1]; o[i * 4 + 2] = a[i * 3 + 2]; } return o; }
 function mulberry(a) { return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 function blobShadows(max) {

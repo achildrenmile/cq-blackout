@@ -66,20 +66,26 @@ function paperMaterial(map) {
 }
 const attr = (a, n) => new THREE.Float32BufferAttribute(a, n);
 
+// Rooms, notices and front do not depend on the city, so they can be made while its files are still on the way.
+const made = {}, make = (what, f) => (made[what] ??= f()), rooms = () => make('rooms', buildInterior), papers = (quality) => make('papers', () => drawPapers(quality === 'low' ? 0.75 : 1)), front = () => make('front', buildFront);
+/** Call it after setClimate() while the first files load; three short tasks. createSite() makes whatever is still missing. */
+export async function prepareInterior(quality) { for (const f of [rooms, papers, front]) { await new Promise((r) => setTimeout(r)); f(quality); } }
+
 export function createInterior(ctx, group) {
-  const { solid, paper, solids, seats } = buildInterior(), root = new THREE.Group(); root.position.y = FLOOR; group.add(root);
+  const { solid, paper, solids, seats } = rooms(), root = new THREE.Group(); root.position.y = FLOOR; group.add(root);
   const nS = solid.p.length / 3, nP = paper.p.length / 3, light = new Uint8Array((nS + nP) * 3), code = (g) => Math.round(Math.sqrt(Math.min(g, LIGHT_MAX) / LIGHT_MAX) * 255);
-  const fill = (data) => { for (let i = 0; i < nS + nP; i++) { const g = i < nS ? solid.l[i] : paper.l[i - nS]; if (g > 0) light.fill(code(g), i * 3, i * 3 + 3); else if (data) light.set(data.subarray(i * 3, i * 3 + 3), i * 3); else light.fill(code(0.55), i * 3, i * 3 + 3); } };
+  const own = new Uint8Array(nS + nP), plain = code(0.55); for (let i = 0; i < nS + nP; i++) { const g = i < nS ? solid.l[i] : paper.l[i - nS]; if (g > 0) own[i] = code(g); } // things that shine themselves
+  const fill = (data) => { if (data) light.set(data); else light.fill(plain); for (let i = 0; i < nS + nP; i++) if (own[i]) light[i * 3] = light[i * 3 + 1] = light[i * 3 + 2] = own[i]; };
   fill(null);
   const la = new THREE.BufferAttribute(light.subarray(0, nS * 3), 3, true), lp = new THREE.BufferAttribute(light.subarray(nS * 3), 3, true);
   const ready = loadBin(import.meta.env.BASE_URL + 'data/interior.bin').then((b) => { if (b.byteLength !== (nS + nP) * 3) throw new Error('light does not fit the rooms, run tools/bake-interior.mjs'); fill(new Uint8Array(b)); la.needsUpdate = lp.needsUpdate = true; }).catch((e) => console.warn('interior light missing', e));
   // One vertex buffer, three index ranges, so rooms out of view cost nothing.
-  const pos = attr(solid.p, 3), nor = attr(solid.n, 3), col = new Float32Array(nS * 3), kind = new Float32Array(nS); for (let i = 0; i < nS; i++) { for (let k = 0; k < 3; k++) col[i * 3 + k] = solid.c[i * 4 + k]; kind[i] = solid.c[i * 4 + 3]; }
-  const part = [[], [], []], mat = roomMaterial(), ca = new THREE.BufferAttribute(col, 3), ka = new THREE.BufferAttribute(kind, 1);
-  for (let i = 0; i < solid.i.length; i += 3) { const a = solid.i[i], b = solid.i[i + 1], c = solid.i[i + 2], x = (solid.p[a * 3] + solid.p[b * 3] + solid.p[c * 3]) / 3; part[x < -4.35 ? 0 : x > 4.35 ? 2 : 1].push(a, b, c); }
-  part.forEach((ix, k) => { const g = new THREE.BufferGeometry(), x = [-7.7, 0, 7.7][k]; for (const [n, a] of [['position', pos], ['normal', nor], ['color', ca], ['kind', ka], ['light', la]]) g.setAttribute(n, a); g.setIndex(ix); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, 1.5, -4.1), k === 1 ? 6.4 : 5.8); root.add(new THREE.Mesh(g, mat)); });
+  const pos = new THREE.BufferAttribute(solid.p, 3), nor = new THREE.BufferAttribute(solid.n, 3), col = new Float32Array(nS * 3), kind = new Float32Array(nS); for (let i = 0; i < nS; i++) { for (let k = 0; k < 3; k++) col[i * 3 + k] = solid.c[i * 4 + k]; kind[i] = solid.c[i * 4 + 3]; }
+  const part = [0, 1, 2].map(() => new Uint32Array(solid.i.length)), size = [0, 0, 0], mat = roomMaterial(), ca = new THREE.BufferAttribute(col, 3), ka = new THREE.BufferAttribute(kind, 1);
+  for (let i = 0; i < solid.i.length; i += 3) { const a = solid.i[i], b = solid.i[i + 1], c = solid.i[i + 2], x = (solid.p[a * 3] + solid.p[b * 3] + solid.p[c * 3]) / 3; const k = x < -4.35 ? 0 : x > 4.35 ? 2 : 1, q = part[k]; q[size[k]++] = a; q[size[k]++] = b; q[size[k]++] = c; }
+  part.forEach((ix, k) => { const g = new THREE.BufferGeometry(), x = [-7.7, 0, 7.7][k]; for (const [n, a] of [['position', pos], ['normal', nor], ['color', ca], ['kind', ka], ['light', la]]) g.setAttribute(n, a); g.setIndex(new THREE.BufferAttribute(ix.slice(0, size[k]), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, 1.5, -4.1), k === 1 ? 6.4 : 5.8); root.add(new THREE.Mesh(g, mat)); });
   const pg = new THREE.BufferGeometry(); for (const [n, a] of [['position', attr(paper.p, 3)], ['normal', attr(paper.n, 3)], ['uv', attr(paper.u, 2)], ['light', lp]]) pg.setAttribute(n, a); pg.setIndex(paper.i);
-  const sheet = new THREE.CanvasTexture(drawPapers(ctx.quality.name === 'low' ? 0.75 : 1)); sheet.colorSpace = THREE.SRGBColorSpace; sheet.anisotropy = 4; root.add(new THREE.Mesh(pg, paperMaterial(sheet)));
+  const sheet = new THREE.CanvasTexture(papers(ctx.quality.name)); sheet.colorSpace = THREE.SRGBColorSpace; sheet.anisotropy = 4; root.add(new THREE.Mesh(pg, paperMaterial(sheet)));
   // The node waits on the radio table
   const node = new THREE.Group(); node.position.set(-3.84, 0.75, -3.62); node.rotation.y = 1.9; root.add(node);
   const b = (w, h, d, x, y, z, c) => { const g = new THREE.BoxGeometry(w, h, d).translate(x, y, z).toNonIndexed(), n = g.attributes.position.count, k = new THREE.Color(c), a = new Float32Array(n * 3), N = g.attributes.normal; for (let i = 0; i < n; i++) { const f = 0.5 + 0.5 * Math.max(0, N.getY(i)) + 0.12 * N.getX(i); a.set([k.r * f, k.g * f, k.b * f], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g; };
@@ -136,7 +142,8 @@ export function createInterior(ctx, group) {
 }
 
 /** Ground floor front in stone courses with real openings. Uses the lights outside. y as in site.js. */
-export function buildFront(snow = climate.snow ? '#c9d1dc' : '#8d8576') {
+export const readyFront = () => front();
+function buildFront(snow = climate.snow ? '#c9d1dc' : '#8d8576') {
   const stone = [], trim = [], paint = (g, c) => { const k = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
   const box = (list, x0, x1, y0, y1, z0, z1, c) => list.push(paint(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), c));
   // Block with chamfered front edges: the joints catch light and shadow.
