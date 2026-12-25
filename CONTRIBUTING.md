@@ -29,6 +29,30 @@ Stimmt etwas nicht, das im Spiel gesagt oder gerechnet wird? Schreib dazu, wie e
 4. Bilder, Modelle und Ton nur, wenn sie von dir sind oder ihre Lizenz die Weitergabe erlaubt. Quelle und Lizenz gehören in [docs/assets.md](docs/assets.md).
 5. Jeder Pull Request wird automatisch getestet. Sobald er in `main` übernommen ist, geht die neue Version von selbst live.
 
+### Schritt für Schritt zum Pull Request
+
+Du brauchst ein GitHub-Konto, Git und [Node.js](https://nodejs.org) 26. Rechte in diesem Repo brauchst du keine.
+
+1. Oben auf der [Projektseite](https://github.com/achildrenmile/cq-blackout) auf **Fork** klicken. Damit hast du deine eigene Kopie.
+2. Kopie holen und einen Branch anlegen:
+   ```bash
+   git clone https://github.com/DEIN-NAME/cq-blackout.git
+   cd cq-blackout
+   git switch -c meine-aenderung
+   npm install
+   npm run dev      # Spiel unter http://localhost:5173
+   ```
+3. Ändern, ausprobieren (gern auch am Handy) und testen: `npm test`.
+4. Speichern und hochladen:
+   ```bash
+   git add -A
+   git commit -m "Say in a few English words what changes"
+   git push -u origin meine-aenderung
+   ```
+5. Auf GitHub erscheint in deiner Kopie **Compare & pull request**. Kurz beschreiben, was sich ändert und warum, bei sichtbaren Änderungen mit Bild, und abschicken.
+6. GitHub testet den Pull Request. Beim ersten Mal muss der Test eventuell erst freigegeben werden. Ist `test` rot, steht im Protokoll, woran es liegt. Einfach ausbessern und noch einmal hochladen, der Pull Request aktualisiert sich von selbst.
+7. Der Betreiber des Projekts schaut drüber und übernimmt ihn. Ein paar Minuten später ist deine Änderung im Spiel.
+
 ## Was im Spiel gilt
 
 - Alles ist erfunden: keine echten Personen, Vereine, Rufzeichen, Logos oder geschützten Zeichen.
@@ -49,6 +73,7 @@ The game wants to get people excited about radio and show what radio can do, for
 - **Ideas:** stories for the next days, radio modes, places, people: [send an idea](https://github.com/achildrenmile/cq-blackout/issues/new?template=idee.yml). We read everything but cannot build everything.
 - **Radio facts:** tell us what is wrong, how it should be, and your source.
 - **Code and assets:** open an issue first for bigger changes, run `npm test` before a pull request, write code and commits in English and game text in German. Only add assets you made or whose licence allows it, and list them in `docs/assets.md`.
+- **Pull request, step by step:** fork the repo, clone your fork, `git switch -c my-change`, `npm install`, `npm run dev`. Change and play it, run `npm test`, commit, push the branch to your fork and open a pull request to `main`. Say what changes and why, with a picture if it can be seen. GitHub tests it (the first time, the maintainer may have to start the test). If `test` is red, fix it and push again. The maintainer reviews and merges.
 - **Going live:** every pull request is tested automatically. Once it is merged into `main`, the new version goes live by itself.
 - **Rules of the game world:** everything is invented (no real people, clubs, callsigns or logos), help arrives, no gore, suitable from about age 12, facts must be right.
 
