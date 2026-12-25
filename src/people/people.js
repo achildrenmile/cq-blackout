@@ -85,7 +85,7 @@ export function createPeople(ctx, terrain) {
   const gearMat = new (q().name === 'low' ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial)({ vertexColors: true, side: THREE.DoubleSide, ...(q().name === 'low' ? {} : { roughness: 0.9 }) });
 
   // Soft contact shadow under every person, one draw call for all.
-  const blobs = blobShadows(64); blobs.material.opacity = q().shadows ? 0.4 : 0.62; group.add(blobs);
+  const blobs = blobShadows(192); blobs.material.opacity = q().shadows ? 0.42 : 0.58; group.add(blobs);
   const box = carryBox();
 
   // room: light colour for people indoors, who do not count as crowd; scale and head shape a child.
@@ -314,7 +314,10 @@ export function createPeople(ctx, terrain) {
       const dist = Math.hypot(camera.position.x - p.x, camera.position.y - p.y - 1, camera.position.z - p.z);
       const far = q().viewDistance * 0.45;
       p.root.visible = dist < far && !p.hidden; if (p.hidden) continue;
-      if (nb < blobs.instanceMatrix.count && dist < 60) setBlob(blobs, nb++, p, terrain);
+      if (nb < blobs.instanceMatrix.count - 3 && dist < 60) {
+        setBlob(blobs, nb++, p, terrain, p.x, p.z, 1.0, 0.85); // wide and soft under the body, small and dark under each shoe
+        if (p.ready && dist < 18 && !p.sit) for (const n of FEET) { va.setFromMatrixPosition(p.bones[anims.index[n]].matrixWorld); if (va.y - p.y < 0.2) setBlob(blobs, nb++, p, terrain, va.x + Math.sin(p.facing) * 0.07, va.z + Math.cos(p.facing) * 0.07, 0.30, 0.46); }
+      }
       if (!p.ready) continue;
       const lod = dist < level[0] * (p.lod === 0 ? 1.1 : 1) ? 0 : dist < level[1] * (p.lod === 1 ? 1.08 : 1) ? 1 : 2;
       if (lod !== p.lod) { p.lod = lod; p.mesh.geometry = p.m.geometries[lod]; }
@@ -372,12 +375,13 @@ function blobShadows(max) {
   const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, map, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), max);
   m.frustumCulled = false; m.count = 0; m.renderOrder = 1; return m;
 }
-function setBlob(mesh, i, p, terrain) {
+const FEET = ['L_Foot', 'R_Foot'], yq = new THREE.Quaternion();
+function setBlob(mesh, i, p, terrain, x, z, w, l) {
   if (p.bx !== p.x || p.bz !== p.z) { // slope only changes when the person moves
     const e = 0.4; const h = terrain.heightAt;
     p.slope = (p.slope ?? new THREE.Quaternion()).setFromUnitVectors(UP, vn.set(h(p.x - e, p.z) - h(p.x + e, p.z), 2 * e, h(p.x, p.z - e) - h(p.x, p.z + e)).normalize()); p.bx = p.x; p.bz = p.z;
   }
-  mesh.setMatrixAt(i, bm.compose(va.set(p.x, p.y + 0.025, p.z), p.slope, vb.set(0.95, 1, 0.8)));
+  mesh.setMatrixAt(i, bm.compose(va.set(x, p.y + 0.02 + (w < 0.5 ? 0.004 : 0), z), yq.setFromAxisAngle(UP, p.facing).premultiply(p.slope), vb.set(w, 1, l)));
 }
 
 // Small things in hands, built once.
