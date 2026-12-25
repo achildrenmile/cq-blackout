@@ -22,7 +22,7 @@ export async function createScene(ctx, { terrain, city, site }) {
   let me = null, mine = null; const free = (x, z) => !city.data.buildingAt(x, z) && ![[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].some(([a, c]) => city.data.buildingAt(x + a, z + c));
   const patrol = people && (await mods['../people/patrol.js']?.())?.createPatrol(people, { world: W, facing: out, count: rounds, centre: PLACES.leitstelle, clear: free, way: () => mine?.(), busy: () => [people.position('medic'), ...(life.moser() ? [] : [people.position('moser')])] });
   const path = approach(city.data, site.front.x, site.front.z, 200);
-  const slot = { insulin: W(3, 21), blankets: W(-6, 21) }, KIND = { insulin: 'ambulance', blankets: 'car', lift: 'fire' }, here = new Set(), alive = new Set();
+  const slot = { insulin: W(3, 21), blankets: W(-6, 19.7) }, KIND = { insulin: 'ambulance', blankets: 'car', lift: 'fire' }, here = new Set(), alive = new Set();
   function add(id, p, heading) { if (alive.has(id)) return; alive.add(id); cars?.spawn({ id, kind: KIND[id], x: p.x, z: p.z, heading }); }
   function arriveAt(id, restored) {
     if (!cars || !path.length) { here.add(id); return; }
