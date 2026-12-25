@@ -50,6 +50,9 @@ export function createVoice(bus, audio, { lines, load = fetchLine }) {
   });
 
   return {
+    /** Speaks one line outside a dialog. -> Promise<boolean>, true when it was heard to its end. */
+    async line(text) { const l = byText.get(text); return !!l && audio.say(file(l.id), { radio: l.radio }); },
+    stop,
     /** Fetches everything one after the other, so later lines start at once and survive a lost connection. */
     async preload() { for (const l of lines) await file(l.id); },
   };

@@ -69,6 +69,10 @@ Generated offline on 2026-12-24 with `tools/voice/generate.py`; the game ships o
 
 Compared and not used: Piper `thorsten-high` and `kerstin-medium` (CC0, clearly more misheard words), Qwen3-TTS (Apache 2.0, about 50 seconds of work per second of speech on the processor used).
 
+## Music and far sounds
+
+`public/music/*.mp3` is composed and rendered by `tools/music/make.py` for this game: no samples, no model, MIT like the code.
+
 ## Not used
 
 Mixamo files and the three.js example models: their terms do not clearly allow redistribution as files in a public repository.

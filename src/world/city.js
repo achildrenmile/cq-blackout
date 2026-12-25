@@ -20,15 +20,15 @@ function facadeMaterial(uni, low) {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvC = cell; vA = aux; vP = position; vN0 = normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       ${low ? '#define LOOK_LOW' : ''}
-      varying vec2 vC; varying vec4 vA; varying vec3 vP, vN0; uniform float power, clock; uniform sampler2D gPlaster, gRoof, gSnow;
-      float gGlass = 0.0, gR = 0.92; vec3 gGlow = vec3(0.0), gN = vec3(0.0, 1.0, 0.0);
+      varying vec2 vC; varying vec4 vA; varying vec3 vP, vN0; uniform float clock; uniform vec4 grid; uniform sampler2D gPlaster, gRoof, gSnow;
+      float power = 0.0, gGlass = 0.0, gR = 0.92; vec3 gGlow = vec3(0.0), gN = vec3(0.0, 1.0, 0.0);
       ${NOISE_GLSL}
       float box(vec2 f, vec2 a, vec2 b, vec2 w){ vec2 r = smoothstep(a - w, a + w, f) * (1.0 - smoothstep(b - w, b + w, f)); return r.x * r.y; }
       vec2 slopeOf(vec3 t){ return t.xy * 2.0 - 1.0; }
       vec3 streetGlow(vec3 r){ // what a dark pane mirrors: night sky above, snow below
         float up = smoothstep(-0.10, 0.12, r.y); vec3 sky = mix(vec3(0.060, 0.075, 0.105), vec3(0.018, 0.024, 0.040), clamp(r.y * 1.6, 0.0, 1.0)); return mix(vec3(0.085, 0.10, 0.135), sky, up); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        float dist = length(vViewPosition); float kind = floor(vA.w + 0.5); gN = normalize(vN0);
+        float dist = length(vViewPosition); power = grid.w * step(grid.z, distance(vP.xz, grid.xy) * (0.75 + 0.5 * vA.z)); float kind = floor(vA.w + 0.5); gN = normalize(vN0);
         if (kind < 0.5) { // roof: tiles under snow that has slid off in places
           vec2 side = normalize(vN0.xz + vec2(0.0001, 0.0)); vec2 ru = vec2(dot(vP.xz, vec2(-side.y, side.x)), vP.y / max(0.25, sqrt(1.0 - vN0.y * vN0.y)));
           vec3 t = texture2D(gRoof, ru / 2.9).rgb, sn = texture2D(gSnow, vP.xz / 3.1).rgb, big = texture2D(gSnow, vP.xz / 23.0 + vA.z).rgb;
@@ -102,7 +102,7 @@ function facadeMaterial(uni, low) {
                   vec3 room = vec3(0.010, 0.011, 0.014) + 0.010 * vnoise(rq * 1.4 + id * 7.0); vec3 cur = (r2 < 0.5 ? vec3(0.13, 0.125, 0.115) : vec3(0.10, 0.075, 0.06)) * fold;
                   float candle = step(0.945, r2) * (0.8 + 0.2 * vnoise(vec2(clock * 3.0 + r2 * 90.0, r2 * 50.0))), lamp = step(0.55, r2); vec2 cp = (cq - vec2(mid.x + (rnd - 0.5) * 0.5, a.y + 0.10));
                   float pool = 0.16 + 1.1 * exp(-dot(cp, cp) * 2.2); float body_ = exp(-dot(cp * vec2(26.0, 9.0), cp * vec2(26.0, 9.0)));
-                  glow = mix(vec3(1.0, 0.50, 0.18) * candle * (pool * mix(0.55, 0.42 * fold, hang) + 3.0 * body_ * (1.0 - hang)) * 0.55, vec3(1.0, 0.78, 0.50) * lamp * mix(0.9, 0.7 * fold, hang), power);
+                  glow = mix(vec3(1.0, 0.50, 0.18) * candle * (pool * mix(0.55, 0.42 * fold, hang) + 3.0 * body_ * (1.0 - hang)) * 0.55, vec3(1.9, 1.32, 0.72) * lamp * mix(0.9, 0.7 * fold, hang), power);
                   col = mix(room, cur, hang); glass = 1.0; float dark = smoothstep(0.0, 0.12, b.y - q.y);
                   col = mix(col, fc, fr); glass *= 1.0 - fr; glow *= 1.0 - fr; n2 = gN; rough = mix(0.08, 0.5, fr);
                   float slat = fract(q.y * 19.0); vec3 sc = (s2 < 0.5 ? vec3(0.34, 0.335, 0.32) : vec3(0.22, 0.20, 0.175)) * mix(0.55 + 0.45 * smoothstep(0.0, 0.25, slat), 0.9, blur); if (shut > 0.0) { col = mix(col, sc, shut); glass *= 1.0 - shut; glow *= 1.0 - shut; rough = mix(rough, 0.7, shut); n2 = normalize(gN + vec3(0.0, (slat - 0.5) * 0.7 * (1.0 - blur) * shut, 0.0)); }
@@ -162,7 +162,7 @@ function roadMaterial(low) {
 export async function loadCity(ctx, terrain) {
   const buf = await fetch(BASE + 'data/city.bin').then((r) => { if (!r.ok) throw new Error('city ' + r.status); return r.arrayBuffer(); });
   const data = parseCity(buf), group = new THREE.Group(); group.name = 'city'; ctx.scene.add(group);
-  const low = ctx.quality.name === 'low', uni = { power: { value: 0 }, clock: { value: 0 } }, facade = facadeMaterial(uni, low), roadMat = roadMaterial(low), tint = new THREE.Color();
+  const low = ctx.quality.name === 'low', uni = { grid: { value: new THREE.Vector4(0, 0, 0, 0) }, clock: { value: 0 } }, facade = facadeMaterial(uni, low), roadMat = roadMaterial(low), tint = new THREE.Color();
   const live = new Map(), props = createProps(ctx, terrain, data);
 
   function buildBuildings(list) {
@@ -271,6 +271,7 @@ export async function loadCity(ctx, terrain) {
     update(dt, t, p) { uni.clock.value = t; if (Math.hypot(p.x - lx, p.z - lz) > 60) refresh(p); if (queue.length) { const [d, k, c] = queue.shift(); load(k, c, d); } props.update(dt, t, p); },
     collide: (pos, radius) => props.collide(collideCity(data, pos, radius), radius),
     buildingHeightAt: data.heightAt,
-    setPower(on) { uni.power.value = on ? 1 : 0; props.setPower(on); },
+    /** Mains power, only seen in the opening. dark: radius around x, z in which it is already gone. */
+    setPower(on, x = 0, z = 0, dark = 0) { uni.grid.value.set(x, z, dark, on ? 1 : 0); }, grid: uni.grid.value, // x, z, radius that is already dark, power on
   };
 }

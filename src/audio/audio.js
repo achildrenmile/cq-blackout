@@ -135,7 +135,10 @@ export function createAudio(opts = {}) {
     lfo(0.053, 0.09, whistleGain.gain);
     loop(white, whistle);
 
-    out = { mute, master, receive, white, hissGain, hissThin, popGain, generator, wind, bed, walls, behindDoor, nearVoice, radioVoice, carrier };
+    // Music runs beside the ambience and steps back while somebody speaks.
+    const score = gain(1, master);
+
+    out = { score, mute, master, receive, white, hissGain, hissThin, popGain, generator, wind, bed, walls, behindDoor, nearVoice, radioVoice, carrier };
   }
 
   // Click-free move of a parameter to a value.
@@ -264,6 +267,8 @@ export function createAudio(opts = {}) {
       if (s.radio) { glide(out.carrier.gain, 0, 0.01); click(t, false); }
       out.bed.gain.cancelScheduledValues?.(t);
       out.bed.gain.setTargetAtTime(1, t + 0.25, 0.5);
+      out.score.gain.cancelScheduledValues?.(t);
+      out.score.gain.setTargetAtTime(1, t + 0.5, 0.9);
     }
     s.done(finished);
   }
@@ -343,12 +348,41 @@ export function createAudio(opts = {}) {
       source.buffer = buffer;
       source.connect(level);
       glide(out.bed.gain, 0.22, 0.08);
+      glide(out.score.gain, 0.4, 0.25);
       if (radio) { click(t, true); glide(out.carrier.gain, 0.006, 0.01); }
       return new Promise((done) => {
         speech = { source, level, radio, done };
         source.onended = () => endSpeech(true);
         source.start(t + lead);
       });
+    },
+
+    /**
+     * Plays a piece of music or a far sound. data: ArrayBuffer (or a promise of it).
+     * loop: [start, end] in seconds. -> Promise of { level(value, seconds), stop(seconds) } or null.
+     */
+    async play(data, { level = 1, fade = 0.02, loop = null, duck = true } = {}) {
+      try {
+        const bytes = await data;
+        if (!bytes || !running()) return null;
+        const buffer = await ctx.decodeAudioData(bytes.slice(0));
+        if (!running()) return null;
+        const volume = gain(0, duck ? out.score : out.walls);
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        if (loop) { source.loop = true; [source.loopStart, source.loopEnd] = loop; }
+        source.connect(volume);
+        source.onended = () => { source.disconnect(); volume.disconnect(); };
+        source.start(0, loop ? loop[0] : 0);
+        glide(volume.gain, level, fade / 3);
+        return {
+          level(value, seconds = 1) { if (running()) glide(volume.gain, value, seconds / 3); },
+          stop(seconds = 1) { if (!running()) return; glide(volume.gain, 0, seconds / 4); try { source.stop(ctx.currentTime + seconds * 1.5); } catch { /* already over */ } },
+        };
+      } catch (error) {
+        console.warn('Music cannot be played', error);
+        return null;
+      }
     },
 
     /** Stops the spoken line, also one that is still loading. */

@@ -15,7 +15,7 @@ const ROLES = { mentor: 'Funk', dispatch: 'Funk', helper: 'Leuchtturm', resident
  */
 export function createUI(bus, options = {}) {
   const parent = options.root ?? document.body;
-  const settings = { quality: options.quality ?? 'medium', muted: !!options.muted };
+  const settings = { quality: options.quality ?? 'medium', muted: !!options.muted, music: options.music !== false };
   const offs = [];
   const on = (type, fn) => { bus.on(type, fn); offs.push(() => bus.off(type, fn)); };
   const st = { player: null, way: null, needed: false, target: null, node: null, radio: null, started: false, open: null, story: null, pause: false, title: true, end: false, radioOpen: false, devTouch: matchMedia('(pointer: coarse)').matches };
@@ -164,6 +164,7 @@ export function createUI(bus, options = {}) {
     h('p', {}, 'Figuren: Microsoft Rocketbox Avatar Library, © Microsoft Corporation, MIT-Lizenz, für das Spiel verändert.'),
     h('p', {}, 'Oberflächen: ambientCG (Lennart Demes), CC0. Tannenzweige: Poly Haven (Rob Tuytel, Rico Cilliers), CC0.'),
     h('p', {}, 'Stimmen: künstlich erzeugt mit Pocket TTS von Kyutai (CC BY 4.0), Stimmvorlagen aus dem VCTK Corpus, University of Edinburgh (CC BY 4.0), und Voice-Zero/LibriVox (CC0); geschnitten und in der Lautstärke angepasst.'),
+    h('p', {}, 'Musik und Geräusche: für dieses Spiel per Programm erzeugt, MIT-Lizenz.'),
     h('h3', {}, 'Software'),
     h('p', {}, 'CQ Blackout und three.js stehen unter der MIT-Lizenz.'),
     h('h3', {}, 'Anbieter'),
@@ -195,6 +196,7 @@ export function createUI(bus, options = {}) {
 
   const qualityGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Grafik' }, QUALITY.map(([id, label]) => btn(label, () => setSettings({ quality: id }))));
   const muteBtn = btn('', () => setSettings({ muted: !settings.muted }));
+  const musicBtn = btn('', () => setSettings({ music: !settings.music }));
   const pauseMenu = h('div', { class: 'stack' });
   const pauseCredits = h('div', { class: 'sheet', hidden: true });
   const pause = overlay('panel pause', 'Pause', h('div', { class: 'box' }, h('header', {}, h('h2', {}, 'Pause')), pauseMenu), pauseCredits);
@@ -202,14 +204,19 @@ export function createUI(bus, options = {}) {
   function fillPause(confirming = false) {
     pauseMenu.replaceChildren(...(confirming
       ? [h('p', {}, 'Von vorn beginnen? Dein Stand geht verloren.'), btn('Ja, neu beginnen', restart), btn('Nein, zurück', () => { fillPause(); focusFirst(pause); }, 'primary')]
-      : [btn('Weiterspielen', () => setPause(false), 'primary'), h('div', { class: 'row' }, h('span', {}, 'Grafik'), qualityGroup), muteBtn, btn('Neu beginnen', () => { fillPause(true); focusFirst(pause); }), btn('Quellen und Hinweise', () => showCredits(pauseCredits)), help()]));
+      : [btn('Weiterspielen', () => setPause(false), 'primary'), h('div', { class: 'row' }, h('span', {}, 'Grafik'), qualityGroup), muteBtn, musicBtn, btn('Neu beginnen', () => { fillPause(true); focusFirst(pause); }), btn('Quellen und Hinweise', () => showCredits(pauseCredits)), help()]));
   }
   const endBox = h('div', { class: 'box' });
   const endCredits = h('div', { class: 'sheet', hidden: true });
   const end = overlay('end', 'Tag 1 geschafft', endBox, endCredits);
 
+  // The opening: black bars, captions, the title. Any of the usual keys skips it.
+  const capText = h('p'), capSmall = h('small'), caption = h('div', { class: 'caption', role: 'status' }, capSmall, capText);
+  const bigTitle = h('div', { class: 'big-title' }, h('b', {}, 'CQ Blackout'), h('span', {}, 'Funk, bis die Lichter wieder angehen'));
+  const cinema = h('div', { class: 'cinema', hidden: true }, h('i', { class: 'blackness' }), caption, bigTitle, btn([ 'Überspringen ', h('kbd', {}, 'Leertaste') ], () => bus.emit('ui:skip', {}), 'skip-cinema'));
+  const showCinema = (on) => { st.cinema = on; cinema.hidden = !on; sync(); };
   const veil = h('div', { class: 'veil', role: 'status' });
-  const root = h('div', { class: 'cq-ui' }, veil, hud, dialog, form, logPanel, mapPanel, end, pause, title, toasts);
+  const root = h('div', { class: 'cq-ui' }, veil, cinema, hud, dialog, form, logPanel, mapPanel, end, pause, title, toasts);
   parent.append(root);
 
   function head(text, close) { return h('header', {}, h('h2', {}, text), h('button', { type: 'button', class: 'close', 'aria-label': 'Schließen', onclick: close }, '×')); }
@@ -220,7 +227,7 @@ export function createUI(bus, options = {}) {
     focusFirst(sheet);
   }
   const visibleOverlay = () => [title, pause, end, form, dialog, logPanel, mapPanel].find((o) => !o.hidden);
-  const blocked = () => st.title || st.pause || st.end || !!st.story || !!st.open;
+  const blocked = () => st.title || st.cinema || st.pause || st.end || !!st.story || !!st.open;
   const focusables = (el) => [...el.querySelectorAll('button, input')].filter((e) => !e.disabled && e.offsetParent !== null);
   const focusFirst = (el) => { (el.querySelector('.primary:not([hidden])') ?? focusables(el)[0])?.focus({ preventScroll: true }); };
   let wasBlocked = null;
@@ -236,11 +243,11 @@ export function createUI(bus, options = {}) {
     const top = visibleOverlay();
     for (const o of [title, pause, end, form, dialog, logPanel, mapPanel]) o.inert = o !== top;
     root.classList.toggle('blocked', b);
-    root.classList.toggle('on-title', st.title);
+    root.classList.toggle('on-title', st.title || !!st.cinema);
     if (b !== wasBlocked) { wasBlocked = b; if (b) { input.reset(); input.unlock(); } else input.flush(); }
   }
   function toggle(name) {
-    if (st.story || st.pause || st.title || st.end) return;
+    if (st.story || st.pause || st.title || st.cinema || st.end) return;
     st.open = st.open === name ? null : name;
     sync();
     if (st.open) focusFirst(panels[st.open]);
@@ -249,7 +256,7 @@ export function createUI(bus, options = {}) {
     if (st.open === 'log') logList.lastElementChild?.scrollIntoView({ block: 'end' });
   }
   function setPause(value) {
-    if (value === st.pause || st.title || (value && st.end)) return;
+    if (value === st.pause || st.title || st.cinema || (value && st.end)) return;
     st.pause = value;
     pauseCredits.hidden = true;
     if (value) { fillPause(); renderSettings(); }
@@ -262,6 +269,7 @@ export function createUI(bus, options = {}) {
   function renderSettings() {
     [...qualityGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(QUALITY[i][0] === settings.quality)));
     muteBtn.textContent = settings.muted ? 'Ton einschalten' : 'Ton ausschalten';
+    musicBtn.textContent = settings.music ? 'Musik ausschalten' : 'Musik einschalten';
   }
   function setSettings(change) { Object.assign(settings, change); renderSettings(); bus.emit('settings', { ...settings }); }
   function clearGame() {
@@ -277,7 +285,7 @@ export function createUI(bus, options = {}) {
     st.title = false;
     st.started = true;
     sync();
-    if (!st.devTouch) input.lock();
+    if (!st.devTouch && resume) input.lock();
     bus.emit('ui:start', { continue: resume });
   }
   function restart() {
@@ -416,6 +424,7 @@ export function createUI(bus, options = {}) {
       case 'escape': {
         const sheet = [titleCredits, pauseCredits, endCredits].find((s) => !s.hidden && s.offsetParent !== null);
         if (sheet) sheet.querySelector('.close').click();
+        else if (st.cinema) bus.emit('ui:skip', {});
         else if (st.title || st.end) break;
         else if (st.pause) setPause(false);
         else if (st.open) toggle(st.open);
@@ -423,7 +432,7 @@ export function createUI(bus, options = {}) {
         else setPause(true);
         break;
       }
-      case 'focusClick': document.activeElement?.closest?.('.overlay')?.contains(document.activeElement) ? document.activeElement.click() : focusFirst(visibleOverlay()); break;
+      case 'focusClick': document.activeElement?.closest?.('.overlay')?.contains(document.activeElement) ? document.activeElement.click() : st.cinema ? bus.emit('ui:skip', {}) : focusFirst(visibleOverlay()); break;
       case 'focusMove': moveFocus(arg); break;
       case 'modalKey': return modalKey(arg);
       default:
@@ -438,6 +447,7 @@ export function createUI(bus, options = {}) {
     list[(i + step + list.length) % list.length]?.focus();
   }
   function modalKey(e) {
+    if (st.cinema) { if (!e.repeat && ['Space', 'Enter', 'KeyE'].includes(e.code)) bus.emit('ui:skip', {}); return true; }
     if (st.pause || st.title || st.end) return false;
     if (st.open && ((st.open === 'log' && e.code === 'KeyL') || (st.open === 'map' && e.code === 'KeyM'))) { if (!e.repeat) toggle(st.open); return true; }
     if (st.story !== 'dialog') return false;
@@ -460,7 +470,7 @@ export function createUI(bus, options = {}) {
     onDevice(kind) { st.devTouch = kind === 'touch'; root.classList.toggle('touch', st.devTouch); },
   });
   root.classList.toggle('touch', st.devTouch);
-  const hide = () => { if (document.hidden && st.started && !st.pause && !st.end) setPause(true); };
+  const hide = () => { if (document.hidden && st.cinema) bus.emit('ui:skip', {}); if (document.hidden && st.started && !st.pause && !st.end) setPause(true); };
   const resize = () => { if (st.open === 'map') drawMap(); };
   document.addEventListener('visibilitychange', hide);
   window.addEventListener('resize', resize);
@@ -515,6 +525,13 @@ export function createUI(bus, options = {}) {
     /** { places: [{id,name,x,z}], bounds, heightAt(x,z), roads: [[{x,z}, ...], ...] }, all optional */
     setMapData(d) { map.setData(d); },
     get target() { return st.target; },
+    cinema: {
+      begin() { cinema.className = 'cinema dark'; caption.className = 'caption'; bigTitle.classList.remove('on'); showCinema(true); },
+      black(on) { cinema.classList.toggle('dark', on); },
+      caption(text, small, cls = '') { if (text) { capText.textContent = text; capSmall.textContent = small ?? ''; } caption.className = `caption ${text ? 'on' : ''} ${cls}`; },
+      title(on) { bigTitle.classList.toggle('on', on); },
+      end() { showCinema(false); },
+    },
     /** Black screen with a line of text while the player is moved; `change` runs in the dark. */
     fade(text, change) {
       veil.textContent = text; veil.classList.add('on'); input.reset();

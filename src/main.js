@@ -21,6 +21,8 @@ import { voiceLines } from './audio/voice-lines.js';
 import * as day1 from './story/day1-content.js';
 import { TALK, DOORS } from './world/talk.js';
 import { createDay1 } from './story/day1.js';
+import { createMusic } from './audio/music.js';
+import { createOpening } from './story/opening.js';
 import { createUI } from './ui/ui.js';
 
 const params = new URLSearchParams(location.search);
@@ -33,7 +35,7 @@ const prefs = store.get('settings') ?? {};
 if (!params.has('q') && LEVELS[prefs.quality]) params.set('q', prefs.quality);
 const quality = pickQuality(params), bus = createBus(), saved = store.get('save');
 let routeOnMap = () => null;
-const ui = createUI(bus, { path: () => routeOnMap(), quality: quality.name, muted: !!prefs.muted, canContinue: !!saved?.story });
+const ui = createUI(bus, { path: () => routeOnMap(), quality: quality.name, muted: !!prefs.muted, music: prefs.music !== false, canContinue: !!saved?.story });
 ui.setLoading(0);
 
 const mark = params.has('test') ? (n) => console.log('boot', n, Math.round(performance.now())) : () => {};
@@ -70,6 +72,8 @@ async function boot() {
   const story = createDay1({ bus, places: spots, spot: () => { const m = scenery.moser(); return m && { x: m.x, z: m.z }; }, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), hasFocus: () => !!focus(), helpReady: () => scenery.helpReady('insulin'), route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
   const audio = createAudio(), sound = createRadioSound(bus, audio); audio.setMuted(!!prefs.muted);
   const voice = createVoice(bus, audio, { lines: voiceLines({ ...day1, TALK, DOORS }) });
+  const music = createMusic(bus, audio); music.set(prefs.music !== false);
+  const opening = createOpening(ctx, { site, city, terrain, sky, audio, music, voice, ui, start });
 
   let playing = false, paused = false, nodeUp = false, near = null, promptText = null, saveIn = 3, guide = null, way = null, wayIn = 0, moving = false;
   const reset = () => { nodeUp = false; net.removeNode('kreuzbergl'); site.node.visible = false; scenery.reset(); };
@@ -77,13 +81,16 @@ async function boot() {
   bus.on('ui:start', ({ continue: resume }) => {
     audio.unlock(); playing = true; reset(); const s = resume && store.get('save');
     scenery.life.resume(s?.taken); if (s?.player) player.place(s.player.x, s.player.z, s.player.yaw); else begin();
-    if (!s || !story.restore(s.story)) story.start();
+    music.reset();
+    if (s && story.restore(s.story)) return;
+    playing = false; opening.start().then(() => { playing = true; begin(); story.start(); });
   });
+  bus.on('ui:skip', () => opening.skip());
   bus.on('ui:restart', () => { store.drop('save'); reset(); begin(); playing = true; story.start(); });
   bus.on('ui:pause', ({ on }) => { paused = on; });
   bus.on('end', () => store.drop('save'));
   bus.on('settings', (s) => {
-    store.set('settings', s); audio.setMuted(s.muted);
+    store.set('settings', s); audio.setMuted(s.muted); music.set(s.music !== false);
     if (s.quality !== quality.name) { save(); params.delete('q'); location.href = location.pathname + (params.size ? '?' + params : ''); }
   });
   bus.on('help:arrived', ({ requestId, restored }) => { const v = requestId === 'insulin' && !restored && scenery.cars?.position('insulin'); if (v) player.face(v); }); // see who is there
@@ -143,13 +150,14 @@ async function boot() {
   let last = performance.now(), time = 0, slow = 0, frames = 0, since = last, fps = 0;
   function frame(now) {
     const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now; time += dt;
-    if (!playing) { player.update(0); bus.emit('input:look', { dx: Math.sin(time * 0.12) * 0.05, dy: 0 }); } // slow drift behind the title
+    if (opening.active) { player.update(0); opening.update(Math.min(0.25, raw)); }
+    else if (!playing) { player.update(0); bus.emit('input:look', { dx: Math.sin(time * 0.12) * 0.05, dy: 0 }); } // slow drift behind the title
     if (playing && !paused) {
       player.update(moving ? 0 : dt); if (!ui.blocked || story.state !== 'done') story.update(moving ? 0 : dt); sense(); findWay(dt);
       if ((saveIn -= dt) < 0) { saveIn = 5; save(); }
     }
     scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos);
-    const g = dist(site.front), hush = site.inside; audio.ambience({ generator: Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
+    const g = dist(site.front), hush = site.inside; if (playing) music.update(paused ? 0 : dt, story.state, { outdoors: hush < 0.3, quiet: !audio.speaking && !paused }); audio.ambience(opening.active ? opening.ambience : { generator: Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
     ui.update({ player: { x: player.pos.x, z: player.pos.z, heading: -player.yaw }, way, marker: pin() });
     renderer.info.reset(); renderer.clear(); sky.renderBack(renderer); renderer.render(scene, camera);
     frames++; if (now - since > 1000) { fps = (frames * 1000) / (now - since); frames = 0; since = now; slow = fps < 27 ? slow + 1 : 0; if (slow > 3 && ratio > 0.7 && !document.hidden) { ratio = Math.max(0.7, ratio * 0.85); renderer.setPixelRatio(ratio); resize(); slow = 0; } }
@@ -157,7 +165,7 @@ async function boot() {
   await renderer.compileAsync(scene, camera).catch(() => {});
   mark('shaders');
   if (params.has('cam')) { const [x, z, yaw, pitch, up] = params.get('cam').split(',').map(Number); player.place(x, z, yaw); bus.emit('input:look', { dx: 0, dy: -(pitch || 0) / 0.0024 }); player.pos.y += (up || 1.7) - 1.7; }
-  renderer.setAnimationLoop(frame); ui.setLoading(1); mark('ready'); voice.preload();
-  if (params.has('test')) window.__cq = { ready: true, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, get stats() { const r = renderer.info.render; return { fps: +fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
+  renderer.setAnimationLoop(frame); ui.setLoading(1); mark('ready'); music.preload().then(() => voice.preload());
+  if (params.has('test')) window.__cq = { ready: true, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, get stats() { const r = renderer.info.render; return { fps: +fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
 }
 boot().catch((e) => { console.error(e); ui.setLoading(0, 'Das Spiel konnte nicht geladen werden. Der Browser braucht WebGL 2 und eine Verbindung.'); });

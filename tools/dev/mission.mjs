@@ -1,7 +1,7 @@
-// node mission.mjs <tag> <w>x<h> <pc|mobile> [port] [slow]: whole mission with real input. Env CQ_WALK=1 never uses the shortcut.
+// node mission.mjs <tag> <w>x<h> <pc|mobile> [port] [slow]: whole mission with real input. Env CQ_WALK=1 never uses the shortcut. CQ_OPENING=1 watches the opening.
 import { human, sleep } from './human.mjs';
 const [tag, size, dev, port = 5212] = process.argv.slice(2), [w, h] = size.split('x').map(Number), mobile = dev === 'mobile';
-const g = await human({ w, h, mobile, tag, url: `http://127.0.0.1:${port}/`, q: process.env.CQ_Q ?? (mobile ? 'low' : 'medium') }); await g.open(); await g.hit('Spiel starten'); await sleep(700);
+const g = await human({ w, h, mobile, tag, url: `http://127.0.0.1:${port}/`, q: process.env.CQ_Q ?? (mobile ? 'low' : 'medium') }); await g.open(); await g.hit('Spiel starten'); await sleep(900); if (!process.env.CQ_OPENING) await g.hit('Überspringen'); await sleep(700);
 const A = { insulin: ['Karl Moser', 'Insulin', 'Nebelgasse 14', 1, 'Dringend'], blankets: ['Leute, die', 'Decken', 'Leuchtturm', 20, 'Normal'], lift: ['Bewohner', 'Aus dem', 'Stiege 2', 3, 'Dringend'] };
 const T0 = Date.now(), fps = []; let last = '', idle = 0, shots = {};
 const P = await g.ev('({k:__cq.PLACES.kreuzbergl,y:__cq.site.world(3,16)})'), moser = () => g.ev('(()=>{const m=__cq.scenery.moser();return {x:m.x,z:m.z}})()');

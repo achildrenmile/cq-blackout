@@ -136,6 +136,6 @@ export function createProps(ctx, terrain, data) {
     },
     removeChunk(key) { chunkBushes.delete(key); chunkLamps.delete(key); chunkCars.delete(key); dirty = true; },
     update(dt, t, p) { if (dirty) flush(null); if (Math.hypot(p.x - tx, p.z - tz) > (q === 'low' ? 22 : 35)) plant(p); },
-    setPower() {},
+    lampList: () => [...chunkLamps.values()].flat(),
   };
 }

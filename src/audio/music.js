@@ -1,0 +1,37 @@
+// Chooses the music. The pieces are rendered by tools/music/make.py.
+const LOOP = { dark: [0.5, 64.5], hope: [0.5, 38.9] }; // the files carry half a second of themselves on both ends
+const SCORE = { intro: ['dark', 0.30], request: ['dark', 0.26], compose: ['dark', 0.22], send1: ['dark', 0.30], advice: ['dark', 0.30], climb: ['dark', 0.46], place: ['dark', 0.40], return: ['hope', 0.26], send2: ['hope', 0.22], dispatch: ['dark', 0.24], arrival: ['hope', 0.32], done: ['hope', 0.55] };
+
+export function createMusic(bus, audio, { load = fetchPiece } = {}) {
+  const files = new Map();
+  let on = true, now = null, playing = null, turn = 0, siren = 50;
+  const file = (n) => { if (!files.has(n)) files.set(n, load(n).catch(() => null).then((b) => { if (!b) files.delete(n); return b; })); return files.get(n); };
+  /** Crossfades to a loop, or only changes its level. */
+  function bed(name, level = 0, fade = 5) {
+    if (now === name) { playing?.then((p) => p?.level(on ? level : 0, fade)); return; }
+    playing?.then((p) => p?.stop(fade)); now = name; const mine = ++turn;
+    playing = name ? audio.play(file(name), { level: on ? level : 0, fade, loop: LOOP[name] }).then((p) => { if (mine !== turn) p?.stop(0.3); return p; }) : null;
+  }
+  let state = null, singles = [];
+  const follow = (fade) => { const [name, level] = SCORE[state] ?? []; bed(name ?? null, level, fade); };
+  return {
+    preload: () => Promise.all(['before', 'hit', 'siren', 'title', 'dark'].map(file)).then(() => file('hope')),
+    bed,
+    /** One piece over everything else. -> Promise of the handle */
+    once(name, opts) { const p = on ? audio.play(file(name), opts) : Promise.resolve(null); singles.push(p); return p; },
+    /** Ends everything that is not the bed. */
+    hush() { for (const p of singles) p.then((s) => s?.stop(0.6)); singles = []; },
+    set(value) { if (on === value) return; on = value; if (state) follow(1); },
+    /** Every frame in the game: music for the state of the mission, now and then a siren far away. */
+    update(dt, s, { outdoors = true, quiet = true } = {}) {
+      if (s !== state) { state = s; follow(s === 'done' ? 3 : 7); }
+      if ((siren -= dt) < 0) { siren = quiet && outdoors ? 80 + Math.random() * 90 : 8; if (quiet && outdoors && s !== 'done') audio.play(file('siren'), { level: 0.35, duck: false }); }
+    },
+    reset() { state = null; siren = 50; },
+  };
+}
+
+async function fetchPiece(name) {
+  const r = await fetch(`music/${name}.mp3`);
+  return r.ok ? r.arrayBuffer() : null;
+}

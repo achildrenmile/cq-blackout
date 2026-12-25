@@ -65,3 +65,8 @@ Way, collision and panels
 - Keys: E or F act, R radio, T hold to send (opens the radio first), J and N answer a readback, L logbook, M map, G shortcut, Esc pause.
 - The save also holds `taken` (node picked up from the radio desk).
 - `tools/dev/mission.mjs` plays the whole mission with real key, mouse and touch events. Copy `tools/dev` to a scratch folder, serve a build with `serve.mjs`, then `node mission.mjs <tag> <w>x<h> <pc|mobile>`; `CQ_WALK=1` walks the whole way, `CQ_RELOAD=1` reloads in every state, `CQ_IN=1` visits the rooms, `CQ_Q=high` sets the quality.
+
+## Opening and music
+
+- `src/story/opening.js`: about 50 seconds on the real city, played on a new game, not on "Fortsetzen" or a restart. `city.setPower(on, x, z, dark)` lights the windows; `dark` is the radius in which the power is already gone. The last shot ends at the player's start, so there is no cut. Key, tap, or hiding the tab skips it (`ui:skip`).
+- `src/audio/music.js`: a looped bed per mission state (`SCORE`), single hits for the opening, a distant siren now and then. Music has its own switch in the pause menu and steps back while somebody speaks.
