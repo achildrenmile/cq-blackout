@@ -8,6 +8,7 @@ import { surface } from './look-materials.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createCars } from './cars.js';
 import { createGrass } from './grass.js';
+import { createRoadCells } from './road-cells.js';
 import { createFoliage } from './foliage.js';
 import { FAR_UV, PINE, banded, barkMaterial, broadleaf, cards, leafy, pack, picked, tall, treeUniforms } from './trees.js';
 const hash = (x, z, k = 0) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263) ^ Math.imul(k, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -64,17 +65,13 @@ export function createProps(ctx, terrain, data) {
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), S = new THREE.Vector3(), chunkCars = new Map(), chunkLamps = new Map(), col = new THREE.Color();
   const BLOSSOM = new THREE.Color('#b9a2a6'), kinds = Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, { form: v.form, bark: new THREE.Color().setRGB(...v.bark), tones: (v[climate.season] ?? ['#ffffff']).map((c) => new THREE.Color(c)) }]));
   for (const o of [T.farLeaf, ...forms.flatMap((f) => [f.wood, f.crown])]) o?.setColorAt(0, col.set('#ffffff'));
-  const roadCells = new Set(), kerbs = new Map(), known = new Set(); const cellKey = (x, z) => ((x + 9000) / 4 | 0) * 65536 + ((z + 9000) / 4 | 0), kerbKey = (x, z) => ((x + 9000) / 8 | 0) * 65536 + ((z + 9000) / 8 | 0);
-  function kerb(ax, az, bx, bz, l, half) { // which stretch of road is near which 8 m square
-    const e = half + 1; let old = -1; for (let s = 0; s <= l + 3; s += 3) { const k = Math.min(1, s / l), x = ax + (bx - ax) * k, z = az + (bz - az) * k; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const key = kerbKey(x + i * e, z + j * e); if (key === old) continue; old = key; let list = kerbs.get(key); if (!list) kerbs.set(key, (list = [])); const n = list.length; if (n && list[n - 5] === ax && list[n - 4] === az && list[n - 3] === bx && list[n - 2] === bz) continue; list.push(ax, az, bx, bz, half); } }
-  }
-  function roadGap(x, z) { const l = kerbs.get(kerbKey(x, z)); let best = 9; if (l) for (let i = 0; i < l.length; i += 5) { const ex = l[i + 2] - l[i], ez = l[i + 3] - l[i + 1], t = Math.min(1, Math.max(0, ((x - l[i]) * ex + (z - l[i + 1]) * ez) / (ex * ex + ez * ez || 1))), dx = x - l[i] - ex * t, dz = z - l[i + 1] - ez * t; best = Math.min(best, Math.sqrt(dx * dx + dz * dz) - l[i + 4]); } return best; }
-  const grass = createGrass(ctx, { coverAt: terrain.coverAt, heightAt: terrain.heightAt, roadGap, blocked: (x, z) => inYard(x, z) || !!data.buildingAt(x, z) });
+  const roads = createRoadCells(), known = new Set();
+  const grass = createGrass(ctx, { coverAt: terrain.coverAt, heightAt: terrain.heightAt, roadGap: roads.gap, blocked: (x, z) => inYard(x, z) || !!data.buildingAt(x, z) });
   let tx = 1e9, tz = 1e9, sx = 1e9, sz = 1e9, dirty = false; const cells = new Map(), stand = []; // stand: the trees around the player
   const put = (mesh, o, s, c) => { const i = mesh.count; if (i >= mesh.instanceMatrix.count) return; M.compose(V.set(o.x, o.y, o.z), Q.setFromAxisAngle(UP, o.r), S.set(s * o.w, s, s * o.w)); mesh.setMatrixAt(i, M); if (c) mesh.setColorAt(i, c); mesh.count = i + 1; }, sent = (mesh) => { for (const [a, n] of [[mesh.instanceMatrix, 16], [mesh.instanceColor, 3]]) if (a && mesh.count) { a.clearUpdateRanges(); a.addUpdateRange(0, mesh.count * n); a.needsUpdate = true; } }; // only what is used goes to the card
   function tree(i, j) { // what stands in this square of the wood, always the same
     const G = 6.5, h = hash(i, j), x = (i + hash(i, j, 1)) * G, z = (j + hash(i, j, 2)) * G, cover = terrain.coverAt(x, z); if (!(cover === 3 ? h < .80 : cover === 6 ? h < .16 : cover === 1 ? h < .035 : false)) return null;
-    if (CLEARINGS.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < r * r) || roadCells.has(cellKey(x, z)) || data.buildingAt(x, z)) return null; const y = terrain.heightAt(x, z) - .15, u = hash(i, j, 3), v = hash(i, j, 5), wild = cover === 3; let kind;
+    if (CLEARINGS.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < r * r) || roads.has(x, z) || data.buildingAt(x, z)) return null; const y = terrain.heightAt(x, z) - .15, u = hash(i, j, 3), v = hash(i, j, 5), wild = cover === 3; let kind;
     if (wild) { const patch = Math.sin(x * .021 + 1.3) * Math.sin(z * .026) + .5 * Math.sin(x * .07 + z * .05), dry = Math.min(1, Math.max(0, .5 + (terrain.heightAt(x, z - 10) - terrain.heightAt(x, z + 10)) * .11 + patch * .3)); let k = u; kind = (k -= .40 - .22 * dry) < 0 ? 'spruce' : (k -= .10 + .32 * dry) < 0 ? 'pine' : (k -= .36 - .24 * dry) < 0 ? 'beech' : (k -= .08 + .14 * dry) < 0 ? 'oak' : 'birch'; } // sun from the south
     else kind = cover === 1 ? (u < .20 ? 'spruce' : u < .52 ? 'fruit' : u < .70 ? 'maple' : u < .82 ? 'birch' : 'lime') : u < .08 ? 'spruce' : u < .16 ? 'pine' : u < .55 ? 'lime' : 'maple';
     const t = kinds[kind], s = (.72 + hash(i, j, 4) * .75) * (wild ? (kind === 'spruce' ? 1.15 : kind === 'pine' ? 1.08 : 1.02) : kind === 'fruit' ? .56 : .86), c = kind === 'fruit' && climate.season === 'spring' && v < .45 ? BLOSSOM : t ? t.tones[hash(i, j, 6) * t.tones.length | 0].clone().multiplyScalar(.82 + .36 * hash(i, j, 7)) : null;
@@ -113,7 +110,7 @@ export function createProps(ctx, terrain, data) {
         let run = hash(r.pts[0][0], r.pts[0][1]) * 20, lampAt = 12 + run;
         for (let i = 1; i < r.pts.length; i++) {
           const [ax, az] = r.pts[i - 1], [bx, bz] = r.pts[i], l = Math.hypot(bx - ax, bz - az); if (l < .1) continue; const ux = (bx - ax) / l, uz = (bz - az) / l;
-          if (fresh) { for (let s = 0; s <= l; s += 2) for (let w = -r.width / 2 - side; w <= r.width / 2 + side; w += 2) roadCells.add(cellKey(ax + ux * s - uz * w, az + uz * s + ux * w)); kerb(ax, az, bx, bz, l, r.width / 2 * (r.cls === 0 ? 1 : .85) + (walk ? 2 : 0)); }
+          if (fresh) roads.add(ax, az, bx, bz, l, r.width, side, r.width / 2 * (r.cls === 0 ? 1 : .85) + (walk ? 2 : 0));
           if (r.cls === 0 && r.lit) {
             while (lampAt < l) { const o = r.width / 2 + .8, x = ax + ux * lampAt - uz * o, z = az + uz * lampAt + ux * o; if (!data.buildingAt(x, z)) L.push({ x, z, y: terrain.heightAt(x, z), a: Math.atan2(-ux, -uz) }); lampAt += 34; }
             lampAt -= l;
@@ -123,7 +120,7 @@ export function createProps(ctx, terrain, data) {
       }
       const B = []; // bushes along some house walls, clear of roads and doors
       for (const b of d.buildings) { if (b.cls !== 1) continue; const p = b.pts; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const l = Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1]); if (l < 5 || hash(p[i][0] * 10, p[i][1] * 10, 7) > .42) continue; const ux = (p[i][0] - p[j][0]) / l, uz = (p[i][1] - p[j][1]) / l;
-        for (let s = 1; s < l - 1; s += .85) { const h = hash((p[j][0] + ux * s) * 20, (p[j][1] + uz * s) * 20, 9); if (h > .62) continue; const x = p[j][0] + ux * s - uz * -(.9 + h * .5), z = p[j][1] + uz * s + ux * -(.9 + h * .5); if (roadCells.has(cellKey(x, z)) || CLEARINGS.some(([a, c, r]) => (x - a) ** 2 + (z - c) ** 2 < r * r) || data.buildingAt(x, z)) continue; B.push({ x, z, y: terrain.heightAt(x, z) - .05, a: h * 60, s: .75 + h * .9 }); } } }
+        for (let s = 1; s < l - 1; s += .85) { const h = hash((p[j][0] + ux * s) * 20, (p[j][1] + uz * s) * 20, 9); if (h > .62) continue; const x = p[j][0] + ux * s - uz * -(.9 + h * .5), z = p[j][1] + uz * s + ux * -(.9 + h * .5); if (roads.has(x, z) || CLEARINGS.some(([a, c, r]) => (x - a) ** 2 + (z - c) ** 2 < r * r) || data.buildingAt(x, z)) continue; B.push({ x, z, y: terrain.heightAt(x, z) - .05, a: h * 60, s: .75 + h * .9 }); } } }
       chunkBushes.set(key, B);
       chunkLamps.set(key, L); chunkCars.set(key, K); dirty = true; if (fresh) { cells.clear(); if (Math.hypot(c.ox + data.size / 2 - sx, c.oz + data.size / 2 - sz) < data.size) grass?.reset(); }
     },
