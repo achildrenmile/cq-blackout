@@ -26,6 +26,8 @@ export function createAudio(opts = {}) {
   const ambient = { generator: 0, wind: 0, inside: 0, rain: 0, hail: 0, crickets: 0 };
   let speech = null; // the line being spoken
   let speechId = 0;
+  let heard = false; // sound has really run once
+  const hidden = () => !opts.context && !!globalThis.document?.hidden;
 
   // ---- graph ----
 
@@ -183,8 +185,8 @@ export function createAudio(opts = {}) {
   function applyAmbience() {
     glide(out.generator.gain, 0.06 * ambient.generator, 0.6);
     glide(out.wind.gain, 0.2 * ambient.wind, 0.8);
-    glide(out.rain.gain, 0.3 * ambient.rain, 0.8);
-    glide(out.hail.gain, 0.5 * ambient.hail, 0.5);
+    glide(out.rain.gain, 0.3 * ambient.rain * (1 - 0.5 * ambient.hail), 0.8);
+    glide(out.hail.gain, 0.25 * ambient.hail, 0.5); // hail comes with the heaviest rain: together no louder than a steady shower
     glide(out.crickets.gain, 0.012 * ambient.crickets, 0.8);
     glide(out.walls.frequency, 16000 * (500 / 16000) ** ambient.inside, 0.15);
   }
@@ -326,6 +328,10 @@ export function createAudio(opts = {}) {
     get unlocked() {
       return running() && ctx.state === 'running';
     },
+    /** Sound has run before and stands still now: the page was away, and iOS waits for a touch. Speech and opening wait with it. */
+    get asleep() {
+      return heard && ctx.state !== 'running';
+    },
     get muted() {
       return muted;
     },
@@ -340,14 +346,19 @@ export function createAudio(opts = {}) {
           try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* old browser */ }
           ctx = opts.context ?? new Context({ latencyHint: 'interactive' });
           // iOS stops the context after a call or a lock screen; the next touch brings it back.
-          const wake = () => { if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume()?.catch?.(() => {}); };
+          const wake = () => { if (!hidden() && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume()?.catch?.(() => {}); };
           if (!opts.context) for (const type of ['pointerup', 'touchend', 'keydown']) globalThis.addEventListener?.(type, wake, { passive: true });
+          // Nobody wants to hear a page that is not on the screen. The clock of the context stops too, so a sentence goes on where it was.
+          if (!opts.context) {
+            globalThis.document?.addEventListener('visibilitychange', () => { if (!hidden()) wake(); else if (ctx.state !== 'closed') ctx.suspend()?.catch?.(() => {}); });
+            ctx.addEventListener?.('statechange', () => { heard ||= ctx.state === 'running'; });
+          }
           build();
           applyNoise();
           applyAmbience();
         }
         // An offline context for tests must not be resumed here.
-        if (!opts.context && ctx.state !== 'running') await ctx.resume();
+        if (!opts.context && !hidden() && ctx.state !== 'running') await ctx.resume();
         return ctx.state === 'running';
       } catch (error) {
         console.warn('Audio is not available', error);

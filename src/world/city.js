@@ -1,6 +1,7 @@
 import { climate } from '../core/climate.js';
 import { wetness } from '../core/weather.js';
 import * as THREE from 'three';
+import { loadBin } from '../core/files.js';
 import { parseCity, collideCity, inside } from './city-data.js';
 import { createProps } from './props.js';
 import { PLACES } from './places.js';
@@ -206,7 +207,7 @@ function roadMaterial(uni, low) {
 }
 
 export async function loadCity(ctx, terrain) {
-  const buf = await fetch(BASE + 'data/city.bin').then((r) => { if (!r.ok) throw new Error('city ' + r.status); return r.arrayBuffer(); });
+  const buf = await loadBin(BASE + 'data/city.bin');
   const data = parseCity(buf), group = new THREE.Group(); group.name = 'city'; ctx.scene.add(group);
   const low = ctx.quality.name === 'low', uni = { grid: { value: new THREE.Vector4(0, 0, 0, 0) }, tapers: { value: 0 }, clock: { value: 0 } }, facade = facadeMaterial(uni, low), roadMat = roadMaterial(uni, low), tint = new THREE.Color();
   const live = new Map(), props = createProps(ctx, terrain, data);

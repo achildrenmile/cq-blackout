@@ -1,5 +1,6 @@
 import { climate } from '../core/climate.js';
 import * as THREE from 'three';
+import { loadBin } from '../core/files.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { NOISE_GLSL } from './glsl.js';
 import { drawPapers } from './interior-papers.js';
@@ -85,7 +86,7 @@ export function createInterior(ctx, group) {
   const fill = (data) => { if (data) light.set(data); else light.fill(plain); for (let i = 0; i < nS + nP; i++) if (own[i]) light[i * 3] = light[i * 3 + 1] = light[i * 3 + 2] = own[i]; };
   fill(null);
   const la = new THREE.BufferAttribute(light.subarray(0, nS * 3), 3, true), lp = new THREE.BufferAttribute(light.subarray(nS * 3), 3, true);
-  const ready = fetch(import.meta.env.BASE_URL + 'data/interior.bin').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => { if (b.byteLength !== (nS + nP) * 3) throw new Error('light does not fit the rooms, run tools/bake-interior.mjs'); fill(new Uint8Array(b)); la.needsUpdate = lp.needsUpdate = true; }).catch((e) => console.warn('interior light missing', e));
+  const ready = loadBin(import.meta.env.BASE_URL + 'data/interior.bin').then((b) => { if (b.byteLength !== (nS + nP) * 3) throw new Error('light does not fit the rooms, run tools/bake-interior.mjs'); fill(new Uint8Array(b)); la.needsUpdate = lp.needsUpdate = true; }).catch((e) => console.warn('interior light missing', e));
   // One vertex buffer, three index ranges, so rooms out of view cost nothing.
   const pos = new THREE.BufferAttribute(solid.p, 3), nor = new THREE.BufferAttribute(solid.n, 3), col = new Float32Array(nS * 3), kind = new Float32Array(nS); for (let i = 0; i < nS; i++) { for (let k = 0; k < 3; k++) col[i * 3 + k] = solid.c[i * 4 + k]; kind[i] = solid.c[i * 4 + 3]; }
   const part = [0, 1, 2].map(() => new Uint32Array(solid.i.length)), size = [0, 0, 0], mat = roomMaterial(), ca = new THREE.BufferAttribute(col, 3), ka = new THREE.BufferAttribute(kind, 1);

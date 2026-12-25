@@ -182,26 +182,29 @@ export function createUI(bus, options = {}) {
   // The name: CQ is keyed in Morse code, the lamps of BLACKOUT flicker.
   const wordmark = (tag, cls = '') => h(tag, { class: `wordmark ${cls}`, 'aria-label': 'CQ Blackout' }, ...['CQ', 'BLACKOUT'].map((w, k) => h('span', { class: k ? 'dark' : 'lit', 'aria-hidden': 'true' }, [...w].map((c, n) => h('i', { style: `--n:${n}` }, c)))));
   const morse = h('div', { class: 'morse', 'aria-hidden': 'true' }, ...['-.-.', '--.-'].map((l, k) => { let at = k * 14; return h('span', {}, [...l].map((c) => { const i = h('i', { class: c === '-' ? 'dah' : 'dit', style: `--at:${at}` }); at += c === '-' ? 4 : 2; return i; })); }));
-  const startBtn = btn('Spiel starten', () => begin(false), 'primary');
-  const continueBtn = btn('Fortsetzen', () => begin(true), 'primary'), newBtn = btn('Neues Spiel', () => showPage('setup'), 'primary');
+  // While the world is still being built a start is only noted down: the button says so, a second press takes it back.
+  let loading = { on: false, done: 0 }, early = null;
+  const startBtn = btn('Spiel starten', () => start(false), 'primary');
+  const continueBtn = btn('Fortsetzen', () => start(true), 'primary'), newBtn = btn('Neues Spiel', () => showPage(continueBtn.hidden ? 'setup' : 'sure'), 'primary');
   const loadText = h('p', { class: 'load', role: 'status', hidden: true });
   // Season and weather rebuild the world, so they can only be chosen here.
   const seasonGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Jahreszeit' }, Object.entries(SEASONS).map(([id, s]) => btn(s.label, () => rebuild({ season: id, weather: weatherChoices(id).some(([w]) => w === settings.weather) ? settings.weather : LIVE }))));
   const weatherGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wetter' }, weatherChoices(settings.season).map(([id, label]) => btn(label, () => rebuild({ weather: id }))));
-  const rebuild = (change) => { if (startBtn.disabled || Object.entries(change).every(([k, v]) => settings[k] === v)) return; ui.setLoading(0); setSettings(change); };
+  const rebuild = (change) => { if (Object.entries(change).every(([k, v]) => settings[k] === v)) return; ui.setLoading(0); setSettings(change); };
   // Who you are changes the story from the next start on, not the world.
   const operatorGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wer funkt' }, Object.entries(OPERATORS).map(([id, o]) => btn(h('span', {}, o.label, h('small', {}, o.sub)), () => setSettings({ operator: id }))));
   const setup = h('div', { class: 'setup' }, h('span', {}, 'Du funkst'), operatorGroup, h('span', {}, 'Jahreszeit'), seasonGroup, h('span', {}, 'Wetter'), weatherGroup);
   const titleQuality = segmentQuality(), titleMute = btn('', () => setSettings({ muted: !settings.muted })), titleMusic = btn('', () => setSettings({ music: !settings.music }));
   const titleCredits = h('div', { class: 'sheet', hidden: true });
-  const back = () => btn('Zurück', () => showPage('home'), 'back');
+  const back = () => btn('Zurück', () => { early = null; showLoading(); showPage('home'); }, 'back');
   const pages = {
+    sure: h('nav', { class: 'menu sure', 'aria-label': 'Neues Spiel' }, h('p', {}, 'Von vorn beginnen? Dein Stand geht verloren.'), btn('Nein, zurück', () => showPage('home'), 'primary'), btn('Ja, neu beginnen', () => showPage('setup'))),
     home: h('nav', { class: 'menu', 'aria-label': 'Menü' }, continueBtn, newBtn, btn('Einstellungen', () => showPage('options')), btn('Hilfe', () => showHelp(titleCredits)), btn('Quellen und Hinweise', () => showCredits(titleCredits))),
     setup: h('div', { class: 'page', hidden: true }, setup, h('div', { class: 'go' }, startBtn, back())),
     options: h('div', { class: 'page', hidden: true }, h('div', { class: 'setup' }, h('span', {}, 'Grafik'), titleQuality, h('span', {}, 'Ton'), h('div', { class: 'segment' }, titleMute, titleMusic)), h('div', { class: 'go' }, back())),
   };
   const title = overlay('title', 'CQ Blackout', h('div', { class: 'title-inner' }, morse, wordmark('h1'), h('p', { class: 'tagline' }, 'Funk, bis die Lichter wieder angehen', h('span', { class: 'beta' }, 'Beta')), loadText,
-    pages.home, pages.setup, pages.options, h('p', { class: 'legal' }, ...legal())), titleCredits);
+    pages.home, pages.sure, pages.setup, pages.options, h('p', { class: 'legal' }, ...legal())), titleCredits);
   let page = 'home';
   function showPage(name, focus = true) { page = name; for (const [k, p] of Object.entries(pages)) p.hidden = k !== name; title.dataset.page = name; try { sessionStorage.setItem('cq-page', name); } catch { /* only for coming back after a change of season */ } if (focus) focusFirst(pages[name]); }
 
@@ -239,8 +242,9 @@ export function createUI(bus, options = {}) {
   // The opening: black bars, captions, the title. Any of the usual keys skips it.
   const capText = h('p'), capSmall = h('small'), caption = h('div', { class: 'caption', role: 'status' }, capSmall, capText);
   const bigTitle = h('div', { class: 'big-title' }, wordmark('b', 'huge'), h('span', {}, 'Funk, bis die Lichter wieder angehen'));
-  const cinema = h('div', { class: 'cinema', hidden: true }, h('i', { class: 'blackness' }), caption, bigTitle, btn([ 'Überspringen ', h('kbd', {}, 'Leertaste') ], () => bus.emit('ui:skip', {}), 'skip-cinema'));
-  const showCinema = (on) => { st.cinema = on; cinema.hidden = !on; sync(); }; // false, 'opening' or 'closing'
+  const holdText = h('p', { class: 'hold', hidden: true }, 'Tipp ins Bild, dann geht es weiter.');
+  const cinema = h('div', { class: 'cinema', hidden: true }, h('i', { class: 'blackness' }), caption, bigTitle, holdText, btn([ 'Überspringen ', h('kbd', {}, 'Leertaste') ], () => bus.emit('ui:skip', {}), 'skip-cinema'));
+  const showCinema = (on) => { st.cinema = on; cinema.hidden = !on; sync(); };
   const veil = h('div', { class: 'veil', role: 'status' });
   const root = h('div', { class: 'cq-ui' }, veil, cinema, hud, dialog, form, logPanel, mapPanel, end, pause, title, toasts);
   parent.append(root);
@@ -248,6 +252,7 @@ export function createUI(bus, options = {}) {
   function head(text, close) { return h('header', {}, h('h2', {}, text), h('button', { type: 'button', class: 'close', 'aria-label': 'Schließen', onclick: close }, '×')); }
   const showCredits = (sheet) => showSheet(sheet, 'Quellen und Hinweise', credits), showHelp = (sheet) => showSheet(sheet, 'Hilfe', helpText);
   function showSheet(sheet, name, content) {
+    if (early !== null) { early = null; showLoading(); } // reading comes first
     const back = document.activeElement;
     sheet.replaceChildren(h('div', { class: 'box' }, head(name, () => { sheet.hidden = true; back?.focus?.(); }), content()));
     sheet.hidden = false;
@@ -281,7 +286,7 @@ export function createUI(bus, options = {}) {
     const top = visibleOverlay();
     for (const o of [title, pause, end, form, dialog, logPanel, mapPanel]) o.inert = o !== top;
     root.classList.toggle('blocked', b);
-    root.classList.toggle('on-title', st.title || !!st.cinema || st.end); root.classList.toggle('on-pause', !!st.pause);
+    root.classList.toggle('on-title', st.title || !!st.cinema || st.end);
     stayAwake(st.started && !st.title && !st.pause && !st.end);
     if (b !== wasBlocked) { wasBlocked = b; if (b) { input.reset(); input.unlock(); } else input.flush(); }
   }
@@ -295,7 +300,7 @@ export function createUI(bus, options = {}) {
     if (st.open === 'log') logList.lastElementChild?.scrollIntoView({ block: 'end' });
   }
   function setPause(value) {
-    if (value === st.pause || st.title || st.cinema === 'opening' || (value && st.end)) return;
+    if (value === st.pause || st.title || st.cinema || (value && st.end)) return;
     st.pause = value;
     pauseCredits.hidden = true;
     if (value) { fillPause(); renderSettings(); }
@@ -322,6 +327,17 @@ export function createUI(bus, options = {}) {
     logEmpty.hidden = false;
     objective.hidden = true;
     toggleRadio(false);
+  }
+  // A phone game wants the whole screen, held sideways. Only a touch may ask for it, so at the press and not when the world is ready. A refusal changes nothing.
+  async function fullScreen() {
+    if (!st.devTouch || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) return;
+    try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape'); } catch { /* iPhone, or a page inside a page */ }
+  }
+  function start(resume) { if (early === null) fullScreen(); if (!loading.on) begin(resume); else { early = early === null ? resume : null; showLoading(); } }
+  function showLoading(text) {
+    const { on, done } = loading, wait = on && early !== null, of = `${Math.round(done * 100)} %`; title.classList.toggle('loading', on); title.classList.toggle('waiting', wait); title.style.setProperty('--done', done);
+    startBtn.textContent = wait && !early ? `Startet gleich, ${of}` : 'Spiel starten'; continueBtn.textContent = wait && early ? `Geht gleich weiter, ${of}` : 'Fortsetzen';
+    loadText.hidden = !on && !text; loadText.textContent = text ?? (wait ? `Es geht von selbst los, sobald die Stadt steht: ${of}` : `Die Stadt wird aufgebaut, ${of}`);
   }
   function begin(resume) {
     clearGame();
@@ -478,8 +494,8 @@ export function createUI(bus, options = {}) {
       case 'escape': {
         const sheet = [titleCredits, pauseCredits, endCredits].find((s) => !s.hidden && s.offsetParent !== null);
         if (sheet) sheet.querySelector('.close').click();
-        else if (st.cinema && !st.pause) bus.emit('ui:skip', {});
-        else if (st.title) { if (page !== 'home') showPage('home'); break; }
+        else if (st.cinema) bus.emit('ui:skip', {});
+        else if (st.title) { if (page !== 'home') { early = null; showLoading(); showPage('home'); } break; }
         else if (st.end) break;
         else if (st.pause) setPause(false);
         else if (st.open) toggle(st.open);
@@ -502,7 +518,7 @@ export function createUI(bus, options = {}) {
     list[(i + step + list.length) % list.length]?.focus();
   }
   function modalKey(e) {
-    if (st.cinema && !st.pause) { if (!e.repeat && ['Space', 'Enter', 'KeyE'].includes(e.code)) bus.emit('ui:skip', {}); return true; }
+    if (st.cinema) { if (!e.repeat && ['Space', 'Enter', 'KeyE'].includes(e.code)) bus.emit('ui:skip', {}); return true; }
     if (st.pause || st.title || st.end) return false;
     if (st.open && ((st.open === 'log' && e.code === 'KeyL') || (st.open === 'map' && e.code === 'KeyM'))) { if (!e.repeat) toggle(st.open); return true; }
     if (st.story !== 'dialog') return false;
@@ -525,7 +541,7 @@ export function createUI(bus, options = {}) {
     onDevice(kind) { st.devTouch = kind === 'touch'; root.classList.toggle('touch', st.devTouch); },
   });
   root.classList.toggle('touch', st.devTouch);
-  const hide = () => { if (document.hidden && st.cinema === 'opening') bus.emit('ui:skip', {}); if (document.hidden && st.started && !st.pause && !st.end) setPause(true); };
+  const hide = () => { if (document.hidden && st.started && !st.pause && !st.end) setPause(true); };
   const resize = () => { if (st.open === 'map') drawMap(); };
   root.addEventListener('pointerdown', () => { if (st.started && !st.title && !st.pause && !st.end) stayAwake(true); }, true);
   document.addEventListener('visibilitychange', hide);
@@ -580,11 +596,12 @@ export function createUI(bus, options = {}) {
     setMapData(d) { map.setData(d); },
     get target() { return st.target; },
     cinema: {
-      /** kind: 'opening' or 'closing'; the closing scene can be paused. */
-      begin(kind = 'opening') { toggleRadio(false); cinema.className = `cinema dark ${kind}`; caption.className = 'caption'; bigTitle.classList.remove('on'); showCinema(kind); },
+      /** kind: 'opening' or 'closing', for the style. */
+      begin(kind = 'opening') { toggleRadio(false); cinema.className = `cinema dark ${kind}`; caption.className = 'caption'; bigTitle.classList.remove('on'); showCinema(true); },
       black(on) { cinema.classList.toggle('dark', on); },
       caption(text, small, cls = '') { if (text) { capText.textContent = text; capSmall.textContent = small ?? ''; } if (text) caption.className = `caption on ${cls}`; else caption.classList.remove('on'); },
       title(on) { bigTitle.classList.toggle('on', on); },
+      hold(on) { if (holdText.hidden === on) holdText.hidden = !on; },
       end() { showCinema(false); },
     },
     /** Black screen with a line of text while the player is moved; `change` runs in the dark. */
@@ -592,19 +609,17 @@ export function createUI(bus, options = {}) {
       veil.textContent = text; veil.classList.add('on'); input.reset();
       setTimeout(() => { change(); setTimeout(() => veil.classList.remove('on'), 900); }, 450);
     },
-    /** progress 0..1 disables the start button until 1; text is shown below the title. */
+    /** progress 0..1: before 1 a start waits for the world. With text the loading has failed, the text says why. */
     setLoading(progress, text) {
-      const busy = progress < 1;
-      const wasBusy = startBtn.disabled;
-      startBtn.disabled = continueBtn.disabled = busy; title.classList.toggle('loading', busy); title.style.setProperty('--done', progress);
-      if (wasBusy && !busy && st.title && titleCredits.hidden) focusFirst(title);
-      loadText.hidden = !busy && !text;
-      loadText.textContent = text ?? `Die Stadt wird geladen, ${Math.round(progress * 100)} %`;
+      loading = { on: progress < 1, done: progress }; startBtn.disabled = continueBtn.disabled = !!text; if (text) early = null;
+      showLoading(text); if (!loading.on && early !== null && st.title) { const resume = early; early = null; begin(resume); }
     },
     setCanContinue(v) { continueBtn.hidden = !v; newBtn.classList.toggle('primary', !v); },
     showTitle() { clearGame(); st.title = true; st.started = false; sync(); showPage('home'); },
     get titlePage() { return page; },
     get blocked() { return blocked(); },
+    /** Nothing moves that anybody looks at: five pictures a second are enough. */
+    get still() { return st.pause || st.open === 'map'; },
     dispose() { stayAwake(false); input.dispose(); press(false); offs.forEach((f) => f()); root.remove(); },
   };
   ui.setCanContinue(!!options.canContinue);

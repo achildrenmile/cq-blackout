@@ -144,6 +144,8 @@
 .cq-ui .menu:hover button:focus-visible:not(:hover) { padding: 5px 20px 5px 0; color: #c9c6bd; } .cq-ui .menu:hover button:focus-visible:not(:hover)::before { transform: scaleY(0); }
 .cq-ui .menu button.primary { color: #fff; background: none; }
 .cq-ui .menu button:disabled { opacity: .45; }
+.cq-ui .menu.sure p { margin: 16px 0 8px; font-size: 18px; grid-column: 1 / -1; }
+.cq-ui .cinema .hold { position: absolute; left: 50%; top: 42%; transform: translateX(-50%); width: max-content; max-width: 90%; margin: 0; padding: 10px 18px; border-radius: 6px; background: #07090acc; font-weight: 600; animation: cq-in .18s .6s ease-out backwards; /* usually the sound is back before that */ } .cq-ui .cinema .hold[hidden] { display: none; }
 .cq-ui .menu small { display: block; font: 400 15px/1.3 system-ui, sans-serif; color: #b9b8b1; }
 .cq-ui .title:not([data-page='home']) .wordmark { font-size: clamp(40px, 5.4vw, 76px); }
 .cq-ui .title:not([data-page='home']) :is(.morse, .tagline) { display: none; }
@@ -162,7 +164,6 @@
 .cq-ui .go .back:not(.primary) { background: none; border-color: #ffffff40; }
 .cq-ui .load { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 clamp(8px, 6vw, 110px) calc(var(--b) + 14px); color: #c9c6bd; font-variant-numeric: tabular-nums; }
 .cq-ui .title.loading::after { content: ''; position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: #ffb44a; transform-origin: 0 50%; transform: scaleX(var(--done, 0)); transition: transform .3s; }
-.cq-ui .title.loading { background-color: #07090a; }
 .cq-ui .title.loading .legal { visibility: hidden; }
 
 .cq-ui .dialog { align-items: flex-end; justify-content: center; }
@@ -402,4 +403,3 @@ html, body { overscroll-behavior: none; } /* a pull in a dialog must not reload 
   .cq-ui .untried { margin-top: 0; } .cq-ui .untried dl { font-size: 13px; gap: 1px 10px; margin-top: 2px; line-height: 1.25; } .cq-ui .ways .small button { min-height: 40px; font-size: 14px; }
   .cq-ui .end > .box > footer { padding: 0 16px; font-size: 13px; line-height: 1.2; align-items: center; } .cq-ui .end footer a { display: inline-block; padding: 9px 4px; }
 }
-.cq-ui.on-pause .skip-cinema { display: none; }

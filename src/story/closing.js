@@ -10,7 +10,7 @@ const COME = [[17.9, 52.2], [13.9, 48.9], [5.3, 41.2], [-0.6, 33.6]], STOP = [-4
 // Sonnwendhof, a block of flats 160 m away, in metres of the world
 const SONN = { cam: [-1454.4, 51.6], look: [-1446.6, 56.4], truck: [-1441.2, 51.7], heading: -1.39, folk: [[-1449.6, 57.6, 'woman1', 0], [-1448.5, 57.0, 'man2', 3], [-1450.6, 57.0, 'man1', 0]], petek: [-1446.7, 57.6], fire: [-1445.6, 55.6] };
 
-export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, music, voice, ui }) {
+export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, music, voice, ui, compile = () => {} }) {
   const { scene, camera, bus } = ctx, { people, cars, life, stage } = scenery, W = site.world, ground = (x, z) => terrain.heightAt(x, z);
   const eye = new THREE.Vector3(), aim = new THREE.Vector3(), quat = new THREE.Quaternion(), m4 = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
   let t = 0, shot = null, shotAt = 0, waiting = [], run = 0, done = null, active = false, wide = 68, hum = { generator: 0.3, wind: 0.2, inside: 0 }; const cast = new Set();
@@ -44,8 +44,11 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
   const drop = (...ids) => { for (const id of ids) { people?.remove(`end:${id}`); cast.delete(`end:${id}`); } };
   function ambulance(pts, speed) { const l = pts.map((p) => W(...p)); cars?.remove('end:ambulance'); cars?.spawn({ id: 'end:ambulance', kind: 'ambulance', ...l[0], heading: Math.atan2(l[1].x - l[0].x, l[1].z - l[0].z), speed }); cars?.lights('end:ambulance', true); cars?.drive('end:ambulance', l.slice(1)); }
   function clear() { for (const id of cast) people?.remove(id); cast.clear(); for (const id of ['end:ambulance', 'end:fire', 'end:car']) cars?.remove(id); }
-  // Two people who are not in the town yet: fetched as soon as the ambulance is on its way.
-  bus.on('help:dispatched', ({ requestId }) => { if (requestId !== 'insulin' || !people || cast.size) return; const p = W(0, 3); for (const [id, role] of [['medic', 'medic'], ['fire', 'firefighter']]) { act(id, { role }, [p.x, p.z], [p.x, p.z + 1]); people.setHidden(`end:${id}`, true); } });
+  // What is not in the town yet is fetched as soon as the ambulance is on its way. One of each vehicle stands far outside until a new game begins:
+  // so the shaders are there before the scene, and stay when a vehicle of the scene goes.
+  const STOCK = ['ambulance', 'fire'];
+  bus.on('help:dispatched', ({ requestId }) => { if (requestId !== 'insulin' || !people || cast.size) return; const p = W(0, 3); for (const [id, role] of [['medic', 'medic'], ['fire', 'firefighter']]) { act(id, { role }, [p.x, p.z], [p.x, p.z + 1]); people.setHidden(`end:${id}`, true); }
+    STOCK.forEach((kind, i) => cars?.spawn({ id: `stock:${kind}`, kind, ...W(i * 12, 700) })); compile(); });
 
   const cut = (name) => { shot = name; shotAt = t; sky.dim.fog = name === 'rise' ? 0.12 : 0.5; light(name === 'lift' ? 1.45 : 1); };
   const at = (when) => new Promise((go) => waiting.push({ when, go })), pause = (s) => at(t + s);
@@ -103,7 +106,7 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
     },
     /** Not in the first moment: the key that answered Frau Moser must not skip her thanks. */
     skip() { if (done && t > 1.2) finish(); },
-    reset() { if (done) { done = null; ui.cinema.end(); } clear(); if (!active) return; run++; waiting = []; active = false; shot = null; stage.on = false; stage.at = null; city.setCandles(0); Object.assign(sky.dim, { hemi: 1, moon: 1, fog: 1 }); camera.fov = innerWidth < innerHeight ? 78 : 68; camera.updateProjectionMatrix(); },
+    reset() { if (done) { done = null; ui.cinema.end(); } clear(); for (const kind of STOCK) cars?.remove(`stock:${kind}`); if (!active) return; run++; waiting = []; active = false; shot = null; stage.on = false; stage.at = null; city.setCandles(0); Object.assign(sky.dim, { hemi: 1, moon: 1, fog: 1 }); camera.fov = innerWidth < innerHeight ? 78 : 68; camera.updateProjectionMatrix(); },
     /** After the player has set the camera. */
     update(dt) {
       if (!active) return; t += dt;

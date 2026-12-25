@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { loadBin } from '../core/files.js';
 import { climate } from '../core/climate.js';
 import { parseTerrain } from './terrain-data.js';
 import { around } from './lists.js';
@@ -24,10 +25,9 @@ void paveAt(vec2 p, float wear, float dist){
 }`;
 
 export async function loadTerrain(ctx) {
-  const low = ctx.quality.name === 'low', TILE = low ? 40 : 20 /* grid cells per tile: larger ones cost triangles, but save draw calls on phones */, [buf, img] = await Promise.all([
-    fetch(BASE + 'data/terrain.bin').then((r) => { if (!r.ok) throw new Error('terrain ' + r.status); return r.arrayBuffer(); }),
+  const low = ctx.quality.name === 'low', TILE = low ? 40 : 20 /* grid cells per tile: larger ones cost triangles, but save draw calls on phones */, look = loadLook(ctx.quality), [buf, img] = await Promise.all([
+    loadBin(BASE + 'data/terrain.bin'),
     new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('landcover')); i.src = BASE + 'data/landcover.png'; }),
-    loadLook(ctx.quality),
   ]);
   const t = parseTerrain(buf), { nx, nz, x0, z0, cell, h } = t;
   const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
@@ -69,6 +69,6 @@ export async function loadTerrain(ctx) {
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(grids.get(key)); geo.boundingSphere = around(pos, new THREE.Sphere());
     const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m);
   }
-  ctx.scene.add(group);
+  ctx.scene.add(group); await look; // the pictures may still be on their way while the ground is built
   return { ...t, group, coverAt };
 }

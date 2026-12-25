@@ -60,7 +60,10 @@ function paintLeaves({ canvas, createRng, levelsOf }, { low, snowy, plans, COLS,
 }
 const blank = () => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }; // clear: nothing is seen before the picture is there
 /** { spruce, leaf, ready }: textures that are empty until `ready`. */
-export function createFoliage(low) {
+let made = null;
+/** Only once: main.js calls it as soon as the picture of the twigs is there, createProps() takes the same one. */
+export const createFoliage = (low) => (made ??= paint(low));
+function paint(low) {
   const spruce = blank(), leaf = blank(), img = lookTexture('twigs').image, job = { low, snowy: climate.snow, TWIGS, COLS, PX, plans: plans(low) }; for (const t of [spruce, leaf]) t.anisotropy = low ? 1 : 4;
   const show = (t, levels) => { t.dispose(); t.image = levels[0]; t.mipmaps = levels; t.needsUpdate = true; };
   const here = () => { const tools = { createRng, levelsOf, canvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }) }, { levels, fir } = paintSpruce(tools, { ...job, img }); show(spruce, levels); show(leaf, paintLeaves(tools, job, fir)); };

@@ -73,11 +73,19 @@ Way, collision and panels
 - `src/core/post.js`: medium and high quality draw into one half-float target with 4x MSAA, then glow, vignette and a little noise against banding; low quality draws straight to the screen. Broken pixels are caught before the glow. The colour grade sits in the tone mapping, so every quality has it. A `ShaderMaterial` that writes colours itself ends with `raw()`.
 - `src/world/hand.js`: the radio in the player's hand, hidden in dialogs and in portrait.
 
+## Loading
+
+- `index.html` asks for the world's files itself (`ask()`), before the script is there; `src/core/files.js` picks them up. A new file the title needs belongs in that list. Workers fetch their own files.
+- The menu stands over a still (`data/title_<season>.avif`; later visits show the last real view, `src/core/poster.js`) while the world is built. "Spiel starten" pressed early waits and begins by itself. If the title view changes, take new stills.
+- `src/core/warm.js` compiles the shaders early and hands everything to the graphics card in small portions before the title is revealed. Shader logs are only read with `?test=shaders`.
+- `tools/pack.mjs` packs `public/data/*.bin` in the build (sorted bytes, then gzip); on disk they stay as the tools write them. `loadBin()` reads both forms.
+- `performance.mark` names the stages: start, terrain, city, scene, chunks, story, foliage, programs, textures, warm, ready.
+
 ## Opening and music
 
 - Title: `ui.js` has three pages (`home`, `setup`, `options`), `opening.behindTitle()` moves the camera around the Leuchtturm behind them. `ui:awake` is the first touch; from then on the browser allows sound.
 - `src/story/opening.js`: about 50 seconds on the real city, played on a new game, not on "Fortsetzen" or a restart. `city.setPower(on, x, z, dark)` lights the windows; `dark` is the radius in which the power is already gone. The last shot ends at the player's start, so there is no cut. Key, tap, or hiding the tab skips it (`ui:skip`).
-- `src/story/closing.js`: under 40 seconds, six shots: the ambulance comes, Frau Moser says thank you, she gets in, blankets (water in summer), the three from the lift, up over the roofs where candles appear (`city.setCandles`). The power stays off, day 1 ends in the dark. `day1.js` emits `closing:start {time}`, `main.js` plays it and answers `closing:done`; without an answer the story ends by itself after 90 s. While it plays `scenery.stage.on` hides the patrols, and `stage.at` tells the doors where the picture is. The camera keeps flying behind the end page until a new game begins. It can be skipped; hiding the tab pauses it.
+- `src/story/closing.js`: under 40 seconds, six shots: the ambulance comes, Frau Moser says thank you, she gets in, blankets (water in summer), the three from the lift, up over the roofs where candles appear (`city.setCandles`). The power stays off, day 1 ends in the dark. `day1.js` emits `closing:start {time}`, `main.js` plays it and answers `closing:done`; without an answer the story ends by itself after 90 s. While it plays `scenery.stage.on` hides the patrols, and `stage.at` tells the doors where the picture is. The camera keeps flying behind the end page until a new game begins. It can be skipped. Without sound (hidden tab) the pictures wait for the voice, as in the opening.
 - `src/story/progress.js`: what somebody has seen over all rounds (`cq-progress` in the browser: seasons, operators, radio contacts, incidents). It listens to `end`, `contact {id}` and `incident {id}`, and gives `src/ui/end-page.js` the list "Das kennst du noch nicht" and the next season. A new contact or incident appears there by itself; give an incident a name in `NAMES`.
 - `src/audio/music.js`: a looped bed per mission state (`SCORE`), single hits for the opening, a distant siren now and then. Music has its own switch in the pause menu and steps back while somebody speaks.
 
