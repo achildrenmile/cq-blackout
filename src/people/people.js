@@ -46,8 +46,8 @@ export function createPeople(ctx, terrain) {
       const nor = view(Int8Array, n * 3); const si = view(Uint8Array, n * 4); const sw = view(Uint8Array, n * 4);
       const pos = Float32Array.from(p16, (v) => v * 1e-4);
       const idx = climate.snow ? lods : lods.map((ix) => undress(ix, uv, wear));
-      const image = climate.snow ? winter : await repaint(name, wear, winter, { uv, si, sw, index: idx[0], bones: anims.bones });
-      if (!climate.snow) slim(name, wear, { pos, nor, si, sw, uv, bones: anims.bones, pelvisY: head.bindP[1] });
+      const image = await repaint(name, wear, winter, { uv, si, sw, index: idx[0], bones: anims.bones });
+      if (!climate.snow) slim(name, wear, { pos, nor, si, sw, uv, bones: anims.bones, pelvisY: head.bindP[1], bindP: head.bindP });
       const attrs = {
         position: new THREE.BufferAttribute(pos, 3), uv: new THREE.BufferAttribute(uv, 2, true), normal: new THREE.BufferAttribute(padded(nor), 4, true),
         skinIndex: new THREE.BufferAttribute(si, 4), skinWeight: new THREE.BufferAttribute(sw, 4, true),
