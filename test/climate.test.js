@@ -57,6 +57,10 @@ test('every winter sentence still exists and is replaced in its seasons', () => 
   const summer = all(); dress(summer, 'summer'); for (const t of texts(summer)) assert.doesNotMatch(t, /Decke|durchgefroren|acht Grad|glatt/);
 });
 
+test('nobody talks as if the power had been gone for hours: it is 45 minutes when the game starts', () => {
+  for (const season of Object.keys(SEASONS)) { const data = all(); dress(data, season); for (const t of texts(data)) assert.doesNotMatch(t, /Nachmittag|gestern|seit (Stunden|Tagen)|nur mehr .* Grad/i, season); }
+});
+
 test('every sentence that can be spoken in any season has a line with its voice', () => {
   const known = new Map(voiceLines({ ...day1, TALK, DOORS }).map((l) => [l.text, l]));
   for (const season of Object.keys(SEASONS)) {

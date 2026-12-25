@@ -9,13 +9,13 @@
   "pitch": 254
  },
  "intro-1": {
-  "text": "Seit dem Nachmittag ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.",
-  "spoken": "Seit dem Nachmittag ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.",
+  "text": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.",
+  "spoken": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.",
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Seit dem Nachmittag ist der Strom weg. In der ganzen Stadt, Telefon und Internet auch.",
-  "pitch": 242
+  "pitch": 267,
+  "heard": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch."
  },
  "intro-2": {
   "text": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
@@ -378,13 +378,13 @@
   "pitch": 114
  },
  "arriveInsulin-0": {
-  "text": "Der Wagen ist da! Sie haben das Insulin mit, und ich darf gleich mitfahren.",
-  "spoken": "Der Wagen ist da! Sie haben das Insulin mit, und ich darf gleich mitfahren.",
+  "text": "Der Wagen ist da, und das Insulin ist mit! Ich sag nur noch dem Jakob Bescheid, dann fahren wir zum Papa.",
+  "spoken": "Der Wagen ist da, und das Insulin ist mit! Ich sag nur noch dem Jakob Bescheid, dann fahren wir zum Papa.",
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Der Wagen ist da. Sie haben das Insulin mit und ich darf gleich mitfahren.",
-  "pitch": 283
+  "pitch": 271,
+  "heard": "Der Wagen ist da und das Insulin ist mit. Ich sag nur noch dem Jakob Bescheid, dann fahren wir zum Papa."
  },
  "arriveInsulin-1": {
   "text": "Der Papa wird schauen. Danke Ihnen. Wirklich.",
@@ -430,13 +430,13 @@
   "pitch": 232
  },
  "arriveLift-2": {
-  "text": "Das war gute Arbeit heute. Setz dich hin und trink deinen Tee. Ich pass derweil auf den Funk auf.",
-  "spoken": "Das war gute Arbeit heute. Setz dich hin und trink deinen Tee. Ich pass derweil auf den Funk auf.",
+  "text": "Weißt, heut Abend hab ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir.",
+  "spoken": "Weißt, heut Abend hab ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir.",
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Das war gute Arbeit heute. Setz dich hin und trink deinen Tee. Ich pass derweil auf den Funk auf.",
-  "pitch": 271
+  "pitch": 262,
+  "heard": "Weißt, heute Abend habe ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir."
  },
  "chatMoser-0": {
   "text": "Haben Sie schon was gehört? Ich wart da, ich geh nirgends hin.",
@@ -546,6 +546,15 @@
   "heard": "Heute Abend noch. Bis morgen warten geht nicht.",
   "pitch": 267
  },
+ "insulin-urgency-1": {
+  "text": "Er sagt, es geht schon. Das sagt er immer, auch wenn es nicht geht.",
+  "spoken": "Er sagt, es geht schon. Das sagt er immer, auch wenn es nicht geht.",
+  "voice": "moser",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 291,
+  "heard": "Er sagt, es geht schon. Das sagt er immer, auch wenn es nicht geht."
+ },
  "leitstelle-0": {
   "text": "Hier Leitstelle. Senden Sie Ihre Meldung, kommen.",
   "spoken": "Hier Leitstelle. Senden Sie Ihre Meldung, kommen.",
@@ -612,8 +621,8 @@
   "pitch": 126
  },
  "jakob-intro-0": {
-  "text": "Servus! Ich bin der Jakob. Wer herein kommt, meldet sich bei mir.",
-  "spoken": "Servus! Ich bin der Jakob. Wer herein kommt, meldet sich bei mir.",
+  "text": "Servus! Ich bin der Jakob. Wer hereinkommt, meldet sich bei mir.",
+  "spoken": "Servus! Ich bin der Jakob. Wer hereinkommt, meldet sich bei mir.",
   "voice": "jakob",
   "engine": "pocket",
   "seed": 1,
@@ -714,12 +723,13 @@
   "heard": "Noch einer ist genug da, der Kessel steht am Gas."
  },
  "reiter-family-0": {
-  "text": "Daheim hat es nur mehr acht Grad. Da ist es hier richtig gemütlich.",
-  "spoken": "Daheim hat es nur mehr acht Grad. Da ist es hier richtig gemütlich.",
+  "text": "Daheim ist es stockfinster. Da ist es hier richtig gemütlich.",
+  "spoken": "Daheim ist es stockfinster. Da ist es hier richtig gemütlich.",
   "voice": "reiter",
   "engine": "pocket",
   "seed": 1,
-  "pitch": 115
+  "pitch": 120,
+  "heard": "Daheim ist es stockfinster. Da ist es hier richtig gemütlich."
  },
  "reiter-family-1": {
   "text": "Die Kleine hat gleich gefragt, ob wir morgen wieder herkommen.",
@@ -800,15 +810,6 @@
   "pitch": 286,
   "heard": "Hier ist Hamburg. Bei uns brennt Licht. Wir hören euch und geben eure Nachrichten weiter."
  },
- "intro-1-mild": {
-  "text": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.",
-  "spoken": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.",
-  "voice": "gerti",
-  "engine": "qwen",
-  "seed": 1,
-  "pitch": 267,
-  "heard": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch."
- },
  "adviceWhy-1-mild": {
   "text": "Frau Moser bleibt inzwischen im Leuchtturm. Der Jakob macht ihr einen Tee.",
   "spoken": "Frau Moser bleibt inzwischen im Leuchtturm. Der Jakob macht ihr einen Tee.",
@@ -880,15 +881,6 @@
   "seed": 1,
   "pitch": 125,
   "heard": "Hast den Note? Dann pass auf dich auf, oben ist es stockfinster."
- },
- "reiter-family-0-mild": {
-  "text": "Daheim ist es stockfinster. Da ist es hier richtig gemütlich.",
-  "spoken": "Daheim ist es stockfinster. Da ist es hier richtig gemütlich.",
-  "voice": "reiter",
-  "engine": "pocket",
-  "seed": 1,
-  "pitch": 120,
-  "heard": "Daheim ist es stockfinster. Da ist es hier richtig gemütlich."
  },
  "door-5-mild": {
   "text": "Wir sitzen alle in der Küche und spielen Karten. Alles in Ordnung!",
