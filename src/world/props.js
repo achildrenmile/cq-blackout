@@ -1,7 +1,7 @@
 import { climate } from '../core/climate.js';
 import { pushBox, pushRound } from '../core/push.js';
 import { inYard } from './look-ground.js';
-import { CLEARINGS } from './places.js';
+import { CLEARINGS, inView } from './places.js';
 import { createRng } from '../core/rng.js';
 import * as THREE from 'three';
 import { surface } from './look-materials.js';
@@ -75,6 +75,7 @@ export function createProps(ctx, terrain, data) {
     if (wild) { const patch = Math.sin(x * .021 + 1.3) * Math.sin(z * .026) + .5 * Math.sin(x * .07 + z * .05), dry = Math.min(1, Math.max(0, .5 + (terrain.heightAt(x, z - 10) - terrain.heightAt(x, z + 10)) * .11 + patch * .3)); let k = u; kind = (k -= .40 - .22 * dry) < 0 ? 'spruce' : (k -= .10 + .32 * dry) < 0 ? 'pine' : (k -= .36 - .24 * dry) < 0 ? 'beech' : (k -= .08 + .14 * dry) < 0 ? 'oak' : 'birch'; } // sun from the south
     else kind = cover === 1 ? (u < .20 ? 'spruce' : u < .52 ? 'fruit' : u < .70 ? 'maple' : u < .82 ? 'birch' : 'lime') : u < .08 ? 'spruce' : u < .16 ? 'pine' : u < .55 ? 'lime' : 'maple';
     const t = kinds[kind], s = (.72 + hash(i, j, 4) * .75) * (wild ? (kind === 'spruce' ? 1.15 : kind === 'pine' ? 1.08 : 1.02) : kind === 'fruit' ? .56 : .86), c = kind === 'fruit' && climate.season === 'spring' && v < .45 ? BLOSSOM : t ? t.tones[hash(i, j, 6) * t.tones.length | 0].clone().multiplyScalar(.82 + .36 * hash(i, j, 7)) : null;
+    if (wild && inView(x, z, y + 15 * s)) return null;
     return { x, y, z, r: h * 400, s, w: (low && kind === 'birch' ? .75 : 1) * (.90 + .22 * hash(i, j, 8)), kind, form: t && FORM[wild && t.form === 2 ? 1 : t.form], bark: t?.bark, c };
   }
   function plant(p) {
