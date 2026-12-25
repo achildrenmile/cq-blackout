@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { PLACES } from './places.js';
-import { createInterior, buildFront, stoneMaterial } from './interior.js';
+import { createInterior, readyFront, stoneMaterial } from './interior.js';
 import { FLOOR, OUT } from './interior-geo.js';
 import { createGensets } from './gensets.js';
 import { surface } from './look-materials.js';
@@ -32,7 +32,7 @@ export function createSite(ctx, terrain, city) {
   const world = (x, z) => { const c = Math.cos(yaw), s = Math.sin(yaw); return { x: m[0] + x * c + z * s, z: m[1] - x * s + z * c }; }, gy = (x, z) => { const w = world(x, z); return terrain.heightAt(w.x, w.z) - b.base; };
   const local = (x, z) => { const c = Math.cos(yaw), s = Math.sin(yaw), dx = x - m[0], dz = z - m[1]; return { x: dx * c - dz * s, z: dx * s + dz * c }; };
   if (ctx.shelter) ctx.shelter.value.set(m[0], m[1], Math.cos(yaw), Math.sin(yaw));
-  const interior = createInterior(ctx, g), front = buildFront(), stone = new THREE.Mesh(front.stone, stoneMaterial()); stone.castShadow = stone.receiveShadow = true; g.add(stone);
+  const interior = createInterior(ctx, g), front = readyFront(), stone = new THREE.Mesh(front.stone, stoneMaterial()); stone.castShadow = stone.receiveShadow = true; g.add(stone);
   // Terrain with the floor of the rooms and the threshold on top
   const ground = { ...terrain, heightAt(x, z) { const p = local(x, z), h = terrain.heightAt(x, z); if (Math.abs(p.x) < OUT.x && p.z <= 0 && p.z > OUT.back) return b.base + FLOOR; return Math.abs(p.x) < 1.55 && p.z > 0 && p.z < 1.95 ? Math.max(h, b.base + FLOOR - 0.012) : h; } };
   const parts = [front.trim], glow = [];

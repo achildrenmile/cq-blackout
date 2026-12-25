@@ -24,26 +24,33 @@ export const PAPERS = {
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export function buildInterior() {
-  const solid = { p: [], n: [], c: [], l: [], i: [] }, paper = { p: [], n: [], u: [], l: [], i: [] }, solids = [], seats = {};
-  let M = new THREE.Matrix4(), hex = new THREE.Color();
-  const at = (x, y, z, ry, fn) => { const old = M; M = old.clone().multiply(new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z)); fn(); M = old; };
+  const solid = { p: new Float32Array(3e5), n: new Float32Array(3e5), c: new Float32Array(4e5), l: new Float64Array(1e5), i: new Uint32Array(3e5) }, paper = { p: [], n: [], u: [], l: [], i: [] }, solids = [], seats = {};
+  let M = new THREE.Matrix4(), N = new THREE.Matrix3().getNormalMatrix(M), nv = 0, ni = 0;
+  const at = (x, y, z, ry, fn) => { const old = M; M = old.clone().multiply(new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z)); N = new THREE.Matrix3().getNormalMatrix(M); fn(); M = old; N = new THREE.Matrix3().getNormalMatrix(M); };
   const block = (x0, z0, x1, z1) => { const a = V(x0, 0, z0).applyMatrix4(M), b = V(x1, 0, z1).applyMatrix4(M); solids.push([Math.min(a.x, b.x), Math.min(a.z, b.z), Math.max(a.x, b.x), Math.max(a.z, b.z)]); };
-  function push(pts, nor, idx, color, kind, glow = 0) {
-    const b = solid.p.length / 3, N = new THREE.Matrix3().getNormalMatrix(M); hex.set(color);
-    for (let i = 0; i < pts.length; i++) { const p = pts[i].clone().applyMatrix4(M), n = nor[i].clone().applyMatrix3(N).normalize(); solid.p.push(p.x, p.y, p.z); solid.n.push(n.x, n.y, n.z); solid.c.push(hex.r, hex.g, hex.b, kind); solid.l.push(glow); }
-    for (const i of idx) solid.i.push(b + i);
+  // Thousands of small parts: every number goes straight into the arrays, without vectors in between.
+  const colors = new Map(); let ink = null, stuff = 0, shine = 0, nx = 0, ny = 0, nz = 0;
+  /** Colour and kind of the vertices that follow; returns the number of the first one. */
+  function start(color, kind, glow = 0) {
+    if (!(ink = colors.get(color))) { const { r, g, b } = new THREE.Color(color); colors.set(color, ink = [r, g, b]); } stuff = kind; shine = glow;
+    if (nv + 2e4 > solid.l.length) for (const k in solid) { const a = new solid[k].constructor(solid[k].length * 2); a.set(solid[k]); solid[k] = a; } return nv;
   }
+  function normal(x, y, z) { const e = N.elements, a = e[0] * x + e[3] * y + e[6] * z, b = e[1] * x + e[4] * y + e[7] * z, c = e[2] * x + e[5] * y + e[8] * z, k = 1 / (Math.sqrt(a * a + b * b + c * c) || 1); nx = a * k; ny = b * k; nz = c * k; }
+  function vertex(x, y, z) {
+    const e = M.elements, i = nv * 3, { p, n, c } = solid; p[i] = e[0] * x + e[4] * y + e[8] * z + e[12]; p[i + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; p[i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+    n[i] = nx; n[i + 1] = ny; n[i + 2] = nz; c[nv * 4] = ink[0]; c[nv * 4 + 1] = ink[1]; c[nv * 4 + 2] = ink[2]; c[nv * 4 + 3] = stuff; solid.l[nv++] = shine;
+  }
+  const face = (a, b, c) => { const { i } = solid; i[ni++] = a; i[ni++] = b; i[ni++] = c; };
   // Rectangle o + u*s + v*t, cut into cells of about `step`; holes are [u0, v0, u1, v1]. u x v points to the viewer.
   function sheet(o, u, v, W, H, step, color, kind, holes = []) {
-    const cuts = (L, a, b) => { const s = new Set([0, L]); for (const h of holes) for (const k of [h[a], h[b]]) if (k > 0 && k < L) s.add(k); const q = [...s].sort((x, y) => x - y), out = [q[0]]; for (let i = 1; i < q.length; i++) { const n = Math.max(1, Math.round((q[i] - q[i - 1]) / step)); for (let k = 1; k <= n; k++) out.push(q[i - 1] + (q[i] - q[i - 1]) * k / n); } return out; };
-    const us = cuts(W, 0, 2), vs = cuts(H, 1, 3), n = u.clone().cross(v), P = [], N = [], I = [];
-    for (const b of vs) for (const a of us) { P.push(o.clone().addScaledVector(u, a).addScaledVector(v, b)); N.push(n); }
-    const w = us.length; for (let j = 0; j < vs.length - 1; j++) for (let i = 0; i < w - 1; i++) { const a = (us[i] + us[i + 1]) / 2, b = (vs[j] + vs[j + 1]) / 2; if (holes.some((h) => a > h[0] && a < h[2] && b > h[1] && b < h[3])) continue; const k = i + j * w; I.push(k, k + 1, k + w + 1, k, k + w + 1, k + w); }
-    push(P, N, I, color, kind);
+    const cuts = (L, a, b) => { if (!holes.length && L > 0) { const n = Math.max(1, Math.round(L / step)), out = [0]; for (let k = 1; k <= n; k++) out.push(L * k / n); return out; } const s = new Set([0, L]); for (const h of holes) for (const k of [h[a], h[b]]) if (k > 0 && k < L) s.add(k); const q = [...s].sort((x, y) => x - y), out = [q[0]]; for (let i = 1; i < q.length; i++) { const n = Math.max(1, Math.round((q[i] - q[i - 1]) / step)); for (let k = 1; k <= n; k++) out.push(q[i - 1] + (q[i] - q[i - 1]) * k / n); } return out; };
+    const us = cuts(W, 0, 2), vs = cuts(H, 1, 3), n = u.clone().cross(v), first = start(color, kind), w = us.length; normal(n.x, n.y, n.z);
+    for (const b of vs) for (const a of us) vertex(o.x + u.x * a + v.x * b, o.y + u.y * a + v.y * b, o.z + u.z * a + v.z * b);
+    for (let j = 0; j < vs.length - 1; j++) for (let i = 0; i < w - 1; i++) { if (holes.length) { const a = (us[i] + us[i + 1]) / 2, b = (vs[j] + vs[j + 1]) / 2; if (holes.some((h) => a > h[0] && a < h[2] && b > h[1] && b < h[3])) continue; } const k = first + i + j * w; face(k, k + 1, k + w + 1); face(k, k + w + 1, k + w); }
   }
   function geo(g, color, kind = 0, glow = 0) {
-    if (!g.index) g = mergeVertices(g); const p = g.attributes.position, n = g.attributes.normal, P = [], N = [];
-    for (let i = 0; i < p.count; i++) { P.push(V().fromBufferAttribute(p, i)); N.push(V().fromBufferAttribute(n, i)); } push(P, N, [...g.index.array], color, kind, glow);
+    if (!g.index) g = mergeVertices(g); const p = g.attributes.position.array, n = g.attributes.normal.array, ix = g.index.array, first = start(color, kind, glow);
+    for (let i = 0; i < p.length; i += 3) { normal(n[i], n[i + 1], n[i + 2]); vertex(p[i], p[i + 1], p[i + 2]); } for (let i = 0; i < ix.length; i += 3) face(first + ix[i], first + ix[i + 1], first + ix[i + 2]);
   }
   // Box with chamfered edges, centred on x and z, standing on y.
   function box(w, h, d, x, y, z, color, kind = 0, r = 0.008, step = 0.4) {
@@ -53,11 +60,15 @@ export function buildInterior() {
       if (k === 1 && s < 0 && y < 0.02) continue; sheet(o, E[u], E[v], 2 * (a[u] - r), 2 * (a[v] - r), step, color, kind);
     }
     if (!r) return;
-    const P = [], N = [], I = [], quad = (q, n) => { const b = P.length; q.forEach((e) => { P.push(e); N.push(n); }); const f = q[1].clone().sub(q[0]).cross(q[2].clone().sub(q[0])); I.push(...(f.dot(n) > 0 ? [b, b + 1, b + 2] : [b, b + 2, b + 1])); if (q.length > 3) I.push(...(f.dot(n) > 0 ? [b, b + 2, b + 3] : [b, b + 3, b + 2])); };
-    const pt = (sx, sy, sz, k) => { const q = [sx * a[0], sy * a[1], sz * a[2]].map((e, i) => (i === k ? e : e - Math.sign(e) * r)); return V(...q).add(c); };
-    for (let k = 0; k < 3; k++) { const i = (k + 1) % 3, j = (k + 2) % 3; for (const si of [-1, 1]) for (const sj of [-1, 1]) { const s = (t) => { const e = [0, 0, 0]; e[k] = t; e[i] = si; e[j] = sj; return e; }, n = V(...s(0)).normalize(); quad([pt(...s(-1), i), pt(...s(1), i), pt(...s(1), j), pt(...s(-1), j)], n); } }
-    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) quad([pt(sx, sy, sz, 0), pt(sx, sy, sz, 1), pt(sx, sy, sz, 2)], V(sx, sy, sz).normalize());
-    push(P, N, I, color, kind);
+    // Edges and corners: the points of a corner lie r away from it on two of the three axes; q holds them, three numbers each.
+    start(color, kind); const at = [c.x, c.y, c.z], q = new Float64Array(12), corner = (o, sx, sy, sz, k) => { q[o] = sx * a[0] - (k === 0 ? 0 : sx * r) + at[0]; q[o + 1] = sy * a[1] - (k === 1 ? 0 : sy * r) + at[1]; q[o + 2] = sz * a[2] - (k === 2 ? 0 : sz * r) + at[2]; };
+    const close = (four, x, y, z) => { // turned towards the normal x, y, z
+      const l = 1 / Math.sqrt(x * x + y * y + z * z), b = nv, ax = q[3] - q[0], ay = q[4] - q[1], az = q[5] - q[2], bx = q[6] - q[0], by = q[7] - q[1], bz = q[8] - q[2], front = (ay * bz - az * by) * x + (az * bx - ax * bz) * y + (ax * by - ay * bx) * z > 0;
+      normal(x * l, y * l, z * l); for (let i = 0; i < (four ? 12 : 9); i += 3) vertex(q[i], q[i + 1], q[i + 2]); if (front) face(b, b + 1, b + 2); else face(b, b + 2, b + 1); if (four) if (front) face(b, b + 2, b + 3); else face(b, b + 3, b + 2);
+    };
+    const e = [0, 0, 0];
+    for (let k = 0; k < 3; k++) { const i = (k + 1) % 3, j = (k + 2) % 3; for (const si of [-1, 1]) for (const sj of [-1, 1]) { e[i] = si; e[j] = sj; e[k] = -1; corner(0, ...e, i); corner(9, ...e, j); e[k] = 1; corner(3, ...e, i); corner(6, ...e, j); e[k] = 0; close(true, ...e); } }
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) { corner(0, sx, sy, sz, 0); corner(3, sx, sy, sz, 1); corner(6, sx, sy, sz, 2); close(false, sx, sy, sz); }
   }
   const cyl = (r0, r1, h, x, y, z, color, kind = 0, seg = 14, open = false) => geo(new THREE.CylinderGeometry(r0, r1, h, seg, 1, open).translate(x, y + h / 2, z), color, kind);
   const lathe = (pts, x, y, z, color, kind = K.gloss, seg = 16) => geo(new THREE.LatheGeometry(pts.map(([a, b]) => new THREE.Vector2(a, b)), seg).translate(x, y, z), color, kind);
@@ -141,7 +152,7 @@ export function buildInterior() {
   const cup = (x, y, z, c = '#d8d4c8', full = true) => { lathe([[0.024, 0], [0.035, 0.004], [0.04, 0.09], [0.036, 0.09], [0.034, 0.07]], x, y, z, c, K.gloss, 12); if (full) geo(new THREE.CircleGeometry(0.035, 12).rotateX(-Math.PI / 2).translate(x, y + 0.074, z), '#5a2c10', K.gloss); };
   const lantern = (x, y, z) => { cyl(0.06, 0.065, 0.05, x, y, z, '#2d3a33', K.gloss); geo(new THREE.CylinderGeometry(0.045, 0.045, 0.1, 14, 1, true).translate(x, y + 0.1, z), '#ffd28a', K.glow, 2.6); cyl(0.05, 0.062, 0.035, x, y + 0.15, z, '#2d3a33', K.gloss); geo(new THREE.TorusGeometry(0.06, 0.004, 5, 14, Math.PI).translate(x, y + 0.18, z), '#8b8f92', K.metal); };
   const canister = (x, z, ry, c = '#3f6a92') => at(x, 0, z, ry, () => { box(0.2, 0.36, 0.3, 0, 0, 0, c, K.gloss, 0.03, 1); box(0.04, 0.03, 0.18, 0, 0.375, 0, c, K.gloss, 0.012, 1); cyl(0.024, 0.024, 0.03, 0, 0.36, 0.11, '#c9ccd0', K.gloss, 10); });
-  const radio = (x, y, z, ry, c = '#1c1f21') => at(x, y, z, ry, () => { box(0.056, 0.115, 0.034, 0, 0, 0, c, K.gloss, 0.007, 1); cyl(0.004, 0.006, 0.15, -0.018, 0.115, 0, '#101213', 0, 6); cyl(0.008, 0.008, 0.014, 0.014, 0.115, 0, '#2c3033', 0, 8); box(0.034, 0.022, 0.003, 0, 0.076, 0.018, '#7fa06a', K.glow, 0.001, 1); solid.l.fill(0.35, solid.l.length - 24); });
+  const radio = (x, y, z, ry, c = '#1c1f21') => at(x, y, z, ry, () => { box(0.056, 0.115, 0.034, 0, 0, 0, c, K.gloss, 0.007, 1); cyl(0.004, 0.006, 0.15, -0.018, 0.115, 0, '#101213', 0, 6); cyl(0.008, 0.008, 0.014, 0.014, 0.115, 0, '#2c3033', 0, 8); box(0.034, 0.022, 0.003, 0, 0.076, 0.018, '#7fa06a', K.glow, 0.001, 1); solid.l.fill(0.35, nv - 24, nv); });
   const folded = (x, y, z, n, cs, kind = K.cloth) => { for (let i = 0; i < n; i++) box(0.56, 0.06, 0.4, x + (rnd() - 0.5) * 0.02, y + i * 0.062, z + (rnd() - 0.5) * 0.02, cs[i % cs.length], kind, 0.028, 0.3); };
   const coat = (x, y, c, l = 0.85) => { const g = new THREE.CylinderGeometry(0.06, 0.2, l, 12, 6, true).scale(1, 1, 0.5), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), t = 0.5 - p.getY(i) / l, k = 1 + 0.16 * Math.sin(a * 5 + x * 9) * t + (t < 0.35 ? t * 1.2 : 0.42); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k + 0.02); } g.computeVertexNormals(); geo(g.translate(x, y - l / 2, 0.13), c, K.cloth); rod([x, y - 0.02, 0.01], [x, y + 0.03, 0.1], 0.006, '#8b8f92'); };
 
@@ -247,5 +258,6 @@ export function buildInterior() {
   at(-10.55, 0, -5.55, 0, () => { carton(0.62, 0.4, 0.45, 0, 0, 0, 0.03); carton(0.55, 0.36, 0.42, 0.02, 0.4, 0, -0.06, '#b08f5c'); carton(0.45, 0.3, 0.36, -0.03, 0.76, 0, 0.12); block(-0.34, -0.26, 0.34, 0.26); });
   at(-4.18, 0, -2.2, Math.PI / 2, () => pic('tee', 0.86, 0.255, 0, 2.62, 0.004)); at(-4.41, 0, -4.4, -Math.PI / 2, () => pic('clock', 0.34, 0.34, 0, 2.15, 0.012)); at(4.19, 0, -1.0, -Math.PI / 2, () => pic('clock', 0.34, 0.34, 0, 2.2, 0.012));
 
+  for (const [k, n] of [['p', nv * 3], ['n', nv * 3], ['c', nv * 4], ['l', nv], ['i', ni]]) solid[k] = solid[k].slice(0, n);
   return { solid, paper, solids, seats };
 }
