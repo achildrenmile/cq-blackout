@@ -4,9 +4,9 @@ import { NOISE_GLSL } from './glsl.js';
 // so one small file gives relief and variation; the colour comes from the material or the vertices.
 const BASE = import.meta.env.BASE_URL;
 const FILES = { // full literals: tools/build-site.sh rewrites these paths by text. [medium and high, low]
-  trod: ['data/tx_trod.jpg', 'data/tx_trod_s.jpg'], tracks: ['data/tx_tracks.jpg', 'data/tx_tracks_s.jpg'], snow: ['data/tx_snow.jpg', 'data/tx_snow_s.jpg'],
-  asphalt: ['data/tx_asphalt.jpg', 'data/tx_asphalt_s.jpg'], plaster: ['data/tx_plaster.jpg', 'data/tx_plaster_s.jpg'], roof: ['data/tx_roof.jpg', 'data/tx_roof_s.jpg'], planks: ['data/tx_planks.jpg', 'data/tx_planks_s.jpg'],
-  paint: ['data/tx_paint.jpg'], cloth: ['data/tx_cloth.jpg'], parquet: ['data/tx_parquet.jpg'], terrazzo: ['data/tx_terrazzo.jpg'], twigs: ['data/tx_twigs.webp'],
+  trod: ['data/tx_trod.avif', 'data/tx_trod_s.jpg'], tracks: ['data/tx_tracks.avif', 'data/tx_tracks_s.jpg'], snow: ['data/tx_snow.avif', 'data/tx_snow_s.jpg'],
+  asphalt: ['data/tx_asphalt.avif', 'data/tx_asphalt_s.jpg'], plaster: ['data/tx_plaster.avif', 'data/tx_plaster_s.jpg'], roof: ['data/tx_roof.avif', 'data/tx_roof_s.jpg'], planks: ['data/tx_planks.avif', 'data/tx_planks_s.jpg'],
+  paint: ['data/tx_paint.jpg'], cloth: ['data/tx_cloth.avif'], parquet: ['data/tx_parquet.jpg'], terrazzo: ['data/tx_terrazzo.avif'], twigs: ['data/tx_twigs.webp'],
 };
 const cache = new Map(); let small = false, fine = 4;
 /** Loads one shared texture; asking again returns the same one. It is flat grey until the picture is there. */
@@ -15,7 +15,8 @@ export function lookTexture(name) {
   const f = FILES[name], tex = new THREE.Texture(); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = fine;
   if (name === 'twigs') tex.colorSpace = THREE.SRGBColorSpace;
   const c = document.createElement('canvas'); c.width = c.height = 2; const g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 2, 2); tex.image = c; tex.needsUpdate = true;
-  const ready = new Promise((ok) => { const i = new Image(); i.onload = () => { tex.dispose(); tex.image = i; tex.needsUpdate = true; ok(tex); }; i.onerror = () => { console.warn('texture missing', name); ok(tex); }; i.src = BASE + (small && f[1] || f[0]); });
+  const ready = new Promise((ok) => { const i = new Image(); i.onload = () => { tex.dispose(); tex.image = i; tex.needsUpdate = true; ok(tex); }; let old = f[1]; i.onerror = () => { if (old && !i.src.endsWith(old)) { i.src = BASE + old; old = null; return; } console.warn('texture missing', name); ok(tex); }; // no AVIF: take the small JPG
+    i.src = BASE + (small && f[1] || f[0]); });
   cache.set(name, { tex, ready }); return tex;
 }
 /** Call once before the world is built. Resolves when the outdoor textures are ready. */
