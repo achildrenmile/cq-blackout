@@ -11,11 +11,12 @@ export function compileAhead(renderer, scene, camera, post) {
 export async function warmUp({ renderer, scene, camera, post, draw, onProgress = () => {} }) {
   const wait = renderer.extensions.has('KHR_parallel_shader_compile'); let t0 = performance.now(); const rest = async () => { if (performance.now() - t0 > 12) { await breathe(); t0 = performance.now(); } };
   const mats = compileAhead(renderer, scene, camera, post), all = renderer.info.programs, n = all.length; await breathe();
-  // Asking a shader that is not ready would stop the page, so ask only those that are; without the extension at least one at a time
+  // Asking a shader that is not ready would stop the page, so ask only those that are. Without the extension: when the card has taken all orders up to here
+  if (!wait) { const gl = renderer.getContext(), f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), until = performance.now() + 5000; gl.flush(); while (f && gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() < until) await new Promise((go) => setTimeout(go, 8)); gl.deleteSync(f); }
   for (let i = 0, until = performance.now() + 15000; i < n; i++) { while (wait && !all[i].isReady() && performance.now() < until) await new Promise((go) => setTimeout(go, 8)); all[i].getUniforms(); onProgress(0.5 * (i + 1) / n); await rest(); }
-  const maps = new Set(), see = (v) => { if (v?.isTexture && !v.isRenderTargetTexture && v.image) maps.add(v); };
+  performance.mark('programs'); const maps = new Set(), see = (v) => { if (v?.isTexture && !v.isRenderTargetTexture && v.image) maps.add(v); };
   for (const m of mats) { for (const k in m) see(m[k]); for (const u of Object.values(renderer.properties.get(m).uniforms ?? {})) see(u?.value); }
-  for (const m of maps) { renderer.initTexture(m); await rest(); } onProgress(0.6);
+  for (const m of maps) { renderer.initTexture(m); await rest(); } onProgress(0.6); performance.mark('textures');
   // Things join the picture a few at a time. Their layer hides them, since `visible` belongs to the game.
   const things = []; scene.traverseVisible((o) => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) { things.push([o, o.layers.mask]); o.layers.mask = 0; } });
   try {
