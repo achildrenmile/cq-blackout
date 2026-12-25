@@ -187,7 +187,7 @@ export function createUI(bus, options = {}) {
     h('h3', {}, 'Anbieter'),
     h('p', {}, ...legal()));
 
-  const helpText = () => h('div', { class: 'credits help' }, ...HELP.filter(([name]) => name !== (st.devTouch ? 'Steuerung am PC' : 'Steuerung am Handy')).flatMap(([name, texts, keys]) => [h('h3', {}, name), ...(texts ?? []).map((t) => h('p', {}, t)), ...(keys ? [h('dl', {}, ...keys.flatMap(([k, t]) => [h('dt', {}, k), h('dd', {}, t)]))] : [])]),
+  const helpText = () => h('div', { class: 'credits help' }, ...HELP.filter(([name]) => name !== (st.devTouch ? 'Steuerung am PC' : 'Steuerung am Handy')).flatMap(([name, texts, keys, more]) => [h('h3', {}, name), ...(texts ?? []).map((t) => h('p', {}, t)), ...(keys ? [h('dl', {}, ...keys.flatMap(([k, t]) => [h('dt', {}, k), h('dd', {}, t)]))] : []), ...(more ?? []).map((t) => h('p', {}, t))]),
     h('h3', {}, 'Beta: Sag uns, was nicht passt'), h('p', {}, 'Dieses Spiel ist noch nicht fertig, Tag 1 kannst du schon spielen. Schreib uns, welches Gerät und welchen Browser du hast und was passiert ist: ', link(ISSUES, 'Fehler melden auf GitHub'), '.'));
 
   // The name: CQ is keyed in Morse code, the lamps of BLACKOUT flicker.

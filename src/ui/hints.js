@@ -14,7 +14,7 @@ const free = (c) => !c.radio && !c.prompt;
 
 // In order of importance. after: seconds the situation must last first. info: read once is enough, seconds. again: comes back every time, at most three times a visit.
 export const HINTS = [
-  { id: 'cursor', after: 2, again: true, when: (c) => !c.touch && c.pointer && !c.locked && !c.free && c.idle > 1, pc: 'Klick ins Bild, dann schaust du dich mit der Maus um.' },
+  { id: 'cursor', after: 1.2, again: true, when: (c) => !c.touch && c.pointer && !c.locked && !c.free && c.idle > 1, pc: 'Klick ins Bild, dann schaust du dich mit der Maus um.' },
   { id: 'readback', after: 1.5, when: (c) => c.radio && reading(c), pc: 'Vergleich die zwei Spalten. Alles gleich: [J]. Etwas falsch: [N].', touch: 'Vergleich die zwei Spalten. Ist etwas falsch, tipp auf „Nein, berichtigen“.' },
   { id: 'message', after: 2.5, when: (c) => c.radio && c.canSend && c.phase === 'message', pc: (c) => (c.mode === 'mesh' ? 'Die Leitstelle liest mit. Drück noch einmal [T], dann geht die Meldung hinaus.' : 'Die Leitstelle hört zu. Halte [T], dann gibst du die Meldung durch.'), touch: (c) => (c.mode === 'mesh' ? 'Die Leitstelle liest mit. Tipp noch einmal auf die gelbe Taste.' : 'Die Leitstelle hört zu. Halte die gelbe Taste, dann gibst du die Meldung durch.') },
   { id: 'talk', after: 1, when: (c) => c.radio && c.canSend && c.phase !== 'message', pc: (c) => (c.mode === 'mesh' ? 'Drück [T], dann geht deine Nachricht hinaus.' : 'Halte [T] gedrückt, solange du sprichst.'), touch: (c) => (c.mode === 'mesh' ? 'Tipp auf die gelbe Taste, dann geht deine Nachricht hinaus.' : 'Halte die gelbe Taste gedrückt, solange du sprichst.') },
