@@ -22,9 +22,10 @@ export function createPatrol(people, { world, facing, count, centre, clear, way,
     people.walkTo(g.id, p.x, p.z, () => { if (!p.s) { next(g); return; } g.stop = p.s * (0.8 + 0.5 * ((g.i * 7 + list.indexOf(g) * 3) % 5) / 4); people.face(g.id, p.f); if (p.pose === 'talk') people.setAction(g.id, 'talk'); else if (p.pose === 'radio') people.setPose(g.id, 'radio'); });
   }
   function step(g, dt, me) {
-    const p = people.position(g.id); if (!p) return; if (g.stop > 0) { g.stop -= dt; if (g.stop <= 0) next(g); return; }
+    const p = people.position(g.id); if (!p) return; const near = Math.hypot(p.x - me.x, p.z - me.z) < 2.6; if (g.stop > 0) { g.stop -= near ? dt * 4 : dt; // does not stand in the player's view for long
+      if (g.stop <= 0) next(g); return; }
     const s = Math.sin(p.facing), c = Math.cos(p.facing); let block = null; // give way: to the player, to people who walk elsewhere, to colleagues listed before
-    for (const o of [me, ...busy(), ...list.slice(0, list.indexOf(g)).map((h) => people.position(h.id))]) { if (!o) continue; const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz); if (d < 0.65 || (d < 1.5 && (dx * s + dz * c) / d > 0.55)) { block = o; break; } }
+    for (const o of [me, ...busy(), ...list.slice(0, list.indexOf(g)).map((h) => people.position(h.id))]) { if (!o) continue; const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz); const wide = o === me ? 2.4 : 1.5; if (d < 0.65 || (d < wide && (dx * s + dz * c) / d > 0.55)) { block = o; break; } }
     people.hold(g.id, !!block); g.held = block ? g.held + dt : Math.min(0, g.held + dt);
     if (g.held > 2.2) { g.held = 0; if (g.loop) { g.dir = -g.dir; next(g); } else { const x = p.x - c * 1.5, z = p.z + s * 1.5; if (clear(x, z)) { g.i -= g.dir; people.hold(g.id, false); people.walkTo(g.id, x, z, () => next(g)); } } }
   }

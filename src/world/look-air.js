@@ -24,7 +24,7 @@ export function createAir(ctx, { site, terrain }) {
   // Breath: a few soft puffs in front of the faces nearby
   const puffs = Array.from({ length: PUFFS }, () => ({ age: 9, x: 0, y: 0, z: 0, vx: 0, vz: 0 })), dummy = new THREE.Object3D(), soft = document.createElement('canvas'); soft.width = soft.height = 64;
   { const c = soft.getContext('2d'), f = c.createRadialGradient(32, 32, 0, 32, 32, 32); f.addColorStop(0, 'rgba(255,255,255,.8)'); f.addColorStop(.4, 'rgba(255,255,255,.32)'); f.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = f; c.fillRect(0, 0, 64, 64); }
-  const breath = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(soft), transparent: true, depthWrite: false, opacity: climate.snow ? .16 : .08, emissive: 0x222831 }), PUFFS); breath.frustumCulled = false; breath.renderOrder = 7; if (quality.name !== 'low' && climate.season !== 'summer') scene.add(breath);
+  const breath = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(soft), color: 0x8d949c, transparent: true, depthWrite: false, opacity: climate.snow ? .15 : .06 }) /* unlit: under a lamp it would hide the face */, PUFFS); breath.frustumCulled = false; breath.renderOrder = 7; if (quality.name !== 'low' && climate.season !== 'summer') scene.add(breath);
   let live = 1; const power = (k) => { live = k; for (const i of [0, 1, 3]) { const [p, s, c] = lamps[i], q = c.map((v) => v * k); put(i, p.x, p.y, p.z, s, ...q); lampColor.value[i].setRGB(...q); } cone.visible = k > 0.5; };
   const heads = new WeakMap(), v = new THREE.Vector3(); let next = 0, folk = null;
   return { halo, update(dt, time) {
