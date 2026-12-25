@@ -70,7 +70,7 @@ export function createGensets(ctx, { group, world, gy, kit, solid, terrain, city
     const w = b && wallNear(b, x, z); if (!w) return null; const X = w.q[0] + w.n[0] * off, Z = w.q[1] + w.n[1] * off; if (city.data.buildingAt(X, Z)) return null; const Y = terrain.heightAt(X, Z), ry = Math.atan2(w.n[0], w.n[1]);
     far.push(place(make, X, Y, Z, ry, k)); blockers.push({ x: X, z: Z, r }); lamps.push([X - w.n[0] * (off - .12), Math.min(Y + (k > 1 ? 3 : 2.1), b.base + b.height - .45), Z - w.n[1] * (off - .12), ry]); return { X, Y, Z };
   };
-  const Z = places.leitstelle, K = places.kreuzbergl, L = places.leuchtturm, zb = city.data.buildingAt(Z.x, Z.z) ?? city.data.near(Z.x, Z.z, 25)[0]; stand(zb, Z.x + 30, Z.z + 30, trailer(kit), 2.4, 1.6, 1.9);
+  const Z = places.leitstelle, K = places.kogel, L = places.leuchtturm, zb = city.data.buildingAt(Z.x, Z.z) ?? city.data.near(Z.x, Z.z, 25)[0]; stand(zb, Z.x + 30, Z.z + 30, trailer(kit), 2.4, 1.6, 1.9);
   const houses = [...city.data.near(K.x, K.z, 45)].sort((a, b) => Math.hypot(a.pts[0][0] - K.x, a.pts[0][1] - K.z) - Math.hypot(b.pts[0][0] - K.x, b.pts[0][1] - K.z)); stand(houses[0], K.x, K.z, portable(kit), 1.0, 1, .42);
   const used = new Set([zb, houses[0], city.data.buildingAt(L.x, L.z)]); for (const f of [.13, .24, .36, .48, .62]) { // houses along the way up
     const x = L.x + (K.x - L.x) * f, z = L.z + (K.z - L.z) * f, b = [...city.data.near(x, z, 60)].filter((e) => !used.has(e) && e.height < 13 && e.height > 4.5).sort((a, c) => Math.hypot(a.pts[0][0] - x, a.pts[0][1] - z) - Math.hypot(c.pts[0][0] - x, c.pts[0][1] - z))[0]; if (!b) continue; used.add(b); stand(b, x, z, portable(kit), 1.0, 1, .42);

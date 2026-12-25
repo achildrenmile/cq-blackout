@@ -1,4 +1,4 @@
-// Local metric frame: x east, z south, origin at Neuer Platz, Klagenfurt.
+// Local metric frame: x east, z south, origin at Hauptplatz. The position only places the map data on the globe.
 export const ORIGIN = { lat: 46.6240, lon: 14.3076 };
 export const BASE_Y = 440; // metres above sea level at world y = 0
 const M_LAT = 111166;

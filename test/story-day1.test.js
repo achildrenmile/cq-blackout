@@ -23,7 +23,7 @@ function game({ route, before, operator } = {}) {
   bus.on('end', (e) => { g.end = e.summary; });
   before?.(g);
   const api = {
-    bus, operator: () => operator, playerPos: () => g.pos, places: [{ id: 'leuchtturm', ...HOME }, { id: 'kreuzbergl', ...HILL }],
+    bus, operator: () => operator, playerPos: () => g.pos, places: [{ id: 'leuchtturm', ...HOME }, { id: 'kogel', ...HILL }],
     route: (mode, nodes) => {
       g.routes += 1;
       assert.equal(nodes.length, 2);
@@ -52,7 +52,7 @@ function step(g) {
   else if (g.radio?.phase === 'readback' && !g.radio.busy) { bus.emit('radio:readback', { ok: !mismatch(g.radio) }); g.wait(2); }
   else if (was === 'request') bus.emit('player:interact', { id: 'moser' });
   else if (was === 'climb') { g.pos = { ...HILL }; g.wait(1); }
-  else if (was === 'place') { bus.emit('player:interact', { id: 'kreuzbergl' }); g.wait(3); }
+  else if (was === 'place') { bus.emit('player:interact', { id: 'kogel' }); g.wait(3); }
   else if (was === 'return' || was === 'arrival') { g.pos = { ...HOME }; g.wait(7); }
   else {
     if (was !== 'send1' && g.radio.mode !== 'mesh') bus.emit('radio:mode', { mode: 'mesh' });
@@ -247,8 +247,8 @@ test('odd event order never causes a dead end', () => {
         'radio:mode': { mode: pick(['pmr', 'mesh', 'cb']) },
         'radio:send': { messageId: pick([undefined, 'insulin', 'blankets', 'lift', 'nope']) },
         'radio:readback': { ok: rng() < 0.5 },
-        'player:near': { id: pick(['leuchtturm', 'kreuzbergl', 'leitstelle', 'moser']) },
-        'player:interact': { id: pick(['leuchtturm', 'kreuzbergl', 'moser', 'x']) },
+        'player:near': { id: pick(['leuchtturm', 'kogel', 'leitstelle', 'moser']) },
+        'player:interact': { id: pick(['leuchtturm', 'kogel', 'moser', 'x']) },
         'input:action': undefined,
       }[type]);
       if (rng() < 0.7) g.wait(rng() * 4);
@@ -321,7 +321,7 @@ test('the placed node keeps its direction in the save', () => {
   g.day.start();
   until(g, () => g.day.state === 'place');
   g.pos = { ...HILL, yaw: 1.25 };
-  g.bus.emit('player:interact', { id: 'kreuzbergl' });
+  g.bus.emit('player:interact', { id: 'kogel' });
   g.wait(3);
   assert.equal(g.node.yaw, 1.25);
   const h = game();

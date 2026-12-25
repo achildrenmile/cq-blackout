@@ -17,7 +17,7 @@ import { DIALOGS, FIELDS, NAMES, REQUESTS, SUMMARY } from './day1-content.js';
 export const STATES = ['intro', 'request', 'compose', 'send1', 'advice', 'climb', 'place', 'return', 'send2', 'dispatch', 'arrival', 'done'];
 export const HANDLED = ['dialog:choice', 'form:submit', 'radio:mode', 'radio:send', 'radio:readback', 'player:near', 'player:interact', 'input:action'];
 
-const FALLBACK_PLACES = { leuchtturm: { x: 0, z: 0 }, kreuzbergl: toLocal(46.631, 14.291) };
+const FALLBACK_PLACES = { leuchtturm: { x: 0, z: 0 }, kogel: toLocal(46.631, 14.291) };
 const CLOCK_SPEED = 6; // game seconds per real second
 const NEAR = 35;
 const NEAR_HILL = 28; // everywhere inside, the node closes the gap (test/world.test.js)
@@ -56,7 +56,7 @@ export function createDay1(api) {
     const q = place(id);
     return Math.hypot(p.x - q.x, p.z - q.z);
   };
-  const isNear = (id, radius = id === 'kreuzbergl' ? NEAR_HILL : NEAR) => {
+  const isNear = (id, radius = id === 'kogel' ? NEAR_HILL : NEAR) => {
     const d = distanceTo(id);
     return d === null ? s.at === id : d <= radius;
   };
@@ -114,13 +114,13 @@ export function createDay1(api) {
       compose: () => ({ text: 'Schreib die Meldung' }),
       send1: () => ({ text: s.forAll ? 'Hör zu, was Gerti sagt' : 'Ruf die Leitstelle' }),
       advice: () => ({ text: 'Hör zu, was Gerti rät' }),
-      climb: () => ({ text: 'Bring den Node auf den Kreuzbergl', target: target('kreuzbergl', 'Kreuzbergl') }),
-      place: () => ({ text: 'Stell den Node auf', target: target('kreuzbergl', 'Kreuzbergl') }),
+      climb: () => ({ text: 'Bring den Node auf den Föhrenkogel', target: target('kogel', 'Föhrenkogel') }),
+      place: () => ({ text: 'Stell den Node auf', target: target('kogel', 'Föhrenkogel') }),
       return: () => ({ text: 'Geh zurück zum Leuchtturm oder sende von unterwegs', target: target('leuchtturm', 'Leuchtturm Mitte') }),
       send2: () => ({ text: s.mode === 'mesh' || s.relay || s.operator === 'ham' ? 'Sende an die Leitstelle: Insulin für Karl Moser' : 'Schalt auf Mesh und sende: Insulin für Karl Moser' }),
       dispatch: () => {
         if (!next) return { text: 'Bleib am Funk' };
-        return s.fails && !s.linked && !s.relay ? { ...send(next), target: target('kreuzbergl', 'Kreuzbergl') } : send(next);
+        return s.fails && !s.linked && !s.relay ? { ...send(next), target: target('kogel', 'Föhrenkogel') } : send(next);
       },
       arrival: () => (s.req.insulin.status === 'arrived' ? { text: 'Die Hilfe ist da' } : s.waiting ? { text: 'Der Rettungswagen kommt. Wart hier auf ihn', target: { ...target('leuchtturm', 'Rettungswagen'), id: 'ambulance' } } : { text: 'Geh zum Leuchtturm, die Hilfe kommt', target: target('leuchtturm', 'Leuchtturm Mitte') }),
       done: () => ({ text: 'Für heute ist es geschafft' }),
@@ -187,7 +187,7 @@ export function createDay1(api) {
     if (s.req.insulin.status === 'done' && STATES.indexOf(state) < STATES.indexOf('dispatch') && !(s.forAll && ['climb', 'place'].includes(state))) state = 'dispatch';
     s.state = state;
     objective();
-    if (state === 'climb') { after(T.blankets, 'blankets'); if (isNear('kreuzbergl')) enter('place'); }
+    if (state === 'climb') { after(T.blankets, 'blankets'); if (isNear('kogel')) enter('place'); }
     if (state === 'place') toast('Du bist oben. Stell den Node auf.');
     if (state === 'arrival') { s.arrivalAt = s.elapsed; }
     if (state === 'done') {
@@ -236,7 +236,7 @@ export function createDay1(api) {
     },
     placeCheck() {
       s.placing = false;
-      const p = api.playerPos?.() ?? place('kreuzbergl');
+      const p = api.playerPos?.() ?? place('kogel');
       s.node = { x: p.x, z: p.z, ...(Number.isFinite(p.yaw) ? { yaw: p.yaw } : {}) };
       bus.emit('node:placed', { ...s.node });
       let ok = false;
@@ -244,7 +244,7 @@ export function createDay1(api) {
       if (ok) {
         s.linked = true;
         s.fails = 0;
-        log(NAMES.player, NAMES.mentor, 'Node am Kreuzbergl läuft', 'verbunden');
+        log(NAMES.player, NAMES.mentor, 'Node am Föhrenkogel läuft', 'verbunden');
         s.text = 'Bereit.';
         refresh();
         if (s.state === 'place' || s.state === 'climb') say(s.forAll ? 'placedAll' : 'placed'); else { toast('Der Node läuft.'); objective(); }
@@ -367,7 +367,7 @@ export function createDay1(api) {
   }
   function interact(id) {
     if (s.modal) return;
-    if (id === 'kreuzbergl') { placeNode(); return; }
+    if (id === 'kogel') { placeNode(); return; }
     if (id !== 'moser' && id !== 'leuchtturm') return;
     if (s.state === 'request') say(s.req.insulin.asked.length ? 'moserMore' : 'moser');
     else if (id === 'moser' && !['intro', 'done', 'arrival'].includes(s.state)) say(s.req.insulin.status === 'done' ? 'chatMoserSoon' : 'chatMoser');
@@ -432,14 +432,14 @@ export function createDay1(api) {
       case 'radio:readback': answerReadback(!!event.ok); break;
       case 'player:near':
         s.at = event.id;
-        if (event.id === 'kreuzbergl' && s.state === 'climb') enter('place');
+        if (event.id === 'kogel' && s.state === 'climb') enter('place');
         if (event.id === 'leuchtturm' && s.state === 'return') enter('send2');
         break;
       case 'player:interact': interact(event.id); break;
       case 'input:action':
         // Fallback in case the world has no interaction point there.
         if (api.spot || api.hasFocus?.()) break;
-        if (['climb', 'place'].includes(s.state) && isNear('kreuzbergl')) interact('kreuzbergl');
+        if (['climb', 'place'].includes(s.state) && isNear('kogel')) interact('kogel');
         else if (s.state === 'request' && isNear('leuchtturm', 12)) interact('leuchtturm');
         break;
       default: return;
@@ -470,7 +470,7 @@ export function createDay1(api) {
     if (poll > 0) return;
     poll = 0.5;
     refresh();
-    if (s.state === 'climb' && isNear('kreuzbergl')) enter('place');
+    if (s.state === 'climb' && isNear('kogel')) enter('place');
     if (s.state === 'return' && isNear('leuchtturm')) enter('send2');
     if (s.state === 'arrival' && !s.modal && s.req.insulin.status === 'done') {
       const waited = s.elapsed - s.arrivalAt;

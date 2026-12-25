@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { climate } from '../core/climate.js';
 import { NOISE_GLSL } from './glsl.js';
-// Towers by which Klagenfurt is known, at their places in OpenStreetMap. Heights and sources: docs/assets.md. One mesh, also seen from far beyond the houses.
+// Towers and fountain of Auenbruck, at their places in the map data. Heights and sources: docs/assets.md. One mesh, also seen from far beyond the houses.
 const COPPER = '#55695f', DARK = '#1c2321', GOLD = '#c79a3a', GREY = '#8d8f86';
 export function createLandmarks(ctx, terrain, uni) {
   const P = [], N = [], C = [], F = [], col = new THREE.Color(); let flood = 0;
@@ -23,7 +23,7 @@ export function createLandmarks(ctx, terrain, uni) {
   const cross = (f, y, t) => { f.box(-.05, .05, y, y + t, -.05, .05, GOLD); f.box(-t * .28, t * .28, y + t * .58, y + t * .58 + .12, -.05, .05, GOLD); };
   const helm = (f, l, scale, y, hex, open) => f.round(l.map(([r, h]) => [r * scale, y + h * scale]), hex, 16, open && [y + open[0] * scale, y + open[1] * scale]);
 
-  { // St. Egid, west tower 91.7 m: 11 m wide, gallery at 50 m, clock storey, helmet of three bulbs
+  { // Town church, west tower 91.7 m: 11 m wide, gallery at 50 m, clock storey, helmet of three bulbs
     flood = 1; const f = frame(-29.7, -231.6, .092, terrain.heightAt(-30, -231) - .4), h = 5.6; tower(f, h, 60, { wall: '#e2cf92', corner: '#8f9478', plinth: 12, bands: [[17.6, .6, .35], [33.6, .6, .35], [48.9, 1.0, .9], [59.2, .9, .7]], windows: [[8, 1.6, 2.4], [22, 1.5, 2.2], [27.8, 1.4, 1.5], [38, 2.0, 4.2]], clock: [54.9, 2.3] });
     f.all((m, out) => { for (let k = -5; k < 6; k++) f.quad(m(k * 1.18 - .05, 49.9, h + .85), m(k * 1.18 + .05, 49.9, h + .85), m(k * 1.18 + .05, 51, h + .85), m(k * 1.18 - .05, 51, h + .85), DARK, out); f.quad(m(-h - .9, 50.95, h + .86), m(h + .9, 50.95, h + .86), m(h + .9, 51.05, h + .86), m(-h - .9, 51.05, h + .86), DARK, out); });
     f.round([[7.6, 60], [6.6, 61.2], [4.8, 62.6], [4.3, 63.3], [5.0, 64.4], [5.15, 65.6], [4.5, 67], [3.2, 68.2], [2.8, 68.6], [2.7, 69], [2.6, 72.8], [3.6, 73.1], [3.5, 74], [2.6, 75.2], [2.1, 75.7], [2.0, 78.6], [2.7, 78.9], [2.5, 79.8], [1.6, 80.8], [1.3, 81.1], [1.25, 83], [1.7, 83.3], [1.5, 84], [.6, 85.2], [.22, 86], [.12, 89.3]], COPPER, 16, [68.9, 73]); f.round([[0, 88.2], [.5, 88.6], [.5, 89], [0, 89.4]], GOLD, 8); cross(f, 89.4, 2.3); }
@@ -31,16 +31,16 @@ export function createLandmarks(ctx, terrain, uni) {
     flood = 0; const f = frame(137.9, 206.1, 0, terrain.heightAt(138, 206)), h = 3.7; tower(f, h, 47.6, { wall: '#ddd9cf', corner: GREY, plinth: 10, bands: [[17, .5, .3], [27, .5, .3], [37, .5, .3], [47.2, .5, .35]], windows: [[12, 1.3, 3], [21, 1.1, 1.8], [31, 1.1, 1.8], [40, 1.9, 3.6]], clock: null });
     f.all((m, out) => { tri3(m, f, h, out); }); helm(f, [[2.6, 50.4], [2.2, 51.6], [3.0, 53.2], [3.05, 54.4], [2.3, 55.8], [1.5, 56.6], [1.45, 57], [1.4, 59.6], [2.0, 59.9], [1.9, 60.8], [1.2, 61.9], [.7, 62.4], [.5, 63.4], [.12, 66.6]], 1, 0, '#3f5a50', [56.9, 59.7]); cross(f, 66.6, 2.6); }
   function tri3(m, f, h, out) { f.quad(m(-h - .3, 47.7, h + .05), m(h + .3, 47.7, h + .05), m(0, 52.4, h + .05), m(0, 52.4, h + .05), '#d3cfc4', out); for (const s of [-1, 1]) f.quad(m(s * (h + .4), 47.6, h + .1), m(0, 52.6, h + .1), m(0, 52.6, 0), m(s * (h + .4), 47.6, 0), COPPER, [out[0] * .1, 1, out[2] * .1]); }
-  // Landhaus, two towers in the corners of the court; height about 41 m, read from photographs
+  // Town hall, two towers in the corners of the court; height about 41 m, read from photographs
   for (const [x, z, s] of [[-121.2, -118.9, 0], [-122.2, -95.7, 1]]) { flood = 1; const f = frame(x, z, .035, terrain.heightAt(x, z)), h = 2.75; tower(f, h, 26.6, { wall: '#e0dbce', corner: '#77786f', bands: [[7, .3, .2], [13.5, .3, .2], [20, .3, .2], s ? [22.2, .4, .75] : [20, .3, .2], [26.2, .5, .7]], windows: [[9, 1, 1.5], [15.4, 1, 1.5], [21, 1, 1.2]], clock: [24.4, 1.05] });
     helm(f, [[3.7, 0], [3.0, .7], [1.8, 1.7], [2.35, 2.7], [2.4, 3.5], [1.7, 4.7], [1.25, 5.2], [1.2, 5.4], [1.15, 7.4], [1.7, 7.6], [1.6, 8.4], [.9, 9.3], [.45, 9.8], [.3, 10.5], [.1, 12.4]], 1, 26.6, COPPER, [5.3, 7.5]); cross(f, 39, 2.1); }
-  { // Church on the Kreuzbergl, east front with two squat towers under red onion domes
+  { // Church on the Föhrenkogel, east front with two squat towers under red onion domes
     flood = 0; for (const [x, z] of [[-1186.4, -528.2], [-1189.1, -518.4]]) { const f = frame(x, z, .266, 31.4), h = 2.45; tower(f, h, 16, { wall: '#dcca9a', corner: '#eee8d6', bands: [[10.8, .35, .2], [15.6, .5, .4]], windows: [[3.2, .9, 1.3], [7.4, .9, 1.3], [12.1, 1.2, 2.2]], clock: null });
       helm(f, [[3.3, 0], [2.4, .8], [1.3, 1.7], [1.05, 2.1], [1.75, 2.9], [1.95, 3.7], [1.6, 4.6], [.8, 5.4], [.4, 5.9], [.12, 7.6]], 1, 16, '#6f2f2a'); cross(f, 23.6, 1.9); }
     const f = frame(-1185.9, -523.1, 1.837 - Math.PI, 31.4), W = '#eee8d6', Y = '#dcca9a'; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI, b = (k + 1) / 8 * Math.PI, p = (t, r, w) => [Math.cos(t) * r, 11.2 + Math.sin(t) * r * .8, w]; f.quad(p(a, 0, 1.0), p(a, 2.4, 1.0), p(b, 2.4, 1.0), p(b, 0, 1.0), Y, [0, 0, 1]); f.quad(p(a, 2.4, 1.05), p(a, 2.75, 1.05), p(b, 2.75, 1.05), p(b, 2.4, 1.05), W, [0, 0, 1]); f.quad(p(a, 2.75, 1.05), p(a, 2.75, .4), p(b, 2.75, .4), p(b, 2.75, 1.05), W, [Math.cos(a), Math.sin(a), 0]); f.quad(p(a, 0, .4), p(a, 2.75, .4), p(b, 2.75, .4), p(b, 0, .4), Y, [0, 0, -1]); }
     f.box(-2.7, 2.7, -1, 11.2, .2, 1.0, Y); f.box(-2.75, 2.75, 10.9, 11.25, .2, 1.15, W); f.box(-1.0, 1.0, 5.6, 9.0, .9, 1.06, W); f.box(-.75, .75, 5.9, 8.7, .9, 1.1, DARK); f.box(-1.15, 1.15, 0, 3.4, .9, 1.1, W); f.box(-.8, .8, 0, 2.9, .9, 1.16, '#3a2417');
   }
-  { // Lindwurm fountain on Neuer Platz: the dragon looks west to Hercules, both of dark green stone inside a wrought iron fence
+  { // Dragon fountain on Hauptplatz: the dragon looks west to Hercules, both of dark green stone inside a wrought iron fence
     flood = 0; const x = 8.1, z = 3.7, f = frame(x, z, 0, terrain.heightAt(x, z)), S = '#5d6459', H = '#4b524a';
     f.box(-8, 6, 0, .16, -4.2, 4.2, '#8b8a84'); f.box(-7.2, 5.2, .16, .95, -3.4, 3.4, '#6f726a'); f.box(-6.9, 4.9, .95, 1.0, -3.1, 3.1, '#1b2a2c'); f.box(-2.2, 3.6, .9, 2.1, -1.1, 1.1, S);
     const spine = [[3.9, 2.9, .5, .10], [4.6, 3.5, .2, .16], [4.2, 3.0, -.35, .22], [3.4, 2.6, -.3, .34], [2.3, 2.95, 0, .62], [1.0, 3.2, 0, .78], [-.3, 3.35, 0, .72], [-1.2, 3.8, 0, .50], [-1.9, 4.35, 0, .42], [-2.5, 4.6, 0, .44]], K = 8; // tail to neck

@@ -50,7 +50,7 @@ export function createOpening(ctx, { site, city, terrain, sky, audio, music, voi
     const on = () => mine === run, hit = (level) => music.once('hit', { level });
     city.setPower(true); daylight(1.15, 0.7); cut('roofs'); ui.cinema.black(false);
     music.once('before', { level: 0.95 });
-    await at(1.8); if (!on()) return; ui.cinema.caption(`Klagenfurt, ${SEASONS[climate.season].month}`, `${blackoutTime()} Uhr`);
+    await at(1.8); if (!on()) return; ui.cinema.caption(`Auenbruck, ${SEASONS[climate.season].month}`, `${blackoutTime()} Uhr`);
     await at(5.6); if (!on()) return; ui.cinema.caption(OPENING.evening);
     await at(STREET); if (!on()) return; cut('street');
     await at(11.2); if (!on()) return; ui.cinema.caption();

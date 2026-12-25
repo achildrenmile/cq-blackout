@@ -9,14 +9,14 @@ export const GROUPS = [
 ];
 export const CONTACTS = {
   relais: {
-    label: 'Relais auf der Gerlitzen (FM)', speaker: 'Leuchtturm Villach, über Relais', signal: 'voice',
-    lines: [{ text: 'Das Relais am Berg empfängt dich und sendet dich stärker weiter. Es läuft auf Batterie, also fass dich kurz.' }, { voice: 'villach', text: 'Hier Leuchtturm Villach. Bei uns ist alles ruhig, und das Wasser läuft. Wenn ihr was braucht, ruft uns.' }],
-    note: 'Villach ist ruhig, das Wasser läuft',
+    label: 'Relais am Berg (FM)', speaker: 'Leuchtturm Seewalden, über Relais', signal: 'voice',
+    lines: [{ text: 'Das Relais empfängt dich und sendet dich stärker weiter. Es läuft auf Batterie, also fass dich kurz.' }, { voice: 'seewalden', text: 'Hier Leuchtturm Seewalden. Bei uns ist alles ruhig, und das Wasser läuft. Wenn ihr was braucht, ruft uns.' }],
+    note: 'Seewalden ist ruhig, das Wasser läuft',
   },
   dmr: {
-    label: 'Digitaler Sprechfunk (DMR)', speaker: 'Leuchtturm St. Veit, digital', signal: 'data',
-    lines: [{ text: 'Die Sprache reist als Daten. Sie klingt klar bis zum Schluss, und dann ist sie auf einmal ganz weg.' }, { voice: 'stveit', text: 'Hier Leuchtturm Sankt Veit. Wir haben noch zehn Feldbetten frei. Sagt es der Leitstelle.' }],
-    note: 'St. Veit hat zehn Feldbetten frei',
+    label: 'Digitaler Sprechfunk (DMR)', speaker: 'Leuchtturm Hochau, digital', signal: 'data',
+    lines: [{ text: 'Die Sprache reist als Daten. Sie klingt klar bis zum Schluss, und dann ist sie auf einmal ganz weg.' }, { voice: 'hochau', text: 'Hier Leuchtturm Hochau. Wir haben noch zehn Feldbetten frei. Sagt es der Leitstelle.' }],
+    note: 'Hochau hat zehn Feldbetten frei',
   },
   ssb: {
     label: 'Kurzwelle, 80 Meter (SSB)', speaker: 'Station in Wien, 80 Meter', signal: 'hf',
@@ -48,18 +48,18 @@ export const CONTACTS = {
   },
   aprs: {
     label: 'Standorte auf der Karte (APRS)', speaker: 'APRS', signal: 'aprs',
-    lines: [{ text: 'Kleine Sender melden, wo sie gerade sind. Auf der Karte wandert ein Punkt über die Völkermarkter Straße.' }, { text: 'Das ist der Versorgungswagen. Jetzt weißt du, dass er kommt, ohne zu fragen.' }],
+    lines: [{ text: 'Kleine Sender melden, wo sie gerade sind. Auf der Karte wandert ein Punkt über die Uferstraße.' }, { text: 'Das ist der Versorgungswagen. Jetzt weißt du, dass er kommt, ohne zu fragen.' }],
     note: 'Versorgungswagen ist auf der Karte',
   },
   rtty: { label: 'Fernschreiber (RTTY)', speaker: 'RTTY, Wetterbericht', signal: 'rtty', lines: [{ text: 'Zwei Töne, hin und her, seit hundert Jahren. Es kommt der Wetterbericht für den Funkdienst.' }], forecast: true, note: 'Wetterbericht empfangen' },
   sstv: {
     label: 'Ein Bild senden (SSTV)', speaker: 'SSTV', signal: 'sstv',
-    lines: [{ text: 'Das Bild wird zu Ton, Zeile für Zeile. Du schickst ein Foto von der Anschlagtafel nach Villach.' }, { text: 'Dort schreibt jemand die Namen ab. Drei Familien wissen jetzt, wo ihre Leute sind.' }],
-    note: 'Anschlagtafel ist in Villach, drei Familien wissen Bescheid',
+    lines: [{ text: 'Das Bild wird zu Ton, Zeile für Zeile. Du schickst ein Foto von der Anschlagtafel nach Seewalden.' }, { text: 'Dort schreibt jemand die Namen ab. Drei Familien wissen jetzt, wo ihre Leute sind.' }],
+    note: 'Anschlagtafel ist in Seewalden, drei Familien wissen Bescheid',
   },
 };
 /** Weather report in the style of a teleprinter. next: what may follow, as in climate.js. */
 export function forecast({ label, temperature, next }) {
   const soon = next.length ? ` SPAETER ${next.join(' ODER ')} MOEGLICH.` : '';
-  return `„KLAGENFURT: ${label}, ${temperature} GRAD.${soon}“`.toUpperCase();
+  return `„AUENBRUCK: ${label}, ${temperature} GRAD.${soon}“`.toUpperCase();
 }

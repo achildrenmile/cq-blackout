@@ -20,7 +20,7 @@ def hear_all(files):
         return [' '.join(open(w+'.txt').read().split()) for w in wavs]
 NUM={'8':'acht','40':'vierzig','1':'eins','2':'zwei','3':'drei','7':'sieben','14':'vierzehn','20':'zwanzig','78':'achtundsiebzig'}
 # The same word for the listener: Whisper writes colloquial forms (hab, heut) in full
-SAME={'gertie':'gerti','heut':'heute','andern':'anderen','okay':'ok','note':'node','kreuzbergel':'kreuzbergl','sonnenwendhof':'sonnwendhof',**{w:w+'e' for w in 'hab seh erreich geb hör steh red pass schau geh wart bleib fahr'.split()}}
+SAME={'gertie':'gerti','heut':'heute','andern':'anderen','okay':'ok','note':'node','kreuzbergel':'kogel','sonnenwendhof':'sonnwendhof',**{w:w+'e' for w in 'hab seh erreich geb hör steh red pass schau geh wart bleib fahr'.split()}}
 def norm(s):
     s=s.lower().replace('ß','ss'); s=re.sub(r'\d+',lambda m:NUM.get(m[0],m[0]),s); s=re.sub(r"[-–']",' ',s); return [SAME.get(w,w) for w in re.sub(r'[^\wäöü ]','',s).split()]
 def dist(a,b):

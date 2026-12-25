@@ -108,13 +108,13 @@
   "pitch": 246
  },
  "advice-0": {
-  "text": "Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Kreuzbergl dazwischen.",
-  "spoken": "Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Kreuzbergel dazwischen.",
+  "text": "Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Föhrenkogel dazwischen.",
+  "spoken": "Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Föhrenkogel dazwischen.",
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Kreuzbergel dazwischen.",
-  "pitch": 239
+  "pitch": 264,
+  "heard": "Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Föhrenkogel dazwischen."
  },
  "advice-1": {
   "text": "Durch den Berg kommen wir nicht. Also gehen wir oben drüber.",
@@ -135,13 +135,13 @@
   "pitch": 239
  },
  "advice-3": {
-  "text": "Nimm ihn mit und stell ihn oben auf den Kreuzbergl.",
-  "spoken": "Nimm ihn mit und stell ihn oben auf den Kreuzbergel.",
+  "text": "Nimm ihn mit und stell ihn oben auf den Föhrenkogel.",
+  "spoken": "Nimm ihn mit und stell ihn oben auf den Föhrenkogel.",
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Nimm ihn mit und stell ihn oben auf den Kreuzbergl.",
-  "pitch": 242
+  "pitch": 246,
+  "heard": "Nimm ihn mit und stell ihn oben auf den Föhrenkogel!"
  },
  "adviceWhy-0": {
   "text": "Weil man von oben auf beide Seiten sieht. Wo du hinschauen kannst, kommt meistens auch der Funk hin.",
@@ -240,13 +240,13 @@
   "heard": "Aber der Jakob und die anderen haben keine. Für die brauchen wir den Meschnoth, den darf jeder benutzen."
  },
  "nodeForAll-2": {
-  "text": "Nimm die Box vom Funktisch und stell sie oben auf den Kreuzbergl.",
-  "spoken": "Nimm die Box vom Funktisch und stell sie oben auf den Kreuzbergel.",
+  "text": "Nimm die Box vom Funktisch und stell sie oben auf den Föhrenkogel.",
+  "spoken": "Nimm die Box vom Funktisch und stell sie oben auf den Föhrenkogel.",
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "pitch": 239,
-  "heard": "Nimm die Box vom Funktisch und stell sie oben auf den Kreuzbergel."
+  "pitch": 258,
+  "heard": "Nimm die Box vom Funktisch und stell sie oben auf den Föhrenkogel!"
  },
  "nodeForSure-0": {
   "text": "Grad noch durchgekommen. Aber das ist schwach, und zwei Schritte weiter ist es wieder weg.",
@@ -258,13 +258,13 @@
   "heard": "Grad noch durchgekommen. Aber das ist schwach. Und zwei Schritte weiter ist es wieder weg."
  },
  "nodeForSure-1": {
-  "text": "Nimm die Box vom Funktisch und stell sie oben auf den Kreuzbergl.",
-  "spoken": "Nimm die Box vom Funktisch und stell sie oben auf den Kreuzbergel.",
+  "text": "Nimm die Box vom Funktisch und stell sie oben auf den Föhrenkogel.",
+  "spoken": "Nimm die Box vom Funktisch und stell sie oben auf den Föhrenkogel.",
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "pitch": 239,
-  "heard": "Nimm die Box vom Funktisch und stell sie oben auf den Kreuzbergel."
+  "pitch": 258,
+  "heard": "Nimm die Box vom Funktisch und stell sie oben auf den Föhrenkogel!"
  },
  "placedAll-0": {
   "text": "Der Node läuft, und die Leitstelle sieht ihn auch. Jetzt kann im Leuchtturm jeder schreiben, auch ohne Lizenz.",
@@ -765,22 +765,22 @@
   "pitch": 278
  },
  "station-relais-1": {
-  "text": "Hier Leuchtturm Villach. Bei uns ist alles ruhig, und das Wasser läuft. Wenn ihr was braucht, ruft uns.",
-  "spoken": "Hier Leuchtturm Villach. Bei uns ist alles ruhig, und das Wasser läuft. Wenn ihr was braucht, ruft uns.",
-  "voice": "villach",
+  "text": "Hier Leuchtturm Seewalden. Bei uns ist alles ruhig, und das Wasser läuft. Wenn ihr was braucht, ruft uns.",
+  "spoken": "Hier Leuchtturm Seewalden. Bei uns ist alles ruhig, und das Wasser läuft. Wenn ihr was braucht, ruft uns.",
+  "voice": "seewalden",
   "engine": "qwen",
-  "seed": 3,
-  "pitch": 216,
-  "heard": "Hier Leuchtturm Willach. Bei uns ist alles ruhig und das Wasser läuft. Wenn ihr was braucht, ruft uns."
+  "seed": 1,
+  "pitch": 246,
+  "heard": "Hier Leuchtturm Seewalden. Bei uns ist alles ruhig und das Wasser läuft. Wenn ihr was braucht, ruft uns."
  },
  "station-dmr-1": {
-  "text": "Hier Leuchtturm Sankt Veit. Wir haben noch zehn Feldbetten frei. Sagt es der Leitstelle.",
-  "spoken": "Hier Leuchtturm Sankt Feit. Wir haben noch zehn Feldbetten frei. Sagt es der Leitstelle.",
-  "voice": "stveit",
+  "text": "Hier Leuchtturm Hochau. Wir haben noch zehn Feldbetten frei. Sagt es der Leitstelle.",
+  "spoken": "Hier Leuchtturm Hochau. Wir haben noch zehn Feldbetten frei. Sagt es der Leitstelle.",
+  "voice": "hochau",
   "engine": "pocket",
   "seed": 1,
-  "pitch": 99,
-  "heard": "Hier Leuchtturm St. Veit. Wir haben noch zehn Feldbetten frei, sagt es der Leitstelle."
+  "pitch": 98,
+  "heard": "Hier Leuchtturm Hochau. Wir haben noch zehn Feldbetten frei, sagt es der Leitstelle."
  },
  "station-ssb-1": {
   "text": "Hier ist Wien. Bei uns ist es auch finster. Die Kraftwerke fahren Stück für Stück wieder hoch, aber das dauert.",

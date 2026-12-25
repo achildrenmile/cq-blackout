@@ -2,6 +2,8 @@
 
 Status: requirements confirmed on 2026-12-24, day-1 prototype built. Lines marked ANNAHME are assumptions still to be confirmed; OPEN items are undecided.
 
+> **2026-12-25:** the game no longer names a real town. It plays in the invented Auenbruck (hill: Föhrenkogel). Where this document says Klagenfurt or Kreuzbergl, it records earlier decisions and sources.
+
 ## Goal
 - A 3D adventure/RPG in a realistic world, built around a **blackout**: power, mobile network and internet are down, and radio operators help (2026-12-24).
 - **Goal (2026-12-24):** show how radio helps in a disaster scenario, the blackout. The player experiences what each radio type can do when power, phones and internet are gone.

@@ -1,12 +1,12 @@
 import { LIVE, climate } from '../core/climate.js';
-// What goes wrong on top of the mission: at random, and only what fits the season in Klagenfurt. Nothing here can stop the mission.
+// What goes wrong on top of the mission: at random, and only what fits the season in Auenbruck. Nothing here can stop the mission.
 // `air` replaces the weather for `time` seconds; `fixed` names the chosen weather in which it may still happen; `when(world)` limits the place.
 export const INCIDENTS = {
   blizzard: { seasons: ['winter'], fixed: ['wet', 'heavy'], time: [60, 85], label: 'Schneesturm', temp: -6, air: { cloud: 1, fall: 1, fog: 1, wind: 1 }, start: 'Gerti: Schneesturm! Kopf runter, bleib am Weg.', hill: 'Gerti: Schneesturm! Dort oben siehst du gleich nichts mehr. Bleib am Weg.', end: 'Gerti: Der Schneesturm ist durch.' },
   hail: { seasons: ['spring', 'summer'], fixed: ['wet', 'storm'], time: [32, 48], label: 'Hagel', temp: 9, air: { cloud: 1, fall: 0.7, fog: 0.1, wind: 0.8, thunder: 1, hail: 1 }, start: 'Gerti: Hagel! Stell dich unter, wenn du kannst.', hill: 'Gerti: Hagel! Weg von den hohen Bäumen und Kopf schützen.', end: 'Gerti: Der Hagel ist vorbei. Schau, ob die Antennen noch stehen.' },
   cloudburst: { seasons: ['summer', 'autumn'], fixed: ['wet', 'storm'], time: [50, 75], label: 'Wolkenbruch', air: { cloud: 1, fall: 1, fog: 0.35, wind: 0.5 }, start: 'Gerti: Wolkenbruch! Die Unterführungen laufen voll, bleib auf der Straße.', end: 'Gerti: Es lässt nach. Die Feuerwehr pumpt noch.' },
   gale: { seasons: ['spring', 'autumn'], fixed: ['wet'], time: [45, 70], label: 'Sturmböen', air: { cloud: 0.9, fall: 0.35, wind: 1 }, then: 'branch', start: 'Gerti: Sturmböen! Pass auf herabfallende Äste auf.', end: 'Gerti: Der Wind lässt nach.' },
-  fogbank: { seasons: ['autumn', 'winter'], fixed: [], time: [70, 100], label: 'Nebel', air: { cloud: 0.6, fall: 0, fog: 1, wind: 0.05 }, start: 'Gerti: Vom Wörthersee zieht Nebel herein. Nimm die Lampe.', end: 'Gerti: Der Nebel reißt auf.' },
+  fogbank: { seasons: ['autumn', 'winter'], fixed: [], time: [70, 100], label: 'Nebel', air: { cloud: 0.6, fall: 0, fog: 1, wind: 0.05 }, start: 'Gerti: Vom See zieht Nebel herein. Nimm die Lampe.', end: 'Gerti: Der Nebel reißt auf.' },
   branch: { seasons: ['winter', 'spring', 'summer', 'autumn'], when: (w) => w.outdoors && w.wayAhead > 60, start: 'Vor dir liegt ein Ast am Weg.' },
   outage: { seasons: ['winter', 'spring', 'summer', 'autumn'], when: (w) => w.powered && w.fromHouse < 60, start: 'Das Notstromaggregat ist ausgefallen! Es steht rechts vom Eingang.' },
 };

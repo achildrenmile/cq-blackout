@@ -147,14 +147,14 @@ test('a relay on the ridge fixes the mesh, not PMR', () => {
   assert.deepEqual(blocked.path, []);
   assert.equal(blocked.weakest.los, false);
 
-  net.addNode({ id: 'kreuzbergl', ...at(1000, 4) });
+  net.addNode({ id: 'kogel', ...at(1000, 4) });
   const relayed = net.route('leuchtturm', 'leitstelle', 'mesh');
   assert.equal(relayed.ok, true);
-  assert.deepEqual(relayed.path, ['leuchtturm', 'kreuzbergl', 'leitstelle']);
+  assert.deepEqual(relayed.path, ['leuchtturm', 'kogel', 'leitstelle']);
   assert.ok(relayed.weakest.margin > 0);
   assert.equal(net.route('leuchtturm', 'leitstelle', 'pmr').ok, false);
 
-  net.removeNode('kreuzbergl');
+  net.removeNode('kogel');
   assert.equal(net.route('leuchtturm', 'leitstelle', 'mesh').ok, false);
 });
 

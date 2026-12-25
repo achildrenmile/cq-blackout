@@ -84,10 +84,13 @@ def hope():
         m.add(drum(50, 2.5, .3), i * bar, 0.16, 0, 0.5)
     for at, n in [(0, 77), (3.6, 76), (4.8, 74), (9.6, 72), (13.2, 69), (14.4, 67), (19.2, 77), (22.8, 81), (24, 82), (28.8, 81), (32.4, 77), (33.6, 79)]: m.add(piano(n, .8, 6), at, 0.27, .2, 0.7)
     return m.render(5, 4500)
-def hit(): m = Mix(5); m.add(boom(), 0, .55, 0, .35); return m.render(4, 1800) * np.clip((5 - time(5)) / 1.5, 0, 1)[:, None]
+def crack(d=3.5):
+    """The part of a hit that small loudspeakers can play: a slammed iron door."""
+    t = time(d); return band(rng.standard_normal(len(t)), 250, 2600) * np.exp(-t * 7) * 1.1 + sum(np.sin(TAU * f * t + i) * np.exp(-t * (2.2 + i * .6)) * .22 for i, f in enumerate((311, 466, 587, 831, 1109))) * np.minimum(1, t / .002)
+def hit(): m = Mix(5); m.add(boom(), 0, .42, 0, .35); m.add(crack(), 0, .5, 0, .6); return m.render(4, 1800) * np.clip((5 - time(5)) / 1.5, 0, 1)[:, None]
 def title():
     m = Mix(11); r = time(2.2); m.add(band(rng.standard_normal(len(r)), 300, 5000) * (r / 2.2) ** 3 * .5 + strings(50, 2.2, 2.1, .08, 1.5) * .5, 0, .30, 0, .3)
-    m.add(boom(6), 2.2, .55, 0, .4)
+    m.add(boom(6), 2.2, .5, 0, .4); m.add(crack(), 2.2, .4, 0, .6)
     for k, n in enumerate([26, 38, 45, 50, 57, 62, 64, 65, 69]): m.add(strings(n, 8.6, .12, 6, 1.7 if n > 40 else 1), 2.2, [.30, .24, .16, .15, .13, .11, .07, .09, .06][k], [0, 0, -.4, .4, -.5, .5, -.2, .3, 0][k], .5)
     for n in (38, 50, 69, 77): m.add(piano(n, 1, 7), 2.2, .3, 0, .6)
     return m.render(6, 4200) * np.clip((11 - time(11)) / 3, 0, 1)[:, None]
@@ -95,7 +98,7 @@ def siren():
     """An emergency vehicle several streets away."""
     d = 13; t = time(d); f = np.where((t % 1.6) < .8, 435, 580) * (1.012 - .024 / (1 + np.exp(-(t - 6.5) * 1.1))); ph = TAU * np.cumsum(f) / SR; x = sum(np.sin(h * ph) / h ** .8 for h in (1, 2, 3, 4, 5)); m = Mix(d + 3); m.add(band(x, 200, 900) * np.exp(-((t - 6.2) / 3.4) ** 2), 0, .3, -.3, .95); return m.render(5, 1100)
 
-PIECES = dict(before=before, dark=dark, hope=hope, hit=hit, title=title, siren=siren); LOOPS = ('dark', 'hope'); LUFS = dict(before=-20, dark=-20, hope=-20, title=-14, hit=-13, siren=-24)
+PIECES = dict(before=before, dark=dark, hope=hope, hit=hit, title=title, siren=siren); LOOPS = ('dark', 'hope'); LUFS = dict(before=-15, dark=-20, hope=-20, title=-14, hit=-13, siren=-24)
 OUT.mkdir(parents=True, exist_ok=True)
 for name in sys.argv[1:] or PIECES:
     x = PIECES[name]()

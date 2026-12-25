@@ -1,5 +1,5 @@
-// Which kind of house stands where in Klagenfurt: read from footprint, height and distance to Neuer Platz (the origin), always the same for the same house. Pure.
-// HISTORIC: Biedermeier and Gründerzeit fronts of the inner city; PLAIN: post-war blocks and simple houses; VILLA: hipped houses with shutters towards the Kreuzbergl.
+// Which kind of house stands where in Auenbruck: read from footprint, height and distance to Hauptplatz (the origin), always the same for the same house. Pure.
+// HISTORIC: Biedermeier and Gründerzeit fronts of the inner city; PLAIN: post-war blocks and simple houses; VILLA: hipped houses with shutters towards the Föhrenkogel.
 export const PLAIN = 0, HISTORIC = 1, VILLA = 2;
 const area = (p) => { let a = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) a += p[j][0] * p[i][1] - p[i][0] * p[j][1]; return Math.abs(a / 2); };
 const near = (b, x, z, r) => Math.abs(b.pts[0][0] - x) < r && Math.abs(b.pts[0][1] - z) < r, rnd = (b, k) => { const s = Math.sin(b.seed * 255 * 12.9898 + b.pts[0][0] * 0.37 + k * 78.233) * 43758.5453; return s - Math.floor(s); };
@@ -8,8 +8,8 @@ const WALLS = { [HISTORIC]: ['#e9dcae', '#e8d394', '#d9b878', '#b4bd9d', '#a5ae9
 const TILES = { [HISTORIC]: ['#84402f', '#77382b', '#6c3a30', '#8d4a35', '#5a3a33'], [PLAIN]: ['#7a3e30', '#6d3a30', '#46444a', '#84503d', '#5b4037'], [VILLA]: ['#80402f', '#703a2e', '#5f3b33', '#8a4b38'] };
 // Public buildings with a face of their own. tall: how high the walls are drawn, the radio model keeps the height of the data.
 const KNOWN = [
-  { x: -10, z: -233, wall: '#e6d59a', roof: '#4f4038' }, { x: 160, z: 210, wall: '#e2ddd0', roof: '#6d8579' }, { x: 156, z: 224, wall: '#e2ddd0', roof: '#6d8579' }, { x: 141, z: 224, wall: '#e2ddd0', roof: '#6d8579' }, // St. Egid, cathedral with its side wings
-  { x: -146, z: -100, wall: '#dcd0c0', roof: '#7d3527' }, { x: -1196, z: -525, wall: '#e6cf8c', roof: '#7a3d30', tall: 11.5 }, // Landhaus, church on the Kreuzbergl
+  { x: -10, z: -233, wall: '#e6d59a', roof: '#4f4038' }, { x: 160, z: 210, wall: '#e2ddd0', roof: '#6d8579' }, { x: 156, z: 224, wall: '#e2ddd0', roof: '#6d8579' }, { x: 141, z: 224, wall: '#e2ddd0', roof: '#6d8579' }, // Town church, second church with its side wings
+  { x: -146, z: -100, wall: '#dcd0c0', roof: '#7d3527' }, { x: -1196, z: -525, wall: '#e6cf8c', roof: '#7a3d30', tall: 11.5 }, // Town hall, church on the Föhrenkogel
 ];
 /** { style, wall, tile, shops, tall? } */
 export function stock(b) {

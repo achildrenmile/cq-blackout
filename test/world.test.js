@@ -11,7 +11,7 @@ import { PLACES } from '../src/world/places.js';
 import { createNetwork } from '../src/radio/network.js';
 import { MODES } from '../src/radio/propagation.js';
 const load = (f) => { const b = fs.readFileSync(new URL('../public/data/' + f, import.meta.url)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
-const city = parseCity(load('city.bin')), terrain = parseTerrain(load('terrain.bin')), K = PLACES.kreuzbergl, Z = PLACES.leitstelle;
+const city = parseCity(load('city.bin')), terrain = parseTerrain(load('terrain.bin')), K = PLACES.kogel, Z = PLACES.leitstelle;
 const net = () => {
   const n = createNetwork({ groundAt: terrain.heightAt, clutterAt: city.heightAt });
   n.addNode({ id: 'leuchtturm', x: -1348, z: -48, h: 2, modes: ['mesh'] }); // box beside the door
@@ -22,9 +22,9 @@ test('no radio path from the yard without the relay', () => {
   const n = net(); for (const [x, z] of yard) for (const mode of ['pmr', 'mesh', 'cb', 'uhf']) { n.addNode({ id: 'player', x, z, h: 1.6, modes: [mode] }); const r = n.route('player', 'leitstelle', mode); assert.ok(r.weakest, mode); assert.equal(r.ok, false, `${mode} ${x},${z} margin ${r.weakest?.margin}`); }
 });
 test('a node anywhere in the target area on the hill closes the gap', () => {
-  const n = net(), bad = []; for (let r = 0; r <= 30; r += 6) for (let k = 0; k < 12; k++) { n.addNode({ id: 'kreuzbergl', x: K.x + r * Math.cos(k * 0.5236), z: K.z + r * Math.sin(k * 0.5236), h: 3, modes: ['mesh'] }); const q = n.route('leuchtturm', 'leitstelle', 'mesh'); if (!q.ok) bad.push([r, k, q.weakest.margin.toFixed(1)]); }
+  const n = net(), bad = []; for (let r = 0; r <= 30; r += 6) for (let k = 0; k < 12; k++) { n.addNode({ id: 'kogel', x: K.x + r * Math.cos(k * 0.5236), z: K.z + r * Math.sin(k * 0.5236), h: 3, modes: ['mesh'] }); const q = n.route('leuchtturm', 'leitstelle', 'mesh'); if (!q.ok) bad.push([r, k, q.weakest.margin.toFixed(1)]); }
   assert.deepEqual(bad, []);
-  n.addNode({ id: 'kreuzbergl', x: K.x, z: K.z, h: 3, modes: ['mesh'] }); for (const [x, z] of yard) { n.addNode({ id: 'player', x, z, h: 1.6 }); assert.ok(n.route('player', 'leitstelle', 'mesh').ok); }
+  n.addNode({ id: 'kogel', x: K.x, z: K.z, h: 3, modes: ['mesh'] }); for (const [x, z] of yard) { n.addNode({ id: 'player', x, z, h: 1.6 }); assert.ok(n.route('player', 'leitstelle', 'mesh').ok); }
 });
 test('the hill can be reached on foot without getting stuck', () => {
   let p = { x: -1354, z: -34 }, side = 1, t = 0; const seen = [];

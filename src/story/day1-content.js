@@ -48,7 +48,7 @@ export const REQUESTS = {
     options: {
       who: [{ id: 'team', label: 'Das Funkteam' }, { id: 'gaeste', label: 'Leute, die im Leuchtturm schlafen' }, { id: 'moser', label: 'Familie Moser' }],
       what: [{ id: 'betten', label: 'Betten' }, { id: 'heizung', label: 'Heizgerät' }, { id: 'decken', label: 'Decken' }],
-      where: [{ id: 'leuchtturm', label: 'Leuchtturm Mitte' }, { id: 'kreuzbergl', label: 'Kreuzbergl' }, { id: 'nebelgasse', label: 'Nebelgasse 14' }],
+      where: [{ id: 'leuchtturm', label: 'Leuchtturm Mitte' }, { id: 'kogel', label: 'Föhrenkogel' }, { id: 'nebelgasse', label: 'Nebelgasse 14' }],
       urgency: URGENCY,
     },
     facts: ['Leute, die heute im Leuchtturm Mitte schlafen', '20 Decken', 'Im Lauf der Nacht reicht'],
@@ -116,10 +116,10 @@ export const DIALOGS = {
   advice: {
     speaker: G, role: 'mentor',
     lines: [
-      'Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Kreuzbergl dazwischen.',
+      'Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Föhrenkogel dazwischen.',
       'Durch den Berg kommen wir nicht. Also gehen wir oben drüber.',
       'Im Leuchtturm steht eine kleine Box mit Antenne, ein Mesh-Node. Der gibt Textnachrichten weiter, von einem Gerät zum nächsten.',
-      'Nimm ihn mit und stell ihn oben auf den Kreuzbergl.',
+      'Nimm ihn mit und stell ihn oben auf den Föhrenkogel.',
     ],
     choices: [
       { id: 'go', label: 'Ich nehm den Node und geh los.', do: 'goClimb' },
@@ -159,13 +159,13 @@ export const DIALOGS = {
     lines: [
       'Siehst, mit fünf Watt auf zwei Metern kommst grad noch über den Berg. Dafür hast du die Lizenz gemacht.',
       'Aber der Jakob und die anderen haben keine. Für die brauchen wir den Mesh-Node, den darf jeder benutzen.',
-      'Nimm die Box vom Funktisch und stell sie oben auf den Kreuzbergl.',
+      'Nimm die Box vom Funktisch und stell sie oben auf den Föhrenkogel.',
     ],
     choices: [{ id: 'go', label: 'Ich nehm den Node und geh los.', do: 'goClimb' }],
   },
   nodeForSure: {
     speaker: G, role: 'mentor',
-    lines: ['Grad noch durchgekommen. Aber das ist schwach, und zwei Schritte weiter ist es wieder weg.', 'Nimm die Box vom Funktisch und stell sie oben auf den Kreuzbergl.'],
+    lines: ['Grad noch durchgekommen. Aber das ist schwach, und zwei Schritte weiter ist es wieder weg.', 'Nimm die Box vom Funktisch und stell sie oben auf den Föhrenkogel.'],
     choices: [{ id: 'go', label: 'Ich nehm den Node und geh los.', do: 'goClimb' }],
   },
   placedAll: {

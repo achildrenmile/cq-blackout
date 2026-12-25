@@ -55,7 +55,7 @@ function lamp() {
   const parts = [paint(new THREE.CylinderGeometry(.045, .075, 6.2, 6).translate(0, 3.1, 0), '#4b5157'), paint(new THREE.CylinderGeometry(.03, .03, 1.2, 5).rotateZ(Math.PI / 2).translate(.55, 6.15, 0), '#4b5157'), paint(new THREE.BoxGeometry(.62, .10, .24).translate(1.2, 6.12, 0), '#33383d'), paint(new THREE.BoxGeometry(.56, .06, .22).translate(1.2, 6.2, 0), climate.snow ? '#c5cedb' : '#33383d')];
   const g = mergeGeometries(parts); g.computeVertexNormals(); return g;
 }
-// What grows here (sources in docs/assets.md): the Kreuzbergl is a mixed wood, Scots pine and oak with hornbeam on the dry sunny side, beech and spruce on the shady one.
+// What grows here (sources in docs/assets.md): the Föhrenkogel is a mixed wood, Scots pine and oak with hornbeam on the dry sunny side, beech and spruce on the shady one.
 // form: 0 lime, 1 tall in the wood (oaks and maples take it there), 2 round, 3 pine, 4 birch; bark: factor on brown bark, high values are white birch.
 const KINDS = {
   pine: { form: 3, bark: [1.05, .95, .85], spring: ['#9fae97', '#8d9f8b'], summer: ['#93a68c', '#879a84'], autumn: ['#97a68c', '#879a84'] },

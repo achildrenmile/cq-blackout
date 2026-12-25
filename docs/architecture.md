@@ -3,7 +3,7 @@
 Vite + three.js (WebGLRenderer), plain ES modules, no framework, no server logic. German in-game text, English code.
 
 ## Conventions
-- Metres. `x` east, `y` up (metres above sea level minus `BASE_Y`), `z` **south**. Origin: Neuer Platz, 46.6240 N 14.3076 E. Conversions only in `src/core/geo.js`.
+- Metres. `x` east, `y` up (metres above sea level minus `BASE_Y`), `z` **south**. Origin: Hauptplatz, 46.6240 N 14.3076 E. Conversions only in `src/core/geo.js`.
 - Modules never import each other across folders except `src/core/*`. `src/main.js` wires them together.
 - Each module exports a factory `createX(ctx)`; `ctx = { scene, camera, renderer, quality, bus, rng }`. Objects with per-frame work expose `update(dt, t)`.
 - `bus` (`src/core/bus.js`): `on(type, fn)`, `off(type, fn)`, `emit(type, data)`.
@@ -16,7 +16,7 @@ Vite + three.js (WebGLRenderer), plain ES modules, no framework, no server logic
 | `world/terrain.js` | `loadTerrain(ctx)` | `{ group, heightAt(x,z), bounds:{minX,maxX,minZ,maxZ} }` (y in world units) |
 | `world/city.js` | `loadCity(ctx, terrain)` | `{ group, update(dt,t,playerPos), collide(pos, radius) -> corrected pos, buildingHeightAt(x,z) -> height above ground or 0, setPower(on) }` |
 | `world/sky.js` | `createSky(ctx)` | night sky, moon, fog, snowfall; `{ update(dt,t,playerPos) }` |
-| `world/places.js` | `PLACES` | named spots `{ id, name, x, z }`: `leuchtturm`, `kreuzbergl`, `leitstelle` |
+| `world/places.js` | `PLACES` | named spots `{ id, name, x, z }`: `leuchtturm`, `kogel`, `leitstelle` |
 | `radio/propagation.js` | `link(a, b, env, opts)` | pure. `a,b = {x,z,h}` (antenna metres above ground), `env = {groundAt, clutterAt}`. Returns `{ distance, rssi, margin, quality 0..1, los, fresnel 0..1, worst:{x,z,excess}, ok }` |
 | `radio/network.js` | `createNetwork(env)` | nodes and routes: `addNode`, `removeNode`, `route(fromId,toId,mode)` -> `{ok, path, weakest}` |
 | `audio/audio.js` | `createAudio()` | `unlock()`, `setNoise(quality)`, `squelch()`, `ptt(on)`, `beep(kind)`, `ambience(opts)`, `step(surface)`, `setMuted(b)`, `say(bytes, {radio})` (one line, stops the previous one, ducks the ambience, resolves when it is over), `hush()` |
@@ -30,7 +30,7 @@ Vite + three.js (WebGLRenderer), plain ES modules, no framework, no server logic
 Fictional people, teams, callsigns and buildings. No real clubs, organisations, logos; no red cross emblem. The dispatch centre leads, radio operators only connect. No violence. Medical content stays at "bring the medicine", never treatment advice.
 
 ## Day-1 mission and events
-State ids in order: `intro` (mentor on the radio), `request` (resident Frau Moser needs insulin for her father), `compose` (message form), `send1` (path is blocked by the hill, noise), `advice` (mentor: go up the Kreuzbergl with the mesh node), `climb`, `place` (node placed, link checked), `return` optional, `send2` (delivered, readback, acknowledgement), `dispatch` (dispatch centre decides), `arrival` (vehicle reaches the Leuchtturm), `done` (summary). Two smaller requests (blankets, a lift with people trapped) come in during `climb` and `dispatch`, so there are three messages in total.
+State ids in order: `intro` (mentor on the radio), `request` (resident Frau Moser needs insulin for her father), `compose` (message form), `send1` (path is blocked by the hill, noise), `advice` (mentor: go up the Föhrenkogel with the mesh node), `climb`, `place` (node placed, link checked), `return` optional, `send2` (delivered, readback, acknowledgement), `dispatch` (dispatch centre decides), `arrival` (vehicle reaches the Leuchtturm), `done` (summary). Two smaller requests (blankets, a lift with people trapped) come in during `climb` and `dispatch`, so there are three messages in total.
 
 `createDay1(api)` with `api = { bus, route(mode, nodes), playerPos(), now() }`; it exposes `{ state, start(), handle(event), update(dt), snapshot(), restore(s) }`.
 
@@ -39,7 +39,7 @@ Bus events
 - UI -> game: `dialog:choice {id}`, `form:submit {requestId, values}`, `radio:mode {mode:'pmr'|'mesh'|'cb'|'vhf'|'uhf'}`, `radio:send {messageId}`, `radio:readback {ok}`, `input:move {x,y}`, `input:look {dx,dy}`, `input:action`, `input:run {on}`, `ui:pause {on}`, `settings {quality, muted}`
 - game -> world: `help:dispatched {requestId}`, `help:arrived {requestId}`, `node:placed {x,z}`
 - world -> game: `player:near {id}`, `player:interact {id}`
-Node ids in the network: `leuchtturm`, `leitstelle`, `player`, `kreuzbergl` (after placing).
+Node ids in the network: `leuchtturm`, `leitstelle`, `player`, `kogel` (after placing).
 
 Added while building
 - UI -> audio: `dialog:line {text, next:[]}` whenever a line appears on screen.
@@ -80,7 +80,7 @@ Way, collision and panels
 
 ## Season and weather
 
-- `src/core/climate.js`: four seasons, and for each only the weather Klagenfurt really has in the evening, with its temperature. Chosen on the title screen, saved with the settings, or `?season=summer&weather=storm`. The season is fixed before the world is built: a new choice loads the page again, so no shader pays for what is not shown.
+- `src/core/climate.js`: four seasons, and for each only the weather an Alpine basin really has in the evening, with its temperature. Chosen on the title screen, saved with the settings, or `?season=summer&weather=storm`. The season is fixed before the world is built: a new choice loads the page again, so no shader pays for what is not shown.
 - `src/core/weather.js`: the weather is alive. "Wechselhaft" (`live`) moves from state to state along the `next` weights of the season; a fixed choice stays. The shared values `air` (cloud, fall, fog, wind, thunder) and the uniform `wetness` drive sky, ground, sound and the temperature next to the clock. Gerti reports a change (`report()` in `story/seasons.js`).
 - The clock starts after dark in every season. `src/story/seasons.js` replaces the sentences that only fit winter; the replacements have their own recordings (`…-mild.mp3`).
 - Without snow `look-ground.js` brings its own `snowAt()` with grass, earth and leaves; `surface({ snow })` ignores snow; broadleaf trees get crowns, in spring some with blossom.
@@ -88,7 +88,7 @@ Way, collision and panels
 
 ## Incidents
 
-- `src/story/incidents.js`: troubles at random on top of the mission (snow storm, hail, cloudburst, gale, fog bank, a branch on the path, generator failure), only what fits the season in Klagenfurt and the chosen weather, never in the opening, in a dialog or at the end. None of them can stop the mission. `weather.burst()` lends the air to an incident and gives it back.
+- `src/story/incidents.js`: troubles at random on top of the mission (snow storm, hail, cloudburst, gale, fog bank, a branch on the path, generator failure), only what fits the season in Auenbruck and the chosen weather, never in the opening, in a dialog or at the end. None of them can stop the mission. `weather.burst()` lends the air to an incident and gives it back.
 - `src/world/fallen.js`: the branch. `src/story/outage.js`: the generator fails; `site.setPower(level)` darkens yard, house, halos and rim light. Three causes, found in a dialog; after 75 seconds the helpers have repaired it. The radios run on batteries.
 
 ## People and town
@@ -98,7 +98,7 @@ Way, collision and panels
 
 ## Emergency power
 
-- `src/world/gensets.js`: the trailer in the yard (panel, exhaust smoke that follows the wind, leads), a small set at the tent, one at the house on the Kreuzbergl, at five houses along the way and a large one at the dispatch centre. The two in the yard can be looked at (`yard:` spots in `interior-life.js`).
+- `src/world/gensets.js`: the trailer in the yard (panel, exhaust smoke that follows the wind, leads), a small set at the tent, one at the house on the Föhrenkogel, at five houses along the way and a large one at the dispatch centre. The two in the yard can be looked at (`yard:` spots in `interior-life.js`).
 
 ## Operators
 
@@ -110,7 +110,7 @@ Way, collision and panels
 ## Trees, grass, parked cars
 
 - `src/world/fallen.js`: the torn-off spruce branch of the incident `branch`, bark plus cards with the photographed twigs.
-- `src/world/trees.js`: five forms (`FORMS`: lime, tall tree of the wood, round garden tree, Scots pine, birch). `plan()` lays out limbs and sprays once; the model close by and the picture for the distance are both made from it, so they match. All far broadleaf trees and pines are one draw call, the attribute `pick` chooses the picture. Also bark, the foliage texture, and `banded()`: near and far versions swap pixel by pixel at a distance the shader measures, so lists may be a few metres out of date. `props.js` decides what grows where (`KINDS`, `tree()`): the mix of the Kreuzbergl by aspect, garden trees elsewhere.
+- `src/world/trees.js`: five forms (`FORMS`: lime, tall tree of the wood, round garden tree, Scots pine, birch). `plan()` lays out limbs and sprays once; the model close by and the picture for the distance are both made from it, so they match. All far broadleaf trees and pines are one draw call, the attribute `pick` chooses the picture. Also bark, the foliage texture, and `banded()`: near and far versions swap pixel by pixel at a distance the shader measures, so lists may be a few metres out of date. `props.js` decides what grows where (`KINDS`, `tree()`): the mix of the Föhrenkogel by aspect, garden trees elsewhere.
 - `src/world/grass.js`: tufts in a ring around the player, each with a fixed place in the world; the noise is the one of `glsl.js`, so they stand where the shader paints grass. No tufts in winter, on roads, pavements, in the yard or in houses.
 - `src/world/cars.js`: parked cars, four body shapes, near and far version, contact shadow. Sources of the facts: `docs/assets.md`.
 - `look-ground.js`: `setLand()` tells the shader where the wood is; there the ground is litter, needles and moss instead of grass.

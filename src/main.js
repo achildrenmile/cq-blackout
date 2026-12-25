@@ -95,14 +95,14 @@ async function boot() {
   const music = createMusic(bus, audio); music.set(prefs.music !== false);
   const outage = createOutage({ bus, sound: (what) => { if (dist(site.front) < 60) audio.genset(what); } });
   const fallen = createFallen(ctx, terrain), incidents = createIncidents({
-    world: () => ({ outdoors: site.inside < 0.2, onHill: dist(PLACES.kreuzbergl) < 60, wayAhead: guide && way ? way.length : 0, fromHouse: dist(site.front), powered: !outage.on, busy: ui.blocked || moving }),
+    world: () => ({ outdoors: site.inside < 0.2, onHill: dist(PLACES.kogel) < 60, wayAhead: guide && way ? way.length : 0, fromHouse: dist(site.front), powered: !outage.on, busy: ui.blocked || moving }),
     act: { say: (text) => bus.emit('toast', { text }), weather: (what, seconds) => weather.burst(what, seconds), outage: () => outage.start(), branch() {
       const path = guide?.field.path(player.pos) ?? []; let far = 0; for (let i = 1; i < path.length; i++) { const [a, b] = [path[i - 1], path[i]], d = Math.hypot(b.x - a.x, b.z - a.z); if ((far += d) > 24 && d > 0.1) { fallen.place(b.x, b.z, (b.x - a.x) / d, (b.z - a.z) / d); audio.crack(); return true; } } return false; } } });
   const opening = createOpening(ctx, { site, city, terrain, sky, audio, music, voice, ui, start });
 
   let playing = false, paused = false, nodeUp = false, near = null, promptText = null, saveIn = 3, guide = null, way = null, wayIn = 0, moving = false;
-  const reset = () => { nodeUp = false; incidents.reset(); outage.reset(); fallen.clear(); net.removeNode('kreuzbergl'); site.node.visible = false; scenery.reset(); };
-  bus.on('node:placed', ({ x, z, yaw = player.yaw }) => { net.addNode({ id: 'kreuzbergl', x, z, h: 3, modes: ['mesh'] }); site.placeNode(x + 2.1 * -Math.sin(yaw), z + 2.1 * -Math.cos(yaw)); nodeUp = net.route('leuchtturm', 'leitstelle', 'mesh').ok; });
+  const reset = () => { nodeUp = false; incidents.reset(); outage.reset(); fallen.clear(); net.removeNode('kogel'); site.node.visible = false; scenery.reset(); };
+  bus.on('node:placed', ({ x, z, yaw = player.yaw }) => { net.addNode({ id: 'kogel', x, z, h: 3, modes: ['mesh'] }); site.placeNode(x + 2.1 * -Math.sin(yaw), z + 2.1 * -Math.cos(yaw)); nodeUp = net.route('leuchtturm', 'leitstelle', 'mesh').ok; });
   bus.on('ui:start', ({ continue: resume }) => {
     audio.unlock(); playing = true; reset(); const s = resume && store.get('save');
     scenery.life.resume(s?.taken); if (climate.weather === LIVE && s?.weather) weather.settle(s.weather); if (s?.player) player.place(s.player.x, s.player.z, s.player.yaw); else begin();
@@ -122,7 +122,7 @@ async function boot() {
   bus.on('help:arrived', ({ requestId, restored }) => { const v = requestId === 'insulin' && !restored && scenery.cars?.position('insulin'); if (v) player.face(v); }); // see who is there
   bus.on('player:step', () => audio.step(site.inside > 0.4 || terrain.coverAt(player.pos.x, player.pos.z) === 5 ? 'asphalt' : climate.snow ? 'snow' : 'grass'));
   bus.on('weather:thunder', ({ delay }) => { if (playing || opening.active) audio.thunder(delay); });
-  bus.on('weather', (e) => { const text = playing && report(e, climate.season, dist(PLACES.kreuzbergl) < 60); if (text) bus.emit('toast', { text }); });
+  bus.on('weather', (e) => { const text = playing && report(e, climate.season, dist(PLACES.kogel) < 60); if (text) bus.emit('toast', { text }); });
   let shown = null; const showTemp = () => { const text = `${String(weather.temperature).replace('-', '−')} °C`; if (text !== shown) { shown = text; bus.emit('temperature', { text, label: weather.label }); } };
   const save = () => { if (playing && !['intro', 'done'].includes(story.state)) store.set('save', { story: story.snapshot(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, taken: scenery.life.taken, weather: weather.state }); };
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); save(); });
@@ -135,7 +135,7 @@ async function boot() {
     const seen = (p) => { const d = dist(p) || 1; return ((p.x - player.pos.x) * -Math.sin(player.yaw) + (p.z - player.pos.z) * -Math.cos(player.yaw)) / d; };
     const reach = m && dist(m) < 3.4 && (scenery.life.outside() ? site.inside < 0.5 : site.inside > 0.5 && (!own || seen(m) > 0.9)); // not through the wall, and indoors the thing in view comes first
     if (reach && !['intro', 'arrival', 'done'].includes(story.state)) return ['moser', 'Mit Frau Moser sprechen'];
-    if (!nodeUp && ['climb', 'place', 'send2', 'return', 'dispatch'].includes(story.state) && dist(PLACES.kreuzbergl) < 30) return ['kreuzbergl', 'Node aufstellen'];
+    if (!nodeUp && ['climb', 'place', 'send2', 'return', 'dispatch'].includes(story.state) && dist(PLACES.kogel) < 30) return ['kogel', 'Node aufstellen'];
     if (!own && fallen.at && dist(fallen.at) < 3.2 && seen(fallen.at) > 0.4) return ['branch', 'Ast wegziehen'];
     if (outage.on && !outage.asking && dist(site.generator) < 2.6 && seen(site.generator) > 0.3) return ['generator', 'Aggregat prüfen'];
     return own;
@@ -168,13 +168,13 @@ async function boot() {
     return d < 1.6 || flag.z > 1 || Math.abs(flag.x) > 1 || Math.abs(flag.y) > 1 ? null : { x: (flag.x + 1) / 2 * innerWidth, y: (1 - flag.y) / 2 * innerHeight };
   };
   bus.on('travel:skip', () => {
-    if (!way?.skip || moving) return; const to = guide.field.before(player.pos, guide.goal.x === PLACES.kreuzbergl.x ? 22 : 34), minutes = Math.max(1, Math.round(way.length / 75)); if (!to) return;
+    if (!way?.skip || moving) return; const to = guide.field.before(player.pos, guide.goal.x === PLACES.kogel.x ? 22 : 34), minutes = Math.max(1, Math.round(way.length / 75)); if (!to) return;
     moving = true; ui.fade(`${minutes} Minuten Fußweg später …`, () => {
       const g = guide.goal; player.place(to.x, to.z, Math.atan2(to.x - g.x, to.z - g.z)); story.pass(minutes); moving = false; wayIn = 0; near = null; save();
     });
   });
   const b = terrain.bounds, roads = [];
-  for (const c of city.data.chunks.values()) if (Math.hypot(c.ox - PLACES.kreuzbergl.x, c.oz + 500 - PLACES.kreuzbergl.z) < 3600) for (const r of city.data.read(c).roads) if (r.cls === 0 && r.width >= 5) roads.push(r.pts.map(([x, z]) => ({ x, z })));
+  for (const c of city.data.chunks.values()) if (Math.hypot(c.ox - PLACES.kogel.x, c.oz + 500 - PLACES.kogel.z) < 3600) for (const r of city.data.read(c).roads) if (r.cls === 0 && r.width >= 5) roads.push(r.pts.map(([x, z]) => ({ x, z })));
   routeOnMap = () => (guide && dist(guide.goal) > 14 ? guide.field.path(player.pos) : null);
   scenery.setWay(() => routeOnMap());
   ui.setMapData({ places: Object.values(spots), bounds: b, heightAt: terrain.heightAt, roads });

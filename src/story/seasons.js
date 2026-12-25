@@ -24,7 +24,7 @@ export const SWAPS = [
   { except: ['winter', 'spring', 'autumn'], from: 'Im Leuchtturm Mitte schlafen heute alle unter warmen Decken.', to: 'Im Leuchtturm Mitte haben heute Nacht alle genug zu trinken.' },
 ];
 
-/** What Gerti says on the radio when the weather turns. `hill`: the player stands on the Kreuzbergl. */
+/** What Gerti says on the radio when the weather turns. `hill`: the player stands on the Föhrenkogel. */
 export function report({ from, to }, season, hill) {
   if (to === 'storm') return hill ? 'Gerti: „Gewitter! Eine Antenne am Berg zieht den Blitz an. Stell den Node hin und geh gleich hinunter.“' : 'Gerti: „Im Westen blitzt es. Das Gewitter kommt zu uns herein.“';
   if (from === 'storm') return 'Gerti: „Das Ärgste vom Gewitter ist durch.“';

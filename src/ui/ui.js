@@ -160,7 +160,7 @@ export function createUI(bus, options = {}) {
   const legal = () => [link('https://oeradio.at/impressum/', 'Impressum'), ' · ', link('https://oeradio.at/datenschutz/', 'Datenschutz'), ' · ', link('https://github.com/achildrenmile/cq-blackout', 'Quellcode auf GitHub')];
   const credits = () => h('div', { class: 'credits' },
     h('h3', {}, 'Wichtig'),
-    h('p', {}, 'Alle Personen, Teams und Gebäude sind erfunden.'),
+    h('p', {}, 'Auenbruck gibt es nicht. Namen, Personen und Teams sind erfunden, Gelände und Straßen beruhen auf echten Kartendaten.'),
     h('p', {}, 'In einem echten Notfall: Notruf wählen (112, Feuerwehr 122, Polizei 133, Rettung 144) und den offiziellen Informationen folgen.'),
     h('h3', {}, 'Daten'),
     h('p', {}, 'Geländedaten: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018, bereitgestellt im Rahmen von COPERNICUS durch die Europäische Union und die ESA'),
@@ -523,7 +523,7 @@ export function createUI(bus, options = {}) {
   on('toast', (t) => toast(t.text));
   on('clock', (c) => { clock.textContent = c.text; });
   on('temperature', (t) => { temp.textContent = t.text; temp.title = t.label; temp.setAttribute('aria-label', `${t.label}, ${t.text}`); });
-  on('prompt', (p) => { if (p?.id === 'kreuzbergl' && st.devTouch && st.radioOpen) toggleRadio(false); // the button lies under the radio
+  on('prompt', (p) => { if (p?.id === 'kogel' && st.devTouch && st.radioOpen) toggleRadio(false); // the button lies under the radio
     prompt.hidden = !p?.text; promptText.textContent = p?.text ?? ''; actionBtn.classList.toggle('ready', !!p?.text); });
   on('node:placed', (n) => { st.node = { x: n.x, z: n.z }; });
   on('end', ({ summary: s }) => {

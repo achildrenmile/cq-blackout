@@ -207,7 +207,7 @@ function ambulance() {
   beacon(b, 0.7, 2.58, -2.65, 0.09, 0.14, GLOW.blueB); beacon(b, -0.7, 2.58, -2.65, 0.09, 0.14, GLOW.blueA); for (const m of [1, -1]) b.box(m * 0.26, 0.985, s.nose(0.26, 0.985) + 0.005, 0.15, 0.05, 0.05, C.lensB, m > 0 ? GLOW.blueB : GLOW.blueA, 0.8);
   mirrors(b, 1.98, 1.42, 1.0, 0.3); cabin(b, 1.35, 0.95, 0.75);
   return { body: b, shell: s, wheels: { z: wheels, x: 0.86, y: wy, r: 0.355, w: 0.23, steel: 0x62676b }, length: 5.85, width: 2.0, headY: 0.93, noseZ: 2.93, blue: [[0, 2.7, 0.72]],
-    decals: [{ t: 'RETTUNG', side: true, z: -0.95, y: 1.26, h: 0.15, c: '#ffffff' }, { t: 'RETTUNG', front: true, mirror: true, lay: [2.66, 2.36], h: 0.17, c: '#b3141a' }, { t: 'K 144 CQ', plate: true }] };
+    decals: [{ t: 'RETTUNG', side: true, z: -0.95, y: 1.26, h: 0.15, c: '#ffffff' }, { t: 'RETTUNG', front: true, mirror: true, lay: [2.66, 2.36], h: 0.17, c: '#b3141a' }, { t: 'AB 144 CQ', plate: true }] };
 }
 
 function fire() {
@@ -262,13 +262,13 @@ function fire() {
   for (const z of [-3, 0.6]) b.box(0.385, 2.97, z, 0.7, 0.14, 0.08, C.grey, 0, 0.2); b.box(-0.62, 3.04, -1.6, 0.7, 0.26, 2.4, alu, 0, 0.4); for (const m of [1, -1]) b.box(m * 1.2, 2.96, -1.4, 0.03, 0.1, 4.4, alu, 0, 0.4);
   cabin(b, 2.5, 1.45, 1.0); cabin(b, 1.6, 1.45, 1.0);
   return { body: b, shell: cab, box, wheels: { z: wheels, x: 1.05, y: wy, r: 0.5, w: 0.3, steel: 0x7a7f82, dual: wheels[0] }, length: 7.1, width: 2.5, headY: 0.75, noseZ: 3.5, blue: [[0, 3.1, 2.6]],
-    decals: [{ t: 'FEUERWEHR', side: true, z: 2.1, y: 1.36, h: 0.2, c: '#ffffff' }, { t: 'FEUERWEHR', front: true, mirror: true, y: 1.6, z: 3.392, h: 0.12, c: '#ffffff', slope: 0.03 }, { t: 'K 122 CQ', plate: true }] };
+    decals: [{ t: 'FEUERWEHR', side: true, z: 2.1, y: 1.36, h: 0.2, c: '#ffffff' }, { t: 'FEUERWEHR', front: true, mirror: true, y: 1.6, z: 3.392, h: 0.12, c: '#ffffff', slope: 0.03 }, { t: 'AB 122 CQ', plate: true }] };
 }
 
 // Lettering and plates: one small canvas per vehicle kind, one merged mesh. Austrian plates never carry a Q after the district code, so these can belong to nobody.
 function decals(m) {
   const list = m.decals ?? []; const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const g = cv.getContext('2d'); g.clearRect(0, 0, 512, 256);
-  const all = [...list.filter((d) => !d.plate), { t: list.find((d) => d.plate)?.t ?? 'K 410 CQ', plate: true }]; const p = []; const uv = []; const nor = [];
+  const all = [...list.filter((d) => !d.plate), { t: list.find((d) => d.plate)?.t ?? 'AB 410 CQ', plate: true }]; const p = []; const uv = []; const nor = [];
   const quad = (q, u, n) => { for (const i of [0, 1, 2, 0, 2, 3]) { p.push(...q[i]); uv.push(...u[i]); nor.push(...n); } };
   all.forEach((d, i) => {
     const y0 = i * 64; g.textAlign = 'center'; g.textBaseline = 'middle'; let tw;

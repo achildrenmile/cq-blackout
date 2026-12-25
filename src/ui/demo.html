@@ -11,7 +11,7 @@ import { createBus } from '../core/bus.js';
 import { createDay1 } from '../story/day1.js';
 import { createUI } from './ui.js';
 const bus = createBus();
-const places = [{ id: 'leuchtturm', name: 'Leuchtturm Mitte', x: 0, z: 0 }, { id: 'kreuzbergl', name: 'Kreuzbergl', x: -1500, z: -900 }, { id: 'leitstelle', name: 'Leitstelle', x: -2300, z: 300 }];
+const places = [{ id: 'leuchtturm', name: 'Leuchtturm Mitte', x: 0, z: 0 }, { id: 'kogel', name: 'Föhrenkogel', x: -1500, z: -900 }, { id: 'leitstelle', name: 'Leitstelle', x: -2300, z: 300 }];
 const player = { x: 5, z: 8, heading: 0 };
 const move = { x: 0, y: 0 };
 const events = [];
@@ -28,7 +28,7 @@ bus.on('ui:restart', () => { node = false; story.start(); });
 bus.on('ui:pause', (e) => { paused = e.on; });
 bus.on('input:move', (m) => Object.assign(move, m));
 bus.on('input:look', (l) => { player.heading += l.dx * 0.004; });
-bus.on('input:action', () => bus.emit('player:interact', { id: Math.hypot(player.x, player.z) < 60 ? 'moser' : 'kreuzbergl' }));
+bus.on('input:action', () => bus.emit('player:interact', { id: Math.hypot(player.x, player.z) < 60 ? 'moser' : 'kogel' }));
 let last = performance.now();
 (function frame(t) {
   const dt = Math.min(0.1, (t - last) / 1000 || 0);

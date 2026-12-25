@@ -14,7 +14,7 @@ test('unknown and impossible choices fall back to changing weather', () => {
   assert.equal(setClimate('toString').season, 'winter');
 });
 
-test('only weather that occurs in Klagenfurt', () => {
+test('only weather that occurs in Auenbruck', () => {
   const has = (s) => Object.keys(WEATHER[s]);
   assert.ok(!has('summer').includes('fog')); assert.ok(!has('winter').includes('storm')); assert.ok(has('autumn').includes('fog'));
   for (const s of Object.keys(SEASONS)) {

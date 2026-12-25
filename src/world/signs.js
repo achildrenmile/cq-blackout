@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { NAMES, CORNERS, NUMBERS } from './street-names.js';
 import { stock } from './stock.js';
-// Street signs and house numbers as they hang in Klagenfurt: dark blue enamel, white letters, a fine white line. Real names, one texture, one draw call.
+// Street signs and house numbers of Auenbruck: dark blue enamel, white letters, a fine white line. Invented names, one texture, one draw call.
 const COLS = 2, ROWH = 80, W = 1024, SMALL = 64;
 export function createSigns(ctx, terrain, data, streets) {
   const numbers = [...new Set(NUMBERS.map((n) => n[0]))], top = Math.ceil(NAMES.length / COLS) * ROWH, per = W / SMALL, rows = Math.ceil(numbers.length / per), Hh = 2 ** Math.ceil(Math.log2(top + rows * SMALL + 16));

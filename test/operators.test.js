@@ -45,4 +45,4 @@ test('no antenna in a thunderstorm, no station without a licence', () => {
   assert.equal(desk('free').station.label(), null); setClimate();
 });
 
-test('forecast reads like a teleprinter', () => assert.equal(forecast({ label: 'Schwül', temperature: 23, next: ['Gewitter'] }), '„KLAGENFURT: SCHWÜL, 23 GRAD. SPAETER GEWITTER MOEGLICH.“'));
+test('forecast reads like a teleprinter', () => assert.equal(forecast({ label: 'Schwül', temperature: 23, next: ['Gewitter'] }), '„AUENBRUCK: SCHWÜL, 23 GRAD. SPAETER GEWITTER MOEGLICH.“'));

@@ -45,7 +45,7 @@ Per model: one mesh with three levels of detail (about 4200 to 5000, 1400 and 60
 
 Ambulance, fire engine and passenger car are built in code (`src/people/vehicle-models.js`), MIT like the rest of the code. Markings and lettering are invented; no real organisation, manufacturer logo or protected emblem is shown. Mirrored "RETTUNG" and "FEUERWEHR" on the front are meant to be read in a mirror.
 
-- Plates follow the Austrian layout: white, red lines at the top and bottom, blue strip with "A", "K" for Klagenfurt. No coat of arms. The letter Q is never issued, so `K 144 CQ`, `K 122 CQ` and `K 410 CQ` cannot belong to anybody. Sources: https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Austria, https://autorevue.at/ratgeber/kennzeichen-tafeln-oesterreich, https://www.oesterreich.gv.at/themen/mobilitaet/kfz/5/1/Seite.061403.html
+- Plates follow the Austrian layout: white, red lines at the top and bottom, blue strip with "A"; all vehicles carry "AB" for the invented town Auenbruck. No coat of arms. The letter Q is never issued, so `AB 144 CQ`, `AB 122 CQ` and `AB 410 CQ` cannot belong to anybody. Sources: https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Austria, https://autorevue.at/ratgeber/kennzeichen-tafeln-oesterreich, https://www.oesterreich.gv.at/themen/mobilitaet/kfz/5/1/Seite.061403.html
 - Fire engine: RAL 3000 and red and yellow stripes at 45 degrees on the rear, https://www.ooelfv.at/downloadcenter/01_Technik_und_Ausruestung/1.1_Fahrzeug_und_Geraete/Baurichtlinien/1.1.022_BRL_KDOF.pdf
 - We found no public rule for the livery of Austrian ambulances; ours is a neutral design.
 
@@ -132,11 +132,13 @@ Crown shapes were compared by eye with photos in the Wikipedia articles on Tilia
 
 Our own assumptions, not confirmed by a source: which street and garden trees stand in Klagenfurt (lime, maple, birch and fruit trees are used; no public tree register was found), the birches in the wood, the colours per month, and the shares of the car body types. No larches: the sources do not list them for the Kreuzbergl. Every plate in the game has a Q, so none can be a real one, and it has no coat of arms.
 
-## Klagenfurt: places, names and looks
+## The town: map data and looks
+
+The game calls the town Auenbruck, the hill Föhrenkogel, and has invented street names. The map data, sizes and looks were taken from Klagenfurt; the real names below only document the sources.
 
 No file was taken over and no photograph copied. The buildings are generated in code; the sources below gave positions, sizes and looks. Read on 2026-12-25.
 
-**OpenStreetMap** (© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright, through the Overpass API): footprints and roads as before, plus street names, corners and house numbers in `src/world/street-names.js`, and the places of the landmarks: St. Egid (way 43473643, tower part way 914158116), cathedral (way 30266001), Landhaus (way 43596350), church on the Kreuzbergl (way 320598062), Lindwurm fountain (node 5911751906).
+**OpenStreetMap** (© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright, through the Overpass API): footprints and roads as before, plus corners and house numbers (the street names are invented) in `src/world/street-names.js`, and the places of the landmarks: St. Egid (way 43473643, tower part way 914158116), cathedral (way 30266001), Landhaus (way 43596350), church on the Kreuzbergl (way 320598062), Lindwurm fountain (node 5911751906).
 
 | Landmark (`src/world/landmarks.js`) | Height in the game | Where the height comes from |
 |---|---|---|
