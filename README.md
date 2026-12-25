@@ -4,6 +4,8 @@
 
 A realistic 3D radio adventure in the browser. The Austrian town of Auenbruck goes dark: no power, no mobile network, no internet. You are a newcomer in a fictional emergency-radio team. With PMR, LoRa mesh, mountain repeaters, shortwave and the QO-100 satellite you keep the municipal blackout contact points (Leuchttürme) connected to the dispatch centre, and you help the population together with the fire brigade, ambulance, police and army until the lights come back on.
 
+**Why this game:** to get people excited about radio, and to show what radio can do, for example in a blackout.
+
 **Status: beta.** Play it at [cqblackout.oeradio.at](https://cqblackout.oeradio.at). Day 1 is playable from start to end (German). The idea and what comes later: [docs/concept.md](docs/concept.md).
 
 ## Run it

@@ -2,7 +2,7 @@
 
 *English below.*
 
-CQ Blackout ist ein offenes Projekt. Du musst weder programmieren können noch eine Funklizenz haben.
+Das Spiel soll Menschen für den Funk begeistern und zeigen, was er kann, zum Beispiel bei einem Blackout. Es ist ein offenes Projekt: Du musst weder programmieren können noch eine Funklizenz haben.
 
 ## Spielen und erzählen
 
@@ -42,7 +42,7 @@ Issues sind öffentlich. Schreib bitte keine persönlichen Daten hinein. Was du 
 
 # Contributing
 
-You need neither code nor a radio licence to help.
+The game wants to get people excited about radio and show what radio can do, for example in a blackout. You need neither code nor a radio licence to help.
 
 - **Play and tell us:** [give feedback](https://github.com/achildrenmile/cq-blackout/issues/new?template=rueckmeldung.yml), in German or English. Device, browser, where you got stuck, what you liked.
 - **Ideas:** stories for the next days, radio modes, places, people: [send an idea](https://github.com/achildrenmile/cq-blackout/issues/new?template=idee.yml). We read everything but cannot build everything.
