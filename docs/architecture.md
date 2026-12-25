@@ -71,7 +71,8 @@ Way, collision and panels
 ## Picture
 
 - `src/core/post.js`: medium and high quality draw into one half-float target with 4x MSAA, then glow, vignette and a little noise against banding; low quality draws straight to the screen. Broken pixels are caught before the glow. The colour grade sits in the tone mapping, so every quality has it. A `ShaderMaterial` that writes colours itself ends with `raw()`.
-- `src/world/hand.js`: the radio in the player's hand, hidden in dialogs and in portrait.
+- The player's devices: `world/devices.js` holds the plain data (sizes in metres, where screen and lettering sit, `deviceOf(mode)`, `handwear(season, temp, before)`); `world/hand-mesh.js` builds the four devices and the hand round each of them in the `town` worker (`layHand()`); `world/hand-screen.js` draws screen and key lettering on one 512 x 512 canvas; `world/hand.js` shows the device of the current mode, swaps it (0.13 s down, 0.20 s up, the latest choice wins, never blocks) and hides it in dialogs and in portrait.
+- Gloves: full in winter, never in summer. In spring and autumn fingerless gloves at 6 °C and below, bare hands above 7.5 °C; between the two it stays as it was, and it only changes while the hand is out of sight.
 
 ## Loading
 
@@ -123,6 +124,8 @@ Way, collision and panels
 ## Operators
 
 - `src/radio/operators.js`: without a licence PMR, mesh and CB; with an amateur radio licence also 2 m and 70 cm on the handheld and the station on the radio desk. Chosen on the title screen, or `?operator=ham`; it counts from the next start and stays in the save (`operator`).
+- `GROUPS` there splits the modes into Jedermannfunk (PMR, mesh, CB) and Amateurfunk (2 m, 70 cm); the radio panel draws one block for each. `KIT` names the four devices, `OWN_CALL.text` is the player's callsign, shown only with the amateur handheld (`OE0` and three letters, six characters). Without a licence the amateur block is one locked button that says why and emits `radio:denied`.
+- Every device has its own battery (`cells` in the save of the story). A save without `cells` gives all devices the one battery level it had.
 - With a licence 2 m reaches the dispatch centre from the yard. Whenever the first call gets through without the hill, the story takes another way (`forAll`): the insulin is on its way at once, and the node goes up the hill for everybody without a licence.
 - `src/story/station.js` holds the contacts of the station (repeater, DMR, SSB, QO-100, CW, JS8, Winlink, APRS, RTTY, SSTV), `src/world/station.js` leads through them. They are optional, go to the logbook (`story.contact`) and are counted in the summary. In a thunderstorm the antennas are unplugged.
 - `station:signal {signal, morse}` lets `audio.signal()` play what the receiver hears; all of it is synthesised.
