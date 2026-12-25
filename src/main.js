@@ -214,7 +214,7 @@ async function boot() {
     if (!show) return; const finer = pace.judge(now, ui.still); if (finer) { renderer.setPixelRatio(finer); resize(); } draw();
   }
   if (params.has('cam')) { const [x, z, yaw, pitch, up] = params.get('cam').split(',').map(Number); player.place(x, z, yaw); bus.emit('input:look', { dx: 0, dy: -(pitch || 0) / 0.0024 }); player.pos.y += (up || 1.7) - 1.7; }
-  await Promise.all([city.props.ready, terrain.pictures, look.ready, site.interior.ready]); mark('foliage'); // painted by workers, the trees are empty before
+  await Promise.all([city.props.ready, terrain.pictures, look.ready, hand.ready, site.interior.ready]); mark('foliage'); // painted by workers, the trees are empty before
   frame(last, false); await warmUp({ renderer, scene, camera, post, draw, onProgress: (p) => ui.setLoading(0.8 + 0.2 * p) }).catch(console.warn); mark('warm'); // only saves time later, so a failure here stops nothing
   last = performance.now(); frame(last); reveal(canvas, store); pace.skip(last); renderer.setAnimationLoop((now) => { if (pace.due(now, ui.still)) frame(now); }); ui.setLoading(1); mark('ready'); tunes.then(() => voice.preload());
   if (test) window.__cq = { ready: true, renderer, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, climate, weather, incidents, outage, fallen, air, flash: () => sky.flash, get stats() { const r = renderer.info.render; return { fps: +pace.fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio: pace.ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };

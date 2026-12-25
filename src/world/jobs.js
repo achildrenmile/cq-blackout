@@ -5,6 +5,7 @@ import { parseCity } from './city-data.js';
 import { createMesher } from './city-mesh.js';
 import { SHAPES, build } from './car-shapes.js';
 import { drawPapers } from './interior-papers.js';
+import { layHand } from './hand-mesh.js';
 import { layLine } from './plot-line.js';
 import { packRooms } from './rooms-pack.js';
 import { parseTerrain } from './terrain-data.js';
@@ -42,6 +43,7 @@ export const JOBS = {
     const work = mesher.chunk(c, close, walls); let r; do r = work.next(); while (!r.done); if (line) mesher.streets.around(c); return { ...r.value, line: line ? layLine(data, d, mesher.streets, ground) : null };
   },
   rooms: async () => packRooms(),
+  hand: async () => layHand(),
   cars: async () => ({ shells: SHAPES.map((s) => [true, false].map((fine) => { const { position, normal, part } = build(s, fine).attributes; return { position: position.array, normal: normal.array, part: part.array }; })) }),
   papers: async ({ scale }) => picture(drawPapers(scale)),
   /** Towers, street signs and house numbers. */

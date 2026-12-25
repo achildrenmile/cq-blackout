@@ -28,9 +28,10 @@ export const loadMarks = () => once('marks', async () => {
 export const loadFar = () => once('far', async () => run('yard', 'far', { bytes: await loadBytes(BASE + 'data/far.bin') }));
 export const rooms = () => once('rooms', () => run('yard', 'rooms'));
 export const carShells = () => once('cars', async () => (await run('yard', 'cars')).shells);
+export const handShape = () => once('hand', () => run('yard', 'hand'));
 export const papers = (quality) => once('papers', () => run('yard', 'papers', { scale: quality === 'low' ? 0.75 : 1 }));
 export const yardPicture = (o) => run('yard', 'yard', o);
 /** Chunks of the town, only by the worker: { ok, ask('chunk', …) }. It knows the town only if it has unpacked it itself. */
 export const builder = () => hire('town');
 /** Call it right after setClimate(): begins everything that needs nothing but files. */
-export function startCrew(quality) { for (const p of [loadGround(quality), loadTown(), loadMarks(), rooms(), carShells(), loadFar(), papers(quality)]) p.catch(() => {}); } // errors show up again where it is needed
+export function startCrew(quality) { for (const p of [loadGround(quality), loadTown(), loadMarks(), rooms(), carShells(), handShape(), loadFar(), papers(quality)]) p.catch(() => {}); } // errors show up again where it is needed
