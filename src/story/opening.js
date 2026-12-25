@@ -1,13 +1,14 @@
 import { raw } from '../core/post.js';
 import { SEASONS, blackoutTime, climate } from '../core/climate.js';
+import { air } from '../core/weather.js';
 import * as THREE from 'three';
 import { OPENING } from './day1-content.js';
-// The opening: the last evening with light, the moment it goes, and Gerti calling into the dark.
+// The opening, just under a minute: the last evening with light, the moment it goes, and Gerti calling into the dark.
 // One take on the real city. The camera ends where the player stands, so the game goes on without a cut.
-const STREET = 8.6, OUT = 13.8, DARK = 21, STARS = 28.8, YARD = 36.2; // seconds at which the shots begin
+const STREET = 8.6, OUT = 13.8, DARK = 20.2, STARS = 26.6, YARD = 32.6, DIVE = 9.5, DOWN = 12.5; // seconds at which the shots begin
 const ease = (k) => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); }, mix = (a, b, k) => a + (b - a) * k;
 
-export function createOpening(ctx, { site, city, terrain, sky, audio, music, voice, ui, start }) {
+export function createOpening(ctx, { site, city, terrain, sky, audio, music, voice, ui, start, torch }) {
   const { scene, camera } = ctx, eye = new THREE.Vector3(), aim = new THREE.Vector3(), quat = new THREE.Quaternion(), m4 = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
   let titleTime = 0, near = 0, t = 0, shot = null, shotAt = 0, waiting = [], lights = null, street = null, run = 0, hum = { generator: 0, wind: 0.1, inside: 0 };
   const daylight = (k, m = k) => { sky.dim.hemi = k; sky.dim.moon = m; }; // the night gets darker when the lamps are gone
@@ -36,13 +37,21 @@ export function createOpening(ctx, { site, city, terrain, sky, audio, music, voi
   const clearAir = (k) => { sky.dim.fog = k; }; // from above the city has to be seen through any fog
   const roofs = (k) => { const c = site.front, y = ground(c.x + 90, c.z); look(c.x + mix(50, 128, k), y + mix(46, 33, ease(k)), c.z + mix(34, 6, k), c.x + 420, y + mix(2, 8, k), c.z + mix(-20, 60, k)); };
   const inStreet = (k, far) => { const s = street ?? { x: start.x, z: start.z, dx: 0, dz: 1 }, a = far + k * 7, x = s.x + s.dx * a, z = s.z + s.dz * a, y = ground(x, z); look(x, y + 1.75, z, x + s.dx * 40, y + 4.4, z + s.dz * 40); };
-  const stars = (s) => { const k = ease(s / 6.4), q = street ?? { x: start.x, z: start.z, dx: 0, dz: 1 }, a = 12 + s * 0.35, x = q.x + q.dx * a, z = q.z + q.dz * a, y = ground(x, z) + 1.75, up = mix(0.06, 1.02, k); look(x, y, z, x + q.dx * Math.cos(up) * 40, y + Math.sin(up) * 40, z + q.dz * Math.cos(up) * 40); };
+  const stars = (s) => { const k = ease(s / 6.4), q = street ?? { x: start.x, z: start.z, dx: 0, dz: 1 }, a = 12 + s * 0.35, x = q.x + q.dx * a, z = q.z + q.dz * a, y = ground(x, z) + 1.75, up = mix(0.06, 0.60, k); look(x, y, z, x + q.dx * Math.cos(up) * 40, y + Math.sin(up) * 40, z + q.dz * Math.cos(up) * 40); };
   // From high over the dark roofs down to the one place with light.
   const FAR = { x: -46, z: 176, y: 72 };
-  const dive = (s) => { const k = ease(s / 11); if (k >= 1) return yard((s - 11) / 14); const p = site.world(mix(FAR.x, -15, k), mix(FAR.z, 37, k)), f = site.world(mix(4, -1, k), mix(2, 0, k)), end = ground(p.x, p.z); look(p.x, mix(site.base + FAR.y, end + 7.5, ease(k ** 0.8)), p.z, f.x, mix(site.base + 9, site.base + 2.5, k), f.z); };
+  const dive = (s) => { const k = ease(s / DIVE); if (k >= 1) return yard((s - DIVE) / DOWN); const p = site.world(mix(FAR.x, -15, k), mix(FAR.z, 37, k)), f = site.world(mix(4, -1, k), mix(2, 0, k)), end = ground(p.x, p.z); look(p.x, mix(site.base + FAR.y, end + 7.5, ease(k ** 0.8)), p.z, f.x, mix(site.base + 9, site.base + 2.5, k), f.z); };
   const yard = (k) => { const q = ease(k), side = Math.sin(q * Math.PI) * 5, p = site.world(mix(-15, 0.2, q) - side, mix(37, 18.5, q)), f = site.world(mix(-1, 0.2, q), 0), y0 = ground(p.x, p.z); look(p.x, y0 + mix(7.5, 1.68, q), p.z, f.x, mix(site.base + 2.5, y0 + 1.68, ease(k * 1.15 - 0.15)), f.z); };
-  const SHOTS = { roofs: (s) => roofs(s / 14), street: (s) => inStreet(s / 9, 0), outage: (s) => roofs(0.42 + s / 14), night: (s) => inStreet(s / 9, 5), stars, yard: dive };
+  const SHOTS = { roofs: (s) => roofs(s / 14), street: (s) => inStreet(s / 9, 0), outage: (s) => roofs(0.42 + s / 14), night: (s) => inStreet(s / 9, 5), stars, yard: dive, alone: (s) => { const p = site.world(FAR.x - 26 + s * 2.2, FAR.z + 26 - s * 2.2), f = site.world(4, 2); look(p.x, site.base + FAR.y + 8 - s * 0.7, p.z, f.x, site.base + 9, f.z); } };
 
+  // Over every roof on the way with room to spare: the height the flight needs, widened and smoothed so that the camera swings and does not jump.
+  let lift = null; const STEP = 0.25, REACH = 7;
+  function planFlight() {
+    const n = Math.ceil((DIVE + DOWN) / STEP) + 1, need = [];
+    for (let i = 0; i < n; i++) { SHOTS.yard(i * STEP); let top = -1e9; for (let r = 0; r <= REACH; r += 3.5) for (let a = 0; a < 6.28; a += r ? 0.785 : 7) { const x = eye.x + Math.sin(a) * r, z = eye.z + Math.cos(a) * r, h = city.buildingHeightAt(x, z); if (h > 0) top = Math.max(top, ground(x, z) + h + 6.5); } need.push(Math.max(0, top - eye.y)); }
+    const over = (f, w) => (list) => list.map((_, i) => f(list.slice(Math.max(0, i - w), i + w + 1))), wide = over((l) => Math.max(...l), 8)(need); lift = over((l) => l.reduce((a, b) => a + b, 0) / l.length, 4)(over((l) => l.reduce((a, b) => a + b, 0) / l.length, 4)(wide));
+  }
+  const flight = (s) => { dive(s); const i = Math.min(lift.length - 1.001, s / STEP), a = Math.floor(i), up = mix(lift[a], lift[a + 1], i - a) * ease((DIVE + DOWN - s) / 5); if (up > 0.01) look(eye.x, eye.y + up, eye.z, aim.x, aim.y, aim.z); };
   const cut = (name) => { shot = name; shotAt = t;  clearAir(name === 'roofs' || name === 'outage' ? 0.12 : 1); };
   const at = (when) => new Promise((go) => waiting.push({ when, go }));
   const pause = (s) => at(t + s);
@@ -59,32 +68,32 @@ export function createOpening(ctx, { site, city, terrain, sky, audio, music, voi
     await at(OUT + 0.7); if (!on()) return; cut('outage'); city.setPower(true, site.front.x + 1150, site.front.z + 100, 200);
     for (const s of [0.3, 1.7, 2.9]) at(OUT + 0.7 + s).then(() => { if (on()) hit(0.55); });
     await at(DARK - 2); if (!on()) return; music.once('siren', { level: 0.5, duck: false }); music.bed('dark', 0.6, 5);
-    await at(DARK); if (!on()) return; city.setPower(false); daylight(0.45); cut('night'); hum.wind = 0.8;
-    for (const [i, text] of OPENING.gone.entries()) { await at(DARK + 1 + i * 2.2); if (!on()) return; ui.cinema.caption(text, null, 'big'); hit(0.45 + i * 0.12); }
-    await at(STARS); if (!on()) return; ui.cinema.caption(); cut('stars'); daylight(0.35, 0.3); hum.wind = 0.45;
-    await at(STARS + 1.6); if (!on()) return; ui.cinema.caption(OPENING.stars);
-    await at(YARD - 0.9); if (!on()) return; ui.cinema.black(true); ui.cinema.caption(); audio.setNoise(0);
-    await at(YARD); if (!on()) return; daylight(0.45); cut('yard'); ui.cinema.black(false); hum.generator = 0.1; hum.wind = 0.6;
-    await pause(3.2); if (!on()) return; audio.squelch();
+    await at(DARK); if (!on()) return; city.setPower(false); daylight(0.6); cut('night'); hum.wind = 0.8;
+    for (const [i, text] of OPENING.gone.entries()) { await at(DARK + 0.8 + i * 1.75); if (!on()) return; ui.cinema.caption(text, null, 'big'); hit(0.45 + i * 0.12); }
+    await at(STARS); if (!on()) return; ui.cinema.caption(); const open = air.fall < 0.1 && air.fog < 0.3; cut(open ? 'stars' : 'alone'); daylight(open ? 0.6 : 0.8, open ? 0.75 : 0.8); hum.wind = 0.45; // in snow, rain or fog nobody sees a star
+    await at(STARS + 1); if (!on()) return; ui.cinema.caption(OPENING.stars);
+    await at(YARD - 0.45); if (!on()) return; ui.cinema.black(true); ui.cinema.caption(); audio.setNoise(0);
+    await at(YARD); if (!on()) return; daylight(0.55); cut('yard'); ui.cinema.black(false); hum.generator = 0.1; hum.wind = 0.6;
+    await pause(2); if (!on()) return; audio.squelch();
     for (const text of OPENING.call) {
       await pause(0.5); if (!on()) return; ui.cinema.caption(text, 'Gerti, über Funk', 'call');
       const from = t, heard = await voice.line(text); if (!on()) return; if (!heard) await at(from + 1.2 + text.length * 0.06); if (!on()) return;
     }
     await pause(0.4); if (!on()) return; ui.cinema.caption(); music.once('title', { level: 1 });
-    await pause(2.2); if (!on()) return; ui.cinema.title(true);
-    await pause(4.6); if (!on()) return; ui.cinema.title(false);
-    await pause(1.1); if (on()) finish();
+    await pause(1.5); if (!on()) return; ui.cinema.title(true);
+    await pause(4.3); if (!on()) return; ui.cinema.title(false);
+    await pause(0.9); if (on()) finish(true);
   }
   let done = null; // resolves start()
-  function finish() {
-    if (!done) return; const go = done; done = null; run++; waiting = []; city.setPower(false); daylight(1); clearAir(1); audio.setNoise(null); voice.stop();
-    scene.remove(lights); for (const o of lights.children) { o.geometry.dispose(); o.material.dispose(); } lights = null; ui.cinema.end(); go();
+  function finish(seen = false) {
+    if (!done) return; const go = done; done = null; run++; waiting = []; city.setPower(false); daylight(1); clearAir(1); sky.dim.clear = 0; torch.intensity = 11; audio.setNoise(null); voice.stop();
+    scene.remove(lights); for (const o of lights.children) { o.geometry.dispose(); o.material.dispose(); } lights = null; ui.cinema.end(); go(seen);
   }
   return {
     get active() { return !!done; }, get ambience() { return hum; }, get time() { return t; },
-    /** -> Promise, resolved when the opening is over or skipped. */
+    /** -> Promise, resolved when the opening is over (true) or skipped (false). */
     start() {
-      t = 0; waiting = []; hum = { generator: 0, wind: 0.12, inside: 0 }; street = null; lights = lamps(); scene.add(lights); ui.cinema.begin();
+      t = 0; waiting = []; hum = { generator: 0, wind: 0.12, inside: 0 }; street = null; lights = lamps(); scene.add(lights); torch.intensity = 0; planFlight(); ui.cinema.begin();
       return new Promise((go) => { done = go; play(++run); });
     },
     /** The view behind the title: a slow swing around the one lit house in the dark city, closer on the page for a new game. */
@@ -99,9 +108,10 @@ export function createOpening(ctx, { site, city, terrain, sky, audio, music, voi
       if (!done) return; t += dt;
       if (shot === 'outage') city.grid.z = 200 + Math.max(0, t - shotAt - 0.3) * 330;
       if (shot === 'outage') { const k = ease((t - shotAt) / 5); daylight(mix(1.15, 0.5, k), mix(0.7, 0.45, k)); }
-      if (shot === 'yard') { const s = t - shotAt; daylight(mix(0.4, 1, ease((s - 6) / 16))); hum.generator = mix(0.05, 0.4, ease(s / 12)); }
+      if (shot === 'yard') { const s = t - shotAt; daylight(mix(0.55, 1, ease((s - 5) / 14))); sky.dim.clear *= Math.max(0, 1 - dt / 3); torch.intensity = 11 * ease((s - DIVE - DOWN + 3) / 3); hum.generator = mix(0.05, 0.4, ease(s / 12)); }
+      if (shot === 'stars') sky.dim.clear = ease((t - shotAt + 0.4) / 2.2);
       const due = waiting.filter((w) => w.when <= t); waiting = waiting.filter((w) => w.when > t); for (const w of due) w.go();
-      SHOTS[shot]?.(t - shotAt); camera.position.copy(eye); camera.quaternion.copy(quat); camera.rotation.setFromQuaternion(quat, 'YXZ');
+      (shot === 'yard' ? flight : SHOTS[shot])?.(t - shotAt); camera.position.copy(eye); camera.quaternion.copy(quat); camera.rotation.setFromQuaternion(quat, 'YXZ');
     },
   };
 }

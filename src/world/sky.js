@@ -150,7 +150,7 @@ export function createSky(ctx) {
 
   return {
     moon, hemi, back,
-    dim: { hemi: 1, moon: 1, fog: 1 }, // the opening steers light and mist with these
+    dim: { hemi: 1, moon: 1, fog: 1, clear: 0 }, // the opening steers light and mist with these; clear 1: the clouds open and the stars come out
     get flash() { return flash?.intensity ?? 0; },
     renderBack(renderer) {
       cam.fov = camera.fov; cam.aspect = camera.aspect; cam.updateProjectionMatrix();
@@ -159,10 +159,10 @@ export function createSky(ctx) {
     },
     /** Light, mist and clouds for the weather of this moment. */
     live(cloud, fall, mist) {
-      const { dim } = this, k = Math.max(0, (cloud - 0.1) / 0.9), low = quality.viewDistance; scene.fog.color.copy(HAZE.copy(NIGHT).lerp(MIST, mist)); cover.value = lerp(0.6, 0.2, k);
+      const { dim } = this, k = Math.max(0, (cloud - 0.1) / 0.9) * (1 - dim.clear), low = quality.viewDistance; scene.fog.color.copy(HAZE.copy(NIGHT).lerp(MIST, mist)); cover.value = lerp(0.6, 0.2, k);
       const thin = lerp(1.6, 2.2, fall) / low; scene.fog.density = lerp(thin, Math.max(thin, 0.028 + 0.022 * flakes.material.uniforms.gust.value), mist ** 1.6) * (mist > 0.2 ? dim.fog : 1); murk.value = 1 / lerp(1 / 30000, 1 / 9000, fall) * lerp(1, 0.08, mist);
       moon.intensity = 1.75 * (climate.snow ? 1 : 1.5) * lerp(1.1, 0.2, k) * lerp(1, 0.4, mist) * dim.moon; hemi.intensity = base * lerp(0.85, 1.25, Math.max(k, mist)) * dim.hemi; // clouds and fog spread what the moon gives
-      stars.material.uniforms.veil.value = Math.max(mist, k * k); const d = dome.material.uniforms; d.cloud.value = k; d.fog.value = mist;
+      stars.material.uniforms.veil.value = Math.max(mist, k * k) - 3.4 * dim.clear; const d = dome.material.uniforms; d.cloud.value = k; d.fog.value = mist;
     },
     update(dt, t, p) {
       // Snap to texels so shadows do not shimmer while walking.
