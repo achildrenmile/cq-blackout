@@ -145,8 +145,8 @@ export function createInput({ bus, layer, stick, knob, blocked, command, onDevic
         else if (i === 0) command('focusClick');
         else if (i >= 12) command('focusMove', i === 12 || i === 14 ? -1 : 1);
       } else if (i === 0) command('action', true);
-      else if (i === 14) command('pmr');
-      else if (i === 15) command('mesh');
+      else if (i === 14) command('modeStep', -1);
+      else if (i === 15) command('modeStep', 1);
       else if (PAD[i]) command(PAD[i], true);
     });
     before = now;

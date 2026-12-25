@@ -67,3 +67,9 @@ test('every sentence that can be spoken in any season has a line with its voice'
     for (const d of data.DOORS) if (d.voice) assert.ok(known.has(d.text), `${season}: ${d.text}`);
   }
 });
+
+test('a chosen storm stays, but its lightning pauses now and then', () => {
+  setClimate('summer', 'storm'); const w = createWeather({ random: () => 0.5 }); let calm = 0, loud = 0;
+  for (let i = 0; i < 1200; i++) { w.update(1); assert.equal(w.state, 'storm'); if (air.thunder < 0.3) calm++; else loud++; }
+  assert.ok(calm > 200 && loud > 300, `${calm} calm, ${loud} loud`); setClimate();
+});

@@ -136,7 +136,7 @@ export function createSky(ctx) {
     },
     /** Light, mist and clouds for the weather of this moment. */
     live(cloud, fall, mist) {
-      const { dim } = this, k = Math.max(0, (cloud - 0.1) / 0.9), low = quality.viewDistance; HAZE.copy(NIGHT).lerp(MIST, mist); cover.value = lerp(0.6, 0.2, k);
+      const { dim } = this, k = Math.max(0, (cloud - 0.1) / 0.9), low = quality.viewDistance; scene.fog.color.copy(HAZE.copy(NIGHT).lerp(MIST, mist)); cover.value = lerp(0.6, 0.2, k);
       const thin = lerp(1.6, 2.2, fall) / low; scene.fog.density = lerp(thin, Math.max(thin, 0.028), mist ** 1.6) * (mist > 0.2 ? dim.fog : 1); murk.value = 1 / lerp(1 / 30000, 1 / 9000, fall) * lerp(1, 0.08, mist);
       moon.intensity = 1.75 * (climate.snow ? 1 : 1.5) * lerp(1.1, 0.75, k) * lerp(1, 0.85, mist) * dim.moon; hemi.intensity = base * dim.hemi;
       stars.material.uniforms.veil.value = mist; const d = dome.material.uniforms; d.cloud.value = k; d.fog.value = mist;

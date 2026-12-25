@@ -221,6 +221,60 @@
   "heard": "Schalt dein Gerät auf Mesh und schick das Insulin zuerst! Dringendes geht vor!",
   "pitch": 262
  },
+ "nodeForAll-0": {
+  "text": "Siehst, mit fünf Watt auf zwei Metern kommst grad noch über den Berg. Dafür hast du die Lizenz gemacht.",
+  "spoken": "Siehst, mit fünf Watt auf zwei Metern kommst grad noch über den Berg. Dafür hast du die Lizenz gemacht.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 262,
+  "heard": "Siehst, mit 5 Watt auf 2 Metern kommst grad noch über den Berg. Dafür hast du die Lizenz gemacht."
+ },
+ "nodeForAll-1": {
+  "text": "Aber der Jakob und die anderen haben keine. Für die brauchen wir den Mesh-Node, den darf jeder benutzen.",
+  "spoken": "Aber der Jakob und die anderen haben keine. Für die brauchen wir den Mesch-Nohd, den darf jeder benutzen.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 246,
+  "heard": "Aber der Jakob und die anderen haben keine. Für die brauchen wir den Meschnoth, den darf jeder benutzen."
+ },
+ "nodeForAll-2": {
+  "text": "Nimm die Box vom Funktisch und stell sie oben auf den Kreuzbergl.",
+  "spoken": "Nimm die Box vom Funktisch und stell sie oben auf den Kreuzbergel.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 239,
+  "heard": "Nimm die Box vom Funktisch und stell sie oben auf den Kreuzbergel."
+ },
+ "nodeForSure-0": {
+  "text": "Grad noch durchgekommen. Aber das ist schwach, und zwei Schritte weiter ist es wieder weg.",
+  "spoken": "Grad noch durchgekommen. Aber das ist schwach, und zwei Schritte weiter ist es wieder weg.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 4,
+  "pitch": 267,
+  "heard": "Grad noch durchgekommen. Aber das ist schwach. Und zwei Schritte weiter ist es wieder weg."
+ },
+ "nodeForSure-1": {
+  "text": "Nimm die Box vom Funktisch und stell sie oben auf den Kreuzbergl.",
+  "spoken": "Nimm die Box vom Funktisch und stell sie oben auf den Kreuzbergel.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 239,
+  "heard": "Nimm die Box vom Funktisch und stell sie oben auf den Kreuzbergel."
+ },
+ "placedAll-0": {
+  "text": "Der Node läuft, und die Leitstelle sieht ihn auch. Jetzt kann im Leuchtturm jeder schreiben, auch ohne Lizenz.",
+  "spoken": "Der Nowd läuft, und die Leitstelle sieht ihn auch. Jetzt kann im Leuchtturm jeder schreiben, auch ohne Lizenz.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 246,
+  "heard": "Der Note läuft und die Leitstelle sieht ihn auch. Jetzt kann im Leuchtturm jeder schreiben, auch ohne Lizenz."
+ },
  "relay-0": {
   "text": "Du, ich bin inzwischen aufs Parkhausdach hinauf. Von da hör ich dich und die Leitstelle.",
   "spoken": "Du, ich bin inzwischen aufs Parkhausdach hinauf. Von da hör ich dich und die Leitstelle.",
@@ -710,14 +764,23 @@
   "heard": "Danke fürs Nachschauen. Wir haben genug Decken.",
   "pitch": 278
  },
+ "station-relais-1": {
+  "text": "Hier Leuchtturm Villach. Bei uns ist alles ruhig, und das Wasser läuft. Wenn ihr was braucht, ruft uns.",
+  "spoken": "Hier Leuchtturm Villach. Bei uns ist alles ruhig, und das Wasser läuft. Wenn ihr was braucht, ruft uns.",
+  "voice": "villach",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 216,
+  "heard": "Hier Leuchtturm Willach. Bei uns ist alles ruhig und das Wasser läuft. Wenn ihr was braucht, ruft uns."
+ },
  "station-dmr-1": {
   "text": "Hier Leuchtturm Sankt Veit. Wir haben noch zehn Feldbetten frei. Sagt es der Leitstelle.",
-  "spoken": "Hier Leuchtturm Sankt Veit. Wir haben noch zehn Feldbetten frei. Sagt es der Leitstelle.",
+  "spoken": "Hier Leuchtturm Sankt Feit. Wir haben noch zehn Feldbetten frei. Sagt es der Leitstelle.",
   "voice": "stveit",
   "engine": "pocket",
   "seed": 1,
-  "pitch": 102,
-  "heard": "Hier Leuchtturm St. White. Wir haben noch zehn Feldbetten frei, sagt es der Leitstelle."
+  "pitch": 99,
+  "heard": "Hier Leuchtturm St. Veit. Wir haben noch zehn Feldbetten frei, sagt es der Leitstelle."
  },
  "station-ssb-1": {
   "text": "Hier ist Wien. Bei uns ist es auch finster. Die Kraftwerke fahren Stück für Stück wieder hoch, aber das dauert.",
@@ -727,6 +790,15 @@
   "seed": 2,
   "pitch": 127,
   "heard": "Hier ist Wien. Bei uns ist es auch finster. Die Kraftwerke fahren Stück für Stück wieder hoch, aber das dauert."
+ },
+ "station-qo100-1": {
+  "text": "Hier ist Hamburg. Bei uns brennt Licht. Wir hören euch und geben eure Nachrichten weiter.",
+  "spoken": "Hier ist Hamburg. Bei uns brennt Licht. Wir hören euch und geben eure Nachrichten weiter.",
+  "voice": "hamburg",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 286,
+  "heard": "Hier ist Hamburg. Bei uns brennt Licht. Wir hören euch und geben eure Nachrichten weiter."
  },
  "intro-1-mild": {
   "text": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.",

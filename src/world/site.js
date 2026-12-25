@@ -5,6 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { PLACES } from './places.js';
 import { createInterior, buildFront, stoneMaterial } from './interior.js';
 import { FLOOR, OUT } from './interior-geo.js';
+import { createGensets } from './gensets.js';
 import { surface } from './look-materials.js';
 // Everything that turns an ordinary building into the Leuchtturm: yard, tent, generator, light mast, sign, antennas.
 const tinted = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
@@ -46,8 +47,7 @@ export function createSite(ctx, terrain, city) {
   for (let i = 0; i < 6; i++) parts.push(box(.55, .10, .42, tx + .6 + (i % 2) * .62, ty + .06 + (i / 2 | 0) * .11, tz - 1.2, climate.season === 'summer' ? '#3f6f9a' : ['#5b6b7c', '#7b3f35', '#8b8368'][i % 3])); // blankets, crates of water in summer
   for (let i = 0; i < 5; i++) parts.push(tinted(new THREE.CylinderGeometry(.13, .15, .34, 10).translate(tx - 1.2 + i * .42, ty + .98, tz + .4), i % 2 ? '#8f979e' : '#4f6f86'));
   // Generator and light mast
-  const ex = 9.5, ez = 5, ey = gy(ex, ez); parts.push(box(2.1, 1.15, 1.0, ex, ey + .85, ez, '#c2872c'), box(2.0, .10, .95, ex, ey + 1.48, ez, '#c9d1dc'), box(.5, .5, .04, ex - .5, ey + .9, ez + .52, '#22262a'), box(1.9, .16, .9, ex, ey + .2, ez, '#2a2d31'));
-  for (const s of [-1, 1]) parts.push(tinted(new THREE.CylinderGeometry(.28, .28, .16, 14).rotateX(1.5708).translate(ex + .5, ey + .28, ez + s * .55), '#141517'));
+  const ex = 9.5, ez = 5, ey = gy(ex, ez); // the generator itself: gensets.js
   parts.push(tube(.05, [ex + 1.6, ey, ez], [ex + 1.6, ey + 6.2, ez], '#8d9298')); for (const a of [0, 2.1, 4.2]) parts.push(tube(.03, [ex + 1.6, ey + 1.1, ez], [ex + 1.6 + Math.cos(a) * 1.0, ey, ez + Math.sin(a) * 1.0], '#6d7277'));
   for (const s of [-.45, .45]) { parts.push(box(.62, .42, .16, ex + 1.45, ey + 6.2, ez + s, '#24272b', -1.0)); const l = new THREE.Mesh(new THREE.PlaneGeometry(.52, .32), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 4.3, 3.3) })); l.position.set(ex + 1.37, ey + 6.18, ez + s + .06); l.rotation.set(.45, -1.0, 0); g.add(l); }
   // Barriers and sandbags
@@ -73,6 +73,7 @@ export function createSite(ctx, terrain, city) {
   const fire = new THREE.PointLight(burning ? 0xff8436 : 0xffc27a, 14, 16, 1.7); fire.position.set(fx, fy + 1.5, fz); g.add(fire);
   const tent = new THREE.PointLight(0xffcc98, 9, 11, 1.7); tent.position.set(tx, ty + 2.2, tz); if (quality.name !== 'low') g.add(tent);
   for (const [x, z, r] of [[ex + .3, ez, 1.35], [fx, fz, burning ? .45 : .85], [tx, tz + .4, 1.0], [tx - 1.4, tz - 1.2, .9], [-1.35, 1.75, .09], [1.35, 1.75, .09]]) blockers.push({ ...world(x, z), r });
+  const power = createGensets(ctx, { group: g, world, gy, kit: { box, tube, tinted }, solid, terrain, city, places: PLACES, trailerAt: [ex, ez] }); blockers.push(...power.blockers);
   // Dispatch centre: antennas and emergency lighting on an ordinary building
   const Z = PLACES.leitstelle, zb = city.data.buildingAt(Z.x, Z.z) ?? [...city.data.near(Z.x, Z.z, 25)][0], zp = [], zy = zb.base + zb.height;
   zp.push(tube(.09, [Z.x, zy - 1, Z.z], [Z.x, zy + 11, Z.z], '#9aa0a6')); for (let i = 0; i < 4; i++) zp.push(tube(.02, [Z.x + .6, zy + 3 + i * 2, Z.z - .2 * i], [Z.x + .6, zy + 4.6 + i * 2, Z.z - .2 * i], '#d9dde1'), tube(.02, [Z.x, zy + 3.6 + i * 2, Z.z], [Z.x + .6, zy + 3.6 + i * 2, Z.z - .2 * i], '#9aa0a6'));
@@ -89,7 +90,7 @@ export function createSite(ctx, terrain, city) {
     if (quality.shadows) { ctx.renderer.shadowMap.autoUpdate = !on; ctx.renderer.shadowMap.needsUpdate = true; }
   }
   return {
-    group: g, world, front: world(0, 9), door: world(0, 2.6), yaw, node: nodeG, base: b.base,
+    group: g, world, front: world(0, 9), door: world(0, 2.6), yaw, node: nodeG, base: b.base, power,
     placeNode(x, z) { nodeG.position.set(x, terrain.heightAt(x, z), z); nodeG.visible = true; },
     terrain: ground, local, interior, view: { indoor: false, rooms: true, outdoors: true },
     /** 0 outdoors, 1 inside, in between while walking through the door. */
@@ -97,7 +98,7 @@ export function createSite(ctx, terrain, city) {
     collide(pos, r) { const l = local(pos.x, pos.z); if (interior.covers(l.x, l.z)) { interior.collide(l, r); return Object.assign(pos, world(l.x, l.z)); } pos = city.collide(pos, r); for (const o of blockers) { const dx = pos.x - o.x, dz = pos.z - o.z, k = r + o.r, d = Math.hypot(dx, dz) || .001; if (d < k) { pos.x += dx / d * (k - d); pos.z += dz / d * (k - d); } } return pos; },
     update(dt, t, p) {
       const l = local(p.x, p.z), s = Math.abs(l.x) < OUT.x && l.z > OUT.back ? Math.min(1, Math.max(0, (0.5 - l.z) / 2)) : 0; this.inside = s * s * (3 - 2 * s);
-      this.view = interior.view(); const out = this.view.outdoors; interior.update(t); for (const o of [city.group, terrain.group, merged, stone, cloth, ...city.props.all]) o.visible = out; if (this.view.indoor !== indoors) trim(indoors = this.view.indoor, p);
+      this.view = interior.view(); const out = this.view.outdoors; interior.update(t); for (const o of [city.group, terrain.group, merged, stone, cloth, ...city.props.all]) o.visible = out; power.update(dt, out); if (this.view.indoor !== indoors) trim(indoors = this.view.indoor, p);
       flame.material.uniforms.t.value = t; fire.intensity = burning ? 13 + 3.5 * Math.sin(t * 9.1) * Math.sin(t * 5.3) + 2 * Math.sin(t * 17) : 3.2; beacon.visible = t % 2 < 1.1; led.visible = t % 1.6 < .25;
     },
   };

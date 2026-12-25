@@ -79,9 +79,13 @@ Way, collision and panels
 - Without snow `look-ground.js` brings its own `snowAt()` with grass, earth and leaves; `surface({ snow })` ignores snow; broadleaf trees get crowns, in spring some with blossom.
 - `src/people/wardrobe.js` dresses the people: hat, scarf and gloves in winter, a scarf in autumn, short sleeves in summer.
 
+## Emergency power
+
+- `src/world/gensets.js`: the trailer in the yard (panel, exhaust smoke that follows the wind, leads), a small set at the tent, one at the house on the Kreuzbergl, at five houses along the way and a large one at the dispatch centre. The two in the yard can be looked at (`yard:` spots in `interior-life.js`).
+
 ## Operators
 
 - `src/radio/operators.js`: without a licence PMR, mesh and CB; with an amateur radio licence also 2 m and 70 cm on the handheld and the station on the radio desk. Chosen on the title screen, or `?operator=ham`; it counts from the next start and stays in the save (`operator`).
-- With a licence 2 m just reaches the dispatch centre from the yard. Then the story takes another way (`forAll`): the insulin is on its way at once, and the node goes up the hill for everybody without a licence.
+- With a licence 2 m reaches the dispatch centre from the yard. Whenever the first call gets through without the hill, the story takes another way (`forAll`): the insulin is on its way at once, and the node goes up the hill for everybody without a licence.
 - `src/story/station.js` holds the contacts of the station (repeater, DMR, SSB, QO-100, CW, JS8, Winlink, APRS, RTTY, SSTV), `src/world/station.js` leads through them. They are optional, go to the logbook (`story.contact`) and are counted in the summary. In a thunderstorm the antennas are unplugged.
 - `station:signal {signal, morse}` lets `audio.signal()` play what the receiver hears; all of it is synthesised.

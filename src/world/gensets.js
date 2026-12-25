@@ -1,0 +1,81 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { air } from '../core/weather.js';
+// Emergency power: the trailer in the yard, a large one at the dispatch centre, small portable ones where somebody has light.
+// box, tube, tinted: the building blocks of site.js. Models stand on y = 0, the working side looks to +z.
+const DARK = '#22262a', STEEL = '#8d9298', LEAD = '#d8591c';
+const place = (parts, x, y, z, ry = 0, k = 1) => mergeGeometries(parts).scale(k, k, k).rotateY(ry).translate(x, y, z);
+const drum = (tinted, r, w, x, y, z, c, side = 14) => tinted(new THREE.CylinderGeometry(r, r, w, side).rotateX(Math.PI / 2).translate(x, y, z), c);
+
+function trailer({ box, tube, tinted }) {
+  const p = [box(2.1, .16, 1.0, 0, .42, 0, DARK), box(2.0, 1.02, 1.0, 0, 1.02, 0, '#c98a1e'), box(2.06, .07, 1.06, 0, 1.56, 0, '#a87216')];
+  for (const s of [-1, 1]) { p.push(drum(tinted, .29, .17, .25, .29, s * .58, '#141517', 18), drum(tinted, .13, .19, .25, .29, s * .58, STEEL), box(.74, .05, .24, .25, .62, s * .58, DARK)); }
+  for (let i = 0; i < 7; i++) p.push(box(.62, .035, .03, .58, .74 + i * .085, .512, DARK)); // air intake
+  for (const s of [-1, 1]) for (let i = 0; i < 6; i++) p.push(box(.03, .04, .7, s * 1.012, .78 + i * .09, 0, DARK));
+  p.push(box(.66, .56, .03, -.55, 1.08, .508, '#33383c'), box(.05, .16, .04, .16, 1.05, .515, STEEL)); // panel, door handle
+  for (let i = 0; i < 3; i++) p.push(drum(tinted, .055, .06, -.76 + i * .2, .68, .52, ['#2a4f8f', '#a83a22', '#2a4f8f'][i], 10)); // sockets
+  p.push(tube(.045, [.72, 1.55, -.25], [.72, 1.98, -.25], '#55483f'), tube(.05, [.72, 1.96, -.25], [.86, 2.06, -.25], '#55483f')); // exhaust
+  p.push(tube(.035, [-1.0, .42, .3], [-1.75, .42, 0], STEEL), tube(.035, [-1.0, .42, -.3], [-1.75, .42, 0], STEEL), tube(.03, [-1.68, .5, 0], [-1.68, 0, 0], STEEL), tube(.025, [-.25, 1.6, -.2], [.25, 1.6, -.2], STEEL)); // drawbar, foot, lifting eye
+  return p;
+}
+function canister({ box }, x, z, c) { return [box(.17, .42, .32, x, .21, z, c), box(.04, .05, .2, x, .45, z, DARK)]; }
+function portable({ box, tube, tinted }) {
+  const p = [box(.36, .24, .3, -.12, .24, 0, DARK), drum(tinted, .12, .3, .2, .24, 0, STEEL), box(.56, .17, .38, 0, .5, 0, '#b3301f'), drum(tinted, .035, .05, 0, .6, 0, DARK), box(.2, .16, .02, -.18, .32, .2, '#33383c'), box(.12, .1, .16, .28, .38, -.16, '#6d6258')];
+  for (const s of [-1, 1]) { const z = s * .23; p.push(tube(.018, [-.34, .03, z], [.34, .03, z], STEEL), tube(.018, [-.34, .62, z], [.34, .62, z], STEEL)); for (const e of [-.34, .34]) p.push(tube(.018, [e, .03, z], [e, .62, z], STEEL)); }
+  for (const e of [-.34, .34]) p.push(tube(.018, [e, .62, -.23], [e, .62, .23], STEEL), tube(.018, [e, .06, -.23], [e, .06, .23], STEEL));
+  return p;
+}
+function plate(draw, w, h, glow) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = Math.round(256 * h / w); draw(c.getContext('2d'), c.width, c.height);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), glow ? new THREE.MeshBasicMaterial({ map: t }) : new THREE.MeshStandardMaterial({ map: t, roughness: .7 }));
+}
+const nameplate = (w, h) => plate((g, W, H) => {
+  g.fillStyle = '#f0c419'; g.fillRect(0, 0, W, H); g.strokeStyle = '#17191b'; g.lineWidth = 6; g.strokeRect(5, 5, W - 10, H - 10); g.fillStyle = '#17191b';
+  g.beginPath(); for (const [x, y] of [[36, 12], [18, 38], [31, 38], [24, 60], [50, 30], [36, 30], [46, 12]]) g.lineTo(x, y * H / 72); g.fill();
+  g.font = `800 ${H * .5}px system-ui,sans-serif`; g.textBaseline = 'middle'; g.fillText('NOTSTROM', 60, H * .54, W - 74);
+}, w, h, false);
+const gauges = () => plate((g, W, H) => {
+  g.fillStyle = '#0b0f0d'; g.fillRect(0, 0, W, H); g.strokeStyle = g.fillStyle = '#ffd28a'; g.lineWidth = 5;
+  for (const [x, a, s] of [[62, -1.1, 'V'], [194, -1.9, 'Hz']]) { g.beginPath(); g.arc(x, 74, 44, Math.PI * 1.05, Math.PI * 1.95); g.stroke(); g.beginPath(); g.moveTo(x, 74); g.lineTo(x + Math.cos(a) * 36, 74 + Math.sin(a) * 36); g.stroke(); g.font = '700 24px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText(s, x, 100); }
+  g.fillStyle = '#3df07a'; g.beginPath(); g.arc(128, 128, 11, 0, 7); g.fill(); g.font = '600 20px system-ui,sans-serif'; g.fillText('EIN', 128, 160);
+}, .5, .34, true);
+
+/** group: yard of the Leuchtturm (local metres). Returns { blockers: [{x, z, r}] in world metres, at: local place of the trailer, update(dt) }. */
+export function createGensets(ctx, { group, world, gy, kit, solid, terrain, city, places, trailerAt: [ex, ez] }) {
+  const { scene, camera, quality } = ctx, { tube, box, tinted } = kit, ey = gy(ex, ez), parts = [place(trailer(kit), ex, ey, ez)], blockers = [];
+  const add = (mesh, x, y, z) => { mesh.position.set(x, y, z); group.add(mesh); };
+  add(nameplate(.62, .17), ex + .55, ey + 1.42, ez + .515); add(gauges(), ex - .55, ey + 1.12, ez + .528);
+  parts.push(...[[1.35, .55, '#4b5a3a'], [1.35, .15, '#4b5a3a'], [1.6, .5, '#a83a22']].map(([x, z, c]) => place(canister(kit, 0, 0, c), ex - x - .35, gy(ex - x - .35, ez + z + .3), ez + z + .3)));
+  const run = (pts) => { for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]]; parts.push(tube(.012, [a[0], gy(...a) + .03, a[1]], [b[0], gy(...b) + .03, b[1]], LEAD)); } }; // extension leads
+  run([[ex - .6, ez + .6], [ex - 1.4, ez + 1.5], [6.2, 3.4], [3.4, 1.1], [1.7, .5], [1.5, .1]]); run([[ex - .4, ez + .6], [ex + .7, ez + 1.1], [ex + 1.6, ez + .1]]);
+  const sx = -5.5, sz = 3.3, sy = gy(sx, sz); parts.push(place(portable(kit), sx, sy, sz, .35), place(canister(kit, 0, 0, '#a83a22'), sx + .75, sy, sz - .15)); run([[sx - .2, sz + .25], [-6.3, 4.3], [-7.4, 5.6], [-8.2, 6.6]]); blockers.push({ ...world(sx, sz), r: .42 });
+  const yard = new THREE.Mesh(mergeGeometries(parts), solid); yard.castShadow = yard.receiveShadow = true; group.add(yard);
+
+  // Out in the city: at a house wall that looks towards a point, a step away from it.
+  const far = [], lamps = [], wallNear = (b, x, z) => {
+    let best = null; const p = b.pts; for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+      const a = p[j], c = p[i], dx = c[0] - a[0], dz = c[1] - a[1], len = Math.hypot(dx, dz); if (len < 3) continue; const t = Math.min(1 - 1 / len, Math.max(1 / len, ((x - a[0]) * dx + (z - a[1]) * dz) / (len * len))), q = [a[0] + dx * t, a[1] + dz * t], d = Math.hypot(q[0] - x, q[1] - z);
+      if (!best || d < best.d) best = { d, q, n: [(x - q[0]) / (d || 1), (z - q[1]) / (d || 1)], s: Math.sign((x - q[0]) * -dz + (z - q[1]) * dx) || 1, w: [-dz / len, dx / len] };
+    } return best && { q: best.q, n: [best.w[0] * best.s, best.w[1] * best.s] };
+  };
+  const stand = (b, x, z, make, off, k, r) => {
+    const w = b && wallNear(b, x, z); if (!w) return null; const X = w.q[0] + w.n[0] * off, Z = w.q[1] + w.n[1] * off; if (city.data.buildingAt(X, Z)) return null; const Y = terrain.heightAt(X, Z), ry = Math.atan2(w.n[0], w.n[1]);
+    far.push(place(make, X, Y, Z, ry, k)); blockers.push({ x: X, z: Z, r }); lamps.push([X - w.n[0] * (off - .12), Math.min(Y + (k > 1 ? 3 : 2.1), b.base + b.height - .45), Z - w.n[1] * (off - .12), ry]); return { X, Y, Z };
+  };
+  const Z = places.leitstelle, K = places.kreuzbergl, L = places.leuchtturm, zb = city.data.buildingAt(Z.x, Z.z) ?? city.data.near(Z.x, Z.z, 25)[0]; stand(zb, Z.x + 30, Z.z + 30, trailer(kit), 2.4, 1.6, 1.9);
+  const houses = [...city.data.near(K.x, K.z, 45)].sort((a, b) => Math.hypot(a.pts[0][0] - K.x, a.pts[0][1] - K.z) - Math.hypot(b.pts[0][0] - K.x, b.pts[0][1] - K.z)); stand(houses[0], K.x, K.z, portable(kit), 1.0, 1, .42);
+  const used = new Set([zb, houses[0], city.data.buildingAt(L.x, L.z)]); for (const f of [.13, .24, .36, .48, .62]) { // houses along the way up
+    const x = L.x + (K.x - L.x) * f, z = L.z + (K.z - L.z) * f, b = [...city.data.near(x, z, 60)].filter((e) => !used.has(e) && e.height < 13 && e.height > 4.5).sort((a, c) => Math.hypot(a.pts[0][0] - x, a.pts[0][1] - z) - Math.hypot(c.pts[0][0] - x, c.pts[0][1] - z))[0]; if (!b) continue; used.add(b); stand(b, x, z, portable(kit), 1.0, 1, .42);
+  }
+  const out = new THREE.Mesh(mergeGeometries(far), solid); scene.add(out);
+  const bulbs = new THREE.InstancedMesh(new THREE.BoxGeometry(.26, .16, .08), new THREE.MeshBasicMaterial({ color: new THREE.Color(4.4, 3.4, 2.1) }), lamps.length), o = new THREE.Object3D(); lamps.forEach(([x, y, z, ry], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.updateMatrix(); bulbs.setMatrixAt(i, o.matrix); }); bulbs.frustumCulled = false; scene.add(bulbs);
+
+  // Exhaust of the trailer
+  const N = quality.name === 'low' ? 6 : 12, c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), grad = g.createRadialGradient(32, 32, 0, 32, 32, 32); grad.addColorStop(0, 'rgba(255,255,255,.8)'); grad.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+  const smoke = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), color: 0x59606a, transparent: true, opacity: .16, depthWrite: false }), N); smoke.frustumCulled = false; smoke.renderOrder = 6; scene.add(smoke);
+  const from = world(ex + .88, ez - .25), y0 = group.position.y + ey + 2.08; let t = 0;
+  return { blockers, at: [ex, ez], small: [sx, sz], update(dt, visible) {
+    yard.visible = smoke.visible = out.visible = bulbs.visible = visible; if (!visible) return; t += dt;
+    for (let i = 0; i < N; i++) { const a = (t / 2.6 + i / N) % 1, w = .5 + air.wind * 2.2; o.position.set(from.x + a * w + Math.sin(i * 9 + t) * .06 * a, y0 + a * (1.7 - air.wind * .7), from.z + a * w * .4); o.quaternion.copy(camera.quaternion); o.scale.setScalar((.14 + a * .75) * Math.min(1, (1 - a) * 2.5)); o.updateMatrix(); smoke.setMatrixAt(i, o.matrix); } smoke.instanceMatrix.needsUpdate = true;
+  } };
+}

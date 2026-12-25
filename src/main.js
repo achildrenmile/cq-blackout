@@ -47,6 +47,7 @@ dress({ dialogs: day1.DIALOGS, requests: day1.REQUESTS, summary: day1.SUMMARY, T
 const quality = pickQuality(params), bus = createBus(), saved = store.get('save');
 let routeOnMap = () => null, operator = operatorOf(params.get('operator') ?? prefs.operator);
 const ui = createUI(bus, { path: () => routeOnMap(), quality: quality.name, muted: !!prefs.muted, music: prefs.music !== false, season: climate.season, weather: climate.weather, operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: !!saved?.story });
+bus.on('settings', (s) => { operator = operatorOf(s.operator); store.set('settings', s); }); // from the start: the menu works while the city loads
 ui.setLoading(0);
 
 const mark = params.has('test') ? (n) => console.log('boot', n, Math.round(performance.now())) : () => {};
@@ -102,7 +103,7 @@ async function boot() {
   bus.on('ui:pause', ({ on }) => { paused = on; });
   bus.on('end', () => store.drop('save'));
   bus.on('settings', (s) => {
-    store.set('settings', s); operator = operatorOf(s.operator); audio.setMuted(s.muted); music.set(s.music !== false);
+    audio.setMuted(s.muted); music.set(s.music !== false);
     if (s.quality !== quality.name || s.season !== climate.season || s.weather !== climate.weather) { save(); for (const k of ['q', 'season', 'weather', 'operator']) params.delete(k); location.href = location.pathname + (params.size ? '?' + params : ''); }
   });
   bus.on('help:arrived', ({ requestId, restored }) => { const v = requestId === 'insulin' && !restored && scenery.cars?.position('insulin'); if (v) player.face(v); }); // see who is there

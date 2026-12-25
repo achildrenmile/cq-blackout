@@ -162,6 +162,11 @@ export const DIALOGS = {
     ],
     choices: [{ id: 'go', label: 'Ich nehm den Node und geh los.', do: 'goClimb' }],
   },
+  nodeForSure: {
+    speaker: G, role: 'mentor',
+    lines: ['Grad noch durchgekommen. Aber das ist schwach, und zwei Schritte weiter ist es wieder weg.', 'Nimm die Box vom Funktisch und stell sie oben auf den Kreuzbergl.'],
+    choices: [{ id: 'go', label: 'Ich nehm den Node und geh los.', do: 'goClimb' }],
+  },
   placedAll: {
     speaker: G, role: 'mentor',
     lines: ['Der Node läuft, und die Leitstelle sieht ihn auch. Jetzt kann im Leuchtturm jeder schreiben, auch ohne Lizenz.'],

@@ -48,14 +48,23 @@ export function createLife(ctx, { site, people, moserAt }) {
     'in:phones': { at: [-10.4, -3.75], r: 1.35, label: () => 'Ladetisch ansehen', run: () => toast('Elf Handys hängen am Generatorstrom. Netz hat keines, aber die Taschenlampe geht wieder.') },
     'in:family': { at: [9.3, -1.2], r: 2.2, label: () => 'Mit der Familie sprechen', run: () => say('Herr Reiter', 'resident', TALK.reiter.family, 'Schlaft gut hier.') },
   };
-  bus.on('player:interact', ({ id }) => spots[id]?.run());
+  // Outdoors, in the yard
+  const yard = {
+    'yard:power': { at: site.power.at, r: 3.4, label: () => 'Notstromaggregat ansehen', run: () => say('Notstromaggregat', 'notice', ['Der Diesel brummt gleichmäßig. Er versorgt das Licht, die Funkgeräte und den Ladetisch im Leuchtturm.', 'Auf einem Zettel am Gehäuse steht: „Nur im Freien! Abgase im Haus sind lebensgefährlich. Tanken nur, wenn der Motor aus und kalt ist.“'], 'Gut zu wissen.') },
+    'yard:small': { at: site.power.small, r: 2.4, label: () => 'Kleines Aggregat ansehen', run: () => toast('Ein tragbares Aggregat mit Benzinmotor. Es reicht für das Licht am Zelt und das Teewasser.') },
+  };
+  bus.on('player:interact', ({ id }) => (spots[id] ?? yard[id])?.run());
   return {
     moser: () => (moser === 'bench' ? W(MOSER_SEAT[0], -1.5) : moser === 'leaving' ? null : moserAt),
     outside: () => moser === 'yard', useStation(v) { station = v; },
     get taken() { return taken; }, resume(v) { taken = !!v; back = true; }, // part of the save
     reset() { taken = false; warmed = false; if (moser !== 'yard') seat('yard'); },
     focus(pos, yaw) {
-      if (site.inside < 0.6) return null; const l = site.local(pos.x, pos.z); let best = null, near = 9;
+      const l = site.local(pos.x, pos.z); let best = null, near = 9;
+      if (site.inside < 0.6) { // look at it, stand near it
+        if (site.inside > 0) return null; const a = yaw - site.yaw;
+        for (const [id, s] of Object.entries(yard)) { const dx = s.at[0] - l.x, dz = s.at[1] - l.z, d = Math.hypot(dx, dz); if (d < s.r && (-Math.sin(a) * dx - Math.cos(a) * dz) / (d || 1) > 0.6) return [id, s.label()]; } return null;
+      }
       for (const [id, s] of Object.entries(spots)) { const dx = s.at[0] - l.x, dz = s.at[1] - l.z, d = Math.hypot(dx, dz); if (d > s.r || room.room(l.x, l.z) !== room.room(s.at[0], Math.max(-8, s.at[1]))) continue; const a = yaw - site.yaw, face = (-Math.sin(a) * dx - Math.cos(a) * dz) / (d || 1); if (face < 0.45) continue; const k = d - face; const t = s.label(); if (t && k < near) { near = k; best = [id, t]; } }
       return best;
     },

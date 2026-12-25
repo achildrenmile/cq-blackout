@@ -432,6 +432,7 @@ export function createUI(bus, options = {}) {
       case 'ptt': if (arg && !st.radioOpen && !blocked()) toggleRadio(true); else press(arg); break;
       case 'yes': case 'no': if (st.radioOpen && st.radio?.phase === 'readback' && !st.radio.busy) bus.emit('radio:readback', { ok: name === 'yes' }); break;
       case 'skip': if (!blocked() && st.way?.skip) bus.emit('travel:skip', {}); break;
+      case 'modeStep': { const m = st.radio?.modes ?? [], mode = m[m.indexOf(st.radio?.mode) + arg]; if (st.radioOpen && mode) bus.emit('radio:mode', { mode }); break; }
       case 'mode1': case 'mode2': case 'mode3': case 'mode4': case 'mode5': { const mode = st.radio?.modes?.[name.at(-1) - 1]; if (st.radioOpen && mode) bus.emit('radio:mode', { mode }); break; }
       case 'lockLost': if (!blocked()) setPause(true); break;
       case 'escape': {

@@ -26,7 +26,7 @@ test('every spoken line has a voice file made from its present text', () => {
 test('women sound like women and men like men', () => {
   const manifest = JSON.parse(readFileSync(new URL('tools/voice/manifest.json', root)));
   for (const l of lines) {
-    const [low, high] = PITCH[GENDER[l.voice]], hz = manifest[l.id].pitch;
+    const [low, high] = PITCH[GENDER[l.voice]], hz = manifest[l.id]?.pitch; assert.ok(hz, `no recording for ${l.id}`);
     assert.ok(hz >= low && hz <= high, `${l.id}: ${l.voice} speaks at ${hz} Hz, expected ${low} to ${high}`);
   }
 });

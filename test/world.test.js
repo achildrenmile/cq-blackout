@@ -9,16 +9,17 @@ import { pushBox } from '../src/core/push.js';
 import { approach } from '../src/world/routes.js';
 import { PLACES } from '../src/world/places.js';
 import { createNetwork } from '../src/radio/network.js';
+import { MODES } from '../src/radio/propagation.js';
 const load = (f) => { const b = fs.readFileSync(new URL('../public/data/' + f, import.meta.url)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 const city = parseCity(load('city.bin')), terrain = parseTerrain(load('terrain.bin')), K = PLACES.kreuzbergl, Z = PLACES.leitstelle;
 const net = () => {
   const n = createNetwork({ groundAt: terrain.heightAt, clutterAt: city.heightAt });
   n.addNode({ id: 'leuchtturm', x: -1348, z: -48, h: 2, modes: ['mesh'] }); // box beside the door
-  n.addNode({ id: 'leitstelle', x: Z.x, z: Z.z, h: city.heightAt(Z.x, Z.z) + 8 }); return n;
+  n.addNode({ id: 'leitstelle', x: Z.x, z: Z.z, h: city.heightAt(Z.x, Z.z) + 8, modes: Object.keys(MODES) }); return n;
 };
 const yard = [[-1354, -34], [-1349, -42], [-1360, -30], [-1342, -34]];
 test('no radio path from the yard without the relay', () => {
-  const n = net(); for (const [x, z] of yard) for (const mode of ['pmr', 'mesh']) { n.addNode({ id: 'player', x, z, h: 1.6 }); const r = n.route('player', 'leitstelle', mode); assert.equal(r.ok, false, `${mode} ${x},${z} margin ${r.weakest?.margin}`); }
+  const n = net(); for (const [x, z] of yard) for (const mode of ['pmr', 'mesh', 'cb', 'uhf']) { n.addNode({ id: 'player', x, z, h: 1.6, modes: [mode] }); const r = n.route('player', 'leitstelle', mode); assert.ok(r.weakest, mode); assert.equal(r.ok, false, `${mode} ${x},${z} margin ${r.weakest?.margin}`); }
 });
 test('a node anywhere in the target area on the hill closes the gap', () => {
   const n = net(), bad = []; for (let r = 0; r <= 30; r += 6) for (let k = 0; k < 12; k++) { n.addNode({ id: 'kreuzbergl', x: K.x + r * Math.cos(k * 0.5236), z: K.z + r * Math.sin(k * 0.5236), h: 3, modes: ['mesh'] }); const q = n.route('leuchtturm', 'leitstelle', 'mesh'); if (!q.ok) bad.push([r, k, q.weakest.margin.toFixed(1)]); }

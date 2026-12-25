@@ -318,10 +318,11 @@ export function createDay1(api) {
     log(NAMES.player, NAMES.leitstelle, messageText(id), 'bestätigt');
     radio(`Leitstelle: „Meldung angenommen, ${time}.“`);
     bus.emit('help:dispatched', { requestId: id });
-    s.forAll ||= id === 'insulin' && s.operator === 'ham' && s.state === 'send1' && !s.linked;
+    // Got through without the hill: the node still goes up, for everybody else.
+    s.forAll ||= id === 'insulin' && s.state === 'send1' && !s.linked;
     if (id === 'insulin' && s.state !== 'dispatch' && !s.forAll) enter('dispatch');
     say(DISPATCH_DIALOG[id]);
-    if (id === 'insulin' && s.forAll) { objective(); say('nodeForAll'); }
+    if (id === 'insulin' && s.forAll) { objective(); say(s.mode === 'vhf' ? 'nodeForAll' : 'nodeForSure'); }
   }
   function send(messageId) {
     const { tx } = s;

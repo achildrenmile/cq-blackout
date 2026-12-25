@@ -184,11 +184,12 @@ test('no path at all: the mentor relays after three tries', () => {
   assert.ok(g.events.some((e) => e.type === 'dialog' && /Relais/.test(e.data.lines.join())));
 });
 
-test('path always open: story ends without the climb', () => {
+test('path always open: the node still goes up for the others', () => {
   const g = game({ route: () => true });
   g.day.start();
   const seen = finish(g);
-  assert.ok(!seen.includes('climb'));
+  assert.ok(seen.includes('climb') && g.node); assert.equal(g.end.stats.noPath, 0);
+  assert.match(g.events.filter((e) => e.type === 'dialog').flatMap((e) => e.data.lines).join(' '), /Grad noch durchgekommen/);
 });
 
 test('a throwing route counts as no path', () => {
