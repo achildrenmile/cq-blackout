@@ -1,3 +1,4 @@
+import { raw } from '../core/post.js';
 // Vehicles that follow road paths: rounded corners, braking before curves and at the end, wheels and body on the terrain.
 import * as THREE from 'three';
 import { pushBox } from '../core/push.js';
@@ -188,7 +189,7 @@ function halos(m, map) {
       void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); float f = 1.0; if (info.y != 0.0) { vec3 n = normalize(normalMatrix * vec3(0.0, 0.0, info.y)); f = smoothstep(-0.05, 0.7, dot(n, normalize(-mv.xyz))); }
         int k = int(info.x + 0.5); float a = k == 0 ? uK.x : k == 1 ? uK.y : k == 2 ? uK.z : uK.w; vec3 c = k == 0 ? vec3(1.0, 0.9, 0.72) * 0.55 : k == 3 ? vec3(0.9, 0.05, 0.03) * 0.6 : vec3(0.08, 0.22, 1.0);
         vCol = c * a * f; float grow = 1.0 + min(1.6, length(mv.xyz) / 90.0); vUv2 = sign(corner) * 0.5 + 0.5; mv.xy += corner * grow; mv.z += 0.12; gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: 'uniform sampler2D map; varying vec2 vUv2; varying vec3 vCol; void main(){ float a = texture2D(map, vUv2).a; gl_FragColor = vec4(vCol * a * a, 1.0); }',
+    fragmentShader: 'uniform sampler2D map; varying vec2 vUv2; varying vec3 vCol; void main(){ float a = texture2D(map, vUv2).a; gl_FragColor = vec4(vCol * a * a, 1.0); ' + raw() + ' }',
   });
   const o = new THREE.Mesh(g, mat); o.frustumCulled = false; o.renderOrder = 3; return o;
 }

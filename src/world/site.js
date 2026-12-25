@@ -1,3 +1,4 @@
+import { raw } from '../core/post.js';
 import { climate } from '../core/climate.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -58,7 +59,7 @@ export function createSite(ctx, terrain, city) {
     vertexShader: 'varying vec2 u; void main(){ u = uv; vec4 c = modelViewMatrix * vec4(0.0, position.y, 0.0, 1.0); c.x += position.x; gl_Position = projectionMatrix * c; }',
     fragmentShader: `varying vec2 u; uniform float t; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
       void main(){ vec2 p = vec2((u.x-.5)*2., u.y); float k = n(vec2(p.x*2.6, p.y*2.6-t*2.4))*.6+n(vec2(p.x*6.,p.y*5.-t*4.2))*.4; float w = (1.-p.y)*.85; float a = smoothstep(w, w*.15, abs(p.x)+ (1.-k)*.5*p.y+.05) * smoothstep(0.,.12,u.y) * smoothstep(1.,.45,p.y+(1.-k)*.5);
-        gl_FragColor = vec4(mix(vec3(1.6,.32,.04), vec3(2.4,1.5,.5), a*(1.-p.y)), a); }` })); flame.position.set(fx, fy + 1.15, fz); if (burning) g.add(flame);
+        gl_FragColor = vec4(mix(vec3(1.6,.32,.04), vec3(2.4,1.5,.5), a*(1.-p.y)), a); ${raw()} }` })); flame.position.set(fx, fy + 1.15, fz); if (burning) g.add(flame);
   if (!burning) { // summer evening: a beer table with a lantern instead
     parts.push(box(1.5, .05, .6, fx, fy + .76, fz, '#a5763f'), box(.05, .74, .5, fx - .6, fy + .37, fz, '#4a4e53'), box(.05, .74, .5, fx + .6, fy + .37, fz, '#4a4e53'), box(.12, .04, .12, fx, fy + .80, fz, '#2c2e30'), box(.12, .03, .12, fx, fy + 1.02, fz, '#2c2e30'));
     const glass = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .2, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.1, .9) })); glass.position.set(fx, fy + .91, fz); g.add(glass);

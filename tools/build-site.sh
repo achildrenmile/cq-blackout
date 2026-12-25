@@ -8,7 +8,7 @@ mkdir -p "$out"
 [ -z "$(ls -A "$out")" ] || { echo "output directory is not empty: $out" >&2; exit 1; }
 CQ_SINGLE=1 npx vite build --base ./ --assetsDir . --outDir "$tmp" --emptyOutDir --logLevel error
 python3 - "$tmp" "$out" <<'PY'
-import re, shutil, sys
+import base64, re, shutil, sys
 from pathlib import Path
 tmp, out = map(Path, sys.argv[1:])
 js, css, html = list(tmp.glob('*.js')), list(tmp.glob('*.css')), (tmp / 'index.html').read_text()
@@ -22,8 +22,9 @@ code, tunes = re.subn(r'\bmusic/(?=\$\{)', 'music-', code)
 assert tunes == 1, 'path of the music files not found'
 assert voices == 1, 'path of the voice files not found'
 code = re.sub(r'</(?=script)', r'<\\/', code, flags=re.I).replace('<!--', r'<\!--')
+style = re.sub(r'url\(([^)]+\.woff2)\)', lambda m: 'url(data:font/woff2;base64,' + base64.b64encode((tmp / Path(m[1].strip('"\'')).name).read_bytes()).decode() + ')', css[0].read_text())
 html, a = re.subn(r'<script type="module"[^>]*></script>', '', html)
-html, b = re.subn(r'<link rel="stylesheet"[^>]*>', lambda m: '<style>' + css[0].read_text() + '</style>', html)
+html, b = re.subn(r'<link rel="stylesheet"[^>]*>', lambda m: '<style>' + style + '</style>', html)
 assert a == b == 1
 (out / 'index.html').write_text(html.replace('</body>', '<script type="module">' + code + '</script></body>'))
 PY

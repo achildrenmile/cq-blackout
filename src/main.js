@@ -1,3 +1,4 @@
+import { createPost, useHdr } from './core/post.js';
 import * as THREE from 'three';
 import { createRng } from './core/rng.js';
 import { createBus } from './core/bus.js';
@@ -53,12 +54,13 @@ ui.setLoading(0);
 const mark = params.has('test') ? (n) => console.log('boot', n, Math.round(performance.now())) : () => {};
 async function boot() {
   const canvas = document.getElementById('view');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality.name !== 'low', powerPreference: 'high-performance' });
-  let ratio = Math.min(devicePixelRatio, quality.pixelRatio); renderer.setPixelRatio(ratio);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15; renderer.autoClear = false; renderer.info.autoReset = false;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  useHdr(quality.name !== 'low'); const post = createPost(renderer, quality);
+  let ratio = Math.min(devicePixelRatio, quality.pixelRatio, Math.max(1, Math.sqrt(4.2e6 / (innerWidth * innerHeight)))); renderer.setPixelRatio(ratio);
+  renderer.toneMapping = THREE.CustomToneMapping; renderer.toneMappingExposure = 1.15; renderer.autoClear = false; renderer.info.autoReset = false;
   renderer.shadowMap.enabled = quality.shadows; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(68, 1, 0.12, 6000), ctx = { scene, camera, renderer, quality, bus, rng: createRng(7) };
-  const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 78 : 68; camera.updateProjectionMatrix(); };
+  const resize = () => { renderer.setSize(innerWidth, innerHeight, false); post?.resize(); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 78 : 68; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize); resize();
 
   mark('start');
@@ -99,6 +101,7 @@ async function boot() {
     playing = false; opening.start().then(() => { playing = true; begin(); story.start(); });
   });
   bus.on('ui:skip', () => opening.skip());
+  bus.on('ui:awake', () => { audio.unlock(); if (!playing && !opening.active) music.bed('dark', 0.34, 4); }); // the first touch on the title: browsers allow sound from here on
   bus.on('ui:restart', () => { store.drop('save'); reset(); begin(); playing = true; story.start(); });
   bus.on('ui:pause', ({ on }) => { paused = on; });
   bus.on('end', () => store.drop('save'));
@@ -167,7 +170,7 @@ async function boot() {
   function frame(now) {
     const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now; time += dt;
     if (opening.active) { player.update(0); opening.update(Math.min(0.25, raw)); }
-    else if (!playing) { player.update(0); bus.emit('input:look', { dx: Math.sin(time * 0.12) * 0.05, dy: 0 }); } // slow drift behind the title
+    else if (!playing) { player.update(0); opening.behindTitle(Math.min(0.1, raw), ui.titlePage); }
     if (playing && !paused) {
       player.update(moving ? 0 : dt); if (!ui.blocked || story.state !== 'done') story.update(moving ? 0 : dt); sense(); findWay(dt);
       if ((saveIn -= dt) < 0) { saveIn = 5; save(); }
@@ -175,10 +178,10 @@ async function boot() {
     if (!paused) weather.update(dt, playing); showTemp(); scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos);
     const g = dist(site.front), hush = site.inside; if (playing) music.update(paused ? 0 : dt, story.state, { outdoors: hush < 0.3, quiet: !audio.speaking && !paused }); const sound = { rain: climate.snow ? 0 : air.fall, crickets: climate.season === 'summer' ? Math.max(0, 1 - air.fall * 4) * (1 - 0.7 * air.wind) : 0 }, gale = 0.55 + 1.1 * air.wind; audio.ambience(opening.active ? { ...sound, ...opening.ambience } : { ...sound, generator: Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: gale * (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
     ui.update({ player: { x: player.pos.x, z: player.pos.z, heading: -player.yaw }, way, marker: pin() });
-    renderer.info.reset(); renderer.clear(); sky.renderBack(renderer); renderer.render(scene, camera);
+    renderer.info.reset(); post?.begin(); renderer.clear(); sky.renderBack(renderer); renderer.render(scene, camera); post?.end();
     frames++; if (now - since > 1000) { fps = (frames * 1000) / (now - since); frames = 0; since = now; slow = fps < 27 ? slow + 1 : 0; if (slow > 3 && ratio > 0.7 && !document.hidden) { ratio = Math.max(0.7, ratio * 0.85); renderer.setPixelRatio(ratio); resize(); slow = 0; } }
   }
-  await renderer.compileAsync(scene, camera).catch(() => {});
+  post?.begin(); await renderer.compileAsync(scene, camera).catch(() => {}); renderer.setRenderTarget(null);
   mark('shaders');
   if (params.has('cam')) { const [x, z, yaw, pitch, up] = params.get('cam').split(',').map(Number); player.place(x, z, yaw); bus.emit('input:look', { dx: 0, dy: -(pitch || 0) / 0.0024 }); player.pos.y += (up || 1.7) - 1.7; }
   renderer.setAnimationLoop(frame); ui.setLoading(1); mark('ready'); music.preload().then(() => voice.preload());

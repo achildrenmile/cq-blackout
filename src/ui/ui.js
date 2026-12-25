@@ -155,6 +155,7 @@ export function createUI(bus, options = {}) {
   // ---- overlays ---------------------------------------------------------
   const overlay = (cls, label, ...children) => h('div', { class: `overlay ${cls}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': label, hidden: true }, ...children);
   const btn = (label, fn, cls) => h('button', { type: 'button', class: cls, onclick: fn }, label);
+  const segmentQuality = () => h('div', { class: 'segment', role: 'group', 'aria-label': 'Grafik' }, QUALITY.map(([id, label]) => btn(label, () => setSettings({ quality: id }))));
   const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
   const legal = () => [link('https://oeradio.at/impressum/', 'Impressum'), ' · ', link('https://oeradio.at/datenschutz/', 'Datenschutz'), ' · ', link('https://github.com/achildrenmile/cq-blackout', 'Quellcode auf GitHub')];
   const credits = () => h('div', { class: 'credits' },
@@ -165,7 +166,7 @@ export function createUI(bus, options = {}) {
     h('p', {}, 'Geländedaten: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018, bereitgestellt im Rahmen von COPERNICUS durch die Europäische Union und die ESA'),
     h('p', {}, 'Kartendaten: © OpenStreetMap-Mitwirkende (ODbL)'),
     h('p', {}, 'Figuren: Microsoft Rocketbox Avatar Library, © Microsoft Corporation, MIT-Lizenz, für das Spiel verändert.'),
-    h('p', {}, 'Oberflächen: ambientCG (Lennart Demes), CC0. Tannenzweige: Poly Haven (Rob Tuytel, Rico Cilliers), CC0.'),
+    h('p', {}, 'Oberflächen: ambientCG (Lennart Demes), CC0. Tannenzweige: Poly Haven (Rob Tuytel, Rico Cilliers), CC0. Schrift: Barlow Condensed (The Barlow Project Authors), SIL Open Font License 1.1.'),
     h('p', {}, 'Stimmen: künstlich erzeugt mit Qwen3-TTS (Apache 2.0) und Pocket TTS von Kyutai (CC BY 4.0), Stimmvorlagen für Pocket TTS aus dem VCTK Corpus, University of Edinburgh (CC BY 4.0), und Voice-Zero/LibriVox (CC0); geschnitten und in der Lautstärke angepasst.'),
     h('p', {}, 'Musik und Geräusche: für dieses Spiel per Programm erzeugt, MIT-Lizenz.'),
     h('h3', {}, 'Software'),
@@ -173,10 +174,11 @@ export function createUI(bus, options = {}) {
     h('h3', {}, 'Anbieter'),
     h('p', {}, ...legal()));
 
-  // "CQ" in Morse code: the call to everyone.
-  const morse = h('div', { class: 'morse', 'aria-hidden': 'true' }, ...['-.-.', '--.-'].map((l) => h('span', {}, [...l].map((c) => h('i', { class: c === '-' ? 'dah' : 'dit' })))));
+  // The name: CQ is keyed in Morse code, the lamps of BLACKOUT flicker.
+  const wordmark = (tag, cls = '') => h(tag, { class: `wordmark ${cls}`, 'aria-label': 'CQ Blackout' }, ...['CQ', 'BLACKOUT'].map((w, k) => h('span', { class: k ? 'dark' : 'lit', 'aria-hidden': 'true' }, [...w].map((c, n) => h('i', { style: `--n:${n}` }, c)))));
+  const morse = h('div', { class: 'morse', 'aria-hidden': 'true' }, ...['-.-.', '--.-'].map((l, k) => { let at = k * 14; return h('span', {}, [...l].map((c) => { const i = h('i', { class: c === '-' ? 'dah' : 'dit', style: `--at:${at}` }); at += c === '-' ? 4 : 2; return i; })); }));
   const startBtn = btn('Spiel starten', () => begin(false), 'primary');
-  const continueBtn = btn('Fortsetzen', () => begin(true), 'primary');
+  const continueBtn = btn('Fortsetzen', () => begin(true), 'primary'), newBtn = btn('Neues Spiel', () => showPage('setup'), 'primary');
   const loadText = h('p', { class: 'load', role: 'status', hidden: true });
   // Season and weather rebuild the world, so they can only be chosen here.
   const seasonGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Jahreszeit' }, Object.entries(SEASONS).map(([id, s]) => btn(s.label, () => rebuild({ season: id, weather: weatherChoices(id).some(([w]) => w === settings.weather) ? settings.weather : LIVE }))));
@@ -185,9 +187,18 @@ export function createUI(bus, options = {}) {
   // Who you are changes the story from the next start on, not the world.
   const operatorGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wer funkt' }, Object.entries(OPERATORS).map(([id, o]) => btn(h('span', {}, o.label, h('small', {}, o.sub)), () => setSettings({ operator: id }))));
   const setup = h('div', { class: 'setup' }, h('span', {}, 'Du funkst'), operatorGroup, h('span', {}, 'Jahreszeit'), seasonGroup, h('span', {}, 'Wetter'), weatherGroup);
+  const titleQuality = segmentQuality(), titleMute = btn('', () => setSettings({ muted: !settings.muted })), titleMusic = btn('', () => setSettings({ music: !settings.music }));
   const titleCredits = h('div', { class: 'sheet', hidden: true });
-  const title = overlay('title', 'CQ Blackout', h('div', { class: 'title-inner' }, morse, h('h1', {}, 'CQ Blackout'), h('p', { class: 'tagline' }, 'Funk, bis die Lichter wieder angehen'),
-    loadText, h('div', { class: 'stack' }, continueBtn, startBtn, btn('Quellen und Hinweise', () => showCredits(titleCredits))), setup, h('p', { class: 'legal' }, ...legal())), titleCredits);
+  const back = () => btn('Zurück', () => showPage('home'), 'back');
+  const pages = {
+    home: h('nav', { class: 'menu', 'aria-label': 'Menü' }, continueBtn, newBtn, btn('Einstellungen', () => showPage('options')), btn('Quellen und Hinweise', () => showCredits(titleCredits))),
+    setup: h('div', { class: 'page', hidden: true }, setup, h('div', { class: 'go' }, startBtn, back())),
+    options: h('div', { class: 'page', hidden: true }, h('div', { class: 'setup' }, h('span', {}, 'Grafik'), titleQuality, h('span', {}, 'Ton'), h('div', { class: 'segment' }, titleMute, titleMusic)), h('div', { class: 'go' }, back())),
+  };
+  const title = overlay('title', 'CQ Blackout', h('div', { class: 'title-inner' }, morse, wordmark('h1'), h('p', { class: 'tagline' }, 'Funk, bis die Lichter wieder angehen'), loadText,
+    pages.home, pages.setup, pages.options, h('p', { class: 'legal' }, ...legal())), titleCredits);
+  let page = 'home';
+  function showPage(name, focus = true) { page = name; for (const [k, p] of Object.entries(pages)) p.hidden = k !== name; title.dataset.page = name; try { sessionStorage.setItem('cq-page', name); } catch { /* only for coming back after a change of season */ } if (focus) focusFirst(pages[name]); }
 
   const dlgName = h('b');
   const dlgRole = h('span');
@@ -204,7 +215,7 @@ export function createUI(bus, options = {}) {
   const map = createMap(canvas);
   const panels = { log: logPanel, map: mapPanel };
 
-  const qualityGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Grafik' }, QUALITY.map(([id, label]) => btn(label, () => setSettings({ quality: id }))));
+  const qualityGroup = segmentQuality();
   const muteBtn = btn('', () => setSettings({ muted: !settings.muted }));
   const musicBtn = btn('', () => setSettings({ music: !settings.music }));
   const pauseMenu = h('div', { class: 'stack' });
@@ -222,7 +233,7 @@ export function createUI(bus, options = {}) {
 
   // The opening: black bars, captions, the title. Any of the usual keys skips it.
   const capText = h('p'), capSmall = h('small'), caption = h('div', { class: 'caption', role: 'status' }, capSmall, capText);
-  const bigTitle = h('div', { class: 'big-title' }, h('b', {}, 'CQ Blackout'), h('span', {}, 'Funk, bis die Lichter wieder angehen'));
+  const bigTitle = h('div', { class: 'big-title' }, wordmark('b', 'huge'), h('span', {}, 'Funk, bis die Lichter wieder angehen'));
   const cinema = h('div', { class: 'cinema', hidden: true }, h('i', { class: 'blackness' }), caption, bigTitle, btn([ 'Überspringen ', h('kbd', {}, 'Leertaste') ], () => bus.emit('ui:skip', {}), 'skip-cinema'));
   const showCinema = (on) => { st.cinema = on; cinema.hidden = !on; sync(); };
   const veil = h('div', { class: 'veil', role: 'status' });
@@ -277,12 +288,12 @@ export function createUI(bus, options = {}) {
     bus.emit('ui:pause', { on: value });
   }
   function renderSettings() {
-    [...qualityGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(QUALITY[i][0] === settings.quality)));
+    for (const g of [qualityGroup, titleQuality]) [...g.children].forEach((b, i) => b.setAttribute('aria-pressed', String(QUALITY[i][0] === settings.quality)));
     [...operatorGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(OPERATORS)[i] === settings.operator)));
     [...seasonGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(SEASONS)[i] === settings.season)));
     [...weatherGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(weatherChoices(settings.season)[i]?.[0] === settings.weather)));
-    muteBtn.textContent = settings.muted ? 'Ton einschalten' : 'Ton ausschalten';
-    musicBtn.textContent = settings.music ? 'Musik ausschalten' : 'Musik einschalten';
+    for (const b of [muteBtn, titleMute]) b.textContent = settings.muted ? 'Ton einschalten' : 'Ton ausschalten';
+    for (const b of [musicBtn, titleMusic]) b.textContent = settings.music ? 'Musik ausschalten' : 'Musik einschalten';
   }
   function setSettings(change) { Object.assign(settings, change); renderSettings(); bus.emit('settings', { ...settings }); }
   function clearGame() {
@@ -439,7 +450,8 @@ export function createUI(bus, options = {}) {
         const sheet = [titleCredits, pauseCredits, endCredits].find((s) => !s.hidden && s.offsetParent !== null);
         if (sheet) sheet.querySelector('.close').click();
         else if (st.cinema) bus.emit('ui:skip', {});
-        else if (st.title || st.end) break;
+        else if (st.title) { if (page !== 'home') showPage('home'); break; }
+        else if (st.end) break;
         else if (st.pause) setPause(false);
         else if (st.open) toggle(st.open);
         else if (st.radioOpen && !st.story) toggleRadio(false);
@@ -556,17 +568,20 @@ export function createUI(bus, options = {}) {
     setLoading(progress, text) {
       const busy = progress < 1;
       const wasBusy = startBtn.disabled;
-      startBtn.disabled = continueBtn.disabled = busy;
+      startBtn.disabled = continueBtn.disabled = busy; title.classList.toggle('loading', busy); title.style.setProperty('--done', progress);
       if (wasBusy && !busy && st.title && titleCredits.hidden) focusFirst(title);
       loadText.hidden = !busy && !text;
       loadText.textContent = text ?? `Die Stadt wird geladen, ${Math.round(progress * 100)} %`;
     },
-    setCanContinue(v) { continueBtn.hidden = !v; startBtn.classList.toggle('primary', !v); startBtn.textContent = v ? 'Neu beginnen' : 'Spiel starten'; },
-    showTitle() { clearGame(); st.title = true; st.started = false; sync(); focusFirst(title); },
+    setCanContinue(v) { continueBtn.hidden = !v; newBtn.classList.toggle('primary', !v); },
+    showTitle() { clearGame(); st.title = true; st.started = false; sync(); showPage('home'); },
+    get titlePage() { return page; },
     get blocked() { return blocked(); },
     dispose() { input.dispose(); press(false); offs.forEach((f) => f()); root.remove(); },
   };
   ui.setCanContinue(!!options.canContinue);
+  { let was = 'home'; try { was = sessionStorage.getItem('cq-page') ?? 'home'; } catch { /* private window */ } showPage(pages[was] ? was : 'home', false); }
+  for (const type of ['pointerdown', 'keydown']) title.addEventListener(type, () => bus.emit('ui:awake', {}), { once: true });
   setBattery(100);
   renderSettings();
   sync();

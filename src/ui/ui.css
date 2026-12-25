@@ -120,19 +120,48 @@
 .cq-ui .credits { padding: 0 18px 20px; display: grid; gap: 8px; user-select: text; -webkit-user-select: text; }
 .cq-ui .credits h3 { margin-top: 10px; }
 
-.cq-ui .title { background: linear-gradient(90deg, #0d1113f2 0%, #0d1113c7 45%, #0d111333 100%); align-items: flex-end; }
-.cq-ui .title-inner { width: 100%; max-width: 640px; max-height: 100%; overflow-y: auto; padding: 4px clamp(4px, 4vw, 48px) clamp(8px, 6vh, 56px); }
-.cq-ui .title h1 { font-size: clamp(42px, 11vw, 76px); line-height: 1; letter-spacing: -.025em; font-weight: 700; text-wrap: balance; }
-.cq-ui .tagline { font-size: 19px; margin: 12px 0 28px; }
-.cq-ui .title .stack { max-width: 320px; }
-.cq-ui .setup { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; max-width: 480px; margin-top: 18px; }
-.cq-ui .setup > span { color: var(--muted); }
-.cq-ui .setup .segment button { padding: 8px 4px; font-size: .9rem; }
-.cq-ui .load { margin: -12px 0 14px; color: var(--muted); }
-.cq-ui .morse { display: flex; gap: 22px; margin-bottom: 20px; }
+/* Title */
+@font-face { font-family: 'CQ Schild'; src: url('./font/barlow-condensed-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'CQ Schild'; src: url('./font/barlow-condensed-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+.cq-ui .title { background: linear-gradient(90deg, #060809e6 0%, #0608099c 34%, #06080900 72%), linear-gradient(0deg, #060809b3 0%, #06080900 34%); align-items: center; }
+.cq-ui .title-inner { width: 100%; max-height: 100%; overflow-y: auto; scrollbar-width: none; padding: 8px clamp(8px, 6vw, 110px); }
+.cq-ui .wordmark { display: flex; flex-wrap: wrap; gap: 0 .2em; font: 700 clamp(64px, 11.5vw, 168px)/.86 'CQ Schild', 'Arial Narrow', system-ui, sans-serif; letter-spacing: -.012em; }
+.cq-ui .wordmark i { font-style: normal; }
+.cq-ui .wordmark .lit { color: #ffb44a; text-shadow: 0 0 .06em #ff9a2a80, 0 0 .4em #ff8a1a59; }
+.cq-ui .wordmark .dark { color: #f1ede4; text-shadow: 0 0 .25em #cfe0ff2e; }
+.cq-ui .tagline { font: 600 clamp(18px, 1.75vw, 25px)/1.2 'CQ Schild', system-ui, sans-serif; letter-spacing: .02em; margin: 16px 0 clamp(18px, 4.6vh, 44px); color: #d5d1c6; }
+.cq-ui .morse { display: flex; gap: 22px; margin-bottom: 18px; }
 .cq-ui .morse span { display: flex; gap: 6px; }
-.cq-ui .morse i { height: 7px; border-radius: 4px; background: var(--accent); }
-.cq-ui .dah { width: 26px; } .cq-ui .dit { width: 7px; }
+.cq-ui .morse i { height: 6px; border-radius: 3px; background: #ffb44a; opacity: .3; }
+.cq-ui .dah { width: 26px; } .cq-ui .dit { width: 6px; }
+.cq-ui .menu { display: grid; justify-items: start; gap: 2px; }
+.cq-ui .menu button { position: relative; min-height: 50px; padding: 5px 20px 5px 0; text-align: left; font: 600 clamp(25px, 2.3vw, 34px)/1.1 'CQ Schild', system-ui, sans-serif; color: #c9c6bd; background: none; border: 0; border-radius: 0; text-shadow: 0 1px 12px #000; }
+.cq-ui .menu button::before { content: ''; position: absolute; left: 0; top: 50%; width: 5px; height: 26px; margin-top: -13px; background: #ffb44a; box-shadow: 0 0 14px #ff9a2a; transform: scaleY(0); }
+.cq-ui .menu button:is(:hover, :focus-visible) { color: #fff; background: none; padding-left: 20px; padding-right: 0; outline: none; }
+.cq-ui .menu button:is(:hover, :focus-visible)::before { transform: none; }
+.cq-ui .menu:hover button:focus-visible:not(:hover) { padding: 5px 20px 5px 0; color: #c9c6bd; } .cq-ui .menu:hover button:focus-visible:not(:hover)::before { transform: scaleY(0); }
+.cq-ui .menu button.primary { color: #fff; background: none; }
+.cq-ui .menu button:disabled { opacity: .45; }
+.cq-ui .menu small { display: block; font: 400 15px/1.3 system-ui, sans-serif; color: #b9b8b1; }
+.cq-ui .title:not([data-page='home']) .wordmark { font-size: clamp(40px, 5.4vw, 76px); }
+.cq-ui .title:not([data-page='home']) :is(.morse, .tagline) { display: none; }
+.cq-ui .page { margin-top: clamp(14px, 3vh, 30px); max-width: 590px; }
+.cq-ui .setup { display: grid; gap: 7px; }
+.cq-ui .setup > span { font: 600 19px/1.2 'CQ Schild', system-ui, sans-serif; color: #d5d1c6; }
+.cq-ui .setup .segment { margin-bottom: 11px; }
+.cq-ui .setup .segment button { padding: 9px 6px; font-size: .94rem; background: #11171ac7; border-color: #ffffff24; }
+.cq-ui .setup .segment button:hover { background: #26303499; }
+.cq-ui .setup .segment button[aria-pressed='true'] { background: #ffb44a26; border-color: #ffb44a; color: #fff; }
+.cq-ui .setup .segment:has(small) button { padding: 13px 14px; text-align: left; font-weight: 650; }
+.cq-ui .setup .segment small { font-size: 14px; margin-top: 2px; color: #c1c0b8; }
+.cq-ui .go { display: flex; gap: 8px; margin-top: 8px; }
+.cq-ui .go button { min-height: 54px; padding: 8px 22px; font: 600 22px/1 'CQ Schild', system-ui, sans-serif; }
+.cq-ui .go .primary { min-width: 220px; background: #ffb44a; border-color: #ffb44a; }
+.cq-ui .go .back:not(.primary) { background: none; border-color: #ffffff40; }
+.cq-ui .load { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 clamp(8px, 6vw, 110px) calc(var(--b) + 14px); color: #c9c6bd; font-variant-numeric: tabular-nums; }
+.cq-ui .title.loading::after { content: ''; position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: #ffb44a; transform-origin: 0 50%; transform: scaleX(var(--done, 0)); transition: transform .3s; }
+.cq-ui .title.loading { background-color: #07090a; }
+.cq-ui .title.loading .legal { visibility: hidden; }
 
 .cq-ui .dialog { align-items: flex-end; justify-content: center; }
 .cq-ui .dialog .box { max-width: 680px; padding: 14px 18px 16px; background: #1e2427f7; margin-bottom: clamp(0px, 3vh, 28px); overflow-y: auto; }
@@ -196,11 +225,12 @@
 .cq-ui .closing { font-weight: 600; }
 
 @media (max-width: 640px) {
-  .cq-ui .setup { grid-template-columns: 1fr; gap: 4px; }
   .cq-ui .setup .segment { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); margin-bottom: 6px; }
   .cq-ui .setup .segment:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr; }
-  .cq-ui .title { background: linear-gradient(0deg, #0d1113f2 0%, #0d1113c7 55%, #0d111340 100%); }
-  .cq-ui .title .stack { max-width: none; }
+  .cq-ui .title { background: linear-gradient(0deg, #060809f2 0%, #060809b8 46%, #06080900 82%); align-items: flex-end; }
+  .cq-ui .title-inner { padding: 8px 10px 10px; }
+  .cq-ui .title[data-page='home'] .wordmark { font-size: min(25.5vw, 116px); }
+  .cq-ui .go .primary { flex: 1; min-width: 0; }
   .cq-ui .status { left: var(--l); flex-direction: row; justify-content: space-between; align-items: center; }
   .cq-ui .gauges { padding: 8px 12px; gap: 10px; min-height: 48px; }
   .cq-ui .battery { font-size: 13px; }
@@ -220,11 +250,19 @@
 }
 @media (max-height: 480px) {
   .cq-ui .title { align-items: center; }
-  .cq-ui .title-inner { max-width: none; padding: 4px 24px; }
-  .cq-ui .title h1 { font-size: 46px; }
-  .cq-ui .morse { margin-bottom: 12px; }
-  .cq-ui .tagline { margin: 6px 0 16px; }
-  .cq-ui .title .stack { grid-auto-flow: column; justify-content: start; max-width: none; }
+  .cq-ui .title-inner { padding: 4px 24px; }
+  .cq-ui .title[data-page='home'] .wordmark { font-size: 76px; }
+  .cq-ui .title:not([data-page='home']) :is(.wordmark, .legal) { display: none; }
+  .cq-ui .morse { margin-bottom: 10px; }
+  .cq-ui .tagline { margin: 6px 0 10px; }
+  .cq-ui .menu button { min-height: 44px; font-size: 24px; }
+  .cq-ui .menu small { display: none; }
+  .cq-ui .title .page { margin: 0; max-width: 620px; }
+  .cq-ui .title .setup { grid-template-columns: auto 1fr; gap: 7px 14px; align-items: center; }
+  .cq-ui .setup .segment { margin: 0; }
+  .cq-ui .setup .segment:has(small) button { padding: 6px 12px; }
+  .cq-ui .go { margin-top: 10px; }
+  .cq-ui .go button { min-height: 48px; }
   .cq-ui .box > header { min-height: 48px; padding: 4px 18px; }
   .cq-ui .box > footer { padding: 6px 18px; }
   .cq-ui .dialog .line { min-height: 0; font-size: 17px; margin-bottom: 10px; }
@@ -268,6 +306,19 @@
   .cq-ui button { transition: background-color .12s; }
   .cq-ui .icon-arrow { transition: transform .12s linear; }
   .cq-ui .toast { animation: cq-in .18s ease-out; }
+  .cq-ui .menu button { transition: padding .16s ease-out, color .12s; } .cq-ui .menu button::before { transition: transform .16s ease-out; }
+  .cq-ui .morse i { animation: cq-dah 5.2s linear calc(var(--at) * .13s) infinite; } .cq-ui .morse .dit { animation-name: cq-dit; }
+  .cq-ui .wordmark .lit i { animation: cq-c 5.2s linear infinite; } .cq-ui .wordmark .lit i + i { animation-name: cq-q; }
+  .cq-ui .wordmark .dark i:nth-child(3) { animation: cq-flicker 9s linear 2s infinite; } .cq-ui .wordmark .dark i:nth-child(6) { animation: cq-flicker 13s linear 5s infinite; } .cq-ui .wordmark .dark i:nth-child(8) { animation: cq-flicker 17s linear 1s infinite; }
+  .cq-ui .big-title .wordmark i { animation: none !important; } .cq-ui .big-title.on .wordmark .dark i { animation: cq-strike 1.5s linear calc(var(--n) * .11s) both !important; }
+  .cq-ui .page:not([hidden]), .cq-ui .menu:not([hidden]) { animation: cq-page .28s ease-out; }
+  @keyframes cq-page { from { opacity: 0; transform: translateX(-14px); } }
+  @keyframes cq-dah { 0%, 7.4% { opacity: 1; box-shadow: 0 0 12px #ff9a2a; } 7.6%, 100% { opacity: .3; box-shadow: none; } }
+  @keyframes cq-dit { 0%, 2.4% { opacity: 1; box-shadow: 0 0 12px #ff9a2a; } 2.6%, 100% { opacity: .3; box-shadow: none; } }
+  @keyframes cq-c { 0%, 27% { filter: brightness(1.25); } 30%, 100% { filter: brightness(.8); } }
+  @keyframes cq-q { 0%, 34% { filter: brightness(.8); } 35%, 67% { filter: brightness(1.25); } 70%, 100% { filter: brightness(.8); } }
+  @keyframes cq-flicker { 0%, 90% { opacity: 1; } 90.5% { opacity: .2; } 91.4% { opacity: .9; } 92% { opacity: .12; } 95.5% { opacity: .12; } 96% { opacity: .8; } 96.6% { opacity: .25; } 97.4%, 100% { opacity: 1; } }
+  @keyframes cq-strike { 0% { opacity: 0; } 8% { opacity: 1; } 12% { opacity: .1; } 30% { opacity: .1; } 34% { opacity: 1; } 38% { opacity: .3; } 48%, 100% { opacity: 1; } }
   @keyframes cq-in { from { opacity: 0; transform: translateY(-6px); } }
 }
 
@@ -287,12 +338,12 @@
 .cq-ui .caption p { font-size: clamp(20px, 2.6vw, 34px); line-height: 1.3; font-weight: 550; text-wrap: balance; }
 .cq-ui .caption small { display: block; font-size: clamp(14px, 1.4vw, 18px); color: #d9d4c8; }
 .cq-ui .caption.big { bottom: auto; top: 50%; transform: translateY(-50%); text-align: center; transition-duration: .08s; }
-.cq-ui .caption.big p { font-size: clamp(38px, 7vw, 92px); font-weight: 700; letter-spacing: -.02em; }
+.cq-ui .caption.big p { font: 700 clamp(56px, 11vw, 170px)/1 'CQ Schild', system-ui, sans-serif; letter-spacing: -.01em; }
 .cq-ui .caption.call { text-align: center; }
 .cq-ui .caption.call small { color: var(--accent); }
 .cq-ui .big-title { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; background: #000a; opacity: 0; transition: opacity 1s; }
 .cq-ui .big-title.on { opacity: 1; transition-duration: .06s; }
-.cq-ui .big-title b { font-size: clamp(48px, 12vw, 168px); line-height: 1; letter-spacing: -.03em; font-weight: 700; }
-.cq-ui .big-title span { font-size: clamp(16px, 2vw, 26px); }
+.cq-ui .wordmark.huge { font-size: clamp(74px, 17vw, 300px); justify-content: center; }
+.cq-ui .big-title > span { font: 600 clamp(19px, 2.4vw, 36px)/1.2 'CQ Schild', system-ui, sans-serif; letter-spacing: .02em; }
 .cq-ui .skip-cinema { position: absolute; z-index: 1; right: max(var(--r), 16px); bottom: max(var(--b), 2.2%); min-height: 44px; font-size: 15px; background: #14181ab0; border-color: transparent; }
 @media (max-width: 384px) { .cq-ui .battery:not(.low) { display: none; } .cq-ui .gauges { gap: 10px; } }

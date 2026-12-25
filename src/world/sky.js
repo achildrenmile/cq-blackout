@@ -1,3 +1,4 @@
+import { raw } from '../core/post.js';
 import { climate } from '../core/climate.js';
 import { air } from '../core/weather.js';
 import * as THREE from 'three';
@@ -6,6 +7,7 @@ import { NOISE_GLSL } from './glsl.js';
 import { lampLight, lampColor } from './look-air.js';
 const BASE = import.meta.env.BASE_URL;
 export const MOON_DIR = new THREE.Vector3(0.45, 0.52, 0.62).normalize(); // south-east, over the Karawanken
+const SIDE = new THREE.Vector3(0, 1, 0).cross(MOON_DIR).normalize(), UPWARD = MOON_DIR.clone().cross(SIDE); // the axes of the shadow map
 const HAZE = new THREE.Color(0x1a212d), NIGHT = new THREE.Color(0x1a212d), MIST = new THREE.Color(0x3a434f); // mist catches the light
 const lerp = (a, b, k) => a + (b - a) * k;
 const SNOWLINE = { winter: [900, 1550], spring: [1500, 2100], summer: [3500, 4000], autumn: [1900, 2500] };
@@ -20,7 +22,7 @@ export function createSky(ctx) {
   const hemi = new THREE.HemisphereLight(0x8b99b0, climate.snow ? 0x3f444a : 0x262a26, climate.snow ? 0.8 : 1.5); scene.add(hemi);
   const moon = new THREE.DirectionalLight(0xc6d3ea, 1.75);
   moon.castShadow = quality.shadows;
-  if (quality.shadows) { moon.shadow.mapSize.setScalar(2048); const c = moon.shadow.camera; c.left = c.bottom = -70; c.right = c.top = 70; c.near = 10; c.far = 420; moon.shadow.bias = -0.0006; moon.shadow.normalBias = 0.35; }
+  if (quality.shadows) { moon.shadow.mapSize.setScalar(2048); const c = moon.shadow.camera; c.left = c.bottom = -70; c.right = c.top = 70; c.near = 10; c.far = 420; moon.shadow.bias = -0.0006; moon.shadow.normalBias = 0.07; }
   scene.add(moon, moon.target);
 
   // Backdrop scene, drawn first with its own depth range: sky dome, stars, real mountains.
@@ -51,7 +53,7 @@ export function createSky(ctx) {
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setAttribute('tone', new THREE.Float32BufferAttribute(sc, 3));
   const stars = new THREE.Points(sg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { px: { value: 1 }, cover, veil: { value: 0 } },
     vertexShader: `attribute vec3 tone; uniform float px, veil; varying vec3 c; ${CLOUDS} void main(){ vec3 n = normalize(position); c = tone * (1.0 - veil) * (1.0 - cloudAt(n)) * smoothstep(0.03, 0.30, n.y); gl_PointSize = px * (1.0 + 0.9 * tone.g); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: 'varying vec3 c; void main(){ gl_FragColor = vec4(c * 1.15, 1.0); }' })); back.add(stars);
+    fragmentShader: 'varying vec3 c; void main(){ gl_FragColor = vec4(c * 1.15, 1.0); ' + raw() + ' }' })); back.add(stars);
   let base = 1; // light of the open sky, before the weather
   { // The clouds are painted twice into cube maps, broken and closed; the dome then only blends them. On high the sky also lights and mirrors.
     const r = ctx.renderer, old = r.toneMapping, high = quality.name === 'high'; r.toneMapping = THREE.NoToneMapping; stars.visible = false;
@@ -103,7 +105,7 @@ export function createSky(ctx) {
         c = vec3(0.32, 0.37, 0.45); for (int i = 0; i < 5; i++) { vec3 q = lampLight[i].xyz - p; c += lampColor[i] * lampLight[i].w / (3.0 + dot(q, q)); }
         vec3 e = p - eye; float l = length(e); c += vec3(1.0, 0.93, 0.82) * smoothstep(0.80, 0.97, dot(e / l, look)) * 2.4 / (1.0 + l * l * 0.35);
         a = smoothstep(0.5, 2.0, d) * (1.0 - smoothstep(14.0, 22.0, d)); float s = px * (13.0 + 14.0 * position.y) / d; a *= min(1.0, s); { vec2 q = p.xz - shelter.xy; q = vec2(q.x * shelter.z - q.y * shelter.w, q.x * shelter.w + q.y * shelter.z); if (abs(q.x) < 11.4 && q.y < 0.05 && q.y > -13.9) a = 0.0; } gl_PointSize = clamp(s, 1.0, 8.0); gl_Position = projectionMatrix * v; }`,
-    fragmentShader: 'varying float a; varying vec3 c; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(min(c, vec3(1.0)), a * 0.8 * smoothstep(0.5, 0.1, r)); }',
+    fragmentShader: 'varying float a; varying vec3 c; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(min(c, vec3(1.0)), a * 0.8 * smoothstep(0.5, 0.1, r)); ' + raw() + ' }',
   }));
   flakes.frustumCulled = false; flakes.renderOrder = 5; if (climate.snow) scene.add(flakes);
 
@@ -119,7 +121,7 @@ export function createSky(ctx) {
           vec3 e = h - eye; float l = length(e); c += vec3(1.0, 0.93, 0.82) * smoothstep(0.80, 0.97, dot(e / l, look)) * 1.6 / (1.0 + l * l * 0.25);
           a = smoothstep(0.6, 2.0, l) * (1.0 - smoothstep(9.0, 15.0, l)) * (0.35 + 0.65 * end) * 0.55; { vec2 q = h.xz - shelter.xy; q = vec2(q.x * shelter.z - q.y * shelter.w, q.x * shelter.w + q.y * shelter.z); if (abs(q.x) < 11.4 && q.y < 0.05 && q.y > -13.9) a = 0.0; }
           gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
-      fragmentShader: 'varying vec3 c; varying float a; void main(){ gl_FragColor = vec4(min(c, vec3(1.0)) * a, 1.0); }' }));
+      fragmentShader: 'varying vec3 c; varying float a; void main(){ gl_FragColor = vec4(min(c, vec3(1.0)) * a, 1.0); ' + raw() + ' }' }));
     rain.frustumCulled = false; rain.renderOrder = 5; scene.add(rain);
   }
   // Lightning far away: a soft double flash over everything, thunder some seconds later.
@@ -143,8 +145,8 @@ export function createSky(ctx) {
     },
     update(dt, t, p) {
       // Snap to texels so shadows do not shimmer while walking.
-      const s = 140 / 2048 * 8, x = Math.round(p.x / s) * s, z = Math.round(p.z / s) * s;
-      moon.target.position.set(x, p.y, z); moon.position.set(x, p.y, z).addScaledVector(MOON_DIR, 200);
+      const s = 140 / 2048, a = SIDE.dot(p), b = UPWARD.dot(p);
+      moon.target.position.set(p.x, p.y, p.z).addScaledVector(SIDE, Math.round(a / s) * s - a).addScaledVector(UPWARD, Math.round(b / s) * s - b); moon.position.copy(moon.target.position).addScaledVector(MOON_DIR, 200);
       const u = flakes.material.uniforms; u.t.value = t; u.eye.value.copy(camera.position); u.px.value = ctx.renderer.getPixelRatio(); camera.getWorldDirection(u.look.value); u.look.value.y -= .1;
       const k = air.cloud, wet = air.fall, mist = Math.min(1, air.fog); this.live(k, wet, mist); u.fall.value += dt * (climate.snow ? 1 + air.wind : 1); u.slant.value = climate.snow ? 0 : 0.5 + air.wind * 2.9; u.drift.value += dt * (climate.snow ? 0.4 + air.wind * 2.4 : u.slant.value);
       if (climate.snow) flakes.geometry.setDrawRange(0, Math.round(N * wet)); else rain.geometry.setDrawRange(0, Math.round(rain.geometry.attributes.end.count / 2 * wet) * 2);
