@@ -177,19 +177,21 @@ export function createUI(bus, options = {}) {
   // The name: CQ is keyed in Morse code, the lamps of BLACKOUT flicker.
   const wordmark = (tag, cls = '') => h(tag, { class: `wordmark ${cls}`, 'aria-label': 'CQ Blackout' }, ...['CQ', 'BLACKOUT'].map((w, k) => h('span', { class: k ? 'dark' : 'lit', 'aria-hidden': 'true' }, [...w].map((c, n) => h('i', { style: `--n:${n}` }, c)))));
   const morse = h('div', { class: 'morse', 'aria-hidden': 'true' }, ...['-.-.', '--.-'].map((l, k) => { let at = k * 14; return h('span', {}, [...l].map((c) => { const i = h('i', { class: c === '-' ? 'dah' : 'dit', style: `--at:${at}` }); at += c === '-' ? 4 : 2; return i; })); }));
-  const startBtn = btn('Spiel starten', () => begin(false), 'primary');
-  const continueBtn = btn('Fortsetzen', () => begin(true), 'primary'), newBtn = btn('Neues Spiel', () => showPage('setup'), 'primary');
+  // While the world is still being built a start is only noted down: the button says so, a second press takes it back.
+  let loading = { on: false, done: 0 }, early = null;
+  const startBtn = btn('Spiel starten', () => start(false), 'primary');
+  const continueBtn = btn('Fortsetzen', () => start(true), 'primary'), newBtn = btn('Neues Spiel', () => showPage('setup'), 'primary');
   const loadText = h('p', { class: 'load', role: 'status', hidden: true });
   // Season and weather rebuild the world, so they can only be chosen here.
   const seasonGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Jahreszeit' }, Object.entries(SEASONS).map(([id, s]) => btn(s.label, () => rebuild({ season: id, weather: weatherChoices(id).some(([w]) => w === settings.weather) ? settings.weather : LIVE }))));
   const weatherGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wetter' }, weatherChoices(settings.season).map(([id, label]) => btn(label, () => rebuild({ weather: id }))));
-  const rebuild = (change) => { if (startBtn.disabled || Object.entries(change).every(([k, v]) => settings[k] === v)) return; ui.setLoading(0); setSettings(change); };
+  const rebuild = (change) => { if (Object.entries(change).every(([k, v]) => settings[k] === v)) return; ui.setLoading(0); setSettings(change); };
   // Who you are changes the story from the next start on, not the world.
   const operatorGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wer funkt' }, Object.entries(OPERATORS).map(([id, o]) => btn(h('span', {}, o.label, h('small', {}, o.sub)), () => setSettings({ operator: id }))));
   const setup = h('div', { class: 'setup' }, h('span', {}, 'Du funkst'), operatorGroup, h('span', {}, 'Jahreszeit'), seasonGroup, h('span', {}, 'Wetter'), weatherGroup);
   const titleQuality = segmentQuality(), titleMute = btn('', () => setSettings({ muted: !settings.muted })), titleMusic = btn('', () => setSettings({ music: !settings.music }));
   const titleCredits = h('div', { class: 'sheet', hidden: true });
-  const back = () => btn('Zurück', () => showPage('home'), 'back');
+  const back = () => btn('Zurück', () => { early = null; showLoading(); showPage('home'); }, 'back');
   const pages = {
     home: h('nav', { class: 'menu', 'aria-label': 'Menü' }, continueBtn, newBtn, btn('Einstellungen', () => showPage('options')), btn('Quellen und Hinweise', () => showCredits(titleCredits))),
     setup: h('div', { class: 'page', hidden: true }, setup, h('div', { class: 'go' }, startBtn, back())),
@@ -303,6 +305,12 @@ export function createUI(bus, options = {}) {
     logEmpty.hidden = false;
     objective.hidden = true;
     toggleRadio(false);
+  }
+  function start(resume) { if (!loading.on) begin(resume); else { early = early === null ? resume : null; showLoading(); } }
+  function showLoading(text) {
+    const { on, done } = loading, wait = on && early !== null, of = `${Math.round(done * 100)} %`; title.classList.toggle('loading', on); title.classList.toggle('waiting', wait); title.style.setProperty('--done', done);
+    startBtn.textContent = wait && !early ? `Startet gleich, ${of}` : 'Spiel starten'; continueBtn.textContent = wait && early ? `Geht gleich weiter, ${of}` : 'Fortsetzen';
+    loadText.hidden = !on && !text; loadText.textContent = text ?? (wait ? `Es geht von selbst los, sobald die Stadt steht: ${of}` : `Die Stadt wird aufgebaut, ${of}`);
   }
   function begin(resume) {
     clearGame();
@@ -451,7 +459,7 @@ export function createUI(bus, options = {}) {
         const sheet = [titleCredits, pauseCredits, endCredits].find((s) => !s.hidden && s.offsetParent !== null);
         if (sheet) sheet.querySelector('.close').click();
         else if (st.cinema) bus.emit('ui:skip', {});
-        else if (st.title) { if (page !== 'home') showPage('home'); break; }
+        else if (st.title) { if (page !== 'home') { early = null; showLoading(); showPage('home'); } break; }
         else if (st.end) break;
         else if (st.pause) setPause(false);
         else if (st.open) toggle(st.open);
@@ -565,14 +573,10 @@ export function createUI(bus, options = {}) {
       veil.textContent = text; veil.classList.add('on'); input.reset();
       setTimeout(() => { change(); setTimeout(() => veil.classList.remove('on'), 900); }, 450);
     },
-    /** progress 0..1 disables the start button until 1; text is shown below the title. */
+    /** progress 0..1: before 1 a start waits for the world. With text the loading has failed, the text says why. */
     setLoading(progress, text) {
-      const busy = progress < 1;
-      const wasBusy = startBtn.disabled;
-      startBtn.disabled = continueBtn.disabled = busy; title.classList.toggle('loading', busy); title.style.setProperty('--done', progress);
-      if (wasBusy && !busy && st.title && titleCredits.hidden) focusFirst(title);
-      loadText.hidden = !busy && !text;
-      loadText.textContent = text ?? `Die Stadt wird geladen, ${Math.round(progress * 100)} %`;
+      loading = { on: progress < 1, done: progress }; startBtn.disabled = continueBtn.disabled = !!text; if (text) early = null;
+      showLoading(text); if (!loading.on && early !== null && st.title) { const resume = early; early = null; begin(resume); }
     },
     setCanContinue(v) { continueBtn.hidden = !v; newBtn.classList.toggle('primary', !v); },
     showTitle() { clearGame(); st.title = true; st.started = false; sync(); showPage('home'); },

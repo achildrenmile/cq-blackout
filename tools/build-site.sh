@@ -16,7 +16,10 @@ assert len(js) == 1 and len(css) == 1, f'expected one script and one style: {js}
 code = js[0].read_text()
 for f in sorted(p for p in tmp.rglob('*') if p.is_file() and p.parent != tmp):
     shutil.copy(f, out / '-'.join(f.relative_to(tmp).parts))
-code = re.sub(r'\bdata/(?=[\w$]+\.(?:bin|png|jpg|webp|avif))', 'data-', code).replace('models/people/', 'models-people-')
+flat = lambda text: re.sub(r'\bdata/(?=[\w$]+\.(?:bin|png|jpg|webp|avif))', 'data-', text).replace('models/people/', 'models-people-')
+code, html = flat(code), flat(html) # the head of the page asks for the same files
+missing = [f for f in re.findall(r"'(data-[\w.]+)'", html) if not (out / f).exists()]
+assert 'data-city.bin' in html and not missing, f'files asked for in the head: {missing}'
 code, voices = re.subn(r'\bvoice/(?=\$\{)', 'voice-', code)
 code, tunes = re.subn(r'\bmusic/(?=\$\{)', 'music-', code)
 assert tunes == 1, 'path of the music files not found'
@@ -24,8 +27,10 @@ assert voices == 1, 'path of the voice files not found'
 code = re.sub(r'</(?=script)', r'<\\/', code, flags=re.I).replace('<!--', r'<\!--')
 style = re.sub(r'url\(([^)]+\.woff2)\)', lambda m: 'url(data:font/woff2;base64,' + base64.b64encode((tmp / Path(m[1].strip('"\'')).name).read_bytes()).decode() + ')', css[0].read_text())
 html, a = re.subn(r'<script type="module"[^>]*></script>', '', html)
+at_mark = '<script>{\n// The parser comes here' # the script goes before the list of files that follows
 html, b = re.subn(r'<link rel="stylesheet"[^>]*>', lambda m: '<style>' + style + '</style>', html)
-assert a == b == 1
-(out / 'index.html').write_text(html.replace('</body>', '<script type="module">' + code + '</script></body>'))
+assert a == b == 1 and html.count(at_mark) == 1
+at = html.index(at_mark)
+(out / 'index.html').write_text(html[:at] + '<script type="module">' + code + '</script>' + html[at:])
 PY
 ls -la "$out"

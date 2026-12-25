@@ -6,7 +6,30 @@
 <meta name="theme-color" content="#0b1118">
 <title>CQ Blackout</title>
 <meta name="description" content="Auenbruck ohne Strom, ohne Handy, ohne Internet. Ein 3D-Funkabenteuer im Browser.">
-<style>html,body{margin:0;height:100%;background:#0b1118;overflow:hidden;touch-action:none}canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}</style>
+<style>html,body{margin:0;height:100%;background:#0b1118;overflow:hidden;touch-action:none}canvas#view,#poster{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#poster{background:#07090a;pointer-events:none;transition:opacity .9s}#poster img{width:100%;height:100%;object-fit:cover}</style>
+<script>
+// The world's files are asked for before the game runs. Paths are full literals, tools/build-site.sh rewrites them by text.
+// This list and what the game loads must match: src/core/quality.js, look-materials.js, src/people. A miss costs time, never the game.
+var early = {}, ask = (priority, list) => { for (const f of list) (early[f] = fetch(f, { priority }).then((r) => (r.ok ? f.endsWith('.bin') ? r.arrayBuffer() : r.blob() : Promise.reject(r.status)))).catch(() => {}); }; // src/core/files.js takes them from here and asks again for what failed
+var askPicture = (href) => document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href, fetchPriority: 'high' }));
+ask('high', ['data/terrain.bin']); askPicture('data/landcover.png'); // small ones that are needed first; the page itself brings the menu and must not wait
+</script>
 </head>
-<body><canvas id="view"></canvas><script type="module" src="/src/main.js"></script></body>
+<body><canvas id="view"></canvas><div id="poster"></div>
+<script>{ // A still of the first picture, until the world itself is there (core/poster.js): the one from the last visit, else the one that comes with the game
+let set = {}, view = {}; try { set = JSON.parse(localStorage.getItem('cq-settings')) ?? {}; view = JSON.parse(localStorage.getItem('cq-view')) ?? {}; } catch { /* first visit */ }
+const q = new URLSearchParams(location.search), season = q.get('season') ?? set.season ?? 'winter', shape = innerWidth > innerHeight ? 'wide' : 'tall', url = view.key === `${season} ${shape}` ? view.src : { winter: 'data/title_winter.avif', spring: 'data/title_spring.avif', summer: 'data/title_summer.avif', autumn: 'data/title_autumn.avif' }[season];
+if (url) document.getElementById('poster').append(Object.assign(new Image(), { alt: '', src: url, onerror() { this.remove(); } }));
+}</script>
+<script type="module" src="/src/main.js"></script>
+<script>{
+// The parser comes here when the page with the game in it has arrived: now the whole line is free for the world.
+const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) ?? {}; } catch { return {}; } }, want = [new URLSearchParams(location.search).get('q'), read('cq-settings').quality].find((v) => ['low', 'medium', 'high'].includes(v));
+const low = want ? want === 'low' : matchMedia('(pointer: coarse)').matches;
+ask('high', ['data/city.bin']); askPicture('data/tx_twigs.webp');
+ask('auto', low ? ['data/tx_trod_s.avif', 'data/tx_tracks_s.avif', 'data/tx_snow_s.avif', 'data/tx_asphalt_s.avif', 'data/tx_plaster_s.avif', 'data/tx_roof_s.avif', 'data/tx_planks_s.avif']
+  : ['data/tx_trod.avif', 'data/tx_tracks.avif', 'data/tx_snow.avif', 'data/tx_asphalt.avif', 'data/tx_plaster.avif', 'data/tx_roof.avif', 'data/tx_planks.avif']);
+ask('auto', ['data/tx_paint.avif', 'models/people/anims.bin', 'data/interior.bin', 'data/far.bin', 'data/tx_cloth.avif']);
+ask('low', ['resident', 'helper', 'man1', 'man3', 'woman2', 'police', 'woman1', ...(low ? [] : ['man2']), 'man4', 'dispatcher'].flatMap((n) => [`models/people/${n}.bin`, `models/people/${n}.webp`]));
+}</script></body>
 </html>

@@ -1,4 +1,6 @@
 import { createPost, useHdr } from './core/post.js';
+import { reveal } from './core/poster.js';
+import { compileAhead, warmUp } from './core/warm.js';
 import * as THREE from 'three';
 import { createRng } from './core/rng.js';
 import { createBus } from './core/bus.js';
@@ -55,13 +57,22 @@ const ui = createUI(bus, { path: () => routeOnMap(), quality: quality.name, mute
 bus.on('settings', (s) => { operator = operatorOf(s.operator); store.set('settings', s); }); // from the start: the menu works while the city loads
 ui.setLoading(0);
 
-const mark = params.has('test') ? (n) => console.log('boot', n, Math.round(performance.now())) : () => {};
+const mark = (n) => performance.mark(n), test = params.has('test');
+const breathe = () => new Promise((go) => setTimeout(go)); // lets the menu react between two pieces of work
+const audio = createAudio(), music = createMusic(bus, audio); audio.setMuted(!!prefs.muted); music.set(prefs.music !== false);
+let playing = false, opening = null, save = () => {};
+bus.on('ui:awake', () => { audio.unlock(); if (!playing && !opening?.active) music.bed('dark', 0.34, 4); }); // the first touch on the title: browsers allow sound from here on
+bus.on('settings', (s) => {
+  audio.setMuted(s.muted); music.set(s.music !== false);
+  if (s.quality !== quality.name || s.season !== climate.season || s.weather !== climate.weather) { save(); for (const k of ['q', 'season', 'weather', 'operator']) params.delete(k); location.href = location.pathname + (params.size ? '?' + params : ''); }
+});
 async function boot() {
+  await new Promise((go) => { requestAnimationFrame(() => setTimeout(go)); setTimeout(go, 120); }); // the menu is on the screen first
   const canvas = document.getElementById('view');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   useHdr(quality.name !== 'low'); const post = createPost(renderer, quality);
   let ratio = Math.min(devicePixelRatio, quality.pixelRatio, Math.max(1, Math.sqrt(4.2e6 / (innerWidth * innerHeight)))); renderer.setPixelRatio(ratio);
-  renderer.toneMapping = THREE.CustomToneMapping; renderer.toneMappingExposure = 1.15; renderer.autoClear = false; renderer.info.autoReset = false;
+  renderer.toneMapping = THREE.CustomToneMapping; renderer.toneMappingExposure = 1.15; renderer.autoClear = false; renderer.debug.checkShaderErrors = test; /* asking for the logs makes the page wait for every shader */ renderer.info.autoReset = false;
   renderer.shadowMap.enabled = quality.shadows; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(68, 1, 0.12, 6000), ctx = { scene, camera, renderer, quality, bus, rng: createRng(7) };
   const resize = () => { renderer.setSize(innerWidth, innerHeight, false); post?.resize(); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 78 : 68; camera.updateProjectionMatrix(); };
@@ -73,14 +84,14 @@ async function boot() {
   const city = await loadCity(ctx, terrain); ui.setLoading(0.35);
   mark('city');
   const site = createSite(ctx, terrain, city), scenery = await createScene(ctx, { terrain, city, site }); ui.setLoading(0.5);
-  mark('scene');
+  mark('scene'); const tunes = music.preload(); // the world's files are here: now the music, so that an early start does not begin silent
   const look = createLook(ctx, { terrain, city, site, sky });
   const yard = createObstacles(site), player = createPlayer(ctx, { terrain: site.terrain, collide: (p, r) => site.collide(scenery.collide(site.inside > 0.3 ? p : yard.collide(p, r), r), r) }); // houses last: nothing pushes through a wall
   const hand = createHand(ctx, { player, site });
   const spots = { ...PLACES, leuchtturm: { ...PLACES.leuchtturm, x: site.front.x, z: site.front.z } }; // where people meet, not the middle of the house
   const start = site.world(0.2, 18.5), begin = () => player.place(start.x, start.z, site.yaw + 0.1);
   begin();
-  await city.prime(player.pos, (p) => ui.setLoading(0.5 + p * 0.5));
+  let ahead = false; await city.prime(player.pos, (p) => { ui.setLoading(0.5 + p * 0.3); if (!ahead) { ahead = true; compileAhead(renderer, scene, camera, post); } }); // the first houses are there, and with them every material
 
   mark('chunks');
   // Radio: real paths over the real terrain
@@ -89,18 +100,17 @@ async function boot() {
   net.addNode({ id: 'leitstelle', x: PLACES.leitstelle.x, z: PLACES.leitstelle.z, h: city.buildingHeightAt(PLACES.leitstelle.x, PLACES.leitstelle.z) + 8, modes: Object.keys(MODES) });
   const body = () => { const n = net.getNode('player'), p = site.inside > 0.5 ? site.door : player.pos; if (!n || Math.hypot(n.x - p.x, n.z - p.z) > 1.5) net.addNode({ id: 'player', x: p.x, z: p.z, h: 1.6, modes: Object.keys(MODES) }); };
   const story = createDay1({ bus, operator: () => operator, places: spots, spot: () => { const m = scenery.moser(); return m && { x: m.x, z: m.z }; }, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), hasFocus: () => !!focus(), helpReady: () => scenery.helpReady('insulin'), route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
-  const audio = createAudio(), sound = createRadioSound(bus, audio); audio.setMuted(!!prefs.muted);
+  const sound = createRadioSound(bus, audio);
   const voice = createVoice(bus, audio, { lines: LINES });
   const station = createStation({ bus, story, weather, air }); scenery.life.useStation(station);
-  const music = createMusic(bus, audio); music.set(prefs.music !== false);
   const outage = createOutage({ bus, sound: (what) => { if (dist(site.front) < 60) audio.genset(what); } });
   const fallen = createFallen(ctx, terrain), incidents = createIncidents({
     world: () => ({ outdoors: site.inside < 0.2, onHill: dist(PLACES.kogel) < 60, wayAhead: guide && way ? way.length : 0, fromHouse: dist(site.front), powered: !outage.on, busy: ui.blocked || moving }),
     act: { say: (text) => bus.emit('toast', { text }), weather: (what, seconds) => weather.burst(what, seconds), outage: () => outage.start(), branch() {
       const path = guide?.field.path(player.pos) ?? []; let far = 0; for (let i = 1; i < path.length; i++) { const [a, b] = [path[i - 1], path[i]], d = Math.hypot(b.x - a.x, b.z - a.z); if ((far += d) > 24 && d > 0.1) { fallen.place(b.x, b.z, (b.x - a.x) / d, (b.z - a.z) / d); audio.crack(); return true; } } return false; } } });
-  const opening = createOpening(ctx, { site, city, terrain, sky, audio, music, voice, ui, start });
+  opening = createOpening(ctx, { site, city, terrain, sky, audio, music, voice, ui, start });
 
-  let playing = false, paused = false, nodeUp = false, near = null, promptText = null, saveIn = 3, guide = null, way = null, wayIn = 0, moving = false;
+  let paused = false, nodeUp = false, near = null, promptText = null, saveIn = 3, guide = null, way = null, wayIn = 0, moving = false;
   const reset = () => { nodeUp = false; incidents.reset(); outage.reset(); fallen.clear(); net.removeNode('kogel'); site.node.visible = false; scenery.reset(); };
   bus.on('node:placed', ({ x, z, yaw = player.yaw }) => { net.addNode({ id: 'kogel', x, z, h: 3, modes: ['mesh'] }); site.placeNode(x + 2.1 * -Math.sin(yaw), z + 2.1 * -Math.cos(yaw)); nodeUp = net.route('leuchtturm', 'leitstelle', 'mesh').ok; });
   bus.on('ui:start', ({ continue: resume }) => {
@@ -111,23 +121,18 @@ async function boot() {
     playing = false; opening.start().then(() => { playing = true; begin(); story.start(); });
   });
   bus.on('ui:skip', () => opening.skip());
-  bus.on('ui:awake', () => { audio.unlock(); if (!playing && !opening.active) music.bed('dark', 0.34, 4); }); // the first touch on the title: browsers allow sound from here on
   bus.on('ui:restart', () => { store.drop('save'); reset(); begin(); playing = true; story.start(); });
   bus.on('ui:pause', ({ on }) => { paused = on; });
   bus.on('end', () => store.drop('save'));
-  bus.on('settings', (s) => {
-    audio.setMuted(s.muted); music.set(s.music !== false);
-    if (s.quality !== quality.name || s.season !== climate.season || s.weather !== climate.weather) { save(); for (const k of ['q', 'season', 'weather', 'operator']) params.delete(k); location.href = location.pathname + (params.size ? '?' + params : ''); }
-  });
   bus.on('help:arrived', ({ requestId, restored }) => { const v = requestId === 'insulin' && !restored && scenery.cars?.position('insulin'); if (v) player.face(v); }); // see who is there
   bus.on('player:step', () => audio.step(site.inside > 0.4 || terrain.coverAt(player.pos.x, player.pos.z) === 5 ? 'asphalt' : climate.snow ? 'snow' : 'grass'));
   bus.on('weather:thunder', ({ delay }) => { if (playing || opening.active) audio.thunder(delay); });
   bus.on('weather', (e) => { const text = playing && report(e, climate.season, dist(PLACES.kogel) < 60); if (text) bus.emit('toast', { text }); });
   let shown = null; const showTemp = () => { const text = `${String(weather.temperature).replace('-', '−')} °C`; if (text !== shown) { shown = text; bus.emit('temperature', { text, label: weather.label }); } };
-  const save = () => { if (playing && !['intro', 'done'].includes(story.state)) store.set('save', { story: story.snapshot(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, taken: scenery.life.taken, weather: weather.state }); };
+  save = () => { if (playing && !['intro', 'done'].includes(story.state)) store.set('save', { story: story.snapshot(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, taken: scenery.life.taken, weather: weather.state }); };
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); save(); });
   canvas.addEventListener('webglcontextrestored', () => location.reload()); // the save brings the player back
-  addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+  addEventListener('pagehide', () => save()); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 
   const dist = (p) => Math.hypot(p.x - player.pos.x, p.z - player.pos.z);
   function focus() { // what the action button does here
@@ -180,8 +185,9 @@ async function boot() {
   ui.setMapData({ places: Object.values(spots), bounds: b, heightAt: terrain.heightAt, roads });
 
   mark('story');
+  const draw = () => { renderer.info.reset(); post?.begin(); renderer.clear(); sky.renderBack(renderer); renderer.render(scene, camera); post?.end(); };
   let last = performance.now(), time = 0, slow = 0, frames = 0, since = last, fps = 0;
-  function frame(now) {
+  function frame(now, show = true) {
     const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now; time += dt;
     if (opening.active) { player.update(0); opening.update(Math.min(0.25, raw)); }
     else if (!playing) { player.update(0); opening.behindTitle(Math.min(0.1, raw), ui.titlePage); }
@@ -193,13 +199,13 @@ async function boot() {
     const g = dist(site.front), hush = site.inside; if (playing) music.update(paused ? 0 : dt, story.state, { outdoors: hush < 0.3, quiet: !audio.speaking && !paused }); const sound = { rain: climate.snow ? 0 : air.fall, hail: air.hail, crickets: climate.season === 'summer' ? Math.max(0, 1 - air.fall * 4) * (1 - 0.7 * air.wind) : 0 }, gale = 0.55 + 1.1 * air.wind; audio.ambience(opening.active ? { ...sound, ...opening.ambience } : { ...sound, generator: outage.level * Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: gale * (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
     ui.update({ player: { x: player.pos.x, z: player.pos.z, heading: -player.yaw }, way, marker: pin() });
     hand.update(paused ? 0 : dt, { active: playing && !paused && !opening.active && story.state !== 'done', blocked: ui.blocked });
-    renderer.info.reset(); post?.begin(); renderer.clear(); sky.renderBack(renderer); renderer.render(scene, camera); post?.end();
+    if (!show) return; draw();
     frames++; if (now - since > 1000) { fps = (frames * 1000) / (now - since); frames = 0; since = now; slow = fps < 27 ? slow + 1 : 0; if (slow > 3 && ratio > 0.7 && !document.hidden) { ratio = Math.max(0.7, ratio * 0.85); renderer.setPixelRatio(ratio); resize(); slow = 0; } }
   }
-  post?.begin(); await renderer.compileAsync(scene, camera).catch(() => {}); renderer.setRenderTarget(null);
-  mark('shaders');
   if (params.has('cam')) { const [x, z, yaw, pitch, up] = params.get('cam').split(',').map(Number); player.place(x, z, yaw); bus.emit('input:look', { dx: 0, dy: -(pitch || 0) / 0.0024 }); player.pos.y += (up || 1.7) - 1.7; }
-  renderer.setAnimationLoop(frame); ui.setLoading(1); mark('ready'); music.preload().then(() => voice.preload());
-  if (params.has('test')) window.__cq = { ready: true, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, climate, weather, incidents, outage, fallen, air, flash: () => sky.flash, get stats() { const r = renderer.info.render; return { fps: +fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
+  await city.props.ready; mark('foliage'); // painted by a worker, the trees are empty before
+  frame(last, false); await warmUp({ renderer, scene, camera, post, draw, onProgress: (p) => ui.setLoading(0.8 + 0.2 * p) }); mark('warm');
+  last = performance.now(); frame(last); reveal(canvas, store); renderer.setAnimationLoop(frame); ui.setLoading(1); mark('ready'); tunes.then(() => voice.preload());
+  if (test) window.__cq = { ready: true, renderer, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, climate, weather, incidents, outage, fallen, air, flash: () => sky.flash, get stats() { const r = renderer.info.render; return { fps: +fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
 }
 boot().catch((e) => { console.error(e); ui.setLoading(0, 'Das Spiel konnte nicht geladen werden. Der Browser braucht WebGL 2 und eine Verbindung.'); });

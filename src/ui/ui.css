@@ -160,7 +160,6 @@
 .cq-ui .go .back:not(.primary) { background: none; border-color: #ffffff40; }
 .cq-ui .load { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 clamp(8px, 6vw, 110px) calc(var(--b) + 14px); color: #c9c6bd; font-variant-numeric: tabular-nums; }
 .cq-ui .title.loading::after { content: ''; position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: #ffb44a; transform-origin: 0 50%; transform: scaleX(var(--done, 0)); transition: transform .3s; }
-.cq-ui .title.loading { background-color: #07090a; }
 .cq-ui .title.loading .legal { visibility: hidden; }
 
 .cq-ui .dialog { align-items: flex-end; justify-content: center; }
