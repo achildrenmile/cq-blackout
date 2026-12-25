@@ -18,7 +18,7 @@ export const HANDHELD = {
   mesh: { device: 'mesh', label: 'Mesh', sub: 'Text', name: 'Mesh', about: 'Nur kurze Texte. Nodes geben sie weiter, auch über einen Berg.' },
   cb: { device: 'cb', label: 'CB', sub: 'Sprache', name: 'CB-Funk', about: 'Stark mit Antenne am Auto oder am Dach, als Handgerät schwach.' },
   vhf: { device: 'ham', label: '2 m', sub: 'Sprache', name: '2 Meter', about: 'Fünf Watt, mit Rufzeichen. Kommt manchmal knapp über einen Berg.' },
-  uhf: { device: 'ham', label: '70 cm', sub: 'Sprache', name: '70 Zentimeter', about: 'Fünf Watt, mit Rufzeichen. Gut in der Stadt, am Berg ist Schluss.' },
+  uhf: { device: 'ham', label: '70 cm', sub: 'Sprache', name: '70 Zentimeter', about: 'Fünf Watt, mit Rufzeichen. Gut in der Stadt, hinter dem Berg kaum.' },
 };
 export const OPERATORS = {
   free: { label: 'Ohne Prüfung', sub: 'Jedermannfunk: PMR, CB und Mesh', modes: GROUPS.free.modes },
