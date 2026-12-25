@@ -25,7 +25,7 @@ export const MOMENTS = {
     say('Mann mit Laterne', 'Da ist sie ja! Du alter Gauner, jetzt gehen wir heim.', 'neighbour2'), act('home')] },
   fox: { at: 'wood', near: 24, steps: [act('stare'), tell('Zwei Augen im Dunkeln. Sie schauen dich an.'), { reach: 9, for: 9 }, act('flee'), wait(0.5), tell('Ein Fuchs! Der hat sich mehr erschreckt als du.')] },
 };
-const of = (at) => Object.keys(MOMENTS).filter((id) => MOMENTS[id].at === at), STREETS = 2, LOST = 28, PATIENCE = 15; // metres and seconds until people give up
+const of = (at) => Object.keys(MOMENTS).filter((id) => MOMENTS[id].at === at), STREETS = 2, LOST = 28, PATIENCE = 15, AHEAD = 40; // metres and seconds until people give up; so many metres before a meeting nothing else should begin
 
 /** -> { street: [id, id], wood: id }: never the same as in the game before. */
 export function choose(random, last) {
@@ -41,7 +41,7 @@ export function choose(random, last) {
  * asides: see asides.js; remember(plan): called when a plan is made, last(): the plan of the game before
  */
 export function createMoments({ world, spots, stage, asides, random = Math.random, last = () => null, remember = () => {} }) {
-  let plan = null, done = new Set(), shown = new Set(), now = null, step = 0, clock = 0, offer = null, answered = false, signed = false, rest = 0, quiet = -1;
+  let plan = null, done = new Set(), shown = new Set(), now = null, step = 0, clock = 0, offer = null, answered = false, signed = false, rest = 0, quiet = -1, soon = false;
   const spotOf = (id) => (plan.wood === id ? spots.wood : spots.street[plan.street.indexOf(id)]), ids = () => ['weak', ...plan.street, plan.wood, 'clear'], far = (w, p) => Math.hypot(w.pos.x - p.x, w.pos.z - p.z);
   function finish() { if (now) done.add(now); now = null; offer = null; rest = 2.5; }
   function advance() { step++; clock = 0; offer = null; answered = false; quiet = -1; if (step >= MOMENTS[now].steps.length) finish(); else enter(); }
@@ -56,18 +56,19 @@ export function createMoments({ world, spots, stage, asides, random = Math.rando
     if (s.say ? answered || !asides.busy : s.act ? true : s.wait ? clock > s.wait : s.reach ? far(w, stage.at(now) ?? p) < s.reach : false) advance(); else if (s.reach && clock > s.for) finish();
   }
   return {
-    /** The moment that is happening, or null. */ get now() { return now; }, get plan() { return plan; }, /** What the action button offers: text or null. */ get offer() { return offer; }, /** The child has got an answer. */ get signed() { return signed; },
+    /** The moment that is happening, or null. */ get now() { return now; }, get plan() { return plan; }, /** Somebody waits just ahead: no random incident now. */ get soon() { return soon; }, /** What the action button offers: text or null. */ get offer() { return offer; }, /** The child has got an answer. */ get signed() { return signed; },
     answer() { if (offer) { answered = true; offer = null; } },
     /** Something bigger begins: the talk is over. */
     stop() { if (now) { asides.clear(); finish(); } },
     reset() { for (const id of shown) stage.hide(id); asides.clear(); shown.clear(); done.clear(); plan = now = offer = null; signed = false; rest = 0; },
     /** Every frame of the running game, only on the way up. */
     update(dt, state) {
+      soon = false;
       if (state === 'place' && now) { const w = world(); if (!w.busy) run(dt, w); return; } // the last one may go on at the top
       if (state !== 'climb') { if (now) { asides.clear(); finish(); } if (shown.size) { const w = world(); for (const id of [...shown]) if (state === 'request' || far(w, spotOf(id)) > 60) { stage.hide(id); shown.delete(id); } } return; }
       if (!plan) { plan = choose(random, last()); remember(plan); }
       const w = world(); let near = false;
-      for (const id of [...plan.street, plan.wood]) { const d = far(w, spotOf(id)); if (!done.has(id) && d < 60) near ||= id === plan.wood && d < 50; if (!shown.has(id) && !done.has(id) && d < 95) { shown.add(id); stage.show(id, spotOf(id)); } else if (shown.has(id) && d > 110) { shown.delete(id); stage.hide(id); } }
+      for (const id of [...plan.street, plan.wood]) { const d = far(w, spotOf(id)); if (!done.has(id)) { near ||= id === plan.wood && d < 50; soon ||= d < MOMENTS[id].near + AHEAD; } if (!shown.has(id) && !done.has(id) && d < 95) { shown.add(id); stage.show(id, spotOf(id)); } else if (shown.has(id) && d > 110) { shown.delete(id); stage.hide(id); } }
       if (now) { if (!w.busy) run(dt, w); return; }
       if (w.busy || asides.busy || (rest -= dt) > 0) return;
       for (const id of ids()) { if (done.has(id)) continue; const m = MOMENTS[id]; if (m.at ? far(w, spotOf(id)) < m.near : m.when({ ...w, meeting: near })) { now = id; step = clock = 0; answered = false; quiet = -1; enter(); return; } }

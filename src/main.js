@@ -128,7 +128,7 @@ async function boot() {
   const station = createStation({ bus, story, weather, air }); scenery.life.useStation(station);
   const outage = createOutage({ bus, sound: (what) => { if (dist(site.front) < 60) audio.genset(what); } });
   const incidents = createIncidents({
-    world: () => ({ outdoors: site.inside < 0.2, onHill: dist(PLACES.kogel) < 60, wayAhead: guide && way ? way.length : 0, fromHouse: dist(site.front), powered: !outage.on, busy: ui.blocked || moving || asides.busy || !!moments.now }),
+    world: () => ({ outdoors: site.inside < 0.2, onHill: dist(PLACES.kogel) < 60, wayAhead: guide && way ? way.length : 0, fromHouse: dist(site.front), powered: !outage.on, busy: ui.blocked || moving || asides.busy || !!moments.now || moments.soon }),
     act: { seen: (id) => bus.emit('incident', { id }), say: (text) => bus.emit('toast', { text }), weather: (what, seconds) => weather.burst(what, seconds), outage: () => outage.start(), branch() {
       const path = guide?.field.path(player.pos) ?? []; let far = 0; for (let i = 1; i < path.length; i++) { const [a, b] = [path[i - 1], path[i]], d = Math.hypot(b.x - a.x, b.z - a.z); if ((far += d) > 24 && d > 0.1) { fallen.place(b.x, b.z, (b.x - a.x) / d, (b.z - a.z) / d); audio.crack(); return true; } } return false; } } });
   opening = createOpening(ctx, { site, city, terrain, sky, audio, music, voice, ui, start, torch: player.torch });

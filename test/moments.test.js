@@ -54,6 +54,14 @@ test('every plan fills the way up, running or walking, and never stands in the w
   }
 });
 
+test('no random incident begins right before a meeting, but there is time left for them', async () => {
+  for (const plan of PLANS) {
+    const g = climb({ plan }); let lead = 0, free = 0, was = null;
+    while (g.top === undefined && g.t < 400) { await g.run(0.1); const m = g.moments; if (m.now && m.now !== was && MOMENTS[m.now].at) assert.ok(lead > 4, `${m.now}: ${lead.toFixed(1)} s`); was = m.now; lead = m.soon ? lead + 0.1 : 0; if (!m.soon && !m.now && !g.asides.busy) free += 0.1; }
+    assert.ok(free > 15, `${plan.street}+${plan.wood}: ${free.toFixed(0)} s free`); await g.run(1); assert.equal(g.moments.soon, false, 'only on the way up');
+  }
+});
+
 test('the shortcut still has the meeting right before the top', async () => {
   for (const wood of ['light', 'fox']) { const g = climb({ plan: { street: ['child', 'radio'], wood }, from: guide.before(HOME, 86) }); await g.run(200); assert.ok(g.began.includes(wood), `${g.began}`); assert.ok(!g.began.includes('child')); }
 });
