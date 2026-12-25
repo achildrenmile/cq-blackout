@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { loadBin } from '../core/files.js';
 import { climate } from '../core/climate.js';
 import { parseTerrain } from './terrain-data.js';
+import { around } from './lists.js';
 import { NOISE_GLSL } from './glsl.js';
 import { loadLook } from './look-materials.js';
 import { groundGLSL, groundUniforms, setLand } from './look-ground.js';
@@ -31,16 +32,16 @@ export async function loadTerrain(ctx) {
   const t = parseTerrain(buf), { nx, nz, x0, z0, cell, h } = t;
   const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
   const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
-  const px = g.getImageData(0, 0, cv.width, cv.height), cover = new Uint8Array(cv.width * cv.height);
-  const tint = new Uint8Array(cover.length * 4), classes = climate.snow ? COVER : BARE[climate.season];
-  for (let i = 0; i < cover.length; i++) { const c = cover[i] = px.data[i * 4]; tint.set(classes[c] ?? classes[0], i * 4); }
-  for (let j = 0, i = 0; j < cv.height; j++) for (let k = 0; k < cv.width; k++, i++) { // squares and courts of the old town are paved, not grown over
-    if ((cover[i] < 2 || Math.hypot(x0 + (k + .5) * (t.bounds.maxX - x0) / cv.width, z0 + (j + .5) * (t.bounds.maxX - x0) / cv.width) < 30) && (x0 + (k + .5) * (t.bounds.maxX - x0) / cv.width) ** 2 + (z0 + (j + .5) * (t.bounds.maxX - x0) / cv.width) ** 2 < 400 ** 2) { cover[i] = 5; tint.set(classes[5], i * 4); } }
-  const map = new THREE.DataTexture(tint, cv.width, cv.height); map.colorSpace = THREE.SRGBColorSpace; map.generateMipmaps = true; map.minFilter = THREE.LinearMipmapLinearFilter; map.magFilter = THREE.LinearFilter; map.needsUpdate = true;
-  const lcSize = (t.bounds.maxX - x0) / cv.width;
-  const coverAt = (x, z) => cover[Math.min(cv.width - 1, Math.max(0, ((x - x0) / lcSize) | 0)) + cv.width * Math.min(cv.height - 1, Math.max(0, ((z - z0) / lcSize) | 0))];
+  const N = cv.width, M = cv.height, px = new Uint32Array(g.getImageData(0, 0, N, M).data.buffer), cover = new Uint8Array(N * M), lcSize = (t.bounds.maxX - x0) / N;
+  const tint = new Uint8Array(N * M * 4), tint32 = new Uint32Array(tint.buffer), classes = climate.snow ? COVER : BARE[climate.season], word = new Uint32Array(new Uint8Array(Array.from({ length: 256 }, (_, c) => classes[c] ?? classes[0]).flat()).buffer); // four bytes at once
+  for (let i = 0; i < cover.length; i++) tint32[i] = word[cover[i] = px[i] & 255];
+  const from = (v, o) => Math.max(0, Math.floor((v - o) / lcSize - 1)); // squares and courts of the old town are paved, not grown over
+  for (let j = from(-400, z0), je = Math.min(M, from(400, z0) + 3); j < je; j++) for (let k = from(-400, x0), ke = Math.min(N, from(400, x0) + 3); k < ke; k++) {
+    const i = j * N + k, X = x0 + (k + .5) * lcSize, Z = z0 + (j + .5) * lcSize, d = X * X + Z * Z; if (d < 400 * 400 && (cover[i] < 2 || d < 30 * 30)) { cover[i] = 5; tint32[i] = word[5]; } }
+  const map = new THREE.DataTexture(tint, N, M); map.colorSpace = THREE.SRGBColorSpace; map.generateMipmaps = true; map.minFilter = THREE.LinearMipmapLinearFilter; map.magFilter = THREE.LinearFilter; map.needsUpdate = true;
+  const coverAt = (x, z) => cover[Math.min(N - 1, Math.max(0, ((x - x0) / lcSize) | 0)) + N * Math.min(M - 1, Math.max(0, ((z - z0) / lcSize) | 0))];
 
-  setLand(cover, cv.width, cv.height, x0, z0, lcSize);
+  setLand(cover, N, M, x0, z0, lcSize);
   const mat = new THREE.MeshStandardMaterial({ map, roughness: 0.92, metalness: 0 });
   mat.onBeforeCompile = (s) => {
     groundUniforms(s);
@@ -54,19 +55,18 @@ export async function loadTerrain(ctx) {
       .replace('#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(gSlope.x, 0.0, gSlope.y, 0.0)).xyz);');
   };
   const group = new THREE.Group(); group.name = 'terrain';
-  const grad = (i, j) => { // smooth normals across tiles
-    const a = h[Math.max(i - 1, 0) + j * nx], b = h[Math.min(i + 1, nx - 1) + j * nx], c = h[i + Math.max(j - 1, 0) * nx], d = h[i + Math.min(j + 1, nz - 1) * nx];
-    const n = [(a - b) / (2 * cell), 1, (c - d) / (2 * cell)], l = Math.hypot(...n); return n.map((v) => v / l);
-  };
+  const grid = (w, d) => { // tiles of one size share their triangles
+    const idx = new Uint16Array(w * d * 6); for (let j = 0, q = 0; j < d; j++) for (let i = 0; i < w; i++) { const k = i + j * (w + 1), n = k + w + 1; idx[q++] = k; idx[q++] = n; idx[q++] = k + 1; idx[q++] = k + 1; idx[q++] = n; idx[q++] = n + 1; } return new THREE.BufferAttribute(idx, 1); }, grids = new Map();
   for (let tj = 0; tj < nz - 1; tj += TILE) for (let ti = 0; ti < nx - 1; ti += TILE) {
-    const w = Math.min(TILE, nx - 1 - ti), d = Math.min(TILE, nz - 1 - tj), pos = [], nor = [], uv = [], idx = [];
-    for (let j = 0; j <= d; j++) for (let i = 0; i <= w; i++) {
-      const gi = ti + i, gj = tj + j, x = x0 + gi * cell, z = z0 + gj * cell;
-      pos.push(x, h[gi + gj * nx], z); nor.push(...grad(gi, gj)); uv.push(gi / (nx - 1), gj / (nz - 1));
-      if (i < w && j < d) { const k = i + j * (w + 1), n = k + w + 1; idx.push(k, n, k + 1, k + 1, n, n + 1); }
+    const w = Math.min(TILE, nx - 1 - ti), d = Math.min(TILE, nz - 1 - tj), n = (w + 1) * (d + 1), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+    for (let j = 0, o = 0; j <= d; j++) for (let i = 0; i <= w; i++, o++) {
+      const gi = ti + i, gj = tj + j, k = gi + gj * nx;
+      pos[o * 3] = x0 + gi * cell; pos[o * 3 + 1] = h[k]; pos[o * 3 + 2] = z0 + gj * cell; uv[o * 2] = gi / (nx - 1); uv[o * 2 + 1] = gj / (nz - 1);
+      const a = (h[gi ? k - 1 : k] - h[gi < nx - 1 ? k + 1 : k]) / (2 * cell), c = (h[gj ? k - nx : k] - h[gj < nz - 1 ? k + nx : k]) / (2 * cell), l = Math.sqrt(a * a + 1 + c * c); // smooth normals across tiles
+      nor[o * 3] = a / l; nor[o * 3 + 1] = 1 / l; nor[o * 3 + 2] = c / l;
     }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
+    const geo = new THREE.BufferGeometry(), key = w * 1000 + d; if (!grids.has(key)) grids.set(key, grid(w, d));
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(grids.get(key)); geo.boundingSphere = around(pos, new THREE.Sphere());
     const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m);
   }
   ctx.scene.add(group); await look; // the pictures may still be on their way while the ground is built
