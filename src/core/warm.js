@@ -17,13 +17,15 @@ export async function warmUp({ renderer, scene, camera, post, draw, onProgress =
   performance.mark('programs'); const maps = new Set(), see = (v) => { if (v?.isTexture && !v.isRenderTargetTexture && v.image) maps.add(v); };
   for (const m of mats) { for (const k in m) see(m[k]); for (const u of Object.values(renderer.properties.get(m).uniforms ?? {})) see(u?.value); }
   for (const m of maps) { renderer.initTexture(m); await rest(); } onProgress(0.6); performance.mark('textures');
-  // Things join the picture a few at a time. Their layer hides them, since `visible` belongs to the game.
+  // Things go through the picture a few at a time, each only once: drawing all the earlier ones again would cost more than it saves.
+  // Their layer hides them, since `visible` belongs to the game.
   const things = []; scene.traverseVisible((o) => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) { things.push([o, o.layers.mask]); o.layers.mask = 0; } });
   try {
     draw(); await breathe();
-    for (let i = 0, some = 4; i < things.length;) {
-      t0 = performance.now(); for (const end = Math.min(things.length, i + some); i < end; i++) things[i][0].layers.mask = things[i][1];
-      draw(); const ms = performance.now() - t0; some = Math.max(1, Math.round(some * Math.min(3, 24 / Math.max(ms, 1)))); onProgress(0.6 + 0.4 * i / things.length); await breathe();
+    for (let i = 0, some = 8; i < things.length;) {
+      t0 = performance.now(); const now = things.slice(i, i += some); for (const [o, mask] of now) o.layers.mask = mask;
+      draw(); for (const [o] of now) o.layers.mask = 0;
+      const ms = performance.now() - t0; some = Math.max(4, Math.round(some * Math.min(3, 24 / Math.max(ms, 1)))); onProgress(0.6 + 0.4 * Math.min(1, i / things.length)); await breathe();
     }
   } finally { for (const [o, mask] of things) o.layers.mask = mask; }
 }
