@@ -21,13 +21,6 @@ export async function createScene(ctx, { terrain, city, site }) {
   ].slice(0, quality.people - rounds);
   for (const [id, role, x, z, at, action, pose, wish] of crowd) { people?.spawn({ id, role, ...W(x, z), facing: out + Math.atan2(at[0] - x, at[1] - z), ...wish }); if (action !== 'idle') people?.setAction(id, action); if (pose) people?.setPose(id, pose === 'warm' && climate.season === 'summer' ? null : pose); }
   const life = createLife(ctx, { site, people, moserAt }), doors = createDoors(ctx, terrain, city.data); bus.on('player:interact', ({ id }) => { if (id === 'door') doors.knock(); });
-  // Whoever is free to walk for the first time and stands still is told how.
-  let still = 0, hints = 0, from = null; const how = () => (matchMedia('(pointer: coarse)').matches ? 'Schieb links auf dem Bildschirm, um zu gehen. Rechts schaust du dich um.' : 'Mit W, A, S und D gehst du. Mit der Maus schaust du dich um.');
-  function steps(dt, p, state) {
-    if (state === 'intro') { from = null; still = hints = 0; return; } if (state !== 'request' || !p || hints > 5) return;
-    from ??= { x: p.x, z: p.z }; if (Math.hypot(p.x - from.x, p.z - from.z) > 2) { hints = 9; return; }
-    if ((still += dt) > (hints ? 11 : 1.5)) { still = 0; hints++; bus.emit('toast', { text: how() }); }
-  }
   let me = null, mine = null, calm = null, hellos = 0; const free = (x, z) => !city.data.buildingAt(x, z) && ![[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].some(([a, c]) => city.data.buildingAt(x + a, z + c));
   const patrol = people && (await mods['../people/patrol.js']?.())?.createPatrol(people, { world: W, facing: out, count: rounds, centre: PLACES.leitstelle, clear: free, way: () => mine?.(), quiet: () => !!calm?.(), greet: () => bus.emit('toast', { text: HELLO[hellos++ % HELLO.length] }), busy: () => (life.moser() ? [] : [people.position('moser')]) });
   const path = approach(city.data, site.front.x, site.front.z, 200);
@@ -50,6 +43,6 @@ export async function createScene(ctx, { terrain, city, site }) {
       const push = (o, k) => { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz) || 0.001; if (d < k + r) { p.x = o.x + (dx / d) * (k + r); p.z = o.z + (dz / d) * (k + r); } };
       if (site.inside > 0.3) return p; for (const [id, , x, z] of people ? crowd : []) if (id !== 'moser' || life.outside()) push(W(x, z), 0.3); for (const o of patrol?.positions() ?? []) push(o, 0.28); cars?.collide(p, r); return p;
     },
-    update(dt, t, p, state) { me = p; steps(dt, p, state); life.update(p, state); doors.update(stage.at ?? p); const seen = site.view.outdoors; doors.mesh.visible = seen; for (const [id] of crowd) if (id !== 'moser' || life.outside()) people?.setHidden(id, !seen); patrol?.update(dt, p, Math.hypot(p.x - site.front.x, p.z - site.front.z), seen && !stage.on); people?.update(dt, t, p); cars?.update(dt, t, stage.on ? null : p); },
+    update(dt, t, p, state) { me = p; life.update(p, state); doors.update(stage.at ?? p); const seen = site.view.outdoors; doors.mesh.visible = seen; for (const [id] of crowd) if (id !== 'moser' || life.outside()) people?.setHidden(id, !seen); patrol?.update(dt, p, Math.hypot(p.x - site.front.x, p.z - site.front.z), seen && !stage.on); people?.update(dt, t, p); cars?.update(dt, t, stage.on ? null : p); },
   };
 }

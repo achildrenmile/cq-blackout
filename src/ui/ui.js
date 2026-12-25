@@ -328,7 +328,7 @@ export function createUI(bus, options = {}) {
     [...seasonGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(SEASONS)[i] === settings.season)));
     [...weatherGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(weatherChoices(settings.season)[i]?.[0] === settings.weather)));
     for (const b of [muteBtn, titleMute]) b.textContent = settings.muted ? 'Ton einschalten' : 'Ton ausschalten';
-    for (const g of [titleHints, pauseHints]) g[0].textContent = settings.hints ? 'Tipps ausschalten' : 'Tipps einschalten';
+    for (const g of [titleHints, pauseHints]) g[0].textContent = settings.hints ? 'Tipps aus' : 'Tipps ein';
     for (const b of [musicBtn, titleMusic]) b.textContent = settings.music ? 'Musik ausschalten' : 'Musik einschalten';
   }
   function setSettings(change) { Object.assign(settings, change); hints.enabled = settings.hints; renderSettings(); bus.emit('settings', { ...settings }); }

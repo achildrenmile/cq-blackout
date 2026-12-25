@@ -64,9 +64,18 @@ Way, collision and panels
 - `core/push.js` pushes a circle out of a box or a round post. `world/obstacles.js` uses it for barriers, posts, tables and the generator in the yard, `props.js` for parked cars and lamp posts, `vehicles.js` for vehicles. Order in `main.js`: yard, people and vehicles, then `site.collide` with the houses, so nothing pushes a player through a wall. Vehicles brake for the player, harder the closer, and never drive the last 0.1 m (`gapTo` in `vehicles.js`).
 - `createDay1(api)` also takes `spot()` (where Frau Moser is) and `hasFocus()`; it has `pass(minutes)`, which moves the clock when the player takes the shortcut. The closing scene only starts while the player is near and `busy()` is false.
 - Bus: `travel:skip` ("Weg abkürzen", key G); `radio:state.needed` opens and closes the radio panel; `prompt` also carries `id`; `node:placed` also carries `yaw`.
-- Keys: E or F act, R radio, T hold to send (opens the radio first), J and N answer a readback, L logbook, M map, G shortcut, Esc pause.
+- Keys: E or F act, R radio out and away, T hold to send (opens the radio first; held on it already talks, a mesh text is only shown), 1 to 5 device, J and N answer a readback, L logbook, M map, G shortcut, Esc puts the radio away, otherwise pause.
 - The save also holds `taken` (node picked up from the radio desk).
 - `tools/dev/mission.mjs` plays the whole mission with real key, mouse and touch events. Copy `tools/dev` to a scratch folder, serve a build with `serve.mjs`, then `node mission.mjs <tag> <w>x<h> <pc|mobile>`; `CQ_WALK=1` walks the whole way, `CQ_RELOAD=1` reloads in every state, `CQ_IN=1` visits the rooms, `CQ_Q=high` sets the quality.
+
+## Radio, walking and the mouse
+
+- The radio panel is no mode of its own: it never stops walking and never takes the pointer lock. Only `blocked()` (dialog, form, map, log, pause, film) does. Keys do everything on the panel; `nowLine()` shows which ones work at the moment.
+- `st.free` in `ui.js`: with the radio open a click asks for the mouse pointer (`command('pointer')`). A click into the picture or a walking key goes back to the view (`steer()` in `input.js`), also after a browser refused the lock behind an Esc.
+- The panel closes with R, Esc, the button "Weitergehen", when `radio:state.needed` ends, and by itself after four seconds of walking with nothing to send. Held upright a touch into the picture closes it, because it covers the stick.
+- Esc: browsers take the first one to release the lock and may or may not report the key as well. `lockLost` and `escape` within 400 ms count as one press; with the radio open it closes the radio, without it the game pauses. Losing the window pauses.
+- `src/ui/hints.js`: hints, pure logic. `HINTS` holds id, condition `when(c)`, delay and text for PC and touch, in order of importance; `update(dt, c)` returns the one to show. `did(id)` marks it as learned (`cq-hints` in the browser), `call(id)` shows one at once. `ui.js` fills the situation `c` five times a second and hides the hint as long as anything of the HUD lies there, so new HUD parts need no entry. Switch and reset are in the settings and in the pause.
+- Bus: `radio:denied {}` when somebody without a licence reaches for an amateur set; it calls the hint `licence`. All sentences about licence-free and amateur radio are in `LICENCE` of `src/ui/help.js`.
 
 ## Picture
 
