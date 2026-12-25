@@ -56,7 +56,7 @@ export function createLife(ctx, { site, people, moserAt }) {
   bus.on('player:interact', ({ id }) => (spots[id] ?? yard[id])?.run());
   return {
     moser: () => (moser === 'bench' ? W(MOSER_SEAT[0], -1.5) : moser === 'leaving' ? null : moserAt),
-    outside: () => moser === 'yard', useStation(v) { station = v; },
+    outside: () => moser === 'yard', /** For the closing scene: she stands in the yard, or somebody else plays on. */ wait() { if (moser !== 'yard') seat('yard'); }, gone() { people?.remove('moser'); room.person('moser', null); walking = null; moser = 'gone'; }, useStation(v) { station = v; },
     get taken() { return taken; }, resume(v) { taken = !!v; back = true; }, // part of the save
     reset() { taken = false; warmed = false; if (moser !== 'yard') seat('yard'); },
     focus(pos, yaw) {
