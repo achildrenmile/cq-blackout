@@ -6,7 +6,6 @@ import { loadLook } from './look-materials.js';
 import { groundGLSL, groundUniforms, setLand } from './look-ground.js';
 
 const BASE = import.meta.env.BASE_URL;
-const TILE = 20; // grid cells per tile
 // Land cover class: open, garden, field, forest floor, ice, paved, park -> tint and how much people walk there (alpha)
 const COVER = [[236, 238, 242, 90], [240, 243, 248, 45], [252, 253, 255, 6], [178, 172, 164, 26], [120, 138, 158, 0], [206, 208, 212, 205], [240, 243, 248, 60]];
 
@@ -14,7 +13,7 @@ const COVER = [[236, 238, 242, 90], [240, 243, 248, 45], [252, 253, 255, 6], [17
 const BARE = { spring: [[238, 240, 230, 90], [240, 248, 230, 45], [226, 214, 178, 6], [176, 150, 122, 26], [58, 74, 92, 0], [206, 206, 206, 205], [240, 248, 230, 60]], summer: [[238, 236, 220, 90], [240, 246, 226, 45], [255, 232, 160, 6], [168, 146, 120, 26], [58, 74, 92, 0], [206, 206, 206, 205], [240, 246, 226, 60]], autumn: [[238, 232, 216, 90], [240, 236, 220, 45], [206, 178, 142, 6], [214, 162, 112, 26], [58, 74, 92, 0], [206, 206, 206, 205], [240, 236, 220, 60]] };
 
 export async function loadTerrain(ctx) {
-  const low = ctx.quality.name === 'low', [buf, img] = await Promise.all([
+  const low = ctx.quality.name === 'low', TILE = low ? 40 : 20 /* grid cells per tile: larger ones cost triangles, but save draw calls on phones */, [buf, img] = await Promise.all([
     fetch(BASE + 'data/terrain.bin').then((r) => { if (!r.ok) throw new Error('terrain ' + r.status); return r.arrayBuffer(); }),
     new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('landcover')); i.src = BASE + 'data/landcover.png'; }),
     loadLook(ctx.quality),
