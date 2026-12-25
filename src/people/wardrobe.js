@@ -22,27 +22,34 @@ export function wool(u, v) {
   return x < 0 || y < 0 || y > KNIT[3] || x > KNIT[2] ? null : x < KNIT[2] / 2 ? 'beanie' : 'scarf';
 }
 
+const flags = (bones, names) => { const f = new Uint8Array(256); for (const n of names) f[bones.indexOf(n)] = 1; return f; }; // by bone number
+const share = (set, si, sw, i) => { let t = 0; for (let k = i * 4; k < i * 4 + 4; k++) if (set[si[k]]) t += sw[k] / 255; return t; }; // of a vertex, 0..1
+/** A canvas for reading pixels, also in a worker. */
+export const canvas = (w, h) => (typeof OffscreenCanvas === 'undefined' ? Object.assign(document.createElement('canvas'), { width: w, height: h }) : new OffscreenCanvas(w, h));
+
 /** Index list without the wool that is not worn. uv: Uint16, normalised. */
 export function undress(index, uv, wear) {
-  const out = [];
+  const out = new Uint16Array(index.length); let n = 0;
   for (let i = 0; i < index.length; i += 3) {
     let u = 0, v = 0; for (let k = 0; k < 3; k++) { u += uv[index[i + k] * 2]; v += uv[index[i + k] * 2 + 1]; }
-    const piece = wool(u / 3 / 65535, v / 3 / 65535); if (!piece || wear[piece]) out.push(index[i], index[i + 1], index[i + 2]);
+    const piece = wool(u / 3 / 65535, v / 3 / 65535); if (!piece || wear[piece]) { out[n++] = index[i]; out[n++] = index[i + 1]; out[n++] = index[i + 2]; }
   }
-  return new Uint16Array(out);
+  return out.slice(0, n);
 }
 
 /** Takes the padding of the winter jackets away again. Vertices at the same place move together, so seams stay closed. */
 export function slim(name, wear, { pos, nor, si, sw, uv, bones, pelvisY, bindP }) {
   if (wear.short && MODEL[name]?.short) bareArms({ pos, si, sw, bones, bindP });
   const puff = (MODEL[name]?.puff ?? 0) * (1 - wear.puff); if (!puff) return;
-  const torso = new Set(TORSO.map((n) => bones.indexOf(n))), sum = new Map(), n = pos.length / 3, key = (i) => `${Math.round(pos[i * 3] * 5e3)},${Math.round(pos[i * 3 + 1] * 5e3)},${Math.round(pos[i * 3 + 2] * 5e3)}`, keys = Array.from({ length: n }, (_, i) => key(i));
-  for (let i = 0; i < n; i++) { const s = sum.get(keys[i]) ?? [0, 0, 0]; for (let k = 0; k < 3; k++) s[k] += nor[i * 3 + k]; sum.set(keys[i], s); }
+  const n = pos.length / 3, torso = flags(bones, TORSO), nearest = (v) => Math.round(v * 5e3) + 32768, first = new Map(), at = new Uint32Array(n), sum = new Float64Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const key = (nearest(pos[i * 3]) * 65536 + nearest(pos[i * 3 + 1])) * 65536 + nearest(pos[i * 3 + 2]); let f = first.get(key); if (f === undefined) first.set(key, f = i);
+    at[i] = f; for (let k = 0; k < 3; k++) sum[f * 3 + k] += nor[i * 3 + k];
+  }
   for (let i = 0; i < n; i++) {
     if (uv[i * 2 + 1] < 32768) continue; // only clothes, which sit in the lower half of the atlas
-    let t = 0; for (let k = 0; k < 4; k++) if (torso.has(si[i * 4 + k])) t += sw[i * 4 + k] / 255;
-    const s = sum.get(keys[i]), l = Math.hypot(...s) || 1, d = puff * t * smooth(pelvisY - 0.12, pelvisY + 0.04, pos[i * 3 + 1]);
-    for (let k = 0; k < 3; k++) pos[i * 3 + k] -= s[k] / l * d;
+    const s = at[i] * 3, l = Math.hypot(sum[s], sum[s + 1], sum[s + 2]) || 1, d = puff * share(torso, si, sw, i) * smooth(pelvisY - 0.12, pelvisY + 0.04, pos[i * 3 + 1]);
+    for (let k = 0; k < 3; k++) pos[i * 3 + k] -= sum[s + k] / l * d;
   }
 }
 
@@ -61,7 +68,7 @@ function bareArms({ pos, si, sw, bones, bindP }) {
 /** Texture with clean cuffs, bare hands unless gloves are worn, and bare forearms in summer. Skin gets alpha 0.8 so the shader leaves it out when it tints clothes. */
 export async function repaint(name, wear, image, { uv, si, sw, index, bones }) {
   const cfg = MODEL[name]; if (!cfg) return image;
-  const W = image.width, H = image.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const W = image.width, H = image.height, cv = canvas(W, H);
   const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(image, 0, 0); const data = g.getImageData(0, 0, W, H), px = data.data;
   // The canvas forgets the colour under transparent texels: give the hair cards their mean colour again.
   const mean = [0, 0, 0]; let count = 0;
@@ -72,9 +79,9 @@ export async function repaint(name, wear, image, { uv, si, sw, index, bones }) {
   for (let k = 0; k < 3; k++) tone[k] /= m;
   const arm = armMask(uv, si, sw, index, bones, W, H), gl = [cfg.gloves >> 16, (cfg.gloves >> 8) & 255, cfg.gloves & 255], bare = wear.short && cfg.short;
   // Sleeve colour: the mean of the forearm. Cuffs were speckled with glove colour when the models were made, so they are woven again.
-  const cloth = [0, 0, 0]; let n = 0; for (let i = 0; i < arm.hand.length; i++) if (arm.fore[i] > 0.6 && arm.hand[i] < 0.25 && !arm.bare[i]) { for (let k = 0; k < 3; k++) cloth[k] += px[i * 4 + k]; n++; } for (let k = 0; k < 3; k++) cloth[k] /= Math.max(1, n);
+  const cloth = [0, 0, 0]; let n = 0; for (let i = arm.from; i < arm.to; i++) if (arm.fore[i] > 0.6 && arm.hand[i] < 0.25 && !arm.bare[i]) { for (let k = 0; k < 3; k++) cloth[k] += px[i * 4 + k]; n++; } for (let k = 0; k < 3; k++) cloth[k] /= Math.max(1, n);
   const L = (r, g1, b) => r * 0.3 + g1 * 0.59 + b * 0.11, lum = Math.max(8, L(...cloth));
-  for (let i = 0; i < arm.hand.length; i++) {
+  for (let i = arm.from; i < arm.to; i++) {
     const d = i * 4, hand = arm.hand[i], fore = arm.fore[i]; if (hand + fore < 0.3) continue; let k = 0;
     if (arm.bare[i]) { // the hand itself, a separate piece of the atlas: the wrist line is where the sleeve ends
       if (wear.gloves) continue; const q = (px[d] * gl[0] + px[d + 1] * gl[1] + px[d + 2] * gl[2]) / (gl[0] ** 2 + gl[1] ** 2 + gl[2] ** 2), off = Math.max(...gl.map((c, j) => Math.abs(px[d + j] - c * q))); if (off < 16 && q > 0.25 && q < 1.9) k = 0.45 + 0.6 * Math.min(q, 1.25);
@@ -89,21 +96,33 @@ export async function repaint(name, wear, image, { uv, si, sw, index, bones }) {
   return createImageBitmap(data, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
 }
 
-// Weight of hand and forearm for every texel, drawn triangle by triangle. bare: texel of a piece that is only hand.
+// Weight of hand and forearm for every texel, drawn triangle by triangle. bare: texel of a piece that is only hand. Nothing lies before texel `from` or after `to`.
 function armMask(uv, si, sw, index, bones, W, H) {
-  const hand = new Float32Array(W * H), fore = new Float32Array(W * H), bare = new Uint8Array(W * H), is = (list) => new Set(list.map((n) => bones.indexOf(n))), hands = is(['L_Hand', 'R_Hand']), fores = is(['L_Forearm', 'R_Forearm']);
-  const of = (set, i) => { let t = 0; for (let k = 0; k < 4; k++) if (set.has(si[i * 4 + k])) t += sw[i * 4 + k] / 255; return t; };
-  const piece = Uint16Array.from({ length: si.length / 4 }, (_, i) => i), root = (i) => { while (piece[i] !== i) i = piece[i] = piece[piece[i]]; return i; }, sum = new Map();
+  const hand = new Float32Array(W * H), fore = new Float32Array(W * H), bare = new Uint8Array(W * H), n = si.length / 4, hands = flags(bones, ['L_Hand', 'R_Hand']), fores = flags(bones, ['L_Forearm', 'R_Forearm']);
+  const wh = new Float64Array(n), wf = new Float64Array(n), sum = new Float64Array(n), count = new Uint32Array(n); for (let i = 0; i < n; i++) { wh[i] = share(hands, si, sw, i); wf[i] = share(fores, si, sw, i); }
+  const piece = Uint16Array.from({ length: n }, (_, i) => i), root = (i) => { while (piece[i] !== i) i = piece[i] = piece[piece[i]]; return i; };
   for (let i = 0; i < index.length; i += 3) { piece[root(index[i])] = root(index[i + 1]); piece[root(index[i + 1])] = root(index[i + 2]); }
-  for (let i = 0; i < piece.length; i++) { const r = root(i), s = sum.get(r) ?? [0, 0]; s[0] += of(hands, i); s[1]++; sum.set(r, s); }
+  for (let i = 0; i < n; i++) { const r = root(i); sum[r] += wh[i]; count[r]++; }
+  let top = H, end = 0;
   for (let i = 0; i < index.length; i += 3) {
-    const t = [index[i], index[i + 1], index[i + 2]], own = sum.get(root(t[0])), b0 = own[0] / own[1] > 0.9 ? 1 : 0, h = t.map((v) => of(hands, v)), f = t.map((v) => of(fores, v)); if (Math.max(...h, ...f) < 0.05 || uv[t[0] * 2 + 1] < 32768) continue;
-    const x = t.map((v) => uv[v * 2] / 65535 * W), y = t.map((v) => uv[v * 2 + 1] / 65535 * H), area = (x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0]); if (!area) continue;
-    for (let v = Math.max(0, Math.floor(Math.min(...y)) - 2); v <= Math.min(H - 1, Math.max(...y) + 2); v++) for (let u = Math.max(0, Math.floor(Math.min(...x)) - 2); u <= Math.min(W - 1, Math.max(...x) + 2); u++) {
-      const b = ((u + 0.5 - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (v + 0.5 - y[0])) / area, c = ((x[1] - x[0]) * (v + 0.5 - y[0]) - (u + 0.5 - x[0]) * (y[1] - y[0])) / area, a = 1 - b - c, e = 2.5 * Math.max(...x.map((q, j) => Math.hypot(x[(j + 1) % 3] - q, y[(j + 1) % 3] - y[j]))) / Math.abs(area);
-      if (a < -e || b < -e || c < -e) continue; const o = v * W + u, inside = a >= 0 && b >= 0 && c >= 0; if (!inside && hand[o] + fore[o] > 0) continue;
-      bare[o] = b0; hand[o] = a * h[0] + b * h[1] + c * h[2]; fore[o] = a * f[0] + b * f[1] + c * f[2];
+    const p = index[i], q = index[i + 1], r = index[i + 2], h0 = wh[p], h1 = wh[q], h2 = wh[r], f0 = wf[p], f1 = wf[q], f2 = wf[r]; if (Math.max(h0, h1, h2, f0, f1, f2) < 0.05 || uv[p * 2 + 1] < 32768) continue;
+    const x0 = uv[p * 2] / 65535 * W, y0 = uv[p * 2 + 1] / 65535 * H, x1 = uv[q * 2] / 65535 * W, y1 = uv[q * 2 + 1] / 65535 * H, x2 = uv[r * 2] / 65535 * W, y2 = uv[r * 2 + 1] / 65535 * H;
+    const dx1 = x1 - x0, dy1 = y1 - y0, dx2 = x2 - x0, dy2 = y2 - y0, area = dx1 * dy2 - dx2 * dy1; if (!area) continue;
+    const own = root(p), b0 = sum[own] / count[own] > 0.9 ? 1 : 0, e = 2.5 * Math.max(Math.hypot(dx1, dy1), Math.hypot(x2 - x1, y2 - y1), Math.hypot(x0 - x2, y0 - y2)) / Math.abs(area); // e: 2.5 texels around it
+    const u0 = Math.max(0, Math.floor(Math.min(x0, x1, x2)) - 2), u1 = Math.min(W - 1, Math.max(x0, x1, x2) + 2), v0 = Math.max(0, Math.floor(Math.min(y0, y1, y2)) - 2), v1 = Math.min(H - 1, Math.max(y0, y1, y2) + 2), kb = dy2 / area, kc = -dy1 / area, ka = -kb - kc;
+    top = Math.min(top, v0); end = Math.max(end, Math.floor(v1) + 1);
+    for (let v = v0; v <= v1; v++) {
+      // The part of the row that can lie inside, one texel wider than needed; the exact test follows.
+      const my = v + 0.5 - y0, mb = dx2 * my, mc = dx1 * my, b1 = ((0.5 - x0) * dy2 - mb) / area, c1 = (mc - (0.5 - x0) * dy1) / area, a1 = 1 - b1 - c1; let lo = u0, hi = u1;
+      if (ka > 0) lo = Math.max(lo, (-e - a1) / ka - 1); else if (ka < 0) hi = Math.min(hi, (-e - a1) / ka + 1);
+      if (kb > 0) lo = Math.max(lo, (-e - b1) / kb - 1); else if (kb < 0) hi = Math.min(hi, (-e - b1) / kb + 1);
+      if (kc > 0) lo = Math.max(lo, (-e - c1) / kc - 1); else if (kc < 0) hi = Math.min(hi, (-e - c1) / kc + 1);
+      for (let u = Math.ceil(lo); u <= hi; u++) {
+        const mx = u + 0.5 - x0, b = (mx * dy2 - mb) / area, c = (mc - mx * dy1) / area, a = 1 - b - c;
+        if (a < -e || b < -e || c < -e) continue; const o = v * W + u; if (!(a >= 0 && b >= 0 && c >= 0) && hand[o] + fore[o] > 0) continue;
+        bare[o] = b0; hand[o] = a * h0 + b * h1 + c * h2; fore[o] = a * f0 + b * f1 + c * f2;
+      }
     }
   }
-  return { hand, fore, bare };
+  return { hand, fore, bare, from: Math.min(top, end) * W, to: end * W };
 }
