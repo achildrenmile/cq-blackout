@@ -14,15 +14,19 @@ export function createPost(renderer, quality) {
   if (quality.name === 'low') return null;
   const size = new THREE.Vector2(4, 4), rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
   const bloom = new UnrealBloomPass(size.clone(), quality.name === 'high' ? 0.32 : 0.26, 0.55, 0.9);
+  // One broken pixel (not a number, or endless) would spread over the whole picture; and no reflection may outshine the lamp itself.
+  const SAFE = 'vec3 safe(vec3 c){ return any(isnan(c)) || any(isinf(c)) ? vec3(0.0) : clamp(c, 0.0, 6.0); }\n', pick = bloom.materialHighPassFilter;
+  pick.fragmentShader = pick.fragmentShader.replace('void main() {', SAFE + 'void main() {').replace(/vec4 texel = [^;]+;/, 'vec4 texel = vec4(safe(texture2D(tDiffuse, vUv).rgb), 1.0);');
   const quad = new FullScreenQuad(new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { map: { value: rt.texture } },
     vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: `varying vec2 u; uniform sampler2D map;
-      void main(){ vec3 c = max(texture2D(map, u).rgb, vec3(0.0)); vec2 q = u - 0.5; c *= 1.0 - 0.55 * smoothstep(0.12, 0.62, dot(q, q));
+    fragmentShader: `varying vec2 u; uniform sampler2D map; ${SAFE}
+      void main(){ vec3 c = safe(texture2D(map, u).rgb); vec2 q = u - 0.5; c *= 1.0 - 0.55 * smoothstep(0.12, 0.62, dot(q, q));
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
       }` }));
+  if (!pick.fragmentShader.includes('vec4(safe(')) console.warn('bloom shader changed, broken pixels are not caught');
   return {
     rt,
     resize() { renderer.getDrawingBufferSize(size); if (rt.width !== size.x || rt.height !== size.y) { rt.setSize(size.x, size.y); bloom.setSize(size.x, size.y); } },
