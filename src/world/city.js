@@ -3,6 +3,7 @@ import { wetness } from '../core/weather.js';
 import * as THREE from 'three';
 import { parseCity, collideCity, inside } from './city-data.js';
 import { createProps } from './props.js';
+import { PLACES } from './places.js';
 import { createLandmarks } from './landmarks.js';
 import { createSigns } from './signs.js';
 import { stock } from './stock.js';
@@ -13,7 +14,7 @@ import { NOISE_GLSL } from './glsl.js';
 import { lookTexture } from './look-materials.js';
 import { streetGLSL } from './look-street.js';
 import { groundGLSL, groundUniforms } from './look-ground.js';
-import { Floats, Indices, smoothUp } from './lists.js';
+import { Floats, Indices, around, smoothUp } from './lists.js';
 const BASE = import.meta.env.BASE_URL;
 const FLOOR_H = [2.6, 3.0, 5.0, 3.3, 40];
 const CELL_W = [9, 3.1, 7, 2.9, 5];
@@ -220,8 +221,9 @@ export async function loadCity(ctx, terrain) {
     const ex = b[0] - a[0], ey = b[1] - a[1], ez = b[2] - a[2], fx = c[0] - a[0], fy = c[1] - a[1], fz = c[2] - a[2]; let x = ey * fz - ez * fy, y = ez * fx - ex * fz, z = ex * fy - ey * fx; if (y < 0) { [b, c] = [c, b]; x = -x; y = -y; z = -z; }
     const l = Math.hypot(x, y, z) || 1, n = [x / l, y / l, z / l]; put(a[0], a[1], a[2], n, col, 0, 0, aux); put(b[0], b[1], b[2], n, col, 0, 0, aux); put(c[0], c[1], c[2], n, col, 0, 0, aux);
   };
-  function buildBuildings(list) {
-    for (const b of list) {
+  function* buildBuildings(list) {
+    let done = 0; for (const b of list) {
+      if (++done % 6 === 0) yield;
       const p = b.pts, n = p.length, own = stock(b), tall = own.tall ?? b.height, y1 = b.base + tall, fh = tall / Math.max(1, Math.round(tall / FLOOR_H[b.cls]));
       const col = tint.copy(colour(own.wall)).multiplyScalar(b.cls === 2 ? .7 : .80 + .16 * ((b.seed * 37) % 1)).clone(); { const y = (col.r + col.g + col.b) / 3; col.lerp(tint.setRGB(y, y * .985, y * .94), .30); } const rc = b.cls === 0 || b.cls === 2 ? colour(['#46444a', '#4f4a47', '#5d4238'][b.seed * 255 % 3 | 0]) : colour(own.tile).clone().multiplyScalar(.62);
       const kind = b.cls === 0 ? 5 : b.cls === 4 ? 7 : b.cls;
@@ -269,7 +271,7 @@ export async function loadCity(ctx, terrain) {
       }
     }
     if (!BP.n) return null;
-    const g = new THREE.BufferGeometry(), f = (k, a, s) => g.setAttribute(k, new THREE.BufferAttribute(a.take(), s)); f('position', BP, 3); f('normal', BN, 3); f('color', BC, 3); f('cell', BU, 2); f('aux', BA, 4);
+    const g = new THREE.BufferGeometry(), f = (k, a, s) => g.setAttribute(k, new THREE.BufferAttribute(a.take(), s)); f('position', BP, 3); f('normal', BN, 3); f('color', BC, 3); f('cell', BU, 2); f('aux', BA, 4); g.boundingSphere = around(g.attributes.position.array, new THREE.Sphere());
     const m = new THREE.Mesh(g, facade); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; return m;
   }
   const streets = createStreets(data), SNOW = climate.snow;
@@ -312,16 +314,22 @@ export async function loadCity(ctx, terrain) {
     smoothUp(RP.a, RN.a, RI.a, first, RI.n, base, RP.n / 3);
   }
   const rank = (r) => (r.cls ? 0 : paved(r) ? 2 + r.width / 100 : 1 + r.width / 100);
-  function buildRoads(list, houses, close) {
+  function* buildRoads(list, houses, close) {
     const joints = []; if (SNOW) { const seen = new Map(); for (const r of list) for (const v of r.pts) { const x = Math.round(v[0]), z = Math.round(v[1]), k = (x + 32768) * 65536 + z + 32768, n = (seen.get(k) ?? 0) + 1; seen.set(k, n); if (n === 2) joints.push([x, z]); } } // no snow bank across a junction
     else list = [...list].sort((a, b) => rank(a) - rank(b)); // kerbs lie over side roads, side roads over paths
-    for (const r of list) buildRoad(r, close, joints); if (close) for (const b of houses) buildFoot(b);
-    if (!RP.n) return null; const g = new THREE.BufferGeometry(), count = RP.n / 3; g.setAttribute('position', new THREE.BufferAttribute(RP.take(), 3)); g.setAttribute('rd', new THREE.BufferAttribute(RR.take(), 4)); g.setAttribute('re', new THREE.BufferAttribute(RE.take(), 3)); g.setAttribute('normal', new THREE.BufferAttribute(RN.take(), 3)); g.setIndex(new THREE.BufferAttribute(RI.take(count), 1));
+    let done = 0; for (const r of list) { buildRoad(r, close, joints); if (++done % (close ? 2 : 8) === 0) yield; } if (close) for (const b of houses) { buildFoot(b); if (++done % 12 === 0) yield; }
+    if (!RP.n) return null; const g = new THREE.BufferGeometry(), count = RP.n / 3; g.setAttribute('position', new THREE.BufferAttribute(RP.take(), 3)); g.setAttribute('rd', new THREE.BufferAttribute(RR.take(), 4)); g.setAttribute('re', new THREE.BufferAttribute(RE.take(), 3)); g.setAttribute('normal', new THREE.BufferAttribute(RN.take(), 3)); g.setIndex(new THREE.BufferAttribute(RI.take(count), 1)); g.boundingSphere = around(g.attributes.position.array, new THREE.Sphere());
     const m = new THREE.Mesh(g, roadMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = -1; return m;
   }
   const plots = createPlots(ctx, terrain, data, streets), landmarks = createLandmarks(ctx, terrain, uni), signs = createSigns(ctx, terrain, data, streets);
-  const CLOSE = low ? 200 : 420; // full road profile and wall contact strips only this near
-  function load(key, c, d0) { const d = data.read(c), g = new THREE.Group(), old = live.get(key); streets.around(c); g.userData.close = d0 < CLOSE; for (const m of [old ? old.userData.houses : buildBuildings(d.buildings), buildRoads(d.roads, d.buildings, g.userData.close)]) if (m) g.add(m); g.userData.houses = old ? old.userData.houses : g.children.find((m) => m.material === facade); group.add(g); live.set(key, g); if (old) { old.traverse((o) => o.geometry?.dispose()); group.remove(old); } else props.addChunk(key, c, d), plots.addChunk(key, c); }
+  const CLOSE = low ? 200 : 420, NEAR_FIRST = low ? 200 : 480; // full road profile and wall contact strips only this near
+  // One chunk in small steps: it yields every few houses and roads, so the caller decides how much of a frame it takes. Only one is under way at a time, they share their lists.
+  function* load(key, c, d0) {
+    const d = data.read(c), g = new THREE.Group(), old = live.get(key), close = g.userData.close = d0 < CLOSE; streets.around(c); yield;
+    const houses = g.userData.houses = old ? old.userData.houses : yield* buildBuildings(d.buildings); yield; const roads = yield* buildRoads(d.roads, d.buildings, close); for (const m of [houses, roads]) if (m) g.add(m);
+    if (!old) { yield; props.addChunk(key, c, d); plots.addChunk(key, c); }
+    group.add(g); live.set(key, g); if (old) { old.traverse((o) => o.geometry?.dispose()); group.remove(old); }
+  }
   function unload(key) { const g = live.get(key); g.traverse((o) => o.geometry?.dispose()); group.remove(g); live.delete(key); props.removeChunk(key); plots.removeChunk(key); }
 
   function wanted(p) {
@@ -329,12 +337,31 @@ export async function loadCity(ctx, terrain) {
     for (const [k, c] of data.chunks) { const d = Math.hypot(Math.max(0, Math.abs(c.ox + s / 2 - p.x) - s / 2), Math.max(0, Math.abs(c.oz + s / 2 - p.z) - s / 2)); if (d < r) out.push([d, k, c]); }
     return out.sort((a, b) => a[0] - b[0]);
   }
-  let queue = [], lx = 1e9, lz = 1e9;
-  function refresh(p) { lx = p.x; lz = p.z; const w = wanted(p), keep = new Set(w.map((q) => q[1])); for (const k of [...live.keys()]) if (!keep.has(k)) unload(k); queue = w.filter((q) => !live.has(q[1]) || (q[0] < CLOSE && !live.get(q[1]).userData.close)); }
+  let queue = [], lx = 1e9, lz = 1e9, work = null, at = null, atClose = false, keep = new Set();
+  function refresh(p) { lx = p.x; lz = p.z; const w = wanted(p); keep = new Set(w.map((q) => q[1])); for (const k of [...live.keys()]) if (!keep.has(k) && k !== at) unload(k); queue = w.filter((q) => (q[1] === at ? q[0] < CLOSE && !atClose : !live.has(q[1]) || (q[0] < CLOSE && !live.get(q[1]).userData.close))); }
+  /** Goes on building for some milliseconds. */
+  function build(ms) {
+    const end = performance.now() + ms;
+    while (work || queue.length) {
+      if (!work) { const [d, k, c] = queue.shift(); at = k; atClose = d < CLOSE; work = load(k, c, d); }
+      if (work.next().done) { work = null; if (!keep.has(at)) unload(at); at = null; } if (performance.now() > end) return;
+    }
+  }
+  const finish = () => build(1e9), lampList = props.lampList; props.lampList = () => { finish(); return lampList(); }; // the opening lights every lamp of the town: a quick player may ask before the last chunk stands
   return {
-    group, data, props, signs, landmarks,
-    prime(p, onProgress) { refresh(p); const n = queue.length; return new Promise((done) => { const step = () => { const t0 = performance.now(); while (queue.length && performance.now() - t0 < 24) { const [d, k, c] = queue.shift(); load(k, c, d); } onProgress?.(1 - queue.length / n); queue.length ? setTimeout(step) : (props.flush(p), plots.flush(p), done()); }; step(); }); },
-    update(dt, t, p) { uni.clock.value = t; if (Math.hypot(p.x - lx, p.z - lz) > 60) refresh(p); if (queue.length) { const [d, k, c] = queue.shift(); load(k, c, d); } props.update(dt, t, p); plots.update(p); },
+    group, data, props, signs, landmarks, finish,
+    /** Builds what the title and the first steps show: everything near, and far away what is not behind the camera. The rest follows in update(). */
+    prime(p, onProgress) {
+      refresh(p); const L = PLACES.leuchtturm, dx = L.x - p.x, dz = L.z - p.z, l = Math.hypot(dx, dz) || 1, s = data.size, later = [];
+      const behind = ([d, , c]) => d > NEAR_FIRST && [[0, 0], [s, 0], [0, s], [s, s]].every(([a, b]) => { const x = c.ox + a - p.x, z = c.oz + b - p.z; return (x * dx + z * dz) / l < -.26 * Math.hypot(x, z); });
+      queue = queue.filter((q) => !behind(q) || !later.push(q)); const n = queue.length;
+      return new Promise((done) => { const next = new MessageChannel(), step = () => { build(30); onProgress?.(1 - queue.length / n); if (work || queue.length) return next.port2.postMessage(0); next.port1.close(); queue = later; props.flush(p); plots.flush(p); done(); }; next.port1.onmessage = step; step(); });
+    },
+    update(dt, t, p) {
+      uni.clock.value = t; if (Math.hypot(p.x - lx, p.z - lz) > 60) refresh(p);
+      if (work || queue.length) build(queue.length && queue[0][0] < 200 && !live.has(queue[0][1]) ? 24 : 4); // a gap close by is closed at once, the rest in the shade of the frame
+      props.update(dt, t, p); plots.update(p);
+    },
     collide: (pos, radius) => props.collide(collideCity(data, pos, radius), radius),
     buildingHeightAt: data.heightAt,
     /** Mains power, only seen in the opening. dark: radius around x, z in which it is already gone. */

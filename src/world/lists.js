@@ -20,3 +20,10 @@ export function smoothUp(P, N, I, i0, i1, v0, v1) {
   }
   for (let i = v0 * 3; i < v1 * 3; i += 3) { const x = N[i], y = N[i + 1], z = N[i + 2], k = (1 / (Math.sqrt(x * x + y * y + z * z) || 1)) * (y < 0 ? -1 : 1); N[i] = x * k; N[i + 1] = y * k; N[i + 2] = z * k; }
 }
+/** The same sphere three.js would work out when it first draws the mesh, but at a time of our choice. sphere: { center, radius } */
+export function around(P, sphere) {
+  let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity, far = 0;
+  for (let i = 0; i < P.length; i += 3) { const x = P[i], y = P[i + 1], z = P[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+  const cx = (x0 + x1) * .5, cy = (y0 + y1) * .5, cz = (z0 + z1) * .5; for (let i = 0; i < P.length; i += 3) { const x = P[i] - cx, y = P[i + 1] - cy, z = P[i + 2] - cz, d = x * x + y * y + z * z; if (d > far) far = d; }
+  sphere.center.set(cx, cy, cz); sphere.radius = Math.sqrt(far); return sphere;
+}

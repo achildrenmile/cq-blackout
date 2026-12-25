@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { climate } from '../core/climate.js';
 import { parseTerrain } from './terrain-data.js';
+import { around } from './lists.js';
 import { NOISE_GLSL } from './glsl.js';
 import { loadLook } from './look-materials.js';
 import { groundGLSL, groundUniforms, setLand } from './look-ground.js';
@@ -65,7 +66,7 @@ export async function loadTerrain(ctx) {
       nor[o * 3] = a / l; nor[o * 3 + 1] = 1 / l; nor[o * 3 + 2] = c / l;
     }
     const geo = new THREE.BufferGeometry(), key = w * 1000 + d; if (!grids.has(key)) grids.set(key, grid(w, d));
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(grids.get(key));
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(grids.get(key)); geo.boundingSphere = around(pos, new THREE.Sphere());
     const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m);
   }
   ctx.scene.add(group);
