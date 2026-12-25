@@ -184,7 +184,7 @@ export function createUI(bus, options = {}) {
   // While the world is still being built a start is only noted down: the button says so, a second press takes it back.
   let loading = { on: false, done: 0 }, early = null;
   const startBtn = btn('Spiel starten', () => start(false), 'primary');
-  const continueBtn = btn('Fortsetzen', () => start(true), 'primary'), newBtn = btn('Neues Spiel', () => showPage('setup'), 'primary');
+  const continueBtn = btn('Fortsetzen', () => start(true), 'primary'), newBtn = btn('Neues Spiel', () => showPage(continueBtn.hidden ? 'setup' : 'sure'), 'primary');
   const loadText = h('p', { class: 'load', role: 'status', hidden: true });
   // Season and weather rebuild the world, so they can only be chosen here.
   const seasonGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Jahreszeit' }, Object.entries(SEASONS).map(([id, s]) => btn(s.label, () => rebuild({ season: id, weather: weatherChoices(id).some(([w]) => w === settings.weather) ? settings.weather : LIVE }))));
@@ -197,12 +197,13 @@ export function createUI(bus, options = {}) {
   const titleCredits = h('div', { class: 'sheet', hidden: true });
   const back = () => btn('Zurück', () => { early = null; showLoading(); showPage('home'); }, 'back');
   const pages = {
+    sure: h('nav', { class: 'menu sure', 'aria-label': 'Neues Spiel' }, h('p', {}, 'Von vorn beginnen? Dein Stand geht verloren.'), btn('Nein, zurück', () => showPage('home'), 'primary'), btn('Ja, neu beginnen', () => showPage('setup'))),
     home: h('nav', { class: 'menu', 'aria-label': 'Menü' }, continueBtn, newBtn, btn('Einstellungen', () => showPage('options')), btn('Hilfe', () => showHelp(titleCredits)), btn('Quellen und Hinweise', () => showCredits(titleCredits))),
     setup: h('div', { class: 'page', hidden: true }, setup, h('div', { class: 'go' }, startBtn, back())),
     options: h('div', { class: 'page', hidden: true }, h('div', { class: 'setup' }, h('span', {}, 'Grafik'), titleQuality, h('span', {}, 'Ton'), h('div', { class: 'segment' }, titleMute, titleMusic)), h('div', { class: 'go' }, back())),
   };
   const title = overlay('title', 'CQ Blackout', h('div', { class: 'title-inner' }, morse, wordmark('h1'), h('p', { class: 'tagline' }, 'Funk, bis die Lichter wieder angehen', h('span', { class: 'beta' }, 'Beta')), loadText,
-    pages.home, pages.setup, pages.options, h('p', { class: 'legal' }, ...legal())), titleCredits);
+    pages.home, pages.sure, pages.setup, pages.options, h('p', { class: 'legal' }, ...legal())), titleCredits);
   let page = 'home';
   function showPage(name, focus = true) { page = name; for (const [k, p] of Object.entries(pages)) p.hidden = k !== name; title.dataset.page = name; try { sessionStorage.setItem('cq-page', name); } catch { /* only for coming back after a change of season */ } if (focus) focusFirst(pages[name]); }
 
@@ -240,7 +241,8 @@ export function createUI(bus, options = {}) {
   // The opening: black bars, captions, the title. Any of the usual keys skips it.
   const capText = h('p'), capSmall = h('small'), caption = h('div', { class: 'caption', role: 'status' }, capSmall, capText);
   const bigTitle = h('div', { class: 'big-title' }, wordmark('b', 'huge'), h('span', {}, 'Funk, bis die Lichter wieder angehen'));
-  const cinema = h('div', { class: 'cinema', hidden: true }, h('i', { class: 'blackness' }), caption, bigTitle, btn([ 'Überspringen ', h('kbd', {}, 'Leertaste') ], () => bus.emit('ui:skip', {}), 'skip-cinema'));
+  const holdText = h('p', { class: 'hold', hidden: true }, 'Tipp ins Bild, dann geht es weiter.');
+  const cinema = h('div', { class: 'cinema', hidden: true }, h('i', { class: 'blackness' }), caption, bigTitle, holdText, btn([ 'Überspringen ', h('kbd', {}, 'Leertaste') ], () => bus.emit('ui:skip', {}), 'skip-cinema'));
   const showCinema = (on) => { st.cinema = on; cinema.hidden = !on; sync(); };
   const veil = h('div', { class: 'veil', role: 'status' });
   const root = h('div', { class: 'cq-ui' }, veil, cinema, hud, dialog, form, logPanel, mapPanel, end, pause, title, toasts);
@@ -324,7 +326,12 @@ export function createUI(bus, options = {}) {
     objective.hidden = true;
     toggleRadio(false);
   }
-  function start(resume) { if (!loading.on) begin(resume); else { early = early === null ? resume : null; showLoading(); } }
+  // A phone game wants the whole screen, held sideways. Only a touch may ask for it, so at the press and not when the world is ready. A refusal changes nothing.
+  async function fullScreen() {
+    if (!st.devTouch || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) return;
+    try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape'); } catch { /* iPhone, or a page inside a page */ }
+  }
+  function start(resume) { if (early === null) fullScreen(); if (!loading.on) begin(resume); else { early = early === null ? resume : null; showLoading(); } }
   function showLoading(text) {
     const { on, done } = loading, wait = on && early !== null, of = `${Math.round(done * 100)} %`; title.classList.toggle('loading', on); title.classList.toggle('waiting', wait); title.style.setProperty('--done', done);
     startBtn.textContent = wait && !early ? `Startet gleich, ${of}` : 'Spiel starten'; continueBtn.textContent = wait && early ? `Geht gleich weiter, ${of}` : 'Fortsetzen';
@@ -532,7 +539,7 @@ export function createUI(bus, options = {}) {
     onDevice(kind) { st.devTouch = kind === 'touch'; root.classList.toggle('touch', st.devTouch); },
   });
   root.classList.toggle('touch', st.devTouch);
-  const hide = () => { if (document.hidden && st.cinema) bus.emit('ui:skip', {}); if (document.hidden && st.started && !st.pause && !st.end) setPause(true); };
+  const hide = () => { if (document.hidden && st.started && !st.pause && !st.end) setPause(true); };
   const resize = () => { if (st.open === 'map') drawMap(); };
   root.addEventListener('pointerdown', () => { if (st.started && !st.title && !st.pause && !st.end) stayAwake(true); }, true);
   document.addEventListener('visibilitychange', hide);
@@ -594,6 +601,7 @@ export function createUI(bus, options = {}) {
       black(on) { cinema.classList.toggle('dark', on); },
       caption(text, small, cls = '') { if (text) { capText.textContent = text; capSmall.textContent = small ?? ''; } caption.className = `caption ${text ? 'on' : ''} ${cls}`; },
       title(on) { bigTitle.classList.toggle('on', on); },
+      hold(on) { if (holdText.hidden === on) holdText.hidden = !on; },
       end() { showCinema(false); },
     },
     /** Black screen with a line of text while the player is moved; `change` runs in the dark. */
@@ -610,6 +618,8 @@ export function createUI(bus, options = {}) {
     showTitle() { clearGame(); st.title = true; st.started = false; sync(); showPage('home'); },
     get titlePage() { return page; },
     get blocked() { return blocked(); },
+    /** Nothing moves that anybody looks at: five pictures a second are enough. */
+    get still() { return st.pause || st.open === 'map'; },
     dispose() { stayAwake(false); input.dispose(); press(false); offs.forEach((f) => f()); root.remove(); },
   };
   ui.setCanContinue(!!options.canContinue);

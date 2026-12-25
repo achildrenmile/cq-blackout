@@ -1,5 +1,6 @@
 import { preloadPeople } from './people/early.js';
 import { prepareInterior } from './world/interior.js';
+import { createPace } from './core/pace.js';
 import { createPost, useHdr } from './core/post.js';
 import { reveal } from './core/poster.js';
 import { compileAhead, warmUp } from './core/warm.js';
@@ -77,11 +78,11 @@ async function boot() {
   const canvas = document.getElementById('view');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   useHdr(quality.name !== 'low'); const post = createPost(renderer, quality);
-  let ratio = Math.min(devicePixelRatio, quality.pixelRatio, Math.max(1, Math.sqrt(4.2e6 / (innerWidth * innerHeight)))); renderer.setPixelRatio(ratio);
+  const pace = createPace(Math.min(devicePixelRatio, quality.pixelRatio, Math.max(1, Math.sqrt(4.2e6 / (innerWidth * innerHeight))))); renderer.setPixelRatio(pace.ratio);
   renderer.toneMapping = THREE.CustomToneMapping; renderer.toneMappingExposure = 1.15; renderer.autoClear = false; renderer.debug.checkShaderErrors = params.get('test') === 'shaders'; /* asking for the logs makes the page wait for every shader */ renderer.info.autoReset = false;
   renderer.shadowMap.enabled = quality.shadows; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(68, 1, 0.12, 6000), ctx = { scene, camera, renderer, quality, bus, rng: createRng(7) };
-  const resize = () => { renderer.setSize(innerWidth, innerHeight, false); post?.resize(); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 78 : 68; camera.updateProjectionMatrix(); };
+  const resize = () => { pace.redraw(); renderer.setSize(innerWidth, innerHeight, false); post?.resize(); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 78 : 68; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize); resize();
 
   mark('start'); post?.compile();
@@ -147,7 +148,7 @@ async function boot() {
   function focus() { // what the action button does here
     const m = scenery.moser(), own = scenery.focus(player.pos, player.yaw);
     const seen = (p) => { const d = dist(p) || 1; return ((p.x - player.pos.x) * -Math.sin(player.yaw) + (p.z - player.pos.z) * -Math.cos(player.yaw)) / d; };
-    const reach = m && dist(m) < 3.4 && (scenery.life.outside() ? site.inside < 0.5 : site.inside > 0.5 && (!own || seen(m) > 0.9)); // not through the wall, and indoors the thing in view comes first
+    const reach = m && dist(m) < 3.4 && (dist(m) < 0.8 || seen(m) > 0.3) && (scenery.life.outside() ? site.inside < 0.5 : site.inside > 0.5 && (!own || seen(m) > 0.9)); // not through the wall, and indoors the thing in view comes first
     if (reach && !['intro', 'arrival', 'done'].includes(story.state)) return ['moser', 'Mit Frau Moser sprechen'];
     if (!nodeUp && ['climb', 'place', 'send2', 'return', 'dispatch'].includes(story.state) && dist(PLACES.kogel) < 30) return ['kogel', 'Node aufstellen'];
     if (!own && fallen.at && dist(fallen.at) < 3.2 && seen(fallen.at) > 0.4) return ['branch', 'Ast wegziehen'];
@@ -155,7 +156,7 @@ async function boot() {
     return own;
   }
   bus.on('player:interact', ({ id }) => { if (id === 'generator') outage.look(); if (id === 'branch') { fallen.pull(); audio.rustle(); bus.emit('toast', { text: 'Der Weg ist wieder frei.' }); } });
-  bus.on('input:action', () => { const f = focus(); if (f) { if (f[0] === 'moser') player.face(scenery.moser()); bus.emit('player:interact', { id: f[0] }); } });
+  bus.on('input:action', () => { const f = focus(); if (f) { if (f[0] === 'moser') player.face(scenery.moser()); if (f[0] === 'kogel') player.face(site.front); bus.emit('player:interact', { id: f[0] }); } });
   function sense() {
     const n = Object.values(spots).find((p) => dist(p) < 28)?.id ?? null;
     if (n !== near) { near = n; if (n) bus.emit('player:near', { id: n }); }
@@ -182,7 +183,7 @@ async function boot() {
     return d < 1.6 || flag.z > 1 || Math.abs(flag.x) > 1 || Math.abs(flag.y) > 1 ? null : { x: (flag.x + 1) / 2 * innerWidth, y: (1 - flag.y) / 2 * innerHeight };
   };
   bus.on('travel:skip', () => {
-    if (!way?.skip || moving) return; const to = guide.field.before(player.pos, guide.goal.x === PLACES.kogel.x ? 22 : 34), minutes = Math.max(1, Math.round(way.length / 75)); if (!to) return;
+    if (!way?.skip || moving) return; const to = guide.field.before(player.pos, guide.goal.x === PLACES.kogel.x ? 22 : 34), minutes = Math.max(1, Math.round(way.length / 75)); if (!to) return; pace.skip(performance.now(), 5000);
     moving = true; ui.fade(`${minutes} Minuten Fußweg später …`, () => {
       const g = guide.goal; player.place(to.x, to.z, Math.atan2(to.x - g.x, to.z - g.z)); story.pass(minutes); moving = false; wayIn = 0; near = null; save();
     });
@@ -195,26 +196,25 @@ async function boot() {
 
   mark('story');
   const draw = () => { renderer.info.reset(); post?.begin(); renderer.clear(); sky.renderBack(renderer); renderer.render(scene, camera); post?.end(); };
-  let last = performance.now(), time = 0, slow = 0, frames = 0, since = last, fps = 0;
+  let last = performance.now(), time = 0;
   function frame(now, show = true) {
-    const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now; time += dt;
-    if (opening.active) { player.update(0); opening.update(Math.min(0.25, raw)); }
+    const raw = (now - last) / 1000, dt = Math.min(ui.still ? 0.25 : 0.05, raw); last = now; time += dt;
+    if (opening.active) { player.update(0); ui.cinema.hold(audio.asleep); opening.update(audio.asleep ? 0 : Math.min(0.25, raw)); } // without sound the pictures wait for the voice
     else if (!playing) { player.update(0); opening.behindTitle(Math.min(0.1, raw), ui.titlePage); }
     if (playing && !paused) {
-      player.update(moving ? 0 : dt); if (!ui.blocked || story.state !== 'done') story.update(moving ? 0 : dt); sense(); findWay(dt); if (!moving) incidents.update(dt, story.state); fallen.update(dt); outage.update(dt); site.setPower(outage.level);
+      for (let left = dt; left > 0; left -= 0.05) player.update(moving ? 0 : Math.min(left, 0.05)); if (!ui.blocked || story.state !== 'done') story.update(moving ? 0 : dt); sense(); findWay(dt); if (!moving) incidents.update(dt, story.state); fallen.update(dt); outage.update(dt); site.setPower(outage.level);
       if ((saveIn -= dt) < 0) { saveIn = 5; save(); }
     }
     if (!paused) weather.update(dt, playing); showTemp(); scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos);
     const g = dist(site.front), hush = site.inside; if (playing) music.update(paused ? 0 : dt, story.state, { outdoors: hush < 0.3, quiet: !audio.speaking && !paused }); const sound = { rain: climate.snow ? 0 : air.fall, hail: air.hail, crickets: climate.season === 'summer' ? Math.max(0, 1 - air.fall * 4) * (1 - 0.7 * air.wind) : 0 }, gale = 0.55 + 1.1 * air.wind; audio.ambience(opening.active ? { ...sound, ...opening.ambience } : { ...sound, generator: outage.level * Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: gale * (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
     ui.update({ player: { x: player.pos.x, z: player.pos.z, heading: -player.yaw }, way, marker: pin() });
     hand.update(paused ? 0 : dt, { active: playing && !paused && !opening.active && story.state !== 'done', blocked: ui.blocked });
-    if (!show) return; draw();
-    frames++; if (now - since > 1000) { fps = (frames * 1000) / (now - since); frames = 0; since = now; slow = fps < 27 ? slow + 1 : 0; if (slow > 3 && ratio > 0.7 && !document.hidden) { ratio = Math.max(0.7, ratio * 0.85); renderer.setPixelRatio(ratio); resize(); slow = 0; } }
+    if (!show) return; const finer = pace.judge(now, ui.still); if (finer) { renderer.setPixelRatio(finer); resize(); } draw();
   }
   if (params.has('cam')) { const [x, z, yaw, pitch, up] = params.get('cam').split(',').map(Number); player.place(x, z, yaw); bus.emit('input:look', { dx: 0, dy: -(pitch || 0) / 0.0024 }); player.pos.y += (up || 1.7) - 1.7; }
   await city.props.ready; mark('foliage'); // painted by a worker, the trees are empty before
   frame(last, false); await warmUp({ renderer, scene, camera, post, draw, onProgress: (p) => ui.setLoading(0.8 + 0.2 * p) }).catch(console.warn); mark('warm'); // only saves time later, so a failure here stops nothing
-  last = performance.now(); frame(last); reveal(canvas, store); renderer.setAnimationLoop(frame); ui.setLoading(1); mark('ready'); tunes.then(() => voice.preload());
-  if (test) window.__cq = { ready: true, renderer, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, climate, weather, incidents, outage, fallen, air, flash: () => sky.flash, get stats() { const r = renderer.info.render; return { fps: +fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
+  last = performance.now(); frame(last); reveal(canvas, store); pace.skip(last); renderer.setAnimationLoop((now) => { if (pace.due(now, ui.still)) frame(now); }); ui.setLoading(1); mark('ready'); tunes.then(() => voice.preload());
+  if (test) window.__cq = { ready: true, renderer, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, climate, weather, incidents, outage, fallen, air, flash: () => sky.flash, get stats() { const r = renderer.info.render; return { fps: +pace.fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio: pace.ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
 }
 boot().catch((e) => { console.error(e); ui.setLoading(0, 'Das Spiel konnte nicht geladen werden. Der Browser braucht WebGL 2 und eine Verbindung.'); });
