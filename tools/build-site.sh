@@ -16,10 +16,13 @@ assert len(js) == 1 and len(css) == 1, f'expected one script and one style: {js}
 code = js[0].read_text()
 for f in sorted(p for p in tmp.rglob('*') if p.is_file() and p.parent != tmp):
     shutil.copy(f, out / '-'.join(f.relative_to(tmp).parts))
-flat = lambda text: re.sub(r'\bdata/(?=[\w$]+\.(?:bin|png|jpg|webp|avif))', 'data-', text).replace('models/people/', 'models-people-')
+flat = lambda text: re.sub(r'\bdata/(?=[\w$]+\.(?:bin|png|jpg|webp|avif|json))', 'data-', text).replace('models/people/', 'models-people-')
 code, html = flat(code), flat(html) # the head of the page asks for the same files
 missing = [f for f in re.findall(r"'(data-[\w.]+)'", html) if not (out / f).exists()]
 assert 'data-city.bin' in html and not missing, f'files asked for in the head: {missing}'
+app = out / 'data-app.json' # its paths count from its own place, which is now the top
+app.write_text(app.read_text().replace('"../"', '"./"').replace('"icon_', '"data-icon_'))
+assert all((out / f).exists() for f in re.findall(r'"src": "([^"]+)"', app.read_text())) and html.count('data-icon_192.png') == 2 and 'data-app.json' in html
 code, voices = re.subn(r'\bvoice/(?=\$\{)', 'voice-', code)
 code, tunes = re.subn(r'\bmusic/(?=\$\{)', 'music-', code)
 assert tunes == 1, 'path of the music files not found'
