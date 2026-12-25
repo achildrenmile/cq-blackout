@@ -1,3 +1,4 @@
+import { SEASONS, blackoutTime, climate } from '../core/climate.js';
 import * as THREE from 'three';
 import { OPENING } from './day1-content.js';
 // The opening: the last evening with light, the moment it goes, and Gerti calling into the dark.
@@ -7,7 +8,7 @@ const ease = (k) => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k
 
 export function createOpening(ctx, { site, city, terrain, sky, audio, music, voice, ui, start }) {
   const { scene, camera } = ctx, eye = new THREE.Vector3(), aim = new THREE.Vector3(), quat = new THREE.Quaternion(), m4 = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
-  let t = 0, shot = null, shotAt = 0, waiting = [], lights = null, street = null, run = 0, hum = { generator: 0, wind: 0.1, inside: 0 }, hemi = 0, moon = 0;
+  let t = 0, shot = null, shotAt = 0, waiting = [], lights = null, street = null, run = 0, hum = { generator: 0, wind: 0.1, inside: 0 }, hemi = 0, moon = 0, haze = 0;
   const daylight = (k, m = k) => { sky.hemi.intensity = hemi * k; sky.moon.intensity = moon * m; }; // the night gets darker when the lamps are gone
   const ground = (x, z) => terrain.heightAt(x, z);
 
@@ -31,19 +32,20 @@ export function createOpening(ctx, { site, city, terrain, sky, audio, music, voi
     return g;
   }
   const look = (x, y, z, tx, ty, tz) => { eye.set(x, y, z); aim.set(tx, ty, tz); quat.setFromRotationMatrix(m4.lookAt(eye, aim, up)); };
+  const clearAir = (k) => { if (scene.fog) scene.fog.density = haze * k; }; // from above the city has to be seen through any fog
   const roofs = (k) => { const c = site.front, y = ground(c.x + 90, c.z); look(c.x + mix(50, 128, k), y + mix(46, 33, ease(k)), c.z + mix(34, 6, k), c.x + 420, y + mix(2, 8, k), c.z + mix(-20, 60, k)); };
   const inStreet = (k, far) => { const s = street ?? { x: start.x, z: start.z, dx: 0, dz: 1 }, a = far + k * 7, x = s.x + s.dx * a, z = s.z + s.dz * a, y = ground(x, z); look(x, y + 1.75, z, x + s.dx * 40, y + 4.4, z + s.dz * 40); };
   const yard = (k) => { const q = ease(k), side = Math.sin(q * Math.PI) * 5, p = site.world(mix(-15, 0.2, q) - side, mix(37, 18.5, q)), f = site.world(mix(-1, 0.2, q), 0), y0 = ground(p.x, p.z); look(p.x, y0 + mix(7.5, 1.68, q), p.z, f.x, mix(site.base + 2.5, y0 + 1.68, ease(k * 1.15 - 0.15)), f.z); };
   const SHOTS = { roofs: (s) => roofs(s / 14), street: (s) => inStreet(s / 9, 0), outage: (s) => roofs(0.42 + s / 14), night: (s) => inStreet(s / 9, 5), yard: (s) => yard(s / 21) };
 
-  const cut = (name) => { shot = name; shotAt = t; };
+  const cut = (name) => { shot = name; shotAt = t; const thick = climate.fog || (climate.snow && climate.storm); clearAir(thick && (name === 'roofs' || name === 'outage') ? 0.12 : 1); };
   const at = (when) => new Promise((go) => waiting.push({ when, go }));
   const pause = (s) => at(t + s);
   async function play(mine) {
     const on = () => mine === run, hit = (level) => music.once('hit', { level });
     city.setPower(true); daylight(1.15, 0.7); cut('roofs'); ui.cinema.black(false);
     music.once('before', { level: 0.95 });
-    await at(1.2); if (!on()) return; ui.cinema.caption(OPENING.place[0], OPENING.place[1]);
+    await at(1.2); if (!on()) return; ui.cinema.caption(`Klagenfurt, ${SEASONS[climate.season].month}`, `${blackoutTime()} Uhr`);
     await at(5.0); if (!on()) return; ui.cinema.caption(OPENING.evening);
     await at(STREET); if (!on()) return; cut('street');
     await at(10.2); if (!on()) return; ui.cinema.caption();
@@ -68,14 +70,14 @@ export function createOpening(ctx, { site, city, terrain, sky, audio, music, voi
   }
   let done = null; // resolves start()
   function finish() {
-    if (!done) return; const go = done; done = null; run++; waiting = []; city.setPower(false); daylight(1); audio.setNoise(null); voice.stop();
+    if (!done) return; const go = done; done = null; run++; waiting = []; city.setPower(false); daylight(1); clearAir(1); audio.setNoise(null); voice.stop();
     scene.remove(lights); for (const o of lights.children) { o.geometry.dispose(); o.material.dispose(); } lights = null; ui.cinema.end(); go();
   }
   return {
     get active() { return !!done; }, get ambience() { return hum; }, get time() { return t; },
     /** -> Promise, resolved when the opening is over or skipped. */
     start() {
-      t = 0; waiting = []; hemi = sky.hemi.intensity; moon = sky.moon.intensity; hum = { generator: 0, wind: 0.12, inside: 0 }; street = null; lights = lamps(); scene.add(lights); ui.cinema.begin();
+      t = 0; waiting = []; haze = scene.fog?.density ?? 0; hemi = sky.hemi.intensity; moon = sky.moon.intensity; hum = { generator: 0, wind: 0.12, inside: 0 }; street = null; lights = lamps(); scene.add(lights); ui.cinema.begin();
       return new Promise((go) => { done = go; play(++run); });
     },
     skip() { if (done) { music.hush(); finish(); } },

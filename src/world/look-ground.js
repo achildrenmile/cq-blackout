@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createRng } from '../core/rng.js';
 import { approach } from './routes.js';
+import { climate } from '../core/climate.js';
 import { lookTexture } from './look-materials.js';
 // Snow, slush and tracks: one GLSL library for terrain and roads, and a painted map of the yard in front of the Leuchtturm.
 const blank = new THREE.DataTexture(new Uint8Array([128, 0, 0, 255]), 1, 1); blank.needsUpdate = true;
@@ -8,13 +9,26 @@ const uniforms = { gYard: { value: blank }, gRect: { value: new THREE.Vector4(0,
 export function groundUniforms(s) {
   Object.assign(s.uniforms, uniforms, { gTrod: { value: lookTexture('trod') }, gTracks: { value: lookTexture('tracks') }, gSnow: { value: lookTexture('snow') }, gAsphalt: { value: lookTexture('asphalt') } });
 }
+// Without snow: grass that is worn to earth where people walk. Same inputs and outputs as snowAt.
+const GRASS = { spring: ['0.085, 0.150, 0.040', '0.130, 0.170, 0.060'], summer: ['0.075, 0.115, 0.035', '0.170, 0.155, 0.070'], autumn: ['0.095, 0.100, 0.040', '0.190, 0.120, 0.045'] };
+const soil = () => { const [a, b] = GRASS[climate.season]; return `void snowAt(vec2 p, float wear, float dist){
+  float n = vnoise(p * 0.11) * 0.65 + vnoise(p * 0.53) * 0.35, far = smoothstep(10.0, 60.0, dist); wear = clamp(wear + (n - 0.5) * 0.9 * step(0.02, wear), 0.0, 1.0);
+  vec3 g = texture2D(gTrod, R1 * p / 1.3).rgb, c = texture2D(gTrod, R2 * p / 5.3).rgb, as = texture2D(gAsphalt, p / 1.8).rgb;
+  float blade = mix(vnoise(vec2(p.x * 34.0 + n * 9.0, p.y * 21.0)) * 0.6 + vnoise(p * 71.0) * 0.4, 0.5, far), tuft = vnoise(p * 2.3) * 0.5 + c.b * 0.5;
+  vec3 green = mix(vec3(${a}), vec3(${b}), clamp(n * 1.3 - 0.25 + (tuft - 0.5) * 0.7, 0.0, 1.0)) * (0.45 + 1.1 * blade) * (0.7 + 0.6 * tuft);
+  ${climate.season === 'autumn' ? 'float leaf = step(0.80, vnoise(p * 9.0) * 0.6 + vnoise(p * 1.1) * 0.5) * (1.0 - far); green = mix(green, mix(vec3(0.33, 0.15, 0.04), vec3(0.36, 0.26, 0.06), hash21(floor(p * 9.0))), leaf * 0.8);' : ''}
+  vec3 earth = vec3(0.150, 0.125, 0.095) * (0.55 + 0.9 * as.b); float worn = smoothstep(0.45, 0.80, wear + (g.b - 0.5) * 0.5);
+  gCol = mix(green, earth, worn) * 1.25; gSlope = mix(slopeOf(g) * 0.8 + vec2(blade - 0.5) * 0.5, slopeOf(as) * 0.6 + slopeOf(c) * 0.5, worn);
+  gRough = ${climate.rain ? 'mix(0.70, mix(0.18, 0.60, smoothstep(0.35, 0.6, c.b)), worn)' : '0.97'};
+}`; };
 export const groundGLSL = (low) => `
 ${low ? '#define LOOK_LOW' : ''}
 uniform sampler2D gTrod, gTracks, gSnow, gAsphalt, gYard; uniform vec4 gRect;
 vec3 gCol = vec3(0.0); vec2 gSlope = vec2(0.0); float gRough = 0.95; vec4 gY = vec4(0.5, 0.0, 0.0, 1.0);
 const mat2 R1 = mat2(0.829, 0.559, -0.559, 0.829), R2 = mat2(0.342, -0.940, 0.940, 0.342);
 vec2 slopeOf(vec3 t){ return t.xy * 2.0 - 1.0; }
-void snowAt(vec2 p, float wear, float dist){ // wear 0 = untouched, 1 = trodden flat
+${climate.snow ? '' : soil()}
+void ${climate.snow ? 'snowAt' : 'unusedSnow'}(vec2 p, float wear, float dist){ // wear 0 = untouched, 1 = trodden flat
   float n = vnoise(p * 0.11) * 0.65 + vnoise(p * 0.53) * 0.35; wear = clamp(wear + (n - 0.5) * 0.9 * step(0.02, wear), 0.0, 1.0);
   vec3 a = texture2D(gSnow, p / 1.7).rgb, c = texture2D(gTrod, R1 * p / 6.8).rgb, d = texture2D(gTracks, R2 * p / 47.0).rgb;
   #ifdef LOOK_LOW
@@ -34,12 +48,14 @@ void yardAt(vec2 p, float hard){ // painted map: height, dirt, bare ground, occl
   vec4 t = texture2D(gYard, u); float e = gRect.w; t = mix(vec4(0.5, 0.0, 0.0, 1.0), t, in_); gY = t;
   vec2 s = vec2(texture2D(gYard, u - vec2(e, 0.0)).r - texture2D(gYard, u + vec2(e, 0.0)).r, texture2D(gYard, u - vec2(0.0, e)).r - texture2D(gYard, u + vec2(0.0, e)).r);
   vec3 as = texture2D(gAsphalt, p / 1.8).rgb; float edge = texture2D(gSnow, p / 0.9).b;
+  ${climate.snow ? '' : 'hard = max(hard, 0.85); t.b = max(t.b, smoothstep(0.50, 0.40, distance(u, vec2(0.5)))); in_ *= 0.4;'}
   s *= 1.0 - hard; t.r = mix(t.r, 0.5, hard); t.g *= 1.0 - hard;
   gSlope = gSlope * (1.0 - 0.45 * smoothstep(0.0, 0.3, abs(t.r - 0.5) * 2.0)) + s * 2.6 * in_;
   gCol *= 1.0 - 0.75 * clamp(0.5 - t.r, 0.0, 0.5);
   gCol = mix(gCol, vec3(0.235, 0.215, 0.19) * (0.6 + 0.8 * edge), t.g * smoothstep(0.25, 0.75, t.g + (edge - 0.5) * 0.9) * 0.8);
   float bk = t.b + (edge - 0.5) * 0.55, bare = smoothstep(0.44, 0.60, bk); gCol = mix(gCol, vec3(0.24, 0.23, 0.215) * (0.6 + 0.7 * edge), smoothstep(0.18, 0.44, bk) * 0.75); gRough = mix(gRough, 0.6, smoothstep(0.18, 0.44, bk)); gCol = mix(gCol, vec3(0.085, 0.085, 0.09) * (0.4 + 1.2 * as.b), bare);
   gSlope = mix(gSlope, slopeOf(as) * 0.8, bare); gRough = mix(gRough, 0.42 + 0.3 * edge, bare);
+  ${climate.snow ? '' : `gRough = mix(gRough, ${climate.rain ? 'mix(0.12, 0.45, smoothstep(0.35, 0.6, vnoise(p * 0.8) + (edge - 0.5) * 0.3))' : '0.82'}, bare);`}
   gCol *= t.a;
 }
 float glitter(vec2 p, vec3 v, float dist){ vec2 c = floor(p * 120.0); float r = hash21(c), q = fract(r * 7.31 + dot(v, vec3(3.1, 5.7, 4.3)) * 2.6); return step(0.95, r) * smoothstep(0.93, 1.0, q) * (1.0 - smoothstep(1.5, 6.0, dist)); }

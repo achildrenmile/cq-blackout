@@ -1,3 +1,4 @@
+import { climate } from '../core/climate.js';
 import * as THREE from 'three';
 // What hangs in the cold air: halos around lamps, the beam of the flood light, breath. Additive quads, two draw calls.
 const HALO = 24, PUFFS = 48;
@@ -22,11 +23,11 @@ export function createAir(ctx, { site, terrain }) {
   // Breath: a few soft puffs in front of the faces nearby
   const puffs = Array.from({ length: PUFFS }, () => ({ age: 9, x: 0, y: 0, z: 0, vx: 0, vz: 0 })), dummy = new THREE.Object3D(), soft = document.createElement('canvas'); soft.width = soft.height = 64;
   { const c = soft.getContext('2d'), f = c.createRadialGradient(32, 32, 0, 32, 32, 32); f.addColorStop(0, 'rgba(255,255,255,.8)'); f.addColorStop(.4, 'rgba(255,255,255,.32)'); f.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = f; c.fillRect(0, 0, 64, 64); }
-  const breath = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(soft), transparent: true, depthWrite: false, opacity: .16, emissive: 0x222831 }), PUFFS); breath.frustumCulled = false; breath.renderOrder = 7; if (quality.name !== 'low') scene.add(breath);
+  const breath = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(soft), transparent: true, depthWrite: false, opacity: climate.snow ? .16 : .08, emissive: 0x222831 }), PUFFS); breath.frustumCulled = false; breath.renderOrder = 7; if (quality.name !== 'low' && climate.season !== 'summer') scene.add(breath);
   const heads = new WeakMap(), v = new THREE.Vector3(); let next = 0, folk = null;
   return { halo, update(dt, time) {
     const f = .85 + .15 * Math.sin(time * 9.1) * Math.sin(time * 5.3); put(2, lamps[2][0].x, lamps[2][0].y, lamps[2][0].z, 2.6, f, .42 * f, .12 * f); g.attributes.position.needsUpdate = g.attributes.glow.needsUpdate = g.attributes.size.needsUpdate = true;
-    if (quality.name === 'low') return;
+    if (quality.name === 'low' || climate.season === 'summer') return;
     folk ??= scene.getObjectByName('people');
     for (const r of folk?.children ?? []) {
       if (!r.visible || r.isInstancedMesh || r.userData.warm) continue; let h = heads.get(r); if (!h) { const b = r.getObjectByName('Head'); if (!b) continue; heads.set(r, (h = { b, at: time + Math.random() * 3 })); }

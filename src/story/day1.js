@@ -9,6 +9,7 @@
 //   places,                   optional: [{ id, name, x, z }] for objective targets
 //   helpReady(),              optional: false while the vehicle is still on its way (90 s at most)
 // }
+import { climate } from '../core/climate.js';
 import { toLocal } from '../core/geo.js';
 import { DIALOGS, FIELDS, NAMES, REQUESTS, SUMMARY } from './day1-content.js';
 
@@ -16,7 +17,6 @@ export const STATES = ['intro', 'request', 'compose', 'send1', 'advice', 'climb'
 export const HANDLED = ['dialog:choice', 'form:submit', 'radio:mode', 'radio:send', 'radio:readback', 'player:near', 'player:interact', 'input:action'];
 
 const FALLBACK_PLACES = { leuchtturm: { x: 0, z: 0 }, kreuzbergl: toLocal(46.631, 14.291) };
-const CLOCK_START = 17 * 60 + 20;
 const CLOCK_SPEED = 6; // game seconds per real second
 const NEAR = 35;
 const NEAR_HILL = 28; // everywhere inside, the node closes the gap (test/world.test.js)
@@ -63,7 +63,7 @@ export function createDay1(api) {
   const clock = () => {
     const n = api.now?.();
     if (typeof n === 'string') return n;
-    const min = Number.isFinite(n) ? n : CLOCK_START + (s.elapsed * CLOCK_SPEED) / 60;
+    const min = Number.isFinite(n) ? n : climate.start + (s.elapsed * CLOCK_SPEED) / 60;
     const m = ((Math.floor(min) % 1440) + 1440) % 1440;
     return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   };

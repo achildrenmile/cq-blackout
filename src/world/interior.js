@@ -1,3 +1,4 @@
+import { climate } from '../core/climate.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { NOISE_GLSL } from './glsl.js';
@@ -90,7 +91,7 @@ export function createInterior(ctx, group) {
     vertexShader: 'varying vec2 u; varying vec3 p; void main(){ u = uv; p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `varying vec2 u; varying vec3 p; ${NOISE_GLSL}
       void main(){ vec2 e = min(u, 1.0 - u); float edge = 1.0 - smoothstep(0.0, 0.30, min(e.x * 1.4, u.y * 0.9) + (fbm(p.xy * 5.0) - 0.5) * 0.25), drip = smoothstep(0.62, 0.9, vnoise(vec2(p.x * 26.0, p.y * 1.6))) * smoothstep(0.75, 0.2, u.y);
-        float a = 0.05 + 0.42 * edge * (0.7 + 0.3 * vnoise(p.xy * 60.0)) - 0.12 * drip * edge;
+        float a = 0.05 + ${climate.snow ? '0.42' : '0.10'} * edge * (0.7 + 0.3 * vnoise(p.xy * 60.0)) - 0.12 * drip * edge;
         gl_FragColor = vec4(vec3(0.24, 0.205, 0.16), clamp(a, 0.04, 0.5));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -132,7 +133,7 @@ export function createInterior(ctx, group) {
 }
 
 /** Ground floor front in stone courses with real openings. Uses the lights outside. y as in site.js. */
-export function buildFront(snow = '#c9d1dc') {
+export function buildFront(snow = climate.snow ? '#c9d1dc' : '#8d8576') {
   const stone = [], trim = [], paint = (g, c) => { const k = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
   const box = (list, x0, x1, y0, y1, z0, z1, c) => list.push(paint(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), c));
   // Block with chamfered front edges: the joints catch light and shadow.

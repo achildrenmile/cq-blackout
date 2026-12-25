@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 sys.path.insert(0, str(Path(__file__).parent))
-import hear
+import hear, pitch
 
 HERE = Path(__file__).parent; ROOT = HERE.parents[1]; OUT = ROOT / 'public/voice'
 MANIFEST = HERE / 'manifest.json'
@@ -81,11 +81,12 @@ def main():
                 with tempfile.NamedTemporaryFile(suffix='.wav') as f: sf.write(f.name, a, engine.rate); heard = hear.hear_all([f.name])[0]
             ref, hyp = hear.norm(l['text']), hear.norm(heard); errors = hear.dist(ref, hyp); pace = len(l['text']) / (len(a) / engine.rate)
             score = errors + (5 if not 7 < pace < 21 else 0)  # a take that drags or races is a failed one
+            hz = pitch.pitch(a[::1] if engine.rate == 16000 else np.interp(np.arange(0, len(a), engine.rate / 16000), np.arange(len(a)), a)); score += 0 if l['range'][0] <= hz <= l['range'][1] else 20  # a woman must not sound like a man
             if best is None or score < best[0]: best = (score, a, seed, heard, errors, pace)
             if score == 0: break
         tempo = min(1, max(0.88, 17 / best[5]))  # fast takes are slowed down a little, listeners are about 12
         encode(best[1], engine.rate, str(OUT / f"{l['id']}.mp3"), tempo)
-        done[l['id']] = {**want, 'seed': best[2], **({} if o.quick else {'heard': best[3]})}
+        done[l['id']] = {**want, 'seed': best[2], 'pitch': pitch.of(OUT / f"{l['id']}.mp3"), **({} if o.quick else {'heard': best[3]})}
         MANIFEST.write_text(json.dumps({l['id']: done[l['id']] for l in lines if l['id'] in done}, ensure_ascii=False, indent=1) + '\n')
         print(f"{l['id']:22} errors {best[4]} pace {best[5]:.0f} take {best[2]} {time.time() - t:.0f}s {best[3] if best[4] else ''}", flush=True)
 

@@ -1,3 +1,4 @@
+import { climate } from '../core/climate.js';
 import * as THREE from 'three';
 import { NOISE_GLSL } from './glsl.js';
 // Shared surfaces. Every texture holds the slope of the normal in red and green and height or brightness (mean 0.5) in blue,
@@ -35,6 +36,7 @@ const KIND = { // texture, metres per tile, relief, brightness variation, roughn
  * floor up, y = 0 is the floor), tile (metres per repeat).
  */
 export function surface(kind = 'paint', { snow = 0, grime = 0, tile, ...params } = {}) {
+  if (!climate.snow) { snow = 0; if (kind === 'snow') kind = 'paint'; }
   const [tex, size, relief, vary, rough] = KIND[kind] ?? KIND.paint, m = new THREE.MeshStandardMaterial({ roughness: rough, ...params });
   m.onBeforeCompile = (s) => {
     s.uniforms.lookMap = { value: lookTexture(tex) };

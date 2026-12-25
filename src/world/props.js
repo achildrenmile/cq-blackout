@@ -1,3 +1,4 @@
+import { climate } from '../core/climate.js';
 import { pushBox, pushRound } from '../core/push.js';
 import { CLEARINGS } from './places.js';
 import { createRng } from '../core/rng.js';
@@ -13,7 +14,7 @@ function spruceTexture(low) {
   const S = low ? 512 : 1024, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); g.scale(S / 1024, S / 1024); const r = createRng(11), img = lookTexture('twigs').image;
   const white = document.createElement('canvas'); white.width = white.height = 768; { const w = white.getContext('2d'); w.drawImage(img, 0, 0, 768, 768); w.globalCompositeOperation = 'source-atop'; w.fillStyle = '#d5dce6'; w.fillRect(0, 0, 768, 768); }
   // One twig from (x, y) in direction a, l pixels long, with snow lying along its middle
-  const twig = (x, y, a, l, shade, snow) => { const t = TWIGS[r() * 4 | 0], k = l / t[3]; g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); g.scale(k * (r() < .5 ? -1 : 1), k); g.filter = 'none'; g.drawImage(img, t[0], t[1], t[2], t[3], -t[4], -t[5], t[2], t[3]);
+  const twig = (x, y, a, l, shade, snow) => { if (!climate.snow) snow = 0; const t = TWIGS[r() * 4 | 0], k = l / t[3]; g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); g.scale(k * (r() < .5 ? -1 : 1), k); g.filter = 'none'; g.drawImage(img, t[0], t[1], t[2], t[3], -t[4], -t[5], t[2], t[3]);
     if (shade > 0) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(6,9,8,${shade})`; g.fillRect(-t[4], -t[5], t[2], t[3]); g.globalCompositeOperation = 'source-over'; }
     if (snow > 0) { g.beginPath(); for (let i = 0; i < 9; i++) { const q = r(), px = (r() - .5) * t[2] * .75 * q, py = -t[5] * (.12 + .8 * q) + (r() - .5) * 30; g.moveTo(px + 40, py); g.ellipse(px, py, (16 + r() * 40) * snow, (12 + r() * 34) * snow, r() * 3, 0, 7); } g.clip(); g.globalAlpha = .92; g.drawImage(white, t[0], t[1], t[2], t[3], -t[4], -t[5], t[2], t[3]); } g.restore(); };
   // Branch: stem from the bottom to the top of the left half
@@ -62,18 +63,37 @@ function broadleaf() {
     if (!depth) return; const end = from.clone().addScaledVector(dir, len);
     for (let i = 0; i < 3; i++) { const d = dir.clone().add(new THREE.Vector3(rnd() - 0.5, rnd() * 0.35, rnd() - 0.5).multiplyScalar(1.7)).normalize(); limb(end, d, len * (0.60 + rnd() * 0.2), r * 0.58, depth - 1); }
   };
-  limb(new THREE.Vector3(), new THREE.Vector3(0.03, 1, 0).normalize(), 3.4, 0.17, 4); const g = mergeGeometries(parts); g.computeVertexNormals(); const n = g.attributes.normal, c = g.attributes.color; for (let i = 0; i < n.count; i++) if (n.getY(i) > .45) c.setXYZ(i, .50, .54, .60); return g; // snow on the upper side of the limbs
+  limb(new THREE.Vector3(), new THREE.Vector3(0.03, 1, 0).normalize(), 3.4, 0.17, 4); const g = mergeGeometries(parts); g.computeVertexNormals(); const n = g.attributes.normal, c = g.attributes.color; for (let i = 0; i < n.count; i++) if (climate.snow && n.getY(i) > .45) c.setXYZ(i, .50, .54, .60); return g; // snow on the upper side of the limbs
+}
+// Leaves: folded cards around the crown, drawn with the same matrices as the bare tree.
+const LEAVES = { spring: ['#6f9440', '#8aa84e'], summer: ['#4c6a2c', '#5f7a35'], autumn: ['#a8642a', '#b98b34'] };
+function leafTexture(low) {
+  const S = low ? 256 : 512, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), r = createRng(77); g.scale(S / 512, S / 512);
+  g.strokeStyle = '#3a322b'; g.lineWidth = 4; for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(256, 500); g.quadraticCurveTo(256 + (r() - .5) * 120, 300, 256 + (r() - .5) * 420, 60 + r() * 240); g.stroke(); }
+  for (let i = 0; i < 300; i++) { const a = r() * 6.283, d = r() ** .6 * 240, x = 256 + Math.cos(a) * d, y = 246 + Math.sin(a) * d, l = 13 + r() * 15, k = .55 + r() * .45; g.save(); g.translate(x, y); g.rotate(r() * 6.283); g.fillStyle = `rgb(${255 * k | 0},${255 * k | 0},${235 * k | 0})`; g.beginPath(); g.moveTo(-l, 0); g.quadraticCurveTo(0, -l * .75, l, 0); g.quadraticCurveTo(0, l * .75, -l, 0); g.fill(); g.restore(); }
+  const q = g.getImageData(0, 0, S, S), d = q.data; for (let i = 0; i < d.length; i += 4) if (d[i + 3] < 8) { d[i] = d[i + 1] = d[i + 2] = 150; d[i + 3] = 0; }
+  const t = new THREE.DataTexture(new Uint8Array(d.buffer.slice(0)), S, S); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+}
+const CLUMPS = [[0, 8.6, 0, 1.7], [1.5, 7.2, .6, 1.6], [-1.4, 7.0, .9, 1.7], [.3, 6.6, -1.6, 1.6], [2.3, 5.6, -.8, 1.2], [-2.2, 5.5, -.9, 1.3], [-.4, 5.7, 2.1, 1.3], [.9, 9.4, -.6, 1.1]]; // x, y, z, radius
+function crown(low) {
+  const P = [], N = [], U = [], C = [], I = [], r = createRng(31), tones = LEAVES[climate.season].map((h) => new THREE.Color(h)), n = (low ? 72 : 150) * (climate.season === 'autumn' ? .62 : climate.season === 'spring' ? .8 : 1) | 0, X = new THREE.Vector3(), Y = new THREE.Vector3(), D = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    const [mx, my, mz, mr] = CLUMPS[i % CLUMPS.length], a = i * 2.39996, h = 1 - 2 * r(), q = Math.sqrt(1 - h * h), k = .7 + r() * .3; D.set(Math.cos(a) * q, h, Math.sin(a) * q); const cx = mx + D.x * mr * k, cy = my + D.y * mr * .85 * k, cz = mz + D.z * mr * k, s = .62 + r() * .5, tone = tones[0].clone().lerp(tones[1], r()).multiplyScalar((.55 + .45 * k) * (.78 + .22 * h));
+    X.set(r() - .5, r() - .5, r() - .5).cross(D).normalize(); Y.copy(D).cross(X).normalize().lerp(D, r() * .8 - .4).normalize(); const b = P.length / 3;
+    for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(cx + (X.x * u + Y.x * v) * s, cy + (X.y * u + Y.y * v) * s, cz + (X.z * u + Y.z * v) * s); N.push(D.x * .8, D.y * .8 + .45, D.z * .8); U.push(u * .5 + .5, .5 - v * .5); C.push(tone.r, tone.g, tone.b); } I.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  }
+  return pack(P, N, U, C, I);
 }
 function parkedCar() {
   const body = new THREE.Shape(); [[-2.1, .32], [-2.15, .78], [-1.95, .92], [-1.5, .98], [-.95, 1.42], [.75, 1.44], [1.35, .98], [2.0, .88], [2.12, .7], [2.1, .32]].forEach(([x, y], i) => (i ? body.lineTo(x, y) : body.moveTo(x, y)));
   const top = new THREE.Shape(); [[-1.95, .93], [-1.45, 1.10], [-.93, 1.56], [.72, 1.58], [1.36, 1.10], [2.0, .96], [1.9, .86], [-1.9, .9]].forEach(([x, y], i) => (i ? top.lineTo(x, y) : top.moveTo(x, y)));
   const win = new THREE.Shape(); [[-1.32, .98], [-.88, 1.36], [.68, 1.38], [1.14, .98]].forEach(([x, y], i) => (i ? win.lineTo(x, y) : win.moveTo(x, y)));
-  const ex = (s, w, b) => new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: !!b, bevelSize: b, bevelThickness: b, bevelSegments: 2 }).translate(0, 0, -w / 2), parts = [paint(ex(body, 1.62, .06), '#ffffff'), paint(ex(top, 1.5, .05), '#c3ccd8'), paint(ex(win, 1.77, 0), '#0a0d12')];
+  const ex = (s, w, b) => new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: !!b, bevelSize: b, bevelThickness: b, bevelSegments: 2 }).translate(0, 0, -w / 2), parts = [paint(ex(body, 1.62, .06), '#ffffff'), ...(climate.snow ? [paint(ex(top, 1.5, .05), '#c3ccd8')] : []), paint(ex(win, 1.77, 0), '#0a0d12')];
   for (const x of [-1.32, 1.32]) for (const z of [-.8, .8]) parts.push(paint(new THREE.CylinderGeometry(.32, .32, .2, 12).rotateX(Math.PI / 2).translate(x, .32, z), '#0c0c0d'));
   const g = mergeGeometries(parts); g.computeVertexNormals(); return g;
 }
 function lamp() {
-  const parts = [paint(new THREE.CylinderGeometry(.045, .075, 6.2, 6).translate(0, 3.1, 0), '#4b5157'), paint(new THREE.CylinderGeometry(.03, .03, 1.2, 5).rotateZ(Math.PI / 2).translate(.55, 6.15, 0), '#4b5157'), paint(new THREE.BoxGeometry(.62, .10, .24).translate(1.2, 6.12, 0), '#33383d'), paint(new THREE.BoxGeometry(.56, .06, .22).translate(1.2, 6.2, 0), '#c5cedb')];
+  const parts = [paint(new THREE.CylinderGeometry(.045, .075, 6.2, 6).translate(0, 3.1, 0), '#4b5157'), paint(new THREE.CylinderGeometry(.03, .03, 1.2, 5).rotateZ(Math.PI / 2).translate(.55, 6.15, 0), '#4b5157'), paint(new THREE.BoxGeometry(.62, .10, .24).translate(1.2, 6.12, 0), '#33383d'), paint(new THREE.BoxGeometry(.56, .06, .22).translate(1.2, 6.2, 0), climate.snow ? '#c5cedb' : '#33383d')];
   const g = mergeGeometries(parts); g.computeVertexNormals(); return g;
 }
 export function createProps(ctx, terrain, data) {
@@ -83,6 +103,7 @@ export function createProps(ctx, terrain, data) {
   needle.onBeforeCompile = (m) => { m.fragmentShader = m.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n{ float d = length(vViewPosition); if (d < 2.6 && fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.99, 78.23))) * 43758.5) > smoothstep(0.9, 2.6, d)) discard; }').replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); }; // no flip on back faces
   const inst = (g, m, n, shadow) => { const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.castShadow = shadow; o.receiveShadow = true; ctx.scene.add(o); return o; };
   const T = { hero: inst(conifer(q === 'low' ? 15 : 19, q === 'low' ? 6 : 8), needle, 260, true), con: inst(conifer(q === 'low' ? 13 : 15, 6), needle, Math.min(CAP, 2600), true), leaf: inst(broadleaf(), mat, Math.min(CAP, 900), true), far: inst(farConifer(), needle, CAP, false) };
+  const green = climate.snow ? null : inst(crown(q === 'low'), Object.assign(needle.clone(), { map: leafTexture(q === 'low'), alphaTest: .35, onBeforeCompile: needle.onBeforeCompile }), Math.min(CAP, 900), true); if (green) green.instanceMatrix = T.leaf.instanceMatrix; // the same trees
   const bushes = inst(shrub(), needle, 1500, true), chunkBushes = new Map(), cars = inst(parkedCar(), carMat, 900, true), lamps = inst(lamp(), mat, 1400, false);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), S = new THREE.Vector3(), chunkCars = new Map(), chunkLamps = new Map(), col = new THREE.Color();
   const paints = ['#7c8288', '#23272c', '#8c1d1d', '#1d3553', '#c9ccd0', '#4d5a4c', '#5b5148'];
@@ -99,7 +120,7 @@ export function createProps(ctx, terrain, data) {
       const pine = hash(i, j, 3) < (cover === 3 ? .66 : .3), s = (.72 + hash(i, j, 4) * .75) * (cover === 3 ? 1.15 : .8), y = terrain.heightAt(x, z) - .15, r = h * 40;
       if (d < HERO && pine && h0 < 260) set(T.hero, h0++, x, y, z, r, s); else if (d < near && pine && a < T.con.instanceMatrix.count) set(T.con, a++, x, y, z, r, s); else if (!pine && d < near && b < T.leaf.instanceMatrix.count) set(T.leaf, b++, x, y, z, r, s * 1.15); else if (pine && c < CAP) set(T.far, c++, x, y, z, r, s);
     }
-    T.hero.count = h0; T.con.count = a; T.leaf.count = b; T.far.count = c; for (const m of Object.values(T)) m.instanceMatrix.needsUpdate = true; things(p);
+    T.hero.count = h0; T.con.count = a; T.leaf.count = b; if (green) green.count = b; T.far.count = c; for (const m of Object.values(T)) m.instanceMatrix.needsUpdate = true; things(p);
   }
   function things(p) { // cars and street lamps near the player
     const fill = (mesh, map, cap, reach = THINGS) => { let i = 0; for (const l of map.values()) for (const o of l) if (i < cap && (o.x - p.x) ** 2 + (o.z - p.z) ** 2 < reach * reach) { M.compose(V.set(o.x, o.y, o.z), Q.setFromAxisAngle(UP, o.a), S.setScalar(o.s ?? 1)); mesh.setMatrixAt(i, M); if (o.c) mesh.setColorAt(i, col.set(o.c)); i++; } mesh.count = i; mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; };
@@ -107,7 +128,7 @@ export function createProps(ctx, terrain, data) {
   }
   function flush(p) { dirty = false; if (p) plant(p); else things({ x: tx, z: tz }); }
   return {
-    trees: T, all: [...Object.values(T), bushes, cars, lamps], flush,
+    trees: T, all: [...Object.values(T), ...(green ? [green] : []), bushes, cars, lamps], flush,
     collide(pos, radius) { // trunks only, near trees; parked cars and lamp posts
       for (const l of chunkCars.values()) for (const o of l) if (Math.abs(o.x - pos.x) < 4 && Math.abs(o.z - pos.z) < 4) pushBox(pos, radius, o, Math.cos(o.a), -Math.sin(o.a), 2.15, .86);
       for (const l of chunkLamps.values()) for (const o of l) if (Math.abs(o.x - pos.x) < 1 && Math.abs(o.z - pos.z) < 1) pushRound(pos, radius, o, .08);

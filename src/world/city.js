@@ -1,3 +1,4 @@
+import { climate } from '../core/climate.js';
 import * as THREE from 'three';
 import { parseCity, collideCity, inside } from './city-data.js';
 import { createProps } from './props.js';
@@ -26,17 +27,17 @@ function facadeMaterial(uni, low) {
       float box(vec2 f, vec2 a, vec2 b, vec2 w){ vec2 r = smoothstep(a - w, a + w, f) * (1.0 - smoothstep(b - w, b + w, f)); return r.x * r.y; }
       vec2 slopeOf(vec3 t){ return t.xy * 2.0 - 1.0; }
       vec3 streetGlow(vec3 r){ // what a dark pane mirrors: night sky above, snow below
-        float up = smoothstep(-0.10, 0.12, r.y); vec3 sky = mix(vec3(0.060, 0.075, 0.105), vec3(0.018, 0.024, 0.040), clamp(r.y * 1.6, 0.0, 1.0)); return mix(vec3(0.085, 0.10, 0.135), sky, up); }`)
+        float up = smoothstep(-0.10, 0.12, r.y); vec3 sky = mix(vec3(0.060, 0.075, 0.105), vec3(0.018, 0.024, 0.040), clamp(r.y * 1.6, 0.0, 1.0)); return mix(vec3(${climate.snow ? '0.085, 0.10, 0.135' : '0.022, 0.026, 0.030'}), sky, up); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float dist = length(vViewPosition); power = grid.w * step(grid.z, distance(vP.xz, grid.xy) * (0.75 + 0.5 * vA.z)); float kind = floor(vA.w + 0.5); gN = normalize(vN0);
         if (kind < 0.5) { // roof: tiles under snow that has slid off in places
           vec2 side = normalize(vN0.xz + vec2(0.0001, 0.0)); vec2 ru = vec2(dot(vP.xz, vec2(-side.y, side.x)), vP.y / max(0.25, sqrt(1.0 - vN0.y * vN0.y)));
           vec3 t = texture2D(gRoof, ru / 2.9).rgb, sn = texture2D(gSnow, vP.xz / 3.1).rgb, big = texture2D(gSnow, vP.xz / 23.0 + vA.z).rgb;
-          float cover = fbm(vP.xz * 0.21 + vA.z * 40.0) + vN0.y * 0.55 - 0.30 + (sn.b - 0.5) * 0.35, snow = smoothstep(0.20, 0.27, cover);
-          diffuseColor.rgb = mix(diffuseColor.rgb * (0.45 + 0.9 * t.b), vec3(0.66, 0.70, 0.76) * (0.72 + 0.28 * sn.b + 0.30 * (big.b - 0.3)), snow); gR = mix(0.7, 0.93, snow);
+          float cover = fbm(vP.xz * 0.21 + vA.z * 40.0) + vN0.y * 0.55 - 0.30 + (sn.b - 0.5) * 0.35, snow = ${climate.snow ? 'smoothstep(0.20, 0.27, cover)' : '0.0'};
+          diffuseColor.rgb = mix(diffuseColor.rgb * (0.45 + 0.9 * t.b), vec3(0.66, 0.70, 0.76) * (0.72 + 0.28 * sn.b + 0.30 * (big.b - 0.3)), snow); gR = mix(${climate.rain ? '0.28' : '0.7'}, 0.93, snow);
           vec2 sl = mix(slopeOf(t) * 0.9, vec2(0.0), snow); vec3 along = vec3(-side.y, 0.0, side.x); vec2 ss = (slopeOf(sn) * 0.45 + slopeOf(big) * 0.9) * snow;
           gN = normalize(gN + along * sl.x + vec3(0.0, sl.y, 0.0) + vec3(ss.x, 0.0, ss.y));
-          diffuseColor.rgb *= 1.0 - 0.5 * smoothstep(0.10, 0.20, cover) * (1.0 - snow);          // dark, wet edge of the snow
+          diffuseColor.rgb *= ${climate.snow ? '1.0 - 0.5 * smoothstep(0.10, 0.20, cover) * (1.0 - snow)' : climate.rain ? '0.8' : '1.35'};          // dark, wet edge of the snow
         } else {
           vec2 wall = vec2(vC.x * vA.x, vC.y * vA.y); vec3 T = vec3(gN.z, 0.0, -gN.x);
           vec3 pt = texture2D(gPlaster, wall / vec2(3.6, 1.8) + vA.z * 7.0).rgb; vec2 ps = slopeOf(pt);
@@ -142,10 +143,12 @@ function roadMaterial(low) {
               float calm = smoothstep(0.0, 1.0, vR.w * 2.5), broken = smoothstep(0.30, 0.55, vnoise(vec2(vR.y * 0.13, sign(vR.x) * 3.0)) + (n - 0.5) * 0.6); // tracks dissolve at junctions
               float track = 1.0 - smoothstep(0.08, 0.36, abs(o - 0.74 + wob * 0.35 + sin(vR.y * 0.21) * 0.10)) * mix(0.35, 1.0, calm) * mix(0.55, 1.0, broken), worn = mix(0.95, 1.0, calm) * smoothstep(0.45, 0.75, big - 0.10 + 0.22 * (1.0 - calm)) * (1.0 - smoothstep(hw * 0.70, hw * 0.98, a + wob));
               float bare = smoothstep(0.42, 0.60, max(track * 0.92, worn * 0.56) + (e - 0.5) * 0.75 + (n - 0.5) * 0.5), slush = smoothstep(0.05, 0.50, max(1.0 - smoothstep(0.10, 0.75, abs(o - 0.74)), worn * 0.8) * 0.75 + (e - 0.5) * 0.5 + (n - 0.5) * 0.3) * (1.0 - smoothstep(hw * 0.86, hw + 0.2, a));
+              ${climate.snow ? '' : 'bare = 1.0; slush = 0.0;'}
               gCol = mix(gCol, vec3(0.27, 0.255, 0.235) * (0.55 + 0.9 * e), slush * 0.8);
               gCol = mix(gCol, vec3(0.060, 0.062, 0.067) * (0.35 + 1.3 * as.b), bare); gSlope = mix(gSlope, slopeOf(as) * 0.7, bare); gRough = mix(gRough, mix(0.30, 0.62, as.b), bare); gRough = mix(gRough, 0.5, slush * (1.0 - bare)); hard = max(bare, slush * 0.7);
+              ${climate.snow ? '' : `gRough = ${climate.rain ? 'mix(0.08, 0.42, smoothstep(0.35, 0.62, big * 0.5 + n * 0.5 + (e - 0.5) * 0.25))' : 'mix(0.72, 0.95, as.b)'}; gCol *= 1.0 - 0.25 * smoothstep(0.5, 0.0, abs(o - 0.74));`}
               float bank = smoothstep(hw - 0.1, hw + 0.25, a); gCol = mix(gCol, gCol * mix(vec3(0.80, 0.77, 0.73), vec3(1.0), smoothstep(0.35, 0.65, e)), bank);
-              alpha = (1.0 - smoothstep(hw + 0.45, hw + 1.1, a + (e - 0.5) * 0.7)) * smoothstep(-0.75, -0.25, vR.w + ((e - 0.5) * 1.2 + (n - 0.5) * 0.8) * smoothstep(0.0, -0.2, vR.w));
+              alpha = (1.0 - smoothstep(hw + ${climate.snow ? '0.45' : '0.10'}, hw + ${climate.snow ? '1.1' : '0.30'}, a + (e - 0.5) * ${climate.snow ? '0.7' : '0.2'})) * smoothstep(-0.75, -0.25, vR.w + ((e - 0.5) * 1.2 + (n - 0.5) * 0.8) * smoothstep(0.0, -0.2, vR.w));
             } else { // trodden snow with grit
               float grit = vR.w < 1.5 ? smoothstep(0.30, 0.18, texture2D(gAsphalt, p / 0.83).b) * 0.8 : 0.0; gCol = mix(gCol, vec3(0.12, 0.11, 0.10), grit * smoothstep(0.3, 0.5, n));
               alpha = 1.0 - smoothstep(0.62, 1.0, a / hw + (e - 0.5) * 0.6 + (n - 0.5) * 0.4);

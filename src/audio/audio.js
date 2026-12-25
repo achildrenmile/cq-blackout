@@ -17,7 +17,7 @@ export function createAudio(opts = {}) {
   let muted = false;
   let noiseQuality = null; // null = squelch closed
   let transmitting = false;
-  const ambient = { generator: 0, wind: 0, inside: 0 };
+  const ambient = { generator: 0, wind: 0, inside: 0, rain: 0, crickets: 0 };
   let speech = null; // the line being spoken
   let speechId = 0;
 
@@ -135,10 +135,25 @@ export function createAudio(opts = {}) {
     lfo(0.053, 0.09, whistleGain.gain);
     loop(white, whistle);
 
+    // Rain: a wide hiss with a slow swell, and a low patter underneath.
+    const rain = gain(0, bed);
+    const fall = gain(0.5, filter('highpass', 1100, 0.4, filter('lowpass', 7500, 0.4, rain)));
+    lfo(0.09, 0.1, fall.gain);
+    loop(white, fall);
+    loop(white, filter('bandpass', 420, 0.7, gain(0.35, rain)), 0.6);
+
+    // Crickets on a summer night: two thin tones that pulse out of step.
+    const crickets = gain(0, bed);
+    for (const [pitch, beat, level] of [[4300, 27, 0.5], [4750, 23, 0.35]]) {
+      const o = ctx.createOscillator(); o.frequency.value = pitch;
+      const pulse = gain(0, crickets); lfo(beat, level, pulse.gain); lfo(beat / 14, level * 0.6, pulse.gain);
+      o.connect(pulse); o.start();
+    }
+
     // Music runs beside the ambience and steps back while somebody speaks.
     const score = gain(1, master);
 
-    out = { score, mute, master, receive, white, hissGain, hissThin, popGain, generator, wind, bed, walls, behindDoor, nearVoice, radioVoice, carrier };
+    out = { score, mute, master, receive, white, hissGain, hissThin, popGain, generator, wind, rain, crickets, bed, walls, behindDoor, nearVoice, radioVoice, carrier };
   }
 
   // Click-free move of a parameter to a value.
@@ -157,6 +172,8 @@ export function createAudio(opts = {}) {
   function applyAmbience() {
     glide(out.generator.gain, 0.06 * ambient.generator, 0.6);
     glide(out.wind.gain, 0.2 * ambient.wind, 0.8);
+    glide(out.rain.gain, 0.3 * ambient.rain, 0.8);
+    glide(out.crickets.gain, 0.012 * ambient.crickets, 0.8);
     glide(out.walls.frequency, 16000 * (500 / 16000) ** ambient.inside, 0.15);
   }
 
@@ -432,6 +449,14 @@ export function createAudio(opts = {}) {
       if (running()) applyAmbience();
     },
 
+    /** Thunder some seconds after the flash, a crack that rolls away. */
+    thunder(delay = 2) {
+      if (!running()) return;
+      const t = ctx.currentTime + delay;
+      burst(t, { type: 'lowpass', frequency: 240, Q: 0.6, level: 0.7, attack: 0.05, decay: 0.9 });
+      for (let i = 0; i < 7; i++) burst(t + 0.25 + i * rand(0.25, 0.5), { type: 'lowpass', frequency: rand(70, 150), Q: 0.8, level: 0.75 * 0.78 ** i, attack: 0.12, decay: rand(0.7, 1.4) });
+    },
+
     /** Knuckles on a wooden front door. */
     knock() {
       if (!running()) return;
@@ -442,7 +467,7 @@ export function createAudio(opts = {}) {
       }
     },
 
-    /** One footstep. surface: 'snow' or 'asphalt'. */
+    /** One footstep. surface: 'snow', 'grass' or 'asphalt'. */
     step(surface = 'snow') {
       if (!running()) return;
       const t = ctx.currentTime;
@@ -455,6 +480,9 @@ export function createAudio(opts = {}) {
           });
         }
         burst(t, { type: 'lowpass', frequency: 260, level: 0.22 * v, attack: 0.012, decay: 0.11 });
+      } else if (surface === 'grass') {
+        burst(t, { type: 'lowpass', frequency: 300, level: 0.26 * v, attack: 0.008, decay: 0.09 });
+        for (let i = 0; i < 3; i++) burst(t + i * 0.03 + rand(0, 0.015), { frequency: rand(2200, 4200), Q: 0.9, level: 0.05 * v, attack: 0.01, decay: 0.05 });
       } else {
         burst(t, { type: 'lowpass', frequency: 420, level: 0.35 * v, decay: 0.06 });
         burst(t + 0.004, { frequency: rand(1500, 2100), Q: 1.2, level: 0.1 * v, decay: 0.03 });

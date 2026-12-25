@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { climate } from '../core/climate.js';
 import { parseTerrain } from './terrain-data.js';
 import { NOISE_GLSL } from './glsl.js';
 import { loadLook } from './look-materials.js';
@@ -8,6 +9,9 @@ const BASE = import.meta.env.BASE_URL;
 const TILE = 20; // grid cells per tile
 // Land cover class: open, garden, field, forest floor, ice, paved, park -> tint and how much people walk there (alpha)
 const COVER = [[236, 238, 242, 90], [240, 243, 248, 45], [252, 253, 255, 6], [178, 172, 164, 26], [120, 138, 158, 0], [206, 208, 212, 205], [240, 243, 248, 60]];
+
+// The same classes without snow: fields are paler, forest floor is brown, the lake is dark open water.
+const BARE = { spring: [[238, 240, 230, 90], [240, 248, 230, 45], [226, 214, 178, 6], [176, 150, 122, 26], [58, 74, 92, 0], [206, 206, 206, 205], [240, 248, 230, 60]], summer: [[238, 236, 220, 90], [240, 246, 226, 45], [255, 232, 160, 6], [168, 146, 120, 26], [58, 74, 92, 0], [206, 206, 206, 205], [240, 246, 226, 60]], autumn: [[238, 232, 216, 90], [240, 236, 220, 45], [206, 178, 142, 6], [214, 162, 112, 26], [58, 74, 92, 0], [206, 206, 206, 205], [240, 236, 220, 60]] };
 
 export async function loadTerrain(ctx) {
   const low = ctx.quality.name === 'low', [buf, img] = await Promise.all([
@@ -19,8 +23,8 @@ export async function loadTerrain(ctx) {
   const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
   const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
   const px = g.getImageData(0, 0, cv.width, cv.height), cover = new Uint8Array(cv.width * cv.height);
-  const tint = new Uint8Array(cover.length * 4);
-  for (let i = 0; i < cover.length; i++) { const c = cover[i] = px.data[i * 4]; tint.set(COVER[c] ?? COVER[0], i * 4); }
+  const tint = new Uint8Array(cover.length * 4), classes = climate.snow ? COVER : BARE[climate.season];
+  for (let i = 0; i < cover.length; i++) { const c = cover[i] = px.data[i * 4]; tint.set(classes[c] ?? classes[0], i * 4); }
   const map = new THREE.DataTexture(tint, cv.width, cv.height); map.colorSpace = THREE.SRGBColorSpace; map.generateMipmaps = true; map.minFilter = THREE.LinearMipmapLinearFilter; map.magFilter = THREE.LinearFilter; map.needsUpdate = true;
   const lcSize = (t.bounds.maxX - x0) / cv.width;
   const coverAt = (x, z) => cover[Math.min(cv.width - 1, Math.max(0, ((x - x0) / lcSize) | 0)) + cv.width * Math.min(cv.height - 1, Math.max(0, ((z - z0) / lcSize) | 0))];
@@ -33,7 +37,7 @@ export async function loadTerrain(ctx) {
       .replace('#include <color_fragment>', `
         { float dist = length(vViewPosition), wear = diffuseColor.a; diffuseColor.a = 1.0;
           snowAt(vW.xz, wear, dist); yardAt(vW.xz, 0.0); diffuseColor.rgb *= gCol;
-          diffuseColor.rgb *= 1.0 + 6.0 * glitter(vW.xz, normalize(vViewPosition), dist) * step(0.35, gCol.r); }`)
+          diffuseColor.rgb *= 1.0 + ${climate.snow ? '6.0' : '0.0'} * glitter(vW.xz, normalize(vViewPosition), dist) * step(0.35, gCol.r); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(gSlope.x, 0.0, gSlope.y, 0.0)).xyz);');
   };

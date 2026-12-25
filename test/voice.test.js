@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createBus } from '../src/core/bus.js';
 import * as day1 from '../src/story/day1-content.js';
 import { DOORS, TALK } from '../src/world/talk.js';
-import { PHRASES, voiceLines } from '../src/audio/voice-lines.js';
+import { GENDER, PHRASES, PITCH, voiceLines } from '../src/audio/voice-lines.js';
 import { createVoice } from '../src/audio/voice.js';
 
 const root = new URL('../', import.meta.url);
@@ -19,6 +19,14 @@ test('every spoken line has a voice file made from its present text', () => {
     assert.ok(existsSync(file) && statSync(file).size > 2000, `no voice file for ${l.id} "${l.text}": ${again}`);
     assert.equal(manifest[l.id]?.text, l.text, `the text of ${l.id} has changed: ${again}`);
     assert.equal(manifest[l.id].voice, l.voice);
+  }
+});
+
+test('women sound like women and men like men', () => {
+  const manifest = JSON.parse(readFileSync(new URL('tools/voice/manifest.json', root)));
+  for (const l of lines) {
+    const [low, high] = PITCH[GENDER[l.voice]], hz = manifest[l.id].pitch;
+    assert.ok(hz >= low && hz <= high, `${l.id}: ${l.voice} speaks at ${hz} Hz, expected ${low} to ${high}`);
   }
 });
 

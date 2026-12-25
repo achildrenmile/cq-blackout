@@ -70,3 +70,10 @@ Way, collision and panels
 
 - `src/story/opening.js`: about 50 seconds on the real city, played on a new game, not on "Fortsetzen" or a restart. `city.setPower(on, x, z, dark)` lights the windows; `dark` is the radius in which the power is already gone. The last shot ends at the player's start, so there is no cut. Key, tap, or hiding the tab skips it (`ui:skip`).
 - `src/audio/music.js`: a looped bed per mission state (`SCORE`), single hits for the opening, a distant siren now and then. Music has its own switch in the pause menu and steps back while somebody speaks.
+
+## Season and weather
+
+- `src/core/climate.js`: four seasons and four kinds of weather, chosen on the title screen, saved with the settings, or `?season=summer&weather=storm`. Fixed before the world is built: a new choice loads the page again, so no shader pays for what is not shown.
+- The clock starts after dark in every season. `src/story/seasons.js` replaces the sentences that only fit winter; the replacements have their own recordings (`…-mild.mp3`).
+- Without snow `look-ground.js` brings its own `snowAt()` with grass, earth and leaves; `surface({ snow })` ignores snow; broadleaf trees get crowns.
+- The clothes of the people are the same all year.

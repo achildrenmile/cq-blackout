@@ -1,6 +1,11 @@
 // Which sentences are spoken, by whom, and in which file. Used by the game, by tools/voice and by the test.
 
+import { SWAPS } from '../story/seasons.js';
+
 const VOICES = { mentor: 'gerti', dispatch: 'leitstelle' };
+/** Women speak with a woman's voice, men with a man's: the test checks the pitch of every recording. */
+export const GENDER = { gerti: 'f', moser: 'f', mitzi: 'f', jakob: 'm', petek: 'm', reiter: 'm', leitstelle: 'm' };
+export const PITCH = { f: [170, 320], m: [70, 165] }; // Hz, median
 const BY_NAME = [['Moser', 'moser'], ['Jakob', 'jakob'], ['Petek', 'petek']];
 // Residents and helpers stand in front of you, except in these dialogs, where they call on the radio.
 const CALLS = ['blankets', 'lift'];
@@ -26,6 +31,7 @@ export function voiceLines({ DIALOGS, REQUESTS, FIELDS, TALK = {}, DOORS = [], O
     for (const [topic, texts] of Object.entries(topics)) texts.forEach((text, i) => add(`${name}-${topic}-${i}`, text, name, false));
   }
   DOORS.forEach((d, i) => { if (d.voice) add(`door-${i}`, d.text, d.voice, false, true); });
+  for (const l of [...list]) { const s = SWAPS.find((e) => e.from === l.text); if (s) list.push({ ...l, id: `${l.id}-mild`, text: s.to }); } // outside winter
   return list;
 }
 

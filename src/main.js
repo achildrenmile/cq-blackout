@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { createRng } from './core/rng.js';
 import { createBus } from './core/bus.js';
+import { climate, setClimate } from './core/climate.js';
+import { dress } from './story/seasons.js';
 import { LEVELS, pickQuality } from './core/quality.js';
 import { createGuide, createRoomGuide, cityEnv } from './core/guide.js';
 import { inside } from './world/city-data.js';
@@ -33,9 +35,12 @@ const store = { // private mode or blocked storage must not break the game
 };
 const prefs = store.get('settings') ?? {};
 if (!params.has('q') && LEVELS[prefs.quality]) params.set('q', prefs.quality);
+setClimate(params.get('season') ?? prefs.season, params.get('weather') ?? prefs.weather);
+const LINES = voiceLines({ ...day1, TALK, DOORS }); // all sentences, before the ones for the season are picked
+dress({ dialogs: day1.DIALOGS, requests: day1.REQUESTS, TALK, DOORS }, climate.season);
 const quality = pickQuality(params), bus = createBus(), saved = store.get('save');
 let routeOnMap = () => null;
-const ui = createUI(bus, { path: () => routeOnMap(), quality: quality.name, muted: !!prefs.muted, music: prefs.music !== false, canContinue: !!saved?.story });
+const ui = createUI(bus, { path: () => routeOnMap(), quality: quality.name, muted: !!prefs.muted, music: prefs.music !== false, season: climate.season, weather: climate.weather, canContinue: !!saved?.story });
 ui.setLoading(0);
 
 const mark = params.has('test') ? (n) => console.log('boot', n, Math.round(performance.now())) : () => {};
@@ -71,7 +76,7 @@ async function boot() {
   const body = () => { const n = net.getNode('player'), p = site.inside > 0.5 ? site.door : player.pos; if (!n || Math.hypot(n.x - p.x, n.z - p.z) > 1.5) net.addNode({ id: 'player', x: p.x, z: p.z, h: 1.6 }); };
   const story = createDay1({ bus, places: spots, spot: () => { const m = scenery.moser(); return m && { x: m.x, z: m.z }; }, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), hasFocus: () => !!focus(), helpReady: () => scenery.helpReady('insulin'), route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
   const audio = createAudio(), sound = createRadioSound(bus, audio); audio.setMuted(!!prefs.muted);
-  const voice = createVoice(bus, audio, { lines: voiceLines({ ...day1, TALK, DOORS }) });
+  const voice = createVoice(bus, audio, { lines: LINES });
   const music = createMusic(bus, audio); music.set(prefs.music !== false);
   const opening = createOpening(ctx, { site, city, terrain, sky, audio, music, voice, ui, start });
 
@@ -91,10 +96,11 @@ async function boot() {
   bus.on('end', () => store.drop('save'));
   bus.on('settings', (s) => {
     store.set('settings', s); audio.setMuted(s.muted); music.set(s.music !== false);
-    if (s.quality !== quality.name) { save(); params.delete('q'); location.href = location.pathname + (params.size ? '?' + params : ''); }
+    if (s.quality !== quality.name || s.season !== climate.season || s.weather !== climate.weather) { save(); for (const k of ['q', 'season', 'weather']) params.delete(k); location.href = location.pathname + (params.size ? '?' + params : ''); }
   });
   bus.on('help:arrived', ({ requestId, restored }) => { const v = requestId === 'insulin' && !restored && scenery.cars?.position('insulin'); if (v) player.face(v); }); // see who is there
-  bus.on('player:step', () => audio.step(site.inside > 0.4 || terrain.coverAt(player.pos.x, player.pos.z) === 5 ? 'asphalt' : 'snow'));
+  bus.on('player:step', () => audio.step(site.inside > 0.4 || terrain.coverAt(player.pos.x, player.pos.z) === 5 ? 'asphalt' : climate.snow ? 'snow' : 'grass'));
+  bus.on('weather:thunder', ({ delay }) => { if (playing || opening.active) audio.thunder(delay); });
   const save = () => { if (playing && !['intro', 'done'].includes(story.state)) store.set('save', { story: story.snapshot(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, taken: scenery.life.taken }); };
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); save(); });
   canvas.addEventListener('webglcontextrestored', () => location.reload()); // the save brings the player back
@@ -157,7 +163,7 @@ async function boot() {
       if ((saveIn -= dt) < 0) { saveIn = 5; save(); }
     }
     scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos);
-    const g = dist(site.front), hush = site.inside; if (playing) music.update(paused ? 0 : dt, story.state, { outdoors: hush < 0.3, quiet: !audio.speaking && !paused }); audio.ambience(opening.active ? opening.ambience : { generator: Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
+    const g = dist(site.front), hush = site.inside; if (playing) music.update(paused ? 0 : dt, story.state, { outdoors: hush < 0.3, quiet: !audio.speaking && !paused }); const air = { rain: climate.rain ? (climate.storm ? 1 : 0.7) : 0, crickets: climate.season === 'summer' && !climate.rain ? 1 : 0 }, gale = climate.storm ? 1.6 : 1; audio.ambience(opening.active ? { ...air, ...opening.ambience } : { ...air, generator: Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: gale * (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
     ui.update({ player: { x: player.pos.x, z: player.pos.z, heading: -player.yaw }, way, marker: pin() });
     renderer.info.reset(); renderer.clear(); sky.renderBack(renderer); renderer.render(scene, camera);
     frames++; if (now - since > 1000) { fps = (frames * 1000) / (now - since); frames = 0; since = now; slow = fps < 27 ? slow + 1 : 0; if (slow > 3 && ratio > 0.7 && !document.hidden) { ratio = Math.max(0.7, ratio * 0.85); renderer.setPixelRatio(ratio); resize(); slow = 0; } }
@@ -166,6 +172,6 @@ async function boot() {
   mark('shaders');
   if (params.has('cam')) { const [x, z, yaw, pitch, up] = params.get('cam').split(',').map(Number); player.place(x, z, yaw); bus.emit('input:look', { dx: 0, dy: -(pitch || 0) / 0.0024 }); player.pos.y += (up || 1.7) - 1.7; }
   renderer.setAnimationLoop(frame); ui.setLoading(1); mark('ready'); music.preload().then(() => voice.preload());
-  if (params.has('test')) window.__cq = { ready: true, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, get stats() { const r = renderer.info.render; return { fps: +fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
+  if (params.has('test')) window.__cq = { ready: true, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, climate, flash: () => sky.flash, get stats() { const r = renderer.info.render; return { fps: +fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
 }
 boot().catch((e) => { console.error(e); ui.setLoading(0, 'Das Spiel konnte nicht geladen werden. Der Browser braucht WebGL 2 und eine Verbindung.'); });

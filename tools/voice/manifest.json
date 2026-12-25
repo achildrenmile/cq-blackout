@@ -5,7 +5,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Funkbrücke 7 von Funkbrücke 1. Servus. Hörst mich? Ich bin die Gerti."
+  "heard": "Funkbrücke 7 von Funkbrücke 1. Servus. Hörst mich? Ich bin die Gerti.",
+  "pitch": 254
  },
  "intro-1": {
   "text": "Seit dem Nachmittag ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.",
@@ -13,7 +14,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Seit dem Nachmittag ist der Strom weg. In der ganzen Stadt, Telefon und Internet auch."
+  "heard": "Seit dem Nachmittag ist der Strom weg. In der ganzen Stadt, Telefon und Internet auch.",
+  "pitch": 242
  },
  "intro-2": {
   "text": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
@@ -21,7 +23,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Du bist heut zum ersten Mal dabei, gell? Passt schon! Ich bleib am Funk bei dir!"
+  "heard": "Du bist heut zum ersten Mal dabei, gell? Passt schon! Ich bleib am Funk bei dir!",
+  "pitch": 235
  },
  "introNervous-0": {
   "text": "War ich beim ersten Mal auch. Eins nach dem andern: zuhören, aufschreiben, weitersagen.",
@@ -29,7 +32,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "war ich beim ersten Mal auch. Eins nach dem anderen. Zuhören, aufschreiben, weitersagen."
+  "heard": "war ich beim ersten Mal auch. Eins nach dem anderen. Zuhören, aufschreiben, weitersagen.",
+  "pitch": 246
  },
  "introNervous-1": {
   "text": "Mehr ist es nicht. Und keiner macht das allein.",
@@ -37,7 +41,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Mehr ist es nicht und keiner macht das allein."
+  "heard": "Mehr ist es nicht und keiner macht das allein.",
+  "pitch": 235
  },
  "introTask-0": {
   "text": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.",
@@ -45,7 +50,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen."
+  "heard": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.",
+  "pitch": 254
  },
  "introTask-1": {
   "text": "Da wartet eine Frau Moser. Red bitte mit ihr.",
@@ -53,7 +59,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Da wartet eine Frau Moser. Red bitte mit ihr!"
+  "heard": "Da wartet eine Frau Moser. Red bitte mit ihr!",
+  "pitch": 267
  },
  "moser-0": {
   "text": "Sind Sie vom Funk? Gott sei Dank.",
@@ -61,7 +68,8 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Sind sie vom Funk? Gott sei Dank!"
+  "heard": "Sind sie vom Funk? Gott sei Dank!",
+  "pitch": 264
  },
  "moser-1": {
   "text": "Mein Vater braucht sein Insulin, und ich erreich niemanden.",
@@ -69,7 +77,8 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Mein Vater braucht sein Insulin und ich erreiche niemanden."
+  "heard": "Mein Vater braucht sein Insulin und ich erreiche niemanden.",
+  "pitch": 267
  },
  "moserMore-0": {
   "text": "Was müssen Sie noch wissen?",
@@ -77,7 +86,8 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Was müssen Sie noch wissen?"
+  "heard": "Was müssen Sie noch wissen?",
+  "pitch": 246
  },
  "composed-0": {
   "text": "Hast alles aufgeschrieben? Dann ruf die Leitstelle.",
@@ -85,7 +95,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Hast alles aufgeschrieben? Dann ruf die Leitstelle."
+  "heard": "Hast alles aufgeschrieben? Dann ruf die Leitstelle.",
+  "pitch": 250
  },
  "composed-1": {
   "text": "Erst anrufen, dann auf Antwort warten, dann die Meldung. Sie lesen dir alles zurück, und du passt auf, ob es stimmt.",
@@ -93,7 +104,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Erst anrufen, dann auf Antwort warten, dann die Meldung. Sie lesen dir alles zurück und du passt auf, ob es stimmt."
+  "heard": "Erst anrufen, dann auf Antwort warten, dann die Meldung. Sie lesen dir alles zurück und du passt auf, ob es stimmt.",
+  "pitch": 246
  },
  "advice-0": {
   "text": "Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Kreuzbergl dazwischen.",
@@ -101,7 +113,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Kreuzbergel dazwischen."
+  "heard": "Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Kreuzbergel dazwischen.",
+  "pitch": 239
  },
  "advice-1": {
   "text": "Durch den Berg kommen wir nicht. Also gehen wir oben drüber.",
@@ -109,7 +122,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Durch den Berg kommen wir nicht. Also gehen wir oben drüber."
+  "heard": "Durch den Berg kommen wir nicht. Also gehen wir oben drüber.",
+  "pitch": 229
  },
  "advice-2": {
   "text": "Im Leuchtturm steht eine kleine Box mit Antenne, ein Mesh-Node. Der gibt Textnachrichten weiter, von einem Gerät zum nächsten.",
@@ -117,7 +131,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Im Leuchtturm steht eine kleine Box mit Antenne, ein Mesh-Note, der gibt Textnachrichten weiter, von einem Gerät zum nächsten."
+  "heard": "Im Leuchtturm steht eine kleine Box mit Antenne, ein Mesh-Note, der gibt Textnachrichten weiter, von einem Gerät zum nächsten.",
+  "pitch": 239
  },
  "advice-3": {
   "text": "Nimm ihn mit und stell ihn oben auf den Kreuzbergl.",
@@ -125,7 +140,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Nimm ihn mit und stell ihn oben auf den Kreuzbergl."
+  "heard": "Nimm ihn mit und stell ihn oben auf den Kreuzbergl.",
+  "pitch": 242
  },
  "adviceWhy-0": {
   "text": "Weil man von oben auf beide Seiten sieht. Wo du hinschauen kannst, kommt meistens auch der Funk hin.",
@@ -133,7 +149,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Weil man von oben auf beide Seiten sieht. Wo du hinschauen kannst, kommt meistens auch der Funk hin."
+  "heard": "Weil man von oben auf beide Seiten sieht. Wo du hinschauen kannst, kommt meistens auch der Funk hin.",
+  "pitch": 229
  },
  "adviceWhy-1": {
   "text": "Frau Moser bleibt inzwischen im Warmen. Der Jakob macht ihr einen Tee.",
@@ -141,28 +158,32 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Frau Moser bleibt inzwischen im Warmen. Der Jakob macht dir einen Tee."
+  "heard": "Frau Moser bleibt inzwischen im Warmen. Der Jakob macht dir einen Tee.",
+  "pitch": 208
  },
  "blankets-0": {
   "text": "Funkbrücke 7, da ist der Jakob vom Leuchtturm. Ich hab auch was für die Leitstelle.",
   "spoken": "Funkbrücke sieben, da ist der Jakob vom Leuchtturm. Ich hab auch was für die Leitstelle.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 116
  },
  "blankets-1": {
   "text": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten zwanzig Decken hierher.",
   "spoken": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten zwanzig Decken hierher.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 111
  },
  "blankets-2": {
   "text": "Pressiert nicht so wie das Insulin. Im Lauf der Nacht reicht.",
   "spoken": "Pressiert nicht so wie das Insulin. Im Lauf der Nacht reicht.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 109
  },
  "placeFail-0": {
   "text": "Der Node läuft, aber er sieht die andere Seite noch nicht.",
@@ -170,7 +191,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Der Note läuft, aber er sieht die andere Seite noch nicht."
+  "heard": "Der Note läuft, aber er sieht die andere Seite noch nicht.",
+  "pitch": 250
  },
  "placeFail-1": {
   "text": "Geh ein Stück weiter hinauf, weg von den Bäumen, und probier es noch einmal.",
@@ -178,7 +200,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Geh ein Stück weiter hinauf, weg von den Bäumen und probier es noch einmal!"
+  "heard": "Geh ein Stück weiter hinauf, weg von den Bäumen und probier es noch einmal!",
+  "pitch": 258
  },
  "placed-0": {
   "text": "Da ist er! Ich seh deinen Node, und die Leitstelle sieht ihn auch.",
@@ -186,7 +209,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Da ist er! Ich sehe deinen Note! Und die Leitstelle sieht ihn auch!"
+  "heard": "Da ist er! Ich sehe deinen Note! Und die Leitstelle sieht ihn auch!",
+  "pitch": 262
  },
  "placed-1": {
   "text": "Schalt dein Gerät auf Mesh und schick das Insulin zuerst. Dringendes geht vor.",
@@ -194,7 +218,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Schalt dein Gerät auf Mesh und schick das Insulin zuerst! Dringendes geht vor!"
+  "heard": "Schalt dein Gerät auf Mesh und schick das Insulin zuerst! Dringendes geht vor!",
+  "pitch": 262
  },
  "relay-0": {
   "text": "Du, ich bin inzwischen aufs Parkhausdach hinauf. Von da hör ich dich und die Leitstelle.",
@@ -202,7 +227,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Du, ich bin inzwischen aufs Parkhausdach hinauf. Von da höre ich dich. Und die Leitstelle."
+  "heard": "Du, ich bin inzwischen aufs Parkhausdach hinauf. Von da höre ich dich. Und die Leitstelle.",
+  "pitch": 250
  },
  "relay-1": {
   "text": "Sende ganz normal, ich geb alles Wort für Wort weiter. Das heißt Relais und ist ganz üblich.",
@@ -210,7 +236,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Sende ganz normal, ich gebe alles Wort für Wort weiter. Das heißt Relais und ist ganz üblich."
+  "heard": "Sende ganz normal, ich gebe alles Wort für Wort weiter. Das heißt Relais und ist ganz üblich.",
+  "pitch": 246
  },
  "missedSlip-0": {
   "text": "Wart kurz. Leg deinen Zettel daneben und lies noch einmal Zeile für Zeile.",
@@ -218,7 +245,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Warte kurz, leg deinen Zettel daneben und lies noch einmal Zeile für Zeile."
+  "heard": "Warte kurz, leg deinen Zettel daneben und lies noch einmal Zeile für Zeile.",
+  "pitch": 276
  },
  "missedSlip-1": {
   "text": "Da ist was anders angekommen. Macht nichts, genau dafür lesen sie es zurück.",
@@ -226,7 +254,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Da ist was anders angekommen. Macht nichts. Genau dafür lesen Sie es zurück."
+  "heard": "Da ist was anders angekommen. Macht nichts. Genau dafür lesen Sie es zurück.",
+  "pitch": 242
  },
  "dispatchInsulin-0": {
   "text": "Funkbrücke 7, wir haben entschieden: Ein Rettungswagen bringt das Insulin.",
@@ -234,28 +263,32 @@
   "voice": "leitstelle",
   "engine": "pocket",
   "seed": 2,
-  "heard": "Funkbrücke 7. Wir haben entschieden. Ein Rettungswagen bringt das Insulin."
+  "heard": "Funkbrücke 7. Wir haben entschieden. Ein Rettungswagen bringt das Insulin.",
+  "pitch": 97
  },
  "dispatchInsulin-1": {
   "text": "Er holt Frau Moser beim Leuchtturm ab und fährt mit ihr zum Vater. Bitte sagen Sie es ihr.",
   "spoken": "Er holt Frau Moser beim Leuchtturm ab und fährt mit ihr zum Vater. Bitte sagen Sie es ihr.",
   "voice": "leitstelle",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 103
  },
  "dispatchBlankets-0": {
   "text": "Decken sind eingeteilt. Zwanzig Stück gehen mit dem nächsten Fahrzeug zum Leuchtturm Mitte.",
   "spoken": "Decken sind eingeteilt. Zwanzig Stück gehen mit dem nächsten Fahrzeug zum Leuchtturm Mitte.",
   "voice": "leitstelle",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 99
  },
  "dispatchLift-0": {
   "text": "Die Feuerwehr ist zum Sonnwendhof unterwegs.",
   "spoken": "Die Feuerwehr ist zum Sonnwend-Hof unterwegs.",
   "voice": "leitstelle",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 95
  },
  "dispatchLift-1": {
   "text": "Sagen Sie Herrn Petek bitte: am Lift nichts selber versuchen, nur mit den Leuten reden.",
@@ -263,28 +296,32 @@
   "voice": "leitstelle",
   "engine": "pocket",
   "seed": 2,
-  "heard": "Sagen Sie Herrn Petek bitte, am Lift nicht selber versuchen, nur mit den Leuten reden."
+  "heard": "Sagen Sie Herrn Petek bitte, am Lift nicht selber versuchen, nur mit den Leuten reden.",
+  "pitch": 96
  },
  "lift-0": {
   "text": "Hallo? Hört mich wer? Das ist das Funkgerät von meiner Enkelin.",
   "spoken": "Hallo? Hört mich wer? Das ist das Funkgerät von meiner Enkelin.",
   "voice": "petek",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 117
  },
  "lift-1": {
   "text": "Bei uns im Sonnwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen.",
   "spoken": "Bei uns im Sonnwend-Hof, Stiege zwei, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen.",
   "voice": "petek",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 117
  },
  "lift-2": {
   "text": "Sie sollten heut noch heraus. Ich steh vor der Tür und red mit ihnen.",
   "spoken": "Sie sollten heut noch heraus. Ich steh vor der Tür und red mit ihnen.",
   "voice": "petek",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 114
  },
  "arriveInsulin-0": {
   "text": "Der Wagen ist da! Sie haben das Insulin mit, und ich darf gleich mitfahren.",
@@ -292,7 +329,8 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Der Wagen ist da. Sie haben das Insulin mit und ich darf gleich mitfahren."
+  "heard": "Der Wagen ist da. Sie haben das Insulin mit und ich darf gleich mitfahren.",
+  "pitch": 283
  },
  "arriveInsulin-1": {
   "text": "Der Papa wird schauen. Danke Ihnen. Wirklich.",
@@ -300,21 +338,24 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Der Papa wird schauen. Danke Ihnen. Wirklich."
+  "heard": "Der Papa wird schauen. Danke Ihnen. Wirklich.",
+  "pitch": 264
  },
  "arriveBlankets-0": {
   "text": "Zwanzig Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut.",
   "spoken": "Zwanzig Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 126
  },
  "arriveBlankets-1": {
   "text": "Magst einen Tee? Du schaust durchgefroren aus.",
   "spoken": "Magst einen Tee? Du schaust durchgefroren aus.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 118
  },
  "arriveLift-0": {
   "text": "Funkbrücke 7, noch was Schönes: Im Sonnwendhof sind alle drei aus dem Lift heraußen.",
@@ -322,7 +363,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "\"Funkbrücke 7, noch was Schönes! Im Sonnenwendhof sind alle drei aus dem Lift heraussen!\""
+  "heard": "\"Funkbrücke 7, noch was Schönes! Im Sonnenwendhof sind alle drei aus dem Lift heraussen!\"",
+  "pitch": 254
  },
  "arriveLift-1": {
   "text": "Der Herr Petek hat für die Feuerwehr am Gaskocher Kaffee gemacht.",
@@ -330,7 +372,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Der Herr Pitek hat für die Feuerwehr am Gaskocher Kaffee gemacht!"
+  "heard": "Der Herr Pitek hat für die Feuerwehr am Gaskocher Kaffee gemacht!",
+  "pitch": 232
  },
  "arriveLift-2": {
   "text": "Das war gute Arbeit heute. Setz dich hin und trink deinen Tee. Ich pass derweil auf den Funk auf.",
@@ -338,7 +381,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Das war gute Arbeit heute. Setz dich hin und trink deinen Tee. Ich pass derweil auf den Funk auf."
+  "heard": "Das war gute Arbeit heute. Setz dich hin und trink deinen Tee. Ich pass derweil auf den Funk auf.",
+  "pitch": 271
  },
  "chatMoser-0": {
   "text": "Haben Sie schon was gehört? Ich wart da, ich geh nirgends hin.",
@@ -346,7 +390,8 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "»Haben Sie schon was gehört? Ich warte da. Ich gehe nirgends hin.«"
+  "heard": "»Haben Sie schon was gehört? Ich warte da. Ich gehe nirgends hin.«",
+  "pitch": 262
  },
  "chatMoserSoon-0": {
   "text": "Ein Wagen kommt? Ach, da fällt mir ein Stein vom Herzen.",
@@ -354,7 +399,8 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Ein Wagen kommt. Ach, da fällt mir ein Stein vom Herzen."
+  "heard": "Ein Wagen kommt. Ach, da fällt mir ein Stein vom Herzen.",
+  "pitch": 271
  },
  "opening-0": {
   "text": "CQ, CQ. Hier ist Funkbrücke 1. Hört mich jemand?",
@@ -362,7 +408,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "CQ! CQ! Hier ist Funkbrücke 1. Hört mich jemand?"
+  "heard": "CQ! CQ! Hier ist Funkbrücke 1. Hört mich jemand?",
+  "pitch": 258
  },
  "opening-1": {
   "text": "Der Strom ist weg. Das Telefon ist tot. Aber der Funk geht noch.",
@@ -370,7 +417,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Der Strom ist weg, das Telefon ist tot, aber der Funk geht noch."
+  "heard": "Der Strom ist weg, das Telefon ist tot, aber der Funk geht noch.",
+  "pitch": 254
  },
  "opening-2": {
   "text": "Wer ein Funkgerät hat und helfen kann: Wir brauchen jetzt jeden.",
@@ -378,7 +426,8 @@
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Wer ein Funkgerät hat und helfen kann, wir brauchen jetzt jeden."
+  "heard": "Wer ein Funkgerät hat und helfen kann, wir brauchen jetzt jeden.",
+  "pitch": 229
  },
  "insulin-who-0": {
   "text": "Für meinen Vater. Karl Moser, achtundsiebzig ist er.",
@@ -386,7 +435,8 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "»Für meinen Vater. Karl Moser, 78 ist er.«"
+  "heard": "»Für meinen Vater. Karl Moser, 78 ist er.«",
+  "pitch": 254
  },
  "insulin-who-1": {
   "text": "Er wartet daheim, die Nachbarin sitzt bei ihm.",
@@ -394,7 +444,8 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Er wartet daheim, die Nachbarin sitzt bei ihm."
+  "heard": "Er wartet daheim, die Nachbarin sitzt bei ihm.",
+  "pitch": 267
  },
  "insulin-what-0": {
   "text": "Insulin, eine Packung. Seine ist aufgebraucht.",
@@ -402,7 +453,8 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Insulin. Eine Packung. Seine ist aufgebraucht."
+  "heard": "Insulin. Eine Packung. Seine ist aufgebraucht.",
+  "pitch": 242
  },
  "insulin-what-1": {
   "text": "Die Apotheke hat zu, und das Telefon geht ja nicht.",
@@ -410,7 +462,8 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Die Apotheke hat zu und das Telefon geht ja nicht."
+  "heard": "Die Apotheke hat zu und das Telefon geht ja nicht.",
+  "pitch": 264
  },
  "insulin-where-0": {
   "text": "Nebelgasse 14, im Erdgeschoß.",
@@ -418,7 +471,8 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Nebelgasse 14, im Erdgeschoss."
+  "heard": "Nebelgasse 14, im Erdgeschoss.",
+  "pitch": 219
  },
  "insulin-where-1": {
   "text": "Den Schlüssel hab ich eingesteckt. Ich fahr mit, wenn mich wer mitnimmt.",
@@ -426,7 +480,8 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Den Schlüssel habe ich eingesteckt. Ich fahre mit, wenn mich wer mitnimmt."
+  "heard": "Den Schlüssel habe ich eingesteckt. Ich fahre mit, wenn mich wer mitnimmt.",
+  "pitch": 250
  },
  "insulin-urgency-0": {
   "text": "Heute Abend noch. Bis morgen warten geht nicht.",
@@ -434,7 +489,8 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Heute Abend noch. Bis morgen warten geht nicht."
+  "heard": "Heute Abend noch. Bis morgen warten geht nicht.",
+  "pitch": 267
  },
  "leitstelle-0": {
   "text": "Hier Leitstelle. Senden Sie Ihre Meldung, kommen.",
@@ -442,63 +498,72 @@
   "voice": "leitstelle",
   "engine": "pocket",
   "seed": 2,
-  "heard": "Hier Leitstelle. Senden Sie Ihre Meldung. Kommen."
+  "heard": "Hier Leitstelle. Senden Sie Ihre Meldung. Kommen.",
+  "pitch": 106
  },
  "leitstelle-1": {
   "text": "Da fehlt uns noch etwas.",
   "spoken": "Da fehlt uns noch etwas.",
   "voice": "leitstelle",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 78
  },
  "leitstelle-2": {
   "text": "Das ist uns noch nicht klar, bitte prüfen Sie es.",
   "spoken": "Das ist uns noch nicht klar, bitte prüfen Sie es.",
   "voice": "leitstelle",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 101
  },
  "leitstelle-who": {
   "text": "Wer braucht die Hilfe?",
   "spoken": "Wer braucht die Hilfe?",
   "voice": "leitstelle",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 101
  },
  "leitstelle-what": {
   "text": "Was genau wird gebraucht?",
   "spoken": "Was genau wird gebraucht?",
   "voice": "leitstelle",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 125
  },
  "leitstelle-where": {
   "text": "Wo genau?",
   "spoken": "Wo genau?",
   "voice": "leitstelle",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 83
  },
  "leitstelle-count": {
   "text": "Wie viele?",
   "spoken": "Wie viele?",
   "voice": "leitstelle",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 109
  },
  "leitstelle-urgency": {
   "text": "Wie dringend ist es?",
   "spoken": "Wie dringend ist es?",
   "voice": "leitstelle",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 126
  },
  "jakob-intro-0": {
   "text": "Servus! Ich bin der Jakob. Wer herein kommt, meldet sich bei mir.",
   "spoken": "Servus! Ich bin der Jakob. Wer herein kommt, meldet sich bei mir.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 130
  },
  "jakob-request-0": {
   "text": "Du bist vom Funk? Gut. Die Frau Moser steht draußen vor der Tür und wartet auf dich.",
@@ -506,7 +571,8 @@
   "voice": "jakob",
   "engine": "pocket",
   "seed": 2,
-  "heard": "Du bist vom Funk? Gut. Die Frau Moser steht draußen vor der Tür und wartet auf dich."
+  "heard": "Du bist vom Funk? Gut. Die Frau Moser steht draußen vor der Tür und wartet auf dich.",
+  "pitch": 119
  },
  "jakob-nodeHere-0": {
   "text": "Der Node steht drüben am Funktisch. Nimm ihn nur mit.",
@@ -514,7 +580,8 @@
   "voice": "jakob",
   "engine": "pocket",
   "seed": 1,
-  "heard": "Der Naut steht drüben am Funktisch. Nimm ihn nur mit."
+  "heard": "Der Naut steht drüben am Funktisch. Nimm ihn nur mit.",
+  "pitch": 116
  },
  "jakob-nodeTaken-0": {
   "text": "Hast den Node? Dann pass auf dich auf, oben ist es glatt.",
@@ -522,49 +589,56 @@
   "voice": "jakob",
   "engine": "pocket",
   "seed": 1,
-  "heard": "Hast den Note? Dann pass auf dich auf, oben ist es glatt."
+  "heard": "Hast den Note? Dann pass auf dich auf, oben ist es glatt.",
+  "pitch": 137
  },
  "jakob-climb-0": {
   "text": "Ich schau inzwischen auf die Frau Moser.",
   "spoken": "Ich schau inzwischen auf die Frau Moser.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 145
  },
  "jakob-dispatch-0": {
   "text": "Ich hab am Funk mitgehört. Die Leitstelle schickt wen, das hilft uns sehr.",
   "spoken": "Ich hab am Funk mitgehört. Die Leitstelle schickt wen, das hilft uns sehr.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 113
  },
  "jakob-arrival-0": {
   "text": "Draußen tut sich was. Schau, der Wagen kommt.",
   "spoken": "Draußen tut sich was. Schau, der Wagen kommt.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 115
  },
  "jakob-other-0": {
   "text": "Vierzig Leute hab ich heut schon aufgeschrieben. Alle haben einen Platz.",
   "spoken": "Vierzig Leute hab ich heut schon aufgeschrieben. Alle haben einen Platz.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 123
  },
  "jakob-other-1": {
   "text": "Tee gibt es links, Betten rechts. Und wer was weiß, sagt es mir.",
   "spoken": "Tee gibt es links, Betten rechts. Und wer was weiß, sagt es mir.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 106
  },
  "mitzi-tea-0": {
   "text": "Da, nimm. Vorsicht, der ist heiß.",
   "spoken": "Da, nimm. Vorsicht, der ist heiß.",
   "voice": "mitzi",
   "engine": "qwen",
-  "seed": 2,
+  "seed": 1,
+  "pitch": 198,
   "heard": "Da, nimm. Vorsicht, der ist heiß."
  },
  "mitzi-tea-1": {
@@ -573,7 +647,8 @@
   "voice": "mitzi",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Suppe gibt es auch und bring das Hefferl wieder zurück, gell?"
+  "heard": "Suppe gibt es auch und bring das Hefferl wieder zurück, gell?",
+  "pitch": 119
  },
  "mitzi-again-0": {
   "text": "Noch einer? Ist genug da, der Kessel steht am Gas.",
@@ -581,21 +656,24 @@
   "voice": "mitzi",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Noch einer? Ist genug da, der Kessel steht am Gas."
+  "heard": "Noch einer? Ist genug da, der Kessel steht am Gas.",
+  "pitch": 122
  },
  "reiter-family-0": {
   "text": "Daheim hat es nur mehr acht Grad. Da ist es hier richtig gemütlich.",
   "spoken": "Daheim hat es nur mehr acht Grad. Da ist es hier richtig gemütlich.",
   "voice": "reiter",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 115
  },
  "reiter-family-1": {
   "text": "Die Kleine hat gleich gefragt, ob wir morgen wieder herkommen.",
   "spoken": "Die Kleine hat gleich gefragt, ob wir morgen wieder herkommen.",
   "voice": "reiter",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 112
  },
  "door-1": {
   "text": "Uns geht es gut, danke! Schau lieber bei der Nachbarin.",
@@ -603,7 +681,8 @@
   "voice": "mitzi",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Uns geht es gut, danke. Schau lieber bei der Nachbarin."
+  "heard": "Uns geht es gut, danke. Schau lieber bei der Nachbarin.",
+  "pitch": 105
  },
  "door-3": {
   "text": "Wer ist da? … Vom Funk? Gut, dass es euch gibt!",
@@ -611,14 +690,16 @@
   "voice": "petek",
   "engine": "pocket",
   "seed": 3,
-  "heard": "»Wer ist da?« »Vom Funk?« »Gut, dass es euch gibt.«"
+  "heard": "»Wer ist da?« »Vom Funk?« »Gut, dass es euch gibt.«",
+  "pitch": 151
  },
  "door-5": {
   "text": "Wir sitzen alle in der Küche, da ist es warm. Alles in Ordnung!",
   "spoken": "Wir sitzen alle in der Küche, da ist es warm. Alles in Ordnung!",
   "voice": "reiter",
   "engine": "pocket",
-  "seed": 1
+  "seed": 1,
+  "pitch": 115
  },
  "door-6": {
   "text": "Danke fürs Nachschauen! Wir haben genug Decken.",
@@ -626,6 +707,70 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Danke fürs Nachschauen. Wir haben genug Decken."
+  "heard": "Danke fürs Nachschauen. Wir haben genug Decken.",
+  "pitch": 278
+ },
+ "intro-1-mild": {
+  "text": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.",
+  "spoken": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 267,
+  "heard": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch."
+ },
+ "adviceWhy-1-mild": {
+  "text": "Frau Moser bleibt inzwischen im Leuchtturm. Der Jakob macht ihr einen Tee.",
+  "spoken": "Frau Moser bleibt inzwischen im Leuchtturm. Der Jakob macht ihr einen Tee.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 246,
+  "heard": "Frau Moser bleibt inzwischen im Leuchtturm. Der Jakob macht dir einen Tee."
+ },
+ "lift-1-mild": {
+  "text": "Bei uns im Sonnwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen.",
+  "spoken": "Bei uns im Sonnwend-Hof, Stiege zwei, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 120,
+  "heard": "Bei uns im Sonnenwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen."
+ },
+ "arriveBlankets-1-mild": {
+  "text": "Magst einen Tee? Du schaust müde aus.",
+  "spoken": "Magst einen Tee? Du schaust müde aus.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 123,
+  "heard": "Magst einen Tee? Du schaust müde aus."
+ },
+ "jakob-nodeTaken-0-mild": {
+  "text": "Hast den Node? Dann pass auf dich auf, oben ist es stockfinster.",
+  "spoken": "Hast den Nowd? Dann pass auf dich auf, oben ist es stockfinster.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 125,
+  "heard": "Hast den Note? Dann pass auf dich auf, oben ist es stockfinster."
+ },
+ "reiter-family-0-mild": {
+  "text": "Daheim ist es stockfinster. Da ist es hier richtig gemütlich.",
+  "spoken": "Daheim ist es stockfinster. Da ist es hier richtig gemütlich.",
+  "voice": "reiter",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 120,
+  "heard": "Daheim ist es stockfinster. Da ist es hier richtig gemütlich."
+ },
+ "door-5-mild": {
+  "text": "Wir sitzen alle in der Küche und spielen Karten. Alles in Ordnung!",
+  "spoken": "Wir sitzen alle in der Küche und spielen Karten. Alles in Ordnung!",
+  "voice": "reiter",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 119,
+  "heard": "Wir sitzen alle in der Küche und spielen Karten. Alles in Ordnung."
  }
 }

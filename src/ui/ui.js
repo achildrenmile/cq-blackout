@@ -1,4 +1,5 @@
 // All DOM of the game. Talks to the rest only through the bus.
+import { SEASONS, WEATHER, weatherLabel } from '../core/climate.js';
 import './ui.css';
 import { h, icon, formatDistance } from './dom.js';
 import { createInput } from './input.js';
@@ -15,7 +16,7 @@ const ROLES = { mentor: 'Funk', dispatch: 'Funk', helper: 'Leuchtturm', resident
  */
 export function createUI(bus, options = {}) {
   const parent = options.root ?? document.body;
-  const settings = { quality: options.quality ?? 'medium', muted: !!options.muted, music: options.music !== false };
+  const settings = { quality: options.quality ?? 'medium', muted: !!options.muted, music: options.music !== false, season: options.season ?? 'winter', weather: options.weather ?? 'wet' };
   const offs = [];
   const on = (type, fn) => { bus.on(type, fn); offs.push(() => bus.off(type, fn)); };
   const st = { player: null, way: null, needed: false, target: null, node: null, radio: null, started: false, open: null, story: null, pause: false, title: true, end: false, radioOpen: false, devTouch: matchMedia('(pointer: coarse)').matches };
@@ -175,9 +176,14 @@ export function createUI(bus, options = {}) {
   const startBtn = btn('Spiel starten', () => begin(false), 'primary');
   const continueBtn = btn('Fortsetzen', () => begin(true), 'primary');
   const loadText = h('p', { class: 'load', role: 'status', hidden: true });
+  // Season and weather rebuild the world, so they can only be chosen here.
+  const seasonGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Jahreszeit' }, Object.entries(SEASONS).map(([id, s]) => btn(s.label, () => rebuild({ season: id }))));
+  const weatherGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wetter' }, Object.keys(WEATHER).map((id) => btn('', () => rebuild({ weather: id }))));
+  const rebuild = (change) => { if (startBtn.disabled || Object.entries(change).every(([k, v]) => settings[k] === v)) return; ui.setLoading(0); setSettings(change); };
+  const setup = h('div', { class: 'setup' }, h('span', {}, 'Jahreszeit'), seasonGroup, h('span', {}, 'Wetter'), weatherGroup);
   const titleCredits = h('div', { class: 'sheet', hidden: true });
   const title = overlay('title', 'CQ Blackout', h('div', { class: 'title-inner' }, morse, h('h1', {}, 'CQ Blackout'), h('p', { class: 'tagline' }, 'Funk, bis die Lichter wieder angehen'),
-    loadText, h('div', { class: 'stack' }, continueBtn, startBtn, btn('Quellen und Hinweise', () => showCredits(titleCredits))), h('p', { class: 'legal' }, ...legal())), titleCredits);
+    loadText, h('div', { class: 'stack' }, continueBtn, startBtn, btn('Quellen und Hinweise', () => showCredits(titleCredits))), setup, h('p', { class: 'legal' }, ...legal())), titleCredits);
 
   const dlgName = h('b');
   const dlgRole = h('span');
@@ -268,6 +274,8 @@ export function createUI(bus, options = {}) {
   }
   function renderSettings() {
     [...qualityGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(QUALITY[i][0] === settings.quality)));
+    [...seasonGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(SEASONS)[i] === settings.season)));
+    [...weatherGroup.children].forEach((b, i) => { const id = Object.keys(WEATHER)[i]; b.textContent = weatherLabel(id, settings.season); b.setAttribute('aria-pressed', String(id === settings.weather)); });
     muteBtn.textContent = settings.muted ? 'Ton einschalten' : 'Ton ausschalten';
     musicBtn.textContent = settings.music ? 'Musik ausschalten' : 'Musik einschalten';
   }
@@ -553,6 +561,7 @@ export function createUI(bus, options = {}) {
   };
   ui.setCanContinue(!!options.canContinue);
   setBattery(100);
+  renderSettings();
   sync();
   focusFirst(title);
   return ui;

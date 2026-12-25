@@ -121,6 +121,9 @@
 .cq-ui .title h1 { font-size: clamp(42px, 11vw, 76px); line-height: 1; letter-spacing: -.025em; font-weight: 700; text-wrap: balance; }
 .cq-ui .tagline { font-size: 19px; margin: 12px 0 28px; }
 .cq-ui .title .stack { max-width: 320px; }
+.cq-ui .setup { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; max-width: 480px; margin-top: 18px; }
+.cq-ui .setup > span { color: var(--muted); }
+.cq-ui .setup .segment button { padding: 8px 4px; font-size: .9rem; }
 .cq-ui .load { margin: -12px 0 14px; color: var(--muted); }
 .cq-ui .morse { display: flex; gap: 22px; margin-bottom: 20px; }
 .cq-ui .morse span { display: flex; gap: 6px; }

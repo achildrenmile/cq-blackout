@@ -1,3 +1,4 @@
+import { climate } from '../core/climate.js';
 import * as THREE from 'three';
 import { surface } from './look-materials.js';
 // Gutters, eaves, downpipes, balconies and chimneys as real geometry, but only on the houses around the player: one mesh, one draw call.
@@ -23,8 +24,8 @@ export function createDetail(ctx, { city, site }) {
       if (!gable) { // soffit, board, gutter lip and the snow that hangs over it
         col.set('#8d8778'); quad(at(i, 0, y1 - .03), at(j, 0, y1 - .03), at(j, deep, y1 - .06), at(i, deep, y1 - .06), [0, -1, 0]);
         col.set('#4b4c4d'); quad(at(i, deep, y1 - .10), at(j, deep, y1 - .10), at(j, deep + .06, y1 + .05), at(i, deep + .06, y1 + .05), nn);
-        col.set('#c2cad6'); const k = q === 'low' ? 1 : Math.max(1, Math.ceil(L / 1.6)); let last = null;
-        for (let m = 0; m <= k; m++) { const f = m / k, h = .13 + .10 * hash(p[i][0] + m, p[i][1]), mix = (d, y) => { const a = at(i, d, y), c = at(j, d, y); return [a[0] + (c[0] - a[0]) * f, y, a[2] + (c[2] - a[2]) * f]; }, cur = [mix(deep + .06, y1 + .05), mix(deep + .05, y1 + .05 + h), mix(-.35, y1 + .42)]; if (last) { quad(last[0], cur[0], cur[1], last[1], nn); quad(last[1], cur[1], cur[2], last[2], [0, 1, 0]); } last = cur; }
+        if (climate.snow) { col.set('#c2cad6'); const k = q === 'low' ? 1 : Math.max(1, Math.ceil(L / 1.6)); let last = null;
+        for (let m = 0; m <= k; m++) { const f = m / k, h = .13 + .10 * hash(p[i][0] + m, p[i][1]), mix = (d, y) => { const a = at(i, d, y), c = at(j, d, y); return [a[0] + (c[0] - a[0]) * f, y, a[2] + (c[2] - a[2]) * f]; }, cur = [mix(deep + .06, y1 + .05), mix(deep + .05, y1 + .05 + h), mix(-.35, y1 + .42)]; if (last) { quad(last[0], cur[0], cur[1], last[1], nn); quad(last[1], cur[1], cur[2], last[2], [0, 1, 0]); } last = cur; } }
       }
       if (L > 5 && b.cls !== 0 && out[i][2] > 0 && hash(s, i) < .55) { col.set('#6f7275'); box(p[i], t, w, .28, .38, b.base - .4, y1 - .05, .05, .15); for (let y = 2; y < b.height; y += 2.4) box(p[i], t, w, .25, .41, b.base + y, b.base + y + .05, .02, .17); }
       // Balconies

@@ -72,7 +72,6 @@ const G = NAMES.mentor;
 
 // The opening. Gerti calls into the dark, nobody has answered yet.
 export const OPENING = {
-  place: ['Klagenfurt, im Dezember', '16:35 Uhr'],
   evening: 'Hunderttausend Menschen. Ein ganz normaler Abend.',
   gone: ['Kein Licht.', 'Kein Telefon.', 'Kein Internet.'],
   call: ['CQ, CQ. Hier ist Funkbrücke 1. Hört mich jemand?', 'Der Strom ist weg. Das Telefon ist tot. Aber der Funk geht noch.', 'Wer ein Funkgerät hat und helfen kann: Wir brauchen jetzt jeden.'],

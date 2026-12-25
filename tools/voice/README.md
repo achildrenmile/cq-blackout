@@ -11,6 +11,7 @@ uv pip install -p ~/.cache/cq-voice/small/bin/python --torch-backend cpu pocket-
 ```
 
 - Gerti, Frau Moser and Mitzi: `generate.py --engine qwen` in an environment with `qwen-tts` (about 90 seconds per line on the processor). `voices/*.wav` are the invented voices they copy, made by `design.py` from `voices.json`.
+- `pitch.py`: every voice has a gender in `src/audio/voice-lines.js`; takes in the wrong pitch are thrown away and `npm test` fails on them.
 - `spoken.json`: how a word is written for the model when it would mispronounce it. The text on screen stays as it is.
 - `manifest.json`: text, spoken form, take and what Whisper understood, per line.
 - Faster check with whisper.cpp: set `WHISPER_CLI`, `WHISPER_MODEL` and, if needed, `WHISPER_ARGS="-dev 1"` (graphics card).
