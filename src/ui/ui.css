@@ -114,11 +114,14 @@
 .cq-ui .box > header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; min-height: 60px; }
 .cq-ui .box > header span { color: var(--muted); font-size: 15px; text-align: right; line-height: 1.25; }
 .cq-ui .box > header .close { margin-right: -10px; }
+.cq-ui { color-scheme: dark; }
 .cq-ui .scroll, .cq-ui .log, .cq-ui .credits { overflow-y: auto; min-height: 0; overscroll-behavior: contain; }
 .cq-ui .stack { display: grid; gap: 10px; }
 .cq-ui .sheet { position: absolute; inset: 0; z-index: 2; display: flex; padding: var(--t) var(--r) var(--b) var(--l); }
 .cq-ui .credits { padding: 0 18px 20px; display: grid; gap: 8px; user-select: text; -webkit-user-select: text; }
 .cq-ui .credits h3 { margin-top: 10px; }
+.cq-ui .help dl { display: grid; grid-template-columns: minmax(84px, max-content) 1fr; gap: 6px 16px; margin: 0; } .cq-ui .help dt { font-weight: 600; color: #ffcf8a; } .cq-ui .help dd { margin: 0; }
+.cq-ui .beta { display: inline-block; margin-left: 12px; padding: 1px 9px 2px; font-size: .72em; letter-spacing: .06em; color: #14100a; background: #ffb44a; border-radius: 4px; vertical-align: .1em; }
 
 /* Title */
 @font-face { font-family: 'CQ Schild'; src: url('./font/barlow-condensed-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
@@ -257,6 +260,7 @@
   .cq-ui .tagline { margin: 6px 0 10px; }
   .cq-ui .menu button { min-height: 44px; font-size: 24px; }
   .cq-ui .menu small { display: none; }
+  .cq-ui .menu { grid-template-columns: max-content max-content; column-gap: 34px; }
   .cq-ui .title .page { margin: 0; max-width: 620px; }
   .cq-ui .title .setup { grid-template-columns: auto 1fr; gap: 7px 14px; align-items: center; }
   .cq-ui .setup .segment { margin: 0; }
