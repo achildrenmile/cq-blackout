@@ -1,7 +1,7 @@
 // How people differ: high-vis vests, caps, glasses, beards and hair colour. All of it is drawn in the shader or built from a few triangles; no extra files.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { loadBitmap } from './pack.js';
+import { loadBeard } from './early.js';
 
 // Everyday jackets by season: k 1 a quilted down jacket, 0.5 a smooth softshell or parka, 0.3 loden. Numbers pick one, so everybody keeps theirs.
 const COATS = { winter: [[0x1b2740, 1], [0x39422b, 0.5], [0x6d1f22, 1], [0x24262a, 1], [0x2f4a4d, 0.5], [0x5b5148, 1], [0x2e3a2c, 0.3]], autumn: [[0x24384f, 0.5], [0x39422b, 0.5], [0x4d3b2c, 0.5], [0x2c2e33, 0.5]] };
@@ -50,19 +50,10 @@ export function headgear(look) {
 }
 
 // ---- textures ------------------------------------------------------------------
-// All heads share one layout, so one real beard fits every face: red hair, green full beard, blue moustache.
 let beard = null;
-export function beardMap(base) {
-  if (beard) return beard; const W = 256, H = 192, cv = document.createElement('canvas'); cv.width = W; cv.height = H; beard = new THREE.CanvasTexture(cv); beard.flipY = false; beard.anisotropy = 4;
-  loadBitmap(`${base}man3.webp`).then((im) => {
-    const g = cv.getContext('2d', { willReadFrequently: true }), k = im.width / 1024; g.drawImage(im, 128 * k, 128 * k, W * k, H * k, 0, 0, W, H); const d = g.getImageData(0, 0, W, H), p = d.data, st = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const i = (y * W + x) * 4, l = p[i] * 0.3 + p[i + 1] * 0.59 + p[i + 2] * 0.11, X = x - 130, Y = y - 82; // from the middle of the mouth
-      const hair = st(112, 42, l), shape = st(1.06, 0.86, Math.hypot(X / 118, (Y - 8) / 88)) * st(-46, -22, Y) * (1 - st(30, 22, Math.abs(X)) * st(-14, -20, Y)), lips = 1 - st(1.15, 0.85, Math.hypot(X / 29, (Y + 1) / 8.5)), a = hair * shape * lips;
-      p[i] = Math.min(255, l * 2.6); p[i + 1] = 255 * a; p[i + 2] = 255 * a * st(50, 38, Math.abs(X)) * st(9, 2, Y); p[i + 3] = 255;
-    }
-    g.putImageData(d, 0, 0); beard.needsUpdate = true;
-  }).catch(() => {});
+export function beardMap() { // drawn in body.js
+  if (beard) return beard; beard = new THREE.Texture(); beard.flipY = false; beard.anisotropy = 4;
+  loadBeard().then(({ image }) => { beard.image = image; beard.needsUpdate = true; }).catch(() => {});
   return beard;
 }
 let words = null;
@@ -74,12 +65,12 @@ const lettering = () => { // two neutral words for the back of the vest
 // ---- shader --------------------------------------------------------------------
 const f = (v) => v.toFixed(4), vec = (a) => `vec3(${a.map(f).join(', ')})`;
 /** Uniforms of one person. head: header of the model, joint: rest position of the head joint. */
-export function lookUniforms(look, { tint, room, head, joint, shoulder, base, retroCloth, lamps }) {
+export function lookUniforms(look, { tint, room, head, joint, shoulder, retroCloth, lamps }) {
   const rgb = (h) => new THREE.Color(h ?? 0);
   return {
-    uTint: { value: new THREE.Vector3(...(tint ?? [1, 1, 1])) }, uRoom: { value: new THREE.Vector3(...(room ?? [0, 0, 0])) }, uJoint: { value: new THREE.Vector3(...joint) }, uBody: { value: new THREE.Vector2(head.pelvisY, shoulder) },
+    uShow: { value: 1 }, uTint: { value: new THREE.Vector3(...(tint ?? [1, 1, 1])) }, uRoom: { value: new THREE.Vector3(...(room ?? [0, 0, 0])) }, uJoint: { value: new THREE.Vector3(...joint) }, uBody: { value: new THREE.Vector2(head.pelvisY, shoulder) },
     uVest: { value: rgb(look.vest) }, uKind: { value: new THREE.Vector4(look.vest ? 1 : 0, look.word === 'FUNK' ? 1 : 0, look.cap !== undefined ? 1 : 0, retroCloth ? 1 : 0) }, uBeard: { value: new THREE.Vector2(look.beard ?? 0, look.tache ?? 0) }, uBeardCol: { value: rgb(look.beardCol) }, uCoat: { value: new THREE.Vector4(...rgb(look.coat).toArray(), look.coat === undefined ? 0 : look.quilt) }, uHair: { value: new THREE.Vector4(...rgb(look.hair).toArray(), look.hair === undefined ? 0 : 1) },
-    uBeardMap: { value: look.beard || look.tache ? beardMap(base) : lettering() }, uWords: { value: lettering() }, uLamps: lamps?.lampLight ?? { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, -999, 0, 0)) }, uLampCol: lamps?.lampColor ?? { value: Array.from({ length: 5 }, () => new THREE.Color(0)) },
+    uBeardMap: { value: look.beard || look.tache ? beardMap() : lettering() }, uWords: { value: lettering() }, uLamps: lamps?.lampLight ?? { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, -999, 0, 0)) }, uLampCol: lamps?.lampColor ?? { value: Array.from({ length: 5 }, () => new THREE.Color(0)) },
   };
 }
 export function dressShader(s, uniforms) {
@@ -95,9 +86,10 @@ attribute vec2 aArm; uniform vec4 uCoat; uniform vec4 uKind; uniform vec3 uJoint
  if (uBeard.x > 0.6 && uv.y < 0.5) { vec3 c = onHead - vec3(0.0, -0.012, 0.02); transformed += normalize(c) * 0.011 * uBeard.x * smoothstep(0.045, -0.02, c.y) * smoothstep(-0.075, -0.04, c.y) * smoothstep(0.0, 0.05, c.z); }`)
     .replace('#include <project_vertex>', '#include <project_vertex>\n vSpot = (modelMatrix * vec4(transformed, 1.0)).xyz;');
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-uniform vec3 uTint, uRoom, uVest, uBeardCol, uJoint; uniform vec4 uKind, uHair, uCoat, uLamps[5]; uniform vec3 uLampCol[5]; uniform vec2 uBeard, uBody; uniform sampler2D uBeardMap, uWords; varying vec3 vBind, vSpot; varying vec2 vSleeve; float shine = 0.0, quilt = 0.0;
+uniform vec3 uTint, uRoom, uVest, uBeardCol, uJoint; uniform vec4 uKind, uHair, uCoat, uLamps[5]; uniform vec3 uLampCol[5]; uniform vec2 uBeard, uBody; uniform sampler2D uBeardMap, uWords; varying vec3 vBind, vSpot; varying vec2 vSleeve; uniform float uShow; float shine = 0.0, quilt = 0.0;
 vec3 bumped(vec3 n, vec3 p, float h) { vec3 a = dFdx(p), b = dFdy(p), r1 = cross(b, n), r2 = cross(n, a); float d = dot(a, r1); vec3 g = sign(d) * (dFdx(h) * r1 + dFdy(h) * r2); return normalize(abs(d) * n - g); }`)
     .replace('#include <map_fragment>', `#include <map_fragment>
+ if (uShow < 1.0 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) >= uShow) discard; // whoever comes late appears softly
  const vec3 LW = vec3(0.3, 0.59, 0.11); bool cloth = vMapUv.y > 0.5; float vArm = vSleeve.x; float own = dot(diffuseColor.rgb, LW);
  if (cloth) {
   if (diffuseColor.a > 0.9) diffuseColor.rgb *= uTint;
