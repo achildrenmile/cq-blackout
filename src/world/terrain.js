@@ -6,7 +6,6 @@ import { loadLook } from './look-materials.js';
 import { groundGLSL, groundUniforms, setLand } from './look-ground.js';
 
 const BASE = import.meta.env.BASE_URL;
-const TILE = 20; // grid cells per tile
 // Land cover class: open, garden, field, forest floor, ice, paved, park -> tint and how much people walk there (alpha)
 const COVER = [[236, 238, 242, 90], [240, 243, 248, 45], [252, 253, 255, 6], [178, 172, 164, 26], [120, 138, 158, 0], [206, 208, 212, 205], [240, 243, 248, 60]];
 
@@ -24,7 +23,7 @@ void paveAt(vec2 p, float wear, float dist){
 }`;
 
 export async function loadTerrain(ctx) {
-  const low = ctx.quality.name === 'low', [buf, img] = await Promise.all([
+  const low = ctx.quality.name === 'low', TILE = low ? 40 : 20 /* grid cells per tile: larger ones cost triangles, but save draw calls on phones */, [buf, img] = await Promise.all([
     fetch(BASE + 'data/terrain.bin').then((r) => { if (!r.ok) throw new Error('terrain ' + r.status); return r.arrayBuffer(); }),
     new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('landcover')); i.src = BASE + 'data/landcover.png'; }),
     loadLook(ctx.quality),

@@ -5,7 +5,7 @@ import { createRng } from '../core/rng.js';
 import { GRASS } from './look-ground.js';
 // Real blades around the player. Every tuft has a fixed place in the world and wraps to the far side of the ring when it falls behind;
 // it is shrunk to nothing there, so nobody sees it jump. Lit like the ground, because its normals point up like those of the ground.
-const RING = { low: [800, 10], medium: [2500, 16], high: [6000, 22] };
+const RING = { low: [800, 10], medium: [3000, 16], high: [6000, 22] };
 const f = Math.fround, fract = (v) => v - Math.floor(v); // the noise of glsl.js, so tufts grow where the shader paints grass
 const hash21 = (x, y) => { x = f(fract(f(x * f(.1031)))); y = f(fract(f(y * f(.1030)))); const d = f(x * f(y + f(33.33)) + y * f(x + f(33.33))); x = f(x + d); y = f(y + d); return fract(f(f(x + y) * x)); };
 const vnoise = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); const a = hash21(i, j), b = hash21(i + 1, j), c = hash21(i, j + 1), d = hash21(i + 1, j + 1); return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v; };
@@ -14,9 +14,9 @@ const step01 = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); r
 const WEAR = [.35, .18, .02, .10, 0, .8, .24], DENSE = [.9, 1, .85, .16, 0, 0, 1], TALL = [.8, .62, 1.15, .7, 0, 0, .7];
 const TINT = { spring: [[1, 1, 1], [.76, .67, .45], [.43, .30, .20]], summer: [[.95, .95, .85], [1, .80, .35], [.39, .29, .19]], autumn: [[.86, .82, .70], [.62, .45, .27], [.67, .36, .16]] };
 function tuft(low) {
-  const P = [], N = [], T = [], I = [], r = createRng(17), blades = low ? 7 : 11;
+  const P = [], N = [], T = [], I = [], r = createRng(17), blades = low ? 9 : 16;
   for (let i = 0; i < blades; i++) {
-    const a = i * 2.4 + r(), o = .02 + r() * .20, h = .55 + r() * .45, lean = .12 + r() * .42, w = (low ? .017 : .0105) + r() * .006, cx = Math.cos(a), cz = Math.sin(a), t = a + 1.57 + (r() - .5) * 1.8, sx = Math.cos(t) * w, sz = Math.sin(t) * w, b = P.length / 3, x = cx * o, z = cz * o;
+    const a = i * 2.4 + r(), o = .02 + r() * .26, h = .50 + r() * .50, lean = .03 + r() * .16, w = (low ? .015 : .0085) + r() * .005, cx = Math.cos(a), cz = Math.sin(a), t = a + 1.57 + (r() - .5) * 1.8, sx = Math.cos(t) * w, sz = Math.sin(t) * w, b = P.length / 3, x = cx * o, z = cz * o;
     const put = (k, s, y) => { P.push(x + cx * lean * k + sx * s, y, z + cz * lean * k + sz * s); N.push(cx * .10, 1, cz * .10); T.push(y); };
     put(0, -1, 0); put(0, 1, 0); if (low) { put(1, 0, h); I.push(b, b + 1, b + 2); } else { put(.34, -.8, h * .58); put(.34, .8, h * .58); put(1, 0, h); I.push(b, b + 1, b + 3, b, b + 3, b + 2, b + 2, b + 3, b + 4); }
   }
@@ -25,11 +25,11 @@ function tuft(low) {
 /** env = { coverAt, heightAt, roadGap(x, z) -> metres from the edge of the nearest road, blocked(x, z) } */
 export function createGrass(ctx, env) {
   if (climate.snow) return null;
-  const q = ctx.quality.name, [COUNT, R] = RING[q], uni = { gAt: { value: new THREE.Vector2(1e6, 0) }, gTime: { value: 0 }, gWind: { value: 0 } }, r = createRng(29), [A, B] = GRASS[climate.season].map((s) => s.split(',').map(Number)), tints = TINT[climate.season], dry = climate.season === 'autumn' ? .85 : 1;
-  const g = tuft(q === 'low'), root = new THREE.InstancedBufferAttribute(new Float32Array(COUNT * 4), 4), tone = new THREE.InstancedBufferAttribute(new Float32Array(COUNT * 4), 4), home = new Float32Array(COUNT * 2), cellX = new Int32Array(COUNT).fill(1e8), cellZ = new Int32Array(COUNT).fill(1e8);
+  const q = ctx.quality.name, low = q === 'low', [COUNT, R] = RING[q], uni = { gAt: { value: new THREE.Vector2(1e6, 0) }, gTime: { value: 0 }, gWind: { value: 0 } }, r = createRng(29), [A, B] = GRASS[climate.season].map((s) => s.split(',').map(Number)), tints = TINT[climate.season], dry = climate.season === 'autumn' ? .85 : 1;
+  const g = tuft(low), root = new THREE.InstancedBufferAttribute(new Float32Array(COUNT * 4), 4), tone = new THREE.InstancedBufferAttribute(new Float32Array(COUNT * 4), 4), home = new Float32Array(COUNT * 2), cellX = new Int32Array(COUNT).fill(1e8), cellZ = new Int32Array(COUNT).fill(1e8);
   root.setUsage(THREE.DynamicDrawUsage); tone.setUsage(THREE.DynamicDrawUsage); g.setAttribute('root', root); g.setAttribute('tone', tone); g.instanceCount = COUNT;
   // Two rings: half of the tufts stand close to the player, where single blades are seen
-  const inner = COUNT * .55 | 0, size = (i) => (i < inner ? R * .55 : R), nearSide = Math.ceil(Math.sqrt(inner)), farSide = Math.ceil(Math.sqrt(COUNT - inner));
+  const inner = COUNT * .60 | 0, size = (i) => (i < inner ? R * .34 : R), nearSide = Math.ceil(Math.sqrt(inner)), farSide = Math.ceil(Math.sqrt(COUNT - inner));
   for (let i = 0; i < COUNT; i++) { const k = i < inner ? i : i - inner, n = i < inner ? nearSide : farSide, s = 2 * (size(i) + 1); home[i * 2] = ((k % n) + r()) / n * s; home[i * 2 + 1] = ((k / n | 0) + r()) / n * s; tone.array[i * 4 + 3] = r() * 6.283; }
   const m = new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {
@@ -38,18 +38,18 @@ export function createGrass(ctx, env) {
       attribute float up; attribute vec4 root, tone; uniform vec2 gAt; uniform float gTime, gWind; varying vec3 vTone;`)
       .replace('#include <beginnormal_vertex>', 'float gc = cos(tone.w), gs = sin(tone.w); vec3 objectNormal = vec3(normal.x * gc - normal.z * gs, normal.y, normal.x * gs + normal.z * gc);')
       .replace('#include <begin_vertex>', `
-        float gd = distance(root.xz, gAt), ring = float(gl_InstanceID) < ${inner.toFixed(1)} ? ${(R * .55).toFixed(2)} : ${R.toFixed(2)}, k = root.w * (1.0 - smoothstep(ring * 0.62, ring, gd)) * smoothstep(0.10, 0.55, gd);
+        float gd = distance(root.xz, gAt), ring = float(gl_InstanceID) < ${inner.toFixed(1)} ? ${(R * .34).toFixed(2)} : ${R.toFixed(2)}, k = root.w * (1.0 - smoothstep(ring * 0.62, ring, gd)) * smoothstep(0.10, 0.55, gd);
         vec3 transformed = vec3(position.x * gc - position.z * gs, position.y, position.x * gs + position.z * gc) * vec3(0.75 + 0.6 * root.w, 1.0, 0.75 + 0.6 * root.w); transformed *= vec3(step(0.001, k), k, step(0.001, k));
         float gust = sin(gTime * (0.9 + gWind) - dot(root.xz, vec2(0.35, 0.22))) * 0.5 + 0.5, bow = up * up * k * (0.10 + gWind * (0.35 + 0.75 * gust) + (0.05 + 0.10 * gWind) * sin(gTime * (3.0 + 4.0 * gWind) + tone.w * 3.0));
-        transformed += vec3(bow * 0.93, -bow * bow * 0.6, bow * 0.36) + root.xyz; vTone = tone.rgb * mix(0.55, 1.75, up);`);
+        transformed += vec3(bow * 0.93, -bow * bow * 0.6, bow * 0.36) + root.xyz; vTone = tone.rgb * mix(0.60, 1.28, up);`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTone;').replace('#include <color_fragment>', 'diffuseColor.rgb = vTone;').replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
   };
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; ctx.scene.add(mesh);
   function grow(i, x, z) {
     const o = i * 4, n = vnoise(x * .11, z * .11) * .65 + vnoise(x * .53, z * .53) * .35, c = env.coverAt(x, z), h = hash21(Math.floor(x * 50), Math.floor(z * 50)), wear = WEAR[c] + (n - .5) * .9;
     root.array[o] = x; root.array[o + 1] = root.array[o + 3] = 0; root.array[o + 2] = z; const thick = (DENSE[c] ?? 0) * (1 - step01(.40, .66, wear)); if (h > thick || env.roadGap(x, z) < .30 || env.blocked(x, z)) return;
-    const h2 = fract(h * 91.7), t = Math.min(1, Math.max(0, n * 1.3 - .25 + (h2 - .5) * .7)), [tr, tg, tb] = c === 2 ? tints[1] : c === 3 ? tints[2] : tints[0], light = (.8 + .5 * fract(h * 37.3)) * (c === 3 ? 1.6 : 1.25);
-    root.array[o + 1] = env.heightAt(x, z) - .015; root.array[o + 3] = (.15 + .17 * h2) * TALL[c] * dry * (.65 + .7 * n);
+    const h2 = fract(h * 91.7), t = Math.min(1, Math.max(0, .42 + (n - .5) * 2 + (low ? 0 : vnoise(x * .037, z * .037) - .5) * 1.1 + (h2 - .5) * .9)), [tr, tg, tb] = c === 2 ? tints[1] : c === 3 ? tints[2] : tints[0], light = (.8 + .5 * fract(h * 37.3)) * (c === 3 ? 1.6 : 1.25);
+    root.array[o + 1] = env.heightAt(x, z) - .015; root.array[o + 3] = (.10 + .11 * h2 * h2) * TALL[c] * dry * (.65 + .7 * n);
     tone.array[o] = (A[0] + (B[0] - A[0]) * t) * tr * light; tone.array[o + 1] = (A[1] + (B[1] - A[1]) * t) * tg * light; tone.array[o + 2] = (A[2] + (B[2] - A[2]) * t) * tb * light;
   }
   let lx = 1e9, lz = 1e9;

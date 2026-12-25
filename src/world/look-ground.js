@@ -18,7 +18,7 @@ export function setLand(cover, w, h, x0, z0, size) {
 /** The forecourt of the Leuchtturm: no grass there. */
 export const inYard = (x, z) => { const r = uniforms.gRect.value, k = .5 / r.z; return r.z < 1 && Math.hypot(Math.max(0, Math.abs(x - r.x - k) - 14), Math.max(0, Math.abs(z - r.y - k) - 14)) < 10.6; };
 // Without snow: grass that is worn to earth where people walk. Same inputs and outputs as snowAt.
-export const GRASS = { spring: ['0.088, 0.126, 0.052', '0.130, 0.152, 0.072'], summer: ['0.078, 0.102, 0.045', '0.160, 0.146, 0.078'], autumn: ['0.092, 0.094, 0.048', '0.165, 0.118, 0.056'] };
+export const GRASS = { spring: ['0.092, 0.094, 0.040', '0.182, 0.150, 0.084'], summer: ['0.086, 0.082, 0.037', '0.204, 0.158, 0.088'], autumn: ['0.088, 0.085, 0.043', '0.178, 0.128, 0.064'] };
 // Autumn: one leaf per square, turned, shifted and coloured by chance. Far away only their average is left.
 const LEAF = `
 vec4 leafLayer(vec2 p, float cell, float seed, float thick, float px){ // colour, cover; leaves its tilt in gSlope
@@ -33,7 +33,7 @@ void snowAt(vec2 p, float wear, float dist){
   float n = vnoise(p * 0.11) * 0.65 + vnoise(p * 0.53) * 0.35, far = smoothstep(10.0, 60.0, dist); wear = clamp(wear + (n - 0.5) * 0.9 * step(0.02, wear), 0.0, 1.0);
   vec3 g = texture2D(gTrod, R1 * p / 1.3).rgb, c = texture2D(gTrod, R2 * p / 5.3).rgb, as = texture2D(gAsphalt, p / 1.8).rgb;
   float blade = mix(vnoise(vec2(p.x * 34.0 + n * 9.0, p.y * 21.0)) * 0.6 + vnoise(p * 71.0) * 0.4, 0.5, far), tuft = vnoise(p * 2.3) * 0.5 + c.b * 0.5;
-  vec3 green = mix(vec3(${a}), vec3(${b}), clamp(n * 1.3 - 0.25 + (tuft - 0.5) * 0.7, 0.0, 1.0)) * (0.66 + 0.68 * blade) * (0.7 + 0.6 * tuft);
+  vec3 green = mix(vec3(${a}), vec3(${b}), clamp(0.42 + (n - 0.5) * 2.0 + (${low ? 'c.b - 0.5' : 'vnoise(p * 0.037) - 0.5'}) * 1.1 + (tuft - 0.5) * 0.7, 0.0, 1.0)) * (0.66 + 0.68 * blade) * (0.7 + 0.6 * tuft);
   vec3 earth = vec3(0.150, 0.125, 0.095) * (0.55 + 0.9 * as.b); float worn = smoothstep(0.45, 0.80, wear + (g.b - 0.5) * 0.5);
   gCol = mix(green, earth, worn) * 1.25; gSlope = mix(slopeOf(g) * 0.8 + vec2(blade - 0.5) * 0.5, slopeOf(as) * 0.6 + slopeOf(c) * 0.5, worn);
   gRough = mix(0.97, mix(0.70, mix(0.18, 0.60, smoothstep(0.35, 0.6, c.b)), worn), gWet);

@@ -109,7 +109,8 @@ Way, collision and panels
 
 ## Trees, grass, parked cars
 
-- `src/world/trees.js`: broadleaf trees and pines, bark, the foliage texture, and `banded()`: near and far versions swap pixel by pixel at a distance the shader measures, so lists may be a few metres out of date. `props.js` decides what grows where (`KINDS`, `tree()`): the mix of the Kreuzbergl by aspect, garden trees elsewhere.
+- `src/world/fallen.js`: the torn-off spruce branch of the incident `branch`, bark plus cards with the photographed twigs.
+- `src/world/trees.js`: five forms (`FORMS`: lime, tall tree of the wood, round garden tree, Scots pine, birch). `plan()` lays out limbs and sprays once; the model close by and the picture for the distance are both made from it, so they match. All far broadleaf trees and pines are one draw call, the attribute `pick` chooses the picture. Also bark, the foliage texture, and `banded()`: near and far versions swap pixel by pixel at a distance the shader measures, so lists may be a few metres out of date. `props.js` decides what grows where (`KINDS`, `tree()`): the mix of the Kreuzbergl by aspect, garden trees elsewhere.
 - `src/world/grass.js`: tufts in a ring around the player, each with a fixed place in the world; the noise is the one of `glsl.js`, so they stand where the shader paints grass. No tufts in winter, on roads, pavements, in the yard or in houses.
 - `src/world/cars.js`: parked cars, four body shapes, near and far version, contact shadow. Sources of the facts: `docs/assets.md`.
 - `look-ground.js`: `setLand()` tells the shader where the wood is; there the ground is litter, needles and moss instead of grass.

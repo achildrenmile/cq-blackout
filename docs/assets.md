@@ -128,6 +128,8 @@ Only facts were taken from these pages, no pictures and no files. Checked on 202
 | Number plate | white, black letters, red-white-red lines at top and bottom, blue field on the left, K = Klagenfurt (city); the letter Q is never issued | https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Austria |
 | Car colours | 2023: grey 33 %, black 23 %, white 17 %, red 10 %, blue 10 % | Statistik Austria, reported by https://orf.at/stories/3349620/ |
 
+Crown shapes were compared by eye with photos in the Wikipedia articles on Tilia cordata, Acer platanoides, Fagus sylvatica, Quercus robur, Betula pendula and Pinus sylvestris (looked at on 2026-12-25, nothing copied).
+
 Our own assumptions, not confirmed by a source: which street and garden trees stand in Klagenfurt (lime, maple, birch and fruit trees are used; no public tree register was found), the birches in the wood, the colours per month, and the shares of the car body types. No larches: the sources do not list them for the Kreuzbergl. Every plate in the game has a Q, so none can be a real one, and it has no coat of arms.
 
 ## Klagenfurt: places, names and looks
