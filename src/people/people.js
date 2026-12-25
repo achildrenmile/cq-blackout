@@ -153,7 +153,7 @@ export function createPeople(ctx, terrain) {
       // Rest axes of the spine chain: local x runs up the neck, local z is the nodding axis.
       for (const [name, k] of [['Spine2', 0.22], ['Neck', 0.32], ['Head', 0.46]]) p.bones[ix[name]].quaternion.multiply(tq.setFromAxisAngle(AX, p.headYaw * k)).multiply(tq.setFromAxisAngle(AZ, -p.headPitch * k));
     }
-    if (!p.sit && p.poseK > 0.01) armPose(p);
+    if (!p.sit && p.poseK > 0.01 && ARMS[p.pose0]) armPose(p);
     if (p.sit) sitDown(p); // last, the arms hang on the neck bone
   }
 
@@ -220,7 +220,7 @@ export function createPeople(ctx, terrain) {
   function sit(id, height) { const p = people.get(id); if (p) p.sit = height; }
   function setHidden(id, on) { const p = people.get(id); if (p) p.hidden = on; }
   /** 'warm', 'cup', 'radio' (PMR set at the mouth), 'listen' (broadcast receiver), 'text' (phone with a mesh tag), 'fold', 'greet' or null. */
-  function setPose(id, pose) { const p = people.get(id); if (p) p.wish = pose; }
+  function setPose(id, pose) { const p = people.get(id); if (p) p.wish = ARMS[pose] ? pose : null; }
   function hold(id, on) { const p = people.get(id); if (p) p.held = on; }
   function face(id, angle) { const p = people.get(id); if (p) p.want = angle; }
   function lookAt(id, on = true) { const p = people.get(id); if (p) p.look = on; }
