@@ -185,8 +185,8 @@ export function createAudio(opts = {}) {
   function applyAmbience() {
     glide(out.generator.gain, 0.06 * ambient.generator, 0.6);
     glide(out.wind.gain, 0.2 * ambient.wind, 0.8);
-    glide(out.rain.gain, 0.3 * ambient.rain, 0.8);
-    glide(out.hail.gain, 0.5 * ambient.hail, 0.5);
+    glide(out.rain.gain, 0.3 * ambient.rain * (1 - 0.5 * ambient.hail), 0.8);
+    glide(out.hail.gain, 0.25 * ambient.hail, 0.5); // hail comes with the heaviest rain: together no louder than a steady shower
     glide(out.crickets.gain, 0.012 * ambient.crickets, 0.8);
     glide(out.walls.frequency, 16000 * (500 / 16000) ** ambient.inside, 0.15);
   }
