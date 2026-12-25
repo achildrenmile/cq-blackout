@@ -26,7 +26,7 @@ const film = FILMS[new URLSearchParams(location.search).get('film')], all = docu
 document.body.classList.toggle('tall', film.h > film.w);
 const MARK = '<div class="mark"><span class="lit">CQ</span><span class="dark">BLACKOUT</span></div>', TAG = '<p class="tag ink">Funk, bis die Lichter wieder angehen</p>';
 const items = film.text.map(([a, z, kind, text = '', small = '']) => { const e = document.createElement('div'); e.className = kind; const sub = small && `<small class="ink">${small}</small>`;
-  e.innerHTML = kind === 'title' ? MARK + TAG : kind === 'end' ? `${MARK}${TAG}<p class="url">cqblackout.oeradio.at</p><p class="join ink">Beta. Spielt mit, schreibt uns eure Ideen.</p><p class="beta ink">Kostenlos im Browser · PC und Handy</p>` : kind === 'gone' ? `<p class="ink">${text}</p>` : `<div>${sub}<p class="ink">${text}</p></div>`; all.append(e); return { a, z, kind, e }; });
+  e.innerHTML = kind === 'title' ? MARK + TAG : kind === 'end' ? `${MARK}${TAG}<p class="url">cqblackout.oeradio.at</p><p class="join ink">Beta. Mitspielen, Ideen schicken.</p><p class="beta ink">Kostenlos im Browser · PC und Handy</p>` : kind === 'gone' ? `<p class="ink">${text}</p>` : `<div>${sub}<p class="ink">${text}</p></div>`; all.append(e); return { a, z, kind, e }; });
 /** Draws second t. -> true if there is anything to see */
 window.draw = (t) => { let seen = false;
   for (const { a, z, kind, e } of items) { const s = t - a, on = s >= -0.001 && t < z - 0.001; if (!on) { e.style.opacity = 0; continue; } seen = true; const last = z >= film.cuts.reduce((q, c) => q + c.len, 0) - 0.01;
