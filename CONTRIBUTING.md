@@ -1,0 +1,53 @@
+# Mitmachen bei CQ Blackout
+
+*English below.*
+
+CQ Blackout ist ein offenes Projekt. Du musst weder programmieren können noch eine Funklizenz haben.
+
+## Spielen und erzählen
+
+Das hilft am meisten. Spiel eine Runde auf [cqblackout.oeradio.at](https://cqblackout.oeradio.at) und schreib uns, wie es war: [Rückmeldung geben](https://github.com/achildrenmile/cq-blackout/issues/new?template=rueckmeldung.yml).
+
+- Welches Gerät und welcher Browser?
+- Hat das Spiel geladen, und lief es flüssig?
+- Wo wusstest du nicht weiter?
+- Was hat dir gefallen, was nicht?
+
+## Ideen
+
+Gesucht sind Geschichten für die nächsten Tage, Funkarten, Orte, Leute und Zwischenfälle: [Idee schicken](https://github.com/achildrenmile/cq-blackout/issues/new?template=idee.yml). Wir lesen alles, können aber nicht alles umsetzen.
+
+## Funkwissen
+
+Stimmt etwas nicht, das im Spiel gesagt oder gerechnet wird? Schreib dazu, wie es richtig ist und woher du es weißt. Das Funkmodell steht in `src/radio/`, unsichere Werte sind mit `UNSURE` markiert.
+
+## Code, Bilder und Ton
+
+1. Bei größeren Sachen bitte zuerst ein Issue aufmachen, damit niemand umsonst arbeitet.
+2. `npm install`, `npm run dev`, vor dem Pull Request `npm test`. Wie alles zusammenhängt, steht in [docs/architecture.md](docs/architecture.md).
+3. Code, Kommentare und Commits sind auf Englisch, die Texte im Spiel auf Deutsch.
+4. Bilder, Modelle und Ton nur, wenn sie von dir sind oder ihre Lizenz die Weitergabe erlaubt. Quelle und Lizenz gehören in [docs/assets.md](docs/assets.md).
+
+## Was im Spiel gilt
+
+- Alles ist erfunden: keine echten Personen, Vereine, Rufzeichen, Logos oder geschützten Zeichen.
+- Es wird geholfen. Spannung ja, Gewalt und Grausames nein. Das Spiel soll ab etwa 12 Jahren passen.
+- Fakten zu Funk und Vorsorge müssen stimmen.
+
+Kein GitHub-Konto? Schreib an [kontakt@oeradio.at](mailto:kontakt@oeradio.at).
+
+Issues sind öffentlich. Schreib bitte keine persönlichen Daten hinein. Was du beiträgst, steht wie das Spiel unter der [MIT-Lizenz](LICENSE).
+
+---
+
+# Contributing
+
+You need neither code nor a radio licence to help.
+
+- **Play and tell us:** [give feedback](https://github.com/achildrenmile/cq-blackout/issues/new?template=rueckmeldung.yml), in German or English. Device, browser, where you got stuck, what you liked.
+- **Ideas:** stories for the next days, radio modes, places, people: [send an idea](https://github.com/achildrenmile/cq-blackout/issues/new?template=idee.yml). We read everything but cannot build everything.
+- **Radio facts:** tell us what is wrong, how it should be, and your source.
+- **Code and assets:** open an issue first for bigger changes, run `npm test` before a pull request, write code and commits in English and game text in German. Only add assets you made or whose licence allows it, and list them in `docs/assets.md`.
+- **Rules of the game world:** everything is invented (no real people, clubs, callsigns or logos), help arrives, no gore, suitable from about age 12, facts must be right.
+
+Issues are public, so please leave out personal data. Contributions are licensed under the [MIT License](LICENSE).
