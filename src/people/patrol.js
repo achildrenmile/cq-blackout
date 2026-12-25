@@ -3,7 +3,7 @@ import { ORANGE, YELLOW } from './looks.js';
 
 // [x, z] walk through, [x, z, look x, look z, seconds, pose] stop there. Metres of the yard; they keep clear of barriers, tent, fire, door and of Frau Moser.
 const ROUNDS = [
-  { id: 'v1', model: 'man4', look: { vest: YELLOW, cap: 0x1d2a44, word: 'FUNK', face: 1 }, way: [[-0.2, 14.9, 1, 24, 7, 'radio'], [0.1, 12.2], [-3.2, 10.7], [-5.5, 9.4, -8.4, 7.2, 6, 'talk'], [-4.0, 6.4], [-2.7, 4.3, 0, 1, 7, 'radio'], [-3.6, 6.4], [-3.0, 10.7], [0.1, 12.2]] },
+  { id: 'v1', model: 'man4', look: { vest: YELLOW, cap: 0x1d2a44, word: 'FUNK', face: 1 }, way: [[-0.2, 14.9, 1, 24, 7, 'radio'], [0.1, 12.2], [-3.2, 10.7], [-5.1, 9.6, -8.4, 7.2, 6, 'talk'], [-4.0, 6.4], [-2.7, 4.3, 0, 1, 7, 'radio'], [-3.6, 6.4], [-3.0, 10.7], [0.1, 12.2]] },
   { id: 'v2', model: 'woman1', look: { vest: ORANGE, cap: ORANGE, word: 'HELFER', face: 0 }, way: [[7.3, 7.7, 9, 5.2, 8, 'idle'], [6.7, 10.9], [6.9, 12.2], [6.9, 14.2, 3, 22, 6, 'radio'], [6.9, 12.2], [5.6, 11.2], [-1.3, 11.4, 0.2, 2, 7, 'talk'], [5.6, 11.2], [6.7, 10.4]] },
   { id: 'v3', model: 'man1', look: { vest: ORANGE, cap: 0x26282c, word: 'HELFER', face: 2 }, way: [[6.0, 4.9, 9, 5, 7, 'radio'], [3.4, 4.1], [-0.6, 4.2], [-3.2, 5.2], [-4.2, 10.9, -8.6, 8, 5, 'idle'], [-6.5, 12.2], [-6.9, 14.8, -4, 24, 8, 'talk'], [-6.5, 12.2], [-3.4, 8.6], [-3.2, 5.2], [-0.6, 4.2], [3.4, 4.1]] },
 ];

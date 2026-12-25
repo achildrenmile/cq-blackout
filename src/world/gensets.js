@@ -46,9 +46,17 @@ export function createGensets(ctx, { group, world, gy, kit, solid, terrain, city
   const add = (mesh, x, y, z) => { mesh.position.set(x, y, z); group.add(mesh); };
   add(nameplate(.62, .17), ex + .55, ey + 1.42, ez + .515); add(gauges(), ex - .55, ey + 1.12, ez + .528);
   parts.push(...[[1.35, .55, '#4b5a3a'], [1.35, .15, '#4b5a3a'], [1.6, .5, '#a83a22']].map(([x, z, c]) => place(canister(kit, 0, 0, c), ex - x - .35, gy(ex - x - .35, ez + z + .3), ez + z + .3)));
-  const run = (pts) => { for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]]; parts.push(tube(.012, [a[0], gy(...a) + .03, a[1]], [b[0], gy(...b) + .03, b[1]], LEAD)); } }; // extension leads
-  run([[ex - .6, ez + .6], [ex - 1.4, ez + 1.5], [6.2, 3.4], [3.4, 1.1], [1.7, .5], [1.5, .1]]); run([[ex - .4, ez + .6], [ex + .7, ez + 1.1], [ex + 1.6, ez + .1]]);
-  const sx = -5.5, sz = 3.3, sy = gy(sx, sz); parts.push(place(portable(kit), sx, sy, sz, .35), place(canister(kit, 0, 0, '#a83a22'), sx + .75, sy, sz - .15)); run([[sx - .2, sz + .25], [-6.3, 4.3], [-7.4, 5.6], [-8.2, 6.6]]); blockers.push({ ...world(sx, sz), r: .42 });
+  // Leads: smooth curves that lie on the ground, sampled every 25 cm. [x, z] on the ground, [x, z, h] h metres above it.
+  const run = (pts, r = .011, side = 5) => {
+    const c = new THREE.CatmullRomCurve3(pts.map(([x, z, h = .014]) => new THREE.Vector3(x, h, z)), false, 'centripetal'), n = Math.ceil(c.getLength() / .25), P = c.getSpacedPoints(n), pos = [], nor = [], idx = [], t = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+    P.forEach((p, i) => { const e = Math.max(gy(p.x, p.z), gy(p.x + .08, p.z), gy(p.x - .08, p.z), gy(p.x, p.z + .08), gy(p.x, p.z - .08)); p.y = e + Math.max(.012, p.y); void i; });
+    P.forEach((p, i) => { t.copy(P[Math.min(n, i + 1)]).sub(P[Math.max(0, i - 1)]).normalize(); a.crossVectors(t, Math.abs(t.y) > .95 ? a.set(1, 0, 0).clone() : up).normalize(); b.crossVectors(a, t); for (let k = 0; k < side; k++) { const w = k / side * Math.PI * 2, d = a.clone().multiplyScalar(Math.cos(w)).addScaledVector(b, Math.sin(w)); pos.push(p.x + d.x * r, p.y + d.y * r, p.z + d.z * r); nor.push(d.x, d.y, d.z); if (i) { const q = (i - 1) * side, m = (k + 1) % side; idx.push(q + k, q + side + k, q + side + m, q + k, q + side + m, q + m); } } });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); parts.push(tinted(g, LEAD));
+  };
+  run([[ex - .76, ez + .56, .68], [ex - .78, ez + .74, .30], [ex - .86, ez + 1.0], [ex - 1.3, ez + 1.62], [ex - 2.2, ez + 1.66], [6.5, 5.6], [5.9, 4.0], [4.4, 2.6], [2.9, 2.0], [2.0, 1.2], [1.62, .5], [1.52, .1, .06], [1.5, .06, .5]]); // around the canisters to the door
+  run([[ex - .36, ez + .56, .68], [ex - .36, ez + .76, .28], [ex - .1, ez + 1.05], [ex + .8, ez + 1.2], [ex + 1.42, ez + .75], [ex + 1.55, ez + .16, .05], [ex + 1.56, ez + .06, .5], [ex + 1.56, ez + .06, 1.6]]); // to the light mast
+  const sx = -5.5, sz = 3.3, sy = gy(sx, sz); parts.push(place(portable(kit), sx, sy, sz, .35), place(canister(kit, 0, 0, '#a83a22'), sx + .75, sy, sz - .15)); blockers.push({ ...world(sx, sz), r: .42 });
+  run([[sx - .12, sz + .24, .34], [sx - .1, sz + .42, .12], [sx - .02, sz + .7], [-5.75, 4.55], [-6.2, 4.75], [-6.42, 4.58, .05], [-6.45, 4.53, .5], [-6.45, 4.53, 2.2]]); // up the post to the lamp in the tent
   const yard = new THREE.Mesh(mergeGeometries(parts), solid); yard.castShadow = yard.receiveShadow = true; group.add(yard);
 
   // Out in the city: at a house wall that looks towards a point, a step away from it.
