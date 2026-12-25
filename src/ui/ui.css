@@ -16,10 +16,9 @@
   font: inherit; font-weight: 550; color: var(--text); background: var(--raised); border: 1px solid var(--edge); border-radius: 6px;
   min-height: 48px; padding: 10px 16px; cursor: pointer; touch-action: manipulation; pointer-events: auto;
 }
-.cq-ui button:hover { background: #343e43; }
+@media (hover: hover) { .cq-ui button:hover { background: #343e43; } .cq-ui button.primary:hover { background: #f2b254; } } /* on glass a tapped button would stay lit */
 .cq-ui button:active { background: #3d494e; }
 .cq-ui button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.cq-ui button.primary:hover { background: #f2b254; }
 .cq-ui button:disabled { opacity: .5; cursor: default; }
 .cq-ui :focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .cq-ui kbd {
@@ -153,7 +152,7 @@
 .cq-ui .setup > span { font: 600 19px/1.2 'CQ Schild', system-ui, sans-serif; color: #d5d1c6; }
 .cq-ui .setup .segment { margin-bottom: 11px; }
 .cq-ui .setup .segment button { padding: 9px 6px; font-size: .94rem; background: #11171ac7; border-color: #ffffff24; }
-.cq-ui .setup .segment button:hover { background: #26303499; }
+@media (hover: hover) { .cq-ui .setup .segment button:hover { background: #26303499; } }
 .cq-ui .setup .segment button[aria-pressed='true'] { background: #ffb44a26; border-color: #ffb44a; color: #fff; }
 .cq-ui .setup .segment:has(small) button { padding: 13px 14px; text-align: left; font-weight: 650; }
 .cq-ui .setup .segment small { font-size: 14px; margin-top: 2px; color: #c1c0b8; }
@@ -274,37 +273,46 @@
   .cq-ui .status { flex-direction: row; align-items: center; }
   .cq-ui .gauges { min-height: 48px; }
   .cq-ui .toasts { top: calc(var(--t) + 72px); }
-  .cq-ui .objective { width: min(300px, calc(100% - 420px)); padding: 7px 12px; }
+  .cq-ui .objective { width: min(300px, calc(100% - var(--l) - var(--r) - 444px)); padding: 7px 12px; }
   .cq-ui .radio { width: 340px; max-height: none; top: calc(var(--t) + 54px); bottom: 0; padding-top: 0; border-radius: 12px 12px 0 0; border-bottom: 0; gap: 8px; padding-bottom: var(--b); }
   .cq-ui .antenna { display: none; }
-  .cq-ui .radio header { height: 40px; }
+  .cq-ui .radio { padding-top: 8px; }
+  .cq-ui .radio header { position: absolute; z-index: 1; top: 7px; right: 14px; }
+  .cq-ui .radio header b { display: none; }
+  .cq-ui .radio .display { margin-right: 46px; }
+  .cq-ui .bars { gap: 2px; } .cq-ui .bars i { width: 5px; }
   .cq-ui .radio-text { min-height: 0; margin-top: 4px; }
   .cq-ui .ptt { min-height: 60px !important; }
   .cq-ui.radio-open :is(.action, .prompt) { display: none !important; }
   .cq-ui.radio-open .toasts { left: calc((100% - 340px) / 2); width: calc(100% - 380px); }
   .cq-ui .radio.reading { width: 440px; }
   .cq-ui .reading .meter { display: none; }
-  .cq-ui .reading .display { padding: 5px 12px; }
+  .cq-ui .reading .display { padding: 5px 12px; min-height: 40px; display: grid; align-items: center; }
   .cq-ui .reading .radio-text { margin: 0; }
   .cq-ui .reading .radio-body { gap: 4px; }
   .cq-ui .readback table { font-size: 14px; line-height: 1.2; }
   .cq-ui .readback :is(th, td) { padding: 4px 8px 4px 0; }
   .cq-ui .readback thead th:first-child { width: 88px; }
+  .cq-ui .skip { min-height: 44px; }
   .cq-ui .answer { margin-top: 0; padding: 4px 0; position: sticky; bottom: -2px; background: var(--panel); }
   .cq-ui aside { position: sticky; top: 0; }
   .cq-ui .panel.pause .stack { grid-template-columns: 1fr 1fr; align-items: end; }
   .cq-ui .pause .box { max-width: 640px; }
+  .cq-ui .pause .stack > p:first-child { grid-column: 1 / -1; }
   .cq-ui .keys { align-self: center; }
 }
+@media (min-width: 641px) { .cq-ui .dialog .choices:has(button:nth-child(3)) { grid-template-columns: 1fr 1fr; } }
 @media (max-height: 480px) and (min-width: 641px) {
   .cq-ui .dialog .box { max-width: 760px; }
+  .cq-ui .dialog .choices:has(button:nth-child(5)) { grid-template-columns: 1fr 1fr 1fr; }
 }
-@media (min-width: 641px) { .cq-ui .dialog .choices:has(button:nth-child(3)) { grid-template-columns: 1fr 1fr; } }
-@media (max-height: 480px) and (min-width: 641px) and (max-width: 800px) {
+@media (max-height: 480px) and (min-width: 641px) and (max-width: 860px) {
   .cq-ui .tool { padding: 0; }
   .cq-ui .tool kbd { display: none; }
   .cq-ui .tools { gap: 4px; }
-  .cq-ui .objective { width: calc(100% - 400px); }
+  .cq-ui .gauges { gap: 10px; padding: 8px 12px; }
+  .cq-ui .battery:not(.low) > span:last-child, .cq-ui .gauges:has(.low) .temp { display: none; }
+  .cq-ui .objective { width: min(300px, calc(100% - var(--l) - var(--r) - 378px)); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .cq-ui button { transition: background-color .12s; }
@@ -351,3 +359,20 @@
 .cq-ui .big-title > span { font: 600 clamp(19px, 2.4vw, 36px)/1.2 'CQ Schild', system-ui, sans-serif; letter-spacing: .02em; }
 .cq-ui .skip-cinema { position: absolute; z-index: 1; right: max(var(--r), 16px); bottom: max(var(--b), 2.2%); min-height: 44px; font-size: 15px; background: #14181ab0; border-color: transparent; }
 @media (max-width: 384px) { .cq-ui .battery:not(.low) { display: none; } .cq-ui .gauges { gap: 10px; } }
+
+/* Small phones held sideways: two bars never share a place */
+@media (max-height: 480px) and (max-width: 640px) { .cq-ui .objective { width: auto; right: auto; max-width: min(360px, calc(100% - var(--l) - var(--r))); } }
+@media (max-height: 480px) and (max-width: 740px) { .cq-ui .cols { grid-template-columns: 176px 1fr; gap: 16px; } .cq-ui aside { padding: 10px 12px !important; } }
+@media (max-height: 350px) {
+  .cq-ui .ptt { min-height: 52px !important; }
+  .cq-ui .radio { gap: 6px; } .cq-ui .radio-body { gap: 6px; }
+  .cq-ui .readback :is(th, td) { padding: 2px 8px 2px 0; }
+  .cq-ui aside { font-size: 14px; } .cq-ui aside h3 { margin-bottom: 2px; font-size: 13px; } .cq-ui aside ul { gap: 2px; line-height: 1.25; } /* all notes in view while the fields scroll */
+}
+
+/* Fingers */
+html, body { overscroll-behavior: none; } /* a pull in a dialog must not reload the page */
+.cq-ui :is(.dialog .box, .pause .stack, .title-inner, .radio-body) { overscroll-behavior: contain; }
+.cq-ui.touch :focus-visible { outline: none; } /* on glass the ring looks like an answer already chosen */
+.cq-ui.touch:not(.blocked) .action:not(.ready) { opacity: .55; pointer-events: none; } /* nothing to do here: the thumb looks around */
+@media (pointer: coarse) { .cq-ui .legal a { display: inline-block; padding: 14px 0; } .cq-ui .legal { margin-top: 0; } }
