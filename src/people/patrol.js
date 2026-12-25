@@ -10,7 +10,7 @@ const ROUNDS = [
 const WALKERS = [{ model: 'man2', look: { vest: YELLOW, cap: 0x7a1e1c, word: 'FUNK', face: 0 } }, { model: 'woman2', look: { vest: ORANGE, cap: 0x2b3a30, word: 'HELFER', face: 1 } }, { model: 'man4', look: { vest: ORANGE, cap: 0x23262b, word: 'HELFER', face: 3 } }];
 
 /** busy(): places of people who are not on a round and may be in the way; way(): the player's path as points; clear(x, z): open ground. */
-export function createPatrol(people, { world, facing, count, centre, clear, way, busy }) {
+export function createPatrol(people, { world, facing, count, centre, clear, way, busy, greet }) {
   const list = [], trail = []; let road = null, wait = 14, no = 0, desk = null;
   const add = (id, wish, pts, loop) => { const g = { id, pts, i: 0, dir: 1, stop: 0, held: 0, loop }; people.spawn({ id, role: 'patrol', model: wish.model, look: wish.look, x: pts[0].x, z: pts[0].z, facing: pts[0].f ?? (pts[1] ? Math.atan2(pts[1].x - pts[0].x, pts[1].z - pts[0].z) : 0) }); list.push(g); return g; };
   const drop = (g) => { people.remove(g.id); list.splice(list.indexOf(g), 1); };
@@ -29,6 +29,13 @@ export function createPatrol(people, { world, facing, count, centre, clear, way,
     people.hold(g.id, !!block); g.held = block ? g.held + dt : Math.min(0, g.held + dt);
     if (g.held > 2.2) { g.held = 0; if (g.loop) { g.dir = -g.dir; next(g); } else { const x = p.x - c * 1.5, z = p.z + s * 1.5; if (clear(x, z)) { g.i -= g.dir; people.hold(g.id, false); people.walkTo(g.id, x, z, () => next(g)); } } }
   }
+  // Whoever comes towards the player on the way raises a hand, stops for a moment and says something.
+  function hello(g, dt, me) {
+    const p = people.position(g.id); if (!p) return false; const d = Math.hypot(p.x - me.x, p.z - me.z), front = (me.x - p.x) * Math.sin(p.facing) + (me.z - p.z) * Math.cos(p.facing) > 0;
+    if (!g.met && d < 6.5 && front) { g.met = 2.4; people.setPose(g.id, 'greet'); people.hold(g.id, true); greet?.(); }
+    if (!(g.met > 0)) return false; g.met -= dt; if (g.met > 0) return true;
+    g.met = -1; people.setPose(g.id, null); people.hold(g.id, false); return false;
+  }
   /** On the way up the hill: comes towards the player, keeps to the side and goes on along the way the player came. */
   function meet(me) {
     const path = way?.(); if (!path || path.length < 3) return; const pts = [], back = [...trail].reverse(); let l = 0;
@@ -39,9 +46,9 @@ export function createPatrol(people, { world, facing, count, centre, clear, way,
   return {
     list, positions: () => list.map((g) => people.position(g.id)).filter(Boolean),
     update(dt, me, home, seen) {
-      if (!dt || !me) return; for (const g of [...list]) { if (g.yard) people.setHidden(g.id, !seen); if (!g.yard || (home < 160 && seen)) step(g, dt, me); }
+      if (!dt || !me) return; for (const g of [...list]) { if (g.yard) people.setHidden(g.id, !seen); if (g.yard ? home < 160 && seen : !hello(g, dt, me)) step(g, dt, me); }
       const last = trail.at(-1); if (!last || Math.hypot(last.x - me.x, last.z - me.z) > 5) { if (last && Math.hypot(last.x - me.x, last.z - me.z) > 30) trail.length = 0; trail.push({ x: me.x, z: me.z }); if (trail.length > 14) trail.shift(); }
-      if (road) { const p = people.position('road'), d = p ? Math.hypot(p.x - me.x, p.z - me.z) : 999; road.age = (road.age ?? 0) + dt; if (d > 130 || (d > 45 && (road.done || road.age > 90)) || (road.done && road.age > 200) || home < 40) { drop(road); road = null; wait = 35 + 25 * (no % 3); } } else if (home > 70 && seen && (wait -= dt) < 0) { wait = 6; meet(me); }
+      if (road) { const p = people.position('road'), d = p ? Math.hypot(p.x - me.x, p.z - me.z) : 999; road.age = (road.age ?? 0) + dt; if (d > 130 || (d > 45 && (road.done || road.age > 90)) || (d > 60 && road.met < 0) || (road.done && road.age > 200) || home < 40) { drop(road); road = null; wait = 12 + 9 * (no % 3); } } else if (home > 70 && seen && (wait -= dt) < 0) { wait = 6; meet(me); }
       const far = Math.hypot(centre.x - me.x, centre.z - me.z);
       if (!desk && far < 170) { const pts = []; for (let k = 0; k < 16 && pts.length < 3; k++) { const a = k * 0.8, x = centre.x + Math.sin(a) * (16 + k), z = centre.z + Math.cos(a) * (16 + k), q = pts.at(-1); if (clear(x, z) && (!q || [0.25, 0.5, 0.75].every((t) => clear(q.x + (x - q.x) * t, q.z + (z - q.z) * t)))) pts.push({ x, z, s: 6, pose: pts.length ? 'idle' : 'radio', f: a }); } if (pts.length > 1) { desk = add('desk', WALKERS[1], pts, true); desk.stop = 2; } } else if (desk && far > 220) { drop(desk); desk = null; }
     },

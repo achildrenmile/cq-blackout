@@ -6,6 +6,8 @@ import { PLACES } from './places.js';
 import { lampColor, lampLight } from './look-air.js';
 // People and vehicles around the Leuchtturm and what they do when help is on its way.
 const mods = import.meta.glob(['../people/people.js', '../people/vehicles.js', '../people/patrol.js']);
+// Said in passing by helpers on the way.
+const HELLO = ['„Servus! Du bist vom Funk? Geh nur weiter, der Weg ist frei.“', '„Servus! In der Siedlung ist alles ruhig. Ich hab an jede Tür geklopft.“', '„Griaß di! Schau hinunter: Das eine helle Haus, das ist der Leuchtturm.“'];
 export async function createScene(ctx, { terrain, city, site }) {
   const { bus, quality } = ctx, W = site.world, out = site.yaw; // facing 'out' looks away from the building
   ctx.lamps = { lampLight, lampColor };
@@ -19,8 +21,8 @@ export async function createScene(ctx, { terrain, city, site }) {
   ].slice(0, quality.people - rounds);
   for (const [id, role, x, z, at, action, pose, wish] of crowd) { people?.spawn({ id, role, ...W(x, z), facing: out + Math.atan2(at[0] - x, at[1] - z), ...wish }); if (action !== 'idle') people?.setAction(id, action); if (pose) people?.setPose(id, pose === 'warm' && climate.season === 'summer' ? null : pose); }
   const life = createLife(ctx, { site, people, moserAt }), doors = createDoors(ctx, terrain, city.data); bus.on('player:interact', ({ id }) => { if (id === 'door') doors.knock(); });
-  let me = null, mine = null; const free = (x, z) => !city.data.buildingAt(x, z) && ![[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].some(([a, c]) => city.data.buildingAt(x + a, z + c));
-  const patrol = people && (await mods['../people/patrol.js']?.())?.createPatrol(people, { world: W, facing: out, count: rounds, centre: PLACES.leitstelle, clear: free, way: () => mine?.(), busy: () => [people.position('medic'), ...(life.moser() ? [] : [people.position('moser')])] });
+  let me = null, mine = null, hellos = 0; const free = (x, z) => !city.data.buildingAt(x, z) && ![[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].some(([a, c]) => city.data.buildingAt(x + a, z + c));
+  const patrol = people && (await mods['../people/patrol.js']?.())?.createPatrol(people, { world: W, facing: out, count: rounds, centre: PLACES.leitstelle, clear: free, way: () => mine?.(), greet: () => bus.emit('toast', { text: HELLO[hellos++ % HELLO.length] }), busy: () => [people.position('medic'), ...(life.moser() ? [] : [people.position('moser')])] });
   const path = approach(city.data, site.front.x, site.front.z, 200);
   const slot = { insulin: W(3, 21), blankets: W(-6, 21) }, KIND = { insulin: 'ambulance', blankets: 'car', lift: 'fire' }, here = new Set(), alive = new Set();
   function add(id, p, heading) { if (alive.has(id)) return; alive.add(id); cars?.spawn({ id, kind: KIND[id], x: p.x, z: p.z, heading }); }
