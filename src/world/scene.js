@@ -31,7 +31,7 @@ export async function createScene(ctx, { terrain, city, site }) {
   let me = null, mine = null, hellos = 0; const free = (x, z) => !city.data.buildingAt(x, z) && ![[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].some(([a, c]) => city.data.buildingAt(x + a, z + c));
   const patrol = people && (await mods['../people/patrol.js']?.())?.createPatrol(people, { world: W, facing: out, count: rounds, centre: PLACES.leitstelle, clear: free, way: () => mine?.(), greet: () => bus.emit('toast', { text: HELLO[hellos++ % HELLO.length] }), busy: () => [people.position('medic'), ...(life.moser() ? [] : [people.position('moser')])] });
   const path = approach(city.data, site.front.x, site.front.z, 200);
-  const slot = { insulin: W(3, 21), blankets: W(-6, 21) }, KIND = { insulin: 'ambulance', blankets: 'car', lift: 'fire' }, here = new Set(), alive = new Set();
+  const slot = { insulin: W(3, 21), blankets: W(-6, 19.7) }, KIND = { insulin: 'ambulance', blankets: 'car', lift: 'fire' }, here = new Set(), alive = new Set();
   function add(id, p, heading) { if (alive.has(id)) return; alive.add(id); cars?.spawn({ id, kind: KIND[id], x: p.x, z: p.z, heading }); }
   function arriveAt(id, restored) {
     if (!cars || !path.length) { here.add(id); return; }
@@ -40,7 +40,7 @@ export async function createScene(ctx, { terrain, city, site }) {
     cars.drive(id, [...path, slot[id]], () => { here.add(id); if (id === 'insulin') deliver(); });
   }
   function deliver() {
-    const a = W(3, 18.2), b = W(1.1, 7.4); people?.spawn({ id: 'medic', role: 'medic', ...a, facing: out + Math.PI }); people?.setAction('medic', 'carry'); people?.walkTo('medic', b.x, b.z);
+    const a = W(3, 18.2), way = [W(0.3, 14.2), W(0.3, 12), W(0.3, 6.9)], next = () => { const q = way.shift(); if (q) people?.walkTo('medic', q.x, q.z, next); else people?.face('medic', out + Math.atan2(1.3, -0.7)); }; /* through the gap in the barriers, to the side of Frau Moser: nobody stands before her while she speaks */ people?.spawn({ id: 'medic', role: 'medic', ...a, facing: out + Math.PI }); people?.setAction('medic', 'carry'); next();
   }
   let sent = false;
   bus.on('help:dispatched', ({ requestId, restored }) => {
