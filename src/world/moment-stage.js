@@ -60,7 +60,8 @@ export function createStage(ctx, { terrain, people, sound, torch }) {
         }
         if (s.eyes) { // two points that throw the light of the player's lamp back; closed now and then
           const e = s.eyes, run = s.does === 'flee' || s.does === 'home' ? Math.min(1, s.since / (s.does === 'flee' ? .9 : 1.6)) : 0, to = s.does === 'home' && p ? p : { x: e.x + (s.spot.flee?.x ?? 0), z: e.z + (s.spot.flee?.z ?? 0) }, x = e.x + (to.x - e.x) * run, z = e.z + (to.z - e.z) * run, d = Math.hypot(x - me.x, z - me.z) || 1, rx = (z - me.z) / d, rz = -(x - me.x) / d, y = terrain.heightAt(x, z) + (m === 'fox' ? .42 : .26) + .16 * Math.abs(Math.sin(run * 9)), open = run < 1 && (run > 0 || s.t % 3.1 > .13) ? Math.min(1, 26 / d) * 1.25 : 0;
-          if (run < 1) for (const o of [-.036, .036]) put(i++, x + rx * o, y, z + rz * o, .040, GREEN, open);
+          const grow = Math.min(3, Math.max(1, d * 80 * ctx.renderer.getPixelRatio() / px.value)); // far away they are drawn further apart, or a small screen shows one speck
+          if (run < 1) for (const o of [-.036, .036]) put(i++, x + rx * o * grow, y, z + rz * o * grow, .040 * grow, GREEN, open);
         }
       }
       if (beacon) put(i++, beacon.x, beacon.y, beacon.z, .42, [.16, 1, .40], .8); // the lamp of the node
