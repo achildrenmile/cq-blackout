@@ -163,6 +163,7 @@ async function boot() {
   const b = terrain.bounds, roads = [];
   for (const c of city.data.chunks.values()) if (Math.hypot(c.ox - PLACES.kreuzbergl.x, c.oz + 500 - PLACES.kreuzbergl.z) < 3600) for (const r of city.data.read(c).roads) if (r.cls === 0 && r.width >= 5) roads.push(r.pts.map(([x, z]) => ({ x, z })));
   routeOnMap = () => (guide && dist(guide.goal) > 14 ? guide.field.path(player.pos) : null);
+  scenery.setWay(() => routeOnMap());
   ui.setMapData({ places: Object.values(spots), bounds: b, heightAt: terrain.heightAt, roads });
 
   mark('story');

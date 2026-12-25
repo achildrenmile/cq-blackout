@@ -65,7 +65,7 @@ export async function repaint(name, wear, image, { uv, si, sw, index, bones }) {
   const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(image, 0, 0); const data = g.getImageData(0, 0, W, H), px = data.data;
   // The canvas forgets the colour under transparent texels: give the hair cards their mean colour again.
   const mean = [0, 0, 0]; let count = 0;
-  for (let y = 0; y < H / 2; y++) for (let x = W / 2; x < W; x++) { const i = (y * W + x) * 4; if (px[i + 3] > 200) { for (let k = 0; k < 3; k++) mean[k] += px[i + k]; count++; } }
+  for (let y = 0; y < H * 0.43; y++) for (let x = W / 2; x < W; x++) { const i = (y * W + x) * 4; if (px[i + 3] > 200) { for (let k = 0; k < 3; k++) mean[k] += px[i + k]; count++; } }
   for (let y = 0; y < H / 2; y++) for (let x = W / 2; x < W; x++) { const i = (y * W + x) * 4; if (px[i + 3] < 60) for (let k = 0; k < 3; k++) px[i + k] = mean[k] / Math.max(1, count); }
   // Skin tone from the cheeks.
   const tone = [0, 0, 0]; let m = 0; for (let y = 0.17; y < 0.2; y += 0.002) for (let x = 0.22; x < 0.3; x += 0.002) { const i = ((y * H | 0) * W + (x * W | 0)) * 4; for (let k = 0; k < 3; k++) tone[k] += px[i + k]; m++; }
