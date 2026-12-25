@@ -43,7 +43,19 @@ Per model: one mesh with three levels of detail (about 4200 to 5000, 1400 and 60
 
 ## Vehicles
 
-Ambulance, fire engine and passenger car are built in code (`src/people/vehicle-models.js`), MIT like the rest of the code. Markings, plates and lettering are invented; no real organisation, manufacturer logo or protected emblem is shown.
+Ambulance, fire engine and passenger car are built in code (`src/people/vehicle-models.js`), MIT like the rest of the code. Markings and lettering are invented; no real organisation, manufacturer logo or protected emblem is shown. Mirrored "RETTUNG" and "FEUERWEHR" on the front are meant to be read in a mirror.
+
+- Plates follow the Austrian layout: white, red lines at the top and bottom, blue strip with "A", "K" for Klagenfurt. No coat of arms. The letter Q is never issued, so `K 144 CQ`, `K 122 CQ` and `K 410 CQ` cannot belong to anybody. Sources: https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Austria, https://autorevue.at/ratgeber/kennzeichen-tafeln-oesterreich, https://www.oesterreich.gv.at/themen/mobilitaet/kfz/5/1/Seite.061403.html
+- Fire engine: RAL 3000 and red and yellow stripes at 45 degrees on the rear, https://www.ooelfv.at/downloadcenter/01_Technik_und_Ausruestung/1.1_Fahrzeug_und_Geraete/Baurichtlinien/1.1.022_BRL_KDOF.pdf
+- We found no public rule for the livery of Austrian ambulances; ours is a neutral design.
+
+## Clothing, helpers and yard
+
+All built in code: vests, caps, glasses, beards and winter jackets (`src/people/looks.js`), rounds (`src/people/patrol.js`), tent, benches, leads and signs (`src/world/site.js`, `src/world/gensets.js`), the radio in the hand (`src/world/hand.js`). "HELFER" and "FUNK" name no organisation. The beard texture is derived at run time from the `man3` avatar.
+
+- Klagenfurt has "Leuchttürme" at fire stations for emergency calls in a blackout: https://www.klagenfurt.at/fileadmin/user_upload/Stadt_Klagenfurt/01-StadtSERVICE/Sicherheit/Zivil-___Katastrophenschutz/2026-Infoblatt_Blackout_Barrierefrei.pdf. "Leuchtturm Mitte" and its building are invented.
+- Beer table 220 x 50 cm, bench 220 x 25 cm: https://www.kaufland.at/product/502417861/, https://www.bauhaus.at/bierzeltgarnituren/bierbank/p/21789373. The tables in the tent are shortened to 180 cm to fit.
+- Clothing per season follows the climate: December about -4 to 4 degrees, https://www.wohin-und-wann.de/when/europa/-sterreich/klagenfurt/dezember/; July about 25 degrees by day, https://www.wetter.de/klima/europa/oesterreich/klagenfurt-s112310/juli.html
 
 ## Voices: Kyutai Pocket TTS and Qwen3-TTS
 
