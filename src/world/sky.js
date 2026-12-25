@@ -97,14 +97,14 @@ export function createSky(ctx) {
   const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(fp, 3));
   ctx.shelter = { value: new THREE.Vector4(0, 0, 1, 0) }; // entrance x, z and direction of the Leuchtturm: no snow in its rooms
   const flakes = new THREE.Points(fg, new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, fall: { value: 0 }, drift: { value: 0 }, slant: { value: 0 }, eye: { value: new THREE.Vector3() }, px: { value: 1 }, look: { value: new THREE.Vector3() }, lampLight, lampColor, shelter: ctx.shelter },
-    vertexShader: `uniform float t, px, fall, drift; uniform vec3 eye, look; uniform vec4 shelter; uniform vec4 lampLight[5]; uniform vec3 lampColor[5]; varying float a; varying vec3 c;
-      void main(){ vec3 B = vec3(44.0, 26.0, 44.0); vec3 p = position * B;
+    transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, gust: { value: 0 }, fall: { value: 0 }, drift: { value: 0 }, slant: { value: 0 }, eye: { value: new THREE.Vector3() }, px: { value: 1 }, look: { value: new THREE.Vector3() }, lampLight, lampColor, shelter: ctx.shelter },
+    vertexShader: `uniform float t, px, fall, drift, gust; uniform vec3 eye, look; uniform vec4 shelter; uniform vec4 lampLight[5]; uniform vec3 lampColor[5]; varying float a; varying vec3 c;
+      void main(){ vec3 B = vec3(44.0, 26.0, 44.0) * (1.0 - 0.45 * gust); vec3 p = position * B;
         p.y -= fall * (0.9 + position.x * 0.7); p.x += drift + sin(t * 0.7 + position.z * 40.0) * 0.5; p.z += cos(t * 0.6 + position.x * 40.0) * 0.4;
         p = mod(p - eye, B) - B * 0.5 + eye; vec4 v = viewMatrix * vec4(p, 1.0); float d = -v.z;
-        c = vec3(0.32, 0.37, 0.45); for (int i = 0; i < 5; i++) { vec3 q = lampLight[i].xyz - p; c += lampColor[i] * lampLight[i].w / (3.0 + dot(q, q)); }
+        c = vec3(0.46, 0.52, 0.62); for (int i = 0; i < 5; i++) { vec3 q = lampLight[i].xyz - p; c += lampColor[i] * lampLight[i].w / (3.0 + dot(q, q)); }
         vec3 e = p - eye; float l = length(e); c += vec3(1.0, 0.93, 0.82) * smoothstep(0.80, 0.97, dot(e / l, look)) * 2.4 / (1.0 + l * l * 0.35);
-        a = smoothstep(0.5, 2.0, d) * (1.0 - smoothstep(14.0, 22.0, d)); float s = px * (13.0 + 14.0 * position.y) / d; a *= min(1.0, s); { vec2 q = p.xz - shelter.xy; q = vec2(q.x * shelter.z - q.y * shelter.w, q.x * shelter.w + q.y * shelter.z); if (abs(q.x) < 11.4 && q.y < 0.05 && q.y > -13.9) a = 0.0; } gl_PointSize = clamp(s, 1.0, 8.0); gl_Position = projectionMatrix * v; }`,
+        a = smoothstep(0.5, 2.0, d) * (1.0 - smoothstep(14.0, 22.0, d)); float s = px * (15.0 + 15.0 * position.y) * (1.0 + 0.5 * gust) / d; a *= min(1.0, s); { vec2 q = p.xz - shelter.xy; q = vec2(q.x * shelter.z - q.y * shelter.w, q.x * shelter.w + q.y * shelter.z); if (abs(q.x) < 11.4 && q.y < 0.05 && q.y > -13.9) a = 0.0; } gl_PointSize = clamp(s, 1.4, 8.0 + 10.0 * gust); gl_Position = projectionMatrix * v; }`,
     fragmentShader: 'varying float a; varying vec3 c; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(min(c, vec3(1.0)), a * 0.8 * smoothstep(0.5, 0.1, r)); ' + raw() + ' }',
   }));
   flakes.frustumCulled = false; flakes.renderOrder = 5; if (climate.snow) scene.add(flakes);
@@ -124,6 +124,21 @@ export function createSky(ctx) {
       fragmentShader: 'varying vec3 c; varying float a; void main(){ gl_FragColor = vec4(min(c, vec3(1.0)) * a, 1.0); ' + raw() + ' }' }));
     rain.frustumCulled = false; rain.renderOrder = 5; scene.add(rain);
   }
+  // Hail: balls that shoot down, and others that jump on the ground around the player.
+  let hail = null;
+  if (climate.season === 'spring' || climate.season === 'summer') {
+    const n = quality.snow * 0.6 | 0, at = new Float32Array(n * 3); for (let i = 0; i < at.length; i++) at[i] = rng(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(at, 3)); const floor = { value: new THREE.Vector4() };
+    hail = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...flakes.material.uniforms, floorAt: floor },
+      vertexShader: `uniform float t, px, slant; uniform vec3 eye, look; uniform vec4 shelter, floorAt; uniform vec4 lampLight[5]; uniform vec3 lampColor[5]; varying vec3 c; varying float a;
+        void main(){ vec3 p; if (position.y < 0.45) { float s = t * (1.7 + position.z) + position.y * 40.0, k = fract(s), r = floor(s); vec2 q = fract(position.xz + vec2(r * 0.371, r * 0.713)) * 20.0; q = mod(q - eye.xz, 20.0) - 10.0; p = vec3(q.x + k * 0.25, 0.0, q.y) + eye; p.y = floorAt.x + dot(floorAt.yz, q) + 0.02 + 4.0 * k * (1.0 - k) * (0.10 + 0.45 * position.x * position.x); }
+          else { vec3 B = vec3(24.0, 14.0, 24.0); p = position * B; p.y -= t * (15.0 + position.x * 5.0); p.x += slant * t * 0.8; p = mod(p - eye, B) - B * 0.5 + eye; }
+          vec4 v = viewMatrix * vec4(p, 1.0); float d = -v.z; c = vec3(0.34, 0.39, 0.46); for (int i = 0; i < 5; i++) { vec3 q = lampLight[i].xyz - p; c += lampColor[i] * lampLight[i].w / (3.0 + dot(q, q)); }
+          vec3 e = p - eye; float l = length(e); c += vec3(1.0, 0.93, 0.82) * smoothstep(0.80, 0.97, dot(e / l, look)) * 2.6 / (1.0 + l * l * 0.25); a = smoothstep(0.4, 1.2, d) * (1.0 - smoothstep(8.0, 12.0, l));
+          { vec2 q = p.xz - shelter.xy; q = vec2(q.x * shelter.z - q.y * shelter.w, q.x * shelter.w + q.y * shelter.z); if (abs(q.x) < 11.4 && q.y < 0.05 && q.y > -13.9) a = 0.0; }
+          gl_PointSize = clamp(px * (9.0 + 9.0 * position.z) / d, 1.5, 9.0); gl_Position = projectionMatrix * v; }`,
+      fragmentShader: 'varying vec3 c; varying float a; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(min(c, vec3(1.0)) * (1.1 - r), a * smoothstep(0.5, 0.36, r)); ' + raw() + ' }' }));
+    hail.floorAt = floor.value; hail.frustumCulled = false; hail.renderOrder = 5; hail.visible = false; scene.add(hail);
+  }
   // Lightning far away: a soft double flash over everything, thunder some seconds later.
   const flash = !climate.snow ? new THREE.HemisphereLight(0xb9c8ff, 0x4a5570, 0) : null; let strike = 4, since = 9; if (flash) scene.add(flash);
 
@@ -139,7 +154,7 @@ export function createSky(ctx) {
     /** Light, mist and clouds for the weather of this moment. */
     live(cloud, fall, mist) {
       const { dim } = this, k = Math.max(0, (cloud - 0.1) / 0.9), low = quality.viewDistance; scene.fog.color.copy(HAZE.copy(NIGHT).lerp(MIST, mist)); cover.value = lerp(0.6, 0.2, k);
-      const thin = lerp(1.6, 2.2, fall) / low; scene.fog.density = lerp(thin, Math.max(thin, 0.028), mist ** 1.6) * (mist > 0.2 ? dim.fog : 1); murk.value = 1 / lerp(1 / 30000, 1 / 9000, fall) * lerp(1, 0.08, mist);
+      const thin = lerp(1.6, 2.2, fall) / low; scene.fog.density = lerp(thin, Math.max(thin, 0.028 + 0.022 * flakes.material.uniforms.gust.value), mist ** 1.6) * (mist > 0.2 ? dim.fog : 1); murk.value = 1 / lerp(1 / 30000, 1 / 9000, fall) * lerp(1, 0.08, mist);
       moon.intensity = 1.75 * (climate.snow ? 1 : 1.5) * lerp(1.1, 0.2, k) * lerp(1, 0.4, mist) * dim.moon; hemi.intensity = base * lerp(0.85, 1.25, Math.max(k, mist)) * dim.hemi; // clouds and fog spread what the moon gives
       stars.material.uniforms.veil.value = Math.max(mist, k * k); const d = dome.material.uniforms; d.cloud.value = k; d.fog.value = mist;
     },
@@ -148,8 +163,9 @@ export function createSky(ctx) {
       const s = 140 / 2048, a = SIDE.dot(p), b = UPWARD.dot(p);
       moon.target.position.set(p.x, p.y, p.z).addScaledVector(SIDE, Math.round(a / s) * s - a).addScaledVector(UPWARD, Math.round(b / s) * s - b); moon.position.copy(moon.target.position).addScaledVector(MOON_DIR, 200);
       const u = flakes.material.uniforms; u.t.value = t; u.eye.value.copy(camera.position); u.px.value = ctx.renderer.getPixelRatio(); camera.getWorldDirection(u.look.value); u.look.value.y -= .1;
-      const k = air.cloud, wet = air.fall, mist = Math.min(1, air.fog); this.live(k, wet, mist); u.fall.value += dt * (climate.snow ? 1 + air.wind : 1); u.slant.value = climate.snow ? 0 : 0.5 + air.wind * 2.9; u.drift.value += dt * (climate.snow ? 0.4 + air.wind * 2.4 : u.slant.value);
+      const k = air.cloud, wet = air.fall, mist = Math.min(1, air.fog); this.live(k, wet, mist); u.fall.value += dt * (climate.snow ? 1 + air.wind : 1); u.slant.value = climate.snow ? 0 : 0.5 + air.wind * 2.9; u.drift.value += dt * (climate.snow ? 0.4 + air.wind * 2.4 + 7 * u.gust.value : u.slant.value); u.gust.value = Math.min(1, Math.max(0, air.wind * wet - 0.5) * 2);
       if (climate.snow) flakes.geometry.setDrawRange(0, Math.round(N * wet)); else rain.geometry.setDrawRange(0, Math.round(rain.geometry.attributes.end.count / 2 * wet) * 2);
+      if (hail && (hail.visible = air.hail > 0.02)) { hail.geometry.setDrawRange(0, Math.round(hail.geometry.attributes.position.count * air.hail)); const e = 2, h = ctx.heightAt; if (h) hail.floorAt.set(h(p.x, p.z), (h(p.x + e, p.z) - h(p.x - e, p.z)) / 4, (h(p.x, p.z + e) - h(p.x, p.z - e)) / 4, 0); }
       if (flash) { since += dt; if (air.thunder > 0.5 && (strike -= dt) < 0) { strike = 9 + Math.random() * 16; since = 0; bus.emit('weather:thunder', { delay: 1.5 + Math.random() * 3 }); } flash.intensity = since < 0.9 ? 2.6 * Math.exp(-since * 7) * (since > 0.12 && since < 0.2 ? 0.2 : 1) : 0; }
     },
   };

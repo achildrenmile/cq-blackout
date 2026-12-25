@@ -2,32 +2,35 @@ import { LIVE, STATES, WEATHER, climate } from './climate.js';
 // The weather of one evening. In 'live' it wanders from one state to the next, otherwise it stays as chosen.
 // `air` holds the values of this moment; sky, ground, sound and radio read them every frame.
 const CHANGE = 28, FIRST = [70, 120], HOLD = [110, 200], STORM = [90, 150], LULL = [80, 120]; // seconds
-const KEYS = ['cloud', 'fall', 'fog', 'wind', 'thunder'];
-export const air = { cloud: 0, fall: 0, fog: 0, wind: 0, thunder: 0, wet: 0, temp: 0, state: 'clear' };
+const KEYS = ['cloud', 'fall', 'fog', 'wind', 'thunder', 'hail'], SUDDEN = 9; // seconds until a storm from an incident is there
+export const air = { cloud: 0, fall: 0, fog: 0, wind: 0, thunder: 0, hail: 0, wet: 0, temp: 0, state: 'clear' };
 export const wetness = { value: 0 }; // shader uniform: how wet streets and roofs are
 
 export function createWeather({ random = Math.random, onChange = () => {} } = {}) {
   const table = WEATHER[climate.season], live = climate.weather === LIVE, between = ([a, b]) => a + (b - a) * random();
-  let state, left = 0, lull = false;
+  let state, left = 0, lull = false, spell = null;
   const share = () => { wetness.value = climate.snow ? 0 : air.wet; };
   const pick = (options) => { let k = random() * Object.values(options).reduce((a, b) => a + b, 0); for (const [id, w] of Object.entries(options)) if ((k -= w) < 0) return id; return Object.keys(options)[0]; };
   function settle(id) { // at once, without a transition
-    state = id; lull = false; Object.assign(air, STATES[id], { state: id, temp: table[id].temp, wet: STATES[id].fall ? 1 : 0 }); left = between(FIRST); share();
+    state = id; lull = false; spell = null; Object.assign(air, { hail: 0 }, STATES[id], { state: id, temp: table[id].temp, wet: STATES[id].fall ? 1 : 0 }); left = between(FIRST); share();
   }
   function change(id) { if (id === state) return; const from = state; state = id; air.state = id; left = between(id === 'storm' || id === 'heavy' ? STORM : HOLD); onChange({ from, to: id, label: table[id].label }); }
   settle(live ? pick({ clear: 1, cloudy: 2 }) : climate.weather);
   return {
-    get state() { return state; }, get label() { return table[state].label; }, get temperature() { return Math.round(air.temp); },
+    get state() { return state; }, get label() { return spell?.label ?? table[state].label; }, get temperature() { return Math.round(air.temp); },
     settle(id) { if (table[id]) settle(id); }, change(id) { if (table[id]) change(id); },
+    /** An incident: { label, air, temp } takes over for some seconds; null ends it. */
+    burst(what, seconds) { spell = what && { ...what, left: seconds }; },
     /** running: false while the opening or a menu is open; the air still moves on, the next change waits. */
     update(dt, running = true) {
-      if (live && running && (left -= dt) < 0) change(pick(table[state].next));
+      if (spell && running && (spell.left -= dt) < 0) spell = null;
+      if (live && !spell && running && (left -= dt) < 0) change(pick(table[state].next));
       // A chosen storm stays, but the lightning takes a break now and then: time for the antennas.
       if (!live && state === 'storm' && running && (left -= dt) < 0) { lull = !lull; left = between(lull ? LULL : STORM); }
-      const goal = lull ? { ...STATES[state], thunder: 0, fall: STATES.wet.fall } : STATES[state], step = dt / CHANGE;
-      for (const k of KEYS) air[k] += Math.min(step, Math.max(-step, goal[k] - air[k]));
+      const goal = spell ? { ...STATES[state], ...spell.air } : lull ? { ...STATES[state], thunder: 0, fall: STATES.wet.fall } : STATES[state], step = dt / (spell ? SUDDEN : CHANGE);
+      for (const k of KEYS) { const s = k === 'hail' ? dt / 5 : step; air[k] += Math.min(s, Math.max(-s, (goal[k] ?? 0) - air[k])); }
       air.wet = Math.min(1, Math.max(0, air.wet + dt * (air.fall > 0.1 ? air.fall / 35 : -1 / 240)));
-      air.temp += (table[state].temp - air.temp) * (1 - Math.exp(-dt / 40)); share();
+      air.temp += ((spell ? Math.min(table[state].temp, spell.temp ?? 99) : table[state].temp) - air.temp) * (1 - Math.exp(-dt / 40)); share();
     },
   };
 }

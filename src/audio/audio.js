@@ -23,7 +23,7 @@ export function createAudio(opts = {}) {
   let muted = false;
   let noiseQuality = null; // null = squelch closed
   let transmitting = false;
-  const ambient = { generator: 0, wind: 0, inside: 0, rain: 0, crickets: 0 };
+  const ambient = { generator: 0, wind: 0, inside: 0, rain: 0, hail: 0, crickets: 0 };
   let speech = null; // the line being spoken
   let speechId = 0;
 
@@ -148,6 +148,11 @@ export function createAudio(opts = {}) {
     loop(white, fall);
     loop(white, filter('bandpass', 420, 0.7, gain(0.35, rain)), 0.6);
 
+    // Hail: hard single clicks, dense, with a rattle on sheet metal underneath.
+    const hail = gain(0, bed);
+    loop(crackle, filter('highpass', 1800, 0.6, gain(2.4, hail)), 1.7);
+    loop(crackle, filter('bandpass', 620, 2.2, gain(1.6, hail)), 1.15);
+
     // Crickets on a summer night: two thin tones that pulse out of step.
     const crickets = gain(0, bed);
     for (const [pitch, beat, level] of [[4300, 27, 0.5], [4750, 23, 0.35]]) {
@@ -159,7 +164,7 @@ export function createAudio(opts = {}) {
     // Music runs beside the ambience and steps back while somebody speaks.
     const score = gain(1, master);
 
-    out = { score, mute, master, receive, white, hissGain, hissThin, popGain, generator, wind, rain, crickets, bed, walls, behindDoor, nearVoice, radioVoice, carrier };
+    out = { score, mute, master, receive, white, hissGain, hissThin, popGain, generator, wind, rain, hail, crickets, bed, walls, behindDoor, nearVoice, radioVoice, carrier };
   }
 
   // Click-free move of a parameter to a value.
@@ -179,6 +184,7 @@ export function createAudio(opts = {}) {
     glide(out.generator.gain, 0.06 * ambient.generator, 0.6);
     glide(out.wind.gain, 0.2 * ambient.wind, 0.8);
     glide(out.rain.gain, 0.3 * ambient.rain, 0.8);
+    glide(out.hail.gain, 0.5 * ambient.hail, 0.5);
     glide(out.crickets.gain, 0.012 * ambient.crickets, 0.8);
     glide(out.walls.frequency, 16000 * (500 / 16000) ** ambient.inside, 0.15);
   }
@@ -483,6 +489,15 @@ export function createAudio(opts = {}) {
       burst(t, { type: 'lowpass', frequency: 240, Q: 0.6, level: 0.7, attack: 0.05, decay: 0.9 });
       for (let i = 0; i < 7; i++) burst(t + 0.25 + i * rand(0.25, 0.5), { type: 'lowpass', frequency: rand(70, 150), Q: 0.8, level: 0.75 * 0.78 ** i, attack: 0.12, decay: rand(0.7, 1.4) });
     },
+
+    /** Wood that breaks and falls. */
+    crack() {
+      if (!running()) return; const t = ctx.currentTime;
+      for (const [at, f, l] of [[0, 1400, 0.5], [0.07, 900, 0.7], [0.16, 1900, 0.35], [0.24, 700, 0.6]]) burst(t + at, { frequency: f, Q: 1.6, level: l, attack: 0.001, decay: 0.05 });
+      burst(t + 0.7, { type: 'lowpass', frequency: 260, Q: 0.7, level: 0.55, attack: 0.01, decay: 0.35 }); burst(t + 0.72, { type: 'highpass', frequency: 2200, Q: 0.5, level: 0.16, attack: 0.03, decay: 0.6 });
+    },
+    /** A branch dragged over the ground. */
+    rustle() { if (!running()) return; for (let i = 0; i < 6; i++) burst(ctx.currentTime + i * 0.2 + rand(0, 0.06), { type: 'highpass', frequency: rand(1500, 2800), Q: 0.5, level: 0.14, attack: 0.05, decay: 0.2 }); },
 
     /** Knuckles on a wooden front door. */
     knock() {
