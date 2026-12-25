@@ -98,7 +98,7 @@ Mixamo files and the three.js example models: their terms do not clearly allow r
 | Author | Lennart Demes, ambientCG |
 | Licence | CC0 1.0, https://docs.ambientcg.com/license/ |
 | Downloaded | 2026-12-24 |
-| Used in | `public/data/tx_*.avif` (AVIF 4:4:4, `avifenc -y 444 -q 56 --cicp 1/13/1 -r full`: the channels hold relief, so no colour subsampling) |
+| Used in | `public/data/tx_*.avif` (AVIF 4:4:4, `avifenc -y 444 -q 56 (asphalt, snow, planks: 51) --cicp 1/13/1 -r full`: the channels hold relief, so no colour subsampling) |
 
 Snow010B (`trod`), Snow007B (`tracks`), Snow006 (`snow`), Asphalt031, PaintedPlaster017 (`plaster`), RoofingTiles013A (`roof`), Planks012, PaintedMetal002 (`paint`), Fabric030 (`cloth`), WoodFloor051 (`parquet`), Terrazzo005.
 Change: normal X and Y in red and green, displacement or brightness (stretched to mean 0.5) in blue, 1024 or 512 px; `_s` files (512 px) are for low quality.
@@ -112,6 +112,10 @@ Change: normal X and Y in red and green, displacement or brightness (stretched t
 | Licence | CC0 1.0, https://polyhaven.com/license |
 | Downloaded | 2026-12-24 |
 | Used in | `public/data/tx_twigs.webp` (cropped, 768 px) |
+
+## Title font: Barlow Condensed
+
+Barlow Condensed 600 and 700 by Jeremy Tribby, latin subset, SIL Open Font License 1.1 (https://github.com/jpt/barlow), in `src/ui/font/`. Used for the title and the menu.
 
 ## What grows and parks in the game: sources
 

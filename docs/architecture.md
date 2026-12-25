@@ -67,8 +67,14 @@ Way, collision and panels
 - The save also holds `taken` (node picked up from the radio desk).
 - `tools/dev/mission.mjs` plays the whole mission with real key, mouse and touch events. Copy `tools/dev` to a scratch folder, serve a build with `serve.mjs`, then `node mission.mjs <tag> <w>x<h> <pc|mobile>`; `CQ_WALK=1` walks the whole way, `CQ_RELOAD=1` reloads in every state, `CQ_IN=1` visits the rooms, `CQ_Q=high` sets the quality.
 
+## Picture
+
+- `src/core/post.js`: medium and high quality draw into one half-float target with 4x MSAA, then glow, vignette and a little noise against banding; low quality draws straight to the screen. Broken pixels are caught before the glow. The colour grade sits in the tone mapping, so every quality has it. A `ShaderMaterial` that writes colours itself ends with `raw()`.
+- `src/world/hand.js`: the radio in the player's hand, hidden in dialogs and in portrait.
+
 ## Opening and music
 
+- Title: `ui.js` has three pages (`home`, `setup`, `options`), `opening.behindTitle()` moves the camera around the Leuchtturm behind them. `ui:awake` is the first touch; from then on the browser allows sound.
 - `src/story/opening.js`: about 50 seconds on the real city, played on a new game, not on "Fortsetzen" or a restart. `city.setPower(on, x, z, dark)` lights the windows; `dark` is the radius in which the power is already gone. The last shot ends at the player's start, so there is no cut. Key, tap, or hiding the tab skips it (`ui:skip`).
 - `src/audio/music.js`: a looped bed per mission state (`SCORE`), single hits for the opening, a distant siren now and then. Music has its own switch in the pause menu and steps back while somebody speaks.
 
@@ -79,6 +85,16 @@ Way, collision and panels
 - The clock starts after dark in every season. `src/story/seasons.js` replaces the sentences that only fit winter; the replacements have their own recordings (`…-mild.mp3`).
 - Without snow `look-ground.js` brings its own `snowAt()` with grass, earth and leaves; `surface({ snow })` ignores snow; broadleaf trees get crowns, in spring some with blossom.
 - `src/people/wardrobe.js` dresses the people: hat, scarf and gloves in winter, a scarf in autumn, short sleeves in summer.
+
+## Incidents
+
+- `src/story/incidents.js`: troubles at random on top of the mission (snow storm, hail, cloudburst, gale, fog bank, a branch on the path, generator failure), only what fits the season in Klagenfurt and the chosen weather, never in the opening, in a dialog or at the end. None of them can stop the mission. `weather.burst()` lends the air to an incident and gives it back.
+- `src/world/fallen.js`: the branch. `src/story/outage.js`: the generator fails; `site.setPower(level)` darkens yard, house, halos and rim light. Three causes, found in a dialog; after 75 seconds the helpers have repaired it. The radios run on batteries.
+
+## People and town
+
+- `src/people/looks.js`, `patrol.js`: clothes by season, beards, glasses, caps, high-vis vests, and the helpers who walk their rounds.
+- `src/world/landmarks.js`, `stock.js`, `streets.js`, `street-names.js`, `plots.js`, `roof.js`: landmarks at their real places, house types by size and distance to the centre, pavements and markings, real street names, hedges and fences, hipped roofs. What is fact and what is estimated: `docs/assets.md`.
 
 ## Emergency power
 

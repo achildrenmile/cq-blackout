@@ -21,6 +21,7 @@ Any WebGL 2 browser. PC: WASD, mouse, Shift to run, E action, R radio, T talk, L
 
 - **Who you are:** without a licence PMR, LoRa mesh and CB; with an amateur radio licence also 2 m, 70 cm and a station with repeater, DMR, SSB, CW, QO-100 and digital modes.
 - **Season and weather:** all four seasons, with the weather and temperatures of Klagenfurt. It can change while you play.
+- **Every game is different:** snow storm, hail, fog, a branch on the path or a failing generator come at random, as the season allows.
 
 ## Day 1
 
