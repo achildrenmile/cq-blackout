@@ -17,6 +17,7 @@ import { inside } from './world/city-data.js';
 import { createHand } from './world/hand.js';
 import { createPlayer } from './core/player.js';
 import { createTalk, ease } from './core/talk.js';
+import { startCrew } from './world/crew.js';
 import { loadTerrain } from './world/terrain.js';
 import { loadCity } from './world/city.js';
 import { loadLook, lookReady } from './world/look-materials.js';
@@ -46,7 +47,7 @@ import { createAsides } from './story/asides.js';
 import { createMoments, woodSpot } from './story/moments.js';
 import { createStage } from './world/moment-stage.js';
 import { createFallen } from './world/fallen.js';
-import { createOpening } from './story/opening.js';
+import { createOpening, titleViews } from './story/opening.js';
 import { createClosing } from './story/closing.js';
 import { createProgress } from './story/progress.js';
 import { createUI } from './ui/ui.js';
@@ -79,7 +80,7 @@ bus.on('settings', (s) => {
   if (s.quality !== quality.name || s.season !== climate.season || s.weather !== climate.weather) { save(); for (const k of ['q', 'season', 'weather', 'operator']) params.delete(k); location.href = location.pathname + (params.size ? '?' + params : ''); }
 });
 async function boot() {
-  preloadPeople(quality.name); // files and clothes of the people, in a worker
+  startCrew(quality.name); preloadPeople(quality.name); // ground, town and rooms, files and clothes of the people: all in workers
   loadLook(quality); lookReady('twigs').then(() => createFoliage(quality.name === 'low')); // painting the trees takes a worker longest of all, so it begins first
   await new Promise((go) => { requestAnimationFrame(() => setTimeout(go)); setTimeout(go, 120); }); // the menu is on the screen first
   const canvas = document.getElementById('view');
@@ -109,7 +110,7 @@ async function boot() {
   begin();
   const fallen = createFallen(ctx, terrain);
   await breathe(); let ahead = 0; compileAhead(renderer, scene, camera, post);
-  await city.prime(player.pos, (p) => { ui.setLoading(0.5 + p * 0.3); if (ahead < 1 && city.group.children.length || ahead < 2 && p > 0.6) { ahead++; compileAhead(renderer, scene, camera, post); } }); // again with the first houses and streets, and once more for what came later
+  await city.prime(player.pos, titleViews(site), (p) => { ui.setLoading(0.5 + p * 0.3); if (ahead < 1 && city.group.children.length || ahead < 2 && p > 0.6) { ahead++; compileAhead(renderer, scene, camera, post); } }); // again with the first houses and streets, and once more for what came later
 
   mark('chunks');
   // Radio: real paths over the real terrain
@@ -246,7 +247,7 @@ async function boot() {
     if (!show) return; const finer = pace.judge(now, ui.still); if (finer) { renderer.setPixelRatio(finer); resize(); } draw();
   }
   if (params.has('cam')) { const [x, z, yaw, pitch, up] = params.get('cam').split(',').map(Number); player.place(x, z, yaw); bus.emit('input:look', { dx: 0, dy: -(pitch || 0) / 0.0024 }); player.pos.y += (up || 1.7) - 1.7; }
-  await city.props.ready; mark('foliage'); // painted by a worker, the trees are empty before
+  await Promise.all([city.props.ready, terrain.pictures, look.ready, hand.ready, site.interior.ready]); mark('foliage'); // painted by workers, the trees are empty before
   frame(last, false); await warmUp({ renderer, scene, camera, post, draw, onProgress: (p) => ui.setLoading(0.8 + 0.2 * p) }).catch(console.warn); mark('warm'); // only saves time later, so a failure here stops nothing
   last = performance.now(); frame(last); reveal(canvas, store); pace.skip(last); renderer.setAnimationLoop((now) => { if (pace.due(now, ui.still)) frame(now); }); ui.setLoading(1); mark('ready'); tunes.then(() => voice.preload());
   if (test) window.__cq = { ready: true, renderer, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, closing, progress, climate, weather, incidents, outage, fallen, air, flash: () => sky.flash, get stats() { const r = renderer.info.render; return { fps: +pace.fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio: pace.ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };

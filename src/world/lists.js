@@ -27,3 +27,5 @@ export function around(P, sphere) {
   const cx = (x0 + x1) * .5, cy = (y0 + y1) * .5, cz = (z0 + z1) * .5; for (let i = 0; i < P.length; i += 3) { const x = P[i] - cx, y = P[i + 1] - cy, z = P[i + 2] - cz, d = x * x + y * y + z * z; if (d > far) far = d; }
   sphere.center.set(cx, cy, cz); sphere.radius = Math.sqrt(far); return sphere;
 }
+/** The same as four numbers, middle and radius: this way it comes out of a worker. */
+export function ballOf(P) { const b = [0, 0, 0, 0]; b[3] = around(P, { center: { set(x, y, z) { b[0] = x; b[1] = y; b[2] = z; } }, radius: 0 }).radius; return b; }

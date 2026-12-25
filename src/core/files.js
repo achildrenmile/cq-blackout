@@ -6,6 +6,8 @@ async function get(url, as, tries = 2) {
   const had = early[key(url)]; delete early[key(url)]; if (had) try { return await had; } catch { /* once more below */ }
   for (;;) try { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return await r[as](); } catch (e) { if (!--tries) throw e; await new Promise((ok) => setTimeout(ok, 600)); }
 }
+/** As it comes through the net, for the workers. */
+export const loadBytes = (url) => get(url, 'arrayBuffer'), loadBlob = (url) => get(url, 'blob');
 /** -> ArrayBuffer as the tools wrote it, whether the build has packed the file (tools/pack.mjs) or not. */
 export async function loadBin(url) { const b = await gunzip(await get(url, 'arrayBuffer')); return packed(b) ? unpackBin(b) : b; }
 

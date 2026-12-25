@@ -4,7 +4,7 @@ import { air } from '../core/weather.js';
 // Emergency power: the trailer in the yard, a large one at the dispatch centre, small portable ones where somebody has light.
 // box, tube, tinted: the building blocks of site.js. Models stand on y = 0, the working side looks to +z.
 const DARK = '#22262a', STEEL = '#8d9298', LEAD = '#d8591c';
-const place = (parts, x, y, z, ry = 0, k = 1) => mergeGeometries(parts).scale(k, k, k).rotateY(ry).translate(x, y, z);
+const place = (whole, x, y, z, ry = 0, k = 1) => whole.clone().scale(k, k, k).rotateY(ry).translate(x, y, z);
 const drum = (tinted, r, w, x, y, z, c, side = 14) => tinted(new THREE.CylinderGeometry(r, r, w, side).rotateX(Math.PI / 2).translate(x, y, z), c);
 
 function trailer({ box, tube, tinted }) {
@@ -42,10 +42,10 @@ const gauges = () => plate((g, W, H) => {
 
 /** group: yard of the Leuchtturm (local metres). Returns { blockers: [{x, z, r}] in world metres, at: local place of the trailer, update(dt) }. */
 export function createGensets(ctx, { group, world, gy, kit, solid, terrain, city, places, trailerAt: [ex, ez] }) {
-  const { scene, camera, quality } = ctx, { tube, box, tinted } = kit, ey = gy(ex, ez), parts = [place(trailer(kit), ex, ey, ez)], blockers = [];
+  const { scene, camera, quality } = ctx, { tube, box, tinted } = kit, ey = gy(ex, ez), big = mergeGeometries(trailer(kit)), small = mergeGeometries(portable(kit)), parts = [place(big, ex, ey, ez)], blockers = [];
   const add = (mesh, x, y, z) => { mesh.position.set(x, y, z); group.add(mesh); };
   add(nameplate(.62, .17), ex + .55, ey + 1.42, ez + .515); const dials = gauges(); add(dials, ex - .55, ey + 1.12, ez + .528);
-  parts.push(...[[1.35, .55, '#4b5a3a'], [1.35, .15, '#4b5a3a'], [1.6, .5, '#a83a22']].map(([x, z, c]) => place(canister(kit, 0, 0, c), ex - x - .35, gy(ex - x - .35, ez + z + .3), ez + z + .3)));
+  parts.push(...[[1.35, .55, '#4b5a3a'], [1.35, .15, '#4b5a3a'], [1.6, .5, '#a83a22']].map(([x, z, c]) => place(mergeGeometries(canister(kit, 0, 0, c)), ex - x - .35, gy(ex - x - .35, ez + z + .3), ez + z + .3)));
   // Leads: smooth curves that lie on the ground, sampled every 25 cm. [x, z] on the ground, [x, z, h] h metres above it.
   const run = (pts, r = .011, side = 5) => {
     const c = new THREE.CatmullRomCurve3(pts.map(([x, z, h = .014]) => new THREE.Vector3(x, h, z)), false, 'centripetal'), n = Math.ceil(c.getLength() / .25), P = c.getSpacedPoints(n), pos = [], nor = [], idx = [], t = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
@@ -55,7 +55,7 @@ export function createGensets(ctx, { group, world, gy, kit, solid, terrain, city
   };
   run([[ex - .76, ez + .56, .68], [ex - .78, ez + .74, .30], [ex - .86, ez + 1.0], [ex - 1.3, ez + 1.62], [ex - 2.2, ez + 1.66], [6.5, 5.6], [5.9, 4.0], [4.4, 2.6], [2.9, 2.0], [2.0, 1.2], [1.62, .5], [1.52, .1, .06], [1.5, .06, .5]]); // around the canisters to the door
   run([[ex - .36, ez + .56, .68], [ex - .36, ez + .76, .28], [ex - .1, ez + 1.05], [ex + .8, ez + 1.2], [ex + 1.42, ez + .75], [ex + 1.55, ez + .16, .05], [ex + 1.56, ez + .06, .5], [ex + 1.56, ez + .06, 1.6]]); // to the light mast
-  const sx = -5.5, sz = 3.3, sy = gy(sx, sz); parts.push(place(portable(kit), sx, sy, sz, .35), place(canister(kit, 0, 0, '#a83a22'), sx + .75, sy, sz - .15)); blockers.push({ ...world(sx, sz), r: .42 });
+  const sx = -5.5, sz = 3.3, sy = gy(sx, sz); parts.push(place(small, sx, sy, sz, .35), place(mergeGeometries(canister(kit, 0, 0, '#a83a22')), sx + .75, sy, sz - .15)); blockers.push({ ...world(sx, sz), r: .42 });
   run([[sx - .12, sz + .24, .34], [sx - .1, sz + .42, .12], [sx - .02, sz + .7], [-5.75, 4.55], [-6.2, 4.75], [-6.42, 4.58, .05], [-6.45, 4.53, .5], [-6.45, 4.53, 2.2]]); // up the post to the lamp in the tent
   const yard = new THREE.Mesh(mergeGeometries(parts), solid); yard.castShadow = yard.receiveShadow = true; group.add(yard);
 
@@ -70,10 +70,10 @@ export function createGensets(ctx, { group, world, gy, kit, solid, terrain, city
     const w = b && wallNear(b, x, z); if (!w) return null; const X = w.q[0] + w.n[0] * off, Z = w.q[1] + w.n[1] * off; if (city.data.buildingAt(X, Z)) return null; const Y = terrain.heightAt(X, Z), ry = Math.atan2(w.n[0], w.n[1]);
     far.push(place(make, X, Y, Z, ry, k)); blockers.push({ x: X, z: Z, r }); lamps.push([X - w.n[0] * (off - .12), Math.min(Y + (k > 1 ? 3 : 2.1), b.base + b.height - .45), Z - w.n[1] * (off - .12), ry]); return { X, Y, Z };
   };
-  const Z = places.leitstelle, K = places.kogel, L = places.leuchtturm, zb = city.data.buildingAt(Z.x, Z.z) ?? city.data.near(Z.x, Z.z, 25)[0]; stand(zb, Z.x + 30, Z.z + 30, trailer(kit), 2.4, 1.6, 1.9);
-  const houses = [...city.data.near(K.x, K.z, 45)].sort((a, b) => Math.hypot(a.pts[0][0] - K.x, a.pts[0][1] - K.z) - Math.hypot(b.pts[0][0] - K.x, b.pts[0][1] - K.z)); stand(houses[0], K.x, K.z, portable(kit), 1.0, 1, .42);
+  const Z = places.leitstelle, K = places.kogel, L = places.leuchtturm, zb = city.data.buildingAt(Z.x, Z.z) ?? city.data.near(Z.x, Z.z, 25)[0]; stand(zb, Z.x + 30, Z.z + 30, big, 2.4, 1.6, 1.9);
+  const houses = [...city.data.near(K.x, K.z, 45)].sort((a, b) => Math.hypot(a.pts[0][0] - K.x, a.pts[0][1] - K.z) - Math.hypot(b.pts[0][0] - K.x, b.pts[0][1] - K.z)); stand(houses[0], K.x, K.z, small, 1.0, 1, .42);
   const used = new Set([zb, houses[0], city.data.buildingAt(L.x, L.z)]); for (const f of [.13, .24, .36, .48, .62]) { // houses along the way up
-    const x = L.x + (K.x - L.x) * f, z = L.z + (K.z - L.z) * f, b = [...city.data.near(x, z, 60)].filter((e) => !used.has(e) && e.height < 13 && e.height > 4.5).sort((a, c) => Math.hypot(a.pts[0][0] - x, a.pts[0][1] - z) - Math.hypot(c.pts[0][0] - x, c.pts[0][1] - z))[0]; if (!b) continue; used.add(b); stand(b, x, z, portable(kit), 1.0, 1, .42);
+    const x = L.x + (K.x - L.x) * f, z = L.z + (K.z - L.z) * f, b = [...city.data.near(x, z, 60)].filter((e) => !used.has(e) && e.height < 13 && e.height > 4.5).sort((a, c) => Math.hypot(a.pts[0][0] - x, a.pts[0][1] - z) - Math.hypot(c.pts[0][0] - x, c.pts[0][1] - z))[0]; if (!b) continue; used.add(b); stand(b, x, z, small, 1.0, 1, .42);
   }
   const out = new THREE.Mesh(mergeGeometries(far), solid); scene.add(out);
   const bulbs = new THREE.InstancedMesh(new THREE.BoxGeometry(.26, .16, .08), new THREE.MeshBasicMaterial({ color: new THREE.Color(4.4, 3.4, 2.1) }), lamps.length), o = new THREE.Object3D(); lamps.forEach(([x, y, z, ry], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.updateMatrix(); bulbs.setMatrixAt(i, o.matrix); }); bulbs.frustumCulled = false; scene.add(bulbs);

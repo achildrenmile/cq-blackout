@@ -11,8 +11,18 @@ import { createGensets } from './gensets.js';
 import { surface } from './look-materials.js';
 // Everything that turns an ordinary building into the Leuchtturm: yard, tent, generator, light mast, sign, antennas.
 const tinted = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
-const box = (w, h, d, x, y, z, c, ry = 0) => tinted(new RoundedBoxGeometry(w, h, d, 1, Math.min(.018, Math.min(w, h, d) * .3)).rotateY(ry).translate(x, y, z), c);
-const tube = (r, a, b, c) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A); return tinted(new THREE.CylinderGeometry(r, r, d.length(), 6).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())).translate(...A.add(B).multiplyScalar(.5).toArray()), c); };
+// The yard has hundreds of rounded boxes and tubes. They are all alike but for their size, so three.js makes one of each and the rest are written from it.
+const unit = new RoundedBoxGeometry(1, 1, 1, 1, .1), BN = unit.attributes.normal.array, BS = unit.attributes.position.array.map(Math.sign), pipe = new THREE.CylinderGeometry(1, 1, 1, 6).toNonIndexed(), TP = pipe.attributes.position.array, TN = pipe.attributes.normal.array, INK = new Map();
+const written = (P, N, hex) => { let k = INK.get(hex); if (!k) INK.set(hex, (k = new THREE.Color(hex))); const g = new THREE.BufferGeometry(), a = new Float32Array(P.length); for (let i = 0; i < a.length; i += 3) { a[i] = k.r; a[i + 1] = k.g; a[i + 2] = k.b; } g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
+const box = (w, h, d, x, y, z, hex, ry = 0) => {
+  const n = BN.length, P = new Float32Array(n), N = new Float32Array(n), r = Math.min(.018, Math.min(w, h, d) * .3), a = w / 2 - r, b = h / 2 - r, e = d / 2 - r, c = Math.cos(ry), s = Math.sin(ry);
+  for (let i = 0; i < n; i += 3) { const nx = BN[i], ny = BN[i + 1], nz = BN[i + 2], X = a * BS[i] + nx * r, Z = e * BS[i + 2] + nz * r; P[i] = c * X + s * Z + x; P[i + 1] = b * BS[i + 1] + ny * r + y; P[i + 2] = c * Z - s * X + z; N[i] = c * nx + s * nz; N[i + 1] = ny; N[i + 2] = c * nz - s * nx; } return written(P, N, hex);
+};
+const UP = new THREE.Vector3(0, 1, 0), TD = new THREE.Vector3(), TQ = new THREE.Quaternion(), TM = new THREE.Matrix4();
+const tube = (r, a, b, hex) => {
+  const l = TD.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).length(), e = TM.makeRotationFromQuaternion(TQ.setFromUnitVectors(UP, TD.normalize())).elements, n = TP.length, P = new Float32Array(n), N = new Float32Array(n);
+  for (let i = 0; i < n; i += 3) for (let k = 0; k < 3; k++) { P[i + k] = e[k] * TP[i] * r + e[4 + k] * TP[i + 1] * l + e[8 + k] * TP[i + 2] * r + (a[k] + b[k]) / 2; N[i + k] = e[k] * TN[i] + e[4 + k] * TN[i + 1] + e[8 + k] * TN[i + 2]; } return written(P, N, hex);
+};
 function sign(text, sub, w = 3.6, h = .95) {
   const c = document.createElement('canvas'); c.width = 768; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#e9e4d6'; g.fillRect(0, 0, 768, 200); g.fillStyle = '#b4491f'; g.fillRect(0, 0, 20, 200);
   g.fillStyle = '#1b2026'; g.font = '700 92px system-ui,sans-serif'; g.textBaseline = 'middle'; g.fillText(text, 48, 78, 700); g.font = '500 42px system-ui,sans-serif'; g.fillText(sub, 50, 155, 690);

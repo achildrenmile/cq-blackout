@@ -1,12 +1,13 @@
 import { PAPERS } from './interior-geo.js';
 import { createRng } from '../core/rng.js';
 import { climate } from '../core/climate.js';
+import { canvas } from './canvas.js';
 // Signs, notices, forms, the hand-drawn map and children's drawings on one canvas sheet. All names are invented.
 const HAND = '"Segoe Print","Bradley Hand","Chalkboard SE","Comic Neue","Patrick Hand",cursive', SANS = 'system-ui,"Segoe UI",Roboto,sans-serif';
 export function drawPapers(scale = 1) {
   const summer = climate.season === 'summer', room = summer ? 'Ruheraum' : 'Wärmeraum';
   const now = climate.start + 7, hour = Math.floor(climate.start / 60); // the house opened after the blackout: plan and clock follow the season
-  const cv = document.createElement('canvas'); cv.width = 2048 * scale; cv.height = 1024 * scale; const g = cv.getContext('2d'), r = createRng(21); g.scale(scale, scale); g.fillStyle = '#777'; g.fillRect(0, 0, 2048, 1024);
+  const cv = canvas(2048 * scale, 1024 * scale), g = cv.getContext('2d'), r = createRng(21); g.scale(scale, scale); g.fillStyle = '#777'; g.fillRect(0, 0, 2048, 1024);
   const on = (id, bg, fn) => { const [x, y, w, h] = PAPERS[id]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); g.fillStyle = bg; g.fillRect(0, 0, w, h); if (!['exit', 'phone', 'dial'].includes(id)) for (let i = 0; i < w * h / 700; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '90,70,40' : '255,255,255'},${r() * 0.07})`; g.fillRect(r() * w, r() * h, 2 + r() * 14, 1 + r() * 3); } fn(w, h); g.restore(); };
   // Handwriting: every letter is slightly off
   const hand = (t, x, y, s, c = '#1c2a4a', max = 1e9) => { g.fillStyle = c; g.font = `italic 600 ${s}px ${HAND}`; g.textBaseline = 'alphabetic'; const full = [...t].reduce((a, ch) => a + g.measureText(ch).width, 0), k = Math.min(1, max / full); for (const ch of t) { g.save(); g.translate(x, y + (r() - 0.5) * s * 0.09); g.rotate((r() - 0.5) * 0.09); g.scale(k, 1); g.fillText(ch, 0, 0); g.restore(); x += g.measureText(ch).width * k; } };
@@ -40,6 +41,6 @@ export function drawPapers(scale = 1) {
   on('kid1', '#f2eee2', () => { sun(200, 40); line([[40, 150], [40, 85], [80, 50], [120, 85], [120, 150], [40, 150]], '#b43a2a', 5); line([[70, 150], [70, 115], [90, 115], [90, 150]], '#7a4a2a', 4); man(155, 150, 48, '#2456a0'); man(190, 150, 36, '#3f8f56'); line([[4, 154], [235, 152]], '#3f8f56', 6); });
   on('kid2', '#e8eef2', () => { line([[95, 155], [105, 40], [135, 40], [145, 155], [95, 155]], '#b43a2a', 5); for (const y of [70, 100, 130]) line([[100, y], [140, y]], '#b43a2a', 7); line([[104, 38], [120, 20], [136, 38]], '#444', 5); line([[136, 34], [225, 12]], '#e0a81c', 6); line([[136, 38], [228, 50]], '#e0a81c', 6); line([[104, 34], [15, 14]], '#e0a81c', 6); line([[104, 38], [12, 52]], '#e0a81c', 6); man(50, 158, 40, '#2456a0'); });
   on('kid3', '#f2eee2', () => { if (!climate.snow) { sun(204, 36); for (const [x, h, c] of [[40, 84, '#b43a2a'], [92, 66, '#e0a81c'], [146, 92, '#7a4a9a'], [196, 58, '#d2761e']]) { line([[x, 158], [x + 3, 160 - h]], '#3f8f56', 5); line([[x, 134], [x + 17, 122]], '#3f8f56', 4); for (let a = 0; a < 6.2; a += 1.05) { g.fillStyle = c; g.beginPath(); g.arc(x + 3 + Math.cos(a) * 11, 160 - h + Math.sin(a) * 11, 7, 0, 7); g.fill(); } g.fillStyle = '#efc02c'; g.beginPath(); g.arc(x + 3, 160 - h, 7, 0, 7); g.fill(); } line([[4, 158], [235, 156]], '#3f8f56', 6); return; } for (const [x, s] of [[70, 1], [175, 0.8]]) { for (const [y, q] of [[128, 32], [84, 23], [52, 15]]) { g.strokeStyle = '#6a8ab0'; g.lineWidth = 4; g.beginPath(); g.arc(x, 160 - (160 - y) * s, q * s, 0, 7); g.stroke(); } line([[x, 160 - 108 * s], [x + 14, 160 - 105 * s]], '#d2761e', 5); } for (let i = 0; i < 26; i++) { g.fillStyle = '#8fb0d0'; g.fillRect(r() * 236, r() * 130, 4, 4); } });
-  on('phone', '#10161c', () => { g.fillStyle = '#6fd08a'; g.fillRect(20, 40, 30, 46); g.fillStyle = '#10161c'; g.fillRect(24, 44, 22, 18); }); on('dial', '#c96a14', () => { print('446.031', 14, 62, 46, '#2a1000'); print('CH 03   PMR   RX', 14, 104, 19, '#2a1000', 600); }); on('tag', '#efe9d6', () => hand('Vorrat', 24, 54, 36));
+  on('phone', '#10161c', () => { g.fillStyle = '#6fd08a'; g.fillRect(20, 40, 30, 46); g.fillStyle = '#10161c'; g.fillRect(24, 44, 22, 18); }); on('dial', '#c96a14', () => { print('CH 03', 14, 66, 56, '#2a1000'); print('RX', 14, 106, 22, '#2a1000', 600); }); on('tag', '#efe9d6', () => hand('Vorrat', 24, 54, 36));
   return cv;
 }

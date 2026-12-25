@@ -1,0 +1,33 @@
+# Promo films
+
+Makes the two films about the game from the game itself: `quer` (1920x1080, 58 s) and `hoch` (1080x1920, 29 s, for phones and messengers). No film is kept in git.
+
+Every picture comes from the running game. The page gets a clock that only moves when it is told to, so each frame takes as long as it needs and the motion is still perfectly even. Music, noises and Morse are computed; voices and the pieces of the opening come from `public/`.
+
+| File | What it does |
+|---|---|
+| `films.mjs` | the cuts, the written lines and the fades of both films, in seconds; one beat is 0.6 s |
+| `scenes.mjs` | where each scene plays, how the game gets there and how the camera moves |
+| `stage.mjs` | opens the game, stops its clock, takes over the camera |
+| `shoot.mjs` | pictures of one scene, or single stills to look at |
+| `text.html`, `text.mjs` | the written lines as transparent pictures |
+| `sound.py` | score, noises, voices, loudness (-14 LUFS) |
+| `assemble.mjs` | puts it together, H.264 on the graphics card through VAAPI |
+| `cq-blackout-promo.de.vtt` | subtitles for `quer`; in `hoch` the call is written on the picture |
+
+## Run it
+
+Needs ffmpeg with VAAPI, Chromium, Node 22 and a Python with numpy and soundfile (the one of `tools/voice` will do). Work in an empty folder with `cdp.mjs` and `chrome.sh` from `tools/dev`; `T` is this folder.
+
+```sh
+(cd "$T/../.." && npx vite --port 5255 --strictPort --host 127.0.0.1) &
+node $T/shoot.mjs quer moser 0,1.8,3.5     # stills into probe/
+node $T/shoot.mjs quer moser               # all pictures of the scene into frames/quer-moser/
+node $T/text.mjs quer
+python $T/sound.py quer                    # snd/quer.wav
+node $T/assemble.mjs quer                  # out/cq-blackout-promo.mp4
+```
+
+Repeat `shoot.mjs` for every scene of the film in `films.mjs`. After changing a scene raise its `take` in `films.mjs`, then it gets a new folder and the older pictures stay. `CQ_URL` (default `http://127.0.0.1:5255/`), `CQ_VAAPI` (default `/dev/dri/renderD128`), `CQ_QP` (quality) and `CQ_LOCK` (a lock file shared with other jobs) can be set.
+
+If a text or voice line of the game changes, check `SAY` in `sound.py`, the lines in `films.mjs` and the subtitles.

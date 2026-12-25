@@ -2,15 +2,19 @@
 // still meanwhile. Here the same work is done in small portions behind the title, so the menu goes on reacting.
 const breathe = () => new Promise((go) => setTimeout(go));
 
-/** Hands shaders over early: the graphics card compiles them while the page goes on building. The lights must be there already, they are part of every shader. */
+/** Hands shaders over early: the graphics card compiles them while the page goes on building. The lights must be there already, they are part of every shader. Returns all materials so far. */
 export function compileAhead(renderer, scene, camera, post) {
-  post?.begin(); const list = renderer.compile(scene, camera); renderer.setRenderTarget(null); return list;
+  let lights = ''; scene.traverseVisible((o) => { if (o.isLight) lights += o.type + o.castShadow; }); if (lights !== lit) { lit = lights; known.clear(); }
+  // Asking three.js for a program again takes nearly as long as the first time, so it only sees what is new: a material, or one on another kind of object.
+  const fresh = []; scene.traverse((o) => { if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return; const m = o.material, k = `${Array.isArray(m) ? m.map((e) => e.id) : m.id} ${o.type} ${!!o.isInstancedMesh} ${!!o.instanceColor} ${!!o.isSkinnedMesh} ${o.receiveShadow} ${Object.keys(o.geometry.attributes)}`; if (!known.has(k)) { known.add(k); fresh.push(o); } });
+  if (fresh.length) { post?.begin(); for (const m of renderer.compile({ traverse: (f) => fresh.forEach(f), traverseVisible() {} }, camera, scene)) mats.add(m); renderer.setRenderTarget(null); } return mats;
 }
+const known = new Set(), mats = new Set(); let lit = '';
 
 /** draw(): one whole picture. onProgress gets 0..1. After this a picture costs what it costs in the game. */
 export async function warmUp({ renderer, scene, camera, post, draw, onProgress = () => {} }) {
   const wait = renderer.extensions.has('KHR_parallel_shader_compile'); let t0 = performance.now(); const rest = async () => { if (performance.now() - t0 > 12) { await breathe(); t0 = performance.now(); } };
-  const mats = compileAhead(renderer, scene, camera, post), all = renderer.info.programs, n = all.length; await breathe();
+  compileAhead(renderer, scene, camera, post); const all = renderer.info.programs, n = all.length; await breathe();
   // Asking a shader that is not ready would stop the page, so ask only those that are. Without the extension: when the card has taken all orders up to here
   if (!wait) { const gl = renderer.getContext(), f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), until = performance.now() + 5000; gl.flush(); while (f && gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() < until) await new Promise((go) => setTimeout(go, 8)); gl.deleteSync(f); }
   for (let i = 0, until = performance.now() + 15000; i < n; i++) { while (wait && !all[i].isReady() && performance.now() < until) await new Promise((go) => setTimeout(go, 8)); all[i].getUniforms(); onProgress(0.5 * (i + 1) / n); await rest(); }

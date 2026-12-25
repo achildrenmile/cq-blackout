@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>Text over the film</title>
+<style>
+@font-face { font-family: S; src: url(../../src/ui/font/barlow-condensed-latin-600-normal.woff2); font-weight: 600; }
+@font-face { font-family: S; src: url(../../src/ui/font/barlow-condensed-latin-700-normal.woff2); font-weight: 700; }
+* { margin: 0; box-sizing: border-box; } html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+body { font-family: S; font-weight: 600; color: #f6f3ea; --u: 1vw; } body.tall { --u: 1.9vw; }
+#all > div { position: absolute; inset: 0; opacity: 0; } .ink { text-shadow: 0 .02em .06em #000c, 0 0 .5em #000a; }
+.line { background: linear-gradient(0deg, #000a 0, #0000 34%); } .line > div { position: absolute; left: calc(var(--u) * 5); right: calc(var(--u) * 5); bottom: calc(var(--u) * 4.4); }
+.line p { font-size: calc(var(--u) * 5.1); line-height: 1; letter-spacing: -.004em; text-wrap: balance; } .line small, .call small { display: block; font-size: calc(var(--u) * 2.5); line-height: 1.25; color: #ffb44a; }
+.line.high { background: linear-gradient(90deg, #0008, #0000 60%); }
+.line.top { background: linear-gradient(180deg, #000b, #0000 40%); } .line.top > div { bottom: auto; top: calc(var(--u) * 3.6); }
+.gone { display: grid; place-content: center; } .gone p { font: 700 calc(var(--u) * 11.5)/1 S; letter-spacing: -.01em; }
+.title, .end { display: grid; place-content: center; justify-items: center; text-align: center; background: #0007; }
+.mark { font: 700 calc(var(--u) * 17)/.86 S; letter-spacing: -.012em; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .2em; } .lit { color: #ffb44a; text-shadow: 0 0 .06em #ff9a2a80, 0 0 .4em #ff8a1a59; } .dark { color: #f1ede4; text-shadow: 0 0 .25em #cfe0ff2e, 0 0 .5em #000a; }
+.tag { font-size: calc(var(--u) * 2.9); letter-spacing: .02em; margin-top: .7em; }
+.end { background: radial-gradient(ellipse at center, #000b 20%, #0008 80%); } .end .mark { font-size: calc(var(--u) * 13); }
+.url { font: 700 calc(var(--u) * 4.6)/1 S; color: #15110a; background: #ffb44a; padding: .22em .5em .28em; margin-top: calc(var(--u) * 3.4); border-radius: .12em; } .join { font-size: calc(var(--u) * 3.1); margin-top: calc(var(--u) * 1.6); }
+.beta { font-size: calc(var(--u) * 2.3); margin-top: calc(var(--u) * .7); letter-spacing: .02em; color: #e6e1d5; }
+.call > div { position: absolute; left: 5%; right: 5%; bottom: 17%; text-align: center; } .call p { font-size: calc(var(--u) * 5); line-height: 1.05; }
+body.tall .title .mark { font-size: calc(var(--u) * 13); } body.tall .end .mark { font-size: calc(var(--u) * 13); } body.tall .line > div { bottom: 15%; text-align: center; } body.tall .line { background: linear-gradient(0deg, #000b 0, #0000 40%); } body.tall .gone p { font-size: calc(var(--u) * 8.6); } body.tall .tag { font-size: calc(var(--u) * 2.75); } body.tall .url { font-size: calc(var(--u) * 4.9); } body.tall .line p { font-size: calc(var(--u) * 5.6); }
+#black { position: absolute; inset: 0; background: #000; opacity: 0; }
+</style><div id="all"></div><div id="black"></div>
+<script type="module">
+import { FILMS } from './films.mjs';
+const film = FILMS[new URLSearchParams(location.search).get('film')], all = document.getElementById('all'), clamp = (k) => Math.min(1, Math.max(0, k)), ease = (k) => 1 - (1 - clamp(k)) ** 3;
+document.body.classList.toggle('tall', film.h > film.w);
+const MARK = '<div class="mark"><span class="lit">CQ</span><span class="dark">BLACKOUT</span></div>', TAG = '<p class="tag ink">Funk, bis die Lichter wieder angehen</p>';
+const items = film.text.map(([a, z, kind, text = '', small = '']) => { const e = document.createElement('div'); e.className = kind; const sub = small && `<small class="ink">${small}</small>`;
+  e.innerHTML = kind === 'title' ? MARK + TAG : kind === 'end' ? `${MARK}${TAG}<p class="url">cqblackout.oeradio.at</p><p class="join ink">Beta. Spielt mit, schreibt uns eure Ideen.</p><p class="beta ink">Kostenlos im Browser · PC und Handy</p>` : kind === 'gone' ? `<p class="ink">${text}</p>` : `<div>${sub}<p class="ink">${text}</p></div>`; all.append(e); return { a, z, kind, e }; });
+/** Draws second t. -> true if there is anything to see */
+window.draw = (t) => { let seen = false;
+  for (const { a, z, kind, e } of items) { const s = t - a, on = s >= -0.001 && t < z - 0.001; if (!on) { e.style.opacity = 0; continue; } seen = true; const last = z >= film.cuts.reduce((q, c) => q + c.len, 0) - 0.01;
+    if (kind === 'gone') { e.style.opacity = Math.min(1, clamp((z - t) / 0.12)); e.firstChild.style.transform = `scale(${1.05 - 0.05 * ease(s / 0.25)})`; }
+    else if (kind === 'title') { e.style.opacity = Math.min(1, clamp((z - t) / 0.1)); e.children[0].style.transform = `scale(${1 + 0.018 * s})`; e.children[1].style.opacity = ease((s - 0.5) / 0.5); }
+    else if (kind === 'end') { e.style.opacity = clamp(s / 0.25); [0, 0.5, 1.1, 1.6, 2].forEach((d, i) => { e.children[i].style.opacity = i ? ease((s - d) / 0.4) : 1; if (i === 2) e.children[i].style.transform = `translateY(${(1 - ease((s - d) / 0.4)) * 0.4}em)`; }); }
+    else { e.style.opacity = Math.min(clamp((s + 0.03) / 0.16), last ? 1 : clamp((z - t) / 0.14)); e.firstChild.style.transform = `translateX(${kind === 'call' || document.body.classList.contains('tall') ? 0 : (1 - ease(s / 0.45)) * -1.2}vw)`; } }
+  // never fully opaque: the picture would lose its alpha channel, and ffmpeg starts its filter again and drops frames
+  let b = 0; for (const [a, z, p, q] of film.black) if (t >= a - 0.001 && t <= z + 0.001) b = p + (q - p) * clamp((t - a) / (z - a)); document.getElementById('black').style.opacity = Math.min(0.996, b); return seen || b > 0; };
+await document.fonts.load('600 40px S'); await document.fonts.load('700 40px S'); window.done = true;
+</script>

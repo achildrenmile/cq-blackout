@@ -8,6 +8,11 @@ import { OPENING } from './day1-content.js';
 const STREET = 8.6, OUT = 13.8, DARK = 20.2, STARS = 26.6, YARD = 32.6, DIVE = 9.5, DOWN = 12.5; // seconds at which the shots begin
 const ease = (k) => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); }, mix = (a, b, k) => a + (b - a) * k;
 
+// The camera behind the title: a = angle around the lit house, r = distance, aside = how far it looks past the house
+const titleShot = (site, a, r, aside) => [site.world(Math.sin(a) * r, Math.cos(a) * r), site.world(Math.cos(a) * aside, -Math.sin(a) * aside)];
+/** Every direction the title looks in, for the city: that part is built first. -> [{ x, z, dx, dz }], dx, dz of length 1 */
+export const titleViews = (site, wide = innerWidth > innerHeight) => [[.14, 58, -19], [.30, 58, -19], [.46, 58, -19], [-.05, 27, -8], [.09, 27, -8]].map(([a, r, aside]) => { const [p, f] = titleShot(site, a, r, wide ? aside : 0), l = Math.hypot(f.x - p.x, f.z - p.z); return { x: p.x, z: p.z, dx: (f.x - p.x) / l, dz: (f.z - p.z) / l }; });
+
 export function createOpening(ctx, { site, city, terrain, sky, audio, music, voice, ui, start, torch }) {
   const { scene, camera } = ctx, eye = new THREE.Vector3(), aim = new THREE.Vector3(), quat = new THREE.Quaternion(), m4 = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
   let titleTime = 0, near = 0, t = 0, shot = null, shotAt = 0, waiting = [], lights = null, street = null, run = 0, hum = { generator: 0, wind: 0.1, inside: 0 };
@@ -99,7 +104,7 @@ export function createOpening(ctx, { site, city, terrain, sky, audio, music, voi
     /** The view behind the title: a slow swing around the one lit house in the dark city, closer on the page for a new game. */
     behindTitle(dt, page) {
       titleTime += dt; near += ((page === 'setup' ? 1 : 0) - near) * Math.min(1, dt * 1.6);
-      const wide = innerWidth > innerHeight, a = Math.sin(titleTime * 0.045) * mix(0.16, 0.07, near) + mix(0.30, 0.02, near), r = mix(58, 27, near), p = site.world(Math.sin(a) * r, Math.cos(a) * r), aside = wide ? mix(-19, -8, near) : 0, f = site.world(Math.cos(a) * aside, -Math.sin(a) * aside), floor = ground(p.x, p.z);
+      const wide = innerWidth > innerHeight, a = Math.sin(titleTime * 0.045) * mix(0.16, 0.07, near) + mix(0.30, 0.02, near), r = mix(58, 27, near), [p, f] = titleShot(site, a, r, wide ? mix(-19, -8, near) : 0), floor = ground(p.x, p.z);
       look(p.x, Math.max(site.base + mix(15, 6, near), floor + 3), p.z, f.x, site.base + (wide ? mix(6.5, 4.5, near) : mix(-7, 0, near)), f.z); camera.position.copy(eye); camera.quaternion.copy(quat); camera.rotation.setFromQuaternion(quat, 'YXZ');
     },
     skip() { if (done) { music.hush(); finish(); } },
