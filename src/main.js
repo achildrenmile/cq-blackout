@@ -9,6 +9,7 @@ import { dress } from './story/seasons.js';
 import { LEVELS, pickQuality } from './core/quality.js';
 import { createGuide, createRoomGuide, cityEnv } from './core/guide.js';
 import { inside } from './world/city-data.js';
+import { createHand } from './world/hand.js';
 import { createPlayer } from './core/player.js';
 import { loadTerrain } from './world/terrain.js';
 import { loadCity } from './world/city.js';
@@ -72,6 +73,7 @@ async function boot() {
   mark('scene');
   const look = createLook(ctx, { terrain, city, site, sky });
   const yard = createObstacles(site), player = createPlayer(ctx, { terrain: site.terrain, collide: (p, r) => site.collide(scenery.collide(site.inside > 0.3 ? p : yard.collide(p, r), r), r) }); // houses last: nothing pushes through a wall
+  const hand = createHand(ctx, { player, site });
   const spots = { ...PLACES, leuchtturm: { ...PLACES.leuchtturm, x: site.front.x, z: site.front.z } }; // where people meet, not the middle of the house
   const start = site.world(0.2, 18.5), begin = () => player.place(start.x, start.z, site.yaw + 0.1);
   begin();
@@ -179,6 +181,7 @@ async function boot() {
     if (!paused) weather.update(dt, playing); showTemp(); scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos);
     const g = dist(site.front), hush = site.inside; if (playing) music.update(paused ? 0 : dt, story.state, { outdoors: hush < 0.3, quiet: !audio.speaking && !paused }); const sound = { rain: climate.snow ? 0 : air.fall, crickets: climate.season === 'summer' ? Math.max(0, 1 - air.fall * 4) * (1 - 0.7 * air.wind) : 0 }, gale = 0.55 + 1.1 * air.wind; audio.ambience(opening.active ? { ...sound, ...opening.ambience } : { ...sound, generator: Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: gale * (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
     ui.update({ player: { x: player.pos.x, z: player.pos.z, heading: -player.yaw }, way, marker: pin() });
+    hand.update(paused ? 0 : dt, { active: playing && !paused && !opening.active && story.state !== 'done', blocked: ui.blocked });
     renderer.info.reset(); post?.begin(); renderer.clear(); sky.renderBack(renderer); renderer.render(scene, camera); post?.end();
     frames++; if (now - since > 1000) { fps = (frames * 1000) / (now - since); frames = 0; since = now; slow = fps < 27 ? slow + 1 : 0; if (slow > 3 && ratio > 0.7 && !document.hidden) { ratio = Math.max(0.7, ratio * 0.85); renderer.setPixelRatio(ratio); resize(); slow = 0; } }
   }
