@@ -1,0 +1,54 @@
+// Opens the real game in a headless browser and steps its clock by hand, one picture at a time.
+import path from 'path'; import { pathToFileURL } from 'url';
+const { browser, sleep } = await import(pathToFileURL(path.resolve('cdp.mjs'))); // from tools/dev, in the work folder: it starts chrome.sh there
+export { sleep };
+
+// Runs before the page. While the game loads everything is real; afterwards time only moves in __step().
+const CLOCK = `(() => {
+  const real = { now: performance.now.bind(performance), date: Date.now, raf: requestAnimationFrame.bind(window), set: setTimeout.bind(window), clear: clearTimeout.bind(window) };
+  let held = false, t = 0, id = 1e6, frames = [], timers = []; const base = real.date(); let seed = 7;
+  Math.random = () => { seed = (seed + 0x6D2B79F5) | 0; let r = Math.imul(seed ^ (seed >>> 15), 1 | seed); r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r; return ((r ^ (r >>> 14)) >>> 0) / 4294967296; };
+  performance.now = () => held ? t : real.now(); Date.now = () => held ? base + t : real.date();
+  // Held from the first picture on: otherwise the game sees a slow computer and lowers its resolution.
+  window.requestAnimationFrame = (f) => { if (!held && window.__cq?.ready) window.__hold(); if (!held) return real.raf((n) => held ? frames.push([++id, f]) : f(n)); frames.push([++id, f]); return id; };
+  window.cancelAnimationFrame = (i) => { frames = frames.filter((e) => e[0] !== i); };
+  window.setTimeout = (f, ms = 0, ...a) => { if (!held) return real.set(f, ms, ...a); timers.push([++id, t + ms, f, a]); return id; };
+  window.clearTimeout = (i) => { timers = timers.filter((e) => e[0] !== i); real.clear(i); };
+  window.__held = () => held; window.__hold = (s = 7) => { if (held) return; t = real.now(); held = true; seed = s; };
+  const css = () => { for (const a of document.getAnimations()) { a.__at ??= t; a.pause(); const end = a.effect?.getComputedTiming().endTime ?? Infinity; if (t - a.__at >= end) a.finish(); else a.currentTime = t - a.__at; } };
+  const once = () => { t += 1000 / 30; const due = timers.filter((e) => e[1] <= t); timers = timers.filter((e) => e[1] > t); for (const e of due) e[2](...e[3]); const now = frames; frames = []; for (const e of now) e[1](t); css(); };
+  // Several steps without a picture, or one step that is on screen when the promise resolves.
+  window.__draw = (then) => real.raf(() => { once(); then(); });
+  window.__step = (n = 1) => new Promise((go) => real.raf(async () => { for (let i = 0; i < n; i++) { once(); if (i % 8 === 7) await new Promise(real.raf); } real.raf(() => real.raf(go)); }));
+})();`;
+
+// Camera and small helpers for the scenes. The camera is taken over after the player has set it and before anything is drawn.
+const HELP = `(() => {
+  const g = window.__cq, cam = g.player.torch.parent, V = cam.position.constructor, up = new V(0, 1, 0); let view = null; const fov0 = cam.fov, F = window.F = { g, cam, scene: cam.parent, t: 0 };
+  F.mix = (a, b, k) => a + (b - a) * k; F.clamp = (k) => Math.min(1, Math.max(0, k)); F.ease = (k) => { k = F.clamp(k); return k * k * (3 - 2 * k); };
+  /** Camera at [x, y, z] looking at [x, y, z]; world metres. follow: detail is built around this place. */
+  F.look = (at, to, fov = fov0, roll = 0) => { view = { at, to, fov, roll }; };
+  F.free = () => { view = null; cam.fov = fov0; cam.updateProjectionMatrix(); };
+  /** Yard coordinates of the Leuchtturm, height above the ground there. */
+  F.yard = (x, z, h = 0) => { const p = g.site.world(x, z); return [p.x, g.site.terrain.heightAt(p.x, p.z) + h, p.z]; };
+  F.ground = (x, z, h = 0) => [x, g.terrain.heightAt(x, z) + h, z];
+  F.stand = (x, z, yaw = 0) => g.player.place(x, z, yaw);
+  const w = g.weather, update = w.update.bind(w); w.update = (dt, run) => { update(dt, run); F.on?.(); if (!view) return; const { at, to, fov, roll } = view; cam.position.set(...at); cam.up.copy(up); cam.lookAt(new V(...to)); if (roll) cam.rotateZ(roll); if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); } };
+  /** The radio in the hand belongs to the player's eyes, not to a free camera. */
+  F.hand = (on) => { const h = cam.children.find((o) => o.type === 'Group'); if (on) delete h.visible; else Object.defineProperty(h, 'visible', { configurable: true, get: () => false, set() {} }); };
+  /** Straight to a state of the mission, as after loading a save. */
+  F.state = (state, more) => { const p = g.story.snapshot(); Object.assign(p, { state, modal: null, queue: [], timers: [] }); more?.(p); g.story.restore(p); };
+  const s = document.createElement('style'); s.id = 'promo'; document.head.append(s); F.css = (t) => { s.textContent = t; };
+})()`;
+
+export async function stage({ w, h, scale = 1, url, touch = false }) {
+  const b = await browser({ w, h });
+  await b.cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: scale, mobile: touch }); if (touch) await b.cmd('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }); // the game then shows its interface for phones
+  await b.cmd('Page.addScriptToEvaluateOnNewDocument', { source: CLOCK });
+  await b.cmd('Page.navigate', { url });
+  for (let i = 0; i < 400 && !(await b.ev('!!window.__cq?.ready').catch(() => 0)); i++) await sleep(100);
+  if (!(await b.ev('!!window.__cq?.ready'))) throw new Error('the game did not start: ' + b.errs.join('\n'));
+  await b.ev(HELP);
+  return b;
+}
+export const run = (b, f, ...a) => b.ev(`(${f})(${a.map((x) => JSON.stringify(x)).join(',')})`);
