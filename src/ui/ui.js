@@ -288,7 +288,7 @@ export function createUI(bus, options = {}) {
     if (value) { fillPause(); renderSettings(); }
     sync();
     if (value) focusFirst(pause);
-    else if (st.story === 'form') focusables(form)[0]?.focus({ preventScroll: true });
+    else if (st.story === 'form') { if (!st.devTouch) focusables(form)[0]?.focus({ preventScroll: true }); }
     else if (!blocked() && !st.radioOpen) input.lock();
     bus.emit('ui:pause', { on: value });
   }
@@ -379,8 +379,17 @@ export function createUI(bus, options = {}) {
         inp.value = values[d.id] ?? '';
         inp.addEventListener('input', () => { if (numeric) inp.value = inp.value.replace(/\D/g, ''); values[d.id] = inp.value; });
         const bump = (n) => btn(n < 0 ? '−' : '+', () => { inp.value = Math.max(d.min ?? 0, Math.min(d.max ?? 999, (Number(inp.value) || 0) + n)); values[d.id] = inp.value; });
-        const minus = bump(-1); minus.setAttribute('aria-label', 'Eins weniger');
-        const plus = bump(1); plus.setAttribute('aria-label', 'Eins mehr');
+        // Held down it counts on: twenty blankets are not twenty taps. The click at the end of a hold does not count.
+        const hold = (b) => {
+          let t = 0, counted = false;
+          const again = () => { if (!b.isConnected || form.inert) return; counted = true; b.click(); t = setTimeout(again, 90); }, stop = () => clearTimeout(t);
+          b.addEventListener('pointerdown', () => { stop(); counted = false; t = setTimeout(again, 450); });
+          for (const e of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(e, stop);
+          b.addEventListener('click', (e) => { if (counted && e.detail) { counted = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+          return b;
+        };
+        const minus = hold(bump(-1)); minus.setAttribute('aria-label', 'Eins weniger');
+        const plus = hold(bump(1)); plus.setAttribute('aria-label', 'Eins mehr');
         body = numeric ? h('div', { class: 'number' }, minus, inp, plus) : inp;
         inp.setAttribute('aria-label', d.label);
       } else {
@@ -403,7 +412,7 @@ export function createUI(bus, options = {}) {
       h('footer', {}, h('p', {}, 'Was fehlt, fragt die Leitstelle nach.'), h('button', { type: 'submit', class: 'primary' }, 'Meldung fertig')));
     form.replaceChildren(el);
     sync();
-    if (!st.pause) (el.querySelector('.wrong input') ?? el.querySelector('input'))?.focus({ preventScroll: true, focusVisible: false });
+    if (!st.pause && !st.devTouch) (el.querySelector('.wrong input') ?? el.querySelector('input'))?.focus({ preventScroll: true, focusVisible: false });
     if (f.question) el.querySelector('.wrong')?.scrollIntoView({ block: 'nearest' });
   }
 
