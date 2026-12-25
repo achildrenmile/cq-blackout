@@ -40,8 +40,8 @@ Code: MIT, see [LICENSE](LICENSE). Third-party data and assets keep their own li
 
 - **City data** in `public/data/city.bin` and `landcover.png`: derived from OpenStreetMap, © OpenStreetMap contributors, available under the [Open Database License (ODbL)](https://www.openstreetmap.org/copyright). Rebuild with `tools/build_data.py`.
 - **Terrain** in `public/data/terrain.bin` and `far.bin`: produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.
-- **People:** see [docs/assets.md](docs/assets.md).
+- **People, voices and surfaces:** see [docs/assets.md](docs/assets.md).
 
 All persons, teams, callsigns and the role of every building are invented. In a real emergency call the emergency numbers and follow official information.
 
-People: Microsoft Rocketbox Avatar Library, MIT, modified. Details in [docs/assets.md](docs/assets.md).
+People: Microsoft Rocketbox Avatar Library, MIT, modified. Voices: generated with Kyutai Pocket TTS, CC BY 4.0. Surfaces: ambientCG and Poly Haven, CC0. Details in [docs/assets.md](docs/assets.md).
