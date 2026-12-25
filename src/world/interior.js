@@ -6,6 +6,9 @@ import { drawPapers } from './interior-papers.js';
 import { buildInterior, WINDOWS, SILL, HEAD, DOOR, FLOOR, OUT, LAMPS, ROOMS } from './interior-geo.js';
 const LIGHT_MAX = 4, EXPOSE = LIGHT_MAX * 1.2; // see tools/bake-interior.mjs
 
+// Right beside a lamp the baked light is many times that of the room. Eyes get used to it, a picture turns white: above `from` it rises ever more slowly and stays below `to`. The colour of the light stays.
+const SOFT = 'vec3 soften(vec3 l, float from, float to){ float m = max(l.r, max(l.g, l.b)), w = to - from; return m > from ? l * ((from + w * (1.0 - exp((from - m) / w))) / m) : l; }';
+
 // Surfaces are drawn unlit from baked light, so no lamp outside can shine through a wall and no real light is needed.
 function roomMaterial() {
   const m = new THREE.MeshBasicMaterial({ vertexColors: true });
@@ -17,6 +20,7 @@ function roomMaterial() {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vP, vN, vL, vE; varying float vK; uniform vec4 lamps[10];
       ${NOISE_GLSL}
+      ${SOFT}
       float lineAt(float v, float w){ float f = abs(fract(v - 0.5) - 0.5), a = fwidth(v); return (1.0 - smoothstep(w, w + a * 1.5, f)) * clamp(w * 3.0 / max(a, 1e-4), 0.0, 1.0); }`)
       .replace('#include <opaque_fragment>', `
         float k = floor(vK + 0.5), d = length(vE - vP), near = 1.0 - smoothstep(3.0, 9.0, d); vec3 n = normalize(vN), v = normalize(vE - vP), c = diffuseColor.rgb; float gloss = 0.0, sharp = 40.0;
@@ -41,7 +45,7 @@ function roomMaterial() {
         else if (k < 8.5) { c *= 0.80 + 0.28 * fbm(q * 6.0) + 0.05 * sin(q.x * 700.0) * near; c *= 1.0 - 0.25 * smoothstep(0.62, 0.8, fbm(q * 2.1 + 8.0)); }
         else if (k < 9.5) { vec2 p = q / 0.17; float a = smoothstep(0.30, 0.33, abs(fract(p.x) - 0.5)), b = smoothstep(0.30, 0.33, abs(fract(p.y) - 0.5)); c *= 0.62 + 0.40 * a + 0.40 * b; c = mix(c, vec3(0.60, 0.50, 0.32), 0.55 * max(lineAt(p.x, 0.03), lineAt(p.y, 0.03))); c *= 0.82 + 0.3 * fbm(q * 16.0); }
         else if (k > 10.5) { c *= 0.92 + 0.12 * vnoise(q * 14.0); gloss = 0.4; sharp = 90.0; }
-        vec3 lit = vL * c;
+        vec3 light = soften(vL, 0.9, 1.6), lit = (k > 9.5 && k < 10.5 ? vL : light) * c; // what shines itself stays as bright as it is
         if (k < 9.5 || k > 10.5) { // lamp reflections on glossy surfaces, then the head torch, weak in a lit room
           float sp = 0.0; if (gloss > 0.02) for (int i = 0; i < 10; i++) { vec3 l = lamps[i].xyz - vP; float d2 = dot(l, l); if (d2 > 40.0) continue; l *= inversesqrt(d2); vec3 h = normalize(l + v); sp += pow(max(dot(n, h), 0.0), sharp) * max(dot(n, l), 0.0) * lamps[i].w / (d2 + 0.6); }
           float fr = 0.25 + 0.75 * pow(1.0 - max(dot(n, v), 0.0), 4.0); lit += min(vL, vec3(1.2)) * sp * gloss * fr * (sharp * 0.02 + 0.3);
@@ -55,11 +59,15 @@ function roomMaterial() {
   return m;
 }
 
+// Papers have to be read: never brighter than a white sheet in a well lit room, and with the head torch on them when the lamps are out.
 function paperMaterial(map) {
-  const m = new THREE.MeshBasicMaterial({ map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  const m = new THREE.MeshBasicMaterial({ map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), power = (m.userData.power = { value: 1 });
   m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 light; varying vec3 vL;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvL = light * light * ${EXPOSE.toFixed(1)};`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;').replace('#include <opaque_fragment>', 'outgoingLight *= vL;\n#include <opaque_fragment>');
+    s.uniforms.power = power;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 light; varying vec3 vL, vV;').replace('#include <project_vertex>', `#include <project_vertex>\nvL = light * light * ${EXPOSE.toFixed(1)}; vV = mvPosition.xyz;`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vL, vV; uniform float power;\n${SOFT}`).replace('#include <opaque_fragment>', `
+      float torch = smoothstep(0.80, 0.97, -normalize(vV + vec3(0.0, 0.3, 0.0)).z) * 0.7 / (1.0 + dot(vV, vV) * 0.16);
+      outgoingLight *= soften(vL * power + vec3(1.0, 0.93, 0.82) * torch, 0.30, 0.62);\n#include <opaque_fragment>`);
   };
   return m;
 }
@@ -135,7 +143,7 @@ export function createInterior(ctx, group) {
     },
     room(x, z) { for (const id in ROOMS) { const [x0, z0, x1, z1] = ROOMS[id]; if (x > x0 && x < x1 && z > z0 && z < z1) return id; } return null; },
     /** Emergency lamps only: k = 1 full light, 0 = the generator is off. */
-    dim(k) { for (const top of [root, far]) top.traverse((o) => { if (o.material?.isMeshBasicMaterial && o !== led) o.material.color.setScalar(0.22 + 0.78 * k); }); },
+    dim(k) { for (const top of [root, far]) top.traverse((o) => { if (o.material?.isMeshBasicMaterial && o !== led) { const p = o.material.userData.power, l = 0.22 + 0.78 * k; if (p) p.value = l; else o.material.color.setScalar(l); } }); },
     update(t) { led.visible = t % 1.6 < 0.25; },
   };
 }
