@@ -12,7 +12,7 @@ await g.ev(`(()=>{const c=__cq,st={ambulance:[2.0,5.85,2.93],car:[1.8,4.36,2.17]
 const snap = async (n) => { if ((shots[n] = (shots[n] ?? 0) + 1) <= 2) await g.shot(n); };
 while (Date.now() - T0 < 1500e3) {
   const s = await g.S(); fps.push(s.fps); for (const e of await g.events()) g.log('  ev', e[0], e[1]);
-  if (s.hint && s.hint !== hinted) g.log('  hint', s.hint); hinted = s.hint; if (!mobile && !s.lock && !s.dialog && !s.form && !s.pause && !s.end) nolock++;
+  if (s.hint && s.hint !== hinted) g.log('  hint', s.hint); hinted = s.hint; if (!mobile && !s.lock && !s.dialog && !s.form && !s.pause && !s.end) { nolock++; (g.nl ??= {})[s.st] = (g.nl[s.st] ?? 0) + 1; }
   if (s.st !== last) { g.log('STATE', last, '->', s.st, 'fps', s.fps, '|', s.obj); last = s.st; idle = 0; await sleep(300); await snap('st-' + s.st); }
   const key = s.st + (s.dialog ? '+dlg' : s.form ? '+form' : s.radio ? '+radio' : '');
   if (process.env.CQ_RELOAD && !s.end && s.st !== 'intro' && !(g.done ??= new Set()).has(key)) { g.done.add(key); await sleep(300); const a = await g.S(); await g.b.cmd('Page.reload'); await g.ready(); if (!await g.hit('Fortsetzen')) { g.log('NO CONTINUE in', key); await g.hit('Neues Spiel'); await sleep(500); await g.hit('Spiel starten'); } await sleep(900); const c = await g.S(); const bad = ['st', 'dialog', 'form'].filter((k) => a[k] !== c[k]); g.log('RELOAD', key, bad.length ? 'DIFF ' + bad.map((k) => k + ' ' + a[k] + '->' + c[k]) : 'same', 'moved', Math.hypot(a.x - c.x, a.z - c.z).toFixed(1), 'radio', a.radio, c.radio, '|', c.obj); continue; }
@@ -48,4 +48,4 @@ while (Date.now() - T0 < 1500e3) {
   await sleep(300);
 }
 g.log('NEAR', JSON.stringify(await g.ev('Object.fromEntries(Object.entries(window.__near??{}).filter(([k,d])=>d<1.2))')));
-fps.sort((a, b) => a - b); g.log('END', JSON.stringify(await g.S()), 'fps median', fps[fps.length >> 1]); g.log('without the mouse in the view', nolock); g.log('ERR', g.errs()); g.close();
+fps.sort((a, b) => a - b); g.log('END', JSON.stringify(await g.S()), 'fps median', fps[fps.length >> 1]); g.log('without the mouse in the view', nolock, JSON.stringify(g.nl ?? {})); g.log('ERR', g.errs()); g.close();

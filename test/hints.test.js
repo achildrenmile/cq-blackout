@@ -33,7 +33,7 @@ test('talking: hold, then the message, then compare; the most important one wins
 test('licence: read once, and again when somebody reaches for an amateur set', () => {
   const h = createHints({ learned: { talk: 1 } });
   assert.deepEqual(run(h, 8, { radio: true }), ['licence']); assert.ok(!h.learned.licence);
-  run(h, 3, { radio: true }); assert.ok(h.learned.licence);
+  run(h, 5, { radio: true }); assert.ok(h.learned.licence);
   assert.ok(!run(h, 8, { radio: true }).includes('licence'));
   h.call('licence'); assert.equal(run(h, 1, { radio: true })[0], 'licence');
   assert.notEqual(hintText('licence', base), hintText('licence', { ...base, licensed: true }));

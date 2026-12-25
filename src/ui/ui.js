@@ -564,13 +564,13 @@ export function createUI(bus, options = {}) {
   const hints = createHints({ learned: options.learned, save: options.saveLearned });
   hints.enabled = settings.hints;
   let looked = 0, idle = 0, walked = 0, fumbles = [], hintAt = performance.now(), hintKey = '', escAt = -1e9, lostAt = -1e9;
-  const fine = matchMedia('(any-pointer: fine)'), coarse = matchMedia('(pointer: coarse)');
+  const coarse = matchMedia('(pointer: coarse)');
   const licensed = () => (st.radio?.modes ?? []).some((m) => m === 'vhf' || m === 'uhf');
   const fumbled = () => { fumbles.push(performance.now()); };
   const situation = () => {
     const r = st.radio;
     return { touch: st.devTouch, quiet: blocked() || !st.started || veil.classList.contains('on'), moving: input.moving, running: input.running, looked, idle, fumble: fumbles.length,
-      locked: input.locked, free: st.free, pointer: fine.matches && !coarse.matches, prompt: !prompt.hidden && prompt.offsetParent !== null, target: !!st.target, way: st.target ? st.way?.length ?? 0 : 0, skip: !!st.way?.skip,
+      locked: input.locked, free: st.free, pointer: !coarse.matches, prompt: !prompt.hidden && prompt.offsetParent !== null, target: !!st.target, way: st.target ? st.way?.length ?? 0 : 0, skip: !!st.way?.skip,
       radio: st.radioOpen, needed: !!r?.needed, canSend: canSend(), busy: !!r?.busy, phase: r?.phase ?? 'idle', mode: r?.mode, modes: r?.modes?.length ?? 0, quality: r?.quality ?? 0, licensed: licensed(), covered: hint.classList.contains('covered') };
   };
   const withKeys = (text) => pieces(text).map((t, i) => (i % 2 ? h('kbd', {}, t) : t)).filter((t) => t !== '');
