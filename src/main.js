@@ -16,6 +16,7 @@ import { createGuide, createRoomGuide, cityEnv } from './core/guide.js';
 import { inside } from './world/city-data.js';
 import { createHand } from './world/hand.js';
 import { createPlayer } from './core/player.js';
+import { createTalk } from './core/talk.js';
 import { loadTerrain } from './world/terrain.js';
 import { loadCity } from './world/city.js';
 import { loadLook, lookReady } from './world/look-materials.js';
@@ -96,6 +97,7 @@ async function boot() {
   await breathe(); const look = createLook(ctx, { terrain, city, site, sky });
   await breathe(); const yard = createObstacles(site), player = createPlayer(ctx, { terrain: site.terrain, collide: (p, r) => site.collide(scenery.collide(site.inside > 0.3 ? p : yard.collide(p, r), r), r) }); // houses last: nothing pushes through a wall
   const hand = createHand(ctx, { player, site });
+  const talk = createTalk({ player, camera, bus, speaker: scenery.life.speaker, car: () => site.inside < 0.3 && story.state === 'arrival' && scenery.cars?.position('insulin') || null, still: () => !ui.blocked && player.speed < 0.3 }); // who speaks is in view
   const spots = { ...PLACES, leuchtturm: { ...PLACES.leuchtturm, x: site.front.x, z: site.front.z } }; // where people meet, not the middle of the house
   const start = site.world(0.2, 18.5), begin = () => player.place(start.x, start.z, site.yaw + 0.1);
   begin();
@@ -134,7 +136,6 @@ async function boot() {
   bus.on('ui:restart', () => { store.drop('save'); reset(); begin(); playing = true; story.start(); });
   bus.on('ui:pause', ({ on }) => { paused = on; });
   bus.on('end', () => store.drop('save'));
-  bus.on('help:arrived', ({ requestId, restored }) => { const v = requestId === 'insulin' && !restored && scenery.cars?.position('insulin'); if (v) player.face(v); }); // see who is there
   bus.on('player:step', () => audio.step(site.inside > 0.4 || terrain.coverAt(player.pos.x, player.pos.z) === 5 ? 'asphalt' : climate.snow ? 'snow' : 'grass'));
   bus.on('weather:thunder', ({ delay }) => { if (playing || opening.active) audio.thunder(delay); });
   bus.on('weather', (e) => { const text = playing && report(e, climate.season, dist(PLACES.kogel) < 60); if (text) bus.emit('toast', { text }); });
@@ -152,11 +153,11 @@ async function boot() {
     if (reach && !['intro', 'arrival', 'done'].includes(story.state)) return ['moser', 'Mit Frau Moser sprechen'];
     if (!nodeUp && ['climb', 'place', 'send2', 'return', 'dispatch'].includes(story.state) && dist(PLACES.kogel) < 30) return ['kogel', 'Node aufstellen'];
     if (!own && fallen.at && dist(fallen.at) < 3.2 && seen(fallen.at) > 0.4) return ['branch', 'Ast wegziehen'];
-    if (outage.on && !outage.asking && dist(site.generator) < 2.6 && seen(site.generator) > 0.3) return ['generator', 'Aggregat prüfen'];
-    return own;
+    if (outage.on && !outage.asking && (own?.[0] === 'yard:power' || (dist(site.generator) < 2.6 && seen(site.generator) > 0.3))) return ['generator', 'Aggregat prüfen'];
+    return outage.on && own?.[0] === 'yard:power' ? null : own; // it does not hum now
   }
   bus.on('player:interact', ({ id }) => { if (id === 'generator') outage.look(); if (id === 'branch') { fallen.pull(); audio.rustle(); bus.emit('toast', { text: 'Der Weg ist wieder frei.' }); } });
-  bus.on('input:action', () => { const f = focus(); if (f) { if (f[0] === 'moser') player.face(scenery.moser()); if (f[0] === 'kogel') player.face(site.front); bus.emit('player:interact', { id: f[0] }); } });
+  bus.on('input:action', () => { const f = focus(); if (f) { if (f[0] === 'kogel') player.turn(Math.atan2(player.pos.x - site.front.x, player.pos.z - site.front.z), -0.06); /* towards the town */ bus.emit('player:interact', { id: f[0] }); } });
   function sense() {
     const n = Object.values(spots).find((p) => dist(p) < 28)?.id ?? null;
     if (n !== near) { near = n; if (n) bus.emit('player:near', { id: n }); }
@@ -202,7 +203,7 @@ async function boot() {
     if (opening.active) { player.update(0); ui.cinema.hold(audio.asleep); opening.update(audio.asleep ? 0 : Math.min(0.25, raw)); } // without sound the pictures wait for the voice
     else if (!playing) { player.update(0); opening.behindTitle(Math.min(0.1, raw), ui.titlePage); }
     if (playing && !paused) {
-      for (let left = dt; left > 0; left -= 0.05) player.update(moving ? 0 : Math.min(left, 0.05)); if (!ui.blocked || story.state !== 'done') story.update(moving ? 0 : dt); sense(); findWay(dt); if (!moving) incidents.update(dt, story.state); fallen.update(dt); outage.update(dt); site.setPower(outage.level);
+      talk.update(moving ? 0 : dt); for (let left = dt; left > 0; left -= 0.05) player.update(moving ? 0 : Math.min(left, 0.05)); if (!ui.blocked || story.state !== 'done') story.update(moving ? 0 : dt); sense(); findWay(dt); if (!moving) incidents.update(dt, story.state); fallen.update(dt); outage.update(dt); site.setPower(outage.level);
       if ((saveIn -= dt) < 0) { saveIn = 5; save(); }
     }
     if (!paused) weather.update(dt, playing); showTemp(); scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos);

@@ -4,7 +4,7 @@ import { SWAPS } from '../story/seasons.js';
 
 const VOICES = { mentor: 'gerti', dispatch: 'leitstelle' };
 /** Women speak with a woman's voice, men with a man's: the test checks the pitch of every recording. */
-export const GENDER = { gerti: 'f', moser: 'f', mitzi: 'f', jakob: 'm', petek: 'm', reiter: 'm', leitstelle: 'm', seewalden: 'f', hamburg: 'f', hochau: 'm', wien: 'm' };
+export const GENDER = { gerti: 'f', moser: 'f', mitzi: 'f', jakob: 'm', petek: 'm', reiter: 'm', leitstelle: 'm', seewalden: 'f', hamburg: 'f', hochau: 'm', wien: 'm', neighbour1: 'f', neighbour2: 'm', neighbour3: 'm', neighbour4: 'f' };
 export const PITCH = { f: [170, 320], m: [70, 165] }; // Hz, median
 const BY_NAME = [['Moser', 'moser'], ['Jakob', 'jakob'], ['Petek', 'petek']];
 // Residents and helpers stand in front of you, except in these dialogs, where they call on the radio.
