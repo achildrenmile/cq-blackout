@@ -5,9 +5,9 @@ import { NOISE_GLSL } from './glsl.js';
 // so one small file gives relief and variation; the colour comes from the material or the vertices.
 const BASE = import.meta.env.BASE_URL;
 const FILES = { // full literals: tools/build-site.sh rewrites these paths by text. [medium and high, low]
-  trod: ['data/tx_trod.avif', 'data/tx_trod_s.jpg'], tracks: ['data/tx_tracks.avif', 'data/tx_tracks_s.jpg'], snow: ['data/tx_snow.avif', 'data/tx_snow_s.jpg'],
-  asphalt: ['data/tx_asphalt.avif', 'data/tx_asphalt_s.jpg'], plaster: ['data/tx_plaster.avif', 'data/tx_plaster_s.jpg'], roof: ['data/tx_roof.avif', 'data/tx_roof_s.jpg'], planks: ['data/tx_planks.avif', 'data/tx_planks_s.jpg'],
-  paint: ['data/tx_paint.jpg'], cloth: ['data/tx_cloth.avif'], parquet: ['data/tx_parquet.jpg'], terrazzo: ['data/tx_terrazzo.avif'], twigs: ['data/tx_twigs.webp'],
+  trod: ['data/tx_trod.avif', 'data/tx_trod_s.avif'], tracks: ['data/tx_tracks.avif', 'data/tx_tracks_s.avif'], snow: ['data/tx_snow.avif', 'data/tx_snow_s.avif'],
+  asphalt: ['data/tx_asphalt.avif', 'data/tx_asphalt_s.avif'], plaster: ['data/tx_plaster.avif', 'data/tx_plaster_s.avif'], roof: ['data/tx_roof.avif', 'data/tx_roof_s.avif'], planks: ['data/tx_planks.avif', 'data/tx_planks_s.avif'],
+  paint: ['data/tx_paint.avif'], cloth: ['data/tx_cloth.avif'], parquet: ['data/tx_parquet.avif'], terrazzo: ['data/tx_terrazzo.avif'], twigs: ['data/tx_twigs.webp'],
 };
 const cache = new Map(); let small = false, fine = 4;
 /** Loads one shared texture; asking again returns the same one. It is flat grey until the picture is there. */

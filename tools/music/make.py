@@ -103,5 +103,5 @@ for name in sys.argv[1:] or PIECES:
     x = x / np.abs(x).max() * .9
     with tempfile.TemporaryDirectory() as tmp:
         w = f'{tmp}/a.wav'; sf.write(w, x, SR); log = subprocess.run(['ffmpeg', '-hide_banner', '-i', w, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True, check=True).stderr
-        g = LUFS[name] - float(log.rsplit('I:', 1)[1].split('LUFS')[0]); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', w, '-af', f'volume={g:.2f}dB,alimiter=limit=0.9:level=0', '-c:a', 'libmp3lame', '-b:a', '80k', '-map_metadata', '-1', str(OUT / f'{name}.mp3')], check=True)
+        g = LUFS[name] - float(log.rsplit('I:', 1)[1].split('LUFS')[0]); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', w, '-af', f'volume={g:.2f}dB,alimiter=limit=0.9:level=0', '-c:a', 'libmp3lame', '-b:a', '64k', '-map_metadata', '-1', str(OUT / f'{name}.mp3')], check=True)
     print(name, round(len(x) / SR, 1), 's', f'{g:+.1f} dB', (OUT / f'{name}.mp3').stat().st_size // 1024, 'KB', flush=True)
