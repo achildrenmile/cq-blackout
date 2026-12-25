@@ -72,6 +72,14 @@ Way, collision and panels
 - `src/core/post.js`: medium and high quality draw into one half-float target with 4x MSAA, then glow, vignette and a little noise against banding; low quality draws straight to the screen. Broken pixels are caught before the glow. The colour grade sits in the tone mapping, so every quality has it. A `ShaderMaterial` that writes colours itself ends with `raw()`.
 - `src/world/hand.js`: the radio in the player's hand, hidden in dialogs and in portrait.
 
+## Loading
+
+- `index.html` asks for the world's files itself (`ask()`), before the script is there; `src/core/files.js` picks them up. A new file the title needs belongs in that list. Workers fetch their own files.
+- The menu stands over a still (`data/title_<season>.avif`; later visits show the last real view, `src/core/poster.js`) while the world is built. "Spiel starten" pressed early waits and begins by itself. If the title view changes, take new stills.
+- `src/core/warm.js` compiles the shaders early and hands everything to the graphics card in small portions before the title is revealed. Shader logs are only read with `?test=shaders`.
+- `tools/pack.mjs` packs `public/data/*.bin` in the build (sorted bytes, then gzip); on disk they stay as the tools write them. `loadBin()` reads both forms.
+- `performance.mark` names the stages: start, terrain, city, scene, chunks, story, foliage, programs, textures, warm, ready.
+
 ## Opening and music
 
 - Title: `ui.js` has three pages (`home`, `setup`, `options`), `opening.behindTitle()` moves the camera around the Leuchtturm behind them. `ui:awake` is the first touch; from then on the browser allows sound.
