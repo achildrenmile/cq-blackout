@@ -98,7 +98,7 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
     get active() { return active; }, get playing() { return !!done; }, get ambience() { return hum; }, get time() { return t; }, get shot() { return shot; },
     /** -> Promise, resolved when the scene is over or skipped. The player has to stand in the yard. */
     start({ time }) {
-      t = 0; waiting = []; active = true; stage.on = true; hum = { generator: 0.35, wind: 0.2, inside: 0 }; life.wait(); clear(); ui.cinema.begin('closing');
+      t = 0; waiting = []; active = true; camera.zoom = 1; stage.on = true; hum = { generator: 0.35, wind: 0.2, inside: 0 }; life.wait(); clear(); ui.cinema.begin('closing');
       return new Promise((go) => { done = go; play(++run, time); });
     },
     /** Not in the first moment: the key that answered Frau Moser must not skip her thanks. */

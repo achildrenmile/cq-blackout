@@ -360,7 +360,7 @@ export async function loadCity(ctx, terrain) {
     update(dt, t, p) {
       uni.clock.value = t; if (Math.hypot(p.x - lx, p.z - lz) > 60) refresh(p);
       if (work || queue.length) build(queue.length && queue[0][0] < 200 && !live.has(queue[0][1]) ? 24 : 4); // a gap close by is closed at once, the rest in the shade of the frame
-      props.update(dt, t, p); plots.update(p);
+      props.update(dt, t, p, !!work || queue.length > 0); plots.update(p);
     },
     collide: (pos, radius) => props.collide(collideCity(data, pos, radius), radius),
     buildingHeightAt: data.heightAt,

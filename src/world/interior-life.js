@@ -9,14 +9,15 @@ const PEOPLE = [
   ['bed1', 'crowd', 'warm', 6.35, -4.02, 0, 0.42, 'idle', { model: 'man2' }], ['eat2', 'crowd', 'canteen', -6.1, -2.22, 0, SEAT, 'talk', { model: 'man4' }], ['load', 'crowd', 'canteen', -9.75, -3.6, -P / 2, 0, 'idle', { model: 'man3' }], ['read', 'crowd', 'corridor', -0.75, -7.35, P, 0, 'idle', { model: 'man4' }],
   ['warm2', 'crowd', 'warm', 5.8, -0.78, P, SEAT, 'idle', { model: 'woman1' }], ['eat3', 'crowd', 'canteen', -9.0, -0.86, P, SEAT, 'idle', { model: 'woman2' }], ['wait', 'crowd', 'corridor', -5.9, -7.95, 0, SEAT, 'idle', { model: 'man2' }],
 ];
+// Name in a dialog -> who that is
+const SPEAKS = [['Moser', 'moser'], ['Jakob', 'jakob'], ['Mitzi', 'mitzi'], ['Reiter', 'warm1']];
 const COUNT = { low: 7, medium: 11, high: 14 }, MOSER_SEAT = [2.35, -0.76];
 const INSIDE_STATES = ['climb', 'place', 'return', 'send2', 'dispatch'];
 
 export function createLife(ctx, { site, people, moserAt }) {
   const { bus, quality } = ctx, W = site.world, room = site.interior, list = PEOPLE.slice(0, COUNT[quality.name] ?? 11), out = site.yaw;
-  let taken = false, mine = false, talking = null, state = 'intro', moser = 'yard', walking = null, warmed = false, back = false;
-  const put = ([id, role, r, x, z, f, seat, action, wish]) => { people?.spawn({ id, role, ...W(x, z), facing: out + f, room: LIGHT[r], ...wish }); if (seat) people?.sit(id, seat); else room.person(id, { x, z }); if (action !== 'idle') people?.setAction(id, action); };
-  list.forEach(put);
+  let me = site.front, taken = false, mine = false, talking = null, state = 'intro', moser = 'yard', walking = null, warmed = false, back = false;
+  list.forEach(([id, role, r, x, z, f, seat, action, wish]) => { people?.spawn({ id, role, ...W(x, z), facing: out + f, room: LIGHT[r], ...wish }); if (seat) people?.sit(id, seat); else room.person(id, { x, z }); if (action !== 'idle') people?.setAction(id, action); });
   function seat(where) { // Frau Moser waits in the warm while the player is on the way
     moser = where; people?.remove('moser'); room.person('moser', null); walking = null;
     if (where === 'bench') { people?.spawn({ id: 'moser', role: 'resident', ...W(...MOSER_SEAT), facing: out + P, room: LIGHT.hall }); people?.sit('moser', SEAT); } else people?.spawn({ id: 'moser', role: 'resident', ...moserAt, facing: out });
@@ -56,6 +57,8 @@ export function createLife(ctx, { site, people, moserAt }) {
   bus.on('player:interact', ({ id }) => (spots[id] ?? yard[id])?.run());
   return {
     moser: () => (moser === 'bench' ? W(MOSER_SEAT[0], -1.5) : moser === 'leaving' ? null : moserAt),
+    /** Eyes of the person who speaks, null if it is a voice on the radio or somebody behind a wall. */
+    speaker(name) { const id = SPEAKS.find(([n]) => name.includes(n))?.[1], e = id && people?.eyes(id); if (!e) return null; const indoors = site.local(e.x, e.z).z < 0; return indoors === site.inside > 0.5 || (state === 'arrival' && Math.hypot(e.x - me.x, e.z - me.z) < 40) ? e : null; },
     outside: () => moser === 'yard', /** For the closing scene: she stands in the yard, or somebody else plays on. */ wait() { if (moser !== 'yard') seat('yard'); }, gone() { people?.remove('moser'); room.person('moser', null); walking = null; moser = 'gone'; }, useStation(v) { station = v; },
     get taken() { return taken; }, resume(v) { taken = !!v; back = true; }, // part of the save
     reset() { taken = false; warmed = false; if (moser !== 'yard') seat('yard'); },
@@ -69,7 +72,7 @@ export function createLife(ctx, { site, people, moserAt }) {
       return best;
     },
     update(p, story) {
-      state = story; const v = site.view, l = site.local(p.x, p.z), away = Math.hypot(l.x, l.z);
+      me = p; state = story; const v = site.view, l = site.local(p.x, p.z), away = Math.hypot(l.x, l.z);
       if (state === 'climb' && away > 45) taken = true; // the dialog already said that the player takes it along
       room.node.visible = ['intro', 'request', 'compose', 'send1', 'advice'].includes(state) || (state === 'climb' && !taken);
       const want = INSIDE_STATES.includes(state); if (want && moser === 'yard' && (back || away > 30 || site.inside > 0.9 && !v.outdoors)) seat('bench'); else if (!want && moser === 'bench') { if (away > 40 || !['arrival'].includes(state)) seat('yard'); else leave(); }

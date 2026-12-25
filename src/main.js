@@ -11,6 +11,7 @@ import { createGuide, createRoomGuide, cityEnv } from './core/guide.js';
 import { inside } from './world/city-data.js';
 import { createHand } from './world/hand.js';
 import { createPlayer } from './core/player.js';
+import { createTalk } from './core/talk.js';
 import { loadTerrain } from './world/terrain.js';
 import { loadCity } from './world/city.js';
 import { createSky } from './world/sky.js';
@@ -80,6 +81,7 @@ async function boot() {
   const look = createLook(ctx, { terrain, city, site, sky });
   const yard = createObstacles(site), player = createPlayer(ctx, { terrain: site.terrain, collide: (p, r) => site.collide(scenery.collide(site.inside > 0.3 ? p : yard.collide(p, r), r), r) }); // houses last: nothing pushes through a wall
   const hand = createHand(ctx, { player, site });
+  const talk = createTalk({ player, camera, bus, speaker: scenery.life.speaker }); // who speaks is in view
   const spots = { ...PLACES, leuchtturm: { ...PLACES.leuchtturm, x: site.front.x, z: site.front.z } }; // where people meet, not the middle of the house
   const start = site.world(0.2, 18.5), begin = () => player.place(start.x, start.z, site.yaw + 0.1);
   begin();
@@ -140,11 +142,11 @@ async function boot() {
     if (reach && !['intro', 'done'].includes(story.state) && !(story.state === 'arrival' && story.told)) return ['moser', story.state === 'arrival' ? 'Frau Moser Bescheid geben' : 'Mit Frau Moser sprechen'];
     if (!nodeUp && ['climb', 'place', 'send2', 'return', 'dispatch'].includes(story.state) && dist(PLACES.kogel) < 30) return ['kogel', 'Node aufstellen'];
     if (!own && fallen.at && dist(fallen.at) < 3.2 && seen(fallen.at) > 0.4) return ['branch', 'Ast wegziehen'];
-    if (outage.on && !outage.asking && dist(site.generator) < 2.6 && seen(site.generator) > 0.3) return ['generator', 'Aggregat prüfen'];
-    return own;
+    if (outage.on && !outage.asking && (own?.[0] === 'yard:power' || (dist(site.generator) < 2.6 && seen(site.generator) > 0.3))) return ['generator', 'Aggregat prüfen'];
+    return outage.on && own?.[0] === 'yard:power' ? null : own; // it does not hum now
   }
   bus.on('player:interact', ({ id }) => { if (id === 'generator') outage.look(); if (id === 'branch') { fallen.pull(); audio.rustle(); bus.emit('toast', { text: 'Der Weg ist wieder frei.' }); } });
-  bus.on('input:action', () => { const f = focus(); if (f) { if (f[0] === 'moser') player.face(scenery.moser()); bus.emit('player:interact', { id: f[0] }); } });
+  bus.on('input:action', () => { const f = focus(); if (f) bus.emit('player:interact', { id: f[0] }); });
   function sense() {
     const n = Object.values(spots).find((p) => dist(p) < 28)?.id ?? null;
     if (n !== near) { near = n; if (n) bus.emit('player:near', { id: n }); }
@@ -189,7 +191,7 @@ async function boot() {
     else if (!playing) { player.update(0); opening.behindTitle(Math.min(0.1, raw), ui.titlePage); }
     if (closing.active) { player.update(0); if (!paused) closing.update(Math.min(0.25, raw)); }
     else if (playing && !paused) {
-      player.update(moving ? 0 : dt); if (!ui.blocked || story.state !== 'done') story.update(moving ? 0 : dt); sense(); findWay(dt); if (!moving) incidents.update(dt, story.state); fallen.update(dt); outage.update(dt); site.setPower(outage.level);
+      talk.update(moving ? 0 : dt); player.update(moving ? 0 : dt); if (!ui.blocked || story.state !== 'done') story.update(moving ? 0 : dt); sense(); findWay(dt); if (!moving) incidents.update(dt, story.state); fallen.update(dt); outage.update(dt); site.setPower(outage.level);
       if ((saveIn -= dt) < 0) { saveIn = 5; save(); }
     }
     if (!paused) weather.update(dt, playing); showTemp(); scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos);
