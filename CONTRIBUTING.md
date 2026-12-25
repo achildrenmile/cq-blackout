@@ -27,6 +27,7 @@ Stimmt etwas nicht, das im Spiel gesagt oder gerechnet wird? Schreib dazu, wie e
 2. `npm install`, `npm run dev`, vor dem Pull Request `npm test`. Wie alles zusammenhängt, steht in [docs/architecture.md](docs/architecture.md).
 3. Code, Kommentare und Commits sind auf Englisch, die Texte im Spiel auf Deutsch.
 4. Bilder, Modelle und Ton nur, wenn sie von dir sind oder ihre Lizenz die Weitergabe erlaubt. Quelle und Lizenz gehören in [docs/assets.md](docs/assets.md).
+5. Jeder Pull Request wird automatisch getestet. Sobald er in `main` übernommen ist, geht die neue Version von selbst live.
 
 ## Was im Spiel gilt
 
@@ -48,6 +49,7 @@ The game wants to get people excited about radio and show what radio can do, for
 - **Ideas:** stories for the next days, radio modes, places, people: [send an idea](https://github.com/achildrenmile/cq-blackout/issues/new?template=idee.yml). We read everything but cannot build everything.
 - **Radio facts:** tell us what is wrong, how it should be, and your source.
 - **Code and assets:** open an issue first for bigger changes, run `npm test` before a pull request, write code and commits in English and game text in German. Only add assets you made or whose licence allows it, and list them in `docs/assets.md`.
+- **Going live:** every pull request is tested automatically. Once it is merged into `main`, the new version goes live by itself.
 - **Rules of the game world:** everything is invented (no real people, clubs, callsigns or logos), help arrives, no gore, suitable from about age 12, facts must be right.
 
 Issues are public, so please leave out personal data. Contributions are licensed under the [MIT License](LICENSE).
