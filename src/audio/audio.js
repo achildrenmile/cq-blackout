@@ -521,6 +521,13 @@ export function createAudio(opts = {}) {
     /** A branch dragged over the ground. */
     rustle() { if (!running()) return; for (let i = 0; i < 6; i++) burst(ctx.currentTime + i * 0.2 + rand(0, 0.06), { type: 'highpass', frequency: rand(1500, 2800), Q: 0.5, level: 0.14, attack: 0.05, decay: 0.2 }); },
 
+    /** The node goes up: three legs snap open, the mast slides out and locks. */
+    mast() {
+      if (!running()) return; const t = ctx.currentTime, clack = (at, f, l) => { burst(t + at, { frequency: f, Q: 5, level: l, attack: 0.001, decay: 0.05 }); burst(t + at, { type: 'lowpass', frequency: 300, Q: 1, level: l * 0.6, attack: 0.002, decay: 0.07 }); };
+      for (const [at, f, l] of [[0.25, 1900, 0.4], [0.5, 2200, 0.35], [0.78, 1700, 0.45], [2.62, 1300, 0.6], [2.7, 2500, 0.3]]) clack(at, f, l);
+      for (let i = 0; i < 9; i++) burst(t + 0.95 + i * 0.18, { frequency: 900 + i * 130, Q: 3, level: 0.07, attack: 0.05, decay: 0.16 });
+    },
+
     /** Knuckles on a wooden front door. */
     knock() {
       if (!running()) return;

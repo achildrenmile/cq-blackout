@@ -5,7 +5,7 @@ const BOXES = [[-4.5, 13, 1.0, 0.15], [-2.1, 13, 1.0, 0.15], [2.5, 13, 1.0, 0.15
 export function createObstacles(site) {
   const posts = POSTS.map(([x, z]) => site.world(x, z)), ux = Math.cos(site.yaw), uz = -Math.sin(site.yaw), boxes = BOXES.map(([x, z, a, b]) => ({ ...site.world(x, z), a, b }));
   const m = site.world(0, 0), local = (p) => { const dx = p.x - m.x, dz = p.z - m.z; return { x: dx * ux + dz * uz, z: -dx * uz + dz * ux }; };
-  const free = (x) => !BOXES.slice(0, 4).some(([bx]) => Math.abs(x - bx) < 1.7);
+  const free = (x) => !BOXES.slice(0, 4).some(([bx]) => Math.abs(x - bx) < 1.5);
   /** Straight way from a to b, or the gap in the barriers if they are in between. */
   const gate = (a, b) => {
     const p = local(a), q = local(b); if ((p.z - 13) * (q.z - 13) >= 0 || Math.abs(p.z - 13) < 0.8) return b;

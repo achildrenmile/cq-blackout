@@ -43,7 +43,9 @@ export function createUI(bus, options = {}) {
     tool('log', 'Funktagebuch', 'L', () => toggle('log')), tool('map', 'Karte', 'M', () => toggle('map')), tool('menu', 'Menü', 'Esc', () => setPause(true)));
   const promptText = h('span');
   const prompt = h('p', { class: 'prompt', hidden: true }, h('kbd', {}, 'E'), promptText);
-  const toasts = h('div', { class: 'toasts', role: 'status' });
+  // What somebody says while the player walks on; stays as long as the voice speaks. Bars: how well Gerti is heard.
+  const asideName = h('span'), asideText = h('span'), heard = h('i', { class: 'heard', 'aria-hidden': 'true' }, ...Array.from({ length: 5 }, () => h('i'))), aside = h('p', { class: 'toast aside', hidden: true }, h('small', {}, asideName, heard), asideText);
+  const toasts = h('div', { class: 'toasts', role: 'status' }, aside);
   const knob = h('i');
   const stick = h('div', { class: 'stick', 'aria-hidden': 'true' }, knob);
   const actionBtn = h('button', { class: 'action', type: 'button', 'aria-label': 'Aktion' }, h('span', {}, 'Aktion'));
@@ -322,7 +324,7 @@ export function createUI(bus, options = {}) {
   function clearGame() {
     if (st.cinema) showCinema(false);
     Object.assign(st, { story: null, open: null, end: false, pause: false, target: null, way: null, node: null, needed: false, radio: null });
-    toasts.replaceChildren();
+    toasts.replaceChildren(aside); aside.hidden = true;
     logList.replaceChildren();
     logEmpty.hidden = false;
     objective.hidden = true;
@@ -450,7 +452,7 @@ export function createUI(bus, options = {}) {
   function toast(text) {
     const t = h('p', { class: 'toast' }, text);
     toasts.append(t);
-    while (toasts.children.length > 2) toasts.firstElementChild.remove();
+    while (toasts.children.length > 3) aside.nextElementSibling.remove();
     setTimeout(() => t.remove(), 4200);
   }
   function setBattery(v) {
@@ -566,6 +568,8 @@ export function createUI(bus, options = {}) {
     logList.append(h('li', {}, h('time', {}, e.time), h('div', {}, h('b', {}, `${e.from} an ${e.to}`), h('p', {}, e.text)), h('span', { class: 'state' }, e.status)));
   });
   on('toast', (t) => toast(t.text));
+  on('aside', (a) => { aside.hidden = !a.text; if (!a.text) return; asideName.textContent = a.speaker ?? ''; asideText.textContent = a.text; aside.classList.toggle('told', !a.speaker); heard.hidden = !a.signal; });
+  on('aside:signal', ({ quality }) => { [...heard.children].forEach((b, i) => b.classList.toggle('on', i < Math.max(1, Math.round(quality * 5)))); });
   on('clock', (c) => { clock.textContent = c.text; });
   on('temperature', (t) => { temp.textContent = t.text; temp.title = t.label; temp.setAttribute('aria-label', `${t.label}, ${t.text}`); });
   on('prompt', (p) => { if (p?.id === 'kogel' && st.devTouch && st.radioOpen) toggleRadio(false); // the button lies under the radio
