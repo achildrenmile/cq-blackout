@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { createRng } from './core/rng.js';
 import { createBus } from './core/bus.js';
-import { climate, setClimate } from './core/climate.js';
+import { report } from './story/seasons.js';
+import { LIVE, climate, setClimate } from './core/climate.js';
+import { air, createWeather } from './core/weather.js';
 import { dress } from './story/seasons.js';
 import { LEVELS, pickQuality } from './core/quality.js';
 import { createGuide, createRoomGuide, cityEnv } from './core/guide.js';
@@ -37,7 +39,7 @@ const prefs = store.get('settings') ?? {};
 if (!params.has('q') && LEVELS[prefs.quality]) params.set('q', prefs.quality);
 setClimate(params.get('season') ?? prefs.season, params.get('weather') ?? prefs.weather);
 const LINES = voiceLines({ ...day1, TALK, DOORS }); // all sentences, before the ones for the season are picked
-dress({ dialogs: day1.DIALOGS, requests: day1.REQUESTS, TALK, DOORS }, climate.season);
+dress({ dialogs: day1.DIALOGS, requests: day1.REQUESTS, summary: day1.SUMMARY, TALK, DOORS }, climate.season);
 const quality = pickQuality(params), bus = createBus(), saved = store.get('save');
 let routeOnMap = () => null;
 const ui = createUI(bus, { path: () => routeOnMap(), quality: quality.name, muted: !!prefs.muted, music: prefs.music !== false, season: climate.season, weather: climate.weather, canContinue: !!saved?.story });
@@ -55,7 +57,7 @@ async function boot() {
   addEventListener('resize', resize); resize();
 
   mark('start');
-  const sky = createSky(ctx), terrain = await loadTerrain(ctx); ui.setLoading(0.15);
+  const weather = createWeather({ onChange: (e) => bus.emit('weather', e) }), sky = createSky(ctx), terrain = await loadTerrain(ctx); ui.setLoading(0.15);
   mark('terrain');
   const city = await loadCity(ctx, terrain); ui.setLoading(0.35);
   mark('city');
@@ -85,7 +87,7 @@ async function boot() {
   bus.on('node:placed', ({ x, z, yaw = player.yaw }) => { net.addNode({ id: 'kreuzbergl', x, z, h: 3, modes: ['mesh'] }); site.placeNode(x + 2.1 * -Math.sin(yaw), z + 2.1 * -Math.cos(yaw)); nodeUp = net.route('leuchtturm', 'leitstelle', 'mesh').ok; });
   bus.on('ui:start', ({ continue: resume }) => {
     audio.unlock(); playing = true; reset(); const s = resume && store.get('save');
-    scenery.life.resume(s?.taken); if (s?.player) player.place(s.player.x, s.player.z, s.player.yaw); else begin();
+    scenery.life.resume(s?.taken); if (climate.weather === LIVE && s?.weather) weather.settle(s.weather); if (s?.player) player.place(s.player.x, s.player.z, s.player.yaw); else begin();
     music.reset();
     if (s && story.restore(s.story)) return;
     playing = false; opening.start().then(() => { playing = true; begin(); story.start(); });
@@ -101,7 +103,9 @@ async function boot() {
   bus.on('help:arrived', ({ requestId, restored }) => { const v = requestId === 'insulin' && !restored && scenery.cars?.position('insulin'); if (v) player.face(v); }); // see who is there
   bus.on('player:step', () => audio.step(site.inside > 0.4 || terrain.coverAt(player.pos.x, player.pos.z) === 5 ? 'asphalt' : climate.snow ? 'snow' : 'grass'));
   bus.on('weather:thunder', ({ delay }) => { if (playing || opening.active) audio.thunder(delay); });
-  const save = () => { if (playing && !['intro', 'done'].includes(story.state)) store.set('save', { story: story.snapshot(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, taken: scenery.life.taken }); };
+  bus.on('weather', (e) => { const text = playing && report(e, climate.season, dist(PLACES.kreuzbergl) < 60); if (text) bus.emit('toast', { text }); });
+  let shown = null; const showTemp = () => { const text = `${String(weather.temperature).replace('-', '−')} °C`; if (text !== shown) { shown = text; bus.emit('temperature', { text, label: weather.label }); } };
+  const save = () => { if (playing && !['intro', 'done'].includes(story.state)) store.set('save', { story: story.snapshot(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, taken: scenery.life.taken, weather: weather.state }); };
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); save(); });
   canvas.addEventListener('webglcontextrestored', () => location.reload()); // the save brings the player back
   addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
@@ -162,8 +166,8 @@ async function boot() {
       player.update(moving ? 0 : dt); if (!ui.blocked || story.state !== 'done') story.update(moving ? 0 : dt); sense(); findWay(dt);
       if ((saveIn -= dt) < 0) { saveIn = 5; save(); }
     }
-    scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos);
-    const g = dist(site.front), hush = site.inside; if (playing) music.update(paused ? 0 : dt, story.state, { outdoors: hush < 0.3, quiet: !audio.speaking && !paused }); const air = { rain: climate.rain ? (climate.storm ? 1 : 0.7) : 0, crickets: climate.season === 'summer' && !climate.rain ? 1 : 0 }, gale = climate.storm ? 1.6 : 1; audio.ambience(opening.active ? { ...air, ...opening.ambience } : { ...air, generator: Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: gale * (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
+    if (!paused) weather.update(dt, playing); showTemp(); scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos);
+    const g = dist(site.front), hush = site.inside; if (playing) music.update(paused ? 0 : dt, story.state, { outdoors: hush < 0.3, quiet: !audio.speaking && !paused }); const sound = { rain: climate.snow ? 0 : air.fall, crickets: climate.season === 'summer' ? Math.max(0, 1 - air.fall * 4) * (1 - 0.7 * air.wind) : 0 }, gale = 0.55 + 1.1 * air.wind; audio.ambience(opening.active ? { ...sound, ...opening.ambience } : { ...sound, generator: Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: gale * (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
     ui.update({ player: { x: player.pos.x, z: player.pos.z, heading: -player.yaw }, way, marker: pin() });
     renderer.info.reset(); renderer.clear(); sky.renderBack(renderer); renderer.render(scene, camera);
     frames++; if (now - since > 1000) { fps = (frames * 1000) / (now - since); frames = 0; since = now; slow = fps < 27 ? slow + 1 : 0; if (slow > 3 && ratio > 0.7 && !document.hidden) { ratio = Math.max(0.7, ratio * 0.85); renderer.setPixelRatio(ratio); resize(); slow = 0; } }
@@ -172,6 +176,6 @@ async function boot() {
   mark('shaders');
   if (params.has('cam')) { const [x, z, yaw, pitch, up] = params.get('cam').split(',').map(Number); player.place(x, z, yaw); bus.emit('input:look', { dx: 0, dy: -(pitch || 0) / 0.0024 }); player.pos.y += (up || 1.7) - 1.7; }
   renderer.setAnimationLoop(frame); ui.setLoading(1); mark('ready'); music.preload().then(() => voice.preload());
-  if (params.has('test')) window.__cq = { ready: true, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, climate, flash: () => sky.flash, get stats() { const r = renderer.info.render; return { fps: +fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
+  if (params.has('test')) window.__cq = { ready: true, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, climate, weather, air, flash: () => sky.flash, get stats() { const r = renderer.info.render; return { fps: +fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
 }
 boot().catch((e) => { console.error(e); ui.setLoading(0, 'Das Spiel konnte nicht geladen werden. Der Browser braucht WebGL 2 und eine Verbindung.'); });

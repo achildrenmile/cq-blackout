@@ -9,7 +9,30 @@ export const SWAPS = [
   { except: ['winter'], from: 'Wir sitzen alle in der Küche, da ist es warm. Alles in Ordnung!', to: 'Wir sitzen alle in der Küche und spielen Karten. Alles in Ordnung!' },
   { except: ['winter', 'spring', 'autumn'], from: 'Bei uns im Sonnwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen.', to: 'Bei uns im Sonnwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen.' },
   { except: ['winter', 'spring', 'autumn'], from: 'Es ist kalt drin, sie sollen heute noch heraus', to: 'Es ist heiß drin, sie sollen heute noch heraus' },
+  // Summer: nobody asks for blankets, but for water.
+  { except: ['winter', 'spring', 'autumn'], from: 'Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten zwanzig Decken hierher.', to: 'Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten zwanzig Kisten Trinkwasser hierher.' },
+  { except: ['winter', 'spring', 'autumn'], from: 'Decken sind eingeteilt. Zwanzig Stück gehen mit dem nächsten Fahrzeug zum Leuchtturm Mitte.', to: 'Das Trinkwasser ist eingeteilt. Zwanzig Kisten gehen mit dem nächsten Fahrzeug zum Leuchtturm Mitte.' },
+  { except: ['winter', 'spring', 'autumn'], from: 'Zwanzig Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut.', to: 'Zwanzig Kisten, ich hab nachgezählt. Die Kleinen haben gleich beim Tragen geholfen.' },
+  { except: ['winter', 'spring', 'autumn'], from: 'Danke fürs Nachschauen! Wir haben genug Decken.', to: 'Danke fürs Nachschauen! Wir haben genug Wasser.' },
+  { except: ['winter', 'spring', 'autumn'], from: 'Heute Abend noch. Bis morgen warten geht nicht.', to: 'So schnell wie möglich. Bis morgen warten geht nicht.' },
+  { except: ['winter', 'spring', 'autumn'], from: 'Decken für den Leuchtturm', to: 'Trinkwasser für den Leuchtturm' },
+  { except: ['winter', 'spring', 'autumn'], from: 'Decken', to: 'Trinkwasser' },
+  { except: ['winter', 'spring', 'autumn'], from: 'Heizgerät', to: 'Kühlgerät' },
+  { except: ['winter', 'spring', 'autumn'], from: '20 Decken', to: '20 Kisten Trinkwasser' },
+  { except: ['winter', 'spring', 'autumn'], from: 'Dringend, noch am Abend', to: 'Dringend, so schnell wie möglich' },
+  { except: ['winter', 'spring', 'autumn'], from: 'Er braucht es noch heute Abend', to: 'Er braucht es so schnell wie möglich' },
+  { except: ['winter', 'spring', 'autumn'], from: 'Im Leuchtturm Mitte schlafen heute alle unter warmen Decken.', to: 'Im Leuchtturm Mitte haben heute Nacht alle genug zu trinken.' },
 ];
+
+/** What Gerti says on the radio when the weather turns. `hill`: the player stands on the Kreuzbergl. */
+export function report({ from, to }, season, hill) {
+  if (to === 'storm') return hill ? 'Gerti: „Gewitter! Eine Antenne am Berg zieht den Blitz an. Stell den Node hin und geh gleich hinunter.“' : 'Gerti: „Im Westen blitzt es. Das Gewitter kommt zu uns herein.“';
+  if (from === 'storm') return 'Gerti: „Das Ärgste vom Gewitter ist durch.“';
+  if (to === 'heavy') return 'Gerti: „Jetzt schneit es richtig. Pass auf Äste auf, der Schnee ist schwer.“';
+  if (to === 'fog') return 'Gerti: „Der Nebel zieht ein. Bleib auf dem Weg.“';
+  if (to === 'wet' && from !== 'heavy') return season === 'winter' ? 'Gerti: „Es fängt zu schneien an. Dem Funk macht das nichts.“' : 'Gerti: „Es fängt zu regnen an. Dem Funk macht das nichts.“';
+  return null;
+}
 
 /** Replaces the winter sentences inside plain data (objects and lists), in place. */
 export function dress(data, season) {

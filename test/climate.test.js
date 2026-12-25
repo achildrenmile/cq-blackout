@@ -1,37 +1,60 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SEASONS, WEATHER, blackoutTime, climate, setClimate, weatherLabel } from '../src/core/climate.js';
-import { SWAPS, dress } from '../src/story/seasons.js';
+import { LIVE, SEASONS, STATES, WEATHER, blackoutTime, climate, setClimate, weatherChoices } from '../src/core/climate.js';
+import { air, createWeather, wetness } from '../src/core/weather.js';
+import { SWAPS, dress, report } from '../src/story/seasons.js';
 import * as day1 from '../src/story/day1-content.js';
 import { DOORS, TALK } from '../src/world/talk.js';
 import { voiceLines } from '../src/audio/voice-lines.js';
+import { createRng } from '../src/core/rng.js';
 
-test('unknown choices fall back to snowfall in winter', () => {
-  setClimate('monsoon', undefined);
-  assert.deepEqual([climate.season, climate.weather, climate.snow, climate.rain], ['winter', 'wet', true, false]);
-  assert.equal(blackoutTime(), '16:35');
+test('unknown and impossible choices fall back to changing weather', () => {
+  setClimate('monsoon', undefined); assert.deepEqual([climate.season, climate.weather, climate.snow], ['winter', LIVE, true]); assert.equal(blackoutTime(), '16:35');
+  for (const [s, w] of [['summer', 'fog'], ['winter', 'storm'], ['summer', 'heavy'], ['spring', 'cloudy'], ['autumn', 'toString']]) assert.equal(setClimate(s, w).weather, LIVE, `${s} ${w}`);
+  assert.equal(setClimate('toString').season, 'winter');
 });
 
-test('it rains or snows, never both', () => {
-  for (const s of Object.keys(SEASONS)) for (const w of Object.keys(WEATHER)) {
-    const c = setClimate(s, w);
-    assert.ok(!(c.rain && c.snow));
-    assert.equal(c.snow, s === 'winter');
-    assert.ok(weatherLabel(w, s));
+test('only weather that occurs in Klagenfurt', () => {
+  const has = (s) => Object.keys(WEATHER[s]);
+  assert.ok(!has('summer').includes('fog')); assert.ok(!has('winter').includes('storm')); assert.ok(has('autumn').includes('fog'));
+  for (const s of Object.keys(SEASONS)) {
+    if (s !== 'winter') assert.ok(!has(s).includes('heavy'));
+    for (const [id, w] of Object.entries(WEATHER[s])) { assert.ok(STATES[id]); for (const n of Object.keys(w.next)) assert.ok(WEATHER[s][n], `${s}: ${id} -> ${n}`); assert.equal(w.temp > 1, s !== 'winter', `${s} ${id}`); }
+    assert.equal(weatherChoices(s)[0][0], LIVE);
+  }
+});
+
+test('changing weather visits storms, moves smoothly and follows the temperature', () => {
+  for (const s of Object.keys(SEASONS)) {
+    setClimate(s, LIVE); const seen = new Set(), w = createWeather({ random: createRng(5), onChange: (e) => seen.add(e.to) }); seen.add(w.state); let last = { ...air };
+    for (let i = 0; i < 4 * 3600 * 2; i++) { w.update(0.5); for (const k of ['cloud', 'fall', 'fog', 'wind', 'wet']) { assert.ok(air[k] >= 0 && air[k] <= 1); assert.ok(Math.abs(air[k] - last[k]) < 0.03, `${s} ${k} jumps`); } assert.ok(Math.abs(air.temp - last.temp) < 0.3); last = { ...air }; }
+    assert.deepEqual([...seen].sort(), Object.keys(WEATHER[s]).sort(), s);
+    if (s === 'winter') assert.equal(wetness.value, 0);
   }
   setClimate();
 });
 
-const all = () => structuredClone({ dialogs: day1.DIALOGS, requests: day1.REQUESTS, TALK, DOORS });
+test('chosen weather stays, and nothing turns while the game waits', () => {
+  setClimate('summer', 'storm'); let w = createWeather({ random: createRng(1) }); for (let i = 0; i < 4000; i++) w.update(0.5); assert.equal(w.state, 'storm'); assert.equal(w.temperature, 16);
+  setClimate('summer', LIVE); w = createWeather({ random: createRng(1) }); const s = w.state; for (let i = 0; i < 4000; i++) w.update(0.5, false); assert.equal(w.state, s); setClimate();
+});
+
+test('Gerti warns on the hill', () => {
+  assert.match(report({ from: 'cloudy', to: 'storm' }, 'summer', true), /hinunter/); assert.doesNotMatch(report({ from: 'cloudy', to: 'storm' }, 'summer', false), /hinunter/);
+  assert.equal(report({ from: 'clear', to: 'cloudy' }, 'summer'), null);
+});
+
+const all = () => structuredClone({ dialogs: day1.DIALOGS, requests: day1.REQUESTS, summary: day1.SUMMARY, TALK, DOORS });
 const texts = (o) => (typeof o === 'string' ? [o] : o && typeof o === 'object' ? Object.values(o).flatMap(texts) : []);
 
-test('every winter sentence still exists and is replaced outside winter', () => {
+test('every winter sentence still exists and is replaced in its seasons', () => {
   const base = texts(all());
   for (const s of SWAPS) assert.ok(base.includes(s.from), s.from);
   for (const season of Object.keys(SEASONS)) {
     const data = all(); dress(data, season); const now = texts(data);
     for (const s of SWAPS) assert.equal(now.includes(s.from), s.except.includes(season), `${season}: ${s.from}`);
   }
+  const summer = all(); dress(summer, 'summer'); for (const t of texts(summer)) assert.doesNotMatch(t, /Decke|durchgefroren|acht Grad|glatt/);
 });
 
 test('every sentence that can be spoken in any season has a line with its voice', () => {
@@ -39,6 +62,8 @@ test('every sentence that can be spoken in any season has a line with its voice'
   for (const season of Object.keys(SEASONS)) {
     const data = all(); dress(data, season);
     for (const d of Object.values(data.dialogs)) for (const text of d.lines ?? []) assert.ok(known.has(text), `${season}: ${text}`);
+    for (const r of Object.values(data.requests)) for (const q of r.questions ?? []) for (const text of q.lines) assert.ok(known.has(text), `${season}: ${text}`);
     for (const text of texts(data.TALK)) assert.ok(known.has(text), `${season}: ${text}`);
+    for (const d of data.DOORS) if (d.voice) assert.ok(known.has(d.text), `${season}: ${d.text}`);
   }
 });

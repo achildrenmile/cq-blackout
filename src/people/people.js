@@ -2,6 +2,8 @@
 // One skinned mesh, one atlas texture and one draw call per person; all levels of detail share the vertex buffers.
 import * as THREE from 'three';
 import { unpack, loadBitmap } from './pack.js';
+import { climate } from '../core/climate.js';
+import { WEAR, repaint, slim, undress } from './wardrobe.js';
 
 const BASE = `${import.meta.env?.BASE_URL ?? '/'}models/people/`;
 const ROLES = {
@@ -37,12 +39,15 @@ export function createPeople(ctx, terrain) {
   function loadModel(name) {
     if (models.has(name)) return models.get(name);
     const small = q().name === 'low' && !SHARP.has(name);
-    const p = Promise.all([animReady, fetch(`${BASE}${name}.bin`).then(unpack), loadBitmap(`${BASE}${name}.webp`, small ? 512 : 0)]).then(([, pack, image]) => {
+    const p = Promise.all([animReady, fetch(`${BASE}${name}.bin`).then(unpack), loadBitmap(`${BASE}${name}.webp`, small ? 512 : 0)]).then(async ([, pack, winter]) => {
       const { head, view } = pack; const n = head.verts;
       const p16 = view(Int16Array, n * 3); const uv = view(Uint16Array, n * 2);
-      const idx = head.lods.map((l) => view(Uint16Array, l));
+      const lods = head.lods.map((l) => view(Uint16Array, l)); const wear = WEAR[climate.season];
       const nor = view(Int8Array, n * 3); const si = view(Uint8Array, n * 4); const sw = view(Uint8Array, n * 4);
       const pos = Float32Array.from(p16, (v) => v * 1e-4);
+      const idx = climate.snow ? lods : lods.map((ix) => undress(ix, uv, wear));
+      const image = climate.snow ? winter : await repaint(name, wear, winter, { uv, si, sw, index: idx[0], bones: anims.bones });
+      if (!climate.snow) slim(name, wear, { pos, nor, si, sw, uv, bones: anims.bones, pelvisY: head.bindP[1] });
       const attrs = {
         position: new THREE.BufferAttribute(pos, 3), uv: new THREE.BufferAttribute(uv, 2, true), normal: new THREE.BufferAttribute(padded(nor), 4, true),
         skinIndex: new THREE.BufferAttribute(si, 4), skinWeight: new THREE.BufferAttribute(sw, 4, true),
@@ -73,7 +78,7 @@ export function createPeople(ctx, terrain) {
     m.onBeforeCompile = (s) => {
       s.uniforms.uTint = u; s.uniforms.uRoom = { value: new THREE.Vector3(...(room ?? [0, 0, 0])) };
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uTint, uRoom;')
-        .replace('#include <map_fragment>', '#include <map_fragment>\n if (vMapUv.y > 0.5) diffuseColor.rgb *= uTint;')
+        .replace('#include <map_fragment>', '#include <map_fragment>\n if (vMapUv.y > 0.5 && diffuseColor.a > 0.9) diffuseColor.rgb *= uTint;')
         .replace('#include <opaque_fragment>', 'const vec3 LW = vec3(0.3, 0.59, 0.11); float lit = max(1e-4, dot(outgoingLight, LW) / max(0.02, dot(diffuseColor.rgb, LW))); float over = max(0.0, lit - 0.4); outgoingLight *= (min(lit, 0.4) + over / (1.0 + over * 1.6)) / lit;\n if (uRoom.x > 0.0) { vec3 up = viewMatrix[1].xyz, N = normalize(normal); outgoingLight = diffuseColor.rgb * uRoom * (0.62 + 0.42 * dot(N, up) + 0.18 * max(N.z, 0.0)); }\n#include <opaque_fragment>');
     };
     m.customProgramCacheKey = () => 'cq-person';

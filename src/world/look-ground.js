@@ -2,12 +2,13 @@ import * as THREE from 'three';
 import { createRng } from '../core/rng.js';
 import { approach } from './routes.js';
 import { climate } from '../core/climate.js';
+import { wetness } from '../core/weather.js';
 import { lookTexture } from './look-materials.js';
 // Snow, slush and tracks: one GLSL library for terrain and roads, and a painted map of the yard in front of the Leuchtturm.
 const blank = new THREE.DataTexture(new Uint8Array([128, 0, 0, 255]), 1, 1); blank.needsUpdate = true;
 const uniforms = { gYard: { value: blank }, gRect: { value: new THREE.Vector4(0, 0, 0, 1) } };
 export function groundUniforms(s) {
-  Object.assign(s.uniforms, uniforms, { gTrod: { value: lookTexture('trod') }, gTracks: { value: lookTexture('tracks') }, gSnow: { value: lookTexture('snow') }, gAsphalt: { value: lookTexture('asphalt') } });
+  Object.assign(s.uniforms, uniforms, { gWet: wetness, gTrod: { value: lookTexture('trod') }, gTracks: { value: lookTexture('tracks') }, gSnow: { value: lookTexture('snow') }, gAsphalt: { value: lookTexture('asphalt') } });
 }
 // Without snow: grass that is worn to earth where people walk. Same inputs and outputs as snowAt.
 const GRASS = { spring: ['0.085, 0.150, 0.040', '0.130, 0.170, 0.060'], summer: ['0.075, 0.115, 0.035', '0.170, 0.155, 0.070'], autumn: ['0.095, 0.100, 0.040', '0.190, 0.120, 0.045'] };
@@ -19,11 +20,11 @@ const soil = () => { const [a, b] = GRASS[climate.season]; return `void snowAt(v
   ${climate.season === 'autumn' ? 'float leaf = step(0.80, vnoise(p * 9.0) * 0.6 + vnoise(p * 1.1) * 0.5) * (1.0 - far); green = mix(green, mix(vec3(0.33, 0.15, 0.04), vec3(0.36, 0.26, 0.06), hash21(floor(p * 9.0))), leaf * 0.8);' : ''}
   vec3 earth = vec3(0.150, 0.125, 0.095) * (0.55 + 0.9 * as.b); float worn = smoothstep(0.45, 0.80, wear + (g.b - 0.5) * 0.5);
   gCol = mix(green, earth, worn) * 1.25; gSlope = mix(slopeOf(g) * 0.8 + vec2(blade - 0.5) * 0.5, slopeOf(as) * 0.6 + slopeOf(c) * 0.5, worn);
-  gRough = ${climate.rain ? 'mix(0.70, mix(0.18, 0.60, smoothstep(0.35, 0.6, c.b)), worn)' : '0.97'};
+  gRough = mix(0.97, mix(0.70, mix(0.18, 0.60, smoothstep(0.35, 0.6, c.b)), worn), gWet);
 }`; };
 export const groundGLSL = (low) => `
 ${low ? '#define LOOK_LOW' : ''}
-uniform sampler2D gTrod, gTracks, gSnow, gAsphalt, gYard; uniform vec4 gRect;
+uniform float gWet; uniform sampler2D gTrod, gTracks, gSnow, gAsphalt, gYard; uniform vec4 gRect;
 vec3 gCol = vec3(0.0); vec2 gSlope = vec2(0.0); float gRough = 0.95; vec4 gY = vec4(0.5, 0.0, 0.0, 1.0);
 const mat2 R1 = mat2(0.829, 0.559, -0.559, 0.829), R2 = mat2(0.342, -0.940, 0.940, 0.342);
 vec2 slopeOf(vec3 t){ return t.xy * 2.0 - 1.0; }
@@ -55,7 +56,7 @@ void yardAt(vec2 p, float hard){ // painted map: height, dirt, bare ground, occl
   gCol = mix(gCol, vec3(0.235, 0.215, 0.19) * (0.6 + 0.8 * edge), t.g * smoothstep(0.25, 0.75, t.g + (edge - 0.5) * 0.9) * 0.8);
   float bk = t.b + (edge - 0.5) * 0.55, bare = smoothstep(0.44, 0.60, bk); gCol = mix(gCol, vec3(0.24, 0.23, 0.215) * (0.6 + 0.7 * edge), smoothstep(0.18, 0.44, bk) * 0.75); gRough = mix(gRough, 0.6, smoothstep(0.18, 0.44, bk)); gCol = mix(gCol, vec3(0.085, 0.085, 0.09) * (0.4 + 1.2 * as.b), bare);
   gSlope = mix(gSlope, slopeOf(as) * 0.8, bare); gRough = mix(gRough, 0.42 + 0.3 * edge, bare);
-  ${climate.snow ? '' : `gRough = mix(gRough, ${climate.rain ? 'mix(0.12, 0.45, smoothstep(0.35, 0.6, vnoise(p * 0.8) + (edge - 0.5) * 0.3))' : '0.82'}, bare);`}
+  ${climate.snow ? '' : `gRough = mix(gRough, mix(0.82, mix(0.12, 0.45, smoothstep(0.35, 0.6, vnoise(p * 0.8) + (edge - 0.5) * 0.3)), gWet), bare);`}
   gCol *= t.a;
 }
 float glitter(vec2 p, vec3 v, float dist){ vec2 c = floor(p * 120.0); float r = hash21(c), q = fract(r * 7.31 + dot(v, vec3(3.1, 5.7, 4.3)) * 2.6); return step(0.95, r) * smoothstep(0.93, 1.0, q) * (1.0 - smoothstep(1.5, 6.0, dist)); }
@@ -85,7 +86,7 @@ export function createYard(ctx, { city, site }) {
   for (const s of spots.slice(0, 11)) { blob(D, s, 2.2, 90, .5); for (let i = 0; i < 26; i++) { const a = r() * 6.28, d = r() ** .7 * 1.8; print(s.x + Math.cos(a) * d, s.z + Math.sin(a) * d, r() * 6.28, r() < .5); } }
   for (let i = 0; i < 74; i++) { const a = spots[r() * spots.length | 0], b = spots[r() * spots.length | 0]; if (a !== b) trail({ x: a.x + (r() - .5) * 2, z: a.z + (r() - .5) * 2 }, { x: b.x + (r() - .5) * 2, z: b.z + (r() - .5) * 2 }); }
   // Fire barrel melts the snow; soft occlusion under everything that stands here
-  const barrel = W(4.2, 8.2); blob(B, barrel, 1.5, 255, 1); blob(D, barrel, 2.1, 255, .8);
+  const barrel = W(4.2, 8.2); if (climate.season !== 'summer') blob(B, barrel, 1.5, 255, 1); if (climate.season !== 'summer') blob(D, barrel, 2.1, 255, .8);
   for (const [x, z, rad, a] of [[4.2, 8.2, .8, .8], [9.5, 5, 1.9, .75], [9.0, 5, 1.6, .6], [-10.4, 6.9, 1.2, .5], [-9, 6.9, 1.4, .5], [-7.6, 6.9, 1.2, .5], [-10.4, 5.3, 1.1, .7], [-8, 5.3, 1.0, .6], [11.1, 5, .6, .5]]) blob(O, W(x, z), rad, 0, a);
   for (let i = 0; i < 4; i++) for (const s of [-.9, .9]) { const x = -4.5 + i * 2.4 + (i > 1 ? 2.2 : 0) + s; blob(O, W(x, 13), .42, 0, .7); }
   const [h, d, b, o] = [H, D, B, O].map((g) => g.getImageData(0, 0, N, N).data), px = new Uint8Array(N * N * 4); for (let i = 0; i < px.length; i += 4) { px[i] = h[i]; px[i + 1] = d[i]; px[i + 2] = b[i]; px[i + 3] = o[i]; }

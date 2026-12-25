@@ -1,3 +1,4 @@
+import { climate } from '../core/climate.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -42,7 +43,7 @@ export function createSite(ctx, terrain, city) {
   const cloth = new THREE.Mesh(roof, surface('cloth', { color: '#a8a28f', snow: .85, tile: .5, side: THREE.DoubleSide, flatShading: true, emissive: '#ffb36b', emissiveIntensity: .05 })); cloth.castShadow = true; g.add(cloth);
   parts.push(box(3.6, .07, .8, tx, ty + .78, tz + .4, '#8a6b4a')); for (const x of [-1.6, 1.6]) parts.push(box(.06, .78, .7, tx + x, ty + .39, tz + .4, '#4a4e53'));
   for (let i = 0; i < 9; i++) parts.push(box(.42, .28, .34, tx - 1.9 + (i % 3) * .5, ty + .14 + (i / 3 | 0) * .29, tz - 1.2, ['#87643f', '#7a5a39', '#94724b'][i % 3]));
-  for (let i = 0; i < 6; i++) parts.push(box(.55, .10, .42, tx + .6 + (i % 2) * .62, ty + .06 + (i / 2 | 0) * .11, tz - 1.2, ['#5b6b7c', '#7b3f35', '#8b8368'][i % 3])); // blankets
+  for (let i = 0; i < 6; i++) parts.push(box(.55, .10, .42, tx + .6 + (i % 2) * .62, ty + .06 + (i / 2 | 0) * .11, tz - 1.2, climate.season === 'summer' ? '#3f6f9a' : ['#5b6b7c', '#7b3f35', '#8b8368'][i % 3])); // blankets, crates of water in summer
   for (let i = 0; i < 5; i++) parts.push(tinted(new THREE.CylinderGeometry(.13, .15, .34, 10).translate(tx - 1.2 + i * .42, ty + .98, tz + .4), i % 2 ? '#8f979e' : '#4f6f86'));
   // Generator and light mast
   const ex = 9.5, ez = 5, ey = gy(ex, ez); parts.push(box(2.1, 1.15, 1.0, ex, ey + .85, ez, '#c2872c'), box(2.0, .10, .95, ex, ey + 1.48, ez, '#c9d1dc'), box(.5, .5, .04, ex - .5, ey + .9, ez + .52, '#22262a'), box(1.9, .16, .9, ex, ey + .2, ez, '#2a2d31'));
@@ -52,12 +53,16 @@ export function createSite(ctx, terrain, city) {
   // Barriers and sandbags
   for (let i = 0; i < 4; i++) { const x = -4.5 + i * 2.4 + (i > 1 ? 2.2 : 0), z = 13, y = gy(x, z); parts.push(box(2.0, .16, .05, x, y + .95, z, '#d8d3c6'), box(2.0, .10, .04, x, y + .52, z, '#c9c5ba'), ...[-.9, .9].flatMap((s) => [box(.05, 1.08, .05, x + s, y + .54, z - .05, '#7d8286'), box(.09, .08, .62, x + s, y + .05, z - .02, '#2c2e30')]), ...[-.72, -.24, .24, .72].map((s) => box(.24, .162, .054, x + s, y + .95, z, '#a83a22'))); }
   // Fire barrel
-  const fx = 4.2, fz = 8.2, fy = gy(fx, fz); parts.push(tinted(new THREE.CylinderGeometry(.33, .30, .85, 14, 1, true).translate(fx, fy + .43, fz), '#3b2b22'));
+  const fx = 4.2, fz = 8.2, fy = gy(fx, fz), burning = climate.season !== 'summer'; if (burning) parts.push(tinted(new THREE.CylinderGeometry(.33, .30, .85, 14, 1, true).translate(fx, fy + .43, fz), '#3b2b22'));
   const flame = new THREE.Mesh(new THREE.PlaneGeometry(.75, 1.05), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { t: { value: 0 } },
     vertexShader: 'varying vec2 u; void main(){ u = uv; vec4 c = modelViewMatrix * vec4(0.0, position.y, 0.0, 1.0); c.x += position.x; gl_Position = projectionMatrix * c; }',
     fragmentShader: `varying vec2 u; uniform float t; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
       void main(){ vec2 p = vec2((u.x-.5)*2., u.y); float k = n(vec2(p.x*2.6, p.y*2.6-t*2.4))*.6+n(vec2(p.x*6.,p.y*5.-t*4.2))*.4; float w = (1.-p.y)*.85; float a = smoothstep(w, w*.15, abs(p.x)+ (1.-k)*.5*p.y+.05) * smoothstep(0.,.12,u.y) * smoothstep(1.,.45,p.y+(1.-k)*.5);
-        gl_FragColor = vec4(mix(vec3(1.6,.32,.04), vec3(2.4,1.5,.5), a*(1.-p.y)), a); }` })); flame.position.set(fx, fy + 1.15, fz); g.add(flame);
+        gl_FragColor = vec4(mix(vec3(1.6,.32,.04), vec3(2.4,1.5,.5), a*(1.-p.y)), a); }` })); flame.position.set(fx, fy + 1.15, fz); if (burning) g.add(flame);
+  if (!burning) { // summer evening: a beer table with a lantern instead
+    parts.push(box(1.5, .05, .6, fx, fy + .76, fz, '#a5763f'), box(.05, .74, .5, fx - .6, fy + .37, fz, '#4a4e53'), box(.05, .74, .5, fx + .6, fy + .37, fz, '#4a4e53'), box(.12, .04, .12, fx, fy + .80, fz, '#2c2e30'), box(.12, .03, .12, fx, fy + 1.02, fz, '#2c2e30'));
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .2, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.1, .9) })); glass.position.set(fx, fy + .91, fz); g.add(glass);
+  }
   // Roof antennas: vertical, small Yagi, coax
   const top = b.height; parts.push(tube(.035, [-3, top - .5, -3], [-3, top + 5.4, -3], '#a7adb3'), tube(.012, [-3, top + 5.4, -3], [-3, top + 7.2, -3], '#dfe3e7'), tube(.02, [-3, top + 4.4, -3.9], [-3, top + 4.4, -1.7], '#b8bec4')); for (let i = 0; i < 6; i++) parts.push(tube(.008, [-3 - .42 + i * .02, top + 4.4, -3.8 + i * .4], [-3 + .42 - i * .02, top + 4.4, -3.8 + i * .4], '#cfd4d9')); parts.push(tube(.014, [-3, top, -2.9], [-1.9, 3.1, .06], '#15171a'));
   const merged = new THREE.Mesh(mergeGeometries(parts), solid); merged.castShadow = merged.receiveShadow = true; g.add(merged);
@@ -65,9 +70,9 @@ export function createSite(ctx, terrain, city) {
   // Real lights, few and local
   const flood = new THREE.SpotLight(0xffe2bd, 52, 70, 1.2, 1, 1.35); flood.position.set(ex + 1.4, ey + 6.1, ez + .1); flood.target.position.set(-3, 0, 7); if (quality.name === 'high') { flood.castShadow = true; flood.shadow.mapSize.setScalar(1024); flood.shadow.bias = -.0008; flood.shadow.normalBias = .04; } g.add(flood, flood.target);
   const door = new THREE.PointLight(0xffb672, 13, 16, 1.7); door.position.set(0, 2.3, 1.6); g.add(door);
-  const fire = new THREE.PointLight(0xff8436, 14, 16, 1.7); fire.position.set(fx, fy + 1.5, fz); g.add(fire);
+  const fire = new THREE.PointLight(burning ? 0xff8436 : 0xffc27a, 14, 16, 1.7); fire.position.set(fx, fy + 1.5, fz); g.add(fire);
   const tent = new THREE.PointLight(0xffcc98, 9, 11, 1.7); tent.position.set(tx, ty + 2.2, tz); if (quality.name !== 'low') g.add(tent);
-  for (const [x, z, r] of [[ex + .3, ez, 1.35], [fx, fz, .45], [tx, tz + .4, 1.0], [tx - 1.4, tz - 1.2, .9], [-1.35, 1.75, .09], [1.35, 1.75, .09]]) blockers.push({ ...world(x, z), r });
+  for (const [x, z, r] of [[ex + .3, ez, 1.35], [fx, fz, burning ? .45 : .85], [tx, tz + .4, 1.0], [tx - 1.4, tz - 1.2, .9], [-1.35, 1.75, .09], [1.35, 1.75, .09]]) blockers.push({ ...world(x, z), r });
   // Dispatch centre: antennas and emergency lighting on an ordinary building
   const Z = PLACES.leitstelle, zb = city.data.buildingAt(Z.x, Z.z) ?? [...city.data.near(Z.x, Z.z, 25)][0], zp = [], zy = zb.base + zb.height;
   zp.push(tube(.09, [Z.x, zy - 1, Z.z], [Z.x, zy + 11, Z.z], '#9aa0a6')); for (let i = 0; i < 4; i++) zp.push(tube(.02, [Z.x + .6, zy + 3 + i * 2, Z.z - .2 * i], [Z.x + .6, zy + 4.6 + i * 2, Z.z - .2 * i], '#d9dde1'), tube(.02, [Z.x, zy + 3.6 + i * 2, Z.z], [Z.x + .6, zy + 3.6 + i * 2, Z.z - .2 * i], '#9aa0a6'));
@@ -93,7 +98,7 @@ export function createSite(ctx, terrain, city) {
     update(dt, t, p) {
       const l = local(p.x, p.z), s = Math.abs(l.x) < OUT.x && l.z > OUT.back ? Math.min(1, Math.max(0, (0.5 - l.z) / 2)) : 0; this.inside = s * s * (3 - 2 * s);
       this.view = interior.view(); const out = this.view.outdoors; interior.update(t); for (const o of [city.group, terrain.group, merged, stone, cloth, ...city.props.all]) o.visible = out; if (this.view.indoor !== indoors) trim(indoors = this.view.indoor, p);
-      flame.material.uniforms.t.value = t; fire.intensity = 13 + 3.5 * Math.sin(t * 9.1) * Math.sin(t * 5.3) + 2 * Math.sin(t * 17); beacon.visible = t % 2 < 1.1; led.visible = t % 1.6 < .25;
+      flame.material.uniforms.t.value = t; fire.intensity = burning ? 13 + 3.5 * Math.sin(t * 9.1) * Math.sin(t * 5.3) + 2 * Math.sin(t * 17) : 3.2; beacon.visible = t % 2 < 1.1; led.visible = t % 1.6 < .25;
     },
   };
 }

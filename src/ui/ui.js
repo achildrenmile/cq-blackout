@@ -1,5 +1,5 @@
 // All DOM of the game. Talks to the rest only through the bus.
-import { SEASONS, WEATHER, weatherLabel } from '../core/climate.js';
+import { LIVE, SEASONS, weatherChoices } from '../core/climate.js';
 import './ui.css';
 import { h, icon, formatDistance } from './dom.js';
 import { createInput } from './input.js';
@@ -16,7 +16,7 @@ const ROLES = { mentor: 'Funk', dispatch: 'Funk', helper: 'Leuchtturm', resident
  */
 export function createUI(bus, options = {}) {
   const parent = options.root ?? document.body;
-  const settings = { quality: options.quality ?? 'medium', muted: !!options.muted, music: options.music !== false, season: options.season ?? 'winter', weather: options.weather ?? 'wet' };
+  const settings = { quality: options.quality ?? 'medium', muted: !!options.muted, music: options.music !== false, season: options.season ?? 'winter', weather: options.weather ?? LIVE };
   const offs = [];
   const on = (type, fn) => { bus.on(type, fn); offs.push(() => bus.off(type, fn)); };
   const st = { player: null, way: null, needed: false, target: null, node: null, radio: null, started: false, open: null, story: null, pause: false, title: true, end: false, radioOpen: false, devTouch: matchMedia('(pointer: coarse)').matches };
@@ -30,6 +30,7 @@ export function createUI(bus, options = {}) {
   const marker = h('i', { class: 'marker', hidden: true, 'aria-hidden': 'true' });
   const objective = h('section', { class: 'plate objective', 'aria-label': 'Auftrag', hidden: true }, h('div', { 'aria-live': 'polite' }, objText), objWay, skipBtn);
   const clock = h('time', { class: 'clock' }, '--:--');
+  const temp = h('span', { class: 'temp' });
   const batteryFill = h('i');
   const batteryText = h('span');
   const battery = h('span', { class: 'battery', title: 'Akku Funkgerät' }, h('span', { class: 'cell' }, batteryFill), batteryText);
@@ -63,7 +64,7 @@ export function createUI(bus, options = {}) {
     h('header', {}, h('b', {}, 'Funkbrücke 7'), h('button', { type: 'button', class: 'close', 'aria-label': 'Funkgerät einstecken', onclick: () => toggleRadio() }, '×')),
     h('div', { class: 'radio-body' }, h('div', { class: 'display' }, meter, radioText), modes, messages, readback), ptt);
   const hud = h('div', { class: 'hud' }, layer, marker, h('i', { class: 'dot', 'aria-hidden': 'true' }), objective,
-    h('div', { class: 'status' }, h('div', { class: 'plate gauges' }, clock, battery), tools), stick, actionBtn, prompt, radio);
+    h('div', { class: 'status' }, h('div', { class: 'plate gauges' }, clock, temp, battery), tools), stick, actionBtn, prompt, radio);
 
   let chosen = null;
   let held = null; // running press of the talk key
@@ -177,8 +178,8 @@ export function createUI(bus, options = {}) {
   const continueBtn = btn('Fortsetzen', () => begin(true), 'primary');
   const loadText = h('p', { class: 'load', role: 'status', hidden: true });
   // Season and weather rebuild the world, so they can only be chosen here.
-  const seasonGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Jahreszeit' }, Object.entries(SEASONS).map(([id, s]) => btn(s.label, () => rebuild({ season: id }))));
-  const weatherGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wetter' }, Object.keys(WEATHER).map((id) => btn('', () => rebuild({ weather: id }))));
+  const seasonGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Jahreszeit' }, Object.entries(SEASONS).map(([id, s]) => btn(s.label, () => rebuild({ season: id, weather: weatherChoices(id).some(([w]) => w === settings.weather) ? settings.weather : LIVE }))));
+  const weatherGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wetter' }, weatherChoices(settings.season).map(([id, label]) => btn(label, () => rebuild({ weather: id }))));
   const rebuild = (change) => { if (startBtn.disabled || Object.entries(change).every(([k, v]) => settings[k] === v)) return; ui.setLoading(0); setSettings(change); };
   const setup = h('div', { class: 'setup' }, h('span', {}, 'Jahreszeit'), seasonGroup, h('span', {}, 'Wetter'), weatherGroup);
   const titleCredits = h('div', { class: 'sheet', hidden: true });
@@ -275,7 +276,7 @@ export function createUI(bus, options = {}) {
   function renderSettings() {
     [...qualityGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(QUALITY[i][0] === settings.quality)));
     [...seasonGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(SEASONS)[i] === settings.season)));
-    [...weatherGroup.children].forEach((b, i) => { const id = Object.keys(WEATHER)[i]; b.textContent = weatherLabel(id, settings.season); b.setAttribute('aria-pressed', String(id === settings.weather)); });
+    [...weatherGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(weatherChoices(settings.season)[i]?.[0] === settings.weather)));
     muteBtn.textContent = settings.muted ? 'Ton einschalten' : 'Ton ausschalten';
     musicBtn.textContent = settings.music ? 'Musik ausschalten' : 'Musik einschalten';
   }
@@ -503,6 +504,7 @@ export function createUI(bus, options = {}) {
   });
   on('toast', (t) => toast(t.text));
   on('clock', (c) => { clock.textContent = c.text; });
+  on('temperature', (t) => { temp.textContent = t.text; temp.title = t.label; temp.setAttribute('aria-label', `${t.label}, ${t.text}`); });
   on('prompt', (p) => { if (p?.id === 'kreuzbergl' && st.devTouch && st.radioOpen) toggleRadio(false); // the button lies under the radio
     prompt.hidden = !p?.text; promptText.textContent = p?.text ?? ''; actionBtn.classList.toggle('ready', !!p?.text); });
   on('node:placed', (n) => { st.node = { x: n.x, z: n.z }; });

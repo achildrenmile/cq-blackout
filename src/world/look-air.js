@@ -26,7 +26,7 @@ export function createAir(ctx, { site, terrain }) {
   const breath = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(soft), transparent: true, depthWrite: false, opacity: climate.snow ? .16 : .08, emissive: 0x222831 }), PUFFS); breath.frustumCulled = false; breath.renderOrder = 7; if (quality.name !== 'low' && climate.season !== 'summer') scene.add(breath);
   const heads = new WeakMap(), v = new THREE.Vector3(); let next = 0, folk = null;
   return { halo, update(dt, time) {
-    const f = .85 + .15 * Math.sin(time * 9.1) * Math.sin(time * 5.3); put(2, lamps[2][0].x, lamps[2][0].y, lamps[2][0].z, 2.6, f, .42 * f, .12 * f); g.attributes.position.needsUpdate = g.attributes.glow.needsUpdate = g.attributes.size.needsUpdate = true;
+    const f = .85 + .15 * Math.sin(time * 9.1) * Math.sin(time * 5.3); if (climate.season === 'summer') put(2, lamps[2][0].x, lamps[2][0].y - .24, lamps[2][0].z, .9, .7, .5, .22); else put(2, lamps[2][0].x, lamps[2][0].y, lamps[2][0].z, 2.6, f, .42 * f, .12 * f); g.attributes.position.needsUpdate = g.attributes.glow.needsUpdate = g.attributes.size.needsUpdate = true;
     if (quality.name === 'low' || climate.season === 'summer') return;
     folk ??= scene.getObjectByName('people');
     for (const r of folk?.children ?? []) {

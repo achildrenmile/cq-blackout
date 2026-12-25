@@ -66,7 +66,7 @@ function broadleaf() {
   limb(new THREE.Vector3(), new THREE.Vector3(0.03, 1, 0).normalize(), 3.4, 0.17, 4); const g = mergeGeometries(parts); g.computeVertexNormals(); const n = g.attributes.normal, c = g.attributes.color; for (let i = 0; i < n.count; i++) if (climate.snow && n.getY(i) > .45) c.setXYZ(i, .50, .54, .60); return g; // snow on the upper side of the limbs
 }
 // Leaves: folded cards around the crown, drawn with the same matrices as the bare tree.
-const LEAVES = { spring: ['#6f9440', '#8aa84e'], summer: ['#4c6a2c', '#5f7a35'], autumn: ['#a8642a', '#b98b34'] };
+const LEAVES = ['#dcd6d2', '#ffffff']; // the colour comes per tree
 function leafTexture(low) {
   const S = low ? 256 : 512, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), r = createRng(77); g.scale(S / 512, S / 512);
   g.strokeStyle = '#3a322b'; g.lineWidth = 4; for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(256, 500); g.quadraticCurveTo(256 + (r() - .5) * 120, 300, 256 + (r() - .5) * 420, 60 + r() * 240); g.stroke(); }
@@ -76,7 +76,7 @@ function leafTexture(low) {
 }
 const CLUMPS = [[0, 8.6, 0, 1.7], [1.5, 7.2, .6, 1.6], [-1.4, 7.0, .9, 1.7], [.3, 6.6, -1.6, 1.6], [2.3, 5.6, -.8, 1.2], [-2.2, 5.5, -.9, 1.3], [-.4, 5.7, 2.1, 1.3], [.9, 9.4, -.6, 1.1]]; // x, y, z, radius
 function crown(low) {
-  const P = [], N = [], U = [], C = [], I = [], r = createRng(31), tones = LEAVES[climate.season].map((h) => new THREE.Color(h)), n = (low ? 72 : 150) * (climate.season === 'autumn' ? .62 : climate.season === 'spring' ? .8 : 1) | 0, X = new THREE.Vector3(), Y = new THREE.Vector3(), D = new THREE.Vector3();
+  const P = [], N = [], U = [], C = [], I = [], r = createRng(31), tones = LEAVES.map((h) => new THREE.Color(h)), n = (low ? 72 : 150) * (climate.season === 'autumn' ? .62 : climate.season === 'spring' ? .8 : 1) | 0, X = new THREE.Vector3(), Y = new THREE.Vector3(), D = new THREE.Vector3();
   for (let i = 0; i < n; i++) {
     const [mx, my, mz, mr] = CLUMPS[i % CLUMPS.length], a = i * 2.39996, h = 1 - 2 * r(), q = Math.sqrt(1 - h * h), k = .7 + r() * .3; D.set(Math.cos(a) * q, h, Math.sin(a) * q); const cx = mx + D.x * mr * k, cy = my + D.y * mr * .85 * k, cz = mz + D.z * mr * k, s = .62 + r() * .5, tone = tones[0].clone().lerp(tones[1], r()).multiplyScalar((.55 + .45 * k) * (.78 + .22 * h));
     X.set(r() - .5, r() - .5, r() - .5).cross(D).normalize(); Y.copy(D).cross(X).normalize().lerp(D, r() * .8 - .4).normalize(); const b = P.length / 3;
@@ -108,6 +108,7 @@ export function createProps(ctx, terrain, data) {
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), S = new THREE.Vector3(), chunkCars = new Map(), chunkLamps = new Map(), col = new THREE.Color();
   const paints = ['#7c8288', '#23272c', '#8c1d1d', '#1d3553', '#c9ccd0', '#4d5a4c', '#5b5148'];
   const roadCells = new Set(); const cellKey = (x, z) => ((x + 9000) / 4 | 0) * 65536 + ((z + 9000) / 4 | 0);
+  const tones = { spring: ['#6f9440', '#86a84a'], summer: ['#4c6a2c', '#5f7a35', '#55702a'], autumn: ['#a8642a', '#b98b34', '#8f3f22', '#7c7a34'] }[climate.season] ?? ['#ffffff']; // every tree has its own; in April some are in blossom
   let tx = 1e9, tz = 1e9, dirty = false;
   function set(mesh, i, x, y, z, a, sx, sy = sx) { M.compose(V.set(x, y, z), Q.setFromAxisAngle(UP, a), S.set(sx, sy, sx)); mesh.setMatrixAt(i, M); }
   function plant(p) {
@@ -118,9 +119,9 @@ export function createProps(ctx, terrain, data) {
       const cover = terrain.coverAt(x, z); if (!(cover === 3 ? h < .80 : cover === 6 ? h < .16 : cover === 1 ? h < .035 : false)) continue;
       if (roadCells.has(cellKey(x, z)) || data.buildingAt(x, z)) continue;
       const pine = hash(i, j, 3) < (cover === 3 ? .66 : .3), s = (.72 + hash(i, j, 4) * .75) * (cover === 3 ? 1.15 : .8), y = terrain.heightAt(x, z) - .15, r = h * 40;
-      if (d < HERO && pine && h0 < 260) set(T.hero, h0++, x, y, z, r, s); else if (d < near && pine && a < T.con.instanceMatrix.count) set(T.con, a++, x, y, z, r, s); else if (!pine && d < near && b < T.leaf.instanceMatrix.count) set(T.leaf, b++, x, y, z, r, s * 1.15); else if (pine && c < CAP) set(T.far, c++, x, y, z, r, s);
+      if (d < HERO && pine && h0 < 260) set(T.hero, h0++, x, y, z, r, s); else if (d < near && pine && a < T.con.instanceMatrix.count) set(T.con, a++, x, y, z, r, s); else if (!pine && d < near && b < T.leaf.instanceMatrix.count) { if (green) green.setColorAt(b, col.set(climate.season === 'spring' && hash(i, j, 5) < .4 ? '#ffe6ea' : tones[hash(i, j, 6) * tones.length | 0])); set(T.leaf, b++, x, y, z, r, s * 1.15); } else if (pine && c < CAP) set(T.far, c++, x, y, z, r, s);
     }
-    T.hero.count = h0; T.con.count = a; T.leaf.count = b; if (green) green.count = b; T.far.count = c; for (const m of Object.values(T)) m.instanceMatrix.needsUpdate = true; things(p);
+    T.hero.count = h0; T.con.count = a; T.leaf.count = b; if (green) { green.count = b; if (green.instanceColor) green.instanceColor.needsUpdate = true; } T.far.count = c; for (const m of Object.values(T)) m.instanceMatrix.needsUpdate = true; things(p);
   }
   function things(p) { // cars and street lamps near the player
     const fill = (mesh, map, cap, reach = THINGS) => { let i = 0; for (const l of map.values()) for (const o of l) if (i < cap && (o.x - p.x) ** 2 + (o.z - p.z) ** 2 < reach * reach) { M.compose(V.set(o.x, o.y, o.z), Q.setFromAxisAngle(UP, o.a), S.setScalar(o.s ?? 1)); mesh.setMatrixAt(i, M); if (o.c) mesh.setColorAt(i, col.set(o.c)); i++; } mesh.count = i; mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; };

@@ -1,0 +1,31 @@
+import { LIVE, STATES, WEATHER, climate } from './climate.js';
+// The weather of one evening. In 'live' it wanders from one state to the next, otherwise it stays as chosen.
+// `air` holds the values of this moment; sky, ground, sound and radio read them every frame.
+const CHANGE = 28, FIRST = [70, 120], HOLD = [110, 200], STORM = [90, 150]; // seconds
+const KEYS = ['cloud', 'fall', 'fog', 'wind', 'thunder'];
+export const air = { cloud: 0, fall: 0, fog: 0, wind: 0, thunder: 0, wet: 0, temp: 0, state: 'clear' };
+export const wetness = { value: 0 }; // shader uniform: how wet streets and roofs are
+
+export function createWeather({ random = Math.random, onChange = () => {} } = {}) {
+  const table = WEATHER[climate.season], live = climate.weather === LIVE, between = ([a, b]) => a + (b - a) * random();
+  let state, left = 0;
+  const share = () => { wetness.value = climate.snow ? 0 : air.wet; };
+  const pick = (options) => { let k = random() * Object.values(options).reduce((a, b) => a + b, 0); for (const [id, w] of Object.entries(options)) if ((k -= w) < 0) return id; return Object.keys(options)[0]; };
+  function settle(id) { // at once, without a transition
+    state = id; Object.assign(air, STATES[id], { state: id, temp: table[id].temp, wet: STATES[id].fall ? 1 : 0 }); left = between(FIRST); share();
+  }
+  function change(id) { if (id === state) return; const from = state; state = id; air.state = id; left = between(id === 'storm' || id === 'heavy' ? STORM : HOLD); onChange({ from, to: id, label: table[id].label }); }
+  settle(live ? pick({ clear: 1, cloudy: 2 }) : climate.weather);
+  return {
+    get state() { return state; }, get label() { return table[state].label; }, get temperature() { return Math.round(air.temp); },
+    settle(id) { if (table[id]) settle(id); }, change(id) { if (table[id]) change(id); },
+    /** running: false while the opening or a menu is open; the air still moves on, the next change waits. */
+    update(dt, running = true) {
+      if (live && running && (left -= dt) < 0) change(pick(table[state].next));
+      const goal = STATES[state], step = dt / CHANGE;
+      for (const k of KEYS) air[k] += Math.min(step, Math.max(-step, goal[k] - air[k]));
+      air.wet = Math.min(1, Math.max(0, air.wet + dt * (air.fall > 0.1 ? air.fall / 35 : -1 / 240)));
+      air.temp += (table[state].temp - air.temp) * (1 - Math.exp(-dt / 40)); share();
+    },
+  };
+}
