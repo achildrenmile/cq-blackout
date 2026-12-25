@@ -9,7 +9,8 @@ import { paved, PAVE } from './streets.js';
 const LEN = 2, hash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 // The way from the yard to the hill and back, as core/guide.js finds it
 const WAY = [[-1351, -43], [-1376, -80], [-1392, -137], [-1406, -211], [-1398, -255], [-1404, -285], [-1425, -324], [-1423, -338], [-1399, -375], [-1402, -405], [-1392, -464], [-1402, -552], [-1430, -600], [-1413, -561], [-1412, -471], [-1398, -383], [-1426, -331], [-1403, -277], [-1402, -233], [-1385, -100], [-1351, -43]];
-const onWay = (x, z) => Math.hypot(x + 1351, z + 45) < 42 || CLEARINGS.some(([a, b, r]) => Math.hypot(x - a, z - b) < r) || WAY.some((b, i) => { if (!i) return false; const a = WAY[i - 1], u = b[0] - a[0], v = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * u + (z - a[1]) * v) / (u * u + v * v))); return Math.hypot(x - a[0] - u * t, z - a[1] - v * t) < 9; });
+const WAY_BOX = [[-1351, -45, 42], ...CLEARINGS, ...WAY.map(([x, z]) => [x, z, 9])].reduce((q, [x, z, r]) => [Math.min(q[0], x - r), Math.min(q[1], z - r), Math.max(q[2], x + r), Math.max(q[3], z + r)], [1e9, 1e9, -1e9, -1e9]); // nearly all of the town lies outside
+const onWay = (x, z) => x > WAY_BOX[0] && z > WAY_BOX[1] && x < WAY_BOX[2] && z < WAY_BOX[3] && (Math.hypot(x + 1351, z + 45) < 42 || CLEARINGS.some(([a, b, r]) => Math.hypot(x - a, z - b) < r) || WAY.some((b, i) => { if (!i) return false; const a = WAY[i - 1], u = b[0] - a[0], v = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * u + (z - a[1]) * v) / (u * u + v * v))); return Math.hypot(x - a[0] - u * t, z - a[1] - v * t) < 9; }));
 const painted = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g; };
 const box = (w, h, d, x, y, z, c) => painted(new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z), c);
 
@@ -17,12 +18,12 @@ const box = (w, h, d, x, y, z, c) => painted(new THREE.BoxGeometry(w, h, d).tran
 export function plotLine(data, d, streets, coverAt = () => 1) {
   const out = [];
   for (const r of d.roads) {
-    if (!paved(r) || r.width > 9.5) continue; const off = r.width / 2 + PAVE + .38;
+    if (!paved(r) || r.width > 9.5) continue; const off = r.width / 2 + PAVE + .38, own = [r];
     for (let i = 1; i < r.pts.length; i++) {
       const [ax, az] = r.pts[i - 1], [bx, bz] = r.pts[i], l = Math.hypot(bx - ax, bz - az), n = Math.floor(l / LEN); if (!n) continue; const ux = (bx - ax) / l, uz = (bz - az) / l;
       for (const side of [-1, 1]) for (let k = 0; k < n; k++) {
         const s = (k + .5) * l / n, x = ax + ux * s - uz * off * side, z = az + uz * s + ux * off * side, c = coverAt(x, z); if (c === 3 || c === 4 || c === 5 || onWay(x, z)) continue;
-        if (streets.edge(x, z, [r]) < PAVE + 1.4 || streets.edge(x, z, [r], 2) < 1.5) continue;
+        if (streets.edge(x, z, own) < PAVE + 1.4 || streets.edge(x, z, own, 2) < 1.5) continue;
         let house = null, best = 19, tight = false; for (const b of data.near(x, z, 19)) { const cx = Math.max(b.box[0], Math.min(b.box[2], x)), cz = Math.max(b.box[1], Math.min(b.box[3], z)), e = Math.hypot(cx - x, cz - z); if (e < 1.5) { tight = true; break; } if (b.cls === 1 && e < best && ((cx - x) * -uz + (cz - z) * ux) * side > 0) { best = e; house = b; } }
         if (tight || !house) continue; const seed = house.seed, style = hash(seed * 255, 3); if (style < .2) continue;
         const at = ((house.box[0] + house.box[2]) / 2 - x) * ux + ((house.box[1] + house.box[3]) / 2 - z) * uz; if (Math.abs(at) < 2.1 || Math.abs(at - 8 - 3 * seed) < 2.4) continue; // garden gate and drive
@@ -64,9 +65,10 @@ export function createPlots(ctx, terrain, data, streets) {
   const q = ctx.quality.name, low = q === 'low', R = { low: 70, medium: 150, high: 240 }[q], CAP = { low: 220, medium: 700, high: 1500 }[q], chunks = new Map(), M = new THREE.Matrix4(), col = new THREE.Color();
   const meshes = [[hedge(low), hedgeMaterial(low)], [picket(), surface('planks', { vertexColors: true, roughness: .85, snow: .8 })], [lowWall(), surface('concrete', { vertexColors: true, snow: .9 })]].map(([g, m]) => { const o = new THREE.InstancedMesh(g, m, CAP); o.count = 0; o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.visible = false; ctx.scene.add(o); return o; });
   const TONES = [['#ffffff', '#e2f0d2', '#f3e6cf'], ['#ffffff', '#8a6a50', '#c8d0d2', '#6f7f70'], ['#ffffff', '#efe4cf', '#d9dadc']]; let lx = 1e9, lz = 1e9, dirty = false;
+  function lineOf(c) { streets.around(c.c); const l = plotLine(data, c.d, streets, terrain.coverAt); for (const o of l) { const h = (s) => terrain.heightAt(o.x + o.ux * s, o.z + o.uz * s); o.y = (h(-1) + h(1)) / 2 - .06; o.tilt = (h(1) - h(-1)) / 2; } return l; }
   function flush(p) {
     lx = p.x; lz = p.z; dirty = false; const n = [0, 0, 0];
-    for (const l of chunks.values()) for (const o of l) {
+    for (const c of chunks.values()) if (Math.hypot(Math.max(0, c.ox - p.x, p.x - c.ox - data.size), Math.max(0, c.oz - p.z, p.z - c.oz - data.size)) < R + 30) for (const o of (c.line ??= lineOf(c))) { // laid out when the player comes near: farther away nobody sees them
       const i = n[o.kind]; if (i >= CAP || (o.x - p.x) ** 2 + (o.z - p.z) ** 2 > R * R) continue; n[o.kind]++; const m = meshes[o.kind], t = o.kind ? 1 : 1 + (o.seed - .5) * .5; // hedges grow to different heights
       M.set(o.ux, 0, -o.uz, o.x, o.tilt, t, 0, o.y, o.uz, 0, o.ux, o.z, 0, 0, 0, 1); m.setMatrixAt(i, M); const c = TONES[o.kind]; m.setColorAt(i, col.set(c[(o.seed * 255 | 0) % c.length]));
     }
@@ -74,7 +76,8 @@ export function createPlots(ctx, terrain, data, streets) {
   }
   return {
     meshes, flush,
-    addChunk(key, d) { const l = plotLine(data, d, streets, terrain.coverAt); for (const o of l) { const h = (s) => terrain.heightAt(o.x + o.ux * s, o.z + o.uz * s); o.y = (h(-1) + h(1)) / 2 - .06; o.tilt = (h(1) - h(-1)) / 2; } chunks.set(key, l); dirty = true; },
+    /** c: the chunk of the city data. */
+    addChunk(key, c) { chunks.set(key, { ox: c.ox, oz: c.oz, c, d: data.read(c), line: null }); dirty = true; },
     removeChunk(key) { chunks.delete(key); dirty = true; },
     update(p) { if (dirty || Math.hypot(p.x - lx, p.z - lz) > R * .12) flush(p); },
   };

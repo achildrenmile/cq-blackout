@@ -4,6 +4,7 @@ import { air } from '../core/weather.js';
 import * as THREE from 'three';
 import { BASE_Y } from '../core/geo.js';
 import { NOISE_GLSL } from './glsl.js';
+import { around, smoothUp } from './lists.js';
 import { lampLight, lampColor } from './look-air.js';
 const BASE = import.meta.env.BASE_URL;
 export const MOON_DIR = new THREE.Vector3(0.45, 0.52, 0.62).normalize(); // south-east, over the Karawanken
@@ -54,6 +55,8 @@ export function createSky(ctx) {
   const stars = new THREE.Points(sg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { px: { value: 1 }, cover, veil: { value: 0 } },
     vertexShader: `attribute vec3 tone; uniform float px, veil; varying vec3 c; ${CLOUDS} void main(){ vec3 n = normalize(position); c = tone * (1.0 - veil) * (1.0 - cloudAt(n)) * smoothstep(0.03, 0.30, n.y); gl_PointSize = px * (1.0 + 0.9 * tone.g); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: 'varying vec3 c; void main(){ gl_FragColor = vec4(c * 1.15, 1.0); ' + raw() + ' }' })); back.add(stars);
+  // Hands shaders of the backdrop to the driver as soon as they are known, set up as the game draws them (see core/post.js): it links them beside the loading, not in the first picture.
+  const warm = () => { const r = ctx.renderer, old = r.getRenderTarget(), rt = quality.name === 'low' ? null : new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }); r.setRenderTarget(rt); r.compile(back, cam); r.setRenderTarget(old); rt?.dispose(); };
   let base = 1; // light of the open sky, before the weather
   { // The clouds are painted twice into cube maps, broken and closed; the dome then only blends them. On high the sky also lights and mirrors.
     const r = ctx.renderer, old = r.toneMapping, high = quality.name === 'high'; r.toneMapping = THREE.NoToneMapping; stars.visible = false;
@@ -65,17 +68,19 @@ export function createSky(ctx) {
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });
+    warm();
   }
 
   fetch(BASE + 'data/far.bin').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((buf) => {
-    const v = new DataView(buf), nx = v.getUint16(4, true), nz = v.getUint16(6, true), x0 = v.getInt32(8, true), z0 = v.getInt32(12, true), s = v.getUint16(16, true), k = v.getUint16(18, true), raw = new Uint16Array(buf.slice(20));
-    const pos = [], idx = [];
-    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-      const x = x0 + i * s, z = z0 + j * s, d = Math.hypot(x, z); // sink the area the detailed terrain covers
-      pos.push(x, raw[i + j * nx] / k - BASE_Y - (d < 5200 ? 160 : 0) - (d * d) / 1.7e7, z);
-      if (i < nx - 1 && j < nz - 1) { const a = i + j * nx, b = a + nx; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+    const v = new DataView(buf), nx = v.getUint16(4, true), nz = v.getUint16(6, true), x0 = v.getInt32(8, true), z0 = v.getInt32(12, true), s = v.getUint16(16, true), K = v.getUint16(18, true), raw = new Uint16Array(buf.slice(20));
+    const n = nx * nz, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), idx = new Uint32Array((nx - 1) * (nz - 1) * 6); let q = 0;
+    for (let j = 0, i = 0; j < nz; j++) for (let k = 0; k < nx; k++, i++) {
+      const x = x0 + k * s, z = z0 + j * s, d = Math.hypot(x, z); // sink the area the detailed terrain covers
+      pos[i * 3] = x; pos[i * 3 + 1] = raw[i] / K - BASE_Y - (d < 5200 ? 160 : 0) - (d * d) / 1.7e7; pos[i * 3 + 2] = z;
+      if (k < nx - 1 && j < nz - 1) { const b = i + nx; idx[q++] = i; idx[q++] = b; idx[q++] = i + 1; idx[q++] = i + 1; idx[q++] = b; idx[q++] = b + 1; }
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    smoothUp(pos, nor, idx, 0, q, 0, n);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setIndex(new THREE.BufferAttribute(n < 65535 ? new Uint16Array(idx) : idx, 1)); g.boundingSphere = around(pos, new THREE.Sphere());
     back.add(new THREE.Mesh(g, new THREE.ShaderMaterial({
       uniforms: { moon: { value: MOON_DIR }, haze: { value: HAZE }, murk },
       vertexShader: 'varying vec3 n, w; void main(){ n = normal; w = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
@@ -89,7 +94,7 @@ export function createSky(ctx) {
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
-    })));
+    }))); warm();
   }).catch((e) => console.warn('mountain backdrop missing', e));
 
   // Snowfall: a box of flakes that wraps around the camera in the shader.
