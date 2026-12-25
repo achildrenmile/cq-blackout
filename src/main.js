@@ -15,6 +15,8 @@ import { createHand } from './world/hand.js';
 import { createPlayer } from './core/player.js';
 import { loadTerrain } from './world/terrain.js';
 import { loadCity } from './world/city.js';
+import { loadLook, lookReady } from './world/look-materials.js';
+import { createFoliage } from './world/foliage.js';
 import { createSky } from './world/sky.js';
 import { createSite } from './world/site.js';
 import { createObstacles } from './world/obstacles.js';
@@ -67,6 +69,7 @@ bus.on('settings', (s) => {
   if (s.quality !== quality.name || s.season !== climate.season || s.weather !== climate.weather) { save(); for (const k of ['q', 'season', 'weather', 'operator']) params.delete(k); location.href = location.pathname + (params.size ? '?' + params : ''); }
 });
 async function boot() {
+  loadLook(quality); lookReady('twigs').then(() => createFoliage(quality.name === 'low')); // painting the trees takes a worker longest of all, so it begins first
   await new Promise((go) => { requestAnimationFrame(() => setTimeout(go)); setTimeout(go, 120); }); // the menu is on the screen first
   const canvas = document.getElementById('view');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -79,19 +82,21 @@ async function boot() {
   addEventListener('resize', resize); resize();
 
   mark('start'); post?.compile();
-  const weather = createWeather({ onChange: (e) => bus.emit('weather', e) }), sky = createSky(ctx), terrain = await loadTerrain(ctx); ctx.heightAt = terrain.heightAt; ui.setLoading(0.15);
+  const weather = createWeather({ onChange: (e) => bus.emit('weather', e) }), sky = createSky(ctx), terrain = await loadTerrain(ctx); ctx.heightAt = terrain.heightAt; ui.setLoading(0.15); await breathe();
   mark('terrain');
-  const city = await loadCity(ctx, terrain); ui.setLoading(0.35);
+  const city = await loadCity(ctx, terrain); ui.setLoading(0.35); await breathe();
   mark('city');
-  const site = createSite(ctx, terrain, city), scenery = await createScene(ctx, { terrain, city, site }); ui.setLoading(0.5);
+  const site = createSite(ctx, terrain, city); await breathe();
+  const scenery = await createScene(ctx, { terrain, city, site }); ui.setLoading(0.5);
   mark('scene'); const tunes = music.preload(); // the world's files are here: now the music, so that an early start does not begin silent
-  const look = createLook(ctx, { terrain, city, site, sky });
-  const yard = createObstacles(site), player = createPlayer(ctx, { terrain: site.terrain, collide: (p, r) => site.collide(scenery.collide(site.inside > 0.3 ? p : yard.collide(p, r), r), r) }); // houses last: nothing pushes through a wall
+  await breathe(); const look = createLook(ctx, { terrain, city, site, sky });
+  await breathe(); const yard = createObstacles(site), player = createPlayer(ctx, { terrain: site.terrain, collide: (p, r) => site.collide(scenery.collide(site.inside > 0.3 ? p : yard.collide(p, r), r), r) }); // houses last: nothing pushes through a wall
   const hand = createHand(ctx, { player, site });
   const spots = { ...PLACES, leuchtturm: { ...PLACES.leuchtturm, x: site.front.x, z: site.front.z } }; // where people meet, not the middle of the house
   const start = site.world(0.2, 18.5), begin = () => player.place(start.x, start.z, site.yaw + 0.1);
   begin();
-  let ahead = 0; compileAhead(renderer, scene, camera, post);
+  const fallen = createFallen(ctx, terrain);
+  await breathe(); let ahead = 0; compileAhead(renderer, scene, camera, post);
   await city.prime(player.pos, (p) => { ui.setLoading(0.5 + p * 0.3); if (ahead < 1 && city.group.children.length || ahead < 2 && p > 0.6) { ahead++; compileAhead(renderer, scene, camera, post); } }); // again with the first houses and streets, and once more for what came later
 
   mark('chunks');
@@ -105,7 +110,7 @@ async function boot() {
   const voice = createVoice(bus, audio, { lines: LINES });
   const station = createStation({ bus, story, weather, air }); scenery.life.useStation(station);
   const outage = createOutage({ bus, sound: (what) => { if (dist(site.front) < 60) audio.genset(what); } });
-  const fallen = createFallen(ctx, terrain), incidents = createIncidents({
+  const incidents = createIncidents({
     world: () => ({ outdoors: site.inside < 0.2, onHill: dist(PLACES.kogel) < 60, wayAhead: guide && way ? way.length : 0, fromHouse: dist(site.front), powered: !outage.on, busy: ui.blocked || moving }),
     act: { say: (text) => bus.emit('toast', { text }), weather: (what, seconds) => weather.burst(what, seconds), outage: () => outage.start(), branch() {
       const path = guide?.field.path(player.pos) ?? []; let far = 0; for (let i = 1; i < path.length; i++) { const [a, b] = [path[i - 1], path[i]], d = Math.hypot(b.x - a.x, b.z - a.z); if ((far += d) > 24 && d > 0.1) { fallen.place(b.x, b.z, (b.x - a.x) / d, (b.z - a.z) / d); audio.crack(); return true; } } return false; } } });

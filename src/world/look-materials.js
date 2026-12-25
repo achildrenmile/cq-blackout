@@ -27,6 +27,8 @@ export function loadLook(quality) {
   small = quality.name === 'low'; fine = { low: 2, medium: 4, high: 8 }[quality.name]; const names = ['trod', 'tracks', 'snow', 'asphalt', 'plaster', 'roof', 'planks', 'paint', 'twigs'];
   return Promise.all(names.map((n) => (lookTexture(n), cache.get(n).ready)));
 }
+/** Resolves when this one is there. Only after loadLook(). */
+export const lookReady = (name) => (lookTexture(name), cache.get(name).ready);
 const KIND = { // texture, metres per tile, relief, brightness variation, roughness
   plaster: ['plaster', 2.2, .7, .35, .92], concrete: ['asphalt', 1.6, .5, .4, .9], asphalt: ['asphalt', 1.8, 1, .7, .9], planks: ['planks', 1.7, 1, .8, .75], wood: ['planks', 2.6, .35, .7, .6],
   parquet: ['parquet', 1.6, .3, .45, .45], terrazzo: ['terrazzo', .9, .2, .4, .35], paint: ['paint', 1.1, .35, .28, .55], cloth: ['cloth', .35, .8, .3, .95], snow: ['snow', 1.3, 1, .2, .95],
