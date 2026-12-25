@@ -4,33 +4,15 @@ import { inYard } from './look-ground.js';
 import { CLEARINGS } from './places.js';
 import { createRng } from '../core/rng.js';
 import * as THREE from 'three';
-import { lookTexture, surface } from './look-materials.js';
+import { surface } from './look-materials.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createCars } from './cars.js';
 import { createGrass } from './grass.js';
-import { FAR_UV, PINE, TWIGS, banded, barkMaterial, broadleaf, cards, foliageTexture, leafTexture, leafy, pack, picked, tall, treeUniforms } from './trees.js';
+import { createFoliage } from './foliage.js';
+import { FAR_UV, PINE, banded, barkMaterial, broadleaf, cards, leafy, pack, picked, tall, treeUniforms } from './trees.js';
 const hash = (x, z, k = 0) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263) ^ Math.imul(k, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const paint = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
 
-// Drawn once from photographed fir twigs: left half a whole branch seen from above, right half a whole tree for the distance.
-export function spruceTexture(low) {
-  const S = low ? 512 : 1024, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d', { willReadFrequently: true }); g.scale(S / 1024, S / 1024); const r = createRng(11), img = lookTexture('twigs').image;
-  const white = TWIGS.map((t) => { const k = document.createElement('canvas'); k.width = t[2]; k.height = t[3]; const w = k.getContext('2d', { willReadFrequently: true }); w.drawImage(img, t[0], t[1], t[2], t[3], 0, 0, t[2], t[3]); w.globalCompositeOperation = 'source-atop'; w.fillStyle = '#d5dce6'; w.fillRect(0, 0, t[2], t[3]); return g.createPattern(k, 'no-repeat'); });
-  // One twig from (x, y) in direction a, l pixels long, with snow lying along its middle
-  const twig = (x, y, a, l, shade, snow) => { if (!climate.snow) snow = 0; const n = r() * 4 | 0, t = TWIGS[n], k = l / t[3]; g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); g.scale(k * (r() < .5 ? -1 : 1), k); g.filter = 'none'; g.drawImage(img, t[0], t[1], t[2], t[3], -t[4], -t[5], t[2], t[3]);
-    if (shade > 0) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(6,9,8,${shade})`; g.fillRect(-t[4], -t[5], t[2], t[3]); g.globalCompositeOperation = 'source-over'; }
-    if (snow > 0) { g.translate(-t[4], -t[5]); g.beginPath(); for (let i = 0; i < 9; i++) { const q = r(), px = t[4] + (r() - .5) * t[2] * .75 * q, py = t[5] - t[5] * (.12 + .8 * q) + (r() - .5) * 30; g.moveTo(px + 40, py); g.ellipse(px, py, (16 + r() * 40) * snow, (12 + r() * 34) * snow, r() * 3, 0, 7); } g.globalAlpha = .92; g.fillStyle = white[n]; g.fill(); } g.restore(); };
-  // Branch: stem from the bottom to the top of the left half
-  const stem = (x0, y0, x1, y1, w) => { g.strokeStyle = '#2a211b'; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
-  stem(256, 1020, 256, 90, 9);
-  for (let i = 0; i < 17; i++) { const y = 1000 - i * 52, w = 215 * Math.min(1, (i + 2.4) / 6) * (1 - (i / 17) ** 2.4) + 26; for (const d of [-1, 1]) { const x1 = 256 + d * w, y1 = y - w * .55; stem(256, y, x1, y1, 3.5); const n = Math.max(2, Math.round(w / 34)); for (let j = 0; j < n; j++) { const f = (j + .4) / n; twig(256 + d * w * f, y - w * .55 * f, Math.atan2(-.55, d) + (r() - .5) * 1.5, 96 + r() * 46, .28 * (1 - f), 1); } twig(x1 - d * 20, y1 + 11, Math.atan2(-.62, d), 104, 0, 1); } }
-  for (let i = 0; i < 9; i++) twig(256, 960 - i * 100, -Math.PI / 2 + (r() - .5) * .5, 130, 0, 1);
-  // Distant tree: branches hang over each other from bottom to top, dark near the trunk
-  stem(768, 1015, 768, 60, 11);
-  for (let i = 44; i >= 0; i--) { const t = i / 44, y = 36 + t * 900, w = 12 + t ** .82 * 212 * (.80 + .28 * r()); for (const d of [-1, 1]) for (let f = .15; f <= 1; f += Math.max(.10, 22 / w)) twig(768 + d * w * f * .86, y + w * .26 * f, Math.PI / 2 - d * (1.32 - .30 * t) + (r() - .5) * .6, Math.min(58 + 46 * t, 20 + w * .62), .72 * (1 - f) + .10, f > .3 ? 1.25 : .5); if (i % 3 === 0) twig(768 + (r() - .5) * w * .6, y + 14, Math.PI / 2 + (r() - .5) * .9, 62, .3, 1.2); }
-  twig(768, 66, -Math.PI / 2, 62, 0, .8);
-  return { map: foliageTexture(g, 2, 0, low, .30, [62, 70, 66]), canvas: c };
-}
 // Whorls of branches, each a folded card that arches down under its snow. v runs from the trunk to the tip; row 0 of the texture is the tip.
 function conifer(layers, per) {
   const P = [], N = [], U = [], C = [], I = [], H = 13; const r = createRng(5 + layers);
@@ -70,8 +52,8 @@ export function createProps(ctx, terrain, data) {
   const q = ctx.quality.name, low = q === 'low', HERO = { low: 16, medium: 30, high: 52 }[q], THINGS = { low: 170, medium: 330, high: 560 }[q], R = { low: 150, medium: 290, high: 450 }[q], NEAR = { low: 33, medium: 68, high: 90 }[q], CAP = { low: 1900, medium: 8000, high: 17000 }[q];
   const STEP = low ? 6 : 8, WALK = low ? 22 : 35, SWAP = low ? 7 : 10; // metres until the versions are sorted again, until the wood is planted again, width of the change
   const Foliage = low ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial; // leaves cover each other many times: no shine on phones
-  const { map, canvas: fir } = spruceTexture(low), needles = (band) => banded(new Foliage({ map, vertexColors: true, alphaTest: .30, alphaToCoverage: !low, side: THREE.DoubleSide, ...(low ? {} : { roughness: 1 }), color: climate.snow ? '#ffffff' : '#a9b698' }), band, leafy);
-  const leafMap = leafTexture(low, fir), leaves = (band, before = leafy) => banded(new Foliage({ map: leafMap, vertexColors: true, alphaTest: .35, alphaToCoverage: !low, side: THREE.DoubleSide, ...(low ? {} : { roughness: .9 }) }), band, before);
+  const { spruce: map, leaf: leafMap, ready } = createFoliage(low), needles = (band) => banded(new Foliage({ map, vertexColors: true, alphaTest: .30, alphaToCoverage: !low, side: THREE.DoubleSide, ...(low ? {} : { roughness: 1 }), color: climate.snow ? '#ffffff' : '#a9b698' }), band, leafy);
+  const leaves = (band, before = leafy) => banded(new Foliage({ map: leafMap, vertexColors: true, alphaTest: .35, alphaToCoverage: !low, side: THREE.DoubleSide, ...(low ? {} : { roughness: .9 }) }), band, before);
   const ALL = [0, 0, 1e6, 2e6], first = [0, 0, HERO - SWAP * .6, HERO], second = [HERO - SWAP * .6, HERO, NEAR - SWAP, NEAR], close = [0, 0, NEAR - SWAP, NEAR], last = [NEAR - SWAP, NEAR, R - WALK - 26, R - WALK - 2], BUSH = low ? 48 : 120;
   const inst = (g, m, n, shadow) => { const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.castShadow = shadow; o.receiveShadow = true; ctx.scene.add(o); return o; };
   const pickedLeaves = (band) => { const m = leaves(band, picked); m.customProgramCacheKey = () => 'picked'; return m; };
@@ -117,7 +99,7 @@ export function createProps(ctx, terrain, data) {
   function flush(p) { dirty = false; if (p) plant(p); else things({ x: tx, z: tz }); }
   const props = [...Object.values(T), ...forms.flatMap((f) => [f.wood, f.crown]), bushes, ...cars.all, lamps], trunks = [T.hero, T.con, ...forms.map((f) => f.wood)];
   return {
-    trees: T, forms, grass, all: props, flush,
+    trees: T, forms, grass, all: props, flush, ready, // ready: the foliage has its pictures
     collide(pos, radius) { // trunks only, near trees; parked cars and lamp posts
       for (const l of chunkCars.values()) for (const o of l) if (Math.abs(o.x - pos.x) < 4 && Math.abs(o.z - pos.z) < 4) pushBox(pos, radius, o, Math.cos(o.a), -Math.sin(o.a), o.hx, .88);
       for (const l of chunkLamps.values()) for (const o of l) if (Math.abs(o.x - pos.x) < 1 && Math.abs(o.z - pos.z) < 1) pushRound(pos, radius, o, .08);

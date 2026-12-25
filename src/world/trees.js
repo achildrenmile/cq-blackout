@@ -22,20 +22,6 @@ export function banded(m, [a, b, c, d], before) {
 }
 /** Normals of leaves and needles are chosen by hand: no flip on back faces. Close to the eye they dissolve. */
 export const leafy = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>', `#include <alphatest_fragment>\n{ float d = length(vViewPosition); if (d < 2.6 && ${FLAKE} > smoothstep(0.9, 2.6, d)) discard; }`).replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;').replace('#include <aomap_fragment>', 'reflectedLight.directSpecular *= 0.25; reflectedLight.indirectSpecular *= 0.3;'); };
-/** Canvas to texture with its own mipmaps: every level keeps as many solid pixels as the first, so trees do not fill up or thin out in the distance. */
-export function foliageTexture(g, W, H, low, cut, blank) {
-  const S = g.canvas.width, T = g.canvas.height, first = g.getImageData(0, 0, S, T).data, base = new Uint8Array(first.buffer, first.byteOffset, first.length), parts = W, share = [], hist = new Uint32Array(256 * parts), levels = [{ data: base, width: S, height: T }];
-  // Whole pixels as one number (alpha is the top byte): a million pixels are read here, on phones too
-  const words = (d) => new Uint32Array(d.buffer, d.byteOffset, d.length >> 2), clear = (blank[2] << 16 | blank[1] << 8 | blank[0]) >>> 0; { const v = words(base); for (let i = 0; i < v.length; i++) if (v[i] < 0x8000000) v[i] = clear; } // colour under the clear pixels, or the edges turn black
-  const edge = (k, w) => k * w / parts | 0, count = (d, w, h) => { const v = words(d); hist.fill(0); for (let y = 0; y < h; y++) for (let k = 0; k < parts; k++) for (let i = y * w + edge(k, w), e = y * w + edge(k + 1, w), at = k << 8; i < e; i++) hist[at + (v[i] >>> 24)]++; };
-  count(base, S, T); for (let k = 0; k < parts; k++) { let s = 0; for (let a = Math.ceil(cut * 255); a < 256; a++) s += hist[k * 256 + a]; share.push(s / ((edge(k + 1, S) - edge(k, S)) * T)); }
-  for (let a = levels[0]; a.width > 1 || a.height > 1;) { const w = Math.max(1, a.width >> 1), h = Math.max(1, a.height >> 1), d = new Uint8Array(w * h * 4), s = a.raw ?? a.data, vs = words(s), vd = words(d), fx = a.width > 1 ? 1 : 0, fy = a.height > 1 ? a.width : 0;
-    for (let y = 0, q = 0; y < h; y++) for (let x = 0; x < w; x++, q++) { const p = (fy ? y * 2 : 0) * a.width + (fx ? x * 2 : 0), first = vs[p]; if (first === clear && vs[p + fx] === clear && vs[p + fy] === clear && vs[p + fx + fy] === clear) { vd[q] = clear; continue; } // half of the picture is empty
-      const o = q * 4, i = p * 4, j = i + fx * 4, m = i + fy * 4, n = m + fx * 4, vi = s[i + 3] + .5, vj = s[j + 3] + .5, vm = s[m + 3] + .5, vn = s[n + 3] + .5, al = vi + vj + vm + vn; d[o] = (s[i] * vi + s[j] * vj + s[m] * vm + s[n] * vn) / al; d[o + 1] = (s[i + 1] * vi + s[j + 1] * vj + s[m + 1] * vm + s[n + 1] * vn) / al; d[o + 2] = (s[i + 2] * vi + s[j + 2] * vj + s[m + 2] * vm + s[n + 2] * vn) / al; d[o + 3] = al / 4; }
-    const out = d.slice(); if (w >= parts) { count(d, w, h); for (let k = 0; k < parts; k++) { const x0 = edge(k, w), x1 = edge(k + 1, w), n = (x1 - x0) * h, at = k * 256; let s2 = 0, q = 255; while (q > 1 && s2 + hist[at + q] < share[k] * n) s2 += hist[at + q--]; const f = Math.min(4, cut * 255 / q); for (let y = 0; y < h; y++) for (let o = (y * w + x0) * 4 + 3, e = (y * w + x1) * 4; o < e; o += 4) out[o] = Math.min(255, d[o] * f); } }
-    levels.push(a = { data: out, raw: d, width: w, height: h }); }
-  const t = new THREE.DataTexture(base, S, T); t.mipmaps = levels.map(({ data, width, height }) => ({ data, width, height })); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = low ? 1 : 4; t.generateMipmaps = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
-}
 export const TWIGS = [[130, 362, 312, 356, 165, 350], [432, 412, 300, 354, 145, 350], [450, 34, 268, 308, 145, 302], [22, 40, 226, 250, 110, 244]]; // x, y, w, h in the picture, foot of the twig
 // Growth of the five forms, in metres: height, where the crown starts, radius, number of leaf masses, height of the widest part, how steeply the branches rise.
 // Garden trees carry the crown from about a quarter of their height, trees of the wood from about half; a Scots pine holds a few flat tiers high up.
@@ -46,7 +32,7 @@ const FORMS = [
   { H: 13.6, base: 7.4, R: 2.7, m: 12, peak: .40, puff: .37, rise: .30, w: .17, seed: 12, pine: true }, // Scots pine
   { H: 11.5, base: 3.4, R: 2.4, m: 17, peak: .38, puff: .46, rise: 1.5, w: .12, seed: 33, droop: 1 }, // birch: slender, twigs hang
 ];
-const PX = 480; // height of a whole tree in its picture of 512 pixels
+export const PX = 480; // height of a whole tree in its picture of 512 pixels
 export const PINE = 3, tall = (form) => FORMS[form].H * 512 / PX;
 const grown = new Map();
 /** The plan of a tree: { limbs: [{ path, radii, sides }], sprays: [{ at, x, y, s, n, l }] }. The model close by and the picture for the distance are both made from it. */
@@ -71,25 +57,9 @@ function plan(form, low) {
   }
   const res = { limbs, sprays, o, bare }; grown.set(key, res); return res;
 }
-const COLS = 6; // the picture of all foliage: a spray, then every form as a whole tree
-/** A spray of leaves (bare twigs in winter) and the five forms of tree for the distance. `needles` is the canvas with the fir branch in its left half. */
-export function leafTexture(low, needles) {
-  const S = low ? 256 : 512, c = document.createElement('canvas'); c.width = S * COLS; c.height = S; const g = c.getContext('2d', { willReadFrequently: true }), r = createRng(77); g.scale(S / 512, S / 512); g.lineCap = 'round';
-  const leaf = (x, y, l, a, k) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = `rgb(${255 * k | 0},${255 * k | 0},${240 * k | 0})`; g.beginPath(); g.moveTo(-l, 0); g.quadraticCurveTo(-l * .1, -l * .72, l, 0); g.quadraticCurveTo(-l * .1, l * .72, -l, 0); g.fill(); g.strokeStyle = `rgba(0,0,0,.18)`; g.lineWidth = 1; g.beginPath(); g.moveTo(-l, 0); g.lineTo(l * .8, 0); g.stroke(); g.restore(); };
-  const stem = (x0, y0, x1, y1, w, tone = climate.snow ? '#6b5d50' : '#3a322b') => { g.strokeStyle = tone; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
-  for (let i = 0; i < 11; i++) { // twigs fan out from the foot, of uneven length: a ragged edge, no ball
-    const a = -Math.PI / 2 + (i / 10 - .5) * 2.7 + (r() - .5) * .2, L = 190 + r() * 210 - 70 * Math.abs(i / 5 - 1), x0 = 256, y0 = 400, n = 15; let x = x0, y = y0, b = a; for (let j = 1; j <= n; j++) { const nx = x + Math.cos(b) * L / n, ny = y + Math.sin(b) * L / n; stem(x, y, nx, ny, (climate.snow ? 5 : 4) * (1 - j / n) + (climate.snow ? 3 : 1)); x = nx; y = ny; b += (r() - .5) * .22;
-      if (climate.snow) { if (j > 2) { const f = b + (j % 2 ? 1 : -1) * (.5 + r() * .4), l = (26 + r() * 46) * (1.2 - j / n); stem(x, y, x + Math.cos(f) * l, y + Math.sin(f) * l, 3.2); if (r() < .3) stem(x, y - 1.5, x + Math.cos(f) * l * .7, y + Math.sin(f) * l * .7 - 1.5, 1.6, 'rgba(214,222,234,.75)'); } } else for (let k = 0; k < 2; k++) { const f = b + (k ? 1 : -1) * (.6 + r() * .7), l = 13 + r() * 12; leaf(Math.min(490, Math.max(22, x + Math.cos(f) * l)), Math.min(490, Math.max(22, y + Math.sin(f) * l)), l, f, .55 + .45 * r()); } }
-  }
-  // Tinted copies of the spray and of the fir branch, dark to light
-  const copy = (src, sx, sw, w, h, snow) => Array.from({ length: 7 }, (_, i) => { const k = document.createElement('canvas'); k.width = w; k.height = h; const x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(src, sx, 0, sw, src.height, 0, 0, w, h); x.globalCompositeOperation = 'source-atop'; x.fillStyle = `rgba(10,11,9,${.88 - .88 * (i + 1) / 7})`; x.fillRect(0, 0, w, h); return k; });
-  const D = S / 512 * 128, leafy_ = copy(c, 0, S, D, D), fir = needles && copy(needles, 0, needles.width / 2, D, D * 2);
-  FORMS.forEach((o, f) => { const { limbs, sprays } = plan(f, low), k = PX / o.H, X = (p) => 512 * (f + 1) + 256 + p.x * k, Y = (p) => 510 - p.y * k; g.save(); g.beginPath(); g.rect(512 * (f + 1) + 3, 0, 506, 512); g.clip();
-    const wood = (l) => { for (let i = 1; i < l.path.length; i++) { const a = l.path[i - 1], b = l.path[i], red = o.pine ? Math.min(1, Math.max(0, (b.y - 4) / 3)) : 0; stem(X(a), Y(a), X(b), Y(b), Math.max(1.3, (l.radii[i - 1] + l.radii[i]) * k), f === 4 && l.radii[i] > .02 ? '#d5d2c8' : `rgb(${74 + 51 * red},${64 + 10 * red},${55 - 8 * red})`); } }; limbs.forEach(wood);
-    for (const q of [...sprays].sort((a, b) => a.at.z - b.at.z)) { const tone = Math.min(6, Math.max(0, Math.round(q.l * (o.pine ? .66 : 1) * 6))), n = o.pine && fir ? fir[tone] : leafy_[tone], flat = Math.max(.45, Math.hypot(q.y.x, q.y.y)), w = q.s * 2 * k * Math.max(.6, Math.hypot(q.x.x, q.x.y)), h = q.s * 1.8 * k * flat; g.save(); g.translate(X(q.at), Y(q.at)); g.rotate(Math.atan2(q.y.x, q.y.y)); g.drawImage(n, -w / 2, -h * .7, w, h); g.restore(); }
-    g.restore(); });
-  return foliageTexture(g, COLS, 0, low, .35, climate.snow ? [70, 66, 64] : [120, 120, 112]);
-}
+/** Limbs and sprays of all five forms, for the pictures. */
+export const plans = (low) => FORMS.map((_, f) => plan(f, low));
+export const COLS = 6; // the picture of all foliage: a spray, then every form as a whole tree
 /** One form of tree close by: { wood, crown }. */
 export function broadleaf(form, low) {
   const { limbs, sprays, o, bare } = plan(form, low), P = [], N = [], U = [], C = [], I = [], D = new THREE.Vector3(), T = new THREE.Vector3(), B = new THREE.Vector3(), K = new THREE.Vector3();
