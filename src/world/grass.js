@@ -11,7 +11,7 @@ const hash21 = (x, y) => { x = f(fract(f(x * f(.1031)))); y = f(fract(f(y * f(.1
 const vnoise = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); const a = hash21(i, j), b = hash21(i + 1, j), c = hash21(i, j + 1), d = hash21(i + 1, j + 1); return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v; };
 const step01 = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 // Land cover class: how much people walk there, how dense and how tall it grows (0 open, 1 garden, 2 field, 3 forest, 4 water, 5 paved, 6 park)
-const WEAR = [.35, .18, .02, .10, 0, .8, .24], DENSE = [.9, 1, .85, .60, 0, 0, 1], TALL = [.8, .62, 1.15, .8, 0, 0, .7];
+const WEAR = [.35, .18, .02, .10, 0, .8, .24], DENSE = [.9, 1, .85, .16, 0, 0, 1], TALL = [.8, .62, 1.15, .7, 0, 0, .7];
 const TINT = { spring: [[1, 1, 1], [.76, .67, .45], [.43, .30, .20]], summer: [[.95, .95, .85], [1, .80, .35], [.39, .29, .19]], autumn: [[.86, .82, .70], [.62, .45, .27], [.67, .36, .16]] };
 function tuft(low) {
   const P = [], N = [], T = [], I = [], r = createRng(17), blades = low ? 7 : 11;

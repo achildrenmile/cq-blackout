@@ -1,5 +1,6 @@
 import { climate } from '../core/climate.js';
 import { pushBox, pushRound } from '../core/push.js';
+import { inYard } from './look-ground.js';
 import { CLEARINGS } from './places.js';
 import { createRng } from '../core/rng.js';
 import * as THREE from 'three';
@@ -7,12 +8,11 @@ import { lookTexture, surface } from './look-materials.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createCars } from './cars.js';
 import { createGrass } from './grass.js';
-import { banded, barkMaterial, broadleaf, cards, foliageTexture, leafTexture, leafy, pack, treeUniforms } from './trees.js';
+import { TWIGS, banded, barkMaterial, broadleaf, cards, foliageTexture, leafTexture, leafy, pack, treeUniforms } from './trees.js';
 const hash = (x, z, k = 0) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263) ^ Math.imul(k, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const paint = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
 
 // Drawn once from photographed fir twigs: left half a whole branch seen from above, right half a whole tree for the distance.
-const TWIGS = [[130, 362, 312, 356, 165, 350], [432, 412, 300, 354, 145, 350], [450, 34, 268, 308, 145, 302], [22, 40, 226, 250, 110, 244]]; // x, y, w, h in the picture, foot of the twig
 function spruceTexture(low) {
   const S = low ? 512 : 1024, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d', { willReadFrequently: true }); g.scale(S / 1024, S / 1024); const r = createRng(11), img = lookTexture('twigs').image;
   const white = document.createElement('canvas'); white.width = white.height = 768; { const w = white.getContext('2d'); w.drawImage(img, 0, 0, 768, 768); w.globalCompositeOperation = 'source-atop'; w.fillStyle = '#d5dce6'; w.fillRect(0, 0, 768, 768); }
@@ -55,7 +55,17 @@ function lamp() {
   const parts = [paint(new THREE.CylinderGeometry(.045, .075, 6.2, 6).translate(0, 3.1, 0), '#4b5157'), paint(new THREE.CylinderGeometry(.03, .03, 1.2, 5).rotateZ(Math.PI / 2).translate(.55, 6.15, 0), '#4b5157'), paint(new THREE.BoxGeometry(.62, .10, .24).translate(1.2, 6.12, 0), '#33383d'), paint(new THREE.BoxGeometry(.56, .06, .22).translate(1.2, 6.2, 0), climate.snow ? '#c5cedb' : '#33383d')];
   const g = mergeGeometries(parts); g.computeVertexNormals(); return g;
 }
-const TONES = { spring: ['#5c6e42', '#6f7f50', '#667747'], summer: ['#43572f', '#546639', '#4c5f34'], autumn: ['#9a5a28', '#a98236', '#7f3b24', '#74713a', '#8f6a2c'] };
+// What grows here (sources in docs/assets.md): the Kreuzbergl is a mixed wood, Scots pine and oak with hornbeam on the dry sunny side, beech and spruce on the shady one.
+// form: 0 lime, 1 tall in the wood, 2 broad, 3 pine; bark: factor on brown bark, high values are white birch.
+const KINDS = {
+  pine: { form: 3, bark: [1.05, .95, .85], spring: ['#9fae97', '#8d9f8b'], summer: ['#93a68c', '#879a84'], autumn: ['#97a68c', '#879a84'] },
+  beech: { form: 1, bark: [1.15, 1.32, 1.5], spring: ['#83964f', '#91a05c'], summer: ['#3a4f28', '#435a2e'], autumn: ['#94552a', '#a5682f', '#824322'] },
+  birch: { form: 1, bark: [6.2, 7.4, 8.8], spring: ['#8d9c58'], summer: ['#4f6335'], autumn: ['#ad8f35', '#b89a45'] },
+  oak: { form: 2, bark: [.95, 1, 1], spring: ['#7c7f48'], summer: ['#3f5229', '#475a30'], autumn: ['#7a5a2e', '#8a6a34', '#6c4a28'] },
+  lime: { form: 0, bark: [1, 1.05, 1.1], spring: ['#7b9150', '#718a48'], summer: ['#3f5529', '#4a5f31'], autumn: ['#a08836', '#8a8238'] },
+  maple: { form: 2, bark: [1.2, 1.25, 1.3], spring: ['#88964e'], summer: ['#3d5029', '#46592f'], autumn: ['#a9702c', '#97472a', '#b08a36'] },
+  fruit: { form: 2, bark: [1, .95, .95], spring: ['#7f9152'], summer: ['#4a5e33'], autumn: ['#96823a', '#9a6330'] },
+};
 export function createProps(ctx, terrain, data) {
   const q = ctx.quality.name, low = q === 'low', HERO = { low: 16, medium: 30, high: 52 }[q], THINGS = { low: 170, medium: 330, high: 560 }[q], R = { low: 150, medium: 290, high: 450 }[q], NEAR = { low: 40, medium: 68, high: 125 }[q], CAP = { low: 1900, medium: 8000, high: 17000 }[q];
   const STEP = low ? 6 : 8, WALK = low ? 22 : 35, SWAP = low ? 7 : 10; // metres until the versions are sorted again, until the wood is planted again, width of the change
@@ -63,34 +73,37 @@ export function createProps(ctx, terrain, data) {
   const leafMap = leafTexture(low), leaves = (band) => banded(new THREE.MeshStandardMaterial({ map: leafMap, vertexColors: true, alphaTest: .35, alphaToCoverage: !low, side: THREE.DoubleSide, roughness: .9 }), band, leafy);
   const ALL = [0, 0, 1e6, 2e6], first = [0, 0, HERO - SWAP * .6, HERO], second = [HERO - SWAP * .6, HERO, NEAR - SWAP, NEAR], close = [0, 0, NEAR - SWAP, NEAR], last = [NEAR - SWAP, NEAR, R - WALK - 26, R - WALK - 2], BUSH = low ? 48 : 120;
   const inst = (g, m, n, shadow) => { const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.castShadow = shadow; o.receiveShadow = true; ctx.scene.add(o); return o; };
-  const T = { hero: inst(conifer(low ? 15 : 19, low ? 6 : 8), needles(first), 300, true), con: inst(conifer(low ? 13 : 15, 6), needles(second), Math.min(CAP, 2600), true), far: inst(cards(low ? 2 : 3, 13, 3.3, .505, .995, climate.snow ? .85 : .55), needles(last), CAP, false), farLeaf: inst(cards(2, 10.5, 5.2, .505, .995, climate.snow ? .8 : .72), leaves(last), CAP >> 1, false) };
-  const [barkMat, bark] = barkMaterial(), wood = banded(barkMat, close, bark), crownMat = climate.snow ? null : leaves(close), forms = (low ? [0, 2] : [0, 1, 2]).map((f) => { const g = broadleaf(f, low); return { wood: inst(g.wood, wood, 420, true), crown: g.crown ? inst(g.crown, crownMat, 420, true) : null }; });
+  const T = { hero: inst(conifer(low ? 15 : 19, low ? 6 : 8), needles(first), 300, true), con: inst(conifer(low ? 13 : 15, 6), needles(second), Math.min(CAP, 2600), true), far: inst(cards(low ? 2 : 3, 13, 3.3, .505, .995, climate.snow ? .85 : .55), needles(last), CAP, false), farLeaf: inst(cards(2, 10.5, 5.2, .3367, .663, climate.snow ? .8 : .72), leaves(last), CAP >> 1, false), farPine: inst(cards(2, 12.4, 6.2, .67, .997, .8), leaves(last), CAP >> 1, false) };
+  const [barkMat, bark] = barkMaterial(), wood = banded(barkMat, close, bark), crownMat = climate.snow ? null : leaves(close), pineMat = needles(close), FORM = low ? [1, 0, 1, 2] : [0, 1, 2, 3], forms = (low ? [1, 2, 3] : [0, 1, 2, 3]).map((f) => { const g = broadleaf(f, low), n = q === 'high' ? 900 : 420; return { wood: inst(g.wood, wood, n, true), crown: g.crown ? inst(g.crown, f === 3 ? pineMat : crownMat, n, true) : null }; });
   const bushes = inst(shrub(), needles([0, 0, BUSH - 20, BUSH - 9]), 1500, true), chunkBushes = new Map(), cars = createCars(ctx, terrain), lamps = inst(lamp(), surface('paint', { vertexColors: true, roughness: .5, metalness: .4 }), 1400, false);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), S = new THREE.Vector3(), chunkCars = new Map(), chunkLamps = new Map(), col = new THREE.Color();
-  const tones = (TONES[climate.season] ?? ['#ffffff']).map((c) => new THREE.Color(c)), BLOSSOM = new THREE.Color('#b9a2a6'); // every tree has its own; in April some gardens are in blossom
-  for (const o of [T.farLeaf, ...forms.map((f) => f.crown)]) o?.setColorAt(0, col.set('#ffffff'));
+  const BLOSSOM = new THREE.Color('#b9a2a6'), kinds = Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, { form: FORM[v.form], bark: new THREE.Color().setRGB(...v.bark), tones: (v[climate.season] ?? ['#ffffff']).map((c) => new THREE.Color(c)) }]));
+  for (const o of [T.farLeaf, T.farPine, ...forms.flatMap((f) => [f.wood, f.crown])]) o?.setColorAt(0, col.set('#ffffff'));
   const roadCells = new Set(), kerbs = new Map(), known = new Set(); const cellKey = (x, z) => ((x + 9000) / 4 | 0) * 65536 + ((z + 9000) / 4 | 0), kerbKey = (x, z) => ((x + 9000) / 8 | 0) * 65536 + ((z + 9000) / 8 | 0);
   function kerb(ax, az, bx, bz, l, half) { // which stretch of road is near which 8 m square
     const e = half + 1; let old = -1; for (let s = 0; s <= l + 3; s += 3) { const k = Math.min(1, s / l), x = ax + (bx - ax) * k, z = az + (bz - az) * k; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const key = kerbKey(x + i * e, z + j * e); if (key === old) continue; old = key; let list = kerbs.get(key); if (!list) kerbs.set(key, (list = [])); const n = list.length; if (n && list[n - 5] === ax && list[n - 4] === az && list[n - 3] === bx && list[n - 2] === bz) continue; list.push(ax, az, bx, bz, half); } }
   }
   function roadGap(x, z) { const l = kerbs.get(kerbKey(x, z)); let best = 9; if (l) for (let i = 0; i < l.length; i += 5) { const ex = l[i + 2] - l[i], ez = l[i + 3] - l[i + 1], t = Math.min(1, Math.max(0, ((x - l[i]) * ex + (z - l[i + 1]) * ez) / (ex * ex + ez * ez || 1))), dx = x - l[i] - ex * t, dz = z - l[i + 1] - ez * t; best = Math.min(best, Math.sqrt(dx * dx + dz * dz) - l[i + 4]); } return best; }
-  const YARD = CLEARINGS[0], grass = createGrass(ctx, { coverAt: terrain.coverAt, heightAt: terrain.heightAt, roadGap, blocked: (x, z) => (x - YARD[0]) ** 2 + (z - YARD[1]) ** 2 < 900 || !!data.buildingAt(x, z) });
+  const grass = createGrass(ctx, { coverAt: terrain.coverAt, heightAt: terrain.heightAt, roadGap, blocked: (x, z) => inYard(x, z) || !!data.buildingAt(x, z) });
   let tx = 1e9, tz = 1e9, sx = 1e9, sz = 1e9, dirty = false; const cells = new Map(), stand = []; // stand: the trees around the player
-  const put = (mesh, o, s, c) => { const i = mesh.count; if (i >= mesh.instanceMatrix.count) return; M.compose(V.set(o.x, o.y, o.z), Q.setFromAxisAngle(UP, o.r), S.setScalar(s)); mesh.setMatrixAt(i, M); if (c) mesh.setColorAt(i, c); mesh.count = i + 1; }, sent = (mesh) => { mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; };
+  const put = (mesh, o, s, c) => { const i = mesh.count; if (i >= mesh.instanceMatrix.count) return; M.compose(V.set(o.x, o.y, o.z), Q.setFromAxisAngle(UP, o.r), S.set(s * o.w, s, s * o.w)); mesh.setMatrixAt(i, M); if (c) mesh.setColorAt(i, c); mesh.count = i + 1; }, sent = (mesh) => { mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; };
   function tree(i, j) { // what stands in this square of the wood, always the same
     const G = 6.5, h = hash(i, j), x = (i + hash(i, j, 1)) * G, z = (j + hash(i, j, 2)) * G, cover = terrain.coverAt(x, z); if (!(cover === 3 ? h < .80 : cover === 6 ? h < .16 : cover === 1 ? h < .035 : false)) return null;
-    if (CLEARINGS.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < r * r) || roadCells.has(cellKey(x, z)) || data.buildingAt(x, z)) return null; const pine = hash(i, j, 3) < (cover === 3 ? .66 : .3), s = (.72 + hash(i, j, 4) * .75) * (cover === 3 ? 1.15 : .8), y = terrain.heightAt(x, z) - .15;
-    const c = climate.season === 'spring' && cover !== 3 && hash(i, j, 5) < .12 ? BLOSSOM : tones[hash(i, j, 6) * tones.length | 0].clone().multiplyScalar(.82 + .36 * hash(i, j, 7)); return { x, y, z, r: h * 400, s: pine ? s : s * 1.12, pine, form: hash(i, j, 8) * forms.length | 0, c };
+    if (CLEARINGS.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < r * r) || roadCells.has(cellKey(x, z)) || data.buildingAt(x, z)) return null; const y = terrain.heightAt(x, z) - .15, u = hash(i, j, 3), v = hash(i, j, 5), wild = cover === 3; let kind;
+    if (wild) { const patch = Math.sin(x * .021 + 1.3) * Math.sin(z * .026) + .5 * Math.sin(x * .07 + z * .05), dry = Math.min(1, Math.max(0, .5 + (terrain.heightAt(x, z - 10) - terrain.heightAt(x, z + 10)) * .11 + patch * .3)); let k = u; kind = (k -= .40 - .22 * dry) < 0 ? 'spruce' : (k -= .10 + .32 * dry) < 0 ? 'pine' : (k -= .36 - .24 * dry) < 0 ? 'beech' : (k -= .08 + .14 * dry) < 0 ? 'oak' : 'birch'; } // sun from the south
+    else kind = cover === 1 ? (u < .20 ? 'spruce' : u < .52 ? 'fruit' : u < .70 ? 'maple' : u < .82 ? 'birch' : 'lime') : u < .08 ? 'spruce' : u < .16 ? 'pine' : u < .55 ? 'lime' : 'maple';
+    const t = kinds[kind], s = (.72 + hash(i, j, 4) * .75) * (wild ? (kind === 'spruce' ? 1.15 : 1.02) : kind === 'fruit' ? .56 : .86), c = kind === 'fruit' && climate.season === 'spring' && v < .45 ? BLOSSOM : t ? t.tones[hash(i, j, 6) * t.tones.length | 0].clone().multiplyScalar(.82 + .36 * hash(i, j, 7)) : null;
+    return { x, y, z, r: h * 400, s, w: kind === 'birch' ? .72 : wild && kind === 'oak' ? .85 : 1, kind, form: t?.form, bark: t?.bark, c };
   }
   function plant(p) {
     tx = p.x; tz = p.z; const G = 6.5; stand.length = 0; if (cells.size > 60000) cells.clear();
     for (let j = Math.floor((p.z - R) / G); j <= Math.ceil((p.z + R) / G); j++) for (let i = Math.floor((p.x - R) / G); i <= Math.ceil((p.x + R) / G); i++) { const k = (i + 5000) * 16384 + j + 5000; let o = cells.get(k); if (o === undefined) cells.set(k, (o = tree(i, j))); if (o && (o.x - p.x) ** 2 + (o.z - p.z) ** 2 < R * R) stand.push(o); }
-    T.far.count = T.farLeaf.count = 0; for (const o of stand) if ((o.x - p.x) ** 2 + (o.z - p.z) ** 2 > (NEAR - SWAP - WALK - 2) ** 2) o.pine ? put(T.far, o, o.s) : put(T.farLeaf, o, o.s * 1.02, o.c); sent(T.far); sent(T.farLeaf);
+    T.far.count = T.farLeaf.count = T.farPine.count = 0; for (const o of stand) if ((o.x - p.x) ** 2 + (o.z - p.z) ** 2 > (NEAR - SWAP - WALK - 2) ** 2) o.kind === 'spruce' ? put(T.far, o, o.s) : o.kind === 'pine' ? put(T.farPine, o, o.s * 1.04, o.c) : put(T.farLeaf, o, o.s * (o.form === FORM[1] ? 1.2 : 1.02), o.c); sent(T.far); sent(T.farLeaf); sent(T.farPine);
     sort(p); things(p);
   }
   function sort(p) { // near versions, with some margin: the shader decides by the metre who is seen
     sx = p.x; sz = p.z; T.hero.count = T.con.count = 0; for (const f of forms) { f.wood.count = 0; if (f.crown) f.crown.count = 0; }
-    for (const o of stand) { const d = Math.hypot(o.x - p.x, o.z - p.z); if (d > NEAR + STEP + 1) continue; if (!o.pine) { const f = forms[o.form]; put(f.wood, o, o.s); if (f.crown) put(f.crown, o, o.s, o.c); continue; } if (d < HERO + STEP + 1) put(T.hero, o, o.s); if (d > HERO - SWAP * .6 - STEP - 1) put(T.con, o, o.s); }
+    for (const o of stand) { const d = Math.hypot(o.x - p.x, o.z - p.z); if (d > NEAR + STEP + 1) continue; if (o.kind !== 'spruce') { const f = forms[o.form]; put(f.wood, o, o.s, o.bark); if (f.crown) put(f.crown, o, o.s, o.c); continue; } if (d < HERO + STEP + 1) put(T.hero, o, o.s); if (d > HERO - SWAP * .6 - STEP - 1) put(T.con, o, o.s); }
     sent(T.hero); sent(T.con); for (const f of forms) { sent(f.wood); if (f.crown) sent(f.crown); }
   }
   function things(p) { // bushes, cars and street lamps near the player
@@ -110,14 +123,15 @@ export function createProps(ctx, terrain, data) {
     addChunk(key, c, d) {
       const L = [], K = [], fresh = !known.has(key); known.add(key);
       for (const r of d.roads) {
+        const walk = r.cls === 0 && r.lit && r.width >= 5, side = walk ? 3 : 1; // streets of the town have pavements, two metres wide
         let run = hash(r.pts[0][0], r.pts[0][1]) * 20, lampAt = 12 + run;
         for (let i = 1; i < r.pts.length; i++) {
           const [ax, az] = r.pts[i - 1], [bx, bz] = r.pts[i], l = Math.hypot(bx - ax, bz - az); if (l < .1) continue; const ux = (bx - ax) / l, uz = (bz - az) / l;
-          if (fresh) { for (let s = 0; s <= l; s += 2) for (let w = -r.width / 2 - 1; w <= r.width / 2 + 1; w += 2) roadCells.add(cellKey(ax + ux * s - uz * w, az + uz * s + ux * w)); kerb(ax, az, bx, bz, l, r.width / 2 * (r.cls === 0 ? 1 : .85)); }
+          if (fresh) { for (let s = 0; s <= l; s += 2) for (let w = -r.width / 2 - side; w <= r.width / 2 + side; w += 2) roadCells.add(cellKey(ax + ux * s - uz * w, az + uz * s + ux * w)); kerb(ax, az, bx, bz, l, r.width / 2 * (r.cls === 0 ? 1 : .85) + (walk ? 2 : 0)); }
           if (r.cls === 0 && r.lit) {
             while (lampAt < l) { const o = r.width / 2 + .8, x = ax + ux * lampAt - uz * o, z = az + uz * lampAt + ux * o; if (!data.buildingAt(x, z)) L.push({ x, z, y: terrain.heightAt(x, z), a: Math.atan2(-ux, -uz) }); lampAt += 34; }
             lampAt -= l;
-            if (r.width < 7) for (let s = 3; s < l - 3; s += 6.2) { const h = hash((ax + s) * 3, az * 3 + s, 5); if (h > .20) continue; const o = r.width / 2 - .1, x = ax + ux * s + uz * o, z = az + uz * s - ux * o; if (!data.buildingAt(x, z)) K.push(cars.place({ x, z, a: Math.atan2(-uz, ux) + (h > .025 ? Math.PI : 0), c: hash(x * 10, z * 10, 6) })); } // most of them face the way they drive
+            if (r.width < 7) for (let s = 3; s < l - 3; s += 6.2) { const h = hash((ax + s) * 3, az * 3 + s, 5); if (h > .20) continue; const k = hash(ax * 7 + s, bz * 7, 8) < .55 ? 1 : -1, o = Math.max(r.width / 2 - 1, 2.15) * k, x = ax + ux * s - uz * o, z = az + uz * s + ux * o; if (!data.buildingAt(x, z)) K.push(cars.place({ x, z, a: Math.atan2(-uz * k, ux * k), c: hash(x * 10, z * 10, 6) })); } // at the right-hand kerb, facing the way they drive
           }
         }
       }
