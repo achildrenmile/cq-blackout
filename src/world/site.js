@@ -39,6 +39,7 @@ export function createSite(ctx, terrain, city) {
   // Canopy; the doors belong to interior.js
   parts.push(box(3.0, .14, 1.9, 0, 2.86, .95, '#565b60'), box(3.0, .10, 1.9, 0, 2.98, .95, '#c9d1dc'), box(.12, 2.8, .12, -1.35, 1.4, 1.75, '#4b5055'), box(.12, 2.8, .12, 1.35, 1.4, 1.75, '#4b5055'));
   // Supply tent
+  const glows = []; // what shines only while the generator runs
   const tx = -9, tz = 6.5, ty = gy(tx, tz);
   for (const x of [-2.5, 2.5]) for (const z of [-2, 2]) parts.push(tube(.04, [tx + x, ty, tz + z], [tx + x, ty + 2.3, tz + z], '#8d9298'));
   // Cloth: sags between the tubes, hangs down at the edge. Two slopes, two gables, a scalloped valance.
@@ -52,7 +53,7 @@ export function createSite(ctx, terrain, city) {
   const cloths = []; for (const [side, snow] of [[THREE.FrontSide, .85], [THREE.BackSide, 0]]) { const cloth = new THREE.Mesh(smoothRoof, surface('cloth', { color: '#b9b3a2', ...(snow ? { snow } : {}), tile: .5, side, emissive: '#ffa95c', emissiveIntensity: .085 })); cloth.castShadow = !!snow; g.add(cloth); cloths.push(cloth); } // snow only on top
   { const y = ty + U, pipe = (a, b, r = .022) => parts.push(tube(r, a, b, '#8d9298')); pipe([tx - 2.75, ty + R - .06, tz], [tx + 2.75, ty + R - .06, tz]); for (const s of [-1, 1]) { pipe([tx - 2.75, y + .02, tz + s * 2.0], [tx + 2.75, y + .02, tz + s * 2.0]); for (const x of [-2.5, 2.5]) pipe([tx + x, y - .02, tz + s * 2.0], [tx + x, ty + R - .14, tz]); }
     for (const x of [-1, 1]) for (const s of [-1, 1]) { const px = tx + x * 3.05, pz = tz + s * 2.65; parts.push(tube(.006, [tx + x * 2.5, y, tz + s * 2.0], [px, gy(px, pz) + .02, pz], '#cfc8b4'), tube(.012, [px, gy(px, pz) - .05, pz], [px + x * .05, gy(px, pz) + .12, pz + s * .04], '#6d7277')); }
-    parts.push(tube(.006, [tx, ty + R - .08, tz], [tx, ty + 2.62, tz], '#17191b'), tinted(new THREE.CylinderGeometry(.03, .12, .12, 12, 1, true).translate(tx, ty + 2.58, tz), '#2c2e30')); const bulb = new THREE.Mesh(new THREE.SphereGeometry(.05, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.9, 1.05) })); bulb.position.set(tx, ty + 2.52, tz); g.add(bulb); }
+    parts.push(tube(.006, [tx, ty + R - .08, tz], [tx, ty + 2.62, tz], '#17191b'), tinted(new THREE.CylinderGeometry(.03, .12, .12, 12, 1, true).translate(tx, ty + 2.58, tz), '#2c2e30')); const bulb = new THREE.Mesh(new THREE.SphereGeometry(.05, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.9, 1.05) })); bulb.position.set(tx, ty + 2.52, tz); g.add(bulb); glows.push(bulb.material); }
   // Beer garden sets as every fire brigade has them: lacquered spruce on folding steel legs
   const legs = (x, y, z, h, w, ry) => { for (const s of [-1, 1]) for (const e of [-1, 1]) { const c = Math.cos(ry), n = Math.sin(ry), q = (a, b) => [x + a * c + b * n, z - a * n + b * c], [ax, az] = q(s * (w / 2 - .22), e * .16), [bx, bz] = q(s * (w / 2 - .10), e * .20); parts.push(tube(.015, [ax, y + h - .03, az], [bx, y, bz], '#2f5a3c')); } };
   const board = (x, y, z, w, d, h, ry = 0) => { for (const o of [-1, 0, 1]) parts.push(box(w, .026, d / 3 - .006, x + Math.sin(ry) * o * d / 3, y + h, z + Math.cos(ry) * o * d / 3, ['#a87a42', '#b0824a', '#a3743d'][o + 1], ry)); legs(x, y, z, h, w, ry); };
@@ -69,7 +70,7 @@ export function createSite(ctx, terrain, city) {
   // Generator and light mast
   const ex = 9.5, ez = 5, ey = gy(ex, ez); // the generator itself: gensets.js
   parts.push(tube(.05, [ex + 1.6, ey, ez], [ex + 1.6, ey + 6.2, ez], '#8d9298')); for (const a of [0, 2.1, 4.2]) parts.push(tube(.03, [ex + 1.6, ey + 1.1, ez], [ex + 1.6 + Math.cos(a) * 1.0, ey, ez + Math.sin(a) * 1.0], '#6d7277'));
-  for (const s of [-.45, .45]) { parts.push(box(.62, .42, .16, ex + 1.45, ey + 6.2, ez + s, '#24272b', -1.0)); const l = new THREE.Mesh(new THREE.PlaneGeometry(.52, .32), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 4.3, 3.3) })); l.position.set(ex + 1.37, ey + 6.18, ez + s + .06); l.rotation.set(.45, -1.0, 0); g.add(l); }
+  for (const s of [-.45, .45]) { parts.push(box(.62, .42, .16, ex + 1.45, ey + 6.2, ez + s, '#24272b', -1.0)); const l = new THREE.Mesh(new THREE.PlaneGeometry(.52, .32), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 4.3, 3.3) })); glows.push(l.material); l.position.set(ex + 1.37, ey + 6.18, ez + s + .06); l.rotation.set(.45, -1.0, 0); g.add(l); }
   // Barriers and sandbags
   for (let i = 0; i < 4; i++) { const x = -4.5 + i * 2.4 + (i > 1 ? 2.2 : 0), z = 13, y = gy(x, z); parts.push(box(2.0, .16, .05, x, y + .95, z, '#d8d3c6'), box(2.0, .10, .04, x, y + .52, z, '#c9c5ba'), ...[-.9, .9].flatMap((s) => [box(.05, 1.08, .05, x + s, y + .54, z - .05, '#7d8286'), box(.09, .08, .62, x + s, y + .05, z - .02, '#2c2e30')]), ...[-.72, -.24, .24, .72].map((s) => box(.24, .162, .054, x + s, y + .95, z, '#a83a22'))); }
   { const s = sign('EINSATZZUFAHRT', 'Bitte freihalten!', 1.2, .31); s.position.set(2.5, gy(2.5, 13) + .73, 13.045); g.add(s); }
@@ -110,8 +111,11 @@ export function createSite(ctx, terrain, city) {
     const { props } = city; if (!on) props.flush(p); else for (const o of props.all) { let k = 0; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, mat4); if (!ahead(mat4.elements[12], mat4.elements[14], 3, 130)) continue; if (k !== i) { o.setMatrixAt(k, mat4); if (o.instanceColor) { o.getColorAt(i, tint); o.setColorAt(k, tint); } } k++; } o.count = k; o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; }
     if (quality.shadows) { ctx.renderer.shadowMap.autoUpdate = !on; ctx.renderer.shadowMap.needsUpdate = true; }
   }
+  const wired = [[flood, flood.intensity], [door, door.intensity], [tent, tent.intensity]], full = [...glows, power.gauges].map((m) => [m, m.color.clone()]); let live = 1;
   return {
-    group: g, world, front: world(0, 9), door: world(0, 2.6), yaw, node: nodeG, base: b.base, power,
+    group: g, world, generator: world(ex - .5, ez + .9), get live() { return live; },
+    /** Light in the yard and in the house, 0..1. The lamps stay in the scene, only dark. */
+    setPower(k) { if (k === live) return; live = k; for (const [l, i] of wired) l.intensity = i * k; for (const [m, c] of full) m.color.copy(c).multiplyScalar(.015 + .985 * k); interior.dim(k); power.run(k); }, front: world(0, 9), door: world(0, 2.6), yaw, node: nodeG, base: b.base, power,
     placeNode(x, z) { nodeG.position.set(x, terrain.heightAt(x, z), z); nodeG.visible = true; },
     terrain: ground, local, interior, view: { indoor: false, rooms: true, outdoors: true },
     /** 0 outdoors, 1 inside, in between while walking through the door. */

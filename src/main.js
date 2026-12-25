@@ -33,6 +33,7 @@ import { createDay1 } from './story/day1.js';
 import { CONTACTS } from './story/station.js';
 import { createMusic } from './audio/music.js';
 import { createIncidents } from './story/incidents.js';
+import { createOutage } from './story/outage.js';
 import { createFallen } from './world/fallen.js';
 import { createOpening } from './story/opening.js';
 import { createUI } from './ui/ui.js';
@@ -92,14 +93,15 @@ async function boot() {
   const voice = createVoice(bus, audio, { lines: LINES });
   const station = createStation({ bus, story, weather, air }); scenery.life.useStation(station);
   const music = createMusic(bus, audio); music.set(prefs.music !== false);
+  const outage = createOutage({ bus, sound: (what) => { if (dist(site.front) < 60) audio.genset(what); } });
   const fallen = createFallen(ctx, terrain), incidents = createIncidents({
-    world: () => ({ outdoors: site.inside < 0.2, onHill: dist(PLACES.kreuzbergl) < 60, wayAhead: guide && way ? way.length : 0, fromHouse: dist(site.front), powered: !!site.outage && !site.outage.on, busy: ui.blocked || moving }),
-    act: { say: (text) => bus.emit('toast', { text }), weather: (what, seconds) => weather.burst(what, seconds), outage: () => site.outage.start(), branch() {
+    world: () => ({ outdoors: site.inside < 0.2, onHill: dist(PLACES.kreuzbergl) < 60, wayAhead: guide && way ? way.length : 0, fromHouse: dist(site.front), powered: !outage.on, busy: ui.blocked || moving }),
+    act: { say: (text) => bus.emit('toast', { text }), weather: (what, seconds) => weather.burst(what, seconds), outage: () => outage.start(), branch() {
       const path = guide?.field.path(player.pos) ?? []; let far = 0; for (let i = 1; i < path.length; i++) { const [a, b] = [path[i - 1], path[i]], d = Math.hypot(b.x - a.x, b.z - a.z); if ((far += d) > 24 && d > 0.1) { fallen.place(b.x, b.z, (b.x - a.x) / d, (b.z - a.z) / d); audio.crack(); return true; } } return false; } } });
   const opening = createOpening(ctx, { site, city, terrain, sky, audio, music, voice, ui, start });
 
   let playing = false, paused = false, nodeUp = false, near = null, promptText = null, saveIn = 3, guide = null, way = null, wayIn = 0, moving = false;
-  const reset = () => { nodeUp = false; incidents.reset(); fallen.clear(); net.removeNode('kreuzbergl'); site.node.visible = false; scenery.reset(); };
+  const reset = () => { nodeUp = false; incidents.reset(); outage.reset(); fallen.clear(); net.removeNode('kreuzbergl'); site.node.visible = false; scenery.reset(); };
   bus.on('node:placed', ({ x, z, yaw = player.yaw }) => { net.addNode({ id: 'kreuzbergl', x, z, h: 3, modes: ['mesh'] }); site.placeNode(x + 2.1 * -Math.sin(yaw), z + 2.1 * -Math.cos(yaw)); nodeUp = net.route('leuchtturm', 'leitstelle', 'mesh').ok; });
   bus.on('ui:start', ({ continue: resume }) => {
     audio.unlock(); playing = true; reset(); const s = resume && store.get('save');
@@ -135,9 +137,10 @@ async function boot() {
     if (reach && !['intro', 'arrival', 'done'].includes(story.state)) return ['moser', 'Mit Frau Moser sprechen'];
     if (!nodeUp && ['climb', 'place', 'send2', 'return', 'dispatch'].includes(story.state) && dist(PLACES.kreuzbergl) < 30) return ['kreuzbergl', 'Node aufstellen'];
     if (!own && fallen.at && dist(fallen.at) < 3.2 && seen(fallen.at) > 0.4) return ['branch', 'Ast wegziehen'];
+    if (outage.on && !outage.asking && dist(site.generator) < 2.6 && seen(site.generator) > 0.3) return ['generator', 'Aggregat prüfen'];
     return own;
   }
-  bus.on('player:interact', ({ id }) => { if (id === 'branch') { fallen.pull(); audio.rustle(); bus.emit('toast', { text: 'Der Weg ist wieder frei.' }); } });
+  bus.on('player:interact', ({ id }) => { if (id === 'generator') outage.look(); if (id === 'branch') { fallen.pull(); audio.rustle(); bus.emit('toast', { text: 'Der Weg ist wieder frei.' }); } });
   bus.on('input:action', () => { const f = focus(); if (f) { if (f[0] === 'moser') player.face(scenery.moser()); bus.emit('player:interact', { id: f[0] }); } });
   function sense() {
     const n = Object.values(spots).find((p) => dist(p) < 28)?.id ?? null;
@@ -183,11 +186,11 @@ async function boot() {
     if (opening.active) { player.update(0); opening.update(Math.min(0.25, raw)); }
     else if (!playing) { player.update(0); opening.behindTitle(Math.min(0.1, raw), ui.titlePage); }
     if (playing && !paused) {
-      player.update(moving ? 0 : dt); if (!ui.blocked || story.state !== 'done') story.update(moving ? 0 : dt); sense(); findWay(dt); if (!moving) incidents.update(dt, story.state); fallen.update(dt);
+      player.update(moving ? 0 : dt); if (!ui.blocked || story.state !== 'done') story.update(moving ? 0 : dt); sense(); findWay(dt); if (!moving) incidents.update(dt, story.state); fallen.update(dt); outage.update(dt); site.setPower(outage.level);
       if ((saveIn -= dt) < 0) { saveIn = 5; save(); }
     }
     if (!paused) weather.update(dt, playing); showTemp(); scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos);
-    const g = dist(site.front), hush = site.inside; if (playing) music.update(paused ? 0 : dt, story.state, { outdoors: hush < 0.3, quiet: !audio.speaking && !paused }); const sound = { rain: climate.snow ? 0 : air.fall, hail: air.hail, crickets: climate.season === 'summer' ? Math.max(0, 1 - air.fall * 4) * (1 - 0.7 * air.wind) : 0 }, gale = 0.55 + 1.1 * air.wind; audio.ambience(opening.active ? { ...sound, ...opening.ambience } : { ...sound, generator: Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: gale * (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
+    const g = dist(site.front), hush = site.inside; if (playing) music.update(paused ? 0 : dt, story.state, { outdoors: hush < 0.3, quiet: !audio.speaking && !paused }); const sound = { rain: climate.snow ? 0 : air.fall, hail: air.hail, crickets: climate.season === 'summer' ? Math.max(0, 1 - air.fall * 4) * (1 - 0.7 * air.wind) : 0 }, gale = 0.55 + 1.1 * air.wind; audio.ambience(opening.active ? { ...sound, ...opening.ambience } : { ...sound, generator: outage.level * Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: gale * (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
     ui.update({ player: { x: player.pos.x, z: player.pos.z, heading: -player.yaw }, way, marker: pin() });
     hand.update(paused ? 0 : dt, { active: playing && !paused && !opening.active && story.state !== 'done', blocked: ui.blocked });
     renderer.info.reset(); post?.begin(); renderer.clear(); sky.renderBack(renderer); renderer.render(scene, camera); post?.end();
@@ -197,6 +200,6 @@ async function boot() {
   mark('shaders');
   if (params.has('cam')) { const [x, z, yaw, pitch, up] = params.get('cam').split(',').map(Number); player.place(x, z, yaw); bus.emit('input:look', { dx: 0, dy: -(pitch || 0) / 0.0024 }); player.pos.y += (up || 1.7) - 1.7; }
   renderer.setAnimationLoop(frame); ui.setLoading(1); mark('ready'); music.preload().then(() => voice.preload());
-  if (params.has('test')) window.__cq = { ready: true, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, climate, weather, incidents, fallen, air, flash: () => sky.flash, get stats() { const r = renderer.info.render; return { fps: +fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
+  if (params.has('test')) window.__cq = { ready: true, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, climate, weather, incidents, outage, fallen, air, flash: () => sky.flash, get stats() { const r = renderer.info.render; return { fps: +fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
 }
 boot().catch((e) => { console.error(e); ui.setLoading(0, 'Das Spiel konnte nicht geladen werden. Der Browser braucht WebGL 2 und eine Verbindung.'); });

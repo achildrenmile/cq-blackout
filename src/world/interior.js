@@ -128,6 +128,8 @@ export function createInterior(ctx, group) {
       return { indoor, rooms: root.visible, outdoors: !indoor || open };
     },
     room(x, z) { for (const id in ROOMS) { const [x0, z0, x1, z1] = ROOMS[id]; if (x > x0 && x < x1 && z > z0 && z < z1) return id; } return null; },
+    /** Emergency lamps only: k = 1 full light, 0 = the generator is off. */
+    dim(k) { for (const top of [root, far]) top.traverse((o) => { if (o.material?.isMeshBasicMaterial && o !== led) o.material.color.setScalar(0.22 + 0.78 * k); }); },
     update(t) { led.visible = t % 1.6 < 0.25; },
   };
 }

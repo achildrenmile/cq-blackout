@@ -8,7 +8,7 @@ export const INCIDENTS = {
   gale: { seasons: ['spring', 'autumn'], fixed: ['wet'], time: [45, 70], label: 'Sturmböen', air: { cloud: 0.9, fall: 0.35, wind: 1 }, then: 'branch', start: 'Gerti: Sturmböen! Pass auf herabfallende Äste auf.', end: 'Gerti: Der Wind lässt nach.' },
   fogbank: { seasons: ['autumn', 'winter'], fixed: [], time: [70, 100], label: 'Nebel', air: { cloud: 0.6, fall: 0, fog: 1, wind: 0.05 }, start: 'Gerti: Vom Wörthersee zieht Nebel herein. Nimm die Lampe.', end: 'Gerti: Der Nebel reißt auf.' },
   branch: { seasons: ['winter', 'spring', 'summer', 'autumn'], when: (w) => w.outdoors && w.wayAhead > 60, start: 'Vor dir liegt ein Ast am Weg.' },
-  outage: { seasons: ['winter', 'spring', 'summer', 'autumn'], when: (w) => w.powered && w.fromHouse < 70, start: 'Das Notstromaggregat ist ausgefallen! Schau nach, was los ist.' },
+  outage: { seasons: ['winter', 'spring', 'summer', 'autumn'], when: (w) => w.powered && w.fromHouse < 60, start: 'Das Notstromaggregat ist ausgefallen! Es steht rechts vom Eingang.' },
 };
 const FIRST = [45, 90], GAP = [75, 140], STATES = ['request', 'climb', 'place', 'return', 'send2', 'dispatch', 'arrival'];
 

@@ -44,7 +44,7 @@ const gauges = () => plate((g, W, H) => {
 export function createGensets(ctx, { group, world, gy, kit, solid, terrain, city, places, trailerAt: [ex, ez] }) {
   const { scene, camera, quality } = ctx, { tube, box, tinted } = kit, ey = gy(ex, ez), parts = [place(trailer(kit), ex, ey, ez)], blockers = [];
   const add = (mesh, x, y, z) => { mesh.position.set(x, y, z); group.add(mesh); };
-  add(nameplate(.62, .17), ex + .55, ey + 1.42, ez + .515); add(gauges(), ex - .55, ey + 1.12, ez + .528);
+  add(nameplate(.62, .17), ex + .55, ey + 1.42, ez + .515); const dials = gauges(); add(dials, ex - .55, ey + 1.12, ez + .528);
   parts.push(...[[1.35, .55, '#4b5a3a'], [1.35, .15, '#4b5a3a'], [1.6, .5, '#a83a22']].map(([x, z, c]) => place(canister(kit, 0, 0, c), ex - x - .35, gy(ex - x - .35, ez + z + .3), ez + z + .3)));
   // Leads: smooth curves that lie on the ground, sampled every 25 cm. [x, z] on the ground, [x, z, h] h metres above it.
   const run = (pts, r = .011, side = 5) => {
@@ -81,9 +81,9 @@ export function createGensets(ctx, { group, world, gy, kit, solid, terrain, city
   // Exhaust of the trailer
   const N = quality.name === 'low' ? 6 : 12, c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), grad = g.createRadialGradient(32, 32, 0, 32, 32, 32); grad.addColorStop(0, 'rgba(255,255,255,.8)'); grad.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
   const smoke = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), color: 0x59606a, transparent: true, opacity: .16, depthWrite: false }), N); smoke.frustumCulled = false; smoke.renderOrder = 6; scene.add(smoke);
-  const from = world(ex + .88, ez - .25), y0 = group.position.y + ey + 2.08; let t = 0;
-  return { blockers, at: [ex, ez], small: [sx, sz], update(dt, visible) {
+  const from = world(ex + .88, ez - .25), y0 = group.position.y + ey + 2.08; let t = 0, puff = 1;
+  return { gauges: dials.material, run(k) { puff = k; }, blockers, at: [ex, ez], small: [sx, sz], update(dt, visible) {
     yard.visible = smoke.visible = out.visible = bulbs.visible = visible; if (!visible) return; t += dt;
-    for (let i = 0; i < N; i++) { const a = (t / 2.6 + i / N) % 1, w = .5 + air.wind * 2.2; o.position.set(from.x + a * w + Math.sin(i * 9 + t) * .06 * a, y0 + a * (1.7 - air.wind * .7), from.z + a * w * .4); o.quaternion.copy(camera.quaternion); o.scale.setScalar((.14 + a * .75) * Math.min(1, (1 - a) * 2.5)); o.updateMatrix(); smoke.setMatrixAt(i, o.matrix); } smoke.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < N; i++) { const a = (t / 2.6 + i / N) % 1, w = .5 + air.wind * 2.2; o.position.set(from.x + a * w + Math.sin(i * 9 + t) * .06 * a, y0 + a * (1.7 - air.wind * .7), from.z + a * w * .4); o.quaternion.copy(camera.quaternion); o.scale.setScalar((.14 + a * .75) * Math.min(1, (1 - a) * 2.5) * puff); o.updateMatrix(); smoke.setMatrixAt(i, o.matrix); } smoke.instanceMatrix.needsUpdate = true;
   } };
 }

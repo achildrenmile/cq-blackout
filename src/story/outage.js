@@ -1,0 +1,36 @@
+// The emergency generator of the Leuchtturm stops. Who looks after it finds the reason and gets it going again; otherwise the helpers do it after a while.
+// The radios run on batteries, so the mission never depends on it.
+export const CAUSES = {
+  fuel: { text: 'Die Tankanzeige steht auf null. Der Motor ist noch heiß. Daneben stehen volle Kanister.', right: { id: 'cool', label: 'Kurz abkühlen lassen, dann nachfüllen' },
+    wrong: [{ id: 'pour', label: 'Sofort nachfüllen', why: 'Halt! Treibstoff auf einem heißen Motor kann sich entzünden.' }, { id: 'crank', label: 'Noch einmal starten', why: 'Der Motor dreht, springt aber nicht an. Der Tank ist leer.' }] },
+  load: { text: 'Die Anzeige sagt „Überlast“. Im Zelt hängen zwei Wasserkocher und der Scheinwerfer an derselben Leitung.', right: { id: 'unplug', label: 'Einen Wasserkocher abstecken, dann einschalten' },
+    wrong: [{ id: 'again', label: 'Einfach wieder einschalten', why: 'Der Schalter fällt sofort wieder. Es hängt noch immer zu viel daran.' }, { id: 'jam', label: 'Den Schalter festklemmen', why: 'Auf keinen Fall! Die Leitung wird heiß und kann brennen.' }] },
+  damp: { text: 'Der FI-Schutzschalter hat ausgelöst. Eine Steckverbindung liegt im Nassen.', right: { id: 'dry', label: 'Stecker trennen, trocken neu verbinden, FI einschalten' },
+    wrong: [{ id: 'again', label: 'Den FI gleich wieder einschalten', why: 'Er fällt sofort wieder. Der Stecker ist noch nass.' }, { id: 'bridge', label: 'Den FI überbrücken', why: 'Auf keinen Fall! Der FI schützt vor einem tödlichen Stromschlag.' }] },
+};
+const HELPERS = 75; // seconds until the helpers have fixed it themselves
+
+export function createOutage({ bus, random = Math.random, sound = () => {} }) {
+  let on = false, level = 1, age = 9, cause = null, asking = false, tried = [];
+  function ask(text) {
+    const c = CAUSES[cause], all = [c.right, ...c.wrong.filter((w) => !tried.includes(w.id))], k = Math.floor(random() * all.length); asking = true; // the right answer is not always the first
+    bus.emit('dialog', { speaker: 'Notstromaggregat', lines: [text], choices: [...all.slice(k), ...all.slice(0, k)].map(({ id, label }) => ({ id: `outage:${id}`, label })) });
+  }
+  function repair(text) { on = false; age = 0; asking = false; sound('start'); bus.emit('toast', { text }); }
+  bus.on('dialog:choice', ({ id }) => {
+    if (!asking || !id?.startsWith('outage:')) return; const c = CAUSES[cause], pick = id.slice(7);
+    if (pick === c.right.id) { bus.emit('dialog:close', {}); repair('Das Aggregat läuft wieder. Der Hof hat Licht!'); return; }
+    const w = c.wrong.find((e) => e.id === pick); if (w) { tried.push(pick); ask(w.why); }
+  });
+  return {
+    get on() { return on; }, get level() { return level; }, get asking() { return asking; }, get cause() { return cause; },
+    start(why) { if (on) return; on = true; age = 0; tried = []; const keys = Object.keys(CAUSES); cause = why ?? keys[Math.floor(random() * keys.length)]; sound('stop'); },
+    look() { if (on && !asking) ask(CAUSES[cause].text); },
+    reset() { on = asking = false; level = 1; age = 9; },
+    /** Every frame. level: 1 = full light, 0 = dark, with a flicker in between. */
+    update(dt) {
+      if (!asking) age += dt; if (on && age > HELPERS) repair('Die Helfer haben das Aggregat wieder in Gang gebracht.');
+      const k = Math.min(1, age / 1.6), flicker = k < 1 && Math.sin(age * 31) * Math.sin(age * 13 + 1) > 0.15 ? 0.45 : 1; level = on ? (1 - k) * flicker : level === 1 && k === 1 ? 1 : k * flicker;
+    },
+  };
+}

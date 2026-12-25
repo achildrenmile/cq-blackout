@@ -496,6 +496,12 @@ export function createAudio(opts = {}) {
       for (const [at, f, l] of [[0, 1400, 0.5], [0.07, 900, 0.7], [0.16, 1900, 0.35], [0.24, 700, 0.6]]) burst(t + at, { frequency: f, Q: 1.6, level: l, attack: 0.001, decay: 0.05 });
       burst(t + 0.7, { type: 'lowpass', frequency: 260, Q: 0.7, level: 0.55, attack: 0.01, decay: 0.35 }); burst(t + 0.72, { type: 'highpass', frequency: 2200, Q: 0.5, level: 0.16, attack: 0.03, decay: 0.6 });
     },
+    /** The generator dies with a few last beats, or is cranked and catches. */
+    genset(what) {
+      if (!running()) return; const t = ctx.currentTime, beat = (at, f, l) => burst(t + at, { type: 'lowpass', frequency: f, Q: 1.4, level: l, attack: 0.006, decay: 0.09 });
+      if (what === 'stop') for (let i = 0, at = 0; i < 9; i++) { beat(at, 170 - i * 9, 0.5 * 0.88 ** i); at += 0.07 + i * i * 0.006; }
+      else { for (let i = 0; i < 7; i++) beat(i * 0.11, 420, 0.16); for (let i = 0; i < 14; i++) beat(0.85 + i * (0.09 - i * 0.003), 130 + i * 5, 0.5); }
+    },
     /** A branch dragged over the ground. */
     rustle() { if (!running()) return; for (let i = 0; i < 6; i++) burst(ctx.currentTime + i * 0.2 + rand(0, 0.06), { type: 'highpass', frequency: rand(1500, 2800), Q: 0.5, level: 0.14, attack: 0.05, decay: 0.2 }); },
 
