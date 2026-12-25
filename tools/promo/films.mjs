@@ -4,7 +4,7 @@ export const FILMS = {
   quer: { w: 1920, h: 1080, css: [1280, 720], over: 4 / 3, cuts: [
     { scene: 'evening', len: 3.6 }, { scene: 'street', len: 2.4 }, { scene: 'outage', len: 4.2, set: { hits: [0.4, 1.6, 2.8] } }, { scene: 'stars', len: 2.8 }, { scene: 'dive', len: 8.0, take: 3, set: { long: 5.8 } },
     { scene: 'fire', len: 2.4 }, { scene: 'moser', len: 3.6 }, { scene: 'climb', len: 2.4 }, { scene: 'node', len: 2.4 }, { scene: 'message', len: 3.6, take: 2 }, { scene: 'ambulance', len: 3.6 },
-    { scene: 'station', len: 2.4, css: '.cq-ui .hud{opacity:0!important}' }, { scene: 'thunder', len: 2.4 }, { scene: 'winter', len: 1.2 }, { scene: 'spring', len: 1.2 }, { scene: 'summer', len: 1.2 }, { scene: 'autumn', len: 1.2 }, { scene: 'helpers', len: 2.4 }, { scene: 'closing', len: 7.2 } ] },
+    { scene: 'station', take: 2, len: 2.4, css: '.cq-ui .hud{opacity:0!important}' }, { scene: 'thunder', len: 2.4 }, { scene: 'winter', len: 1.2 }, { scene: 'spring', len: 1.2 }, { scene: 'summer', len: 1.2 }, { scene: 'autumn', len: 1.2 }, { scene: 'helpers', len: 2.4 }, { scene: 'closing', len: 7.2 } ] },
   hoch: { w: 1080, h: 1920, css: [540, 960], over: 1, cuts: [
     { scene: 'outage', len: 4.8, set: { hits: [0.9, 2.1, 3.3] } }, { scene: 'dive', len: 9.0, take: 3, set: { long: 6.2 } },
     { scene: 'fire', len: 1.8 }, { scene: 'climb', len: 0.6 }, { scene: 'node', len: 1.2 }, { scene: 'message', len: 2.4 }, { scene: 'ambulance', len: 1.8, settle: 922 }, { scene: 'winter', len: 0.6 }, { scene: 'spring', len: 0.6 }, { scene: 'summer', len: 0.6 }, { scene: 'autumn', len: 0.6 }, { scene: 'closing', len: 5.4 } ] },
