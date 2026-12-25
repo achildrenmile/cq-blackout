@@ -1,4 +1,4 @@
-import { gunzip, request } from '../core/files.js';
+import { gunzip } from '../core/gunzip.js';
 // Reader for the gzip containers written by tools/build-models.mjs.
 export async function unpack(res) {
   if (!res.ok) throw new Error(`model ${res.url}: ${res.status}`);
@@ -10,7 +10,7 @@ export async function unpack(res) {
 }
 
 export async function loadBitmap(url, size) {
-  const res = await request(url); if (!res.ok) throw new Error(`texture ${url}: ${res.status}`);
+  const res = await fetch(url); if (!res.ok) throw new Error(`texture ${url}: ${res.status}`);
   const opt = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
   if (size) Object.assign(opt, { resizeWidth: size, resizeHeight: size, resizeQuality: 'medium' });
   return createImageBitmap(await res.blob(), opt);
