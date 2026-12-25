@@ -32,6 +32,9 @@ jobs:
       - run: npm test
       - name: Build the site
         run: bash tools/build-site.sh site
+      - run: npm install --no-save --ignore-scripts playwright-core@1.66.1
+      - name: Start the game in a browser, on a PC and a phone screen
+        run: node tools/smoke.mjs site
       - name: Check the deployment without sending anything
         run: npx --yes "$WRANGLER" deploy --dry-run
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

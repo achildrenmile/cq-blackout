@@ -111,6 +111,16 @@ Needs a browser with WebGL 2. `?q=low`, `medium` or `high` sets the graphics.
 - Where the story is going: [docs/concept.md](docs/concept.md)
 - Where every texture, voice and map comes from: [docs/assets.md](docs/assets.md)
 
+### From pull request to live
+
+1. Open a pull request to `main`. GitHub runs `npm test`, builds the site and starts the game in a browser, on a PC and a phone screen.
+2. `main` accepts it only when `test` is green. The maintainer reviews and merges.
+3. [GitHub Actions](.github/workflows/ci.yml) tests the result again, uploads it to Cloudflare and compares every live file with the build. A few minutes later it is on https://cqblackout.oeradio.at.
+
+A red `test` means nothing was uploaded. A red `deploy` means the upload or the comparison failed; its log says which. To undo a rollout, press *Revert* on the merged pull request and merge the new one.
+
+The Cloudflare token is a secret of the GitHub environment `production`, which only `main` may use. Pull requests never see it.
+
 **Status: beta.** Day 1 is playable from start to end, in German. The days after it are still to be built. Much of the game was made with the help of AI (Claude, Anthropic); voices are synthetic.
 
 Auenbruck is an invented stand-in: town, hill, streets, people and teams do not exist. Terrain (Copernicus DEM) and buildings (OpenStreetMap) come from real map data.
