@@ -23,8 +23,9 @@ export function createMap(canvas) {
       if (target) label(Number.isFinite(distance) ? `${target.label}, ${formatDistance(distance)}` : target.label, at(target), [INK.goal, INK.ink], 16, 30);
       for (const p of places) if (!same(p)) {
         const [x, y] = at(p), r = atRim(x - W / 2, y - H / 2, W / 2 - 26, H / 2 - 26), q = [W / 2 + r.x, H / 2 + r.y];
+        if (r.out) for (const o of [target, player]) if (o) { const [ox, oy] = at(o); if (Math.abs(ox - q[0]) < 34 && Math.abs(oy - 14 - q[1]) < 40) q[0] = ox + (ox < W / 2 + 60 ? 44 : -44); } // the pin stays free
         if (!r.out) { drawPlace(g, p.id, ...q); label(p.name, q, null, 15); }
-        else if (player) { drawPlace(g, p.id, ...q, 0.9); label(`${'↑↗→↘↓↙←↖'[(Math.round(Math.atan2(x - W / 2, H / 2 - y) / Math.PI * 4) + 8) % 8]} ${p.name}, ${formatDistance(Math.hypot(p.x - player.x, p.z - player.z))} Luftlinie`, q, null, 15); }
+        else if (player) { drawPlace(g, p.id, ...q, 0.9); label(`${'↑↗→↘↓↙←↖'[(Math.round(Math.atan2(x - W / 2, H / 2 - y) / Math.PI * 4) + 8) % 8]} ${p.name}, ${formatDistance(Math.hypot(p.x - player.x, p.z - player.z))}${W < 500 ? '' : ' Luftlinie'}`, q, null, 15); }
       }
       if (node) { drawPlace(g, 'node', ...at(node)); label('Dein Node', at(node), null, 15); }
       if (target) drawGoal(g, ...at(target), 10);

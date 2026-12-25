@@ -15,6 +15,15 @@ export function atRim(x, y, rx, ry) {
   const f = Math.max(Math.abs(x) / rx, Math.abs(y) / ry);
   return f <= 1 ? { x, y, out: false } : { x: x / f, y: y / f, out: true };
 }
+/** Where a way first leaves the window: { x, y, angle }, or null if it ends inside. pts: offsets from the middle. */
+export function leaves(pts, rx, ry) {
+  for (let i = 1; pts && i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; if (Math.abs(bx) <= rx && Math.abs(by) <= ry) continue;
+    const t = Math.max(0, Math.min(bx > rx ? (rx - ax) / (bx - ax) : bx < -rx ? (-rx - ax) / (bx - ax) : 1, by > ry ? (ry - ay) / (by - ay) : by < -ry ? (-ry - ay) / (by - ay) : 1));
+    return { x: ax + (bx - ax) * t, y: ay + (by - ay) * t, angle: Math.atan2(by - ay, bx - ax) };
+  }
+  return null;
+}
 /** The part of a way that is still to walk, beginning at the player. */
 export function ahead(path, p) {
   if (!path || path.length < 2) return null;
