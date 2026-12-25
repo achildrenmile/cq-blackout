@@ -19,7 +19,7 @@ export const HELP = [
     ['PMR', 'Kleines Handfunkgerät ohne Prüfung. Gut für kurze Wege.'], ['Mesh', 'Textnachrichten. Jede Box gibt sie an die nächste weiter, so kommen sie auch über einen Berg.'], ['CB', 'Funk ohne Prüfung, etwas mehr Reichweite als PMR.'], ['2 m, 70 cm', 'Nur mit Amateurfunkprüfung. Am Funktisch gibt es dann auch Kurzwelle, Satellit und Morsen.'],
   ]],
   ['Wenn etwas nicht klappt', null, [
-    ['Kein Ton', 'Tipp oder klick einmal ins Bild. Schau dann, ob der Ton im Spiel, im Browser-Tab oder am Gerät aus ist.'], ['Es ruckelt', 'Stell die Grafik auf „Niedrig“ und schließ andere Tabs.'], ['Kein Weg', 'Der gelbe Pfeil zeigt den Weg. Mit „Weg abkürzen“ bist du gleich fast dort.'], ['Weitermachen', 'Das Spiel merkt sich deinen Stand in diesem Browser. „Fortsetzen“ steht im Menü.'],
+    ['Kein Ton', 'Tipp oder klick einmal ins Bild. Schau dann, ob der Ton im Spiel, im Browser-Tab oder am Gerät aus ist.'], ['Es ruckelt', 'Stell die Grafik auf „Niedrig“ und schließ andere Tabs.'], ['Kein Weg', 'Der gelbe Pfeil zeigt den Weg. Mit „Weg abkürzen“ bist du gleich fast dort.'], ['Wo bin ich?', 'Die kleine Karte am Rand zeigt dich als Pfeil. Tipp darauf oder drück M, dann wird sie groß. Ausblenden kannst du sie im Menü.'], ['Weitermachen', 'Das Spiel merkt sich deinen Stand in diesem Browser. „Fortsetzen“ steht im Menü.'],
   ]],
 ];
 export const ISSUES = 'https://github.com/achildrenmile/cq-blackout/issues';
