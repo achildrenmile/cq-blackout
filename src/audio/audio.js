@@ -26,6 +26,8 @@ export function createAudio(opts = {}) {
   const ambient = { generator: 0, wind: 0, inside: 0, rain: 0, hail: 0, crickets: 0 };
   let speech = null; // the line being spoken
   let speechId = 0;
+  let heard = false; // sound has really run once
+  const hidden = () => !opts.context && !!globalThis.document?.hidden;
 
   // ---- graph ----
 
@@ -183,8 +185,8 @@ export function createAudio(opts = {}) {
   function applyAmbience() {
     glide(out.generator.gain, 0.06 * ambient.generator, 0.6);
     glide(out.wind.gain, 0.2 * ambient.wind, 0.8);
-    glide(out.rain.gain, 0.3 * ambient.rain, 0.8);
-    glide(out.hail.gain, 0.5 * ambient.hail, 0.5);
+    glide(out.rain.gain, 0.3 * ambient.rain * (1 - 0.5 * ambient.hail), 0.8);
+    glide(out.hail.gain, 0.25 * ambient.hail, 0.5); // hail comes with the heaviest rain: together no louder than a steady shower
     glide(out.crickets.gain, 0.012 * ambient.crickets, 0.8);
     glide(out.walls.frequency, 16000 * (500 / 16000) ** ambient.inside, 0.15);
   }
@@ -326,6 +328,10 @@ export function createAudio(opts = {}) {
     get unlocked() {
       return running() && ctx.state === 'running';
     },
+    /** Sound has run before and stands still now: the page was away, and iOS waits for a touch. Speech and opening wait with it. */
+    get asleep() {
+      return heard && ctx.state !== 'running';
+    },
     get muted() {
       return muted;
     },
@@ -340,14 +346,19 @@ export function createAudio(opts = {}) {
           try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* old browser */ }
           ctx = opts.context ?? new Context({ latencyHint: 'interactive' });
           // iOS stops the context after a call or a lock screen; the next touch brings it back.
-          const wake = () => { if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume()?.catch?.(() => {}); };
+          const wake = () => { if (!hidden() && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume()?.catch?.(() => {}); };
           if (!opts.context) for (const type of ['pointerup', 'touchend', 'keydown']) globalThis.addEventListener?.(type, wake, { passive: true });
+          // Nobody wants to hear a page that is not on the screen. The clock of the context stops too, so a sentence goes on where it was.
+          if (!opts.context) {
+            globalThis.document?.addEventListener('visibilitychange', () => { if (!hidden()) wake(); else if (ctx.state !== 'closed') ctx.suspend()?.catch?.(() => {}); });
+            ctx.addEventListener?.('statechange', () => { heard ||= ctx.state === 'running'; });
+          }
           build();
           applyNoise();
           applyAmbience();
         }
         // An offline context for tests must not be resumed here.
-        if (!opts.context && ctx.state !== 'running') await ctx.resume();
+        if (!opts.context && !hidden() && ctx.state !== 'running') await ctx.resume();
         return ctx.state === 'running';
       } catch (error) {
         console.warn('Audio is not available', error);
@@ -495,6 +506,11 @@ export function createAudio(opts = {}) {
       if (!running()) return; const t = ctx.currentTime;
       for (const [at, f, l] of [[0, 1400, 0.5], [0.07, 900, 0.7], [0.16, 1900, 0.35], [0.24, 700, 0.6]]) burst(t + at, { frequency: f, Q: 1.6, level: l, attack: 0.001, decay: 0.05 });
       burst(t + 0.7, { type: 'lowpass', frequency: 260, Q: 0.7, level: 0.55, attack: 0.01, decay: 0.35 }); burst(t + 0.72, { type: 'highpass', frequency: 2200, Q: 0.5, level: 0.16, attack: 0.03, decay: 0.6 });
+    },
+    /** The sliding door of a van: it rolls and falls shut. */
+    door() {
+      if (!running()) return; const t = ctx.currentTime;
+      burst(t, { type: 'lowpass', frequency: 520, Q: 0.8, level: 0.16, attack: 0.12, decay: 0.4 }); burst(t + 0.5, { type: 'lowpass', frequency: 130, Q: 1.8, level: 0.9, attack: 0.002, decay: 0.12 }); burst(t + 0.5, { frequency: 640, Q: 1.2, level: 0.3, attack: 0.001, decay: 0.05 });
     },
     /** The generator dies with a few last beats, or is cranked and catches. */
     genset(what) {

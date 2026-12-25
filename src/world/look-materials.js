@@ -1,5 +1,6 @@
 import { climate } from '../core/climate.js';
 import * as THREE from 'three';
+import { loadPicture } from '../core/files.js';
 import { NOISE_GLSL } from './glsl.js';
 // Shared surfaces. Every texture holds the slope of the normal in red and green and height or brightness (mean 0.5) in blue,
 // so one small file gives relief and variation; the colour comes from the material or the vertices.
@@ -16,8 +17,9 @@ export function lookTexture(name) {
   const f = FILES[name], tex = new THREE.Texture(); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = fine;
   if (name === 'twigs') tex.colorSpace = THREE.SRGBColorSpace;
   const c = document.createElement('canvas'); c.width = c.height = 2; const g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 2, 2); tex.image = c; tex.needsUpdate = true;
-  const ready = new Promise((ok) => { const i = new Image(); i.onload = () => { tex.dispose(); tex.image = i; tex.needsUpdate = true; ok(tex); }; let old = f[1]; i.onerror = () => { if (old && !i.src.endsWith(old)) { i.src = BASE + old; old = null; return; } console.warn('texture missing', name); ok(tex); }; // no AVIF: take the small JPG
-    i.src = BASE + (small && f[1] || f[0]); });
+  const old = BASE + (f[1] ?? f[0]), url = small ? old : BASE + f[0], show = () => { tex.dispose(); tex.needsUpdate = true; return tex; };
+  const draws = name === 'twigs', get = (u) => (draws ? new Promise((ok, no) => { const i = new Image(); i.onload = () => { tex.image = i; ok(); }; i.onerror = no; i.src = u; }) : loadPicture(tex, u)); // the twigs are also drawn on canvases, so they stay a plain picture
+  const ready = get(url).catch(() => get(old)).then(show, () => { console.warn('texture missing', name); return tex; }); // no large one: take the small one
   cache.set(name, { tex, ready }); return tex;
 }
 /** Call once before the world is built. Resolves when the outdoor textures are ready. */
@@ -25,6 +27,8 @@ export function loadLook(quality) {
   small = quality.name === 'low'; fine = { low: 2, medium: 4, high: 8 }[quality.name]; const names = ['trod', 'tracks', 'snow', 'asphalt', 'plaster', 'roof', 'planks', 'paint', 'twigs'];
   return Promise.all(names.map((n) => (lookTexture(n), cache.get(n).ready)));
 }
+/** Resolves when this one is there. Only after loadLook(). */
+export const lookReady = (name) => (lookTexture(name), cache.get(name).ready);
 const KIND = { // texture, metres per tile, relief, brightness variation, roughness
   plaster: ['plaster', 2.2, .7, .35, .92], concrete: ['asphalt', 1.6, .5, .4, .9], asphalt: ['asphalt', 1.8, 1, .7, .9], planks: ['planks', 1.7, 1, .8, .75], wood: ['planks', 2.6, .35, .7, .6],
   parquet: ['parquet', 1.6, .3, .45, .45], terrazzo: ['terrazzo', .9, .2, .4, .35], paint: ['paint', 1.1, .35, .28, .55], cloth: ['cloth', .35, .8, .3, .95], snow: ['snow', 1.3, 1, .2, .95],

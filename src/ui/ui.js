@@ -4,6 +4,7 @@ import { LIVE, SEASONS, weatherChoices } from '../core/climate.js';
 import './ui.css';
 import { h, icon, formatDistance } from './dom.js';
 import { HELP, ISSUES } from './help.js';
+import { endPage } from './end-page.js';
 import { createInput } from './input.js';
 import { createMap } from './map.js';
 
@@ -181,26 +182,29 @@ export function createUI(bus, options = {}) {
   // The name: CQ is keyed in Morse code, the lamps of BLACKOUT flicker.
   const wordmark = (tag, cls = '') => h(tag, { class: `wordmark ${cls}`, 'aria-label': 'CQ Blackout' }, ...['CQ', 'BLACKOUT'].map((w, k) => h('span', { class: k ? 'dark' : 'lit', 'aria-hidden': 'true' }, [...w].map((c, n) => h('i', { style: `--n:${n}` }, c)))));
   const morse = h('div', { class: 'morse', 'aria-hidden': 'true' }, ...['-.-.', '--.-'].map((l, k) => { let at = k * 14; return h('span', {}, [...l].map((c) => { const i = h('i', { class: c === '-' ? 'dah' : 'dit', style: `--at:${at}` }); at += c === '-' ? 4 : 2; return i; })); }));
-  const startBtn = btn('Spiel starten', () => begin(false), 'primary');
-  const continueBtn = btn('Fortsetzen', () => begin(true), 'primary'), newBtn = btn('Neues Spiel', () => showPage('setup'), 'primary');
+  // While the world is still being built a start is only noted down: the button says so, a second press takes it back.
+  let loading = { on: false, done: 0 }, early = null;
+  const startBtn = btn('Spiel starten', () => start(false), 'primary');
+  const continueBtn = btn('Fortsetzen', () => start(true), 'primary'), newBtn = btn('Neues Spiel', () => showPage(continueBtn.hidden ? 'setup' : 'sure'), 'primary');
   const loadText = h('p', { class: 'load', role: 'status', hidden: true });
   // Season and weather rebuild the world, so they can only be chosen here.
   const seasonGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Jahreszeit' }, Object.entries(SEASONS).map(([id, s]) => btn(s.label, () => rebuild({ season: id, weather: weatherChoices(id).some(([w]) => w === settings.weather) ? settings.weather : LIVE }))));
   const weatherGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wetter' }, weatherChoices(settings.season).map(([id, label]) => btn(label, () => rebuild({ weather: id }))));
-  const rebuild = (change) => { if (startBtn.disabled || Object.entries(change).every(([k, v]) => settings[k] === v)) return; ui.setLoading(0); setSettings(change); };
+  const rebuild = (change) => { if (Object.entries(change).every(([k, v]) => settings[k] === v)) return; ui.setLoading(0); setSettings(change); };
   // Who you are changes the story from the next start on, not the world.
   const operatorGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wer funkt' }, Object.entries(OPERATORS).map(([id, o]) => btn(h('span', {}, o.label, h('small', {}, o.sub)), () => setSettings({ operator: id }))));
   const setup = h('div', { class: 'setup' }, h('span', {}, 'Du funkst'), operatorGroup, h('span', {}, 'Jahreszeit'), seasonGroup, h('span', {}, 'Wetter'), weatherGroup);
   const titleQuality = segmentQuality(), titleMute = btn('', () => setSettings({ muted: !settings.muted })), titleMusic = btn('', () => setSettings({ music: !settings.music }));
   const titleCredits = h('div', { class: 'sheet', hidden: true });
-  const back = () => btn('Zurück', () => showPage('home'), 'back');
+  const back = () => btn('Zurück', () => { early = null; showLoading(); showPage('home'); }, 'back');
   const pages = {
+    sure: h('nav', { class: 'menu sure', 'aria-label': 'Neues Spiel' }, h('p', {}, 'Von vorn beginnen? Dein Stand geht verloren.'), btn('Nein, zurück', () => showPage('home'), 'primary'), btn('Ja, neu beginnen', () => showPage('setup'))),
     home: h('nav', { class: 'menu', 'aria-label': 'Menü' }, continueBtn, newBtn, btn('Einstellungen', () => showPage('options')), btn('Hilfe', () => showHelp(titleCredits)), btn('Quellen und Hinweise', () => showCredits(titleCredits))),
     setup: h('div', { class: 'page', hidden: true }, setup, h('div', { class: 'go' }, startBtn, back())),
     options: h('div', { class: 'page', hidden: true }, h('div', { class: 'setup' }, h('span', {}, 'Grafik'), titleQuality, h('span', {}, 'Ton'), h('div', { class: 'segment' }, titleMute, titleMusic)), h('div', { class: 'go' }, back())),
   };
   const title = overlay('title', 'CQ Blackout', h('div', { class: 'title-inner' }, morse, wordmark('h1'), h('p', { class: 'tagline' }, 'Funk, bis die Lichter wieder angehen', h('span', { class: 'beta' }, 'Beta')), loadText,
-    pages.home, pages.setup, pages.options, h('p', { class: 'legal' }, ...legal())), titleCredits);
+    pages.home, pages.sure, pages.setup, pages.options, h('p', { class: 'legal' }, ...legal())), titleCredits);
   let page = 'home';
   function showPage(name, focus = true) { page = name; for (const [k, p] of Object.entries(pages)) p.hidden = k !== name; title.dataset.page = name; try { sessionStorage.setItem('cq-page', name); } catch { /* only for coming back after a change of season */ } if (focus) focusFirst(pages[name]); }
 
@@ -238,7 +242,8 @@ export function createUI(bus, options = {}) {
   // The opening: black bars, captions, the title. Any of the usual keys skips it.
   const capText = h('p'), capSmall = h('small'), caption = h('div', { class: 'caption', role: 'status' }, capSmall, capText);
   const bigTitle = h('div', { class: 'big-title' }, wordmark('b', 'huge'), h('span', {}, 'Funk, bis die Lichter wieder angehen'));
-  const cinema = h('div', { class: 'cinema', hidden: true }, h('i', { class: 'blackness' }), caption, bigTitle, btn([ 'Überspringen ', h('kbd', {}, 'Leertaste') ], () => bus.emit('ui:skip', {}), 'skip-cinema'));
+  const holdText = h('p', { class: 'hold', hidden: true }, 'Tipp ins Bild, dann geht es weiter.');
+  const cinema = h('div', { class: 'cinema', hidden: true }, h('i', { class: 'blackness' }), caption, bigTitle, holdText, btn([ 'Überspringen ', h('kbd', {}, 'Leertaste') ], () => bus.emit('ui:skip', {}), 'skip-cinema'));
   const showCinema = (on) => { st.cinema = on; cinema.hidden = !on; sync(); };
   const veil = h('div', { class: 'veil', role: 'status' });
   const root = h('div', { class: 'cq-ui' }, veil, cinema, hud, dialog, form, logPanel, mapPanel, end, pause, title, toasts);
@@ -247,6 +252,7 @@ export function createUI(bus, options = {}) {
   function head(text, close) { return h('header', {}, h('h2', {}, text), h('button', { type: 'button', class: 'close', 'aria-label': 'Schließen', onclick: close }, '×')); }
   const showCredits = (sheet) => showSheet(sheet, 'Quellen und Hinweise', credits), showHelp = (sheet) => showSheet(sheet, 'Hilfe', helpText);
   function showSheet(sheet, name, content) {
+    if (early !== null) { early = null; showLoading(); } // reading comes first
     const back = document.activeElement;
     sheet.replaceChildren(h('div', { class: 'box' }, head(name, () => { sheet.hidden = true; back?.focus?.(); }), content()));
     sheet.hidden = false;
@@ -280,7 +286,7 @@ export function createUI(bus, options = {}) {
     const top = visibleOverlay();
     for (const o of [title, pause, end, form, dialog, logPanel, mapPanel]) o.inert = o !== top;
     root.classList.toggle('blocked', b);
-    root.classList.toggle('on-title', st.title || !!st.cinema);
+    root.classList.toggle('on-title', st.title || !!st.cinema || st.end);
     stayAwake(st.started && !st.title && !st.pause && !st.end);
     if (b !== wasBlocked) { wasBlocked = b; if (b) { input.reset(); input.unlock(); } else input.flush(); }
   }
@@ -314,12 +320,24 @@ export function createUI(bus, options = {}) {
   }
   function setSettings(change) { Object.assign(settings, change); renderSettings(); bus.emit('settings', { ...settings }); }
   function clearGame() {
+    if (st.cinema) showCinema(false);
     Object.assign(st, { story: null, open: null, end: false, pause: false, target: null, way: null, node: null, needed: false, radio: null });
     toasts.replaceChildren();
     logList.replaceChildren();
     logEmpty.hidden = false;
     objective.hidden = true;
     toggleRadio(false);
+  }
+  // A phone game wants the whole screen, held sideways. Only a touch may ask for it, so at the press and not when the world is ready. A refusal changes nothing.
+  async function fullScreen() {
+    if (!st.devTouch || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) return;
+    try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape'); } catch { /* iPhone, or a page inside a page */ }
+  }
+  function start(resume) { if (early === null) fullScreen(); if (!loading.on) begin(resume); else { early = early === null ? resume : null; showLoading(); } }
+  function showLoading(text) {
+    const { on, done } = loading, wait = on && early !== null, of = `${Math.round(done * 100)} %`; title.classList.toggle('loading', on); title.classList.toggle('waiting', wait); title.style.setProperty('--done', done);
+    startBtn.textContent = wait && !early ? `Startet gleich, ${of}` : 'Spiel starten'; continueBtn.textContent = wait && early ? `Geht gleich weiter, ${of}` : 'Fortsetzen';
+    loadText.hidden = !on && !text; loadText.textContent = text ?? (wait ? `Es geht von selbst los, sobald die Stadt steht: ${of}` : `Die Stadt wird aufgebaut, ${of}`);
   }
   function begin(resume) {
     clearGame();
@@ -452,7 +470,7 @@ export function createUI(bus, options = {}) {
     const d = st.way?.length ?? Math.hypot(t.x - p.x, t.z - p.z);
     const dir = DIRS[((Math.round((bearing / Math.PI) * 4) % 8) + 8) % 8];
     const deg = Math.round(((bearing - (p.heading ?? 0)) * 180) / Math.PI);
-    const text = d < 8 ? (t.id === 'ambulance' ? 'Rettungswagen, gleich neben dir' : `${t.label}, du bist da`) : `${formatDistance(d)} ${dir}, ${t.label}`;
+    const text = d < 8 ? `${t.label}, du bist da` : `${formatDistance(d)} ${dir}, ${t.label}`;
     const key = `${text}${deg}`;
     if (key === wayKey) return;
     wayKey = key;
@@ -477,7 +495,7 @@ export function createUI(bus, options = {}) {
         const sheet = [titleCredits, pauseCredits, endCredits].find((s) => !s.hidden && s.offsetParent !== null);
         if (sheet) sheet.querySelector('.close').click();
         else if (st.cinema) bus.emit('ui:skip', {});
-        else if (st.title) { if (page !== 'home') showPage('home'); break; }
+        else if (st.title) { if (page !== 'home') { early = null; showLoading(); showPage('home'); } break; }
         else if (st.end) break;
         else if (st.pause) setPause(false);
         else if (st.open) toggle(st.open);
@@ -523,7 +541,7 @@ export function createUI(bus, options = {}) {
     onDevice(kind) { st.devTouch = kind === 'touch'; root.classList.toggle('touch', st.devTouch); },
   });
   root.classList.toggle('touch', st.devTouch);
-  const hide = () => { if (document.hidden && st.cinema) bus.emit('ui:skip', {}); if (document.hidden && st.started && !st.pause && !st.end) setPause(true); };
+  const hide = () => { if (document.hidden && st.started && !st.pause && !st.end) setPause(true); };
   const resize = () => { if (st.open === 'map') drawMap(); };
   root.addEventListener('pointerdown', () => { if (st.started && !st.title && !st.pause && !st.end) stayAwake(true); }, true);
   document.addEventListener('visibilitychange', hide);
@@ -555,14 +573,11 @@ export function createUI(bus, options = {}) {
   on('node:placed', (n) => { st.node = { x: n.x, z: n.z }; });
   on('end', ({ summary: s }) => {
     Object.assign(st, { end: true, story: null, open: null });
-    const { stats } = s;
-    const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-    endBox.replaceChildren(h('header', {}, h('h2', {}, s.title), h('span', {}, `Tag 1, ${s.time} Uhr`)),
-      h('div', { class: 'scroll' }, h('ul', { class: 'done' }, s.lines.map((l) => h('li', {}, l))),
-        stats && h('p', { class: 'stats' }, `${stats.delivered} Meldungen durchgebracht, ${count(stats.corrections, 'Fehler', 'Fehler')} beim Zurücklesen berichtigt, ${count(stats.questions, 'Rückfrage', 'Rückfragen')}, ${stats.noPath}-mal nur Rauschen.${stats.contacts ? ` ${count(stats.contacts, 'Funkkontakt', 'Funkkontakte')} über Amateurfunk.` : ''}`),
-        h('h3', {}, 'Was heute geholfen hat'), h('ul', {}, s.learned.map((l) => h('li', {}, l))), h('p', { class: 'closing' }, s.closing),
-        h('p', { class: 'real' }, 'Im echten Notfall: Notruf 112 und den offiziellen Informationen folgen.')),
-      h('footer', {}, btn('Quellen und Hinweise', () => showCredits(endCredits)), btn('Noch einmal spielen', restart, 'primary')));
+    endBox.replaceChildren(...endPage(s, options.next?.() ?? { season: 'summer', untried: [] }, {
+      season(id) { showPage('setup', false); setSettings({ season: id, weather: weatherChoices(id).some(([w]) => w === settings.weather) ? settings.weather : LIVE }); }, // loads the city anew and comes back on the page to start from
+      operator(id) { setSettings({ operator: id }); restart(); },
+      again: restart, credits: () => showCredits(endCredits),
+    }));
     sync();
     focusFirst(end);
   });
@@ -581,10 +596,12 @@ export function createUI(bus, options = {}) {
     setMapData(d) { map.setData(d); },
     get target() { return st.target; },
     cinema: {
-      begin() { cinema.className = 'cinema dark'; caption.className = 'caption'; bigTitle.classList.remove('on'); showCinema(true); },
+      /** kind: 'opening' or 'closing', for the style. */
+      begin(kind = 'opening') { toggleRadio(false); cinema.className = `cinema dark ${kind}`; caption.className = 'caption'; bigTitle.classList.remove('on'); showCinema(true); },
       black(on) { cinema.classList.toggle('dark', on); },
-      caption(text, small, cls = '') { if (text) { capText.textContent = text; capSmall.textContent = small ?? ''; } caption.className = `caption ${text ? 'on' : ''} ${cls}`; },
+      caption(text, small, cls = '') { if (text) { capText.textContent = text; capSmall.textContent = small ?? ''; } if (text) caption.className = `caption on ${cls}`; else caption.classList.remove('on'); },
       title(on) { bigTitle.classList.toggle('on', on); },
+      hold(on) { if (holdText.hidden === on) holdText.hidden = !on; },
       end() { showCinema(false); },
     },
     /** Black screen with a line of text while the player is moved; `change` runs in the dark. */
@@ -592,19 +609,17 @@ export function createUI(bus, options = {}) {
       veil.textContent = text; veil.classList.add('on'); input.reset();
       setTimeout(() => { change(); setTimeout(() => veil.classList.remove('on'), 900); }, 450);
     },
-    /** progress 0..1 disables the start button until 1; text is shown below the title. */
+    /** progress 0..1: before 1 a start waits for the world. With text the loading has failed, the text says why. */
     setLoading(progress, text) {
-      const busy = progress < 1;
-      const wasBusy = startBtn.disabled;
-      startBtn.disabled = continueBtn.disabled = busy; title.classList.toggle('loading', busy); title.style.setProperty('--done', progress);
-      if (wasBusy && !busy && st.title && titleCredits.hidden) focusFirst(title);
-      loadText.hidden = !busy && !text;
-      loadText.textContent = text ?? `Die Stadt wird geladen, ${Math.round(progress * 100)} %`;
+      loading = { on: progress < 1, done: progress }; startBtn.disabled = continueBtn.disabled = !!text; if (text) early = null;
+      showLoading(text); if (!loading.on && early !== null && st.title) { const resume = early; early = null; begin(resume); }
     },
     setCanContinue(v) { continueBtn.hidden = !v; newBtn.classList.toggle('primary', !v); },
     showTitle() { clearGame(); st.title = true; st.started = false; sync(); showPage('home'); },
     get titlePage() { return page; },
     get blocked() { return blocked(); },
+    /** Nothing moves that anybody looks at: five pictures a second are enough. */
+    get still() { return st.pause || st.open === 'map'; },
     dispose() { stayAwake(false); input.dispose(); press(false); offs.forEach((f) => f()); root.remove(); },
   };
   ui.setCanContinue(!!options.canContinue);

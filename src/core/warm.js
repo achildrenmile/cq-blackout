@@ -1,0 +1,31 @@
+// The first picture of a new world costs a second: every shader, texture and mesh goes to the graphics card at once, and the page stands
+// still meanwhile. Here the same work is done in small portions behind the title, so the menu goes on reacting.
+const breathe = () => new Promise((go) => setTimeout(go));
+
+/** Hands shaders over early: the graphics card compiles them while the page goes on building. The lights must be there already, they are part of every shader. */
+export function compileAhead(renderer, scene, camera, post) {
+  post?.begin(); const list = renderer.compile(scene, camera); renderer.setRenderTarget(null); return list;
+}
+
+/** draw(): one whole picture. onProgress gets 0..1. After this a picture costs what it costs in the game. */
+export async function warmUp({ renderer, scene, camera, post, draw, onProgress = () => {} }) {
+  const wait = renderer.extensions.has('KHR_parallel_shader_compile'); let t0 = performance.now(); const rest = async () => { if (performance.now() - t0 > 12) { await breathe(); t0 = performance.now(); } };
+  const mats = compileAhead(renderer, scene, camera, post), all = renderer.info.programs, n = all.length; await breathe();
+  // Asking a shader that is not ready would stop the page, so ask only those that are. Without the extension: when the card has taken all orders up to here
+  if (!wait) { const gl = renderer.getContext(), f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), until = performance.now() + 5000; gl.flush(); while (f && gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() < until) await new Promise((go) => setTimeout(go, 8)); gl.deleteSync(f); }
+  for (let i = 0, until = performance.now() + 15000; i < n; i++) { while (wait && !all[i].isReady() && performance.now() < until) await new Promise((go) => setTimeout(go, 8)); all[i].getUniforms(); onProgress(0.5 * (i + 1) / n); await rest(); }
+  performance.mark('programs'); const maps = new Set(), see = (v) => { if (v?.isTexture && !v.isRenderTargetTexture && v.image) maps.add(v); };
+  for (const m of mats) { for (const k in m) see(m[k]); for (const u of Object.values(renderer.properties.get(m).uniforms ?? {})) see(u?.value); }
+  for (const m of maps) { renderer.initTexture(m); await rest(); } onProgress(0.6); performance.mark('textures');
+  // Things go through the picture a few at a time, each only once: drawing all the earlier ones again would cost more than it saves.
+  // Their layer hides them, since `visible` belongs to the game.
+  const things = []; scene.traverseVisible((o) => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) { things.push([o, o.layers.mask]); o.layers.mask = 0; } });
+  try {
+    draw(); await breathe();
+    for (let i = 0, some = 8; i < things.length;) {
+      t0 = performance.now(); const now = things.slice(i, i += some); for (const [o, mask] of now) o.layers.mask = mask;
+      draw(); for (const [o] of now) o.layers.mask = 0;
+      const ms = performance.now() - t0; some = Math.max(4, Math.round(some * Math.min(3, 24 / Math.max(ms, 1)))); onProgress(0.6 + 0.4 * Math.min(1, i / things.length)); await breathe();
+    }
+  } finally { for (const [o, mask] of things) o.layers.mask = mask; }
+}
