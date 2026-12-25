@@ -1,3 +1,5 @@
+import { preloadPeople } from './people/early.js';
+import { prepareInterior } from './world/interior.js';
 import { createPost, useHdr } from './core/post.js';
 import { reveal } from './core/poster.js';
 import { compileAhead, warmUp } from './core/warm.js';
@@ -69,6 +71,7 @@ bus.on('settings', (s) => {
   if (s.quality !== quality.name || s.season !== climate.season || s.weather !== climate.weather) { save(); for (const k of ['q', 'season', 'weather', 'operator']) params.delete(k); location.href = location.pathname + (params.size ? '?' + params : ''); }
 });
 async function boot() {
+  preloadPeople(quality.name); // files and clothes of the people, in a worker
   loadLook(quality); lookReady('twigs').then(() => createFoliage(quality.name === 'low')); // painting the trees takes a worker longest of all, so it begins first
   await new Promise((go) => { requestAnimationFrame(() => setTimeout(go)); setTimeout(go, 120); }); // the menu is on the screen first
   const canvas = document.getElementById('view');
@@ -84,7 +87,7 @@ async function boot() {
   mark('start'); post?.compile();
   const weather = createWeather({ onChange: (e) => bus.emit('weather', e) }), sky = createSky(ctx), terrain = await loadTerrain(ctx); ctx.heightAt = terrain.heightAt; ui.setLoading(0.15); await breathe();
   mark('terrain');
-  const city = await loadCity(ctx, terrain); ui.setLoading(0.35); await breathe();
+  const rooms = prepareInterior(quality.name), city = await loadCity(ctx, terrain); await rooms; ui.setLoading(0.35); await breathe();
   mark('city');
   const site = createSite(ctx, terrain, city); await breathe();
   const scenery = await createScene(ctx, { terrain, city, site }); ui.setLoading(0.5);
