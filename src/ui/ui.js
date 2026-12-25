@@ -1,5 +1,5 @@
 // All DOM of the game. Talks to the rest only through the bus.
-import { GROUPS, HANDHELD, KIT, OPERATORS } from '../radio/operators.js';
+import { GROUPS, HANDHELD, KIT, OPERATORS, OWN_CALL } from '../radio/operators.js';
 import { LIVE, SEASONS, weatherChoices } from '../core/climate.js';
 import './ui.css';
 import { h, icon, formatDistance } from './dom.js';
@@ -58,7 +58,7 @@ export function createUI(bus, options = {}) {
   // Two worlds: radio for everybody, and amateur radio. Without the exam the second one is there to see, but greyed out, and says why.
   const locked = h('button', { type: 'button', class: 'locked', hidden: true, 'aria-label': GROUPS.ham.why, onclick: (e) => { e.currentTarget.blur(); needExam(); } }, h('span', {}, icon('lock'), GROUPS.ham.modes.map((m) => HANDHELD[m].label).join(', ')), h('small', {}, 'Prüfung, Rufzeichen'));
   let told = 0; const needExam = () => { if (Date.now() - told > 4000) { told = Date.now(); toast(GROUPS.ham.why); } };
-  const groups = Object.entries(GROUPS).map(([id, k]) => h('div', { class: 'group', role: 'group', 'aria-label': `${k.label}, ${k.sub}`, 'data-group': id }, h('p', {}, h('b', {}, k.label), ' ', h('span', {}, k.sub)), h('div', { class: 'keys-of' }, k.modes.map((m) => modeBtn(m, HANDHELD[m].label, HANDHELD[m].sub)), id === 'ham' && locked)));
+  const groups = Object.entries(GROUPS).map(([id, k]) => h('div', { class: 'group', role: 'group', 'aria-label': `${k.label}, ${k.sub}`, 'data-group': id }, h('p', {}, h('b', {}, k.label), ' ', h('span', {}, id === 'ham' ? 'mit Prüfung' : k.sub)), h('div', { class: 'keys-of' }, k.modes.map((m) => modeBtn(m, HANDHELD[m].label, HANDHELD[m].sub)), id === 'ham' && locked)));
   const modes = h('div', { class: 'modes', role: 'group', 'aria-label': 'Gerät wählen' }, groups), modeBtns = groups.flatMap((k) => [...k.querySelectorAll('[data-mode]')]);
   const devIcon = h('span', { class: 'dev-icon' }), devName = h('b'), devNote = h('small'), devLine = h('p', { class: 'dev-line', 'aria-hidden': 'true' });
   const bars = Array.from({ length: 10 }, () => h('i'));
@@ -110,7 +110,8 @@ export function createUI(bus, options = {}) {
   function showDevice(r) {
     const id = HANDHELD[r.mode]?.device ?? 'pmr'; if (id === device) return; device = id;
     radio.dataset.device = id; devIcon.replaceChildren(icon(id)); batteryOf.replaceChildren(icon(id)); devName.textContent = KIT[id].name; const ear = id === 'pmr' ? '' : 'PMR am Gürtel hört mit';
-    devNote.textContent = ear || 'Funkbrücke 7'; devLine.textContent = [KIT[id].short, ear].filter(Boolean).join(' · ');
+    const call = id === 'ham' && h('span', { class: 'call' }, OWN_CALL.text ?? OWN_CALL.none); // amateur radio: never without the own callsign
+    devNote.replaceChildren(...[call, ear || 'Funkbrücke 7'].filter(Boolean)); devLine.replaceChildren(...[KIT[id].short, call && call.cloneNode(true), ear].filter(Boolean).flatMap((e, i) => (i ? [' · ', e] : [e])));
   }
   function renderRadio() {
     const r = st.radio;

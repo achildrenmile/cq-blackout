@@ -84,6 +84,7 @@
 .cq-ui .antenna { position: absolute; left: 26px; bottom: 100%; width: 14px; height: 52px; background: var(--panel); border: 1px solid var(--edge); border-bottom: 0; border-radius: 7px 7px 0 0; }
 .cq-ui .radio header { display: flex; align-items: center; gap: 10px; flex: none; }
 .cq-ui .radio .dev { flex: 1; min-width: 0; line-height: 1.2; } .cq-ui .radio .dev b { display: block; } .cq-ui .radio .dev small { font-size: 13px; color: var(--muted); }
+.cq-ui .call { color: var(--dev); font-weight: 650; letter-spacing: .03em; } .cq-ui .dev small .call { margin-right: 8px; }
 .cq-ui .dev-icon .icon { display: block; width: 34px; height: 34px; stroke-width: 1.6; color: var(--dev); } .cq-ui .dev-line { display: none; }
 .cq-ui .radio { --dev: #f0b23c; } .cq-ui .radio[data-device=mesh] { --dev: #4fc4b2; } .cq-ui .radio[data-device=cb] { --dev: #f0853a; } .cq-ui .radio[data-device=ham] { --dev: #7db4ee; }
 .cq-ui .radio .antenna { display: none; }
