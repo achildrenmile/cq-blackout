@@ -196,13 +196,15 @@ test('a 5 km link is fast', () => {
     groundAt: (x, z) => 40 * Math.sin(x / 300) + 25 * Math.cos(z / 260),
     clutterAt: (x, z) => (Math.sin(x / 13) * Math.sin(z / 17) > 0.3 ? 14 : 0),
   };
+  // Processor time, not the clock on the wall, and the best of a few runs: other programs on the machine must not decide this.
   const run = (n) => {
-    const t = performance.now();
+    const t = process.cpuUsage();
     for (let i = 0; i < n; i++) link(at(i), at(5000, 1.5, i), env, { mode: 'mesh' });
-    return (performance.now() - t) / n;
+    const { user, system } = process.cpuUsage(t);
+    return (user + system) / 1000 / n;
   };
   run(200);
-  const ms = run(500);
+  const ms = Math.min(...Array.from({ length: 5 }, () => run(200)));
   console.log(`5 km link: ${ms.toFixed(4)} ms`);
   assert.ok(ms < 2);
 });
