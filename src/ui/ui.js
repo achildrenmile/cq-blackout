@@ -10,6 +10,7 @@ import { compass, wayWords } from './compass.js';
 import { createMap } from './map.js';
 import { createHints, hintText, nowLine, pieces } from './hints.js';
 import { createMinimap } from './minimap.js';
+import { languageButtons } from './language.js';
 
 const QUALITY = [['low', 'Niedrig'], ['medium', 'Mittel'], ['high', 'Hoch']];
 const HOLD_MS = 450;
@@ -130,7 +131,7 @@ export function createUI(bus, options = {}) {
     const lit = Math.round(q * 10);
     bars.forEach((b, i) => b.classList.toggle('on', i < lit));
     meterText.textContent = q < 0.2 ? 'kein Weg zur Leitstelle' : q < 0.45 ? 'schwach' : q < 0.7 ? 'brauchbar' : 'gut';
-    radioText.textContent = r.text || 'Bereit.'; radioText.dataset.from = r.mode !== 'mesh' || !r.text ? '' : /^Leitstelle:/.test(r.text) ? 'them' : /^(An Leitstelle|Du )/.test(r.text) ? 'me' : '';
+    radioText.textContent = r.text || 'Bereit.'; radioText.dataset.from = r.mode !== 'mesh' || !r.text ? '' : r.text.startsWith('Leitstelle:') ? 'them' : r.text.startsWith('Du ') ? 'me' : '';
     radio.classList.toggle('busy', !!r.busy);
 
     const open = (r.messages ?? []).filter((m) => m.status === 'ready');
@@ -232,10 +233,10 @@ export function createUI(bus, options = {}) {
     sure: h('nav', { class: 'menu sure', 'aria-label': 'Neues Spiel' }, h('p', {}, 'Von vorn beginnen? Dein Stand geht verloren.'), btn('Nein, zurück', () => showPage('home'), 'primary'), btn('Ja, neu beginnen', () => showPage('setup'))),
     home: h('nav', { class: 'menu', 'aria-label': 'Menü' }, continueBtn, newBtn, btn('Einstellungen', () => showPage('options')), btn('Hilfe', () => showHelp(titleCredits)), btn('Quellen und Hinweise', () => showCredits(titleCredits))),
     setup: h('div', { class: 'page', hidden: true }, setup, h('div', { class: 'go' }, startBtn, back())),
-    options: h('div', { class: 'page', hidden: true }, h('div', { class: 'setup' }, h('span', {}, 'Grafik'), titleQuality, h('span', {}, 'Ton'), h('div', { class: 'segment' }, titleMute, titleMusic), h('span', {}, 'Karte und Tipps im Bild'), h('div', { class: 'segment' }, titleMap, titleHints)), h('div', { class: 'go' }, back())),
+    options: h('div', { class: 'page', hidden: true }, h('div', { class: 'setup' }, h('span', { class: 'both' }, 'Sprache · Language'), languageButtons(), h('span', {}, 'Grafik'), titleQuality, h('span', {}, 'Ton'), h('div', { class: 'segment' }, titleMute, titleMusic), h('span', {}, 'Karte und Tipps im Bild'), h('div', { class: 'segment' }, titleMap, titleHints)), h('div', { class: 'go' }, back())),
   };
   const title = overlay('title', 'CQ Blackout', h('div', { class: 'title-inner' }, morse, wordmark('h1'), h('p', { class: 'tagline' }, 'Funk, bis die Lichter wieder angehen', h('span', { class: 'beta' }, 'Beta')), loadText,
-    pages.home, pages.sure, pages.setup, pages.options, h('p', { class: 'legal' }, ...legal())), titleCredits);
+    pages.home, pages.sure, pages.setup, pages.options, h('p', { class: 'legal' }, ...legal())), languageButtons('corner'), titleCredits);
   let page = 'home';
   function showPage(name, focus = true) { page = name; for (const [k, p] of Object.entries(pages)) p.hidden = k !== name; title.dataset.page = name; try { sessionStorage.setItem('cq-page', name); } catch { /* only for coming back after a change of season */ } if (focus) focusFirst(pages[name]); }
 

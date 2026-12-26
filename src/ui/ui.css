@@ -464,3 +464,8 @@ html, body { overscroll-behavior: none; } /* a pull in a dialog must not reload 
   .cq-ui .untried { margin-top: 0; } .cq-ui .untried dl { font-size: 13px; gap: 1px 10px; margin-top: 2px; line-height: 1.25; } .cq-ui .ways .small button { min-height: 40px; font-size: 14px; }
   .cq-ui .end > .box > footer { padding: 0 16px; font-size: 13px; line-height: 1.2; align-items: center; } .cq-ui .end footer a { display: inline-block; padding: 9px 4px; }
 }
+/* the choice of the language, always in sight at the top right of the title */
+.cq-ui .languages.corner { position: absolute; top: calc(var(--t, 0px) + 14px); right: calc(var(--r, 0px) + 14px); z-index: 1; }
+.cq-ui .languages.corner button { padding: 8px 14px; background: #11171ac7; border-color: #ffffff24; }
+.cq-ui .languages.corner button[aria-pressed='true'] { background: #ffb44a26; border-color: #ffb44a; color: #fff; }
+.cq-ui .title:not([data-page='home']) .languages.corner { display: none; }

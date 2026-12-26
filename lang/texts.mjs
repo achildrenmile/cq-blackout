@@ -1,0 +1,42 @@
+// Finds the texts in a source file and puts another language in their place. Used by the build (vite.config.js) and by the tests, never by the game itself.
+//
+// The German text in the source is the key: 'Karte' or, with values in it, `Noch ${n} Meter` as "Noch {0} Meter". So the German files need no marks and no ids.
+// A catalogue is { 'src/ui/map.js': { 'Karte': 'Map' }, '*': { ... } }: first the file's own entries, then those for all files.
+import { parseSync } from 'vite';
+
+const SKIP = new Set(['ImportDeclaration', 'ExportAllDeclaration', 'ImportExpression', 'TaggedTemplateExpression']);
+const parsed = (code, file) => { const { program, errors } = parseSync(file, code, { lang: 'js', sourceType: 'module' }); if (errors.length) throw new Error(`${file}: ${errors[0].message}`); return program; };
+
+/** -> [{ key, start, end, parts }] in the order of the file; parts: the expressions of a template. Object keys and import paths are no texts. */
+export function texts(code, file) {
+  const found = [];
+  (function walk(node, parent, slot) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { for (const n of node) walk(n, parent, slot); return; }
+    if (typeof node.type !== 'string' || SKIP.has(node.type)) return;
+    if (node.type === 'Literal') { if (typeof node.value === 'string' && slot !== 'key') found.push({ key: node.value, start: node.start, end: node.end, parts: [] }); return; }
+    if (node.type === 'TemplateLiteral') found.push({ key: node.quasis.map((q, i) => (i ? `{${i - 1}}` : '') + q.value.cooked).join(''), start: node.start, end: node.end, parts: node.expressions.map((e) => [e.start, e.end]) });
+    for (const [k, v] of Object.entries(node)) if (k !== 'type') walk(v, node, k === 'key' && !node.computed ? 'key' : k);
+  })(parsed(code, file), null, null);
+  return found;
+}
+
+/** The entry of a text in a catalogue, or undefined. */
+export const entry = (words, file, key) => [words[file], words['*']].find((w) => w && Object.hasOwn(w, key))?.[key];
+
+/** Replaces every text of the file that has an entry. onUse(file, key) hears about each one. */
+export function translate(code, file, words, onUse = () => {}) {
+  const list = texts(code, file).map((t) => ({ ...t, to: entry(words, file, t.key) })).filter((t) => t.to !== undefined);
+  const raw = (s) => s.replace(/[\\`]|\$(?=\{)/g, '\\$&');
+  function range(from, to) { // the source from..to with all outermost texts in it replaced
+    let out = '', at = from;
+    for (const t of list) {
+      if (t.start < at || t.end > to) continue;
+      onUse(file, t.key); out += code.slice(at, t.start); at = t.end;
+      if (!t.parts.length) { out += JSON.stringify(t.to); continue; }
+      out += '`' + t.to.split(/\{(\d+)\}/).map((s, i) => (i % 2 ? '${' + range(...t.parts[s]) + '}' : raw(s))).join('') + '`';
+    }
+    return out + code.slice(at, to);
+  }
+  return range(0, code.length);
+}

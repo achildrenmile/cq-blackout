@@ -1,7 +1,8 @@
 // Touch, mouse, keyboard and gamepad -> input events on the bus.
 // While `blocked()` is true nothing moves, and typing in a field never reaches the game.
+import { LANG } from '../core/lang.js';
 const KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
-const STICK = 52;
+const STICK = 52, YES = 'y'; // J for ja; in the other languages the key with the Y on it, wherever it is
 const isField = (el) => !!el?.closest?.('input, textarea, select, [contenteditable]');
 
 export function createInput({ bus, layer, stick, knob, blocked, command, onDevice, wanted = () => true }) {
@@ -48,7 +49,7 @@ export function createInput({ bus, layer, stick, knob, blocked, command, onDevic
     if (blocked()) { if (command('modalKey', e)) e.preventDefault(); return; }
     if (KEYS[e.code] || e.code.startsWith('Shift')) { onDevice('keys'); down.add(e.code); e.preventDefault(); flush(); if (!e.repeat && KEYS[e.code]) steer(); return; }
     if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest?.('button')) return; // the focused button handles it
-    const cmd = { KeyE: 'action', KeyF: 'action', KeyG: 'skip', KeyJ: 'yes', KeyN: 'no', KeyR: 'radio', KeyL: 'log', KeyM: 'map', KeyT: 'ptt', Space: 'ptt', Digit1: 'mode1', Digit2: 'mode2', Digit3: 'mode3', Digit4: 'mode4', Digit5: 'mode5' }[e.code];
+    const cmd = { KeyE: 'action', KeyF: 'action', KeyG: 'skip', KeyJ: 'yes', [YES]: 'yes', KeyN: 'no', KeyR: 'radio', KeyL: 'log', KeyM: 'map', KeyT: 'ptt', Space: 'ptt', Digit1: 'mode1', Digit2: 'mode2', Digit3: 'mode3', Digit4: 'mode4', Digit5: 'mode5' }[e.key === 'y' && LANG !== 'de' ? YES : e.code];
     if (!cmd) { if (e.key.length === 1 && !e.repeat) command('unknown'); return; }
     e.preventDefault();
     if (!e.repeat) command(cmd, true);
