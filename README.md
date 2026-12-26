@@ -70,7 +70,7 @@ That is the heart of the game. With PMR, mesh, CB, 2 m and 70 cm the game does n
 |---|---|
 | **PMR:** talk to the next street | **2 m and 70 cm** handheld |
 | **LoRa mesh:** short texts, passed on from node to node | **Repeater** on the mountain and **DMR** |
-| **CB:** talk further, from the right spot | **Shortwave** by voice and Morse, **QO-100** by satellite |
+| **CB:** voice, good with an antenna on a car or roof | **Shortwave** by voice and Morse, **QO-100** by satellite |
 | | **JS8, Winlink, APRS, RTTY, SSTV** |
 
 Four seasons, each with its own weather. Snow storms, hail, fog, a branch on the path or a generator that gives up: no two evenings are the same.
@@ -133,10 +133,10 @@ Code: MIT, see [LICENSE](LICENSE). Third-party data and assets keep their own li
 - **Terrain** in `public/data/terrain.bin` and `far.bin`: produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - **People, voices and surfaces:** see [docs/assets.md](docs/assets.md).
 
-All persons, teams, callsigns and the role of every building are invented. In a real emergency call the emergency numbers and follow official information.
+All persons, teams, callsigns (OE0 and three letters) and the role of every building are invented. In a real emergency call the emergency numbers and follow official information.
 
 People: Microsoft Rocketbox Avatar Library, MIT, modified. Voices: generated with Qwen3-TTS, Apache 2.0, and Kyutai Pocket TTS, CC BY 4.0. Music: made for the game, MIT. Surfaces: ambientCG and Poly Haven, CC0. Details in [docs/assets.md](docs/assets.md).
 
 ---
 
-<p align="center"><strong>In a real emergency call 112 and follow the official information.</strong><br><br><a href="https://cqblackout.oeradio.at">▶ cqblackout.oeradio.at</a> &nbsp; <code>...-.-</code></p>
+<p align="center"><strong>In a real emergency call 112 and follow the official information.<br>If no phone works, go to a Leuchtturm, the fire station or the police.</strong><br><br><a href="https://cqblackout.oeradio.at">▶ cqblackout.oeradio.at</a> &nbsp; <code>...-.-</code></p>

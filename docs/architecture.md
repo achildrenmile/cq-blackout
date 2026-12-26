@@ -124,8 +124,11 @@ Way, collision and panels
 
 - `src/radio/operators.js`: without a licence PMR, mesh and CB; with an amateur radio licence also 2 m and 70 cm on the handheld and the station on the radio desk. Chosen on the title screen, or `?operator=ham`; it counts from the next start and stays in the save (`operator`).
 - With a licence 2 m reaches the dispatch centre from the yard. Whenever the first call gets through without the hill, the story takes another way (`forAll`): the insulin is on its way at once, and the node goes up the hill for everybody without a licence.
-- `src/story/station.js` holds the contacts of the station (repeater, DMR, SSB, QO-100, CW, JS8, Winlink, APRS, RTTY, SSTV), `src/world/station.js` leads through them. They are optional, go to the logbook (`story.contact`) and are counted in the summary. In a thunderstorm the antennas are unplugged.
+- `src/story/station.js` holds the contacts of the station as short exchanges: `turns` with `lines` from the air (`voice`, `signal`, `morse`) and two answers, one of which gets a friendly correction (`wrong`). Contacts are (repeater, DMR, SSB, QO-100, CW, JS8, Winlink, APRS, RTTY, SSTV), `src/world/station.js` leads through them. They are optional, go to the logbook (`story.contact`) and are counted in the summary. In a thunderstorm the antennas are unplugged.
 - `station:signal {signal, morse}` lets `audio.signal()` play what the receiver hears; all of it is synthesised.
+- `src/radio/callsigns.js` is the only place for callsigns. Form: OE0 and three letters, an X in front for relays and shared stations, `DL/` for the Austrian abroad, a number after a dash for APRS. In amateur radio both sides always give them; on PMR, CB and mesh there are none, only "Funkbrücke 7". `CALLS.player` is the player's own (handheld), `CALLS.mitte` belongs to the radio desk. `phonetic()` turns them into what is spoken. `test/callsigns.test.js` watches all of this, also that Morse sounds and text are the same.
+- How the dispatch centre answers depends on the radio (`heardBy()` in `day1.js`): `voice` on PMR and CB, `ham` with callsigns, report and 73 on 2 m and 70 cm, `mesh` as text (dialog role `mesh`, `silent`, message tone, never a voice), `relay` when Gerti passes it on (role `relay`, `silent`, words in quotation marks).
+- The dish on the roof stands at azimuth 164 degrees, elevation 35 degrees (QO-100 seen from the area). The shortwave set shows 3.643 MHz LSB. After a change in `interior-geo.js` run `node tools/bake-interior.mjs 24`.
 
 ## Trees, grass, parked cars
 
