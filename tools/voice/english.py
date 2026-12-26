@@ -67,10 +67,13 @@ def design(name, seeds, out):
     import torch
     from qwen_tts import Qwen3TTSModel
     model = Qwen3TTSModel.from_pretrained(hear.local('Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign'), **device())
-    for n in name.split(','):
-        for seed in seeds:
-            torch.manual_seed(seed); w, rate = model.generate_voice_design(text=spoken(VOICES[n]['text']), instruct=VOICES[n]['made'], language='English', max_new_tokens=220); f = out / f'{n}-{seed}.wav'; sf.write(f, w[0], rate); torch.cuda.empty_cache()
-            heard = transcribe([f])[0]; print(f'{n:11}{seed:3} {len(w[0]) / rate:5.1f} s', measure(timbre.load(f)), 'errors', dist(norm(VOICES[n]['text']), norm(heard)), heard, flush=True)
+    for seed in seeds:
+        names = [n for n in name.split(',') if not (out / f'{n}-{seed}.wav').exists()]
+        for i in range(0, len(names), 4): # several at once: much faster than one after the other
+            group = names[i:i + 4]; torch.manual_seed(seed); w, rate = model.generate_voice_design(text=[spoken(VOICES[n]['text']) for n in group], instruct=[VOICES[n]['made'] for n in group], language=['English'] * len(group), max_new_tokens=200); torch.cuda.empty_cache()
+            files = [out / f'{n}-{seed}.wav' for n in group]
+            for f, x in zip(files, w): sf.write(f, x, rate)
+            for n, f, x, heard in zip(group, files, w, transcribe(files)): print(f'{n:11}{seed:3} {len(x) / rate:5.1f} s', measure(timbre.load(f)), 'errors', dist(norm(VOICES[n]['text']), norm(heard)), heard, flush=True)
 
 class Qwen:
     def __init__(self):
