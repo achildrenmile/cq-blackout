@@ -141,7 +141,7 @@ export function createSuspense(host) {
   /** One full battery is left while it is dark: the radio desk or the lamp in the hall. Neither is wrong, both are seen and heard. */
   function power(what, restored = false) {
     const s = S(), c = CHOICES.power[what]; s.power = what; bus.emit('light:battery', { what, restored }); if (restored) return; const when = () => S().dark === 'on';
-    say([...(c.text ? [{ speaker: 'An alle, über Mesh', text: `„${c.text}“`, quiet: true, tone: 'message', states: ['arrival'], when }] : []), { speaker: 'Jakob, über Funk', text: c.say, states: ['arrival'], keep: true }]);
+    say([...(c.text ? [{ speaker: 'An alle, über Mesh', text: `„${c.text}“`, quiet: true, tone: 'message', states: ['arrival'], when }] : []), { speaker: 'Jakob, über Funk', text: c.say, states: ['arrival'], when, keep: true }]);
   }
   function lit() { const s = S(); if (s.dark !== 'on') return; s.dark = 'done'; calm = CALM; say([{ speaker: 'Jakob, über Funk', text: NIGHT.light, states: ['arrival'] }]); host.objective(); }
 
