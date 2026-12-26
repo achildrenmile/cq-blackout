@@ -748,6 +748,20 @@
   },
   "heard": "Weißt, heute Abend habe ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir."
  },
+ "intro-yes": {
+  "text": "Ja! Da ist wer! Ich hab schon geglaubt, mich hört keiner.",
+  "spoken": "Ja! Da ist wer! Ich hab schon geglaubt, mich hört keiner.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 4,
+  "pitch": 216,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.65,
+   "same": 0.64
+  },
+  "heard": "Ja, da ist wer. Ich hab schon geglaubt, mich hört keiner."
+ },
  "introTask-0": {
   "text": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.",
   "spoken": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.",
@@ -817,6 +831,20 @@
    "same": 0.73
   },
   "heard": "Siehst, geschrieben kommt alles genau so an, wie du es schickst. Gesagt wird aus 14 schnell 41."
+ },
+ "wind": {
+  "text": "Der Wind frischt auf. Schau, dass du das Stativ gut festmachst.",
+  "spoken": "Der Wind frischt auf. Schau, dass du das Stativ gut festmachst.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 216,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.08,
+   "same": 0.68
+  },
+  "heard": "Der Wind frischt auf. Schau, dass du das Stativ gut festmachst."
  },
  "intro-ham": {
   "text": "Du hast die Lizenz, gell? Dann weißt du ja, wie das geht. Ich bleib am Funk bei dir.",
@@ -1219,6 +1247,34 @@
   },
   "heard": "Jetzt stehe ich beim Fenster. Hören Sie mich jetzt?"
  },
+ "hail-climb": {
+  "text": "Ich bin da. Geh nur weiter hinauf, mit jedem Meter wirst du klarer.",
+  "spoken": "Ich bin da. Geh nur weiter hinauf, mit jedem Meter wirst du klarer.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 222,
+  "low": 0.008,
+  "timbre": {
+   "woman": 0.91,
+   "same": 0.73
+  },
+  "heard": "Ich bin da. Geh nur weiter hinauf, mit jedem Meter wirst du klarer."
+ },
+ "hail-again": {
+  "text": "Ich bin schon noch da. Das ist das Schöne am Funk, gell?",
+  "spoken": "Ich bin schon noch da. Das ist das Schöne am Funk, gell?",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.78,
+   "same": 0.73
+  },
+  "heard": "Ich bin schon noch da. Das ist das Schöne am Funk, gell?"
+ },
  "night-dark": {
   "text": "Das Aggregat ist aus! Wir haben Taschenlampen, keiner hat Angst. Aber wir brauchen dich hier.",
   "spoken": "Das Aggregat ist aus! Wir haben Taschenlampen, keiner hat Angst. Aber wir brauchen dich hier.",
@@ -1286,16 +1342,16 @@
  },
  "air-ham-0-1": {
   "text": "OE0XSW von OE0XHA. Verstanden, bei uns auch. 73.",
-  "spoken": "Oscar Echo Null, Ex-Reh, Sierra, Whiskey von Oscar Echo Null, Ex-Reh, Hotel, Alfa. Verstanden, bei uns auch. dreiundsiebzig.",
+  "spoken": "Oscar Echo Null, Ex-Reh, Siérra, Whiskey von Oscar Echo Null, Ex-Reh, Hotel, Alfa. Verstanden, bei uns auch. dreiundsiebzig.",
   "voice": "hochau",
   "engine": "pocket",
-  "seed": 1,
-  "pitch": 91,
+  "seed": 3,
+  "pitch": 93,
   "low": 1.0,
   "timbre": {
-   "woman": -1.09
+   "woman": -1.0
   },
-  "heard": "Oskar Eko 0, X-Ray, Syrah, Whisky von Oskar Eko 0, X-Ray, Hotel Alpha. Verstanden bei uns auch, 73."
+  "heard": "Oscar Echo 0 X-Ray Sierra Whisky von Oscar Echo 0 X-Ray Hotel. Alpha. Verstanden bei uns auch. 73."
  },
  "air-trucker": {
   "text": "Servus! Ich steh mit dem Laster am Straßenrand. Helfen kann ich dir da nicht, aber gut, dass wer da ist.",

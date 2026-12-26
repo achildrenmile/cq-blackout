@@ -13,10 +13,9 @@ const BY_NAME = [['Moser', 'moser'], ['Jakob', 'jakob'], ['Petek', 'petek'], ['W
 const KNOWN_AIR = { seewalden: 1, hochau: 1 }; // the player can meet them at the station too
 /** Written, but not yet recorded: the game shows these sentences and stays silent. Take an id out as soon as its file is there; the test watches both. */
 export const PENDING = [
-  'intro-yes',
-  'cry-heard', 'cry-again', 'wind', 'dark', 'news-insulin', 'slow-insulin', 'hail-insulin-talk',
+  'cry-heard', 'cry-again', 'dark', 'news-insulin', 'slow-insulin', 'hail-insulin-talk',
   'hail-insulin-tell', 
-  'hail-climb', 'hail-cry', 'hail-place', 'hail-lost', 'hail-wait', 'hail-dark', 'hail-again',
+  'hail-cry', 'hail-place', 'hail-lost', 'hail-wait', 'hail-dark', 
   'air-pmr-1-1', 'air-ham-0-0', 
   // the changing cases and the decisions
   'oxygen-0', 'oxygen-1', 'oxygenMore-0', 'chatOxygen-0', 'chatOxygenSoon-0', 'dispatchOxygen-0', 'dispatchOxygen-1', 'missing-0', 'missing-1', 'missingMore-0',
