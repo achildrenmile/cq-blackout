@@ -236,16 +236,17 @@
   "low": 0.862
  },
  "blankets-1": {
-  "text": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten zwanzig Decken hierher.",
-  "spoken": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten zwanzig Decken hierher.",
+  "text": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten Decken hierher.",
+  "spoken": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten Decken hierher.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1,
-  "pitch": 111,
+  "seed": 3,
+  "pitch": 110,
+  "low": 1.0,
   "timbre": {
-   "woman": -0.7
+   "woman": -0.66
   },
-  "low": 0.956
+  "heard": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten Decken hierher."
  },
  "blankets-2": {
   "text": "Pressiert nicht so wie das Insulin. Im Lauf der Nacht reicht.",
@@ -541,6 +542,32 @@
    "woman": -0.76
   },
   "low": 0.793
+ },
+ "liftMore-0": {
+  "text": "Gott sei Dank, Sie sind noch da! Petek ist mein Name.",
+  "spoken": "Gott sei Dank, Sie sind noch da! Peteck ist mein Name.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 125,
+  "low": 0.929,
+  "timbre": {
+   "woman": -0.82
+  },
+  "heard": "Gott sei Dank, sie sind noch da. Petek ist mein Name."
+ },
+ "liftMore-1": {
+  "text": "Bei uns im Sonnwendhof steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen.",
+  "spoken": "Bei uns im Sonnwend-Hof steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 113,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.87
+  },
+  "heard": "Bei uns im Sonnenwendhof steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen."
  },
  "liftMore-2": {
   "text": "Je schneller sie heraus sind, desto besser. Ich steh vor der Tür und red mit ihnen.",
@@ -1074,6 +1101,136 @@
    "woman": -0.61
   },
   "heard": "Die letzten sechs sind gerade weg und es kommen noch Leute."
+ },
+ "lift-where-0": {
+  "text": "Stiege 2! Entschuldigung, ich bin ganz durcheinander.",
+  "spoken": "Stiege zwei! Entschuldigung, ich bin ganz durcheinander.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 134,
+  "low": 0.84,
+  "timbre": {
+   "woman": -0.87
+  },
+  "heard": "Stiege 2. Entschuldigung, ich bin ganz durcheinander."
+ },
+ "lift-how-0": {
+  "text": "Sie singen, stellen Sie sich vor! Damit die Zeit vergeht.",
+  "spoken": "Sie singen, stellen Sie sich vor! Damit die Zeit vergeht.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 112,
+  "low": 0.967,
+  "timbre": {
+   "woman": -0.99
+  },
+  "heard": "Sie singen, stellen Sie sich vor, damit die Zeit vergeht."
+ },
+ "call-lift-0": {
+  "text": "Hallo? Ist da wer? Bitte, hört mich jemand?",
+  "spoken": "Hallo? Ist da wer? Bitte, hört mich jemand?",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 122,
+  "low": 0.734,
+  "timbre": {
+   "woman": -0.59
+  },
+  "heard": "»Hallo? Ist da wer?« »Bitte, hört mich jemand?«"
+ },
+ "call-lift-1": {
+  "text": "Da sind Leute drin! Drei Leute! Hört mich denn keiner?",
+  "spoken": "Da sind Leute drin! Drei Leute! Hört mich denn keiner?",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.974,
+  "timbre": {
+   "woman": -0.76
+  },
+  "heard": "Da sind Leute drin. Drei Leute. Hört mich denn keiner?"
+ },
+ "call-lift-2": {
+  "text": "Im Sonnwendhof! Bei uns im Stiegenhaus, da ist der",
+  "spoken": "Im Sonnwend-Hof! Bei uns im Stiegenhaus, da ist der",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.99,
+  "timbre": {
+   "woman": -0.97
+  },
+  "heard": "Im Sonnwendhof. Bei uns im Stiegenhaus, da ist der."
+ },
+ "call-lift-3": {
+  "text": "Hören Sie mich noch? Das Gerät piepst schon.",
+  "spoken": "Hören Sie mich noch? Das Gerät piepst schon.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 128,
+  "low": 0.81,
+  "timbre": {
+   "woman": -0.81
+  },
+  "heard": "Hören Sie mich noch? Das Gerät piepst schon."
+ },
+ "call-lift-4": {
+  "text": "Drei Leute sind drin! Hallo? Sind Sie noch da?",
+  "spoken": "Drei Leute sind drin! Hallo? Sind Sie noch da?",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.848,
+  "timbre": {
+   "woman": -0.7
+  },
+  "heard": "Drei Leute sind drin. Hallo, sind Sie noch da?"
+ },
+ "call-lift-5": {
+  "text": "Ich geh ein Stück, vielleicht wird es besser.",
+  "spoken": "Ich geh ein Stück, vielleicht wird es besser.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 3,
+  "pitch": 125,
+  "low": 0.881,
+  "timbre": {
+   "woman": -0.79
+  },
+  "heard": "Ich gehe ein Stück, vielleicht wird es besser."
+ },
+ "call-lift-6": {
+  "text": "Jetzt steh ich beim Fenster. Hören Sie mich jetzt?",
+  "spoken": "Jetzt steh ich beim Fenster. Hören Sie mich jetzt?",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 134,
+  "low": 0.838,
+  "timbre": {
+   "woman": -0.84
+  },
+  "heard": "Jetzt stehe ich beim Fenster. Hören Sie mich jetzt?"
+ },
+ "night-dark": {
+  "text": "Das Aggregat ist aus! Wir haben Taschenlampen, keiner hat Angst. Aber wir brauchen dich hier.",
+  "spoken": "Das Aggregat ist aus! Wir haben Taschenlampen, keiner hat Angst. Aber wir brauchen dich hier.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.939,
+  "timbre": {
+   "woman": -0.76
+  },
+  "heard": "Das Aggregat ist aus, wir haben Taschenlampen, keiner hat Angst. Aber wir brauchen dich hier."
  },
  "night-light": {
   "text": "Licht! Hörst du, wie sie klatschen?",
@@ -1724,17 +1881,17 @@
   "heard": "Frau Moser bleibt inzwischen im Leuchtturm. Der Jakob macht ihr einen Tee."
  },
  "blankets-1-mild": {
-  "text": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten zwanzig Kisten Trinkwasser hierher.",
-  "spoken": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten zwanzig Kisten Trinkwasser hierher.",
+  "text": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten Trinkwasser hierher.",
+  "spoken": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten Trinkwasser hierher.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1,
-  "pitch": 118,
-  "heard": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten 20 Kisten Trinkwasser hierher.",
+  "seed": 3,
+  "pitch": 114,
+  "low": 1.0,
   "timbre": {
-   "woman": -0.77
+   "woman": -0.75
   },
-  "low": 0.929
+  "heard": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten Trinkwasser hierher."
  },
  "dispatchBlankets-0-mild": {
   "text": "Das Trinkwasser ist eingeteilt. Zwanzig Kisten gehen mit dem nächsten Fahrzeug zum Leuchtturm Mitte.",
@@ -1748,6 +1905,19 @@
    "woman": -1.26
   },
   "low": 0.937
+ },
+ "liftMore-1-mild": {
+  "text": "Bei uns im Sonnwendhof steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen.",
+  "spoken": "Bei uns im Sonnwend-Hof steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 117,
+  "low": 0.994,
+  "timbre": {
+   "woman": -0.94
+  },
+  "heard": "Bei uns im Sonnenwendhof steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen."
  },
  "arriveBlankets-0-mild": {
   "text": "Zwanzig Kisten, ich hab nachgezählt. Die Kleinen haben gleich beim Tragen geholfen.",
@@ -1788,6 +1958,19 @@
    "woman": -0.67
   },
   "heard": "Ah, das habe ich vergessen. 20 Kisten."
+ },
+ "blankets-why-0-mild": {
+  "text": "Die letzten sechs Kisten sind grad weg, und es kommen noch Leute.",
+  "spoken": "Die letzten sechs Kisten sind grad weg, und es kommen noch Leute.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 123,
+  "low": 0.898,
+  "timbre": {
+   "woman": -0.69
+  },
+  "heard": "Die letzten sechs Kisten sind gerade weg und es kommen noch Leute."
  },
  "jakob-nodeTaken-0-mild": {
   "text": "Hast den Node? Dann pass auf dich auf, oben ist es stockfinster.",
