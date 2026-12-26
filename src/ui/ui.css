@@ -89,7 +89,7 @@
 .cq-ui.touch .action.ready { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .cq-ui .turn, .cq-ui .mark { display: none; }
 .cq-ui.touch:not(.blocked, .radio-open) .turn { display: grid; justify-items: center; align-content: center; gap: 1px; position: absolute; right: calc(var(--r) + 112px); bottom: calc(var(--b) + 26px); width: 74px; height: 54px; padding: 0; border-radius: 12px; background: #14181acc; border: 2px solid #ece9e166; font-size: 13px; line-height: 1.1; touch-action: none; }
-.cq-ui .turn .icon { width: 24px; height: 24px; }
+.cq-ui .turn .icon { width: 24px; height: 24px; } .cq-ui:lang(en) .turn .icon { width: 19px; height: 19px; } /* two lines below it */
 .cq-ui .mark-look:not([hidden]) ~ .turn { border-color: var(--accent) !important; }
 /* What the thumbs do, drawn over the picture until it is done once. Never in the way of a finger. */
 .cq-ui.touch:not(.blocked, .radio-open) .mark { display: grid; justify-items: center; position: absolute; color: #fff; filter: drop-shadow(0 1px 3px #000c); }
