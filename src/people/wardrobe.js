@@ -37,9 +37,19 @@ export function undress(index, uv, wear) {
   return out.slice(0, n);
 }
 
+// Loose strands of hair: transparent cards in the upper right of the atlas. On the bald head of man1 they are black splinters; under a headscarf nobody sees them.
+const strands = (name, u, v) => u > 0.5 && v < (name === 'man1' ? 0.437 : 0.312);
+/** Index list without strands that only do harm. */
+export function comb(name, index, uv, wear) {
+  if (name !== 'man1' && (name !== 'resident' || wear.short)) return index;
+  const keep = []; for (let i = 0; i < index.length; i += 3) if (![0, 1, 2].every((k) => strands(name, uv[index[i + k] * 2] / 65535, uv[index[i + k] * 2 + 1] / 65535))) keep.push(index[i], index[i + 1], index[i + 2]);
+  return Uint16Array.from(keep);
+}
+
 /** Takes the padding of the winter jackets away again. Vertices at the same place move together, so seams stay closed. */
 export function slim(name, wear, { pos, nor, si, sw, uv, bones, pelvisY, bindP }) {
   if (wear.short && MODEL[name]?.short) bareArms({ pos, si, sw, bones, bindP });
+  if (wear.short && name === 'man3') bareHead({ pos, uv, bones, bindP });
   const puff = (MODEL[name]?.puff ?? 0) * (1 - wear.puff); if (!puff) return;
   const n = pos.length / 3, torso = flags(bones, TORSO), nearest = (v) => Math.round(v * 5e3) + 32768, first = new Map(), at = new Uint32Array(n), sum = new Float64Array(n * 3);
   for (let i = 0; i < n; i++) {
@@ -50,6 +60,15 @@ export function slim(name, wear, { pos, nor, si, sw, uv, bones, pelvisY, bindP }
     if (uv[i * 2 + 1] < 32768) continue; // only clothes, which sit in the lower half of the atlas
     const s = at[i] * 3, l = Math.hypot(sum[s], sum[s + 1], sum[s + 2]) || 1, d = puff * share(torso, si, sw, i) * smooth(pelvisY - 0.12, pelvisY + 0.04, pos[i * 3 + 1]);
     for (let k = 0; k < 3; k++) pos[i * 3 + k] -= sum[s + k] / l * d;
+  }
+}
+
+// The painted hat is wider than hair: drawn in to the shape of a head.
+function bareHead({ pos, uv, bones, bindP }) {
+  const h = bones.indexOf('Head') * 3, c = [bindP[h], bindP[h + 1] + 0.092, bindP[h + 2] + 0.006], r = [0.083, 0.104, 0.106];
+  for (let i = 0; i < pos.length / 3; i++) {
+    const x = uv[i * 2] / 32767.5, y = uv[i * 2 + 1] / 32767.5; if (x > 1 || y > edge(x) + 0.004) continue;
+    const l = Math.hypot(...c.map((v, k) => (pos[i * 3 + k] - v) / r[k])); if (l > 1) for (let k = 0; k < 3; k++) pos[i * 3 + k] = c[k] + (pos[i * 3 + k] - c[k]) / l;
   }
 }
 
@@ -73,10 +92,11 @@ export async function repaint(name, wear, image, { uv, si, sw, index, bones }) {
   // The canvas forgets the colour under transparent texels: give the hair cards their mean colour again.
   const mean = [0, 0, 0]; let count = 0;
   for (let y = 0; y < H * 0.43; y++) for (let x = W / 2; x < W; x++) { const i = (y * W + x) * 4; if (px[i + 3] > 200) { for (let k = 0; k < 3; k++) mean[k] += px[i + k]; count++; } }
-  for (let y = 0; y < H / 2; y++) for (let x = W / 2; x < W; x++) { const i = (y * W + x) * 4; if (px[i + 3] < 60) for (let k = 0; k < 3; k++) px[i + k] = mean[k] / Math.max(1, count); }
+  for (let y = 0; y < H / 2; y++) for (let x = W / 2; x < W; x++) { const i = (y * W + x) * 4; if (px[i + 3] < 225) { const t = 1 - smooth(60, 225, px[i + 3]); for (let k = 0; k < 3; k++) px[i + k] += (mean[k] / Math.max(1, count) - px[i + k]) * t; } }
   // Skin tone from the cheeks.
   const tone = [0, 0, 0]; let m = 0; for (let y = 0.17; y < 0.2; y += 0.002) for (let x = 0.22; x < 0.3; x += 0.002) { const i = ((y * H | 0) * W + (x * W | 0)) * 4; for (let k = 0; k < 3; k++) tone[k] += px[i + k]; m++; }
   for (let k = 0; k < 3; k++) tone[k] /= m;
+  if (name === 'man3') tidyFace(px, W, H, wear.short);
   const arm = armMask(uv, si, sw, index, bones, W, H), gl = [cfg.gloves >> 16, (cfg.gloves >> 8) & 255, cfg.gloves & 255], bare = wear.short && cfg.short;
   // Sleeve colour: the mean of the forearm. Cuffs were speckled with glove colour when the models were made, so they are woven again.
   const cloth = [0, 0, 0]; let n = 0; for (let i = arm.from; i < arm.to; i++) if (arm.fore[i] > 0.6 && arm.hand[i] < 0.25 && !arm.bare[i]) { for (let k = 0; k < 3; k++) cloth[k] += px[i * 4 + k]; n++; } for (let k = 0; k < 3; k++) cloth[k] /= Math.max(1, n);
@@ -94,6 +114,24 @@ export async function repaint(name, wear, image, { uv, si, sw, index, bones }) {
     if (k) { for (let j = 0; j < 3; j++) px[d + j] = Math.min(255, tone[j] * k); px[d + 3] = 204; }
   }
   return createImageBitmap(data, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+}
+
+// The courier came with soot on his face and a woolly hat that is painted on his head. The soot goes; in summer the hat becomes short hair.
+const HAT = [[0, .370], [.19, .370], [.235, .335], [.285, .312], [.325, .285], [.34, .245], [.39, .212], [.5, .180], [.61, .208], [.665, .245], [.695, .295], [.73, .320], [.78, .355], [.83, .372], [1, .372]]; // its lower edge, in halves of the atlas
+const edge = (x) => { let i = 1; while (i < HAT.length - 1 && HAT[i][0] < x) i++; const [a, b] = [HAT[i - 1], HAT[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
+function tidyFace(px, W, H, summer) {
+  const S = W / 2, T = H / 2, box = (x, y, [a, b, c, d], e = .02) => smooth(a - e, a + e, x) * smooth(c + e, c - e, x) * smooth(b - e, b + e, y) * smooth(d + e, d - e, y), skin = [170, 116, 92];
+  for (let v = 0; v < T * .4; v++) for (let u = 0; u < S; u++) {
+    const x = (u + .5) / S, y = (v + .5) / T, d = (v * W + u) * 4, rim = edge(x), l = px[d] * .3 + px[d + 1] * .59 + px[d + 2] * .11;
+    if (y > rim && y < .37 && x > .33 && x < .69) { // forehead, temples and cheeks, but not brows, eyes and nose
+      const m = Math.max(Math.max(box(x, y, [.36, .15, .66, .232], .008), box(x, y, [.32, .2, .385, .345]), box(x, y, [.625, .2, .68, .318]), box(x, y, [.37, .31, .455, .36], .012), box(x, y, [.56, .31, .66, .345], .012)) * smooth(60, 90, l), box(x, y, [.622, .298, .662, .332], .010));
+      if (m > 0) { const k = .93 + .10 * (l - 100) / 100; for (let j = 0; j < 3; j++) px[d + j] += (skin[j] * k - px[d + j]) * m * .88; }
+    }
+    if (summer) { // strands run away from the crown; the hairline is not a straight cut
+      const cx = x < .5 ? .25 : .75, a = Math.atan2(y - .06, x - cx), n = Math.sin(a * 190 + Math.sin(a * 37) * 3) * .5 + Math.sin(a * 83 + 1.7) * .5, m = 1 - smooth(rim - .008 + .010 * n, rim + .012 + .010 * n, y); if (m <= 0) continue;
+      const k = .80 + .42 * n + .22 * Math.sin(Math.hypot(x - cx, y - .06) * 60 + n * 2); px[d] += (52 * k - px[d]) * m; px[d + 1] += (38 * k - px[d + 1]) * m; px[d + 2] += (29 * k - px[d + 2]) * m;
+    }
+  }
 }
 
 // Weight of hand and forearm for every texel, drawn triangle by triangle. bare: texel of a piece that is only hand. Nothing lies before texel `from` or after `to`.

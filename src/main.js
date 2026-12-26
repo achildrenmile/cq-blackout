@@ -156,7 +156,7 @@ async function boot() {
   bus.on('player:step', () => audio.step(site.inside > 0.4 || terrain.coverAt(player.pos.x, player.pos.z) === 5 ? 'asphalt' : climate.snow ? 'snow' : 'grass'));
   bus.on('weather:thunder', ({ delay }) => { if (playing || opening.active) audio.thunder(delay); });
   bus.on('weather', (e) => { const text = playing && report(e, climate.season, dist(PLACES.kogel) < 60); if (text) bus.emit('toast', { text }); });
-  let shown = null; const showTemp = () => { const text = `${String(weather.temperature).replace('-', '−')} °C`; if (text !== shown) { shown = text; bus.emit('temperature', { text, label: weather.label }); } };
+  let shown = null; const showTemp = () => { const text = site.inside > 0.5 ? '' : `${String(weather.temperature).replace('-', '−')} °C`; if (text !== shown) { shown = text; bus.emit('temperature', { text, label: weather.label }); } };
   save = () => { if (playing && !['intro', 'done'].includes(story.state)) store.set('save', { story: story.snapshot(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, taken: scenery.life.taken, weather: weather.state, moments: moments.snapshot() }); };
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); save(); });
   canvas.addEventListener('webglcontextrestored', () => location.reload()); // the save brings the player back

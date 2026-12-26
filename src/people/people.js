@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loadBody, loadClips, preloadPeople } from './early.js';
 import { climate } from '../core/climate.js';
-import { dressShader, headgear, coat, lookUniforms, variant } from './looks.js';
+import { ROOM_FACES, dressShader, headgear, coat, lookUniforms, variant } from './looks.js';
+import { den } from './den.js';
 
 const ROLES = {
   resident: ['resident'], helper: ['helper'], dispatcher: ['dispatcher'], firefighter: ['firefighter'], police: ['police'], medic: ['medic'],
@@ -72,7 +73,7 @@ export function createPeople(ctx, terrain) {
   const blobs = blobShadows(192); blobs.material.opacity = q().shadows ? 0.42 : 0.58; group.add(blobs);
   const box = carryBox();
 
-  // room: light colour for people indoors, who do not count as crowd; scale and head shape a child.
+  // room: light colour for people indoors, who do not count as crowd. A small scale means a child: it is only hinted at, by a cave of blankets (den.js).
   function spawn({ id, role = 'crowd', x, z, facing = 0, room = null, scale = 0, model: wish = null, look = null }) {
     if (people.has(id)) remove(id);
     if (role === 'crowd' && !room && [...people.values()].filter((p) => p.role === 'crowd' && !p.room).length >= q().people) return null;
@@ -86,11 +87,13 @@ export function createPeople(ctx, terrain) {
       tint: role === 'crowd' ? TINTS[(Math.floor(n / list.length) * 3 + n) % TINTS.length] : null,
       root: new THREE.Group(), room, sit: 0, hidden: false,
     };
-    p.look0 = look ? { ...(look.face === undefined ? {} : variant(model, look.face)), ...look } : role === 'crowd' && !scale ? variant(model, room ? n : Math.floor(n / list.length) + n) : {};
+    p.look0 = look ? { ...(look.face === undefined ? {} : variant(model, look.face)), ...look } : role === 'crowd' && !scale ? variant(model, room ? ROOM_FACES[id] ?? n : Math.floor(n / list.length) + n) : {};
     if (!room && (role === 'crowd' || role === 'patrol')) p.look0 = { ...p.look0, ...coat(model, climate.season, [...id].reduce((a, c) => a * 3 + c.charCodeAt(0), 0)) };
     if (climate.snow && p.look0.cap !== undefined && WOOL.has(model)) p.look0 = { ...p.look0, cap: undefined }; // woolly hats in winter
+    if (role === 'resident' && climate.season !== 'summer') p.look0 = { ...p.look0, kerchief: true };
     if (scale) { p.scale = scale; p.child = scale < 0.85; p.girth = 1; }
     p.pose0 = null; p.poseK = 0; p.root.userData.warm = !!room; people.set(id, p); group.add(p.root); placeRoot(p);
+    if (p.child) { p.scale = p.girth = 1; placeRoot(p); p.root.add(...den(gearMat, room)); return p.root; }
     const waits = !here.has(model); loadModel(model).then((m) => { p.late = waits && frame > 0; if (people.get(id) === p && !disposed) build(p, m); });
     return p.root;
   }
@@ -108,7 +111,7 @@ export function createPeople(ctx, terrain) {
     const gear = headgear(p.look0); if (gear) { const h = new THREE.Mesh(gear, p.room ? warmGear(p.room) : gearMat); h.quaternion.fromArray(m.head.bindQ, anims.index.Head * 4).invert(); h.castShadow = !!q().shadows && !p.room; p.gear = h; p.bones[anims.index.Head].add(h); }
     const n = anims.bones.length;
     p.pose = new Float32Array(n * 4 + 3); p.from = new Float32Array(n * 4 + 3); p.live = new Float32Array(n * 4 + 3);
-    p.carryQ = carryQuats(m.head.g); if (p.child) p.bones[anims.index.Head].scale.setScalar(1.2);
+    p.carryQ = carryQuats(m.head.g);
     p.ready = true; if (p.carry) p.carryK = 1; if (p.late) show(p, 0);
     sample(p, p.pose); p.live.set(p.pose); apply(p);
   }
@@ -163,9 +166,9 @@ export function createPeople(ctx, terrain) {
     p.bones[0].position.set(0, p.sit / p.scale + 0.1, -0.02);
     const bind = (n) => qa.fromArray(h.bindQ, ix[n] * 4); const at = (n, o) => o.fromArray(h.bindP, ix[n] * 3);
     const aim = (n, end, x, y, z, parentWorld) => { at(n, va); at(end, vb).sub(va).normalize(); const want = qb.setFromUnitVectors(vb, vn.set(x, y, z).normalize()).multiply(bind(n)); p.bones[ix[n]].quaternion.copy(qs.copy(parentWorld).invert().multiply(want)); parentWorld.copy(want); };
-    const feet = p.child ? -0.15 : 0;
+    
     for (const [side, k] of [['L', 1], ['R', -1]]) {
-      qp.copy(rot('Spine')); aim(`${side}_Thigh`, `${side}_Calf`, k * (0.16 + 0.1 * p.seed), -0.1 + feet, 1, qp); aim(`${side}_Calf`, `${side}_Foot`, k * 0.02, -1, (k * s > 0 ? -0.18 : 0.06) + (p.child ? 0.25 : 0), qp);
+      qp.copy(rot('Spine')); aim(`${side}_Thigh`, `${side}_Calf`, k * (0.16 + 0.1 * p.seed), -0.1, 1, qp); aim(`${side}_Calf`, `${side}_Foot`, k * 0.02, -1, (k * s > 0 ? -0.18 : 0.06), qp);
       p.bones[ix[`${side}_Foot`]].quaternion.copy(qs.copy(qp).invert().multiply(bind(`${side}_Foot`)));
       if (p.clip === 'talk') continue;
       qp.copy(rot(`${side}_Clavicle`)); aim(`${side}_UpperArm`, `${side}_Forearm`, k * 0.14, -1, 0.34 + 0.1 * s, qp); aim(`${side}_Forearm`, `${side}_Hand`, -k * (0.42 + 0.2 * s), -0.30, 0.95, qp);

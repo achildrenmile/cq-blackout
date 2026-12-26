@@ -1,15 +1,16 @@
 import { LIVE, climate } from '../core/climate.js';
 // What goes wrong on top of the mission: at random, and only what fits the season in Auenbruck. Nothing here can stop the mission.
-// `air` replaces the weather for `time` seconds; `fixed` names the chosen weather in which it may still happen; `when(world)` limits the place.
+// `air` replaces the weather for `time` seconds; `lead` comes before it with the words `warn`: the wind rises; `fixed` names the chosen weather in which it may still happen; `when(world)` limits the place.
 export const INCIDENTS = {
-  blizzard: { seasons: ['winter'], fixed: ['wet', 'heavy'], time: [60, 85], label: 'Schneesturm', temp: -6, air: { cloud: 1, fall: 1, fog: 1, wind: 1 }, start: 'Gerti: „Schneesturm! Kopf runter, bleib am Weg.“', hill: 'Gerti: „Schneesturm! Dort oben siehst du gleich nichts mehr. Bleib am Weg.“', end: 'Gerti: „Der Schneesturm ist durch.“' },
-  hail: { seasons: ['spring', 'summer'], fixed: ['wet', 'storm'], time: [32, 48], label: 'Hagel', temp: 9, air: { cloud: 1, fall: 0.7, fog: 0.1, wind: 0.8, thunder: 1, hail: 1 }, start: 'Gerti: „Hagel! Stell dich unter, wenn du kannst.“', hill: 'Gerti: „Hagel! Weg von den hohen Bäumen und Kopf schützen.“', end: 'Gerti: „Der Hagel ist vorbei. Schau, ob die Antennen noch stehen.“' },
-  cloudburst: { seasons: ['summer', 'autumn'], fixed: ['wet', 'storm'], time: [50, 75], label: 'Wolkenbruch', air: { cloud: 1, fall: 1, fog: 0.35, wind: 0.5 }, start: 'Gerti: „Wolkenbruch! Die Unterführungen laufen voll, bleib auf der Straße.“', end: 'Gerti: „Es lässt nach. Die Feuerwehr pumpt noch.“' },
-  gale: { seasons: ['spring', 'autumn'], fixed: ['wet'], time: [45, 70], label: 'Sturmböen', air: { cloud: 0.9, fall: 0.35, wind: 1 }, then: 'branch', start: 'Gerti: „Sturmböen! Pass auf herabfallende Äste auf.“', end: 'Gerti: „Der Wind lässt nach.“' },
-  fogbank: { seasons: ['autumn', 'winter'], fixed: [], time: [70, 100], label: 'Nebel', air: { cloud: 0.6, fall: 0, fog: 1, wind: 0.05 }, start: 'Gerti: „Vom See zieht Nebel herein. Leucht auf den Weg.“', end: 'Gerti: „Der Nebel reißt auf.“' },
+  blizzard: { seasons: ['winter'], fixed: ['wet', 'heavy'], time: [60, 85], label: 'Schneesturm', temp: -6, air: { cloud: 1, fall: 1, fog: 1, wind: 1 }, lead: { cloud: 1, wind: 0.85 }, warn: 'Gerti: „Der Wind wird stärker. Da kommt gleich ein Schneesturm.“', start: 'Gerti: „Schneesturm! Kopf runter, bleib am Weg.“', hill: 'Gerti: „Schneesturm! Dort oben siehst du gleich nichts mehr. Bleib am Weg.“', end: 'Gerti: „Der Schneesturm ist durch.“' },
+  hail: { seasons: ['spring', 'summer'], fixed: ['wet', 'storm'], time: [32, 48], label: 'Hagel', temp: 9, air: { cloud: 1, fall: 0.7, fog: 0.1, wind: 0.8, thunder: 1, hail: 1 }, lead: { cloud: 1, wind: 0.75 }, warn: 'Gerti: „Der Wind frischt auf, und im Westen ist es ganz schwarz. Da kommt was.“', start: 'Gerti: „Hagel! Stell dich unter, wenn du kannst.“', hill: 'Gerti: „Hagel! Weg von den hohen Bäumen und Kopf schützen.“', end: 'Gerti: „Der Hagel ist vorbei. Schau, ob die Antennen noch stehen.“' },
+  cloudburst: { seasons: ['summer', 'autumn'], fixed: ['wet', 'storm'], time: [50, 75], label: 'Wolkenbruch', air: { cloud: 1, fall: 1, fog: 0.35, wind: 0.5 }, lead: { cloud: 1, wind: 0.6 }, warn: 'Gerti: „Der Wind frischt auf. Gleich schüttet es.“', start: 'Gerti: „Wolkenbruch! Die Unterführungen laufen voll, bleib auf der Straße.“', end: 'Gerti: „Es lässt nach. Die Feuerwehr pumpt noch.“' },
+  gale: { seasons: ['spring', 'autumn'], fixed: ['wet'], time: [45, 70], label: 'Sturmböen', air: { cloud: 0.9, fall: 0.35, wind: 1 }, then: 'branch', lead: { cloud: 0.9, wind: 0.6 }, warn: 'Gerti: „Hörst du den Wind? Er wird stärker.“', start: 'Gerti: „Sturmböen! Pass auf herabfallende Äste auf.“', end: 'Gerti: „Der Wind lässt nach.“' },
+  fogbank: { seasons: ['autumn', 'winter'], fixed: [], time: [70, 100], label: 'Nebel', over: 45, air: { cloud: 0.6, fall: 0, fog: 1, wind: 0.05 }, start: 'Gerti: „Vom See zieht Nebel herein. Leucht auf den Weg.“', end: 'Gerti: „Der Nebel reißt auf.“' },
   branch: { seasons: ['winter', 'spring', 'summer', 'autumn'], when: (w) => w.outdoors && w.wayAhead > 60, start: 'Vor dir ist ein Ast auf den Weg gefallen. Zieh ihn zur Seite.' },
   outage: { seasons: ['winter', 'spring', 'summer', 'autumn'], when: (w) => w.powered && w.fromHouse < 60, start: 'Das Notstromaggregat ist ausgefallen! Es steht rechts vom Eingang.' },
 };
+const LEAD = 45; // seconds of rising wind before a storm
 const FIRST = [45, 90], GAP = [75, 140], STATES = ['request', 'climb', 'place', 'return', 'send2', 'dispatch', 'arrival'];
 
 /**
@@ -19,18 +20,20 @@ const FIRST = [45, 90], GAP = [75, 140], STATES = ['request', 'climb', 'place', 
 export function createIncidents({ world, act, random = Math.random }) {
   const between = ([a, b]) => a + (b - a) * random(), fits = (i) => i.seasons.includes(climate.season) && (!i.air || climate.weather === LIVE || i.fixed.includes(climate.weather));
   let left = between(FIRST), used = [], spell = null, next = null;
+  function strike(id) { const i = INCIDENTS[id]; if (i.air) { const time = between(i.time); spell = { id, left: time }; act.weather(i, time); } act.say(world().onHill && i.hill ? i.hill : i.start); }
   function begin(id) {
     const i = INCIDENTS[id], w = world(); if (!i || (i.when && !i.when(w))) return false;
     if (id === 'branch' && !act.branch()) return false; if (id === 'outage') act.outage();
-    if (i.air) { const time = between(i.time); spell = { id, left: time }; act.weather(i, time); }
-    act.say(w.onHill && i.hill ? i.hill : i.start); act.seen?.(id); used.push(id); left = between(GAP); return true;
+    if (i.lead) { spell = { id, left: LEAD, lead: true }; act.weather({ air: i.lead, over: LEAD }, LEAD + 1); act.say(i.warn); } else strike(id);
+    act.seen?.(id); used.push(id); left = between(GAP); return true;
   }
   return {
     get now() { return spell?.id ?? null; }, begin,
     reset() { left = between(FIRST); used = []; next = null; if (spell) act.weather(null); spell = null; },
     /** Every frame of the running game. */
     update(dt, state) {
-      if (spell && (spell.left -= dt) < 0) { const i = INCIDENTS[spell.id]; spell = null; act.say(i.end); next = i.then ?? null; if (next) left = Math.min(left, 12); }
+      if (spell?.lead) { if ((spell.left -= dt) < 0) strike(spell.id); }
+      else if (spell && (spell.left -= dt) < 0) { const i = INCIDENTS[spell.id]; spell = null; act.say(i.end); next = i.then ?? null; if (next) left = Math.min(left, 12); }
       if (!STATES.includes(state) || spell || (left -= dt) > 0 || world().busy) return;
       let pool = Object.keys(INCIDENTS).filter((id) => fits(INCIDENTS[id])); const fresh = pool.filter((id) => !used.includes(id)); if (fresh.length) pool = fresh; else used = [];
       if (next && !used.includes(next)) pool = [next]; next = null;
