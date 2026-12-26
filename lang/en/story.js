@@ -223,6 +223,11 @@ export default {
   'Geschrieben kommt alles genau so an. Gesprochenes liest man zurück, dann steht niemand an der falschen Tür.': 'A written message arrives exactly as it was sent. A spoken one is read back, so that nobody ends up at the wrong door.',
   'Der Strom ist noch weg. Aber die Stadt redet wieder miteinander.': 'The power is still out. But the town is talking again.',
   // src/story/day1.js
+  'Du sprichst. Lass die Taste los, wenn du fertig bist.': 'You are speaking. Let go of the key when you are done.',
+  'Die Leitstelle hört dir zu …': 'Dispatch is listening …',
+  'Halt die Taste gedrückt, solange du sprichst.': 'Hold the key for as long as you speak.',
+  '{0} Halt die Taste, dann geht die Meldung so durch, wie sie auf dem Zettel steht.': '{0} Hold the key, and the message goes out as it stands on your sheet.',
+  'Du berichtigst: „{0}.“': 'You correct it: “{0}.”',
   'Hör zu, was sie am Funk sagen': 'Listen to them on the radio',
   'Nimm das Mesh-Gerät und sende': 'Take the mesh device and send',
   'Sende an die Leitstelle': 'Send to dispatch',

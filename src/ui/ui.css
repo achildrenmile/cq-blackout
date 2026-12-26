@@ -200,6 +200,9 @@
 .cq-ui .readback th { font-weight: 500; color: var(--muted); font-size: 14px; }
 .cq-ui .readback thead th:first-child { width: 24%; }
 .cq-ui .readback .hint td { color: var(--accent); font-weight: 650; }
+/* The player says the message himself: his sheet stays in view */
+.cq-ui .crib { margin-top: 8px; } .cq-ui .crib p { margin: 0 0 2px; font-size: 15px; } .cq-ui .crib th { width: 34%; } .cq-ui .crib button { margin-top: 8px; width: 100%; min-height: 44px; background: none; font-size: 15px; } .cq-ui .radio:has(.crib:not([hidden])) :is(.modes, .ears, .messages) { display: none; }
+.cq-ui .speak p { margin: 6px 0 10px; font-size: 15px; line-height: 1.35; color: #c1c0b8; max-width: 34em; }
 .cq-ui .radio.reading :is(.modes, .ears) { display: none; } .cq-ui .reading .radio-text { min-height: 0; }
 .cq-ui .reading .answer { position: sticky; bottom: 0; padding: 6px 0 2px; margin-top: 4px; background: var(--panel); }
 .cq-ui .answer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }

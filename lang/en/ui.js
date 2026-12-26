@@ -2,6 +2,16 @@
 // German text: English text. How it works: docs/architecture.md, "Two languages".
 export default {
   // src/ui/ui.js
+  'Sag es mit deinen Worten:': 'Say it in your own words:',
+  'Lieber mit der Taste senden': 'Send it with the key instead',
+  'Aufnahme läuft …': 'Recording …',
+  'Halten und selbst sprechen': 'Hold and speak yourself',
+  'Jetzt laden': 'Load now',
+  'Doch nicht': 'Not now',
+  'Aus': 'Off',
+  'Ein': 'On',
+  'Du sprichst die Meldung selbst ins Mikrofon. Erkannt wird sie auf deinem Gerät, die Aufnahme verlässt es nicht.': 'You say the message into the microphone yourself. It is recognised on your device, the recording never leaves it.',
+  'Selbst sprechen (Test)': 'Speak yourself (test)',
   'Gerti am PMR': 'Gerti on PMR',
   'Leitstelle: {0}': 'Dispatch: {0}',
   'schreibt: „': 'writes: “',
