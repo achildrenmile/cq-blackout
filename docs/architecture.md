@@ -200,3 +200,18 @@ Way, collision and panels
 - `src/world/grass.js`: tufts in a ring around the player, each with a fixed place in the world; the noise is the one of `glsl.js`, so they stand where the shader paints grass. No tufts in winter, on roads, pavements, in the yard or in houses.
 - `src/world/cars.js`: parked cars, four body shapes, near and far version, contact shadow. Sources of the facts: `docs/assets.md`.
 - `look-ground.js`: `setLand()` tells the shader where the wood is; there the ground is litter, needles and moss instead of grass.
+
+## Speaking oneself (a test)
+German only, one message only (`insulin`), off by default ("Selbst sprechen (Test)" in the settings). The recogniser runs on the player's device; the recording is never kept or sent.
+
+| File in `src/speech/` | What it does |
+|---|---|
+| `speech.js` | the switch: says how much is loaded, loads, asks for the microphone; opens it only while a message is due. `speaks(id)` is false whenever something fails, and the story offers its buttons |
+| `understand.js`, `words.js` | text to the five answers of the form, pure. What was not said is `null`, something else comes out as `{ label }`. `grammar()` lists the phrases for Vosk |
+| `vosk.js`, `whisper.js`, `whisper-worker.js`, `engines.js` | the engines that are compared, all with `start(rate)`, `feed(samples)`, `stop() -> text` |
+| `mic.js`, `files.js` | microphone as samples, big files with progress and cache |
+| `demo.html` | try-out page with every engine and audio files, not part of the build |
+
+Events: `speech:want`, `speech:key` from the UI, `speech:state` to it; `speech:on`, `speech:heard` to the story (`speaking()`, `spoken()` in `day1.js`). With a spoken message the readback shows what was really heard, and the slip written in the story stays out. After two tries without a whole message the key sends the sheet as always.
+
+The models are not in the repo and not online yet. For the dev server: `CQ_SPEECH=<folder with vosk/model.tar.gz and whisper/whisper-base/> npm run dev`, then `/src/speech/demo.html`. In the game `?speech=vosk-free` or `whisper` takes another engine, `CQ_THREADS=1` isolates the page so that Whisper may use more cores.

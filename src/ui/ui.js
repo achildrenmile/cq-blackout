@@ -395,6 +395,7 @@ export function createUI(bus, options = {}) {
     for (const s of [titleSound, pauseSound]) for (const input of s.querySelectorAll('input')) { const v = settings[input.name]; input.value = v; input.style.setProperty('--at', `${v}%`); input.previousElementSibling.textContent = `${v} %`; input.setAttribute('aria-valuetext', `${v} %`); }
     for (const g of [titleHints, pauseHints]) g[0].textContent = settings.hints ? 'Tipps aus' : 'Tipps ein';
     for (const b of [mapBtn, titleMap]) b.textContent = settings.minimap ? 'Kleine Karte ausblenden' : 'Kleine Karte einblenden';
+    renderSpeech();
   }
   function setSettings(change) { Object.assign(settings, change); hints.enabled = settings.hints; renderSettings(); bus.emit('settings', { ...settings }); }
   function clearGame() {
