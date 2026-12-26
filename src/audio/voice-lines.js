@@ -13,24 +13,22 @@ const BY_NAME = [['Moser', 'moser'], ['Jakob', 'jakob'], ['Petek', 'petek'], ['W
 const KNOWN_AIR = { seewalden: 1, hochau: 1 }; // the player can meet them at the station too
 /** Written, but not yet recorded: the game shows these sentences and stays silent. Take an id out as soon as its file is there; the test watches both. */
 export const PENDING = [
-  'cry-heard', 'cry-again', 'dark', 'news-insulin', 'slow-insulin', 'hail-insulin-talk',
-  'hail-insulin-tell', 
-  'hail-cry', 'hail-place', 'hail-lost', 'hail-wait', 'hail-dark', 
+  'cry-again', 'news-insulin', 
+  'hail-cry', 'hail-place', 
   'air-pmr-1-1', 'air-ham-0-0', 
   // the changing cases and the decisions
-  'oxygen-0', 'oxygen-1', 'oxygenMore-0', 'chatOxygen-0', 'chatOxygenSoon-0', 'dispatchOxygen-0', 'dispatchOxygen-1', 'missing-0', 'missing-1', 'missingMore-0',
-  'chatMissing-0', 'chatMissingSoon-0', 'dispatchMissing-0', 'dispatchMissing-1', 'carehome-1', 'dispatchCarehome-0', 'medicine-1', 'medicine-2', 'dispatchMedicine-0',
-  'bus-0', 'busMore-0', 'busMore-1', 'busMore-2', 'dispatchBus-0', 'dispatchBus-1', 'farm-0', 'farmMore-0', 'farmMore-1', 'farmMore-2', 'dispatchFarm-0',
-  'dispatchFarm-1', 'pick-0', 'pick-1', 'power-0', 'arriveOxygen-0', 'arriveOxygen-1', 'arriveMissing-0', 'arriveMissing-1', 'arriveCarehome-0', 'arriveMedicine-0',
-  'arriveBus-0', 'arriveFarm-0', 'cry-heard-she', 'cry-again-she', 'wait-blankets', 'wait-lift', 'oxygen-who-0', 'oxygen-what-0', 'oxygen-count-0', 'oxygen-where-0',
+  'oxygen-0', 'oxygen-1', 'oxygenMore-0', 'chatOxygen-0', 'chatOxygenSoon-0', 'missing-0', 'missing-1', 'missingMore-0',
+  'chatMissing-0', 'chatMissingSoon-0', 
+  'bus-0', 'busMore-0', 'busMore-1', 'busMore-2', 'farm-0', 'farmMore-0', 'farmMore-1', 'farmMore-2', 
+  'pick-0', 'pick-1', 'arriveOxygen-0', 'arriveOxygen-1', 'arriveMissing-0', 'arriveMissing-1', 
+  'arriveBus-0', 'arriveFarm-0', 'cry-heard-she', 'cry-again-she', 'oxygen-who-0', 'oxygen-what-0', 'oxygen-count-0', 'oxygen-where-0',
   'oxygen-urgency-0', 'meet-oxygen', 'news-oxygen', 'hail-oxygen-talk', 'hail-oxygen-tell', 'missing-who-0', 'missing-look-0', 'missing-where-0', 'missing-urgency-0',
-  'meet-missing', 'news-missing', 'slow-missing', 'later-missing', 'hail-missing-talk', 'hail-missing-tell', 'carehome-count-0', 'carehome-how-0', 'wait-carehome',
-  'medicine-count-0', 'medicine-why-0', 'wait-medicine', 'bus-count-0', 'bus-how-0', 'wait-bus', 'call-bus-0', 'call-bus-1', 'call-bus-2', 'call-bus-3', 'call-bus-4',
+  'meet-missing', 'news-missing', 'slow-missing', 'later-missing', 'hail-missing-talk', 'hail-missing-tell', 
+  'bus-count-0', 'bus-how-0', 'wait-bus', 'call-bus-0', 'call-bus-1', 'call-bus-2', 'call-bus-3', 'call-bus-4',
   'call-bus-5', 'call-bus-6', 'farm-where-0', 'farm-cows-0', 'wait-farm', 'call-farm-0', 'call-farm-1', 'call-farm-2', 'call-farm-3', 'call-farm-4', 'call-farm-5',
-  'call-farm-6', 'pick-urgent', 'pick-later', 'pick-equal', 'power-radio', 'power-lamp', 'hail-cry-she', 'wait-blankets-mild', 'adviceWhy-1-other', 'blankets-2-other',
-  'placed-2-other', 'dispatchBlankets-0-v1', 'arriveBlankets-0-v1', 'insulin-where-0-v1', 'blankets-count-0-v1', 'lift-where-0-v1', 'oxygen-count-0-v1',
-  'oxygen-where-0-v1', 'missing-where-0-v1', 'carehome-count-0-v1', 'medicine-count-0-v1', 'bus-count-0-v1', 'farm-where-0-v1', 'jakob-request-0-other',
-  'jakob-climb-0-other',
+  'call-farm-6', 'pick-urgent', 'pick-later', 'pick-equal', 'hail-cry-she', 'adviceWhy-1-other', 
+  'placed-2-other', 'insulin-where-0-v1', 'oxygen-count-0-v1',
+  'oxygen-where-0-v1', 'missing-where-0-v1', 'bus-count-0-v1', 'farm-where-0-v1', 
 ];
 
 /** -> [{ id, text, voice, radio }], file: voice/<id>.mp3 */
