@@ -1319,14 +1319,14 @@
   "spoken": "Den Schlüssel hab ich eingesteckt. Ich fahr mit, wenn mich wer mitnimmt.",
   "voice": "moser",
   "engine": "qwen",
-  "seed": 1,
-  "pitch": 168,
-  "low": 0.037,
+  "seed": 4,
+  "pitch": 186,
+  "low": 0.009,
   "timbre": {
-   "woman": 0.84,
+   "woman": 0.7,
    "same": 0.83
   },
-  "heard": "Den Schlüssel hab ich eingesteckt. Ich fahr mit, wenn mich wer mitnimmt."
+  "heard": "Den Schlüssel habe ich eingesteckt. Ich fahre mit, wenn mich wer mitnimmt."
  },
  "insulin-urgency-0": {
   "text": "Heute Abend noch. Bis morgen warten geht nicht.",
