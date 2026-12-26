@@ -566,7 +566,10 @@ export function createDay1(api) {
       const p = s.told ? null : api.spot?.('moser'), key = s.told ? `told ${isNear('leuchtturm')}` : p ? `${Math.round(p.x)} ${Math.round(p.z)}` : ''; // she comes out to the yard
       if (key !== goal) { goal = key; objective(); }
       if (!s.dark) after(T.dark, 'darken');
-      if (s.told && s.dark && s.dark !== 'on' && !s.modal && isNear('leuchtturm')) after(T.comes, 'closing');
+      if (s.told && s.dark && s.dark !== 'on' && !s.modal && isNear('leuchtturm')) {
+        if (!s.siren && !api.busy?.()) { s.siren = true; bus.emit('siren', {}); bus.emit('aside:say', { lines: [{ text: 'Alle horchen. Ganz weit weg hörst du ein Folgetonhorn.', quiet: true, states: ['arrival'] }] }); }
+        after(T.comes, 'closing');
+      }
     }
   }
 

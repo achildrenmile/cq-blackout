@@ -678,7 +678,7 @@ export function createUI(bus, options = {}) {
   });
   on('seek', (d) => { if (!d) root.classList.remove('seeking'); });
   on('work', (d) => {
-    if (!d && !st.work) return; if (!!d !== !!st.work) { prompt.classList.toggle('work', !!d); promptHold.hidden = !d; actionBtn.firstElementChild.textContent = d ? 'Halten' : 'Aktion'; } st.work = d;
+    if (!d && !st.work) return; if (!!d !== !!st.work) { prompt.classList.toggle('work', !!d); promptHold.hidden = !d; actionBtn.firstElementChild.textContent = d ? 'Halten' : 'Aktion'; if (!d) prompt.classList.remove('urgent', 'held'); } st.work = d;
     if (d) { root.style.setProperty('--work', d.k.toFixed(3)); prompt.classList.toggle('urgent', d.urgent); prompt.classList.toggle('held', d.held); }
   });
   on('clock', (c) => { clock.textContent = c.text; });

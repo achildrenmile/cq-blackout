@@ -152,6 +152,7 @@ async function boot() {
   bus.on('node:build', ({ step, k }) => { if (!raised) return; const was = raised.step; raised.step = step; raised.k = { stand: 0.3 * k, mast: 0.3 + 0.62 * k }[step] ?? 1; raised.hold = k;
     if (step === was) return; if (step === 'gust') { audio.gust(5.5); gustIn = 0; weather.burst({ air: { wind: 1, cloud: 0.9 }, over: 1.2 }, 8); } if (step === 'hush') weather.burst({ air: { wind: 0.12 }, over: 2 }, 14); });
   bus.on('node:step', ({ step }) => { if (step === 'stand' || step === 'mast') audio.node('lock'); if (step === 'on') audio.node('on'); });
+  bus.on('siren', () => music.far());
   bus.on('wind', () => weather.burst({ label: 'Auffrischender Wind', air: { wind: 0.7 }, over: 14 }, 90));
   bus.on('light:out', ({ restored }) => { incidents.reset(); outage.start('fuel', { seconds: 110, restored }); });
   bus.on('seek', (d) => { const was = seek; seek = d; if (d?.kind === 'voice' && !was) plead = d.said; if (was?.kind === 'voice' && !d) { audio.squelch(); voice.stop(); } if (d?.kind === 'voice' && d.said !== plead) { plead = d.said; voice.line(d.said, { quality: d.quality }); } });

@@ -101,7 +101,7 @@ export function createSuspense(host) {
     const need = late ? CALL.clear : CALL.first; call.good = Math.max(0, call.good + (q >= need ? dt : -dt * 0.7));
     if (call.t > CALL.point && q < need && !spot) { spot = api.clearer?.(caller(call.id), late) ?? null; if (spot) host.objective(); }
     const list = late ? c.pleas : c.cry, text = call.t > CALL.window ? c.window : list[Math.floor(Math.max(0, plea) / CALL.plea) % list.length];
-    if (host.free()) seek({ kind: 'voice', from: caller(call.id), title: c.stranger, quality: q, text: `„${broken(text, q)}“`, said: text });
+    if (host.free()) seek({ kind: 'voice', from: caller(call.id), title: c.stranger, quality: q, text: broken(text, q) === '…' ? 'Nur Rauschen. Geh ein paar Schritte, die Balken zeigen dir den Weg.' : `„${broken(text, q)}“`, said: text });
     if (call.good < (late ? CALL.hold : CALL.cry) || !host.free() || s.tx.busy || s.tx.phase !== 'idle') return;
     seek(null); spot = null; const { dialogs } = REQUESTS[call.id];
     if (late) { call.phase = 'talk'; calm = CALM; host.dialog(dialogs.ask); } else { call.phase = 'met'; host.dialog(dialogs.first); }

@@ -28,6 +28,8 @@ export function createMusic(bus, audio, { load = fetchPiece } = {}) {
       if (s !== state) { state = s; follow(s === 'done' ? 3 : 7); }
       if ((siren -= dt) < 0) { siren = quiet && outdoors ? 80 + Math.random() * 90 : 8; if (quiet && outdoors && s !== 'done') audio.play(file('siren'), { level: 0.35, duck: false }); }
     },
+    /** The ambulance, still far away. */
+    far() { siren = 60; audio.play(file('siren'), { level: 0.6, duck: false }); },
     reset() { state = null; siren = 50; tight = still = false; },
   };
 }
