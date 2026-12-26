@@ -524,7 +524,7 @@ html, body { overscroll-behavior: none; } /* a pull in a dialog must not reload 
 .cq-ui .languages.corner button { padding: 8px 14px; background: #11171ac7; border-color: #ffffff24; }
 .cq-ui .languages.corner button[aria-pressed='true'] { background: #ffb44a26; border-color: #ffb44a; color: #fff; }
 .cq-ui .title:not([data-page='home']) .languages.corner { display: none; }
-.cq-ui .title[data-page='home'] > .sound-hint { top: calc(var(--t, 0px) + 68px); right: calc(var(--r, 0px) + 14px); } /* below it */
+.cq-ui .title[data-page='home'] > .sound-hint { top: calc(var(--t, 0px) + 72px); right: calc(var(--r, 0px) + 14px); } /* below it */
 
 /* Radio log, card and collection */
 .cq-ui .tabs { flex: none; padding: 0 18px 10px; }
