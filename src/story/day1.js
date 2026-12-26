@@ -140,7 +140,7 @@ export function createDay1(api) {
       intro: () => ({ text: GREETING.goal }),
       request: () => ({ text: goal1().talk, target: { ...target('leuchtturm', goal1().who), ...api.spot?.('moser') } }),
       compose: () => ({ text: 'Schreib die Meldung' }),
-      send1: () => ({ text: !next && s.req[first()].status === 'checking' ? 'Bleib am Funk' : s.forAll ? 'Hör zu, was Gerti sagt' : 'Ruf die Leitstelle' }),
+      send1: () => ({ text: !next && s.req[first()].status === 'checking' ? 'Bleib am Funk' : s.forAll ? 'Hör zu, was sie am Funk sagen' : 'Ruf die Leitstelle' }),
       advice: () => ({ text: 'Hör zu, was Gerti rät' }),
       climb: () => (s.box ? { text: 'Bring den Node auf den Föhrenkogel', target: target('kogel', 'Föhrenkogel') } : { text: 'Hol den Node im Leuchtturm', target: { ...target('leuchtturm', 'Node beim Funktisch'), ...api.spot('node') } }),
       place: () => (s.build ? { text: 'Stell den Node auf', ...(s.build.at ? { target: { ...s.build.at, label: 'Node' } } : {}) } : { text: 'Such den besten Platz für den Node', target: suspense.spot ? { ...suspense.spot, label: 'Guter Platz' } : target('kogel', 'Föhrenkogel') }),
@@ -170,7 +170,7 @@ export function createDay1(api) {
       needed: s.state === 'intro' || ['send1', 'send2', 'dispatch'].includes(s.state) && (tx.phase !== 'idle' || ready().length > 0) && !occupied() && !(s.state === 'send1' && s.timers.some((t) => t.action === 'advice')),
       phase: tx.phase, battery: Math.round(s.battery), current: tx.id ?? ready()[0] ?? null, readback: rows || null,
       messages: s.cases.filter((id) => !['new', 'compose'].includes(s.req[id].status))
-        .map((id) => ({ id, title: script.REQUESTS[id].title, urgent: script.REQUESTS[id].answer.urgency === 'dringend', status: s.req[id].status === 'ready' ? 'ready' : 'sent' })),
+        .map((id) => ({ id, title: script.REQUESTS[id].title, urgent: s.req[id].values.urgency === 'dringend', status: s.req[id].status === 'ready' ? 'ready' : 'sent' })),
     });
   }
 
@@ -206,7 +206,7 @@ export function createDay1(api) {
     const r = s.req[m.id];
     bus.emit('form:open', {
       requestId: m.id, title: script.REQUESTS[m.id].title, facts: script.REQUESTS[m.id].heardOnly && !m.question ? [] : [...facts(m.id)], ...(script.REQUESTS[m.id].heardOnly && !m.question ? { empty: 'Beim Zuhören war keine Hand frei. Was hast du dir gemerkt?' } : script.REQUESTS[m.id].prefilled && !m.question ? { empty: 'Was im Text stand, ist schon eingetragen.' } : {}), values: { ...r.values },
-      fields: FIELDS.map(({ ask, ...f }) => ({ ...f, type: f.type ?? 'choice', ...(script.REQUESTS[m.id].options[f.id] ? { options: clone(script.REQUESTS[m.id].options[f.id]) } : {}) })),
+      fields: FIELDS.map(({ ask, ...f }) => ({ ...f, ...(f.id === 'count' && script.REQUESTS[m.id].each ? { hint: script.REQUESTS[m.id].each } : {}), type: f.type ?? 'choice', ...(script.REQUESTS[m.id].options[f.id] ? { options: clone(script.REQUESTS[m.id].options[f.id]) } : {}) })),
       ...(m.question ? { question: m.question, problems: [...m.problems] } : {}),
     });
   }
@@ -514,13 +514,15 @@ export function createDay1(api) {
   }
 
   // ---- input events -----------------------------------------------------
+  /** Somebody has called, and the player has answered: a line in the radio log. was: the name he had there before he said who he is. */
+  const answered = (d, mode, was) => { if (d.air) bus.emit('radio:contact', { time: clock(), place: d.air, name: d.speaker, mode, ...(was ? { was } : {}) }); };
   function choose(id) {
     const m = s.modal;
     if (m?.kind !== 'dialog') return;
     const d = script.DIALOGS[m.id];
     if (d.hub) {
       const r = s.req[d.hub];
-      if (id === 'write') { closeModal(); if (d.hub === first()) { s.state = 'compose'; objective(); } compose(d.hub); return; }
+      if (id === 'write') { closeModal(); answered(d, script.REQUESTS[d.hub].arrives.how === 'text' && s.linked ? 'mesh' : 'pmr', script.REQUESTS[d.hub].call?.stranger); if (d.hub === first()) { s.state = 'compose'; objective(); } compose(d.hub); return; }
       const q = script.REQUESTS[d.hub].questions.find((e) => `ask:${e.id}` === id);
       if (!q || r.asked.includes(q.id)) return;
       r.asked.push(q.id);
@@ -539,7 +541,7 @@ export function createDay1(api) {
     const c = d.choices.find((e) => e.id === id);
     if (!c) return;
     closeModal();
-    if (d.air) bus.emit('radio:contact', { time: clock(), place: d.air, name: d.speaker, mode: m.id === 'blankets' && s.linked ? 'mesh' : 'pmr' }); // somebody has called, and the player has answered
+    answered(d, 'pmr');
     actions[c.do]();
   }
   const told = (d) => (s.again && d.again ? d.lines.filter((_, i) => d.again.includes(i)) : d.lines);

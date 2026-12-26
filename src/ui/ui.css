@@ -120,7 +120,7 @@
 .cq-ui .minimap .open { position: absolute; right: 5px; bottom: 5px; padding: 3px 6px; border-radius: 4px; background: #14181ae0; font-size: 12px; line-height: 1.2; }
 .cq-ui.touch .minimap { left: auto; bottom: auto; right: var(--r); top: calc(var(--t) + 118px); width: 150px; }
 .cq-ui.touch .minimap .open, .cq-ui.touch.radio-open .minimap { display: none; }
-@media (max-width: 640px) { .cq-ui.touch .minimap { top: auto; bottom: calc(var(--b) + 190px); width: 112px; } .cq-ui.radio-open .minimap { display: none; } }
+@media (max-width: 640px) { .cq-ui.touch .minimap { top: auto; bottom: calc(var(--b) + 190px); width: 112px; } .cq-ui.radio-open .minimap, .cq-ui.seeking .minimap { display: none; } }
 @media (max-height: 480px) { .cq-ui.touch .minimap { bottom: auto; top: calc(var(--t) + 56px); width: auto; height: min(118px, calc(100% - var(--t) - var(--b) - 236px)); min-height: 0; } }
 @media (max-height: 325px) { .cq-ui.touch .minimap { display: none; } }
 
@@ -388,6 +388,7 @@
   .cq-ui .modes .group p { margin-bottom: 4px; line-height: 14px; } .cq-ui .modes button { min-height: 44px; padding: 3px 2px; line-height: 1.15; } .cq-ui .radio-text { font-size: 15px; line-height: 1.3; } .cq-ui .messages button { min-height: 40px; padding: 4px 12px; } .cq-ui .messages span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cq-ui .radio .display { padding: 7px 11px; } .cq-ui .meter { line-height: 16px; }
   .cq-ui .bars { gap: 2px; height: 14px; } .cq-ui .bars i { width: 5px; }
   .cq-ui .radio-text { min-height: 0; margin-top: 4px; }
+  .cq-ui .radio-body { gap: 6px; flex: 1; align-content: start; } /* the talk key keeps its place */ .cq-ui .modes small { font-size: 12px; } .cq-ui .radio.contact .group p span { display: none; } /* two or three lines of text, and the message stays whole */
   .cq-ui .ptt { min-height: 50px !important; }
   .cq-ui.radio-open :is(.action, .prompt) { display: none !important; }
   .cq-ui.radio-open .toasts { left: calc((100% - 340px) / 2); width: calc(100% - 380px); }
@@ -397,8 +398,8 @@
   .cq-ui .reading .radio-text { margin: 0; }
   .cq-ui .reading .radio-body { gap: 4px; }
   .cq-ui .readback table { font-size: 14px; line-height: 1.2; }
-  .cq-ui .readback :is(th, td) { padding: 4px 8px 4px 0; }
-  .cq-ui .readback thead th:first-child { width: 88px; }
+  .cq-ui .readback :is(th, td) { padding: 2px 8px 2px 0; }
+  .cq-ui .readback thead th:first-child { width: 94px; }
   .cq-ui .skip { min-height: 44px; }
   .cq-ui .answer { margin-top: 0; padding: 4px 0; position: sticky; bottom: -2px; background: var(--panel); }
   .cq-ui aside { position: sticky; top: 0; }
@@ -444,7 +445,7 @@
 
 .cq-ui .legal { margin: 14px 0 0; font-size: 13px; opacity: .8; }
 .cq-ui :is(.legal, .credits) a { color: inherit; text-underline-offset: 3px; }
-@media (max-width: 440px) { .cq-ui .battery > span:last-child { display: none; } .cq-ui .battery.low > span:last-child { display: inline; } .cq-ui .battery.low { font-size: 12px; } }
+@media (max-width: 440px) { .cq-ui .tool { min-width: 44px; } .cq-ui .battery .of { display: none; } .cq-ui .battery > span:last-child { display: none; } .cq-ui .battery.low > span:last-child { display: inline; } .cq-ui .battery.low { font-size: 12px; } .cq-ui .gauges:has(.low) .temp { display: none; } }
 
 /* Opening */
 .cq-ui .cinema { position: absolute; inset: 0; pointer-events: auto; text-shadow: 0 1px 3px #000, 0 1px 14px #000; background: radial-gradient(ellipse at center, #0000 45%, #0009 100%), linear-gradient(0deg, #000b 11%, #0000 42%); }
@@ -468,6 +469,7 @@
 .cq-ui .big-title > span { font: 600 clamp(19px, 2.4vw, 36px)/1.2 'CQ Schild', system-ui, sans-serif; letter-spacing: .02em; }
 .cq-ui .skip-cinema { position: absolute; z-index: 1; right: max(var(--r), 16px); bottom: max(var(--b), 2.2%); min-height: 44px; font-size: 15px; background: #14181ab0; border-color: transparent; }
 @media (max-width: 384px) { .cq-ui .battery:not(.low) { display: none; } .cq-ui .gauges { gap: 10px; } }
+@media (max-width: 340px) { .cq-ui .temp, .cq-ui .battery .cell { display: none; } }
 
 /* Small phones held sideways: two bars never share a place */
 @media (max-height: 480px) and (max-width: 640px) { .cq-ui .objective { width: auto; right: auto; max-width: min(360px, calc(100% - var(--l) - var(--r))); } }

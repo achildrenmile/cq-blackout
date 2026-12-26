@@ -27,6 +27,7 @@ function play({ cases, vary, operator = 'free', pick = 0, power = 0, by = 'mesh'
   const api = { bus, draw: () => ({ cases, vary }), operator: () => operator, playerPos: () => g.pos, places: { leuchtturm: HOME, kogel: HILL }, light: () => true, route: (mode) => { const ok = (['mesh', by].includes(mode) && !!g.node) || (operator === 'ham' && mode === 'vhf'); return { ok, weakest: { quality: ok ? 0.8 : 0 } }; } };
   bus.on('dialog', (d) => { dialog = d; g.dialogs.push(d); }); bus.on('dialog:close', () => { dialog = null; }); bus.on('form:open', (f) => { form = f; }); bus.on('form:submit', () => { form = null; }); bus.on('radio:state', (r) => { radio = r; });
   bus.on('node:placed', (n) => { g.node = n; }); bus.on('aside:say', ({ lines }) => g.said.push(...lines.map((l) => l.text))); bus.on('closing:start', (e) => { g.closing = e; }); bus.on('end', (e) => { end = e.summary; }); bus.on('log:add', (l) => g.log.push(l)); bus.on('objective', (o) => { assert.ok(o.text && !/undefined|null/.test(o.text), o.text); });
+  g.contacts = []; g.forms = []; g.labels = {}; bus.on('radio:contact', (c) => g.contacts.push(c)); bus.on('form:open', (f) => g.forms.push(f)); bus.on('radio:state', (r) => { for (const m of r.messages) if (m.status === 'ready') g.labels[m.id] = m.urgent; });
   let day = createDay1(api); g.day = day; day.start(); const wait = (t) => { for (let i = 0; i < t * 5; i++) day.update(0.2); };
   for (let i = 0; i < 500 && !end; i++) {
     const st = day.state;
@@ -71,6 +72,19 @@ test('every evening, in every season, with and without a licence, with both deci
     }
   });
   assert.ok(n > 700, String(n));
+});
+
+test('callers stand in the radio log under their name, the form says what is counted, the label is what the player wrote', () => {
+  for (const season of seasons) inSeason(season, () => { for (const cases of evenings(season)) {
+    const g = play({ cases, vary: {} }), told = tell(cases, {}), talks = g.contacts.filter((c) => !c.id), who = (id) => told.DIALOGS[told.REQUESTS[id].dialogs.ask].speaker, last = talks.at(-1);
+    assert.equal(last.name, who(cases[2])); assert.equal(last.was, told.REQUESTS[cases[2]].call.stranger); assert.ok(talks.some((c) => c.name === who(cases[1]) && c.place === 'leuchtturm'));
+    for (const id of cases) { const hint = g.forms.find((f) => f.requestId === id).fields.find((f) => f.id === 'count').hint; assert.equal(hint, told.REQUESTS[id].each); assert.equal(g.labels[id], told.REQUESTS[id].answer.urgency === 'dringend'); }
+    if (season === 'summer') assert.ok(g.forms.every((f) => !/Decken/.test(JSON.stringify(f.fields))) || !cases.includes('blankets'));
+  } });
+  const bus = createBus(); let form = null, radio = null; bus.on('form:open', (f) => { form = f; }); bus.on('radio:state', (r) => { radio = r; });
+  const day = createDay1({ bus, draw: () => ({ cases: CASES, vary: {} }), playerPos: () => HOME, places: { leuchtturm: HOME, kogel: HILL }, light: () => true, route: () => ({ ok: false, weakest: { quality: 0 } }) }); let dialog = null; bus.on('dialog', (d) => { dialog = d; }); bus.on('dialog:close', () => { dialog = null; });
+  day.start(); for (let i = 0; i < 60 && !form; i++) { if (dialog) bus.emit('dialog:choice', { id: dialog.choices.at(-1).id }); else if (day.state === 'intro') bus.emit('radio:call', {}); else bus.emit('player:interact', { id: 'moser' }); for (let k = 0; k < 15; k++) day.update(0.2); }
+  bus.emit('form:submit', { requestId: form.requestId, values: { ...REQUESTS.insulin.answer, urgency: 'normal' } }); assert.equal(radio.messages[0].urgent, false);
 });
 
 test('the decision is a real one: the urgent message can wait, and Gerti sees the difference', () => {

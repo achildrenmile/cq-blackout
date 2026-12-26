@@ -18,8 +18,9 @@ export function endPage(summary, next, act) {
   const names = [...ways, ...(desk ? [`Funkstation (${desk} ${desk === 1 ? 'Kontakt' : 'Kontakte'})`] : [])];
   const way = (label, small, fn, cls) => h('button', { type: 'button', class: `way ${cls ?? ''}`, onclick: fn }, label, h('small', {}, small));
   const times = (n) => (n === 1 ? 'Einmal' : n === 2 ? 'Zweimal' : `${n}-mal`);
+  const asked = (stats.returned ?? 0) + (stats.questions ?? 0); // something was wrong, or it was missing
   const found = stats.missed ? `${times(stats.missed)} hat dich Gerti beim Zurücklesen gebremst. Beim nächsten Mal merkst du es selber.`
-    : stats.returned ? `${times(stats.returned)} hat die Leitstelle nachgefragt. Du hast es berichtigt, und die Hilfe hat hingefunden.`
+    : asked ? `${times(asked)} hat die Leitstelle nachgefragt. Du hast es berichtigt, und die Hilfe hat hingefunden.`
     : stats.corrections ? `${stats.corrections === 1 ? 'Einen Fehler' : `${stats.corrections === 2 ? 'Zwei' : stats.corrections} Fehler`} hast du beim Zurücklesen gefunden. So ist die Hilfe gleich zur richtigen Tür gefahren.` : 'Du hast genau zugehört. So ist die Hilfe gleich zur richtigen Tür gefahren.';
   return [
     h('header', {}, h('h2', {}, summary.title), h('span', {}, `Tag 1, ${summary.time} Uhr`)),

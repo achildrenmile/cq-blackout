@@ -47,6 +47,12 @@ test('a contact over the handheld takes distance, signal and way from the world,
   bus.emit('log:reset', {}); assert.equal(book.rows.length, 0);
 });
 
+test('a stranger who has said his name stands in the log under it, once', () => {
+  const { bus, book } = setup(() => ({ m: 1700, q: 0.8 })), call = (name, was) => bus.emit('radio:contact', { place: 'sonnwendhof', name, mode: 'pmr', was });
+  call('Unbekannte Stimme'); const { time } = book.rows[0]; call('Herr Petek', 'Unbekannte Stimme'); call('Herr Petek', 'Unbekannte Stimme');
+  assert.deepEqual(book.rows.map((r) => [r.name, r.time, r.m]), [['Herr Petek', time, 1700]]);
+});
+
 test('on 2 m the report is the one the dispatch centre has given', () => {
   const { bus, book } = setup(() => ({ m: 3400, q: 0.9 }));
   bus.emit('radio:state', { mode: 'vhf', text: `Leitstelle: „${CALLS.player} von ${CALLS.leitstelle}. Sie kommen nur mit vier drei. Hier Leitstelle.“` }); bus.emit('radio:state', { mode: 'vhf', text: 'Die Leitstelle liest zurück.' });

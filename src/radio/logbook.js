@@ -53,9 +53,10 @@ export function createLogbook({ bus, path = () => null }) {
   bus.on('log:reset', () => { rows = []; heard = null; });
   bus.on('radio:state', (r) => { if (HAM.includes(r.mode)) heard = reportIn(r.text ?? '') ?? heard; });
   bus.on('contact', ({ id }) => { if (!rows.some((r) => r.kind === 'desk' && r.id === id)) add(desk(id)); });
-  // from day1.js. place: where the other side is, if the world knows it; id: the message; relay: somebody passes it on
-  bus.on('radio:contact', ({ time: at, place, name, mode, id, relay }) => {
+  // from day1.js. place: where the other side is, if the world knows it; id: the message; relay: somebody passes it on; was: the name in the log so far
+  bus.on('radio:contact', ({ time: at, place, name, mode, id, relay, was }) => {
     if (!Object.hasOwn(HANDHELD, mode)) return; const kind = id ? 'call' : 'talk';
+    const before = was ? rows.findIndex((r) => r.kind === 'talk' && r.name === was && r.mode === mode) : -1; if (before >= 0) { rows[before] = { ...rows[before], name }; bus.emit('logbook', { rows }); return; } // the stranger has said who he is
     if (kind === 'talk' && rows.some((r) => r.name === name && r.mode === mode)) return; // one long talk, not a new contact with each sentence
     const way = (place && path(place, mode)) || {}, q = relay ? null : way.q ?? null;
     add({ time: at ?? time, kind, mode, name, id: id ?? null, m: Number.isFinite(way.m) ? Math.round(way.m) : null, q, via: relay ? 'relay' : null, line: way.line ?? null, ...(HAM.includes(mode) && !relay && kind === 'call' ? { report: heard } : {}) }); heard = null;

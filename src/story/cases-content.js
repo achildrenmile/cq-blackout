@@ -14,6 +14,7 @@ const HELLO = 'Funkbrücke 7, da ist der Jakob vom Leuchtturm. Ich hab auch was 
 export const REQUESTS = {
   oxygen: {
     title: 'Sauerstoff für Traudl Wallner',
+    each: 'Flaschen',
     priority: 2,
     arrives: { how: 'person', person: 'moser', figure: { role: 'patrol', model: 'man1', look: { face: 4 } } },
     dialogs: { ask: 'oxygen', again: 'oxygenMore', wait: 'chatOxygen', soon: 'chatOxygenSoon', sent: 'dispatchOxygen' },
@@ -45,6 +46,7 @@ export const REQUESTS = {
   },
   missing: {
     title: 'Suche nach Hermine Kern',
+    each: 'Menschen',
     priority: 2,
     arrives: { how: 'person', person: 'moser', figure: { role: 'patrol', model: 'woman1', look: { face: 4 } }, brings: { role: 'patrol', model: 'woman2', look: { face: 5, coat: 0x23457c, quilt: 0.5 } } },
     dialogs: { ask: 'missing', again: 'missingMore', wait: 'chatMissing', soon: 'chatMissingSoon', sent: 'dispatchMissing' },
@@ -76,6 +78,7 @@ export const REQUESTS = {
   },
   carehome: {
     title: 'Diesel für den Lindenhof',
+    each: 'Kanister',
     priority: 2,
     arrives: { how: 'text' },
     dialogs: { ask: 'carehome', sent: 'dispatchCarehome' },
@@ -100,6 +103,7 @@ export const REQUESTS = {
   },
   medicine: {
     title: 'Kühlboxen von der Apotheke',
+    each: 'Kühlboxen',
     priority: 1,
     seasons: ['spring', 'summer', 'autumn'], // in winter it would sound odd that something gets too warm
     arrives: { how: 'text' },
@@ -125,6 +129,7 @@ export const REQUESTS = {
   },
   bus: {
     title: 'Bus steht auf der Kogelstraße',
+    each: 'Leute',
     priority: 2,
     arrives: { how: 'call', from: 'kogelstrasse' },
     dialogs: { first: 'bus', ask: 'busMore', sent: 'dispatchBus' },
@@ -158,6 +163,7 @@ export const REQUESTS = {
   },
   farm: {
     title: 'Aggregat für den Kogelhof',
+    each: 'Geräte',
     priority: 1,
     arrives: { how: 'call', from: 'kogelhof' },
     dialogs: { first: 'farm', ask: 'farmMore', sent: 'dispatchFarm' },

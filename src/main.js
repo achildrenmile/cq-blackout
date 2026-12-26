@@ -167,7 +167,7 @@ async function boot() {
   opening = createOpening(ctx, { site, city, terrain, sky, audio, music, voice, ui, start, torch: player.torch });
   const closing = createClosing(ctx, { site, city, terrain, sky, scenery, audio, music, voice, ui, compile: () => compileAhead(renderer, scene, camera, post) });
 
-  let paused = false, nodeUp = false, near = null, promptText = null, saveIn = 3, guide = null, way = null, wayIn = 0, moving = false, raised = null, gerti = 0, gertiIn = 0, hears = false, hello = 99, wave = false, flood = 1, seek = null, work = null, tickIn = 0, slideIn = 0, beatIn = 0, tense = 0, gustIn = 0, plead = '';
+  let paused = false, nodeUp = false, near = null, promptText = null, saveIn = 3, guide = null, way = null, wayIn = 0, aimed = null, moving = false, raised = null, gerti = 0, gertiIn = 0, hears = false, hello = 99, wave = false, flood = 1, seek = null, work = null, tickIn = 0, slideIn = 0, beatIn = 0, tense = 0, gustIn = 0, plead = '';
   const reset = () => { closing.reset(); nodeUp = false; raised = null; hello = 99; wave = false; moments.reset(); stage.reset(); inWood = null; incidents.reset(); outage.reset(); fallen.clear(); lookout.reset(); hearing.reset(); seek = null; work = null; gustIn = 0; net.removeNode('kogel'); site.node.visible = false; scenery.reset(); };
   const NODE = 2.8; // metres in front of the player
   bus.on('node:placed', ({ x, z, yaw = player.yaw, restored }) => { net.addNode({ id: 'kogel', x, z, h: 3, modes: ['mesh'] }); site.placeNode(x + NODE * -Math.sin(yaw), z + NODE * -Math.cos(yaw), yaw); nodeUp = net.route('leuchtturm', 'leitstelle', 'mesh').ok;
@@ -230,6 +230,7 @@ async function boot() {
   const yardWay = createYardGuide(site, (p, r) => site.collide(scenery.solid(yard.collide(p, r), r), r));
   function findWay(dt) {
     const t = ui.target; if (!t) { way = guide = null; return; }
+    if (t !== aimed) { aimed = t; wayIn = 0; } // never the old way with the name of the new target
     if ((wayIn -= dt) > 0) return; wayIn = 0.2;
     const goal = city.data.buildingAt(t.x, t.z) && dist(t) > 14 ? site.door : t; // through the door
     const lead = (from) => { if (!guide || Math.hypot(guide.goal.x - goal.x, guide.goal.z - goal.z) > 6) guide = { goal: { x: goal.x, z: goal.z }, field: createGuide(env, from, goal) }; return guide.field.next(from); };
