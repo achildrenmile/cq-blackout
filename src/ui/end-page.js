@@ -27,6 +27,6 @@ export function endPage(summary, next, act) {
         ham ? way('Ohne Funklizenz spielen', 'Über den Berg geht es nur mit dem Node', () => act.operator('free')) : way('Mit Funklizenz spielen', 'Kurzwelle, Satellit und Morsen', () => act.operator('ham')),
         next.untried.length > 0 && h('div', { class: 'untried' }, h('h3', {}, 'Das kennst du noch nicht'), h('dl', {}, next.untried.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]))),
         h('p', { class: 'small' }, h('button', { type: 'button', class: 'link', onclick: act.again }, 'Genauso noch einmal'), h('button', { type: 'button', class: 'link', onclick: act.credits }, 'Quellen und Hinweise')))),
-    h('footer', {}, h('p', {}, 'Beta: Was war gut, was hakt? ', h('a', { href: ISSUES, target: '_blank', rel: 'noopener' }, 'Schreib es uns')), h('p', {}, 'Im echten Notfall: 112 anrufen.')),
+    h('footer', {}, h('p', {}, 'Beta: Was war gut, was hakt? ', h('a', { href: ISSUES, target: '_blank', rel: 'noopener' }, 'Schreib es uns')), h('p', {}, 'Im echten Notfall: 112 anrufen. Geht kein Telefon: zum Leuchtturm, zur Feuerwehr oder zur Polizei.')),
   ];
 }

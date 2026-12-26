@@ -63,13 +63,13 @@
   "pitch": 246
  },
  "composed-0": {
-  "text": "Hast alles aufgeschrieben? Dann ruf die Leitstelle.",
-  "spoken": "Hast alles aufgeschrieben? Dann ruf die Leitstelle.",
+  "text": "Hast alles aufgeschrieben? Dann ruf die Leitstelle. Dort sitzen heute auch Leute vom Funk, die hören auf allen unseren Geräten mit.",
+  "spoken": "Hast alles aufgeschrieben? Dann ruf die Leitstelle. Dort sitzen heute auch Leute vom Funk, die hören auf allen unseren Geräten mit.",
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Hast alles aufgeschrieben? Dann ruf die Leitstelle.",
-  "pitch": 250
+  "pitch": 250,
+  "heard": "Hast alles aufgeschrieben? Dann ruf die Leitstelle. Dort sitzen heute auch Leute vom Funk, die hören auf allen unseren Geräten mit."
  },
  "composed-1": {
   "text": "Erst anrufen, dann auf Antwort warten, dann die Meldung. Sie lesen dir alles zurück, und du passt auf, ob es stimmt.",
@@ -79,6 +79,15 @@
   "seed": 1,
   "heard": "Erst anrufen, dann auf Antwort warten, dann die Meldung. Sie lesen dir alles zurück und du passt auf, ob es stimmt.",
   "pitch": 246
+ },
+ "composed-2": {
+  "text": "Und am Funk hört jeder mit. Sag nur, was die Leitstelle wirklich braucht.",
+  "spoken": "Und am Funk hört jeder mit. Sag nur, was die Leitstelle wirklich braucht.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 267,
+  "heard": "Und am Funk hört jeder mit. Sag nur, was die Leitstelle wirklich braucht."
  },
  "advice-0": {
   "text": "Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Föhrenkogel dazwischen.",
@@ -90,22 +99,22 @@
   "heard": "Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Föhrenkogel dazwischen."
  },
  "advice-1": {
-  "text": "Durch den Berg kommen wir nicht. Also gehen wir oben drüber.",
-  "spoken": "Durch den Berg kommen wir nicht. Also gehen wir oben drüber.",
+  "text": "Die große Funkstation im Leuchtturm darf nur ein Funkamateur bedienen, und unserer ist noch unterwegs. Also helfen wir uns selber und gehen oben drüber.",
+  "spoken": "Die große Funkstation im Leuchtturm darf nur ein Funkamateur bedienen, und unserer ist noch unterwegs. Also helfen wir uns selber und gehen oben drüber.",
   "voice": "gerti",
   "engine": "qwen",
-  "seed": 1,
-  "heard": "Durch den Berg kommen wir nicht. Also gehen wir oben drüber.",
-  "pitch": 229
+  "seed": 2,
+  "pitch": 262,
+  "heard": "Die große Funkstation im Leuchtturm darf nur ein Funkamateur bedienen. Und unserer ist noch unterwegs. Also helfen wir uns selber und gehen oben drüber."
  },
  "advice-2": {
-  "text": "Im Leuchtturm steht eine kleine Box mit Antenne, ein Mesh-Node. Der gibt Textnachrichten weiter, von einem Gerät zum nächsten.",
-  "spoken": "Im Leuchtturm steht eine kleine Box mit Antenne, ein Mesch-Nohd. Der gibt Textnachrichten weiter, von einem Gerät zum nächsten.",
+  "text": "Im Leuchtturm steht eine Box mit Antenne und Stativ, ein Mesh-Node. Der gibt Textnachrichten weiter.",
+  "spoken": "Im Leuchtturm steht eine Box mit Antenne und Stativ, ein Mesch-Nohd. Der gibt Textnachrichten weiter.",
   "voice": "gerti",
   "engine": "qwen",
-  "seed": 1,
-  "heard": "Im Leuchtturm steht eine kleine Box mit Antenne, ein Mesh-Note, der gibt Textnachrichten weiter, von einem Gerät zum nächsten.",
-  "pitch": 239
+  "seed": 2,
+  "pitch": 235,
+  "heard": "Im Leuchtturm steht eine Box mit Antenne und Stativ. Ein Mesh-Note. Der gibt Textnachrichten weiter."
  },
  "advice-3": {
   "text": "Nimm ihn mit und stell ihn oben auf den Föhrenkogel.",
@@ -117,13 +126,13 @@
   "heard": "Nimm ihn mit und stell ihn oben auf den Föhrenkogel!"
  },
  "adviceWhy-0": {
-  "text": "Weil man von oben auf beide Seiten sieht. Wo du hinschauen kannst, kommt meistens auch der Funk hin.",
-  "spoken": "Weil man von oben auf beide Seiten sieht. Wo du hinschauen kannst, kommt meistens auch der Funk hin.",
+  "text": "Weil man von oben auf beide Seiten sieht. Rufen könntest von dort auch selber. Aber der Node bleibt stehen, wenn du wieder herunten bist.",
+  "spoken": "Weil man von oben auf beide Seiten sieht. Rufen könntest von dort auch selber. Aber der Nowd bleibt stehen, wenn du wieder herunten bist.",
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Weil man von oben auf beide Seiten sieht. Wo du hinschauen kannst, kommt meistens auch der Funk hin.",
-  "pitch": 229
+  "pitch": 219,
+  "heard": "Weil man von oben auf beide Seiten sieht? Rufen könntest von dort auch selber, aber der Naut bleibt stehen, wenn du wieder herunten bist."
  },
  "adviceWhy-1": {
   "text": "Frau Moser bleibt inzwischen im Warmen. Der Jakob macht ihr einen Tee.",
@@ -195,13 +204,13 @@
   "heard": "Schau hinunter, der Jakob blinkt dir mit dem Licht. Vorher war da ein Berg, jetzt ist da eine Brücke und die hast du gebaut."
  },
  "placed-2": {
-  "text": "Schalt dein Gerät auf Mesh und schick das Insulin zuerst. Dringendes geht vor.",
-  "spoken": "Schalt dein Gerät auf Mesch und schick das Insulin zuerst. Dringendes geht vor.",
+  "text": "Nimm das Mesh-Gerät und schick das Insulin zuerst, Dringendes geht vor. Mich hörst weiter am PMR.",
+  "spoken": "Nimm das Mesch-Gerät und schick das Insulin zuerst, Dringendes geht vor. Mich hörst weiter am PMR.",
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Schalt dein Gerät auf Mesh und schick das Insulin zuerst! Dringendes geht vor!",
-  "pitch": 262
+  "pitch": 229,
+  "heard": "Nimm das Mesh-Gerät und schick das Insulin zuerst. Dringendes geht vor. Mich hörst weiter am PMR."
  },
  "nodeForAll-0": {
   "text": "Siehst, mit fünf Watt auf zwei Metern kommst grad noch über den Berg. Dafür hast du die Lizenz gemacht.",
@@ -258,13 +267,13 @@
   "pitch": 250
  },
  "relay-1": {
-  "text": "Sende ganz normal, ich geb alles Wort für Wort weiter. Das heißt Relais und ist ganz üblich.",
-  "spoken": "Sende ganz normal, ich geb alles Wort für Wort weiter. Das heißt Relais und ist ganz üblich.",
+  "text": "Sende ganz normal, ich geb alles Wort für Wort weiter. Das macht man am Funk oft so.",
+  "spoken": "Sende ganz normal, ich geb alles Wort für Wort weiter. Das macht man am Funk oft so.",
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Sende ganz normal, ich gebe alles Wort für Wort weiter. Das heißt Relais und ist ganz üblich.",
-  "pitch": 246
+  "pitch": 254,
+  "heard": "Sende ganz normal, ich geb alles Wort für Wort weiter. Das macht man am Funk oft so."
  },
  "missedSlip-0": {
   "text": "Wart kurz. Leg deinen Zettel daneben und lies noch einmal Zeile für Zeile.",
@@ -285,13 +294,13 @@
   "pitch": 242
  },
  "dispatchInsulin-0": {
-  "text": "Funkbrücke 7, wir haben entschieden: Ein Rettungswagen bringt das Insulin.",
-  "spoken": "Funkbrücke sieben, wir haben entschieden: Ein Rettungswagen bringt das Insulin.",
+  "text": "Funkbrücke 7, wir haben entschieden: Ein Rettungswagen fährt, und die Mannschaft besorgt das Insulin.",
+  "spoken": "Funkbrücke sieben, wir haben entschieden: Ein Rettungswagen fährt, und die Mannschaft besorgt das Insulin.",
   "voice": "leitstelle",
   "engine": "pocket",
-  "seed": 2,
-  "heard": "Funkbrücke 7. Wir haben entschieden. Ein Rettungswagen bringt das Insulin.",
-  "pitch": 97
+  "seed": 1,
+  "pitch": 94,
+  "heard": "Funkbrücke 7, wir haben entschieden, ein Rettungswagen fährt und die Mannschaft besorgt das Insulin."
  },
  "dispatchInsulin-1": {
   "text": "Er holt Frau Moser beim Leuchtturm ab und fährt mit ihr zum Vater. Bitte sagen Sie es ihr.",
@@ -352,12 +361,13 @@
   "pitch": 117
  },
  "lift-2": {
-  "text": "Sie sollten heut noch heraus. Ich steh vor der Tür und red mit ihnen.",
-  "spoken": "Sie sollten heut noch heraus. Ich steh vor der Tür und red mit ihnen.",
+  "text": "Je schneller sie heraus sind, desto besser. Ich steh vor der Tür und red mit ihnen.",
+  "spoken": "Je schneller sie heraus sind, desto besser. Ich steh vor der Tür und red mit ihnen.",
   "voice": "petek",
   "engine": "pocket",
   "seed": 1,
-  "pitch": 114
+  "pitch": 122,
+  "heard": "Je schneller sie heraus sind, desto besser. Ich stehe vor der Tür und rede mit ihnen."
  },
  "chatMoser-0": {
   "text": "Haben Sie schon was gehört? Ich wart da, ich geh nirgends hin.",
@@ -377,14 +387,32 @@
   "heard": "Ein Wagen kommt. Ach, da fällt mir ein Stein vom Herzen.",
   "pitch": 271
  },
- "opening-0": {
-  "text": "CQ, CQ. Hier ist Funkbrücke 1. Hört mich jemand?",
-  "spoken": "Zeh Kuh, Zeh Kuh. Hier ist Funkbrücke eins. Hört mich jemand?",
+ "adviceHam-1": {
+  "text": "Durch den Berg kommen wir nicht. Also gehen wir oben drüber.",
+  "spoken": "Durch den Berg kommen wir nicht. Also gehen wir oben drüber.",
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "heard": "CQ! CQ! Hier ist Funkbrücke 1. Hört mich jemand?",
-  "pitch": 258
+  "pitch": 229,
+  "heard": "Durch den Berg kommen wir nicht. Also gehen wir oben drüber."
+ },
+ "composedHam-1": {
+  "text": "Im Amateurfunk nennst immer dein Rufzeichen, am Anfang und am Schluss. Am PMR bist einfach Funkbrücke 7.",
+  "spoken": "Im Amateurfunk nennst immer dein Rufzeichen, am Anfang und am Schluss. Am PMR bist einfach Funkbrücke sieben.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 254,
+  "heard": "Im Amateurfunk nennst immer dein Rufzeichen am Anfang und am Schluss. Am PMR bist einfach Funkbrücke 7."
+ },
+ "opening-0": {
+  "text": "An alle, an alle. Hier ist Funkbrücke 1. Hört mich jemand?",
+  "spoken": "An alle, an alle. Hier ist Funkbrücke eins. Hört mich jemand?",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 262,
+  "heard": "An alle, an alle! Hier ist Funkbrücke 1! Hört mich jemand?"
  },
  "opening-1": {
   "text": "Der Strom ist weg. Das Telefon ist tot. Aber der Funk geht noch.",
@@ -405,13 +433,13 @@
   "pitch": 229
  },
  "arriveInsulin-0": {
-  "text": "Der Wagen ist da! Sie haben das Insulin mit, und ich darf gleich mitfahren.",
-  "spoken": "Der Wagen ist da! Sie haben das Insulin mit, und ich darf gleich mitfahren.",
+  "text": "Der Wagen ist da! Um das Insulin kümmern sie sich, und ich darf gleich mitfahren.",
+  "spoken": "Der Wagen ist da! Um das Insulin kümmern sie sich, und ich darf gleich mitfahren.",
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Der Wagen ist da. Sie haben das Insulin mit und ich darf gleich mitfahren.",
-  "pitch": 283
+  "pitch": 276,
+  "heard": "Der Wagen ist da. Um das Insulin kümmern sie sich und ich darf gleich mitfahren."
  },
  "arriveInsulin-1": {
   "text": "Der Papa wird schauen. Danke Ihnen. Wirklich.",
@@ -593,13 +621,13 @@
   "pitch": 267
  },
  "insulin-what-0": {
-  "text": "Insulin, eine Packung. Seine ist aufgebraucht.",
-  "spoken": "Insulin, eine Packung. Seine ist aufgebraucht.",
+  "text": "Insulin, eine Packung. Die leere Schachtel hab ich mit, da steht der Name drauf.",
+  "spoken": "Insulin, eine Packung. Die leere Schachtel hab ich mit, da steht der Name drauf.",
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Insulin. Eine Packung. Seine ist aufgebraucht.",
-  "pitch": 242
+  "pitch": 267,
+  "heard": "Insulin, eine Packung. Die leere Schachtel habe ich mit, da steht der Name drauf."
  },
  "insulin-what-1": {
   "text": "Die Apotheke hat zu, und das Telefon geht ja nicht.",
@@ -645,6 +673,51 @@
   "seed": 1,
   "pitch": 291,
   "heard": "Er sagt, es geht schon. Das sagt er immer, auch wenn es nicht geht."
+ },
+ "leitstelle-ham-0": {
+  "text": "OE0KTF von OE0XLS.",
+  "spoken": "Oscar Echo Null, Kilo, Tango, Foxtrot von Oscar Echo Null, Ex-Reh, Lima, Sierra.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 5,
+  "pitch": 90,
+  "heard": "Oscar Echo Null, Kilo, Tango, Foxtrot von Oscar Echo Null, X-Ray, Lima, Sierra."
+ },
+ "leitstelle-ham-1": {
+  "text": "Sie kommen mit fünf neun.",
+  "spoken": "Sie kommen mit fünf neun.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 122,
+  "heard": "Sie kommen mit 5-9."
+ },
+ "leitstelle-ham-2": {
+  "text": "Sie kommen mit fünf sieben.",
+  "spoken": "Sie kommen mit fünf sieben.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 86,
+  "heard": "Sie kommen mit 5-7."
+ },
+ "leitstelle-ham-3": {
+  "text": "Sie kommen nur mit vier drei.",
+  "spoken": "Sie kommen nur mit vier drei.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 86,
+  "heard": "Sie kommen nur mit 4,3."
+ },
+ "leitstelle-ham-4": {
+  "text": "73, OE0XLS, Ende.",
+  "spoken": "dreiundsiebzig, Oscar Echo Null, Ex-Reh, Lima, Sierra, Ende.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 87,
+  "heard": "73. Oskar Echo 0. X-Ray Lima Sierra Ende."
  },
  "leitstelle-0": {
   "text": "Hier Leitstelle. Senden Sie Ihre Meldung, kommen.",
@@ -755,12 +828,13 @@
   "pitch": 145
  },
  "jakob-dispatch-0": {
-  "text": "Ich hab am Funk mitgehört. Die Leitstelle schickt wen, das hilft uns sehr.",
-  "spoken": "Ich hab am Funk mitgehört. Die Leitstelle schickt wen, das hilft uns sehr.",
+  "text": "Ich hab es schon mitbekommen. Die Leitstelle schickt wen, das hilft uns sehr.",
+  "spoken": "Ich hab es schon mitbekommen. Die Leitstelle schickt wen, das hilft uns sehr.",
   "voice": "jakob",
   "engine": "pocket",
-  "seed": 1,
-  "pitch": 113
+  "seed": 4,
+  "pitch": 116,
+  "heard": "Ich habe es schon mitbekommen. Die Leitstelle schickt wen, das hilft uns sehr."
  },
  "jakob-arrival-0": {
   "text": "Draußen tut sich was. Schau, der Wagen kommt.",
@@ -771,12 +845,13 @@
   "pitch": 115
  },
  "jakob-other-0": {
-  "text": "Vierzig Leute hab ich heut schon aufgeschrieben. Alle haben einen Platz.",
-  "spoken": "Vierzig Leute hab ich heut schon aufgeschrieben. Alle haben einen Platz.",
+  "text": "Zwölf Leute hab ich schon aufgeschrieben. Und es werden mehr.",
+  "spoken": "Zwölf Leute hab ich schon aufgeschrieben. Und es werden mehr.",
   "voice": "jakob",
   "engine": "pocket",
   "seed": 1,
-  "pitch": 123
+  "pitch": 124,
+  "heard": "Zwölf Leute habe ich schon aufgeschrieben und es werden mehr."
  },
  "jakob-other-1": {
   "text": "Tee gibt es links, Betten rechts. Und wer was weiß, sagt es mir.",
@@ -866,41 +941,113 @@
   "pitch": 205,
   "heard": "Danke fürs Nachschauen, wir haben genug Decken."
  },
- "station-relais-1": {
-  "text": "Hier Leuchtturm Seewalden. Bei uns ist alles ruhig, und das Wasser läuft. Wenn ihr was braucht, ruft uns.",
-  "spoken": "Hier Leuchtturm Seewalden. Bei uns ist alles ruhig, und das Wasser läuft. Wenn ihr was braucht, ruft uns.",
+ "station-relais-1-0": {
+  "text": "OE0XLM von OE0XSW. Servus, du kommst mit fünf neun.",
+  "spoken": "Oscar Echo Null, Ex-Reh, Lima, Maik von Oscar Echo Null, Ex-Reh, Sierra, Whiskey. Servus, du kommst mit fünf neun.",
   "voice": "seewalden",
   "engine": "qwen",
   "seed": 1,
   "pitch": 246,
-  "heard": "Hier Leuchtturm Seewalden. Bei uns ist alles ruhig und das Wasser läuft. Wenn ihr was braucht, ruft uns."
+  "heard": "Oskar Echo 0, X-Ray, Lima, Mike von Oskar Echo 0, X-Ray, Sierra, Whisky. Servus, du kommst mit 5-9."
  },
- "station-dmr-1": {
-  "text": "Hier Leuchtturm Hochau. Wir haben noch zehn Feldbetten frei. Sagt es der Leitstelle.",
-  "spoken": "Hier Leuchtturm Hochau. Wir haben noch zehn Feldbetten frei. Sagt es der Leitstelle.",
+ "station-relais-1-1": {
+  "text": "Bei uns ist alles ruhig, und das Wasser läuft. Wie geht es euch? Kommen.",
+  "spoken": "Bei uns ist alles ruhig, und das Wasser läuft. Wie geht es euch? Kommen.",
+  "voice": "seewalden",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 229,
+  "heard": "Bei uns ist alles ruhig und das Wasser läuft. Wie geht es euch? Kommen!"
+ },
+ "station-relais-2-0": {
+  "text": "Wenn ihr was braucht, ruft uns. 73, OE0XSW, Ende.",
+  "spoken": "Wenn ihr was braucht, ruft uns. dreiundsiebzig, Oscar Echo Null, Ex-Reh, Sierra, Whiskey, Ende.",
+  "voice": "seewalden",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 222,
+  "heard": "Wenn ihr was braucht, ruft uns. 73, Oskar, Echo 0, X-Ray, Sierra, Whisky, Ende."
+ },
+ "station-dmr-1-0": {
+  "text": "OE0XLM von OE0XHA. Ich höre dich klar.",
+  "spoken": "Oscar Echo Null, Ex-Reh, Lima, Maik von Oscar Echo Null, Ex-Reh, Hotel, Alfa. Ich höre dich klar.",
   "voice": "hochau",
   "engine": "pocket",
   "seed": 1,
-  "pitch": 98,
-  "heard": "Hier Leuchtturm Hochau. Wir haben noch zehn Feldbetten frei, sagt es der Leitstelle."
+  "pitch": 95,
+  "heard": "Oskar Eko 0, X-Ray, Lima, Mike von Oskar Eko 0, X-Ray, Hotel, Alpha. Ich höre dich klar."
  },
- "station-ssb-1": {
-  "text": "Hier ist Wien. Bei uns ist es auch finster. Die Kraftwerke fahren Stück für Stück wieder hoch, aber das dauert.",
-  "spoken": "Hier ist Wien. Bei uns ist es auch finster. Die Kraftwerke fahren Stück für Stück wieder hoch, aber das dauert.",
+ "station-dmr-1-1": {
+  "text": "Wir haben noch zehn Feldbetten frei. Sagt es der Leitstelle. Kommen.",
+  "spoken": "Wir haben noch zehn Feldbetten frei. Sagt es der Leitstelle. Kommen.",
+  "voice": "hochau",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 94,
+  "heard": "»Wir haben noch zehn Feldbetten frei«, sagt es der Leitstelle. »Kommen«."
+ },
+ "station-dmr-2-0": {
+  "text": "Richtig, zehn. 73, OE0XHA, Ende.",
+  "spoken": "Richtig, zehn. dreiundsiebzig, Oscar Echo Null, Ex-Reh, Hotel, Alfa, Ende.",
+  "voice": "hochau",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 96,
+  "heard": "Richtig. 10, 73, Oskar Echo 0, X-Ray, Hotel, Alpha, Ende."
+ },
+ "station-ssb-2-0": {
+  "text": "OE0XLM von OE0WMK in Wien. Du kommst mit fünf sieben, aber es schwankt.",
+  "spoken": "Oscar Echo Null, Ex-Reh, Lima, Maik von Oscar Echo Null, Whiskey, Maik, Kilo in Wien. Du kommst mit fünf sieben, aber es schwankt.",
+  "voice": "wien",
+  "engine": "pocket",
+  "seed": 4,
+  "pitch": 117,
+  "heard": "Oskar Echo 0, Ex-Ray Lima, Mike von Oskar Echo 0, Whisky Mike, Kilo in Wien. Du kommst mit 5-7, aber es schwankt."
+ },
+ "station-ssb-2-1": {
+  "text": "Bei uns ist es auch finster. Das Netz wird erst wieder aufgebaut, Stück für Stück, und das dauert. Kommen.",
+  "spoken": "Bei uns ist es auch finster. Das Netz wird erst wieder aufgebaut, Stück für Stück, und das dauert. Kommen.",
+  "voice": "wien",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 142,
+  "heard": "Bei uns ist es auch finster. Das Netz wird erst wieder aufgebaut, Stück für Stück, und das dauert. Kommen."
+ },
+ "station-ssb-3-0": {
+  "text": "73 aus Wien, und haltet durch. OE0WMK, Ende.",
+  "spoken": "dreiundsiebzig aus Wien, und haltet durch. Oscar Echo Null, Whiskey, Maik, Kilo, Ende.",
   "voice": "wien",
   "engine": "pocket",
   "seed": 2,
-  "pitch": 127,
-  "heard": "Hier ist Wien. Bei uns ist es auch finster. Die Kraftwerke fahren Stück für Stück wieder hoch, aber das dauert."
+  "pitch": 131,
+  "heard": "73 aus Wien und haltet durch. Oskar Echo 0, Whisky, Mike, Kilo, Ende."
  },
- "station-qo100-1": {
-  "text": "Hier ist Hamburg. Bei uns brennt Licht. Wir hören euch und geben eure Nachrichten weiter.",
-  "spoken": "Hier ist Hamburg. Bei uns brennt Licht. Wir hören euch und geben eure Nachrichten weiter.",
+ "station-qo100-1-0": {
+  "text": "OE0XLM von DL/OE0HBK. Ich bin auf Besuch in Hamburg, und hier brennt Licht.",
+  "spoken": "Oscar Echo Null, Ex-Reh, Lima, Maik von Delta Lima Strich Oscar Echo Null, Hotel, Bravo, Kilo. Ich bin auf Besuch in Hamburg, und hier brennt Licht.",
+  "voice": "hamburg",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 258,
+  "heard": "Oskar Echo Null, X-Ray, Lima, Mike von Delta Lima, Oskar Echo Null, Hotel Bravo Kilo. Ich bin auf Besuch in Hamburg und hier brennt Licht."
+ },
+ "station-qo100-1-1": {
+  "text": "Du kommst mit fünf neun. Soll ich wem was ausrichten? Kommen.",
+  "spoken": "Du kommst mit fünf neun. Soll ich wem was ausrichten? Kommen.",
   "voice": "hamburg",
   "engine": "qwen",
   "seed": 1,
-  "pitch": 286,
-  "heard": "Hier ist Hamburg. Bei uns brennt Licht. Wir hören euch und geben eure Nachrichten weiter."
+  "pitch": 276,
+  "heard": "Du kommst mit 5-9. Soll ich wem was ausrichten? Kommen."
+ },
+ "station-qo100-2-0": {
+  "text": "Das richte ich gern aus. 73, DL/OE0HBK, Ende.",
+  "spoken": "Das richte ich gern aus. dreiundsiebzig, Delta Lima Strich Oscar Echo Null, Hotel, Bravo, Kilo, Ende.",
+  "voice": "hamburg",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 254,
+  "heard": "Das richte ich gern aus. 73 Delta Lima Strich Oscar Echo 0 Hotel Bravo Kilo Ende."
  },
  "adviceWhy-1-mild": {
   "text": "Frau Moser bleibt inzwischen im Leuchtturm. Der Jakob macht ihr einen Tee.",

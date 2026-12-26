@@ -11,7 +11,7 @@ files = {l['id']: f for l in lines if (f := next((p for e in ('mp3', 'wav') if (
 heards = dict(zip(files, hear.hear_all([str(f) for f in files.values()])))
 for l in lines:
     if l['id'] not in files: print('missing', l['id']); continue
-    heard = heards[l['id']]; ref = hear.norm(l['text']); errors = hear.dist(ref, hear.norm(heard))
+    heard = heards[l['id']]; ref = hear.norm(l.get('say', l['text'])); errors = hear.dist(ref, hear.norm(heard))
     for k in (l['voice'], 'all'): total[k][0] += errors; total[k][1] += len(ref)
     if errors: print(f"{l['id']:22} {errors}/{len(ref)}  {l['text']}  ->  {heard}", flush=True)
 for k, (e, n) in total.items(): print(f'{k:12} {e:3}/{n:<4} {100 * e / n:.1f} %')

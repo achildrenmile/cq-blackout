@@ -19,7 +19,10 @@ test('licence-free modes are open to everybody, amateur bands only with a licenc
 
 test('every contact is in exactly one group and complete', () => {
   const all = GROUPS.flatMap((g) => g.contacts); assert.deepEqual([...all].sort(), Object.keys(CONTACTS).sort());
-  for (const [id, c] of Object.entries(CONTACTS)) { assert.ok(c.label && c.speaker && c.note && c.signal && c.lines.length, id); if (c.quiz) assert.ok(c.quiz.options.some((o) => o.id === c.quiz.right)); }
+  for (const [id, c] of Object.entries(CONTACTS)) {
+    assert.ok(c.label && c.speaker && c.note && c.turns.length > 1, id);
+    c.turns.forEach((turn, k) => { const last = k === c.turns.length - 1; assert.ok(turn.lines.length && turn.lines[0].signal || turn.lines[0].text, id); assert.equal(!!turn.options, !last, id); if (!last) assert.equal(turn.options.filter((o) => !o.wrong).length, 1, `${id} ${k}: one answer goes on`); });
+  }
 });
 
 test('morse timing', () => assert.deepEqual(morseUnits('CQ'), [3, -1, 1, -1, 3, -1, 1, -3, 3, -1, 3, -1, 1, -1, 3, -7]));
@@ -34,7 +37,10 @@ test('every contact can be made and leads back to the menu', () => {
   const g = desk(); g.station.open(g.ask);
   for (const group of GROUPS) for (const id of group.contacts) {
     g.view = null; g.station.open(g.ask); g.pick(group.id); if (group.contacts.length > 1) g.pick(id);
-    if (CONTACTS[id].quiz) { g.pick('sos'); assert.ok(!g.log.includes(id)); g.pick(CONTACTS[id].quiz.right); }
+    CONTACTS[id].turns.slice(0, -1).forEach((turn, k) => {
+      assert.ok(!g.log.includes(id)); assert.ok(g.view.choices.some((c) => c.id === 'leave'));
+      g.pick('no'); assert.deepEqual(g.view.lines, [turn.options.find((o) => o.wrong).wrong], `${id} ${k}`); g.pick('yes');
+    });
     g.pick('next'); assert.ok(g.view.choices.length > 1, id); assert.ok(g.log.includes(id));
   }
   assert.equal(new Set(g.log).size, Object.keys(CONTACTS).length); assert.ok(g.signals.length >= 10);
@@ -53,4 +59,8 @@ test('no teleprinter text can contain an umlaut, whatever the weather', () => {
   assert.ok(labels.some((l) => /[äöü]/i.test(l)));
   for (const label of labels) for (const temperature of [-7, 23]) assert.match(forecast({ label, temperature, next: labels }), /^„[A-Z0-9 .,:-]+“$/, label);
   assert.match(forecast({ label: 'Äöüß', temperature: 0, next: [] }), /AEOEUESS/);
+});
+
+test('a contact can be left at any time, and then does not count', () => {
+  const g = desk(); g.station.open(g.ask); g.pick('voice'); g.pick('ssb'); g.pick('yes'); g.pick('leave'); assert.ok(g.view.choices.some((c) => c.id === 'ssb')); assert.equal(g.log.length, 0); setClimate();
 });

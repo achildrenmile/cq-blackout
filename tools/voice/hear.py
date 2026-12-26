@@ -18,11 +18,11 @@ def hear_all(files):
         for f,w in zip(files,wavs): subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar','16000',w],check=True)
         subprocess.run([cli,'-m',os.environ['WHISPER_MODEL'],*os.environ.get('WHISPER_ARGS','').split(),'-l','de','-nt','-np','-otxt',*wavs],check=True,capture_output=True)
         return [' '.join(open(w+'.txt').read().split()) for w in wavs]
-NUM={'8':'acht','40':'vierzig','1':'eins','2':'zwei','3':'drei','7':'sieben','14':'vierzehn','20':'zwanzig','78':'achtundsiebzig'}
+NUM={'8':'acht','40':'vierzig','1':'eins','2':'zwei','3':'drei','7':'sieben','14':'vierzehn','20':'zwanzig','73':'dreiundsiebzig','78':'achtundsiebzig','80':'achtzig','10':'zehn','5':'fünf','4':'vier','9':'neun','0':'null','59':'fünf neun','57':'fünf sieben','43':'vier drei'}
 # The same word for the listener: Whisper writes colloquial forms (hab, heut) in full
-SAME={'gertie':'gerti','heut':'heute','andern':'anderen','okay':'ok','note':'node','kreuzbergel':'kogel','sonnenwendhof':'sonnwendhof',**{w:w+'e' for w in 'hab seh erreich geb hör steh red pass schau geh wart bleib fahr sag'.split()}}
+SAME={'oskar':'oscar','eko':'echo','maik':'mike','alpha':'alfa','whisky':'whiskey','fox':'foxtrot','juliet':'juliett','gertie':'gerti','heut':'heute','andern':'anderen','okay':'ok','note':'node','kreuzbergel':'kogel','sonnenwendhof':'sonnwendhof',**{w:w+'e' for w in 'hab seh erreich geb hör steh red pass schau geh wart bleib fahr sag'.split()}}
 def norm(s):
-    s=s.lower().replace('ß','ss'); s=re.sub(r'\d+',lambda m:NUM.get(m[0],m[0]),s); s=re.sub(r"[-–']",' ',s); return [SAME.get(w,w) for w in re.sub(r'[^\wäöü ]','',s).split()]
+    s=s.lower().replace('ß','ss'); s=re.sub(r'(\d)[,:.-](?=\d)',r'\1 ',s); s=re.sub(r'\d+',lambda m:NUM.get(m[0],m[0]),s); s=re.sub(r"[-–']",' ',s); s=s.replace('xray','x ray').replace('ex ray','x ray').replace('fox trot','foxtrot'); return [SAME.get(w,w) for w in re.sub(r'[^\wäöü ]','',s).split()]
 def dist(a,b):
     d=list(range(len(b)+1))
     for i,x in enumerate(a,1):

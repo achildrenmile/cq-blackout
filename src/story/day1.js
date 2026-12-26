@@ -11,6 +11,7 @@
 // }
 import { climate } from '../core/climate.js';
 import { HANDHELD, OPERATORS, operatorOf } from '../radio/operators.js';
+import { ANSWER, CALLS } from '../radio/callsigns.js';
 import { toLocal } from '../core/geo.js';
 import { ASIDES, DIALOGS, FIELDS, NAMES, REQUESTS, SUMMARY } from './day1-content.js';
 
@@ -73,6 +74,11 @@ export function createDay1(api) {
   const toast = (text) => bus.emit('toast', { text });
   const modes = () => OPERATORS[s.operator].modes;
   const talking = () => s.mode !== 'mesh'; // voice radio, not text
+  /** How the dispatch centre reaches the player: over mesh it writes, when Gerti has to pass it on it is not heard itself, and in amateur radio both sides give their callsigns. */
+  const heardBy = () => (s.relay && (talking() || !s.linked) ? 'relay' : !talking() ? 'mesh' : ['vhf', 'uhf'].includes(s.mode) ? 'ham' : 'voice');
+  const centre = (text) => ({ relay: `Gerti gibt weiter: „${text}“`, ham: `Leitstelle: „${ANSWER.call} ${text}“` })[heardBy()] ?? `Leitstelle: „${text}“`;
+  /** What the player says to call the centre, as it is usual on each kind of radio. */
+  const calling = () => ({ pmr: '„Leitstelle von Funkbrücke 7 auf Kanal 8, kommen.“', cb: '„Leitstelle von Funkbrücke 7 auf Kanal 9, kommen.“', mesh: 'An Leitstelle: „Funkbrücke 7 hat eine Meldung.“' })[s.mode] ?? `„${CALLS.leitstelle} von ${CALLS.player}, Funkbrücke 7, kommen.“`;
   function log(from, to, text, status) {
     const entry = { time: clock(), from, to, text, status };
     s.log.push(entry);
@@ -119,7 +125,7 @@ export function createDay1(api) {
       climb: () => ({ text: 'Bring den Node auf den Föhrenkogel', target: target('kogel', 'Föhrenkogel') }),
       place: () => ({ text: 'Stell den Node auf', target: target('kogel', 'Föhrenkogel') }),
       return: () => ({ text: 'Geh zurück zum Leuchtturm oder sende von unterwegs', target: target('leuchtturm', 'Leuchtturm Mitte') }),
-      send2: () => ({ text: s.mode === 'mesh' || s.relay || s.operator === 'ham' ? 'Sende an die Leitstelle: Insulin für Karl Moser' : 'Schalt auf Mesh und sende: Insulin für Karl Moser' }),
+      send2: () => ({ text: s.mode === 'mesh' || s.relay || s.operator === 'ham' ? 'Sende an die Leitstelle: Insulin für Karl Moser' : 'Nimm das Mesh-Gerät und sende: Insulin für Karl Moser' }),
       dispatch: () => {
         if (!next) return { text: 'Bleib am Funk' };
         return s.fails && !s.linked && !s.relay ? { ...send(next), target: target('kogel', 'Föhrenkogel') } : send(next);
@@ -136,7 +142,7 @@ export function createDay1(api) {
       id: f.id, label: f.label, sent: labelOf(tx.id, f.id, s.req[tx.id].values[f.id]), heard: tx.heard[f.id], hint: tx.hint === f.id,
     }));
     bus.emit('radio:state', {
-      mode: s.mode, modes: modes(), quality, busy: tx.busy, text: s.text,
+      mode: s.mode, relay: heardBy() === 'relay', modes: modes(), quality, busy: tx.busy, text: s.text,
       needed: ['send1', 'send2', 'dispatch'].includes(s.state) && (tx.phase !== 'idle' || ready().length > 0) && !(s.state === 'send1' && s.timers.some((t) => t.action === 'advice')),
       phase: tx.phase, battery: Math.round(s.battery), current: tx.id ?? ready()[0] ?? null, readback: rows || null,
       messages: Object.keys(REQUESTS).filter((id) => !['new', 'compose'].includes(s.req[id].status))
@@ -159,7 +165,11 @@ export function createDay1(api) {
     }
     if (hasNews(id)) choices = [...choices, { id: 'beds', label: 'Verstanden. Und Hochau hat zehn Feldbetten frei.' }];
     if (id === 'intro' && s.knows) lines = lines.slice(0, 1);
-    return { speaker: d.speaker, role: d.role, lines: [...lines], choices: choices.map(({ id: c, label }) => ({ id: c, label })) };
+    const via = d.role === 'dispatch' ? s.modal?.via ?? heardBy() : null;
+    if (via === 'ham') lines = [...lines, ANSWER.bye];
+    if (via === 'ham') choices = choices.map((c, i) => (i ? c : { ...c, label: `${c.label} 73, ${CALLS.player}.` }));
+    const as = via === 'mesh' ? { speaker: `${d.speaker}, über Mesh`, role: 'mesh', silent: true } : via === 'relay' ? { speaker: 'Gerti gibt weiter', role: 'relay', silent: true } : { speaker: via === 'ham' ? `${d.speaker}, ${CALLS.leitstelle}` : d.speaker, role: d.role };
+    return { ...as, lines: via === 'relay' ? lines.map((l) => `„${l}“`) : [...lines], choices: choices.map(({ id: c, label }) => ({ id: c, label })) };
   }
   function show() {
     const m = s.modal;
@@ -178,7 +188,7 @@ export function createDay1(api) {
     s.modal = modal;
     show();
   }
-  const say = (id, front) => open({ kind: 'dialog', id }, front);
+  const say = (id, front) => open({ kind: 'dialog', id, ...(DIALOGS[id].role === 'dispatch' ? { via: heardBy() } : {}) }, front);
   function closeModal() {
     const was = s.modal;
     s.modal = null;
@@ -193,7 +203,7 @@ export function createDay1(api) {
     s.state = state;
     objective();
     if (state === 'climb') { after(T.blankets, 'blankets'); if (isNear('kogel')) enter('place'); }
-    if (state === 'place') toast('Du bist oben! Schau zurück: Das eine Licht da unten ist der Leuchtturm.');
+    if (state === 'place') toast('Du bist oben! Schau zurück: Das helle Licht da unten ist der Leuchtturm.');
     if (state === 'done') {
       const { questions, corrections, noPath } = s.stats;
       bus.emit('end', { summary: { ...clone(SUMMARY), time: clock(), operator: s.operator, stats: { delivered: 3, freed: REQUESTS.lift.answer.count, questions, corrections, noPath, contacts: s.contacts.length, modes: s.used.map((m) => HANDHELD[m].name) } } });
@@ -238,7 +248,7 @@ export function createDay1(api) {
     },
 
     // timers
-    advice() { if (s.state === 'send1' && s.req.insulin.status !== 'done') { enter('advice'); say('advice'); } },
+    advice() { if (s.state === 'send1' && s.req.insulin.status !== 'done') { enter('advice'); say(s.operator === 'ham' ? 'adviceHam' : 'advice'); } },
     blankets() {
       if (s.req.blankets.status !== 'new' || !['climb', 'place', 'return', 'send2'].includes(s.state)) return;
       // Jakob calls on the radio, so not while the player still stands next to him, and not into the view from the top.
@@ -265,7 +275,8 @@ export function createDay1(api) {
     txCall() {
       if (!check()) return;
       s.tx.phase = 'message';
-      radio(talking() ? '„Hier Leitstelle. Senden Sie Ihre Meldung, kommen.“' : 'Leitstelle: „Wir lesen mit. Bitte Meldung senden.“');
+      radio({ mesh: centre('Wir lesen mit. Bitte Meldung senden.'), relay: centre('Senden Sie Ihre Meldung, kommen.'), voice: '„Hier Leitstelle. Senden Sie Ihre Meldung, kommen.“',
+        ham: `„${ANSWER.call} ${ANSWER.report(quality)} Hier Leitstelle. Senden Sie Ihre Meldung, kommen.“` }[heardBy()]);
     },
     txMessage() {
       if (!check()) return;
@@ -278,7 +289,7 @@ export function createDay1(api) {
         const missing = bad.every((f) => labelOf(tx.id, f, s.req[tx.id].values[f]) === 'fehlt');
         const question = `${missing ? 'Da fehlt uns noch etwas.' : 'Das ist uns noch nicht klar, bitte prüfen Sie es.'} ${bad.map((f) => FIELDS.find((e) => e.id === f).ask).join(' ')}`;
         log(NAMES.leitstelle, NAMES.player, question, 'Rückfrage');
-        radio(`Leitstelle: „${question}“`);
+        radio(centre(question));
         open({ kind: 'form', id: tx.id, question, problems: bad });
         return;
       }
@@ -303,7 +314,7 @@ export function createDay1(api) {
     if (tx.phase !== 'readback' || s.fails > 1) { tx.phase = 'idle'; tx.id = null; tx.heard = null; }
     log(NAMES.player, NAMES.leitstelle, `Ruf über ${HANDHELD[s.mode].name}`, 'keine Antwort');
     let text = talking() ? 'Nur Rauschen. Keine Antwort.' : 'Nicht zugestellt. Keine Bestätigung.';
-    if (s.linked && talking()) text += ' Der Node arbeitet mit Mesh, schalt um.';
+    if (s.linked && talking()) text += ' Der Node versteht nur Mesh. Nimm das Mesh-Gerät.';
     radio(text);
     if (s.state === 'send1') after(T.noise, 'advice');
     else if (['send2', 'return', 'dispatch'].includes(s.state) && s.fails >= FAILS_UNTIL_RELAY) say('relay');
@@ -318,7 +329,7 @@ export function createDay1(api) {
     tx.hint = null;
     if (slip && !r.slipped) tx.heard[slip.field] = slip.label;
     tx.phase = 'readback';
-    radio('Die Leitstelle liest zurück. Stimmt alles?');
+    radio({ mesh: 'Die Leitstelle schreibt zurück. Stimmt alles?', relay: 'Gerti sagt dir, was die Leitstelle verstanden hat. Stimmt alles?' }[heardBy()] ?? 'Die Leitstelle liest zurück. Stimmt alles?');
   }
   const slipOpen = () => { const { id } = s.tx; return !!REQUESTS[id].slip && !s.req[id].slipped; };
   function acknowledge() {
@@ -327,7 +338,7 @@ export function createDay1(api) {
     s.tx = { id: null, phase: 'idle', busy: false, heard: null, hint: null };
     const time = clock();
     log(NAMES.player, NAMES.leitstelle, messageText(id), 'bestätigt');
-    radio(`Leitstelle: „Meldung angenommen, ${time}.“`);
+    radio(heardBy() === 'ham' ? `Leitstelle: „Meldung angenommen, ${time}.“` : centre(`Meldung angenommen, ${time}.`));
     bus.emit('help:dispatched', { requestId: id });
     // Got through without the hill: the node still goes up, for everybody else.
     s.forAll ||= id === 'insulin' && s.state === 'send1' && !s.linked;
@@ -348,7 +359,7 @@ export function createDay1(api) {
     tx.id = id;
     tx.phase = 'call';
     if (s.state === 'return') enter('send2');
-    transmit('txCall', talking() ? '„Leitstelle von Funkbrücke 7, kommen.“' : 'An Leitstelle: „Funkbrücke 7 hat eine Meldung.“');
+    transmit('txCall', calling());
   }
   function answerReadback(ok) {
     const { tx } = s;
@@ -358,7 +369,7 @@ export function createDay1(api) {
       s.req[tx.id].missed = true;
       radio();
       say('missedSlip');
-    } else if (ok) transmit('txAck', talking() ? '„Richtig zurückgelesen, kommen.“' : 'Du bestätigst: „Stimmt so.“');
+    } else if (ok) transmit('txAck', heardBy() === 'ham' ? `„Richtig zurückgelesen. ${CALLS.leitstelle} von ${CALLS.player}, kommen.“` : talking() ? '„Richtig zurückgelesen, kommen.“' : 'Du bestätigst: „Stimmt so.“');
     else if (slipOpen()) {
       s.req[tx.id].slipped = true;
       s.stats.corrections += 1;
@@ -427,7 +438,7 @@ export function createDay1(api) {
     if (s.tx.phase === 'question' && s.tx.id === requestId) {
       s.tx.phase = 'message';
       radio('Meldung ergänzt. Sende sie noch einmal.');
-    } else if (s.state === 'compose') { enter('send1'); radio('Meldung ist bereit.'); say('composed'); }
+    } else if (s.state === 'compose') { enter('send1'); radio('Meldung ist bereit.'); say(s.operator === 'ham' ? 'composedHam' : 'composed'); }
     else { toast('Meldung ist notiert.'); objective(); radio(); }
   }
 

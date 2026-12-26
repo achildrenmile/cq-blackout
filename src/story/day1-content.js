@@ -18,7 +18,7 @@ export const FIELDS = [
 
 const URGENCY = [
   { id: 'normal', label: 'Normal, im Lauf der Nacht' },
-  { id: 'dringend', label: 'Dringend, noch am Abend' },
+  { id: 'dringend', label: 'Dringend, so schnell wie möglich' },
 ];
 
 // `slip` is the mistake the dispatch centre makes in its first readback.
@@ -36,7 +36,7 @@ export const REQUESTS = {
     slip: { field: 'where', label: 'Nebelgasse 41' },
     questions: [
       { id: 'who', label: 'Für wen ist es?', fact: 'Karl Moser, 78, der Vater', lines: ['Für meinen Vater. Karl Moser, achtundsiebzig ist er.', 'Er wartet daheim, die Nachbarin sitzt bei ihm.'] },
-      { id: 'what', label: 'Was genau braucht er?', fact: 'Insulin, eine Packung', lines: ['Insulin, eine Packung. Seine ist aufgebraucht.', 'Die Apotheke hat zu, und das Telefon geht ja nicht.'] },
+      { id: 'what', label: 'Was genau braucht er?', fact: 'Insulin, eine Packung. Die leere Schachtel mit dem Namen hat sie dabei', lines: ['Insulin, eine Packung. Die leere Schachtel hab ich mit, da steht der Name drauf.', 'Die Apotheke hat zu, und das Telefon geht ja nicht.'] },
       { id: 'where', label: 'Wo ist er?', fact: 'Nebelgasse 14', lines: ['Nebelgasse 14, im Erdgeschoß.', 'Den Schlüssel hab ich eingesteckt. Ich fahr mit, wenn mich wer mitnimmt.'] },
       { id: 'urgency', label: 'Bis wann?', fact: 'Er braucht es noch heute Abend', lines: ['Heute Abend noch. Bis morgen warten geht nicht.', 'Er sagt, es geht schon. Das sagt er immer, auch wenn es nicht geht.'] },
     ],
@@ -64,7 +64,7 @@ export const REQUESTS = {
       urgency: URGENCY,
     },
     slip: { field: 'count', label: '2' },
-    facts: ['Drei Bewohner stecken im Lift, niemand verletzt', 'Sonnwendhof, Stiege 2', 'Es ist kalt drin, sie sollen heute noch heraus'],
+    facts: ['Drei Bewohner stecken im Lift, niemand verletzt', 'Sonnwendhof, Stiege 2', 'Es ist kalt drin, sie sollen so schnell wie möglich heraus'],
   },
 };
 
@@ -76,7 +76,7 @@ export const OPENING = {
   evening: 'Hunderttausend Menschen. Ein ganz normaler Abend.',
   gone: ['Kein Licht.', 'Kein Telefon.', 'Kein Internet.'],
   stars: 'So dunkel war es hier noch nie.',
-  call: ['CQ, CQ. Hier ist Funkbrücke 1. Hört mich jemand?', 'Der Strom ist weg. Das Telefon ist tot. Aber der Funk geht noch.', 'Wer ein Funkgerät hat und helfen kann: Wir brauchen jetzt jeden.'],
+  call: ['An alle, an alle. Hier ist Funkbrücke 1. Hört mich jemand?', 'Der Strom ist weg. Das Telefon ist tot. Aber der Funk geht noch.', 'Wer ein Funkgerät hat und helfen kann: Wir brauchen jetzt jeden.'],
 };
 
 // Gerti on the radio while the player already walks. By voice file.
@@ -113,15 +113,19 @@ export const DIALOGS = {
   moserMore: { speaker: 'Frau Moser', role: 'resident', lines: ['Was müssen Sie noch wissen?'], hub: 'insulin' },
   composed: {
     speaker: G, role: 'mentor',
-    lines: ['Hast alles aufgeschrieben? Dann ruf die Leitstelle.', 'Erst anrufen, dann auf Antwort warten, dann die Meldung. Sie lesen dir alles zurück, und du passt auf, ob es stimmt.'],
+    lines: [
+      'Hast alles aufgeschrieben? Dann ruf die Leitstelle. Dort sitzen heute auch Leute vom Funk, die hören auf allen unseren Geräten mit.',
+      'Erst anrufen, dann auf Antwort warten, dann die Meldung. Sie lesen dir alles zurück, und du passt auf, ob es stimmt.',
+      'Und am Funk hört jeder mit. Sag nur, was die Leitstelle wirklich braucht.',
+    ],
     choices: [{ id: 'go', label: 'Ich probier es.', do: 'close' }],
   },
   advice: {
     speaker: G, role: 'mentor',
     lines: [
       'Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Föhrenkogel dazwischen.',
-      'Durch den Berg kommen wir nicht. Also gehen wir oben drüber.',
-      'Im Leuchtturm steht eine kleine Box mit Antenne, ein Mesh-Node. Der gibt Textnachrichten weiter, von einem Gerät zum nächsten.',
+      'Die große Funkstation im Leuchtturm darf nur ein Funkamateur bedienen, und unserer ist noch unterwegs. Also helfen wir uns selber und gehen oben drüber.',
+      'Im Leuchtturm steht eine Box mit Antenne und Stativ, ein Mesh-Node. Der gibt Textnachrichten weiter.',
       'Nimm ihn mit und stell ihn oben auf den Föhrenkogel.',
     ],
     choices: [
@@ -131,7 +135,7 @@ export const DIALOGS = {
   },
   adviceWhy: {
     speaker: G, role: 'mentor',
-    lines: ['Weil man von oben auf beide Seiten sieht. Wo du hinschauen kannst, kommt meistens auch der Funk hin.', 'Frau Moser bleibt inzwischen im Warmen. Der Jakob macht ihr einen Tee.'],
+    lines: ['Weil man von oben auf beide Seiten sieht. Rufen könntest von dort auch selber. Aber der Node bleibt stehen, wenn du wieder herunten bist.', 'Frau Moser bleibt inzwischen im Warmen. Der Jakob macht ihr einen Tee.'],
     choices: [{ id: 'go', label: 'Verstanden. Ich geh los.', do: 'goClimb' }],
   },
   blankets: {
@@ -150,7 +154,7 @@ export const DIALOGS = {
   },
   placed: {
     speaker: G, role: 'mentor',
-    lines: ['Da ist er! Ich seh deinen Node, und die Leitstelle sieht ihn auch.', PROUD, 'Schalt dein Gerät auf Mesh und schick das Insulin zuerst. Dringendes geht vor.'],
+    lines: ['Da ist er! Ich seh deinen Node, und die Leitstelle sieht ihn auch.', PROUD, 'Nimm das Mesh-Gerät und schick das Insulin zuerst, Dringendes geht vor. Mich hörst weiter am PMR.'],
     choices: [
       { id: 'here', label: 'Ich sende gleich von hier.', do: 'goSend2' },
       { id: 'back', label: 'Ich geh zuerst zurück zum Leuchtturm.', do: 'goReturn' },
@@ -178,7 +182,7 @@ export const DIALOGS = {
   },
   relay: {
     speaker: G, role: 'mentor',
-    lines: ['Du, ich bin inzwischen aufs Parkhausdach hinauf. Von da hör ich dich und die Leitstelle.', 'Sende ganz normal, ich geb alles Wort für Wort weiter. Das heißt Relais und ist ganz üblich.'],
+    lines: ['Du, ich bin inzwischen aufs Parkhausdach hinauf. Von da hör ich dich und die Leitstelle.', 'Sende ganz normal, ich geb alles Wort für Wort weiter. Das macht man am Funk oft so.'],
     choices: [{ id: 'ok', label: 'Danke, Gerti. Ich sende.', do: 'relayOn' }],
   },
   missedSlip: {
@@ -188,7 +192,7 @@ export const DIALOGS = {
   },
   dispatchInsulin: {
     speaker: NAMES.leitstelle, role: 'dispatch',
-    lines: ['Funkbrücke 7, wir haben entschieden: Ein Rettungswagen bringt das Insulin.', 'Er holt Frau Moser beim Leuchtturm ab und fährt mit ihr zum Vater. Bitte sagen Sie es ihr.'],
+    lines: ['Funkbrücke 7, wir haben entschieden: Ein Rettungswagen fährt, und die Mannschaft besorgt das Insulin.', 'Er holt Frau Moser beim Leuchtturm ab und fährt mit ihr zum Vater. Bitte sagen Sie es ihr.'],
     choices: [{ id: 'ok', label: 'Verstanden, ich geb es weiter.', do: 'dispatchNext' }],
   },
   dispatchBlankets: {
@@ -212,17 +216,22 @@ export const DIALOGS = {
     lines: [
       'Hallo? Hört mich wer? Das ist das Funkgerät von meiner Enkelin.',
       'Bei uns im Sonnwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen.',
-      'Sie sollten heut noch heraus. Ich steh vor der Tür und red mit ihnen.',
+      'Je schneller sie heraus sind, desto besser. Ich steh vor der Tür und red mit ihnen.',
     ],
     choices: [{ id: 'write', label: 'Ich hör Sie, Herr Petek. Ich geb es weiter.', do: 'writeLift' }],
   },
   chatMoser: { speaker: 'Frau Moser', role: 'resident', lines: ['Haben Sie schon was gehört? Ich wart da, ich geh nirgends hin.'], choices: [{ id: 'ok', label: 'Ich bin dran.', do: 'close' }] },
-  chatMoserSoon: { speaker: 'Frau Moser', role: 'resident', lines: ['Ein Wagen kommt? Ach, da fällt mir ein Stein vom Herzen.'], choices: [{ id: 'ok', label: 'Er bringt das Insulin und nimmt Sie gleich mit.', do: 'told' }] },
+  chatMoserSoon: { speaker: 'Frau Moser', role: 'resident', lines: ['Ein Wagen kommt? Ach, da fällt mir ein Stein vom Herzen.'], choices: [{ id: 'ok', label: 'Die Mannschaft besorgt das Insulin und nimmt Sie gleich mit.', do: 'told' }] },
 };
+
+// With a licence: nobody has to wait for the radio amateur, and on the air there are two ways to give one's name.
+const swapped = (d, i, text) => ({ ...d, lines: d.lines.map((l, k) => (k === i ? text : l)) });
+DIALOGS.adviceHam = swapped(DIALOGS.advice, 1, 'Durch den Berg kommen wir nicht. Also gehen wir oben drüber.');
+DIALOGS.composedHam = swapped(DIALOGS.composed, 1, 'Im Amateurfunk nennst immer dein Rufzeichen, am Anfang und am Schluss. Am PMR bist einfach Funkbrücke 7.');
 
 // The closing scene, see closing.js. The keys are the names of the recordings.
 export const CLOSING = {
-  arriveInsulin: { speaker: 'Frau Moser', role: 'resident', lines: ['Der Wagen ist da! Sie haben das Insulin mit, und ich darf gleich mitfahren.', 'Der Papa wird schauen. Danke Ihnen. Wirklich.'] },
+  arriveInsulin: { speaker: 'Frau Moser', role: 'resident', lines: ['Der Wagen ist da! Um das Insulin kümmern sie sich, und ich darf gleich mitfahren.', 'Der Papa wird schauen. Danke Ihnen. Wirklich.'] },
   arriveBlankets: { speaker: NAMES.desk, role: 'helper', lines: ['Zwanzig Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut.'] },
   arriveLift: { speaker: G, role: 'mentor', lines: ['Funkbrücke 7, noch was Schönes: Im Sonnwendhof sind alle drei aus dem Lift heraußen.', 'Weißt, heut Abend hab ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir.'] },
 };

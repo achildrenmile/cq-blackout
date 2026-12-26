@@ -10,7 +10,7 @@ const SILENT = 0.0001; // floor for exponential ramps
 const clamp01 = (n) => Math.min(1, Math.max(0, Number(n) || 0));
 const rand = (min, max) => min + Math.random() * (max - min);
 
-const MORSE = { C: '-.-.', Q: '--.-', S: '...', O: '---', K: '-.-' };
+const MORSE = Object.fromEntries('A.- B-... C-.-. D-.. E. F..-. G--. H.... I.. J.--- K-.- L.-.. M-- N-. O--- P.--. Q--.- R.-. S... T- U..- V...- W.-- X-..- Y-.-- Z--.. 0----- 1.---- 2..--- 3...-- 4....- 5..... 6-.... 7--... 8---.. 9----. =-...- /-..-. ?..--..'.split(' ').map((c) => [c[0], c.slice(1)]));
 /** Text -> units: positive = tone, negative = pause. One dit is one unit. */
 export function morseUnits(text) {
   const u = []; for (const word of text.split(' ')) { for (const c of word) { for (const e of MORSE[c]) u.push(e === '-' ? 3 : 1, -1); u[u.length - 1] = -3; } u[u.length - 1] = -7; } return u;
@@ -246,7 +246,7 @@ export function createAudio(opts = {}) {
   function playSignal(kind, morse) {
     const t0 = ctx.currentTime + 0.15, bed = (signalGain = gain(1, out.master)), g = gain(0, bed), o = ctx.createOscillator(), f = o.frequency; let t = t0;
     const at = (freq, d) => { f.setValueAtTime(freq, t); t += d; }, key = (on, d) => { g.gain.setTargetAtTime(on ? 0.13 : 0, t, 0.004); t += d; };
-    if (kind === 'cw') { f.value = 640; for (const l of morseUnits(morse)) key(l > 0, Math.abs(l) * 0.085); } else {
+    if (kind === 'cw') { f.value = 640; for (const l of morseUnits(morse)) key(l > 0, Math.abs(l) * 0.07); } else {
       g.gain.setTargetAtTime(kind === 'voice' ? 0 : 0.07, t0, 0.01);
       if (kind === 'rtty') while (t < t0 + 3.2) at(Math.random() < 0.5 ? 1275 : 1445, 0.022);
       else if (kind === 'js8') while (t < t0 + 4) at(1200 + 6.25 * (Math.random() * 8 | 0), 0.16);

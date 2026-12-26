@@ -70,17 +70,17 @@ def main():
         if f.stem not in ids: f.unlink()
     only = set(filter(None, o.only.split(','))); engine = None; native = json.loads((HERE / 'voices.json').read_text())
     for l in lines:
-        want = {'text': l['text'], 'spoken': spoken(l['text']), 'voice': l['voice'], 'engine': o.engine}; have = done.get(l['id'], {})
+        want = {'text': l['text'], 'spoken': spoken(l.get('say', l['text'])), 'voice': l['voice'], 'engine': o.engine}; have = done.get(l['id'], {})
         if (l['voice'] in native) != (o.engine == 'qwen'): continue
         if (only and l['id'] not in only) or (o.voice and l['voice'] not in o.voice.split(',')): continue
         if not o.force and (OUT / f"{l['id']}.mp3").exists() and all(have.get(k) == v for k, v in want.items()): continue
         engine = engine or dict(pocket=Pocket, qwen=Qwen)[o.engine](); best = None; t = time.time()
         for seed in range(o.seed, o.seed + (1 if o.quick else o.takes)):
             a = trim(np.asarray(engine.speak(l['voice'], want['spoken'], seed), dtype=np.float32), engine.rate)
-            heard = l['text']
+            heard = l.get('say', l['text'])
             if not o.quick:
                 with tempfile.NamedTemporaryFile(suffix='.wav') as f: sf.write(f.name, a, engine.rate); heard = hear.hear_all([f.name])[0]
-            ref, hyp = hear.norm(l['text']), hear.norm(heard); errors = hear.dist(ref, hyp); pace = len(l['text']) / (len(a) / engine.rate)
+            ref, hyp = hear.norm(l.get('say', l['text'])), hear.norm(heard); errors = hear.dist(ref, hyp); pace = len(l.get('say', l['text'])) / (len(a) / engine.rate)
             score = errors + (5 if not 7 < pace < 21 else 0)  # a take that drags or races is a failed one
             hz = pitch.pitch(a[::1] if engine.rate == 16000 else np.interp(np.arange(0, len(a), engine.rate / 16000), np.arange(len(a)), a)); score += 0 if l['range'][0] <= hz <= l['range'][1] else 20  # a woman must not sound like a man
             if best is None or score < best[0]: best = (score, a, seed, heard, errors, pace)

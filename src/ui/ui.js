@@ -10,7 +10,7 @@ import { createMap } from './map.js';
 
 const QUALITY = [['low', 'Niedrig'], ['medium', 'Mittel'], ['high', 'Hoch']];
 const HOLD_MS = 450;
-const ROLES = { mentor: 'Funk', dispatch: 'Funk', helper: 'Leuchtturm', radio: 'Amateurfunk', resident: '' };
+const ROLES = { mentor: 'Funk', dispatch: 'Funk', mesh: 'Textnachricht', relay: 'Funk', helper: 'Leuchtturm', radio: 'Amateurfunk', resident: '' };
 
 /**
  * createUI(bus, { root, quality, muted, canContinue })
@@ -126,7 +126,7 @@ export function createUI(bus, options = {}) {
     messages.hidden = !!reading || !open.length;
     if (reading) {
       readback.replaceChildren(
-        h('table', {}, h('thead', {}, h('tr', {}, h('th', {}), h('th', { scope: 'col' }, 'Dein Zettel'), h('th', { scope: 'col' }, 'Leitstelle liest'))),
+        h('table', {}, h('thead', {}, h('tr', {}, h('th', {}), h('th', { scope: 'col' }, 'Dein Zettel'), h('th', { scope: 'col' }, r.mode === 'mesh' ? 'Leitstelle schreibt' : 'Leitstelle liest'))),
           h('tbody', {}, r.readback.map((row) => h('tr', { class: row.hint ? 'hint' : undefined }, h('th', { scope: 'row' }, row.label), h('td', {}, row.sent), h('td', {}, row.heard))))),
         h('div', { class: 'answer' },
           h('button', { type: 'button', disabled: !!r.busy, onclick: () => bus.emit('radio:readback', { ok: false }) }, 'Nein, berichtigen ', h('kbd', {}, 'N')),
@@ -165,7 +165,8 @@ export function createUI(bus, options = {}) {
   const credits = () => h('div', { class: 'credits' },
     h('h3', {}, 'Wichtig'),
     h('p', {}, 'Auenbruck gibt es nicht. Namen, Personen und Teams sind erfunden, Gelände und Straßen beruhen auf echten Kartendaten.'),
-    h('p', {}, 'In einem echten Notfall: Notruf wählen (112, Feuerwehr 122, Polizei 133, Rettung 144) und den offiziellen Informationen folgen.'),
+    h('p', {}, 'In einem echten Notfall: Notruf wählen (112, Feuerwehr 122, Polizei 133, Rettung 144) und den offiziellen Informationen folgen. Geht kein Telefon: zum Leuchtturm, zur Feuerwehr oder zur Polizei.'),
+    h('p', {}, 'Bei echten Einsätzen und Übungen machen das ausgebildete Freiwillige. Diese Geschichte ist erfunden und gehört zu keinem Verein. Auch alle Rufzeichen mit OE0 sind erfunden.'),
     h('h3', {}, 'Daten'),
     h('p', {}, 'Geländedaten: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018, bereitgestellt im Rahmen von COPERNICUS durch die Europäische Union und die ESA'),
     h('p', {}, 'Kartendaten: © OpenStreetMap-Mitwirkende (ODbL)'),
@@ -363,7 +364,7 @@ export function createUI(bus, options = {}) {
   let shownAt = 0;
   let guard = 150;
   function showDialog(d) {
-    talk = { lines: d.lines?.length ? d.lines : [''], choices: d.choices?.length ? d.choices : [{ id: 'close', label: 'Weiter' }], i: 0 };
+    talk = { silent: !!d.silent, role: d.role, lines: d.lines?.length ? d.lines : [''], choices: d.choices?.length ? d.choices : [{ id: 'close', label: 'Weiter' }], i: 0 };
     if (!blocked()) guard = 450;
     st.story = 'dialog';
     st.open = null;
@@ -376,7 +377,7 @@ export function createUI(bus, options = {}) {
   function renderLine() {
     shownAt = performance.now();
     dlgLine.textContent = talk.lines[talk.i];
-    bus.emit('dialog:line', { text: talk.lines[talk.i], next: talk.lines.slice(talk.i + 1) });
+    bus.emit('dialog:line', { text: talk.lines[talk.i], next: talk.lines.slice(talk.i + 1), silent: talk.silent, role: talk.role });
     const last = talk.i >= talk.lines.length - 1;
     dlgChoices.replaceChildren(...(last
       ? talk.choices.map((c, i) => h('button', { type: 'button', onclick: () => choose(c.id) }, h('kbd', {}, i + 1), h('span', {}, c.label)))

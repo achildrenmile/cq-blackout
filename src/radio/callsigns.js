@@ -22,4 +22,4 @@ export const ANSWER = { call: `${CALLS.player} von ${CALLS.leitstelle}.`, report
 
 const WORDS = 'Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-Ray Yankee Zulu'.split(' ');
 /** Writes the callsigns in a text the way they are said: OE0KTF -> Oscar Echo Null, Kilo, Tango, Foxtrot. The commas keep the words apart in the recordings. */
-export const phonetic = (text) => text.replace(/(DL\/)?OE0([A-Z]{3})/g, (_, abroad, own) => `${abroad ? 'Delta Lima Strich ' : ''}Oscar Echo Null, ${[...own].map((c) => WORDS[c.charCodeAt(0) - 65]).join(', ')}`);
+export const phonetic = (text) => text.replace(/(DL\/)?OE0([A-Z]{3})/g, (_, abroad, own) => `${abroad ? 'Delta Lima, Schrägstrich, ' : ''}Oscar Echo Null, ${[...own].map((c) => WORDS[c.charCodeAt(0) - 65]).join(', ')}`);

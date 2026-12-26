@@ -2,6 +2,7 @@
 
 import { SWAPS } from '../story/seasons.js';
 import { spoken } from '../story/moments.js';
+import { ANSWER, phonetic } from '../radio/callsigns.js';
 
 const VOICES = { mentor: 'gerti', dispatch: 'leitstelle' };
 /** Women speak with a woman's voice, men with a man's: the test checks the pitch of every recording. */
@@ -29,14 +30,16 @@ export function voiceLines({ DIALOGS, REQUESTS, FIELDS, TALK = {}, DOORS = [], O
     for (const q of r.questions ?? []) q.lines.forEach((text, i) => add(`${id}-${q.id}-${i}`, text, who(d), false));
   }
   // The dispatch centre on voice radio. day1.js puts its questions together from these sentences.
+  [ANSWER.call, ...ANSWER.reports, ANSWER.bye].forEach((text, i) => add(`leitstelle-ham-${i}`, text, 'leitstelle', true));
   PHRASES.forEach((text, i) => add(`leitstelle-${i}`, text, 'leitstelle', true));
   for (const f of FIELDS) add(`leitstelle-${f.id}`, f.ask, 'leitstelle', true);
   for (const [name, topics] of Object.entries(TALK)) {
     for (const [topic, texts] of Object.entries(topics)) texts.forEach((text, i) => add(`${name}-${topic}-${i}`, text, name, false));
   }
   DOORS.forEach((d, i) => { if (d.voice) add(`door-${i}`, d.text, d.voice, false, true); });
-  for (const [id, c] of Object.entries(CONTACTS)) c.lines.forEach((l, i) => { if (l.voice) add(`station-${id}-${i}`, l.text, l.voice, true); });
+  for (const [id, c] of Object.entries(CONTACTS)) c.turns.forEach((t, k) => t.lines.forEach((l, i) => { if (l.voice) add(`station-${id}-${k}-${i}`, l.text, l.voice, true); }));
   for (const l of [...list]) { const s = SWAPS.find((e) => e.from === l.text); if (s) list.push({ ...l, id: `${l.id}-mild`, text: s.to }); } // outside winter
+  for (const l of list) { const say = phonetic(l.text); if (say !== l.text) l.say = say; } // callsigns are spelled
   return list;
 }
 
