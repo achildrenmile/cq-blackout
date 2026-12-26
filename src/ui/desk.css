@@ -6,7 +6,7 @@
 .cq-ui [data-desk=receiver] .line { grid-area: line; margin: 12px 0; min-height: 0; } .cq-ui [data-desk=receiver] .choices { grid-area: pick; }
 .cq-ui .set { --dev: #7db4ee; }
 .cq-ui .waterfall { grid-area: fall; height: 100%; border-radius: 6px 6px 0 0; cursor: crosshair; touch-action: none; pointer-events: auto; }
-.cq-ui .face { grid-area: face; background: #0c0f10; border-radius: 0 0 6px 6px; padding: 10px 14px 12px; display: grid; gap: 4px; }
+.cq-ui .face { grid-area: face; grid-template-columns: minmax(0, 1fr); background: #0c0f10; border-radius: 0 0 6px 6px; padding: 10px 14px 12px; display: grid; gap: 4px; }
 .cq-ui .readout { display: flex; align-items: center; gap: 14px; font-size: 14px; color: var(--muted); } .cq-ui .mode { line-height: 1.2; white-space: nowrap; } .cq-ui .mode b { display: block; color: #7db4ee; }
 .cq-ui .freq { font: 700 46px/1 'CQ Schild', system-ui, sans-serif; letter-spacing: .02em; color: #f2fbff; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cq-ui .level { flex: 1; display: flex; gap: 3px; align-items: flex-end; justify-content: flex-end; height: 24px; } .cq-ui .level i { width: 8px; height: 14px; border-radius: 1px; background: #28323699; } .cq-ui .level i.on { background: #7db4ee; } .cq-ui .level i:nth-child(n+10) { height: 20px; }
@@ -34,7 +34,7 @@
 
 @media (max-width: 640px) { /* upright: the knob lies under the thumb */
   .cq-ui .dialog[data-desk=receiver] .box { grid-template: 'head' auto 'fall' 150px 'face' auto 'line' auto 'dial' auto 'pick' auto / minmax(0, 1fr); padding: 10px 12px 12px; }
-  .cq-ui [data-desk=receiver] .line { font-size: 16px; margin: 10px 0; } .cq-ui .freq { font-size: 36px; } .cq-ui .level i { width: 5px; } .cq-ui .level { gap: 2px; }
+  .cq-ui [data-desk=receiver] .line { font-size: 16px; margin: 10px 0; } .cq-ui .freq { font-size: 36px; } .cq-ui .level i { width: auto; flex: 0 1 5px; min-width: 2px; } .cq-ui .level { gap: 2px; min-width: 0; } .cq-ui .readout { gap: 10px; } .cq-ui .freq { font-size: 34px; }
   .cq-ui .dial { grid-template: 'a k b' auto / 1fr 190px 1fr; align-items: center; margin-bottom: 12px; } .cq-ui .dial .nudge { height: 64px; }
   .cq-ui .tx .level { display: none; } .cq-ui .tx .on-air { margin-left: auto; } .cq-ui .set.clear .vfo { width: 120px; } .cq-ui .tape { height: 150px; font-size: 16px; } .cq-ui .screen { padding: 8px 10px 10px; }
 }
