@@ -125,7 +125,7 @@ export function createSuspense(host) {
   function darken(restored = false) {
     const s = S(); if (!restored && (s.dark || !api.light?.())) { if (!s.dark) s.dark = 'none'; return; }
     s.dark = 'on'; calm = 0; bus.emit('light:out', { restored });
-    if (!restored) say([{ speaker: GERTI, text: ASIDES.dark, states: ['arrival'], signal: true }, { speaker: 'Jakob, über Funk', text: NIGHT.dark, states: ['arrival'], keep: true }]);
+    if (!restored) say([{ speaker: GERTI, text: ASIDES.dark, states: ['arrival'], when: () => S().dark === 'on', signal: true }, { speaker: 'Jakob, über Funk', text: NIGHT.dark, states: ['arrival'], when: () => S().dark === 'on', keep: true }]);
     host.objective();
   }
   function lit() { const s = S(); if (s.dark !== 'on') return; s.dark = 'done'; calm = CALM; say([{ speaker: 'Jakob, über Funk', text: NIGHT.light, states: ['arrival'] }]); host.objective(); }

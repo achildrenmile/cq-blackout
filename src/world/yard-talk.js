@@ -5,7 +5,7 @@ export const YARD = {
   police1: { name: 'Polizistin', sex: 'f', figure: 'police', first: 'Die Ampeln sind aus. Ein Kollege regelt vorn die Kreuzung.', way: 'Die Zufahrt halt ich frei. Wenn wer kommt, soll er gleich herein können.', dark: 'Ruhig bleiben. Ich leucht den Leuten den Weg.', end: 'Zufahrt ist frei. Die Rettung kann kommen.' },
   f1: { name: 'Nachbar', sex: 'm', figure: 'man3', first: 'Ich bin zu Fuß gekommen. Daheim ist es stockfinster.', way: 'Hört man schon was von drüben, über dem Berg?', dark: 'Uh. Jetzt ist es wirklich finster.', end: 'Und das alles ohne Telefon. Respekt.' },
   f2: { name: 'Nachbarin', sex: 'f', figure: 'woman2', first: 'Bei uns im Haus haben alle die Türen offen. So viel geredet haben wir schon lang nicht.', way: 'Die Frau Moser hat vorhin geweint. Jetzt wartet sie auf dich.', dark: 'Nehmt euch bei der Hand, bis das Licht wieder geht.', end: 'Schau, wie die Frau Moser aufatmet.' },
-  f3: { name: 'Alter Herr', sex: 'm', figure: 'man4', first: 'Ich hab ein Radio mit Batterien. Sie sagen, es kann länger dauern.', way: 'Früher hab ich auch gefunkt. Die Höhe macht es, glaub mir.', dark: 'Das hört man gleich: Der Motor steht.', end: 'So ein kleiner Kasten am Berg, und die ganze Stadt redet wieder.' },
+  f3: { name: 'Mann am Feuer', sex: 'm', figure: 'man4', first: 'Ich hab ein Radio mit Batterien. Sie sagen, es kann länger dauern.', way: 'Mein Opa hat gefunkt. Die Höhe macht es, hat er immer gesagt.', dark: 'Das hört man gleich: Der Motor steht.', end: 'So ein kleiner Kasten am Berg, und die ganze Stadt redet wieder.' },
   q1: { name: 'Mann mit Häferl', sex: 'm', figure: 'man1', first: 'Stell dich ruhig an, es ist genug da.', way: 'Mein Bub hat dich losgehen gesehen. Er will jetzt auch ein Funkgerät.', dark: 'Halt mir wer das Häferl, ich hab eine Taschenlampe.', end: 'Darauf trink ich einen Tee.' },
   q2: { name: 'Frau in der Schlange', sex: 'f', figure: 'woman1', first: 'Weißt du, wann der Strom wiederkommt? Weiß keiner, gell?', way: 'Meine Schwester wohnt hinter dem Berg. Kommt da jetzt eine Nachricht hin?', dark: 'Wo ist die Kleine? Ah, da. Komm her zu mir.', end: 'Danke, dass du das machst.' },
   q3: { name: 'Mann in der Schlange', sex: 'm', figure: 'man2', first: 'Kein Netz, kein Internet. Und dann kommt ihr mit den Funkgeräten.', way: 'Wie, das geht ganz ohne Internet?', dark: 'Hat wer Diesel?', end: 'Zeigst mir einmal, wie das geht?' },
@@ -24,7 +24,7 @@ export function createYardTalk({ bus, people, crowd }) {
   bus.on('player:interact', ({ id }) => {
     const who = id?.startsWith('yard:') && YARD[id.slice(5)]; if (!who) return; const n = id.slice(5), p = people.position(n); said.add(key(n));
     if (p && me) { people.face(n, Math.atan2(me.x - p.x, me.z - p.z)); turned.set(n, HOLD); }
-    bus.emit('aside:say', { lines: [{ speaker: who.name, text: who[phaseOf(state, dark)], quiet: true }] });
+    bus.emit('aside:say', { lines: [{ speaker: who.name, text: who[phaseOf(state, dark)], quiet: true, now: true }] });
   });
   return {
     /** The nearest one in view who has something to say that has not been heard yet. */
