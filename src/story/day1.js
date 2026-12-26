@@ -351,7 +351,7 @@ export function createDay1(api) {
     log(NAMES.player, NAMES.leitstelle, messageText(id), 'bestätigt');
     radio(heardBy() === 'ham' ? `Leitstelle: „Meldung angenommen, ${time}.“` : centre(`Meldung angenommen, ${time}.`) + (written ? ' Zugestellt, genau wie geschrieben.' : ''));
     if (back) { after(T.back, 'comeBack'); objective(); return; }
-    if (written && !s.exact) { s.exact = true; bus.emit('aside:say', { lines: [{ speaker: 'Gerti, über Funk', text: ASIDES['mesh-exact'], states: ['dispatch'], keep: true }] }); }
+    if (written && !s.exact) { s.exact = true; bus.emit('aside:say', { lines: [{ speaker: 'Gerti, über Funk', text: ASIDES['mesh-exact'], states: ['dispatch', 'arrival'], keep: true }] }); }
     bus.emit('help:dispatched', { requestId: id });
     // Got through without the hill: the node still goes up, for everybody else.
     s.forAll ||= id === 'insulin' && s.state === 'send1' && !s.linked;
