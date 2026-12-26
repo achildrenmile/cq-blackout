@@ -14,18 +14,18 @@
   "heard": "Funkbrücke 7 von Funkbrücke 1. Servus, hörst mich? Ich bin die Gerti."
  },
  "intro-1": {
-  "text": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.",
-  "spoken": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.",
+  "text": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Und jetzt gehen auch Telefon und Internet nicht mehr.",
+  "spoken": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Und jetzt gehen auch Telefon und Internet nicht mehr.",
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "pitch": 221,
-  "low": 0.0,
+  "pitch": 222,
+  "low": 0.018,
   "timbre": {
-   "woman": 0.89,
-   "same": 0.76
+   "woman": 0.88,
+   "same": 0.72
   },
-  "heard": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch."
+  "heard": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Und jetzt gehen auch Telefon und Internet nicht mehr."
  },
  "introNervous-0": {
   "text": "War ich beim ersten Mal auch. Eins nach dem andern: zuhören, aufschreiben, weitersagen.",
@@ -126,18 +126,18 @@
   "heard": "Erst anrufen, dann auf Antwort warten, dann die Meldung. Sie lesen dir alles zurück und du passt auf, ob es stimmt."
  },
  "composed-2": {
-  "text": "Und am Funk hört jeder mit. Sag nur, was die Leitstelle wirklich braucht.",
-  "spoken": "Und am Funk hört jeder mit. Sag nur, was die Leitstelle wirklich braucht.",
+  "text": "Und am Funk hört jeder mit. Was die Hilfe zum Finden braucht, muss sein. Alles andere lass weg.",
+  "spoken": "Und am Funk hört jeder mit. Was die Hilfe zum Finden braucht, muss sein. Alles andere lass weg.",
   "voice": "gerti",
   "engine": "qwen",
-  "seed": 1,
-  "pitch": 208,
+  "seed": 2,
+  "pitch": 222,
   "low": 0.0,
   "timbre": {
-   "woman": 0.79,
-   "same": 0.64
+   "woman": 0.82,
+   "same": 0.66
   },
-  "heard": "Und am Funk hört jeder mit. Sag nur, was die Leitstelle wirklich braucht."
+  "heard": "Und am Funk hört jeder mit. Was die Hilfe zum Finden braucht, muss sein. Alles andere lass weg."
  },
  "advice-0": {
   "text": "Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Föhrenkogel dazwischen.",
@@ -182,18 +182,18 @@
   "heard": "Im Leuchtturm steht eine Box mit Antenne und Stativ, ein Mesh-Note. Der gibt Textnachrichten weiter."
  },
  "advice-3": {
-  "text": "Nimm ihn mit und stell ihn oben auf den Föhrenkogel.",
-  "spoken": "Nimm ihn mit und stell ihn oben auf den Föhrenkogel.",
+  "text": "Nimm ihn mit und stell ihn oben auf den Föhrenkogel. Und bleib am Funk, damit ich immer weiß, wo du bist.",
+  "spoken": "Nimm ihn mit und stell ihn oben auf den Föhrenkogel. Und bleib am Funk, damit ich immer weiß, wo du bist.",
   "voice": "gerti",
   "engine": "qwen",
-  "seed": 2,
-  "pitch": 239,
+  "seed": 3,
+  "pitch": 213,
   "low": 0.0,
   "timbre": {
-   "woman": 0.76,
-   "same": 0.62
+   "woman": 0.91,
+   "same": 0.65
   },
-  "heard": "Nimm ihn mit und stell ihn oben auf den Föhrenkogel."
+  "heard": "Nimm ihn mit und stell ihn oben auf den Föhrenkogel. Und bleib am Funk, damit ich immer weiß, wo du bist."
  },
  "adviceWhy-0": {
   "text": "Weil man von oben auf beide Seiten sieht. Rufen könntest von dort auch selber. Aber der Node bleibt stehen, wenn du wieder herunten bist.",
@@ -768,16 +768,16 @@
  },
  "dispatchFarm-1": {
   "text": "Sagen Sie Herrn Lackner bitte: Zuerst den Notstrom-Umschalter umlegen, dann erst anstecken. Hat er keinen, wartet er auf den Elektriker.",
-  "spoken": "Sagen Sie Herrn Lackner bitte: Zuerst den Notstrom-Umschalter umlegen, dann erst anstecken. Hat er keinen, wartet er auf den Elektriker.",
+  "spoken": "Sagen Sie Herrn Lakner bitte: Zuerst den Notstrom-Umschalter umlegen, dann erst anstecken. Hat er keinen, wartet er auf den Elektriker.",
   "voice": "leitstelle",
   "engine": "pocket",
   "seed": 1,
-  "pitch": 98,
-  "low": 0.967,
+  "pitch": 101,
+  "low": 0.977,
   "timbre": {
-   "woman": -1.2
+   "woman": -1.18
   },
-  "heard": "Sagen Sie Herrn Leckner bitte, zuerst den Notstromumschalter umlegen, dann erst anstecken. Hat er keinen, wartet er auf den Elektriker."
+  "heard": "Sagen Sie Herrn Lackner bitte, zuerst den Notstromumschalter umlegen, dann erst anstecken. Hat er keinen, wartet er auf den Elektriker."
  },
  "power-0": {
   "text": "Einen vollen Akku hab ich noch, bis das Aggregat wieder läuft. Häng ich ihn an den Funktisch oder an die Lampe im Saal?",
@@ -1053,6 +1053,20 @@
    "same": 0.71
   },
   "heard": "»Hast das gehört? Da ruft wer. Ich verstehe kein Wort. Vielleicht hörst ihn von oben besser.«"
+ },
+ "cry-again": {
+  "text": "Da ist er wieder, der Mann! Bei mir kracht es nur. Du stehst besser, such dir die Stelle, wo er klar wird.",
+  "spoken": "Da ist er wieder, der Mann! Bei mir kracht es nur. Du stehst besser, such dir die Stelle, wo er klar wird.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 250,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.76,
+   "same": 0.76
+  },
+  "heard": "Da ist er wieder, der Mann. Bei mir kracht es nur. Du stehst besser, such dir die Stelle, wo er klar wird."
  },
  "wind": {
   "text": "Der Wind frischt auf. Schau, dass du das Stativ gut festmachst.",
@@ -1339,6 +1353,20 @@
    "same": 0.85
   },
   "low": 0.048
+ },
+ "news-insulin": {
+  "text": "Der Bub von der Nachbarin ist grad da gewesen. Der Herr Moser ist müde und hat großen Durst. Das muss die Leitstelle wissen. Sobald der Node läuft, geb ich es weiter.",
+  "spoken": "Der Bub von der Nachbarin ist grad da gewesen. Der Herr Moser ist müde und hat großen Durst. Das muss die Leitstelle wissen. Sobald der Nowd läuft, geb ich es weiter.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 229,
+  "low": 0.009,
+  "timbre": {
+   "woman": 0.91,
+   "same": 0.76
+  },
+  "heard": "Der Bub von der Nachbarin ist gerade da gewesen. Der Herr Moser ist müde und hat großen Durst. Das muss die Leitstelle wissen. Sobald der Naut läuft, gebe ich es weiter."
  },
  "slow-insulin": {
   "text": "Der Rettungswagen braucht länger. Überall stehen Autos, und keine Ampel geht.",
@@ -1668,6 +1696,34 @@
    "same": 0.73
   },
   "heard": "Ich bin da. Geh nur weiter hinauf, mit jedem Meter wirst du klarer."
+ },
+ "hail-cry": {
+  "text": "Den Mann hab ich auch gehört, aber ganz zerhackt. Oben am Föhrenkogel verstehst ihn sicher besser.",
+  "spoken": "Den Mann hab ich auch gehört, aber ganz zerhackt. Oben am Föhrenkogel verstehst ihn sicher besser.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 213,
+  "low": 0.006,
+  "timbre": {
+   "woman": 1.15,
+   "same": 0.7
+  },
+  "heard": "Den Mann habe ich auch gehört, aber ganz zerhackt. Oben am Föhrenkogel verstehst ihn sicher besser."
+ },
+ "hail-place": {
+  "text": "Such dir eine Stelle, wo es auf beide Seiten gut geht. Und mach alles ordentlich fest, da oben geht ein Wind.",
+  "spoken": "Such dir eine Stelle, wo es auf beide Seiten gut geht. Und mach alles ordentlich fest, da oben geht ein Wind.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 216,
+  "low": 0.021,
+  "timbre": {
+   "woman": 0.68,
+   "same": 0.63
+  },
+  "heard": "Such dir eine Stelle, wo es auf beide Seiten gut geht. Und mach alles ordentlich fest, da oben geht ein Wind."
  },
  "hail-lost": {
   "text": "Geh ein paar Schritte, dorthin, wo weniger im Weg steht. Am Funk machen ein paar Meter viel aus.",
