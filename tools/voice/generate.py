@@ -3,14 +3,14 @@
 python tools/voice/generate.py [--engine pocket|qwen] [--only id,id] [--voice gerti] [--force] [--takes 4]
 
 Only new or changed lines are generated. Each take is transcribed with Whisper; the first take without
-an error wins, otherwise the best one. tools/voice/README.md explains the setup.
+a word error, in the right pitch, on the right side of timbre.py and without low or creaky parts wins, otherwise the best one. tools/voice/README.md explains the setup.
 """
 import argparse, json, re, subprocess, sys, tempfile, time
 from pathlib import Path
 import numpy as np
 import soundfile as sf
 sys.path.insert(0, str(Path(__file__).parent))
-import hear, pitch
+import hear, pitch, timbre
 
 HERE = Path(__file__).parent; ROOT = HERE.parents[1]; OUT = ROOT / 'public/voice'
 MANIFEST = HERE / 'manifest.json'
@@ -37,14 +37,16 @@ class Qwen:
     def __init__(self):
         import torch
         from qwen_tts import Qwen3TTSModel
-        self.model = Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-0.6B-Base', device_map='cpu', dtype=torch.float32); self.rate = 24000; self.prompts = {}
+        self.model = Qwen3TTSModel.from_pretrained(hear.local('Qwen/Qwen3-TTS-12Hz-0.6B-Base'), device_map='cpu', dtype=torch.float32); self.rate = 24000; self.prompts = {}
         self.voices = json.loads((HERE / 'voices.json').read_text())
-    def speak(self, voice, text, seed):
+    def speak(self, voice, text, seed): return self.speak_all(voice, [text], seed)[0]
+    def speak_all(self, voice, texts, seed):
+        """Several lines of one voice at once: the model is slowed down by memory, four take much less than four times as long as one."""
         import torch
         torch.manual_seed(seed)
         if voice not in self.prompts: self.prompts[voice] = self.model.create_voice_clone_prompt(ref_audio=str(HERE / 'voices' / f'{voice}.wav'), ref_text=self.voices[voice]['text'])
-        wav, self.rate = self.model.generate_voice_clone(text=text, language='German', voice_clone_prompt=self.prompts[voice], max_new_tokens=12 * 16)
-        return wav[0]
+        wavs, self.rate = self.model.generate_voice_clone(text=texts, language=['German'] * len(texts), voice_clone_prompt=self.prompts[voice] * len(texts), max_new_tokens=12 * 16)
+        return wavs
 
 def trim(a, rate, floor=0.01, pad=0.06):
     n = int(rate * 0.02); level = np.array([np.sqrt((a[i:i + n] ** 2).mean()) for i in range(0, len(a) - n, n)])
@@ -61,7 +63,7 @@ def encode(a, rate, target, tempo=1):
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', f'{base},volume={gain:.2f}dB,alimiter=limit=0.89:level=0', '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '48k', '-map_metadata', '-1', target], check=True)
 
 def main():
-    p = argparse.ArgumentParser(); p.add_argument('--engine', default='pocket', choices=['pocket', 'qwen'], help='speaks only the voices of this engine: qwen those in voices.json, pocket the others'); p.add_argument('--only', default=''); p.add_argument('--voice', default=''); p.add_argument('--force', action='store_true'); p.add_argument('--takes', type=int, default=4); p.add_argument('--quick', action='store_true', help='one take, not checked'); p.add_argument('--seed', type=int, default=1)
+    p = argparse.ArgumentParser(); p.add_argument('--engine', default='pocket', choices=['pocket', 'qwen'], help='speaks only the voices of this engine: qwen those in voices.json, pocket the others'); p.add_argument('--only', default=''); p.add_argument('--voice', default=''); p.add_argument('--force', action='store_true'); p.add_argument('--takes', type=int, default=4); p.add_argument('--quick', action='store_true', help='one take, not checked'); p.add_argument('--seed', type=int, default=1); p.add_argument('--batch', type=int, default=4, help='qwen: lines spoken at once in the first take')
     o = p.parse_args(); OUT.mkdir(parents=True, exist_ok=True)
     lines = json.loads(subprocess.run(['node', str(HERE / 'lines.mjs')], capture_output=True, text=True, check=True).stdout)
     done = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
@@ -69,26 +71,37 @@ def main():
     for f in OUT.glob('*.mp3'):
         if f.stem not in ids: f.unlink()
     only = set(filter(None, o.only.split(','))); engine = None; native = json.loads((HERE / 'voices.json').read_text())
+    todo = []
     for l in lines:
         want = {'text': l['text'], 'spoken': spoken(l.get('say', l['text'])), 'voice': l['voice'], 'engine': o.engine}; have = done.get(l['id'], {})
         if (l['voice'] in native) != (o.engine == 'qwen'): continue
         if (only and l['id'] not in only) or (o.voice and l['voice'] not in o.voice.split(',')): continue
         if not o.force and (OUT / f"{l['id']}.mp3").exists() and all(have.get(k) == v for k, v in want.items()): continue
+        todo.append((l, want))
+    todo.sort(key=lambda e: (e[0]['voice'], len(e[1]['spoken'])))  # lines of one length wait for each other the least
+    first = {}
+    for i, (l, want) in enumerate(todo):
         engine = engine or dict(pocket=Pocket, qwen=Qwen)[o.engine](); best = None; t = time.time()
         for seed in range(o.seed, o.seed + (1 if o.quick else o.takes)):
-            a = trim(np.asarray(engine.speak(l['voice'], want['spoken'], seed), dtype=np.float32), engine.rate)
+            if seed == o.seed and o.engine == 'qwen' and l['id'] not in first:
+                group = [e for e in todo[i:i + o.batch] if e[0]['voice'] == l['voice']]; first.update(zip([e[0]['id'] for e in group], engine.speak_all(l['voice'], [e[1]['spoken'] for e in group], seed)))
+            a = trim(np.asarray(first.pop(l['id']) if seed == o.seed and l['id'] in first else engine.speak(l['voice'], want['spoken'], seed), dtype=np.float32), engine.rate)
             heard = l.get('say', l['text'])
             if not o.quick:
                 with tempfile.NamedTemporaryFile(suffix='.wav') as f: sf.write(f.name, a, engine.rate); heard = hear.hear_all([f.name])[0]
             ref, hyp = hear.norm(l.get('say', l['text'])), hear.norm(heard); errors = hear.dist(ref, hyp); pace = len(l.get('say', l['text'])) / (len(a) / engine.rate)
             score = errors + (5 if not 7 < pace < 21 else 0)  # a take that drags or races is a failed one
-            hz = pitch.pitch(a[::1] if engine.rate == 16000 else np.interp(np.arange(0, len(a), engine.rate / 16000), np.arange(len(a)), a)); score += 0 if l['range'][0] <= hz <= l['range'][1] else 20  # a woman must not sound like a man
-            if best is None or score < best[0]: best = (score, a, seed, heard, errors, pace)
+            x = a if engine.rate == 16000 else np.interp(np.arange(0, len(a), engine.rate / 16000), np.arange(len(a)), a).astype(np.float32)
+            hz = pitch.pitch(x); score += 0 if l['range'][0] <= hz <= l['range'][1] else 20
+            female = l['range'][0] > 165; woman, same = timbre.judge(x, l['voice'])  # pitch alone is not enough: a high voice with a dark throat is heard as a man on the radio
+            wrong = [n for n, bad in dict(side=(woman if female else -woman) < timbre.SIDE, stranger=same is not None and same < timbre.SAME + .02, low=female and pitch.low(x) > .05).items() if bad]
+            score += 20 * ('side' in wrong) + 3 * ('stranger' in wrong) + 3 * ('low' in wrong)
+            if best is None or score < best[0]: best = (score, a, seed, heard, errors, pace, wrong)
             if score == 0: break
         tempo = min(1, max(0.88, 17 / best[5]))  # fast takes are slowed down a little, listeners are about 12
         encode(best[1], engine.rate, str(OUT / f"{l['id']}.mp3"), tempo)
-        done[l['id']] = {**want, 'seed': best[2], 'pitch': pitch.of(OUT / f"{l['id']}.mp3"), **({} if o.quick else {'heard': best[3]})}
+        done[l['id']] = {**want, 'seed': best[2], **pitch.of(OUT / f"{l['id']}.mp3"), 'timbre': timbre.of(OUT / f"{l['id']}.mp3", l['voice']), **({} if o.quick else {'heard': best[3]})}
         MANIFEST.write_text(json.dumps({l['id']: done[l['id']] for l in lines if l['id'] in done}, ensure_ascii=False, indent=1) + '\n')
-        print(f"{l['id']:22} errors {best[4]} pace {best[5]:.0f} take {best[2]} {time.time() - t:.0f}s {best[3] if best[4] else ''}", flush=True)
+        print(f"{l['id']:22} errors {best[4]} pace {best[5]:.0f} take {best[2]} {time.time() - t:.0f}s {best[3] if best[4] else ''} {' '.join(best[6])}", flush=True)
 
 if __name__ == '__main__': main()

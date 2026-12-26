@@ -11,7 +11,21 @@ uv pip install -p ~/.cache/cq-voice/small/bin/python --torch-backend cpu pocket-
 ```
 
 - Gerti, Frau Moser and Mitzi: `generate.py --engine qwen` in an environment with `qwen-tts` (about 90 seconds per line on the processor). `voices/*.wav` are the invented voices they copy, made by `design.py` from `voices.json`.
-- `pitch.py`: every voice has a gender in `src/audio/voice-lines.js`; takes in the wrong pitch are thrown away and `npm test` fails on them.
+- `pitch.py`: median pitch and share of low or creaky frames. Every voice has a gender in `src/audio/voice-lines.js`; takes in the wrong pitch are thrown away and `npm test` fails on them.
+- `timbre.py`: pitch is not enough. The first Gerti spoke at 250 Hz and was still heard as a man, because the radio takes the fundamental away and her throat was a dark one. This one measures the recording through the radio filter of the game and compares the speaker with the men and women of the game (`woman` from -1 to 1, women need 0.3, men -0.3), and with `voices/<name>.wav` (`same`, at least 0.6). `timbre.py a.wav b.wav` compares candidates for a new voice, with pitch, formants and the nearest known voices. A number is no ear: let a person listen before a new voice goes out.
 - `spoken.json`: how a word is written for the model when it would mispronounce it. The text on screen stays as it is.
 - `manifest.json`: text, spoken form, take and what Whisper understood, per line.
 - Faster check with whisper.cpp: set `WHISPER_CLI`, `WHISPER_MODEL` and, if needed, `WHISPER_ARGS="-dev 1"` (graphics card).
+
+## One new line for Gerti
+
+Write the text in the story, then, with `~/.cache/cq-voice/env.sh` loaded (Whisper on the graphics card):
+
+```sh
+source ~/.cache/cq-voice/env.sh; export HF_HUB_OFFLINE=1
+nice ~/.cache/cq-voice/qwen/bin/python tools/voice/generate.py --engine qwen --voice gerti                    # all of hers that are new or changed
+nice ~/.cache/cq-voice/qwen/bin/python tools/voice/generate.py --engine qwen --only advice-0 --force --seed 11 --takes 6   # one line once more, other takes
+npm test
+```
+
+It copies `voices/gerti.wav`, so she stays the same person. After the take the script prints `side` (sounds like a man), `stranger` (not like her) or `low` (creaky) if even the best take has that fault; then try other seeds. Run it only on a branch that has all texts: files without a line are removed. Never record her with another reference, and make `voices/gerti.wav` anew only together with all her lines.
