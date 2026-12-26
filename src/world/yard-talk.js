@@ -18,13 +18,14 @@ export function phaseOf(state, dark) { return dark ? 'dark' : state === 'arrival
 
 /** crowd: { id: facing at rest }, people from people.js */
 export function createYardTalk({ bus, people, crowd }) {
-  const turned = new Map(), said = new Set(); let dark = false, state = 'intro', me = null;
+  const turned = new Map(), said = new Set(); let own = {}; bus.on('story:cast', ({ first }) => { own = first.yard ?? {}; }); // f2 talks about whoever waits today
+  let dark = false, state = 'intro', me = null;
   bus.on('light:out', () => { dark = true; }); for (const t of ['light:on', 'log:reset', 'ui:restart', 'closing:start']) bus.on(t, () => { dark = false; if (t !== 'light:on') said.clear(); });
   const key = (id) => `${id} ${phaseOf(state, dark)}`;
   bus.on('player:interact', ({ id }) => {
     const who = id?.startsWith('yard:') && YARD[id.slice(5)]; if (!who) return; const n = id.slice(5), p = people.position(n); said.add(key(n));
     if (p && me) { people.face(n, Math.atan2(me.x - p.x, me.z - p.z)); turned.set(n, HOLD); }
-    bus.emit('aside:say', { lines: [{ speaker: who.name, text: who[phaseOf(state, dark)], quiet: true, now: true }] });
+    bus.emit('aside:say', { lines: [{ speaker: who.name, text: (n === 'f2' && own[phaseOf(state, dark)]) || who[phaseOf(state, dark)], quiet: true, now: true }] });
   });
   return {
     /** The nearest one in view who has something to say that has not been heard yet. */

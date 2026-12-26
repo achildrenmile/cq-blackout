@@ -43,6 +43,7 @@ import { voiceLines } from './audio/voice-lines.js';
 import * as day1 from './story/day1-content.js';
 import { TALK, DOORS } from './world/talk.js';
 import { createDay1 } from './story/day1.js';
+import { draw, versions } from './story/draw.js';
 import { CONTACTS } from './story/station.js';
 import { createMusic } from './audio/music.js';
 import { createIncidents } from './story/incidents.js';
@@ -140,8 +141,15 @@ async function boot() {
     return { m: Math.hypot(me.x - to.x, me.z - to.z), q: r?.ok ? r.weakest?.quality ?? null : null, line: r?.ok ? r.path.map((id) => spot(net.getNode(id))) : [spot(me), spot(to)] };
   } });
   weatherNow = () => ({ label: weather.label, temperature: weather.temperature });
+  // First the evening that teaches best, then always other emergencies. ?cases=oxygen,farm,... and ?vary=1 are for tests.
+  function nextDraw() {
+    const wish = params.get('cases')?.split(',').filter((id) => day1.REQUESTS[id]);
+    return wish?.length === 3 ? { cases: wish, vary: Object.fromEntries(wish.map((id) => [id, versions(id, climate.season).includes(+params.get('vary')) ? +params.get('vary') : 0])) }
+      : draw({ season: climate.season, first: !progress.rounds && !progress.seen.missions.length, seen: progress.seen.missions, last: store.get('draw'), random: createRng(crypto.getRandomValues(new Uint32Array(1))[0]) });
+  }
+  bus.on('end', ({ summary }) => store.set('draw', { cases: summary.cases, vary: summary.vary })); // only what was played to its end counts
   const story = createDay1({ bus, operator: () => operator, places: spots, spot: (id) => { const m = id === 'generator' ? site.generator : scenery.moser(); return m && { x: m.x, z: m.z }; }, sees: () => (dist(site.front) < 90 || dist(PLACES.kogel) < 40) && site.inside < 0.3 && /* also from the hill: the one light goes out */ ((site.front.x - player.pos.x) * -Math.sin(player.yaw) + (site.front.z - player.pos.z) * -Math.cos(player.yaw)) > 0.75 * dist(site.front), playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: raised?.yaw ?? (dist(PLACES.kogel) < 20 ? viewYaw(player.pos) : player.yaw) }), hasFocus: () => !!focus(), blocked: () => ui.blocked || moving,
-    survey: () => lookout.survey(player.pos), bestSpot: () => lookout.spot(), signal: (id, late) => hearing.quality(id, late), clearer: (id, late) => hearing.clearer(id, late), light: () => true, busy: () => ui.blocked || moving || asides.busy || !!moments.now || moments.soon, route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
+    survey: () => lookout.survey(player.pos), bestSpot: () => lookout.spot(), signal: (id, late) => hearing.quality(id, late), clearer: (id, late) => hearing.clearer(id, late), light: () => true, draw: nextDraw, busy: () => ui.blocked || moving || asides.busy || !!moments.now || moments.soon, route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
   const sound = createRadioSound(bus, audio);
   const voice = createVoice(bus, audio, { lines: LINES }); createReceiverSound(bus, audio, voice);
   const asides = createAsides({ bus, say: (text, quality) => voice.line(text, { quality }), speaking: () => audio.speaking, blocked: () => ui.blocked || moving, state: () => story.state });
@@ -169,6 +177,8 @@ async function boot() {
   bus.on('node:step', ({ step }) => { if (step === 'stand' || step === 'mast') audio.node('lock'); if (step === 'on') audio.node('on'); });
   bus.on('siren', () => music.far());
   bus.on('wind', () => weather.burst({ label: 'Auffrischender Wind', air: { wind: 0.7 }, over: 14 }, 90));
+  let lamp = false; bus.on('light:battery', ({ what }) => { lamp = what === 'lamp'; }); // the last battery burns in the hall
+  for (const t of ['light:on', 'log:reset', 'closing:start']) bus.on(t, () => { lamp = false; });
   bus.on('light:out', ({ restored }) => { incidents.reset(); outage.start('fuel', { seconds: 110, restored }); });
   bus.on('seek', (d) => { const was = seek; seek = d; if (d?.kind === 'voice' && !was) plead = d.said; if (was?.kind === 'voice' && !d) { audio.squelch(); voice.stop(); } if (d?.kind === 'voice' && d.said !== plead) { plead = d.said; voice.line(d.said, { quality: d.quality }); } });
   bus.on('work', (d) => { if (!work?.held && d?.held) slideIn = 0; work = d; });
@@ -198,7 +208,7 @@ async function boot() {
     const m = scenery.moser(), own = scenery.focus(player.pos, player.yaw);
     const seen = (p) => { const d = dist(p) || 1; return ((p.x - player.pos.x) * -Math.sin(player.yaw) + (p.z - player.pos.z) * -Math.cos(player.yaw)) / d; };
     const reach = m && dist(m) < 3.4 && (dist(m) < 0.8 || seen(m) > 0.3) && (scenery.life.outside() ? site.inside < 0.5 : site.inside > 0.5 && (!own || seen(m) > 0.9)); // not through the wall, and indoors the thing in view comes first
-    if (reach && !['intro', 'done'].includes(story.state) && !(story.state === 'arrival' && story.told)) return ['moser', story.state === 'arrival' ? 'Frau Moser Bescheid geben' : 'Mit Frau Moser sprechen'];
+    if (reach && !['intro', 'done'].includes(story.state) && !(story.state === 'arrival' && story.told)) return ['moser', story.goal.prompts[story.state === 'arrival' && story.known ? 1 : 0]];
     if (moments.offer && dist(stage.at(moments.now)) < 9) return ['moment', moments.offer];
     if (raised || (!nodeUp && dist(PLACES.kogel) < 12.5)) { const w = story.work; if (w) return ['kogel', w]; if (raised && dist(raised) < 6) return null; }
     if (!own && fallen.at && dist(fallen.at) < 3.2 && seen(fallen.at) > 0.4) return ['branch', 'Ast wegziehen'];
@@ -282,7 +292,7 @@ async function boot() {
     else if (!playing) { player.update(0); opening.behindTitle(Math.min(0.1, raw), ui.titlePage); }
     if (closing.active) { player.update(0); ui.cinema.hold(closing.playing && audio.asleep); closing.update(closing.playing && audio.asleep ? 0 : Math.min(0.25, raw)); }
     else if (playing && !paused) {
-      talk.update(moving ? 0 : dt); for (let left = dt; left > 0; left -= 0.05) player.update(moving ? 0 : Math.min(left, 0.05)); if (!ui.blocked || story.state !== 'done') story.update(moving ? 0 : dt); sense(); findWay(dt); if (!moving) incidents.update(dt, story.state); fallen.update(dt); outage.update(dt, dist(site.front) < 60); pulse(dt); site.setPower(outage.level * wayside(moving ? 0 : dt));
+      talk.update(moving ? 0 : dt); for (let left = dt; left > 0; left -= 0.05) player.update(moving ? 0 : Math.min(left, 0.05)); if (!ui.blocked || story.state !== 'done') story.update(moving ? 0 : dt); sense(); findWay(dt); if (!moving) incidents.update(dt, story.state); fallen.update(dt); outage.update(dt, dist(site.front) < 60); pulse(dt); site.setPower(outage.level * wayside(moving ? 0 : dt), outage.on && lamp ? 0.24 : 0);
       if ((saveIn -= dt) < 0) { saveIn = 5; save(); }
     }
     if (!paused) weather.update(dt, playing); showTemp(); scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos);

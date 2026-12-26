@@ -28,6 +28,7 @@ export function endPage(summary, next, act) {
       h('div', { class: 'scroll' },
         h('ul', { class: 'figures' }, figures.map(([n, text], i) => h('li', {}, h('b', {}, n), h('span', {}, text, i === 2 && names.length > 0 && h('small', {}, names.join(', ')))))),
         h('ul', { class: 'done' }, summary.lines.map((l) => h('li', {}, l))),
+        summary.decisions?.length > 0 && h('h3', {}, 'So hast du entschieden'), summary.decisions?.length > 0 && h('ul', { class: 'done decided' }, summary.decisions.map((l) => h('li', {}, l))),
         h('p', {}, found),
         h('h3', {}, 'Das weißt du jetzt'), h('ul', { class: 'learned' }, summary.learned.map((l) => h('li', {}, l)))),
       h('div', { class: 'ways' },
@@ -38,7 +39,7 @@ export function endPage(summary, next, act) {
         next.untried.length > 0 && h('div', { class: 'untried' }, h('h3', {}, 'Das kennst du noch nicht'), h('dl', {}, next.untried.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]))),
         act.collection && h('p', { class: 'small' }, h('button', { type: 'button', class: 'link', onclick: act.collection }, TEXT.collectionOpen)),
         h('div', { class: 'untried' }, h('h3', {}, 'Selber funken'), h('ul', { class: 'learned' }, HOBBY.map((l) => h('li', {}, l)))),
-        h('p', { class: 'small' }, h('button', { type: 'button', class: 'link', onclick: act.again }, 'Genauso noch einmal'), h('button', { type: 'button', class: 'link', onclick: act.credits }, 'Quellen und Hinweise')))),
+        h('p', { class: 'small' }, h('button', { type: 'button', class: 'link', onclick: act.again }, 'Noch einmal, andere Notfälle'), h('button', { type: 'button', class: 'link', onclick: act.credits }, 'Quellen und Hinweise')))),
     h('footer', {}, h('p', {}, 'Beta: Was war gut, was hakt? ', h('a', { href: ISSUES, target: '_blank', rel: 'noopener' }, 'Schreib es uns')), h('p', {}, 'Im echten Notfall: 112 anrufen. Geht kein Telefon: zum Leuchtturm, zur Feuerwehr oder zur Polizei.')),
   ];
 }

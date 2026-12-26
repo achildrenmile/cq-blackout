@@ -23,7 +23,7 @@ test('what has been played is remembered over rounds and leaves the list', () =>
 test('the next season is a new one, and there is always one', () => {
   const s = store({ progress: { seasons: ['spring', 'winter'] } });
   assert.equal(createProgress(createBus(), s, { season: 'winter' }).nextSeason(), 'summer');
-  const all = store({ progress: { seasons: Object.keys(SEASONS), contacts: Object.keys(CONTACTS), incidents: Object.keys(INCIDENTS), radios: Object.keys(HANDHELD) } }), p = createProgress(createBus(), all, { season: 'autumn' });
+  const all = store({ progress: { seasons: Object.keys(SEASONS), contacts: Object.keys(CONTACTS), incidents: Object.keys(INCIDENTS), radios: Object.keys(HANDHELD), missions: Object.keys(REQUESTS) } }), p = createProgress(createBus(), all, { season: 'autumn' });
   assert.notEqual(p.nextSeason(), 'autumn'); assert.deepEqual(p.untried(), []);
 });
 

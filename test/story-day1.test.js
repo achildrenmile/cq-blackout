@@ -274,7 +274,7 @@ test('odd event order never causes a dead end', () => {
     const snap = g.day.snapshot();
     const h = game({ route: (mode, n, w) => seed % 5 !== 0 && mode === 'mesh' && !!w.node });
     h.day.restore(snap);
-    finish(h);
+    try { finish(h); } catch (e) { const z = h.day.snapshot(); assert.fail(`seed ${seed}: ${e.message} ${JSON.stringify([z.cases, z.req, z.tx, z.timers, z.pick, z.hold, z.call, z.modal, z.queue])}`); }
     assert.deepEqual(h.end.stats.delivered, 3, `seed ${seed}`);
   }
 });
@@ -393,7 +393,7 @@ test('content: options contain the answer, choices lead somewhere, targets exist
       else assert.ok(r.options[f.id].some((o) => o.id === r.answer[f.id]));
     }
   }
-  for (const [id, d] of Object.entries(DIALOGS)) assert.ok(d.hub || d.choices?.length, id);
+  for (const [id, d] of Object.entries(DIALOGS)) assert.ok(d.hub || d.pick || d.choices?.length, id);
   const g = game();
   g.day.start();
   until(g, () => g.day.state === 'climb');

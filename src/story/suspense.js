@@ -1,7 +1,7 @@
 // What makes the evening gripping: the node goes up by hand, a stranger is lost in the noise and won back, the light goes out,
 // other people are on the air, and one number says how tense it is right now. Pure logic like day1.js, no DOM, no three.js.
 // Nothing here can be lost: whoever waits gets help, it only takes longer.
-import { ASIDES, HAIL, NIGHT, REQUESTS, TRAFFIC, TRUCKER } from './day1-content.js';
+import { ASIDES, CHOICES, HAIL, NIGHT, TRAFFIC, TRUCKER } from './day1-content.js';
 import { broken } from './broken.js';
 
 const GERTI = 'Gerti, über Funk';
@@ -21,7 +21,7 @@ const GAP = 9, CHATTER = [70, 130], CALM = 20; // seconds between two beats, bet
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 /**
- * host (day1.js): { bus, api, s() the saved state, after(t, action), dialog(id), objective(), radio(text), enter(state), distanceTo(id), first() id of the first case, placed() the node is up, free() nothing is open }
+ * host (day1.js): { bus, api, s() the saved state, script() the texts of this game, after(t, action), dialog(id), objective(), radio(text), enter(state), distanceTo(id), first() id of the first case, placed() the node is up, free() nothing is open }
  * api, all optional: survey() -> 0..1 how good the place is for the node; bestSpot() -> {x, z};
  *   signal(id, late) -> 0..1 how well 'gerti' or a caller is heard; clearer(id, late) -> {x, z} where he is heard better; light() -> can the light fail
  */
@@ -81,29 +81,29 @@ export function createSuspense(host) {
   }
 
   // ---- the stranger -----------------------------------------------------
-  const caller = (id) => REQUESTS[id].arrives.from;
+  const caller = (id) => host.script().REQUESTS[id].arrives.from;
   function startCall(id) {
-    const s = S(); if (s.call) return;
+    const s = S(); if (s.call) return; const she = host.script().REQUESTS[id].call.she ? '-she' : '';
     s.call = { id, phase: 'first', t: 0, good: 0 }; spot = null; plea = 0;
-    if (s.beats.includes('cry')) say([{ speaker: GERTI, text: ASIDES['cry-again'], states: ['dispatch'] }]);
+    if (s.beats.includes('cry')) say([{ speaker: GERTI, text: host.script().ASIDES[`cry-again${she}`], states: ['dispatch'] }]);
     host.objective();
   }
   /** Choice in the first dialog: in the middle of the answer he is gone. */
   function lose() {
-    const s = S(); if (!s.call) return; const c = REQUESTS[s.call.id].call;
+    const s = S(); if (!s.call) return; const c = host.script().REQUESTS[s.call.id].call;
     Object.assign(s.call, { phase: 'lost', t: 0, good: 0 }); spot = null; plea = -4;
     say([{ speaker: c.stranger, text: `${c.cut} …`, full: c.cut, signal: caller(s.call.id), cut: true }]);
     host.objective();
   }
   function hunt(dt) {
-    const s = S(), { call } = s, c = REQUESTS[call.id].call, late = call.phase === 'lost'; call.t += dt; plea += dt;
+    const s = S(), { call } = s, c = host.script().REQUESTS[call.id].call, late = call.phase === 'lost'; call.t += dt; plea += dt;
     let q = signal(caller(call.id), late); if (call.t > CALL.window) q = Math.max(q, 0.9); // he has found a window himself
     const need = late ? CALL.clear : CALL.first; call.good = Math.max(0, call.good + (q >= need ? dt : -dt * 0.7));
     if (call.t > CALL.point && q < need && !spot) { spot = api.clearer?.(caller(call.id), late) ?? null; if (spot) host.objective(); }
     const list = late ? c.pleas : c.cry, text = call.t > CALL.window ? c.window : list[Math.floor(Math.max(0, plea) / CALL.plea) % list.length];
     if (host.free()) seek({ kind: 'voice', from: caller(call.id), title: c.stranger, quality: q, text: broken(text, q) === '…' ? 'Nur Rauschen. Geh ein paar Schritte, die Balken zeigen dir den Weg.' : `„${broken(text, q)}“`, said: text });
     if (call.good < (late ? CALL.hold : CALL.cry) || !host.free() || s.tx.busy || s.tx.phase !== 'idle') return;
-    seek(null); spot = null; const { dialogs } = REQUESTS[call.id];
+    seek(null); spot = null; const { dialogs } = host.script().REQUESTS[call.id];
     if (late) { call.phase = 'talk'; calm = CALM; host.dialog(dialogs.ask); } else { call.phase = 'met'; host.dialog(dialogs.first); }
     host.objective();
   }
@@ -112,9 +112,9 @@ export function createSuspense(host) {
   /** Small steps of rising stakes while the player climbs. One at a time, never over a meeting. Whoever takes the shortcut hears the most important one. */
   function beats(dt) {
     const s = S(); if ((gap -= dt) > 0 || !host.free() || api.busy?.()) return;
-    const done = s.beats, gone = host.distanceTo('leuchtturm') ?? 0, hill = host.distanceTo('kogel') ?? 999, first = REQUESTS[host.first()], stranger = s.cases.find((id) => REQUESTS[id].call && s.req[id].status === 'new');
+    const done = s.beats, gone = host.distanceTo('leuchtturm') ?? 0, hill = host.distanceTo('kogel') ?? 999, first = host.script().REQUESTS[host.first()], stranger = s.cases.find((id) => host.script().REQUESTS[id].call && s.req[id].status === 'new');
     const tell = (id, lines) => { done.push(id); gap = GAP; say(lines.map((l) => ({ states: ['climb', 'place'], ...l }))); };
-    const cry = (n) => { const { call } = REQUESTS[stranger], q = Math.min(n ? 0.55 : 0.38, signal(caller(stranger))); return [{ speaker: call.stranger, text: broken(call.cry[n], q), full: call.cry[n], signal: caller(stranger), q }, ...(done.includes('cry') ? [] : [{ speaker: GERTI, text: ASIDES['cry-heard'], signal: true }])]; };
+    const cry = (n) => { const { call } = host.script().REQUESTS[stranger], q = Math.min(n ? 0.55 : 0.38, signal(caller(stranger))); return [{ speaker: call.stranger, text: broken(call.cry[n], q), full: call.cry[n], signal: caller(stranger), q }, ...(done.includes('cry') ? [] : [{ speaker: GERTI, text: host.script().ASIDES[`cry-heard${call.she ? '-she' : ''}`], signal: true }])]; };
     if (stranger && hill < 170 && !done.includes('cry2')) { const l = cry(1); tell('cry2', l); if (!done.includes('cry')) done.push('cry'); return; }
     if (stranger && gone > 130 && hill > 260 && !done.includes('cry')) { const l = cry(0); tell('cry', l); return; }
     if (gone > 270 && !done.includes('news')) { const sent = s.req[host.first()].status === 'done', text = sent ? first.slow : first.news; if (text) { tell('news', [{ speaker: GERTI, text, signal: true }]); return; } }
@@ -128,6 +128,11 @@ export function createSuspense(host) {
     if (!restored) say([{ speaker: GERTI, text: ASIDES.dark, states: ['arrival'], when: () => S().dark === 'on', signal: true }, { speaker: 'Jakob, über Funk', text: NIGHT.dark, states: ['arrival'], when: () => S().dark === 'on', keep: true }]);
     host.objective();
   }
+  /** One full battery is left while it is dark: the radio desk or the lamp in the hall. Neither is wrong, both are seen and heard. */
+  function power(what, restored = false) {
+    const s = S(), c = CHOICES.power[what]; s.power = what; bus.emit('light:battery', { what, restored }); if (restored) return; const when = () => S().dark === 'on';
+    say([...(c.text ? [{ speaker: 'An alle, über Mesh', text: `„${c.text}“`, quiet: true, tone: 'message', states: ['arrival'], when }] : []), { speaker: 'Jakob, über Funk', text: c.say, states: ['arrival'], keep: true }]);
+  }
   function lit() { const s = S(); if (s.dark !== 'on') return; s.dark = 'done'; calm = CALM; say([{ speaker: 'Jakob, über Funk', text: NIGHT.light, states: ['arrival'] }]); host.objective(); }
 
   // ---- other people on the air ------------------------------------------
@@ -139,11 +144,11 @@ export function createSuspense(host) {
     say(list[i].map((l) => ({ speaker: l.speaker, text: l.text, quiet: !l.voice, ...(mode === 'mesh' ? { tone: 'message' } : { noise: 0.55 }) })));
   }
   function hailKey() {
-    const s = S(), first = REQUESTS[host.first()];
+    const s = S(), first = host.script().REQUESTS[host.first()];
     if (s.dark === 'on') return ['dark', HAIL.dark]; if (s.call && ['first', 'lost'].includes(s.call.phase)) return ['lost', HAIL.lost];
     if (['intro', 'request', 'compose'].includes(s.state)) return ['talk', first.hail.talk]; if (s.state === 'place') return ['place', HAIL.place];
-    if (['climb', 'advice'].includes(s.state)) return s.beats.includes('cry') ? ['cry', HAIL.cry] : ['climb', HAIL.climb];
-    return s.state === 'arrival' && !s.told ? ['tell', first.hail.tell] : ['wait', HAIL.wait];
+    if (['climb', 'advice'].includes(s.state)) return s.beats.includes('cry') ? ['cry', s.cases.some((id) => host.script().REQUESTS[id].call?.she) ? HAIL['cry-she'] : HAIL.cry] : ['climb', HAIL.climb];
+    return s.state === 'arrival' && !s.told && !(first.later && !s.found) ? ['tell', first.hail.tell] : ['wait', HAIL.wait];
   }
   /** Press to talk without a message: somebody is there, or it says why not. -> what the player says */
   const calling = () => ({ pmr: '„Funkbrücke 1 von Funkbrücke 7, kommen.“', cb: '„Hier Funkbrücke 7 auf Kanal 9. Hört mich wer?“', mesh: 'Du schreibst an alle: „Ist da wer?“' })[S().mode] ?? null;
@@ -173,7 +178,7 @@ export function createSuspense(host) {
   }
 
   return {
-    press, release, startCall, lose, darken, lit, calling, answer, level,
+    press, release, startCall, lose, darken, lit, power, calling, answer, level,
     /** What the action button offers at the hill; null: nothing, walk on. */
     label() { const { build: b } = S(); return b ? (WORK[b.step].label && atNode() ? WORK[b.step].label : null) : goodSpot() ? WORK.stand.label : null; },
     get building() { return !!S().build; }, /** The stranger is gone and is looked for. */ get lost() { return S().call?.phase === 'lost'; }, get searching() { return !S().build && S().state === 'place' && !S().linked; }, get spot() { return spot; },
@@ -191,6 +196,6 @@ export function createSuspense(host) {
     },
     /** A new game, or a saved one: what the world and the screen have to know. */
     reset() { held = false; search = gap = calm = plea = 0; chatter = 60; clock = 0; seen = ''; spot = null; hailed = { key: null, at: -99 }; bus.emit('seek', null); work(null); },
-    replay() { const s = S(); if (s.build) { bus.emit('node:raise', { at: s.build.at, restored: true }); show(); } if (s.dark === 'on') darken(true); },
+    replay() { const s = S(); if (s.build) { bus.emit('node:raise', { at: s.build.at, restored: true }); show(); } if (s.dark === 'on') { darken(true); if (s.power) power(s.power, true); } },
   };
 }
