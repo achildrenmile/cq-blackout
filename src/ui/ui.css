@@ -535,6 +535,7 @@ html, body { overscroll-behavior: none; } /* a pull in a dialog must not reload 
 .cq-ui .title:not([data-page='home']) .languages.corner { display: none; }
 .cq-ui .title[data-page='home'] > .sound-hint { top: calc(var(--t, 0px) + 72px); right: calc(var(--r, 0px) + 14px); } /* below it */
 @media (max-width: 700px) { .cq-ui .title:not([data-page='home']) > .sound-hint { display: none; } } /* no room there, and every touch wakes the sound anyway */
+@media (max-width: 640px) and (max-height: 720px) { .cq-ui .title[data-page='home'] .wordmark { font-size: 17.5vw; } } /* the name in one line, so that a menu with a saved game stays below the buttons */
 @media (max-width: 640px) { /* side by side in one line at the top */
   .cq-ui .title[data-page='home'] > .sound-hint { top: var(--t); right: auto; left: var(--l); min-height: 48px; gap: 5px; padding: 4px 8px; font-size: 14px; } .cq-ui .title > .sound-hint .icon { width: 17px; height: 17px; }
   .cq-ui .languages.corner { top: var(--t); right: var(--r); } .cq-ui .languages.corner button { padding: 8px 12px; }
