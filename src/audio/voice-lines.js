@@ -25,7 +25,7 @@ export const PENDING = [
   'call-farm-6', 'oxygen-count-0-v1',
   'oxygen-where-0-v1', 'missing-where-0-v1', 'bus-count-0-v1', 'farm-where-0-v1',
   // after the review by a radio amateur
-  'placed-2', 'relay-ham', 'station-relais-1-0', 'station-ssb-loop-0', 'station-ssb-loop-1', 'station-qo100-loop-0', 'station-qo100-loop-1', 'leitstelle-3', 'leitstelle-4',
+  'station-relais-1-0', 
 ];
 
 /** -> [{ id, text, voice, radio }], file: voice/<id>.mp3 */

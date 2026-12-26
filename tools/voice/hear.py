@@ -12,6 +12,10 @@ def local(name):
     from huggingface_hub import snapshot_download
     try: return snapshot_download(name,local_files_only=True)
     except Exception: return name
+def device():
+    """Where the big voice models run: the graphics card if this environment can use it, else the processor. With two cards HIP_VISIBLE_DEVICES says which one."""
+    import torch
+    return dict(device_map='cuda:0',dtype=torch.bfloat16) if torch.cuda.is_available() else dict(device_map='cpu',dtype=torch.float32)
 def load(f): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar','16000','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32)
 def hear(f): return ' '.join(s.text.strip() for s in model().transcribe(load(f),language='de',beam_size=5,condition_on_previous_text=False)[0])
 def hear_all(files):

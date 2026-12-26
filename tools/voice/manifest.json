@@ -317,18 +317,18 @@
   "heard": "Schau hinunter, der Jakob blinkt dir mit dem Licht. Vorher war da ein Berg. Jetzt ist da eine Brücke und die hast du gebaut."
  },
  "placed-2": {
-  "text": "Nimm das Mesh-Gerät und schick das Insulin zuerst, Dringendes geht vor. Mich hörst weiter am PMR.",
-  "spoken": "Nimm das Mesch-Gerät und schick das Insulin zuerst, Dringendes geht vor. Mich hörst weiter am PMR.",
+  "text": "Und von da oben hört dich die Leitstelle auch am PMR. Ruf sie gleich und gib deine Meldung durch.",
+  "spoken": "Und von da oben hört dich die Leitstelle auch am PMR. Ruf sie gleich und gib deine Meldung durch.",
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "pitch": 235,
-  "low": 0.005,
+  "pitch": 213,
+  "low": 0.0,
   "timbre": {
-   "woman": 0.87,
-   "same": 0.73
+   "woman": 0.82,
+   "same": 0.75
   },
-  "heard": "Nimm das Mesh-Gerät und schick das Insulin zuerst. Dringendes geht vor. Mich hörst weiter am PMR."
+  "heard": "Und von da oben hört dich die Leitstelle auch am PMR. Ruf sie gleich und gib deine Meldung durch."
  },
  "nodeForAll-0": {
   "text": "Siehst, mit fünf Watt auf zwei Metern kommst grad noch über den Berg. Dafür hast du die Lizenz gemacht.",
@@ -1193,6 +1193,20 @@
    "same": 0.77
   },
   "heard": "Du hast die Lizenz, gell? Dann weißt du ja, wie das geht. Ich bleib am Funk bei dir."
+ },
+ "relay-ham": {
+  "text": "Das Relais steht auf einem anderen Berg, zur Leitstelle kommt es nicht durch. Dein Node schon, und den darf jeder benutzen.",
+  "spoken": "Das Relais steht auf einem anderen Berg, zur Leitstelle kommt es nicht durch. Dein Nowd schon, und den darf jeder benutzen.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 225,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.84,
+   "same": 0.75
+  },
+  "heard": "Das Relais steht auf einem anderen Berg. Zur Leitstelle kommt es nicht durch. Dein Naut schon und den darf jeder benutzen."
  },
  "way-weak-0": {
   "text": "Funkprobe! Du rauschst ganz schön. Zwischen uns stehen lauter Häuser. Geh nur weiter hinauf.",
@@ -2340,6 +2354,32 @@
   },
   "low": 0.679
  },
+ "leitstelle-3": {
+  "text": "Wir hören Sie gut, kommen.",
+  "spoken": "Wir hören Sie gut, kommen.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 127,
+  "low": 0.75,
+  "timbre": {
+   "woman": -0.65
+  },
+  "heard": "Wir hören Sie gut. Kommen."
+ },
+ "leitstelle-4": {
+  "text": "Wir hören Sie nur schwach, kommen.",
+  "spoken": "Wir hören Sie nur schwach, kommen.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 126,
+  "low": 0.784,
+  "timbre": {
+   "woman": -0.88
+  },
+  "heard": "Wir hören sie nur schwach kommen."
+ },
  "leitstelle-who": {
   "text": "Wer braucht die Hilfe?",
   "spoken": "Wer braucht die Hilfe?",
@@ -2795,6 +2835,60 @@
   },
   "low": 0.0
  },
+ "station-ssb-loop-0": {
+  "text": "Verstanden, bei euch läuft das Wasser noch. Hier ist OE0WMK in Wien, kommen.",
+  "spoken": "Verstanden, bei euch läuft das Wasser noch. Hier ist Oscar Echo Null, Whiskey, Maik, Kilo in Wien, kommen.",
+  "voice": "wien",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 122,
+  "low": 0.697,
+  "timbre": {
+   "woman": -1.03
+  },
+  "heard": "Verstanden? Bei euch läuft das Wasser noch. Hier ist Oskar Echo Null, Whisky, Mike, Kilo in Wien kommen."
+ },
+ "station-ssb-loop-1": {
+  "text": "Bei uns sitzt das ganze Haus mit Taschenlampen im Stiegenhaus beisammen. Kommen.",
+  "spoken": "Bei uns sitzt das ganze Haus mit Taschenlampen im Stiegenhaus beisammen. Kommen.",
+  "voice": "wien",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 129,
+  "low": 0.562,
+  "timbre": {
+   "woman": -1.07
+  },
+  "heard": "Bei uns sitzt das ganze Haus mit Taschenlampen im Stiegenhaus beisammen. Kommen!"
+ },
+ "station-qo100-loop-0": {
+  "text": "Danke, ich hab alles aufgeschrieben. Hier ist DL/OE0HBK, kommen.",
+  "spoken": "Danke, ich hab alles aufgeschrieben. Hier ist Delta Lima, Schrägstrich, Oscar Echo Null, Hotel, Bravo, Kilo, kommen.",
+  "voice": "hamburg",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.009,
+  "timbre": {
+   "woman": 0.88,
+   "same": 0.86
+  },
+  "heard": "Danke, ich habe alles aufgeschrieben. Hier ist Delta Lima, Schrägstrich, Oskar Echo 0, Hotel, Bravo, Kilo. Kommen!"
+ },
+ "station-qo100-loop-1": {
+  "text": "Die Grüße an deine Schwester geb ich gern weiter. Kommen.",
+  "spoken": "Die Grüße an deine Schwester geb ich gern weiter. Kommen.",
+  "voice": "hamburg",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 246,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.98,
+   "same": 0.83
+  },
+  "heard": "Die Grüße an deine Schwester gebe ich gern weiter. Kommen!"
+ },
  "adviceWhy-1-mild": {
   "text": "Frau Moser bleibt inzwischen im Leuchtturm. Der Jakob macht ihr einen Tee.",
   "spoken": "Frau Moser bleibt inzwischen im Leuchtturm. Der Jakob macht ihr einen Tee.",
@@ -2979,20 +3073,6 @@
    "woman": -0.48
   },
   "heard": "Pressiert nicht. Im Lauf der Nacht reicht."
- },
- "placed-2-other": {
-  "text": "Nimm das Mesh-Gerät und schick deine Meldung. Mich hörst weiter am PMR.",
-  "spoken": "Nimm das Mesch-Gerät und schick deine Meldung. Mich hörst weiter am PMR.",
-  "voice": "gerti",
-  "engine": "qwen",
-  "seed": 1,
-  "pitch": 222,
-  "low": 0.015,
-  "timbre": {
-   "woman": 0.82,
-   "same": 0.68
-  },
-  "heard": "Nimm das Mesh-Gerät und schick deine Meldung. Mich hörst weiter am PMR."
  },
  "dispatchBlankets-0-v1": {
   "text": "Decken sind eingeteilt. Fünfzehn Stück gehen mit dem nächsten Fahrzeug zum Leuchtturm Mitte.",

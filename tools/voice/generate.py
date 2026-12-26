@@ -37,7 +37,7 @@ class Qwen:
     def __init__(self):
         import torch
         from qwen_tts import Qwen3TTSModel
-        self.model = Qwen3TTSModel.from_pretrained(hear.local('Qwen/Qwen3-TTS-12Hz-0.6B-Base'), device_map='cpu', dtype=torch.float32); self.rate = 24000; self.prompts = {}
+        self.model = Qwen3TTSModel.from_pretrained(hear.local('Qwen/Qwen3-TTS-12Hz-0.6B-Base'), **hear.device()); self.rate = 24000; self.prompts = {}
         self.voices = json.loads((HERE / 'voices.json').read_text())
     def speak(self, voice, text, seed): return self.speak_all(voice, [text], seed)[0]
     def speak_all(self, voice, texts, seed):
