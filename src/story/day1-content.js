@@ -26,6 +26,7 @@ const URGENCY = [
 /**
  * The emergencies of the evening. The engine (day1.js, suspense.js) knows nothing about insulin or blankets: everything about a case stands here.
  * title, priority      in the radio panel; the higher priority goes first
+ * each                 what is counted, behind "Wie viele" in the form
  * arrives.how          'person': somebody stands in front of you, always the first case. 'text': a message over mesh or radio. 'call': a stranger, first in pieces; `from` is his place in CALLERS (world/places.js)
  * dialogs              keys of DIALOGS: ask (with `hub`: the case), first (a call: before he is lost again), again, wait, soon, sent (answer of the dispatch centre)
  * goal                 words for the objective
@@ -52,6 +53,7 @@ export const CASES = ['insulin', 'blankets', 'lift'];
 export const REQUESTS = {
   insulin: {
     title: 'Insulin für Karl Moser',
+    each: 'Packungen',
     priority: 2,
     arrives: { how: 'person', person: 'moser' },
     dialogs: { ask: 'moser', again: 'moserMore', wait: 'chatMoser', soon: 'chatMoserSoon', sent: 'dispatchInsulin' },
@@ -79,6 +81,7 @@ export const REQUESTS = {
   },
   blankets: {
     title: 'Decken für den Leuchtturm',
+    each: 'Decken insgesamt',
     priority: 1,
     arrives: { how: 'text' },
     dialogs: { ask: 'blankets', sent: 'dispatchBlankets' },
@@ -103,6 +106,7 @@ export const REQUESTS = {
   },
   lift: {
     title: 'Lift steckt im Sonnwendhof',
+    each: 'Leute',
     priority: 2,
     arrives: { how: 'call', from: 'sonnwendhof' },
     dialogs: { first: 'lift', ask: 'liftMore', sent: 'dispatchLift' },
