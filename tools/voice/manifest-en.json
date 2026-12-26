@@ -1,4 +1,56 @@
 {
+ "intro-0": {
+  "text": "Radio Bridge 7, this is Radio Bridge 1. Hello, can you hear me? I'm Gerti.",
+  "spoken": "Radio Bridge 7, this is Radio Bridge 1. Hello, can you hear me? I'm Gerti.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 250,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.88,
+   "same": 0.87
+  },
+  "heard": "Radio Bridge 7. This is Radio Bridge 1. Hello? Can you hear me? I'm Gertie."
+ },
+ "intro-1": {
+  "text": "The power went out a good half hour ago. All over town. And now the phones and the internet have gone too.",
+  "spoken": "The power went out a good half hour ago. All over town. And now the phones and the internet have gone too.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 271,
+  "low": 0.01,
+  "timbre": {
+   "woman": 1.07,
+   "same": 0.83
+  },
+  "heard": "The power went out a good half hour ago, all over town, and now the phones and the internet have gone too."
+ },
+ "introNervous-0": {
+  "text": "So was I, my first time. One thing after another: listen, write it down, pass it on.",
+  "spoken": "So was I, my first time. One thing after another: listen, write it down, pass it on.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 216,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.02,
+   "same": 0.88
+  },
+  "heard": "So was I, my first time. One thing after another. Listen, write it down, pass it on."
+ },
+ "introNervous-1": {
+  "text": "That's all there is to it. And nobody does it alone.",
+  "spoken": "That's all there is to it. And nobody does it alone.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 216,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.82,
+   "same": 0.82
+  },
+  "heard": "That's all there is to it and nobody does it alone."
+ },
  "moser-0": {
   "text": "Are you from the radio team? Thank goodness.",
   "spoken": "Are you from the radio team? Thank goodness.",
@@ -38,6 +90,123 @@
   },
   "heard": "What else do you need to know?"
  },
+ "composed-0": {
+  "text": "Got it all written down? Then call dispatch. They have radio people there tonight, listening on every kind of set we use.",
+  "spoken": "Got it all written down? Then call dispatch. They have radio people there tonight, listening on every kind of set we use.",
+  "voice": "gerti",
+  "seed": 3,
+  "pitch": 262,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.02,
+   "same": 0.88
+  },
+  "heard": "Got it all written down? Then call dispatch. They have radio people there tonight, listening on every kind of set we use."
+ },
+ "composed-1": {
+  "text": "Call first, wait for an answer, then give your message. They'll read it all back to you, and you check that it's right.",
+  "spoken": "Call first, wait for an answer, then give your message. They'll read it all back to you, and you check that it's right.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 276,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.95,
+   "same": 0.87
+  },
+  "heard": "Call first, wait for an answer, then give your message. They'll read it all back to you. And you check that it's right."
+ },
+ "composed-2": {
+  "text": "And remember, everyone can listen in. What the helpers need to find the place has to be said. Leave out the rest.",
+  "spoken": "And remember, everyone can listen in. What the helpers need to find the place has to be said. Leave out the rest.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.006,
+  "timbre": {
+   "woman": 1.08,
+   "same": 0.85
+  },
+  "heard": "And remember, everyone can listen in. What the helpers need to find the place has to be said. Leave out the rest."
+ },
+ "advice-0": {
+  "text": "Nothing but noise? I thought as much. I can hear you, you're just round the corner. But the Föhrenkogel is standing between you and dispatch.",
+  "spoken": "Nothing but noise? I thought as much. I can hear you, you're just round the corner. But the Fur-en-kogel is standing between you and dispatch.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 276,
+  "low": 0.017,
+  "timbre": {
+   "woman": 1.01,
+   "same": 0.89
+  },
+  "heard": "Nothing but noise, I thought as much. I can hear you, you're just round the corner. But the furring kogel is standing between you and dispatch."
+ },
+ "advice-1": {
+  "text": "Only a licensed amateur may use the big radio station in the Leuchtturm, and ours is still on the way. So we'll help ourselves and go over the top.",
+  "spoken": "Only a licensed amateur may use the big radio station in the Loychtturm, and ours is still on the way. So we'll help ourselves and go over the top.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 232,
+  "low": 0.004,
+  "timbre": {
+   "woman": 1.0,
+   "same": 0.85
+  },
+  "heard": "Only a licensed amateur may use the big radio station in the Lloyd term, and ours is still on the way. So we'll help ourselves and go over the top."
+ },
+ "advice-2": {
+  "text": "There's a box in the Leuchtturm with an aerial and a tripod. It's a mesh node. It passes text messages on.",
+  "spoken": "There's a box in the Loychtturm with an aerial and a tripod. It's a mesh node. It passes text messages on.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 246,
+  "low": 0.006,
+  "timbre": {
+   "woman": 1.01,
+   "same": 0.82
+  },
+  "heard": "There's a box in the Lloyd term with an aerial and a tripod. It's a mesh node. It passes text messages on."
+ },
+ "advice-3": {
+  "text": "Take it with you and set it up on top of the Föhrenkogel. And stay on the radio, so I always know where you are.",
+  "spoken": "Take it with you and set it up on top of the Fur-en-kogel. And stay on the radio, so I always know where you are.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 258,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.01,
+   "same": 0.82
+  },
+  "heard": "Take it with you and set it up on top of the fur and kogel, and stay on the radio, so I always know where you are."
+ },
+ "adviceWhy-0": {
+  "text": "Because from the top you can see both sides. You could call from up there yourself. But the node stays put when you come back down.",
+  "spoken": "Because from the top you can see both sides. You could call from up there yourself. But the node stays put when you come back down.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 258,
+  "low": 0.009,
+  "timbre": {
+   "woman": 0.87,
+   "same": 0.82
+  },
+  "heard": "Because from the top you can see both sides, you could call from up there yourself, but the node stays put when you come back down."
+ },
+ "adviceWhy-1": {
+  "text": "Frau Moser can stay in the warm. Jakob is making her a cup of tea.",
+  "spoken": "Frau Moser can stay in the warm. Yakob is making her a cup of tea.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 216,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.97,
+   "same": 0.86
+  },
+  "heard": "Frau Moser can stay in the warm. Jakob is making her a cup of tea."
+ },
  "blankets-0": {
   "text": "Radio Bridge 7, this is Jakob at the Leuchtturm. I've got something for dispatch as well.",
   "spoken": "Radio Bridge 7, this is Yakob at the Loychtturm. I've got something for dispatch as well.",
@@ -76,6 +245,188 @@
    "same": 0.86
   },
   "heard": "It's not as urgent as the insulin. Sometime tonight is fine."
+ },
+ "placeFail-0": {
+  "text": "The node is running, but it can't see the other side yet.",
+  "spoken": "The node is running, but it can't see the other side yet.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 235,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.88,
+   "same": 0.79
+  },
+  "heard": "The node is running, but it can't see the other side yet."
+ },
+ "placeFail-1": {
+  "text": "Go a bit higher, away from the trees, and try again.",
+  "spoken": "Go a bit higher, away from the trees, and try again.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 246,
+  "low": 0.054,
+  "timbre": {
+   "woman": 1.05,
+   "same": 0.66
+  },
+  "heard": "Go a bit higher, away from the trees, and try again."
+ },
+ "placed-0": {
+  "text": "There it is! I can see your node, and dispatch can see it too.",
+  "spoken": "There it is! I can see your node, and dispatch can see it too.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 314,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.87,
+   "same": 0.78
+  },
+  "heard": "There it is. I can see your node and dispatch can see it too."
+ },
+ "placed-1": {
+  "text": "Look down, Jakob is flashing the light at you! There used to be a hill in the way. Now there's a bridge, and you built it.",
+  "spoken": "Look down, Yakob is flashing the light at you! There used to be a hill in the way. Now there's a bridge, and you built it.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.93,
+   "same": 0.87
+  },
+  "heard": "Look down, Jakob is flashing the light at you. There used to be a hill in the way. Now there's a bridge and you built it."
+ },
+ "placed-2": {
+  "text": "And from up there dispatch can hear you on PMR too. Call them right away and pass on your message.",
+  "spoken": "And from up there dispatch can hear you on P M R too. Call them right away and pass on your message.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 258,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.04,
+   "same": 0.84
+  },
+  "heard": "And from up there, Dispatch can hear you on PMR, too. Call them right away and pass on your message."
+ },
+ "nodeForAll-0": {
+  "text": "You see, with five watts on two metres you just about make it over the hill. That's what you got your licence for.",
+  "spoken": "You see, with five watts on two metres you just about make it over the hill. That's what you got your licence for.",
+  "voice": "gerti",
+  "seed": 3,
+  "pitch": 242,
+  "low": 0.017,
+  "timbre": {
+   "woman": 0.96,
+   "same": 0.8
+  },
+  "heard": "You see, with five watts on two meters, you just about make it over the hill. That's what you got your license for."
+ },
+ "nodeForAll-1": {
+  "text": "But Jakob and the others haven't got one. They need the mesh node, anybody may use that.",
+  "spoken": "But Yakob and the others haven't got one. They need the mesh node, anybody may use that.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 246,
+  "low": 0.006,
+  "timbre": {
+   "woman": 0.95,
+   "same": 0.89
+  },
+  "heard": "But Jakob and the others haven't got one. They need the mesh node. Anybody may use that."
+ },
+ "nodeForAll-2": {
+  "text": "Take the box from the radio desk and set it up on top of the Föhrenkogel.",
+  "spoken": "Take the box from the radio desk and set it up on top of the Fur-en-kogel.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 271,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.05,
+   "same": 0.8
+  },
+  "heard": "Take the box from the radio desk and set it up on top of the Fern Kogel,"
+ },
+ "nodeForSure-0": {
+  "text": "You only just got through. But that's a weak signal, and two steps further on it's gone again.",
+  "spoken": "You only just got through. But that's a weak signal, and two steps further on it's gone again.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 232,
+  "low": 0.007,
+  "timbre": {
+   "woman": 0.85,
+   "same": 0.81
+  },
+  "heard": "You only just got through, but that's a weak signal, and two steps further on it's gone again."
+ },
+ "placedAll-1": {
+  "text": "The node is running, and dispatch can see it too. Now everyone in the Leuchtturm can write, licence or not.",
+  "spoken": "The node is running, and dispatch can see it too. Now everyone in the Loychtturm can write, licence or not.",
+  "voice": "gerti",
+  "seed": 2,
+  "pitch": 242,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.93,
+   "same": 0.82
+  },
+  "heard": "The node is running and dispatch can see it too. Now everyone in the Leuchtturm can write license or not."
+ },
+ "relay-0": {
+  "text": "Listen, I've climbed up to the roof of the car park. From here I can hear both you and dispatch.",
+  "spoken": "Listen, I've climbed up to the roof of the car park. From here I can hear both you and dispatch.",
+  "voice": "gerti",
+  "seed": 2,
+  "pitch": 225,
+  "low": 0.018,
+  "timbre": {
+   "woman": 1.11,
+   "same": 0.81
+  },
+  "heard": "Listen, I've climbed up to the roof of the car park. From here I can hear both you and dispatch."
+ },
+ "relay-1": {
+  "text": "Just send as usual, and I'll pass it all on, word for word. We often do that on the radio.",
+  "spoken": "Just send as usual, and I'll pass it all on, word for word. We often do that on the radio.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 219,
+  "low": 0.006,
+  "timbre": {
+   "woman": 1.04,
+   "same": 0.84
+  },
+  "heard": "Just send as usual and I'll pass it all on word for word. We often do that on the radio."
+ },
+ "missedSlip-0": {
+  "text": "Hang on a moment. Put your note next to it and read it again, line by line.",
+  "spoken": "Hang on a moment. Put your note next to it and read it again, line by line.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 239,
+  "low": 0.023,
+  "timbre": {
+   "woman": 1.01,
+   "same": 0.85
+  },
+  "heard": "Hang on a moment, put your note next to it and read it again, line by line."
+ },
+ "missedSlip-1": {
+  "text": "Something came out differently. No harm done, that's exactly why they read it back.",
+  "spoken": "Something came out differently. No harm done, that's exactly why they read it back.",
+  "voice": "gerti",
+  "seed": 2,
+  "pitch": 250,
+  "low": 0.021,
+  "timbre": {
+   "woman": 0.96,
+   "same": 0.83
+  },
+  "heard": "Something came out differently. No harm done. That's exactly why they read it back."
  },
  "dispatchInsulin-0": {
   "text": "Radio Bridge 7, we have decided: an ambulance is going out, and the crew will get the insulin.",
@@ -415,6 +766,19 @@
   },
   "heard": "Please ask Frau Kern to stay at the Leutterm so that we can reach her. And somebody should wait at home in case her mother comes back by herself. We'll be in touch."
  },
+ "carehome-1": {
+  "text": "There's a care worker here from the Lindenhof, that's the care home. Their generator is running, but the tank was only half full. The diesel won't last long.",
+  "spoken": "There's a care worker here from the Lindenhof, that's the care home. Their generator is running, but the tank was only half full. The diesel won't last long.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 114,
+  "low": 0.857,
+  "timbre": {
+   "woman": -1.08,
+   "same": 0.86
+  },
+  "heard": "There's a care worker here from the Lindenhof. That's the care home. Their generator is running, but the tank was only half full. The diesel won't last long."
+ },
  "dispatchCarehome-0": {
   "text": "The diesel is sorted. The fire brigade is taking the cans to the Lindenhof.",
   "spoken": "The diesel is sorted. The fire brigade is taking the cans to the Lindenhof.",
@@ -427,6 +791,19 @@
    "same": 0.87
   },
   "heard": "The diesel is sorted. The fire brigade is taking the cans to the Lindenhof."
+ },
+ "medicine-1": {
+  "text": "The pharmacist from Stadtplatz is here with cool boxes. The medicines have to stay cold, and her fridge has stopped.",
+  "spoken": "The pharmacist from Shtatt-plats is here with cool boxes. The medicines have to stay cold, and her fridge has stopped.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 139,
+  "low": 0.439,
+  "timbre": {
+   "woman": -1.16,
+   "same": 0.85
+  },
+  "heard": "The pharmacist from Stadtplatz is here with cool boxes, the medicines have to stay cold, and her fridge has stopped."
  },
  "medicine-2": {
   "text": "They should get to the hospital tonight. There's a working fridge there.",
@@ -610,6 +987,110 @@
   },
   "heard": "Please tell Herr Lackner, first throw the changeover switch for emergency power, and only then plug in. If he hasn't got one, he should wait for the electrician."
  },
+ "pick-0": {
+  "text": "Now you have two messages, and the channel is very busy. One can go out right away, the other has to wait a few minutes.",
+  "spoken": "Now you have two messages, and the channel is very busy. One can go out right away, the other has to wait a few minutes.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 239,
+  "low": 0.01,
+  "timbre": {
+   "woman": 1.02,
+   "same": 0.86
+  },
+  "heard": "Now you have two messages and the channel is very busy. One can go out right away. The other has to wait a few minutes."
+ },
+ "pick-1": {
+  "text": "Which one first? And who has to wait?",
+  "spoken": "Which one first? And who has to wait?",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 281,
+  "low": 0.017,
+  "timbre": {
+   "woman": 1.0,
+   "same": 0.68
+  },
+  "heard": "Which one first, and who has to wait?"
+ },
+ "power-0": {
+  "text": "I've got one full battery left until the generator is running again. Do I connect it to the radio desk or to the lamp in the hall?",
+  "spoken": "I've got one full battery left until the generator is running again. Do I connect it to the radio desk or to the lamp in the hall?",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 124,
+  "low": 0.735,
+  "timbre": {
+   "woman": -1.14,
+   "same": 0.87
+  },
+  "heard": "I've got one full battery left until the generator is running again. Do I connect it to the radio desk or to the lamp in the hall?"
+ },
+ "adviceHam-1": {
+  "text": "We won't get through the hill. So we'll go over the top.",
+  "spoken": "We won't get through the hill. So we'll go over the top.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 213,
+  "low": 0.013,
+  "timbre": {
+   "woman": 0.97,
+   "same": 0.73
+  },
+  "heard": "We won't get through the hill, so we'll go over the top."
+ },
+ "composedHam-1": {
+  "text": "On amateur radio you always give your callsign, at the start and at the end. On PMR you're simply Radio Bridge 7.",
+  "spoken": "On amateur radio you always give your callsign, at the start and at the end. On P M R you're simply Radio Bridge 7.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.004,
+  "timbre": {
+   "woman": 0.98,
+   "same": 0.87
+  },
+  "heard": "On amateur radio, you always give your call sign at the start and at the end. On PMR, you're simply Radio Bridge 7."
+ },
+ "opening-0": {
+  "text": "Calling all stations, calling all stations. This is Radio Bridge 1. Can anybody hear me?",
+  "spoken": "Calling all stations, calling all stations. This is Radio Bridge 1. Can anybody hear me?",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 237,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.86,
+   "same": 0.86
+  },
+  "heard": "Calling all stations. Calling all stations. This is Radio Bridge One. Can anybody hear me?"
+ },
+ "opening-1": {
+  "text": "The power is out. The phones are dead. But the radio still works.",
+  "spoken": "The power is out. The phones are dead. But the radio still works.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.009,
+  "timbre": {
+   "woman": 0.96,
+   "same": 0.81
+  },
+  "heard": "The power is out, the phones are dead, but the radio still works."
+ },
+ "opening-2": {
+  "text": "If you have a radio and you can help: we need everybody now.",
+  "spoken": "If you have a radio and you can help: we need everybody now.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 256,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.98,
+   "same": 0.84
+  },
+  "heard": "If you have a radio and you can help, we need everybody now."
+ },
  "arriveInsulin-0": {
   "text": "The ambulance is here! They're getting the insulin, and I can go with them right away.",
   "spoken": "The ambulance is here! They're getting the insulin, and I can go with them right away.",
@@ -648,6 +1129,32 @@
    "same": 0.82
   },
   "heard": "20 blankets, I counted them. The little ones have already built a den."
+ },
+ "arriveLift-0": {
+  "text": "Radio Bridge 7, some more good news: all three are out of the lift at the Sonnwendhof.",
+  "spoken": "Radio Bridge 7, some more good news: all three are out of the lift at the Sonnwendhof.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 242,
+  "low": 0.007,
+  "timbre": {
+   "woman": 0.97,
+   "same": 0.86
+  },
+  "heard": "Radio Bridge 7, some more good news. All three are out of the lift at the Sunwindhof."
+ },
+ "arriveLift-1": {
+  "text": "You know, this evening I called into the dark to see if anybody could hear me. And there you were. Thank you.",
+  "spoken": "You know, this evening I called into the dark to see if anybody could hear me. And there you were. Thank you.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 216,
+  "low": 0.016,
+  "timbre": {
+   "woman": 0.78,
+   "same": 0.8
+  },
+  "heard": "You know this evening I called into the dark to see if anybody could hear me. And there you were? Thank you."
  },
  "arriveOxygen-0": {
   "text": "Here they are! And they've got the bottles with them.",
@@ -700,6 +1207,266 @@
    "same": 0.76
   },
   "heard": "She says she wanted to collect me from school. Thank you for looking for her."
+ },
+ "arriveCarehome-0": {
+  "text": "The generator at the Lindenhof is still running, the diesel is there. The care worker says they're even dancing now.",
+  "spoken": "The generator at the Lindenhof is still running, the diesel is there. The care worker says they're even dancing now.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 114,
+  "low": 0.773,
+  "timbre": {
+   "woman": -1.21,
+   "same": 0.86
+  },
+  "heard": "The generator at the Lindenhof is still running. The diesel is there. The care worker says they're even dancing now."
+ },
+ "arriveMedicine-0": {
+  "text": "The cool boxes are off to the hospital. And the pharmacist is staying to help us at the front desk.",
+  "spoken": "The cool boxes are off to the hospital. And the pharmacist is staying to help us at the front desk.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 115,
+  "low": 0.75,
+  "timbre": {
+   "woman": -1.16,
+   "same": 0.81
+  },
+  "heard": "The cool boxes are off to the hospital, and the pharmacist is staying to help us at the front desk."
+ },
+ "arriveBus-0": {
+  "text": "Radio Bridge 7, some more good news: the road is clear, and everyone from the bus is safe at the Leuchtturm.",
+  "spoken": "Radio Bridge 7, some more good news: the road is clear, and everyone from the bus is safe at the Loychtturm.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 222,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.06,
+   "same": 0.87
+  },
+  "heard": "Radio Bridge 7, some more good news. The road is clear, and everyone from the bus is safe at the Lloyd term."
+ },
+ "arriveFarm-0": {
+  "text": "Radio Bridge 7, some more good news: the milking machine is running at the Kogelhof. He's sending us milk tomorrow morning.",
+  "spoken": "Radio Bridge 7, some more good news: the milking machine is running at the Kogelhof. He's sending us milk tomorrow morning.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 246,
+  "low": 0.005,
+  "timbre": {
+   "woman": 1.08,
+   "same": 0.84
+  },
+  "heard": "Radio Bridge 7. Some more good news. The milking machine is running at the Kogelhof. He's sending us milk tomorrow morning."
+ },
+ "intro-yes": {
+  "text": "Yes! There is somebody! I'd started to think nobody could hear me.",
+  "spoken": "Yes! There is somebody! I'd started to think nobody could hear me.",
+  "voice": "gerti",
+  "seed": 2,
+  "pitch": 276,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.96,
+   "same": 0.84
+  },
+  "heard": "Yes, there is somebody. I'd started to think nobody could hear me."
+ },
+ "introTask-0": {
+  "text": "That's the Leuchtturm ahead of you, the local help point. Anyone who needs something can go there.",
+  "spoken": "That's the Loychtturm ahead of you, the local help point. Anyone who needs something can go there.",
+  "voice": "gerti",
+  "seed": 2,
+  "pitch": 213,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.99,
+   "same": 0.84
+  },
+  "heard": "That's the Lloyd Term ahead of you, the local help point. Anyone who needs something can go there."
+ },
+ "intro-exercise": {
+  "text": "We had an exercise planned for this evening, that's why the Leuchtturm is already set up. It isn't an exercise any more.",
+  "spoken": "We had an exercise planned for this evening, that's why the Loychtturm is already set up. It isn't an exercise any more.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.009,
+  "timbre": {
+   "woman": 1.08,
+   "same": 0.85
+  },
+  "heard": "We had an exercise planned for this evening. That's why the Lloyd term is already set up. It isn't an exercise anymore."
+ },
+ "introTask-1": {
+  "text": "A lady called Frau Moser is waiting there. Please have a word with her.",
+  "spoken": "A lady called Frau Moser is waiting there. Please have a word with her.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 250,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.01,
+   "same": 0.81
+  },
+  "heard": "A lady called Frau Moser is waiting there. Please have a word with her."
+ },
+ "intro-2": {
+  "text": "It's your first time out, isn't it? Don't worry. I'll stay on the radio with you.",
+  "spoken": "It's your first time out, isn't it? Don't worry. I'll stay on the radio with you.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.85,
+   "same": 0.79
+  },
+  "heard": "It's your first time out, isn't it? Don't worry, I'll stay on the radio with you."
+ },
+ "mesh-exact": {
+  "text": "You see, a written message arrives exactly as you sent it. Say it out loud, and fourteen soon turns into forty-one.",
+  "spoken": "You see, a written message arrives exactly as you sent it. Say it out loud, and fourteen soon turns into forty-one.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.0,
+   "same": 0.84
+  },
+  "heard": "You see a written message arrives exactly as you sent it. Say it out loud and 14 soon turns into 41."
+ },
+ "cry-heard": {
+  "text": "Did you hear that? Somebody's calling! I can't make out a word. Maybe you'll hear him better from the top.",
+  "spoken": "Did you hear that? Somebody's calling! I can't make out a word. Maybe you'll hear him better from the top.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 242,
+  "low": 0.006,
+  "timbre": {
+   "woman": 0.94,
+   "same": 0.82
+  },
+  "heard": "Did you hear that? Somebody's calling. I can't make out a word. Maybe you'll hear him better from the top."
+ },
+ "cry-again": {
+  "text": "There he is again, that man! All I get is crackling. You're in a better place, find the spot where he comes in clear.",
+  "spoken": "There he is again, that man! All I get is crackling. You're in a better place, find the spot where he comes in clear.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 239,
+  "low": 0.014,
+  "timbre": {
+   "woman": 0.95,
+   "same": 0.84
+  },
+  "heard": "There he is again, that man. All I get is crackling. You're in a better place. Find the spot where he comes in clear."
+ },
+ "cry-heard-she": {
+  "text": "Did you hear that? A woman is calling! I can't make out a word. Maybe you'll hear her better from the top.",
+  "spoken": "Did you hear that? A woman is calling! I can't make out a word. Maybe you'll hear her better from the top.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.006,
+  "timbre": {
+   "woman": 0.96,
+   "same": 0.89
+  },
+  "heard": "Did you hear that? A woman is calling. I can't make out a word. Maybe you'll hear her better from the top."
+ },
+ "cry-again-she": {
+  "text": "There she is again, that woman! All I get is crackling. You're in a better place, find the spot where she comes in clear.",
+  "spoken": "There she is again, that woman! All I get is crackling. You're in a better place, find the spot where she comes in clear.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 252,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.93,
+   "same": 0.86
+  },
+  "heard": "There she is again. That woman. All I get is crackling. You're in a better place. Find the spot where she comes in clear."
+ },
+ "wind": {
+  "text": "The wind is picking up. Make sure you fix the tripod down well.",
+  "spoken": "The wind is picking up. Make sure you fix the tripod down well.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 232,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.15,
+   "same": 0.82
+  },
+  "heard": "The wind is picking up, make sure you fix the tripod down well."
+ },
+ "dark": {
+  "text": "What's that? The Leuchtturm has gone dark! Jakob, what's happening over there?",
+  "spoken": "What's that? The Loychtturm has gone dark! Yakob, what's happening over there?",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 239,
+  "low": 0.009,
+  "timbre": {
+   "woman": 1.02,
+   "same": 0.8
+  },
+  "heard": "What's that? The Leutterm has gone dark. Jakob, what's happening over there?"
+ },
+ "intro-ham": {
+  "text": "You've got your licence, haven't you? Then you know how it's done. I'll stay on the radio with you.",
+  "spoken": "You've got your licence, haven't you? Then you know how it's done. I'll stay on the radio with you.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 281,
+  "low": 0.006,
+  "timbre": {
+   "woman": 1.06,
+   "same": 0.86
+  },
+  "heard": "You've got your license, haven't you? Then you know how it's done. I'll stay on the radio with you."
+ },
+ "relay-ham": {
+  "text": "The repeater is on a different mountain, it can't get through to dispatch. Your node can, and anybody may use that.",
+  "spoken": "The repeater is on a different mountain, it can't get through to dispatch. Your node can, and anybody may use that.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 258,
+  "low": 0.02,
+  "timbre": {
+   "woman": 0.93,
+   "same": 0.85
+  },
+  "heard": "The repeater is on a different mountain. It can't get through to dispatch. Your node can, and anybody may use that."
+ },
+ "way-weak-0": {
+  "text": "Radio check! You're very noisy. There are a lot of houses between us. Just keep going up.",
+  "spoken": "Radio check! You're very noisy. There are a lot of houses between us. Just keep going up.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 235,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.95,
+   "same": 0.77
+  },
+  "heard": "Radio check. You're very noisy. There are a lot of houses between us. Just keep going up."
+ },
+ "way-clear-0": {
+  "text": "There you are, crystal clear! You see, the higher you are, the further the radio carries.",
+  "spoken": "There you are, crystal clear! You see, the higher you are, the further the radio carries.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.1,
+   "same": 0.85
+  },
+  "heard": "There you are, crystal clear. You see, the higher you are, the further the radio carries."
  },
  "way-neighbour-0": {
   "text": "Hello? Do you know what's going on? It's pitch dark at our place.",
@@ -908,6 +1675,45 @@
    "same": 0.73
   },
   "heard": "He says he's fine. He always says that, even when he isn't."
+ },
+ "slow-insulin": {
+  "text": "The ambulance is taking longer. There are cars everywhere, and not one traffic light is working.",
+  "spoken": "The ambulance is taking longer. There are cars everywhere, and not one traffic light is working.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.01,
+   "same": 0.81
+  },
+  "heard": "The ambulance is taking longer. There are cars everywhere and not one traffic light is working."
+ },
+ "hail-insulin-talk": {
+  "text": "I can hear you well! Frau Moser is waiting outside the Leuchtturm. Take your time and ask her what she needs.",
+  "spoken": "I can hear you well! Frau Moser is waiting outside the Loychtturm. Take your time and ask her what she needs.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.02,
+   "same": 0.87
+  },
+  "heard": "I can hear you well. Frau Moser is waiting outside the Loiktorm. Take your time and ask her what she needs."
+ },
+ "hail-insulin-tell": {
+  "text": "The ambulance is on its way. Tell Frau Moser, she's been waiting so long.",
+  "spoken": "The ambulance is on its way. Tell Frau Moser, she's been waiting so long.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.94,
+   "same": 0.83
+  },
+  "heard": "The ambulance is on its way. Tell Frau Moser she's been waiting so long."
  },
  "blankets-count-0": {
   "text": "Oh, I forgot to say! Twenty blankets.",
@@ -1143,6 +1949,58 @@
   },
   "heard": "As soon as you can. The bottle won't last until morning."
  },
+ "meet-oxygen": {
+  "text": "A Herr Wallner is waiting there. Please have a word with him.",
+  "spoken": "A Herr Wallner is waiting there. Please have a word with him.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 218,
+  "low": 0.021,
+  "timbre": {
+   "woman": 0.97,
+   "same": 0.71
+  },
+  "heard": "A Herr Walner is waiting there. Please have a word with him."
+ },
+ "news-oxygen": {
+  "text": "A boy has just come from the Wallners. She's sitting quietly in her armchair. There are no candles burning there, that's not allowed next to oxygen.",
+  "spoken": "A boy has just come from the Wallners. She's sitting quietly in her armchair. There are no candles burning there, that's not allowed next to oxygen.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.007,
+  "timbre": {
+   "woman": 1.03,
+   "same": 0.87
+  },
+  "heard": "A boy has just come from the Walners. She's sitting quietly in her armchair. There are no candles burning there that's not allowed next to oxygen."
+ },
+ "hail-oxygen-talk": {
+  "text": "I can hear you well! Herr Wallner is waiting outside the Leuchtturm. Take your time and ask him what he needs.",
+  "spoken": "I can hear you well! Herr Wallner is waiting outside the Loychtturm. Take your time and ask him what he needs.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.07,
+   "same": 0.86
+  },
+  "heard": "I can hear you well. Herr Wallner is waiting outside the Leuchtturm. Take your time and ask him what he needs."
+ },
+ "hail-oxygen-tell": {
+  "text": "The ambulance is on its way. Tell Herr Wallner, he's been waiting so long.",
+  "spoken": "The ambulance is on its way. Tell Herr Wallner, he's been waiting so long.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.04,
+   "same": 0.83
+  },
+  "heard": "The ambulance is on its way. Tell her Walner he's been waiting so long."
+ },
  "missing-who-0": {
   "text": "Hermine Kern, she's eighty-one. She forgets a lot these days, but she answers to her name.",
   "spoken": "Hermine Kern, she's eighty-one. She forgets a lot these days, but she answers to her name.",
@@ -1195,6 +2053,84 @@
   },
   "heard": "A good half hour. She can't find her way home in the dark anymore."
  },
+ "meet-missing": {
+  "text": "A lady called Frau Kern is waiting there. Please have a word with her.",
+  "spoken": "A lady called Frau Kern is waiting there. Please have a word with her.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 271,
+  "low": 0.009,
+  "timbre": {
+   "woman": 0.94,
+   "same": 0.84
+  },
+  "heard": "A lady called Frau Kern is waiting there. Please have a word with her."
+ },
+ "news-missing": {
+  "text": "Three neighbours are going through the lanes with torches, calling for old Frau Kern. Nobody is searching alone.",
+  "spoken": "Three neighbours are going through the lanes with torches, calling for old Frau Kern. Nobody is searching alone.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 235,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.84,
+   "same": 0.86
+  },
+  "heard": "Three neighbors are going through the lanes with torches, calling for Old Frau Kern. Nobody is searching alone."
+ },
+ "slow-missing": {
+  "text": "A patrol is already searching, and the fire brigade is lighting up the paths. They haven't found old Frau Kern yet.",
+  "spoken": "A patrol is already searching, and the fire brigade is lighting up the paths. They haven't found old Frau Kern yet.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 219,
+  "low": 0.005,
+  "timbre": {
+   "woman": 0.95,
+   "same": 0.79
+  },
+  "heard": "A patrol is already searching and the fire brigade is lighting up the paths. They haven't found old Frau Kern yet."
+ },
+ "later-missing": {
+  "text": "They've found her! She was sitting outside the primary school, waiting for her daughter. Go and tell Frau Kern right away!",
+  "spoken": "They've found her! She was sitting outside the primary school, waiting for her daughter. Go and tell Frau Kern right away!",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 239,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.2,
+   "same": 0.84
+  },
+  "heard": "They found her. She was sitting outside the primary school, waiting for her daughter. Go and tell Frau Kern right away."
+ },
+ "hail-missing-talk": {
+  "text": "I can hear you well! Frau Kern is waiting outside the Leuchtturm. Take your time and ask her what happened.",
+  "spoken": "I can hear you well! Frau Kern is waiting outside the Loychtturm. Take your time and ask her what happened.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 258,
+  "low": 0.016,
+  "timbre": {
+   "woman": 1.01,
+   "same": 0.86
+  },
+  "heard": "I can hear you well. Frau Kern is waiting outside the Leuchtturm. Take your time and ask her what happened."
+ },
+ "hail-missing-tell": {
+  "text": "Go and tell Frau Kern right away: her mother has been found!",
+  "spoken": "Go and tell Frau Kern right away: her mother has been found!",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 222,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.92,
+   "same": 0.89
+  },
+  "heard": "Go and tell Frau Kern right away. Her mother has been found."
+ },
  "carehome-count-0": {
   "text": "Oh, the amount! Eight cans, she says.",
   "spoken": "Oh, the amount! Eight cans, she says.",
@@ -1207,6 +2143,32 @@
    "same": 0.76
   },
   "heard": "\"Oh, the amount? Eight cans?\" she says."
+ },
+ "carehome-how-0": {
+  "text": "Fine! Thirty-four people, all in the dining room, and one of them is playing the accordion.",
+  "spoken": "Fine! Thirty-four people, all in the dining room, and one of them is playing the accordion.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 143,
+  "low": 0.394,
+  "timbre": {
+   "woman": -1.05,
+   "same": 0.81
+  },
+  "heard": "Fine. Thirty-four people, all in the dining room, and one of them is playing the accordion."
+ },
+ "wait-carehome": {
+  "text": "That's fine. Meanwhile they're switching off everything they don't need at the Lindenhof.",
+  "spoken": "That's fine. Meanwhile they're switching off everything they don't need at the Lindenhof.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 121,
+  "low": 0.742,
+  "timbre": {
+   "woman": -1.17,
+   "same": 0.86
+  },
+  "heard": "That's fine. Meanwhile, they're switching off everything they don't need at the Lindenhough."
  },
  "medicine-count-0": {
   "text": "Hang on, let me count. Six boxes.",
@@ -1507,6 +2469,58 @@
   },
   "heard": "I'm standing on the dung heap now. Can you hear me now?"
  },
+ "pick-urgent": {
+  "text": "Exactly. Whoever can't wait goes first. That's how dispatch does it too.",
+  "spoken": "Exactly. Whoever can't wait goes first. That's how dispatch does it too.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 276,
+  "low": 0.01,
+  "timbre": {
+   "woman": 1.07,
+   "same": 0.81
+  },
+  "heard": "Exactly! Whoever can't wait goes first. That's how Dispatch does it too."
+ },
+ "pick-later": {
+  "text": "That works too, nobody gets forgotten. But remember: on the radio, urgent things always go first.",
+  "spoken": "That works too, nobody gets forgotten. But remember: on the radio, urgent things always go first.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.15,
+   "same": 0.9
+  },
+  "heard": "That works too. Nobody gets forgotten. But remember, on the radio, urgent things always go first."
+ },
+ "pick-equal": {
+  "text": "There's no right or wrong here. Somebody simply has to go first.",
+  "spoken": "There's no right or wrong here. Somebody simply has to go first.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.95,
+   "same": 0.77
+  },
+  "heard": "There's no right or wrong here, somebody simply has to go first."
+ },
+ "power-radio": {
+  "text": "The radio desk is running! Another message has just come in, and a mum is crying for joy.",
+  "spoken": "The radio desk is running! Another message has just come in, and a mum is crying for joy.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 130,
+  "low": 0.578,
+  "timbre": {
+   "woman": -1.06,
+   "same": 0.84
+  },
+  "heard": "The radio desk is running. Another message has just come in and a mom is crying for joy."
+ },
  "power-lamp": {
   "text": "The lamp is on! Vera is reading to the children now.",
   "spoken": "The lamp is on! Vera is reading to the children now.",
@@ -1519,6 +2533,110 @@
    "same": 0.84
   },
   "heard": "The lamp is on. Vera is reading to the children now."
+ },
+ "hail-climb": {
+  "text": "I'm here. Just keep going up, you're getting clearer with every metre.",
+  "spoken": "I'm here. Just keep going up, you're getting clearer with every metre.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.05,
+   "same": 0.82
+  },
+  "heard": "I'm here. Just keep going up. You're getting clearer with every meter."
+ },
+ "hail-cry": {
+  "text": "I heard the man too, but all chopped up. I'm sure you'll understand him better from the top of the Föhrenkogel.",
+  "spoken": "I heard the man too, but all chopped up. I'm sure you'll understand him better from the top of the Fur-en-kogel.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 239,
+  "low": 0.005,
+  "timbre": {
+   "woman": 1.05,
+   "same": 0.79
+  },
+  "heard": "I heard the man too, but all chopped up. I'm sure you'll understand him better from the top of the fur and kogel."
+ },
+ "hail-cry-she": {
+  "text": "I heard the woman too, but all chopped up. I'm sure you'll understand her better from the top of the Föhrenkogel.",
+  "spoken": "I heard the woman too, but all chopped up. I'm sure you'll understand her better from the top of the Fur-en-kogel.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.015,
+  "timbre": {
+   "woman": 0.91,
+   "same": 0.84
+  },
+  "heard": "I heard the woman too, but all chopped up. I'm sure you'll understand her better from the top of the fur and kogel."
+ },
+ "hail-place": {
+  "text": "Find a spot with a good signal on both sides. And fix everything down properly, it's windy up there.",
+  "spoken": "Find a spot with a good signal on both sides. And fix everything down properly, it's windy up there.",
+  "voice": "gerti",
+  "seed": 2,
+  "pitch": 246,
+  "low": 0.018,
+  "timbre": {
+   "woman": 1.05,
+   "same": 0.85
+  },
+  "heard": "Find a spot with a good signal on both sides and fix everything down properly. It's windy up there."
+ },
+ "hail-lost": {
+  "text": "Walk a few steps to where there's less in the way. On the radio, a few metres make a big difference.",
+  "spoken": "Walk a few steps to where there's less in the way. On the radio, a few metres make a big difference.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 232,
+  "low": 0.012,
+  "timbre": {
+   "woman": 1.01,
+   "same": 0.86
+  },
+  "heard": "Walk a few steps to where there's less in the way. On the radio, a few meters make a big difference."
+ },
+ "hail-wait": {
+  "text": "Stay with it. Even if you hear nothing: they're working for you at dispatch right now.",
+  "spoken": "Stay with it. Even if you hear nothing: they're working for you at dispatch right now.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 242,
+  "low": 0.013,
+  "timbre": {
+   "woman": 0.94,
+   "same": 0.85
+  },
+  "heard": "Stay with it. Even if you hear nothing, they're working for you at dispatch right now."
+ },
+ "hail-dark": {
+  "text": "I can see it too, the Leuchtturm is dark! Please look at the generator.",
+  "spoken": "I can see it too, the Loychtturm is dark! Please look at the generator.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 235,
+  "low": 0.01,
+  "timbre": {
+   "woman": 0.81,
+   "same": 0.76
+  },
+  "heard": "I can see it too. The Leuch term is dark. Please look at the generator."
+ },
+ "hail-again": {
+  "text": "I'm still here. That's the nice thing about radio, isn't it?",
+  "spoken": "I'm still here. That's the nice thing about radio, isn't it?",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 242,
+  "low": 0.01,
+  "timbre": {
+   "woman": 0.98,
+   "same": 0.83
+  },
+  "heard": "I'm still here. That's the nice thing about radio, isn't it?"
  },
  "night-dark": {
   "text": "The generator has stopped! We've got torches, nobody's scared. But we need you here.",
@@ -1844,6 +2962,19 @@
    "same": 0.78
   },
   "heard": "Hello, I'm Jakob. Everyone who comes in checks in with me."
+ },
+ "jakob-request-0": {
+  "text": "You're from the radio team? Good. Frau Moser is standing outside the door, waiting for you.",
+  "spoken": "You're from the radio team? Good. Frau Moser is standing outside the door, waiting for you.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 117,
+  "low": 0.72,
+  "timbre": {
+   "woman": -1.03,
+   "same": 0.88
+  },
+  "heard": "You're from the radio team? Good. Frau Moser is standing outside the door waiting for you."
  },
  "jakob-nodeHere-0": {
   "text": "The node is over there on the radio desk. Go ahead and take it.",
@@ -2261,6 +3392,19 @@
   },
   "heard": "I'll gladly pass your best wishes on to your sister. Over."
  },
+ "adviceWhy-1-mild": {
+  "text": "Frau Moser can stay at the Leuchtturm. Jakob is making her a cup of tea.",
+  "spoken": "Frau Moser can stay at the Loychtturm. Yakob is making her a cup of tea.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 234,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.03,
+   "same": 0.77
+  },
+  "heard": "Frau Moser can stay at the Leuchtturm, Jakob is making her a cup of tea."
+ },
  "blankets-1-mild": {
   "text": "A few families are staying with us overnight. We could do with some drinking water here.",
   "spoken": "A few families are staying with us overnight. We could do with some drinking water here.",
@@ -2403,6 +3547,19 @@
    "same": 0.83
   },
   "heard": "Thanks for looking in. We've got enough water."
+ },
+ "adviceWhy-1-other": {
+  "text": "Jakob is looking after everyone who's waiting there.",
+  "spoken": "Yakob is looking after everyone who's waiting there.",
+  "voice": "gerti",
+  "seed": 3,
+  "pitch": 246,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.79,
+   "same": 0.75
+  },
+  "heard": "Jacob is looking after everyone who's waiting there."
  },
  "blankets-2-other": {
   "text": "It's not urgent. Some time tonight is fine.",
