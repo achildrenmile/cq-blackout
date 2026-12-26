@@ -9,6 +9,7 @@
   "Nebelgasse": "Nebel Gassa",
   "Stadtplatz": "Shtatt-plats",
   "Traudl": "Trowdle",
+  "You're very weak here, over": "You're very weak here! Over",
   "Jakob": "Yakob"
  },
  "names": [
@@ -61,6 +62,9 @@
   "metre": "meter",
   "metres": "meters",
   "grey": "gray",
+  "licence": "license",
+  "anymore": "any more",
+  "callsign": "call sign",
   "sometime": "some time",
   "cowshed": "cow shed",
   "cosy": "cozy",

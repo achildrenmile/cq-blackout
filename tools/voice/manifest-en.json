@@ -263,14 +263,14 @@
   "text": "Go a bit higher, away from the trees, and try again.",
   "spoken": "Go a bit higher, away from the trees, and try again.",
   "voice": "gerti",
-  "seed": 1,
+  "seed": 11,
   "pitch": 246,
-  "low": 0.054,
+  "low": 0.019,
   "timbre": {
-   "woman": 1.05,
-   "same": 0.66
+   "woman": 1.0,
+   "same": 0.7
   },
-  "heard": "Go a bit higher, away from the trees, and try again."
+  "heard": "Go a bit higher, away from the trees and try again."
  },
  "placed-0": {
   "text": "There it is! I can see your node, and dispatch can see it too.",
@@ -614,12 +614,12 @@
   "text": "Just ask. I have it all in my head.",
   "spoken": "Just ask. I have it all in my head.",
   "voice": "wallner",
-  "seed": 1,
-  "pitch": 140,
-  "low": 0.381,
+  "seed": 31,
+  "pitch": 122,
+  "low": 0.71,
   "timbre": {
-   "woman": -0.83,
-   "same": 0.55
+   "woman": -0.91,
+   "same": 0.66
   },
   "heard": "Just ask. I have it all in my head."
  },
@@ -731,14 +731,14 @@
   "text": "You've found her? And she's all right? Oh, Mum!",
   "spoken": "You've found her? And she's all right? Oh, Mum!",
   "voice": "kern",
-  "seed": 1,
-  "pitch": 276,
+  "seed": 11,
+  "pitch": 283,
   "low": 0.0,
   "timbre": {
-   "woman": 0.64,
-   "same": 0.59
+   "woman": 0.62,
+   "same": 0.7
   },
-  "heard": "You found her? And she's all right? Oh, Mom."
+  "heard": "You found her? And she's all right? Oh, mom."
  },
  "dispatchMissing-0": {
   "text": "Radio Bridge 7, we have decided: the police are searching, and the fire brigade is lighting up the paths.",
@@ -1676,6 +1676,19 @@
   },
   "heard": "He says he's fine. He always says that, even when he isn't."
  },
+ "news-insulin": {
+  "text": "The neighbour's boy has just been here. Herr Moser is tired and very thirsty. Dispatch needs to know that. As soon as the node is running, I'll pass it on.",
+  "spoken": "The neighbour's boy has just been here. Herr Moser is tired and very thirsty. Dispatch needs to know that. As soon as the node is running, I'll pass it on.",
+  "voice": "gerti",
+  "seed": 16,
+  "pitch": 276,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.12,
+   "same": 0.86
+  },
+  "heard": "The neighbor's boy has just been here. Herr Moser is tired and very thirsty. Dispatch needs to know that. As soon as the node is running, I'll pass it on."
+ },
  "slow-insulin": {
   "text": "The ambulance is taking longer. There are cars everywhere, and not one traffic light is working.",
   "spoken": "The ambulance is taking longer. There are cars everywhere, and not one traffic light is working.",
@@ -2096,14 +2109,14 @@
   "text": "They've found her! She was sitting outside the primary school, waiting for her daughter. Go and tell Frau Kern right away!",
   "spoken": "They've found her! She was sitting outside the primary school, waiting for her daughter. Go and tell Frau Kern right away!",
   "voice": "gerti",
-  "seed": 1,
+  "seed": 14,
   "pitch": 239,
   "low": 0.0,
   "timbre": {
-   "woman": 1.2,
-   "same": 0.84
+   "woman": 0.97,
+   "same": 0.86
   },
-  "heard": "They found her. She was sitting outside the primary school, waiting for her daughter. Go and tell Frau Kern right away."
+  "heard": "They've found her. She was sitting outside the primary school, waiting for her daughter. Go and tell Frau Kern right away."
  },
  "hail-missing-talk": {
   "text": "I can hear you well! Frau Kern is waiting outside the Leuchtturm. Take your time and ask her what happened.",
@@ -2668,12 +2681,12 @@
   "text": "Have you got any candles left over there?",
   "spoken": "Have you got any candles left over there?",
   "voice": "air1",
-  "seed": 1,
-  "pitch": 302,
+  "seed": 11,
+  "pitch": 264,
   "low": 0.0,
   "timbre": {
-   "woman": 0.91,
-   "same": 0.74
+   "woman": 0.93,
+   "same": 0.7
   },
   "heard": "Have you got any candles left over there?"
  },
@@ -2874,16 +2887,16 @@
  },
  "leitstelle-4": {
   "text": "You're very weak here, over.",
-  "spoken": "You're very weak here, over.",
+  "spoken": "You're very weak here! Over.",
   "voice": "leitstelle",
-  "seed": 1,
-  "pitch": 114,
-  "low": 0.787,
+  "seed": 51,
+  "pitch": 107,
+  "low": 0.833,
   "timbre": {
-   "woman": -0.67,
-   "same": 0.44
+   "woman": -0.84,
+   "same": 0.56
   },
-  "heard": "You're very weak here, over."
+  "heard": "You're very weak here. Over."
  },
  "leitstelle-who": {
   "text": "Who needs the help?",
@@ -2928,12 +2941,12 @@
   "text": "How many?",
   "spoken": "How many?",
   "voice": "leitstelle",
-  "seed": 1,
-  "pitch": 110,
-  "low": 0.667,
+  "seed": 11,
+  "pitch": 116,
+  "low": 0.833,
   "timbre": {
-   "woman": -0.62,
-   "same": 0.59
+   "woman": -0.83,
+   "same": 0.6
   },
   "heard": "How many?"
  },
@@ -2980,14 +2993,14 @@
   "text": "The node is over there on the radio desk. Go ahead and take it.",
   "spoken": "The node is over there on the radio desk. Go ahead and take it.",
   "voice": "jakob",
-  "seed": 1,
-  "pitch": 154,
-  "low": 0.268,
+  "seed": 15,
+  "pitch": 112,
+  "low": 0.881,
   "timbre": {
-   "woman": -0.97,
-   "same": 0.77
+   "woman": -1.02,
+   "same": 0.81
   },
-  "heard": "The note is over there on the radio desk. Go ahead and take it."
+  "heard": "The node is over there on the radio desk. Go ahead and take it."
  },
  "jakob-nodeTaken-0": {
   "text": "Got the node? Then take care, it's icy up there.",

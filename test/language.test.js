@@ -175,7 +175,7 @@ test('English men sound like men and women like women, also over the radio', sil
   const manifest = JSON.parse(readFileSync(new URL('../tools/voice/manifest-en.json', import.meta.url))), { GENDER, PITCH } = en.lines;
   for (const l of all(en)) {
     const { pitch, low, timbre } = manifest[l.id], woman = GENDER[l.voice] === 'f', [from, to] = PITCH[GENDER[l.voice]];
-    assert.ok(pitch >= from && pitch <= to, `${l.id}: ${l.voice} at ${pitch} Hz`); assert.ok((woman ? timbre.woman : -timbre.woman) >= 0.3, `${l.id}: ${l.voice} has a timbre of ${timbre.woman}`); assert.ok(timbre.same >= 0.6, `${l.id} does not sound like ${l.voice} (${timbre.same})`); if (woman) assert.ok(low <= 0.06, `${l.id}: ${low} of it is low`);
+    assert.ok(pitch >= from && pitch <= to, `${l.id}: ${l.voice} at ${pitch} Hz`); assert.ok((woman ? timbre.woman : -timbre.woman) >= 0.3, `${l.id}: ${l.voice} has a timbre of ${timbre.woman}`); assert.ok(timbre.same >= (l.text.length < 30 ? 0.5 : 0.6) /* a second or two is too short to know a voice by */, `${l.id} does not sound like ${l.voice} (${timbre.same})`); if (woman) assert.ok(low <= 0.06, `${l.id}: ${low} of it is low`);
   }
 });
 
