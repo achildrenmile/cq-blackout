@@ -24,7 +24,7 @@ export function createStation({ bus, story, weather, air }) {
     if (storm()) return unplugged();
     const c = CONTACTS[id], t = c.turns[k], last = k === c.turns.length - 1, heard = k && !t.quiet, lines = t.lines.map((l) => l.text);
     if (t.forecast) lines.push(forecast({ label: weather.label, temperature: weather.temperature, next: Object.keys(WEATHER[climate.season][weather.state].next).map((n) => WEATHER[climate.season][n].label) }));
-    if (last) { done.add(id); story.contact(id, c.speaker, c.note); }
+    if (last) { done.add(id); story.contact(id); }
     const choices = last ? [{ id: 'next', label: 'Weiter' }] : [...t.options.map(({ id: o, label }) => ({ id: o, label })), LEAVE];
     const show = (text) => ask(heard ? c.speaker : c.label, heard ? 'radio' : 'notice', text, choices, (pick) => {
       const o = last ? null : t.options.find((e) => e.id === pick);

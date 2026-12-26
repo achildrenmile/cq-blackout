@@ -13,6 +13,8 @@ import { climate } from '../core/climate.js';
 import { HANDHELD, KIT, OPERATORS, operatorOf } from '../radio/operators.js';
 import { ANSWER, CALLS } from '../radio/callsigns.js';
 import { toLocal } from '../core/geo.js';
+import { LANG } from '../core/lang.js';
+import { CONTACTS } from './station.js';
 import { ASIDES, DIALOGS, FIELDS, NAMES, REQUESTS, SUMMARY } from './day1-content.js';
 
 export const STATES = ['intro', 'request', 'compose', 'send1', 'advice', 'climb', 'place', 'return', 'send2', 'dispatch', 'arrival', 'done'];
@@ -79,10 +81,20 @@ export function createDay1(api) {
   const centre = (text) => ({ relay: `Gerti gibt weiter: „${text}“`, ham: `Leitstelle: „${ANSWER.call} ${text}“` })[heardBy()] ?? `Leitstelle: „${text}“`;
   /** What the player says to call the centre, as it is usual on each kind of radio. */
   const calling = () => (['vhf', 'uhf'].includes(s.mode) ? `„${CALLS.leitstelle} von ${CALLS.player}, Funkbrücke 7, kommen.“` : `„Leitstelle von Funkbrücke 7${{ pmr: ' auf Kanal 8', cb: ' auf Kanal 9' }[s.mode] ?? ''}, kommen.“`);
-  function log(from, to, text, status) {
-    const entry = { time: clock(), from, to, text, status };
+  // The log keeps ids and no texts, so that a save goes on in another language. from, to: keys of NAMES; what: key of ENTRY; status: key of STATUS.
+  const ENTRY = {
+    node: () => 'Node am Föhrenkogel läuft', missing: (bad) => questionText('missing', bad), unclear: (bad) => questionText('unclear', bad), call: (mode) => `Ruf über ${HANDHELD[mode].name}`,
+    message: (id, values) => messageText(id, values), title: (id) => REQUESTS[id].title, beds: () => 'Hochau hat zehn Feldbetten frei', contact: (id) => CONTACTS[id].note,
+  };
+  const STATUS = { linked: 'verbunden', question: 'Rückfrage', silence: 'keine Antwort', confirmed: 'bestätigt', here: 'Hilfe ist da', contact: 'Funkkontakt' };
+  function written({ time, from, to, what, args, status, text }) {
+    if (!what) return LANG === 'de' && text ? { time, from, to, text, status } : null; // a save from before: its texts are German
+    return ENTRY[what] ? { time, from: NAMES[from] ?? CONTACTS[from]?.speaker ?? '', to: NAMES[to], text: ENTRY[what](...args), status: STATUS[status] } : null;
+  }
+  function log(from, to, what, args, status) {
+    const entry = { time: clock(), from, to, what, args, status };
     s.log.push(entry);
-    bus.emit('log:add', { ...entry });
+    bus.emit('log:add', written(entry));
   }
   function route(mode = s.mode) {
     if (s.relay) return { ok: true, relay: true, quality: 0.6 };
@@ -104,7 +116,9 @@ export function createDay1(api) {
   /** Fields that differ from what the people have said. The dispatch centre cannot know that at once, it only finds out later. */
   const wrong = (id) => FIELDS.map((f) => f.id).filter((f) => String(s.req[id].values[f] ?? '') !== String(REQUESTS[id].answer[f]));
   const askFor = (fields) => fields.map((f) => FIELDS.find((e) => e.id === f).ask).join(' ');
-  const messageText = (id) => FIELDS.map((f) => `${f.label}: ${labelOf(id, f.id, s.req[id].values[f.id])}`).join('. ');
+  const messageText = (id, values) => FIELDS.map((f) => `${f.label}: ${labelOf(id, f.id, values[f.id])}`).join('. ');
+  /** What the form asks for: 'missing', 'unclear' (both from the dispatch centre) or 'own'. */
+  const questionText = (ask, bad) => ({ missing: `Da fehlt uns noch etwas. ${askFor(bad)}`, unclear: `Das ist uns noch nicht klar, bitte prüfen Sie es. ${askFor(bad)}` })[ask] ?? 'Was soll anders heißen? Schau in deine Notizen.';
   const facts = (id) => {
     const q = REQUESTS[id].questions;
     return q ? q.filter((e) => s.req[id].asked.includes(e.id)).map((e) => e.fact) : REQUESTS[id].facts;
@@ -178,7 +192,7 @@ export function createDay1(api) {
     bus.emit('form:open', {
       requestId: m.id, title: REQUESTS[m.id].title, facts: [...facts(m.id)], values: { ...r.values },
       fields: FIELDS.map(({ ask, ...f }) => ({ ...f, type: f.type ?? 'choice', ...(REQUESTS[m.id].options[f.id] ? { options: clone(REQUESTS[m.id].options[f.id]) } : {}) })),
-      ...(m.question ? { question: m.question, problems: [...m.problems] } : {}),
+      ...(m.ask ? { question: questionText(m.ask, m.problems), problems: [...m.problems] } : {}),
     });
   }
   function open(modal, front = false) {
@@ -264,7 +278,7 @@ export function createDay1(api) {
         s.linked = true;
         s.fails = 0;
         after(T.blankets, 'blankets'); // the first text over the new node, on the way back
-        log(NAMES.player, NAMES.mentor, 'Node am Föhrenkogel läuft', 'verbunden');
+        log('player', 'mentor', 'node', [], 'linked');
         s.text = 'Bereit.';
         refresh();
         if (s.state === 'place' || s.state === 'climb') after(T.proud, 'placed'); else { toast('Der Node läuft.'); objective(); }
@@ -275,8 +289,7 @@ export function createDay1(api) {
     txCall() {
       if (!check()) return;
       s.tx.phase = 'message';
-      radio({ relay: centre('Senden Sie Ihre Meldung, kommen.'), voice: '„Hier Leitstelle. Senden Sie Ihre Meldung, kommen.“',
-        ham: `„${ANSWER.call} ${ANSWER.report(quality)} Hier Leitstelle. Senden Sie Ihre Meldung, kommen.“` }[heardBy()]);
+      radio(goAhead());
     },
     txMessage() {
       if (!check()) return;
@@ -286,10 +299,9 @@ export function createDay1(api) {
         s.stats.questions += 1;
         tx.phase = 'question';
         if (REQUESTS[tx.id].questions) s.req[tx.id].asked = REQUESTS[tx.id].questions.map((q) => q.id);
-        const question = `Da fehlt uns noch etwas. ${askFor(bad)}`;
-        log(NAMES.leitstelle, NAMES.player, question, 'Rückfrage');
-        radio(centre(question));
-        open({ kind: 'form', id: tx.id, question, problems: bad });
+        log('leitstelle', 'player', 'missing', [bad], 'question');
+        radio(centre(questionText('missing', bad)));
+        open({ kind: 'form', id: tx.id, ask: 'missing', problems: bad });
         return;
       }
       if (heardBy() === 'mesh') acknowledge(); else readBack(); // a text arrives letter by letter
@@ -298,11 +310,11 @@ export function createDay1(api) {
     comeBack() {
       const id = Object.keys(REQUESTS).find((k) => s.req[k].status === 'checking'); if (!id) return;
       if (s.modal || s.queue.length || s.tx.phase !== 'idle' || s.tx.busy || !route().ok) { after(3, 'comeBack'); return; }
-      const bad = wrong(id), question = `Das ist uns noch nicht klar, bitte prüfen Sie es. ${askFor(bad)}`;
+      const bad = wrong(id);
       s.req[id].status = 'ready'; s.stats.returned += 1; if (REQUESTS[id].questions) s.req[id].asked = REQUESTS[id].questions.map((q) => q.id);
       s.tx = { id, phase: 'question', busy: true, heard: null, hint: null }; if (heardBy() !== 'mesh') radio(''); s.tx.busy = false; // a call comes in: noise first, then the voice
       toast(`Die Leitstelle hat nachgeschaut: „${labelOf(id, bad[0], s.req[id].values[bad[0]])}“ stimmt nicht.`);
-      log(NAMES.leitstelle, NAMES.player, question, 'Rückfrage'); radio(centre(question)); open({ kind: 'form', id, question, problems: bad });
+      log('leitstelle', 'player', 'unclear', [bad], 'question'); radio(centre(questionText('unclear', bad))); open({ kind: 'form', id, ask: 'unclear', problems: bad });
       after(T.back, 'comeBack'); // in case there is another one
     },
     txReadback() { if (check()) readBack(); },
@@ -310,6 +322,16 @@ export function createDay1(api) {
   };
 
   // ---- transmission -----------------------------------------------------
+  const goAhead = () => ({ relay: centre('Senden Sie Ihre Meldung, kommen.'), voice: '„Hier Leitstelle. Senden Sie Ihre Meldung, kommen.“',
+    ham: `„${ANSWER.call} ${ANSWER.report(quality)} Hier Leitstelle. Senden Sie Ihre Meldung, kommen.“` })[heardBy()];
+  const telling = () => (heardBy() === 'mesh' ? 'Du gibst den Text ein und sendest ihn …' : 'Du gibst die Meldung durch …');
+  const readsBack = () => ({ relay: 'Gerti sagt dir, was die Leitstelle verstanden hat. Stimmt alles?' })[heardBy()] ?? 'Die Leitstelle liest zurück. Stimmt alles?';
+  /** The last words on the radio panel after a save was loaded, put together again from the state. */
+  function lastWords() {
+    const { tx, modal } = s;
+    if (tx.phase === 'question') return modal?.ask && modal.ask !== 'own' ? centre(questionText(modal.ask, modal.problems)) : 'Du schaust auf deinen Zettel.';
+    return { call: calling, message: tx.busy ? telling : goAhead, readback: readsBack }[tx.phase]?.() ?? (ready().length ? 'Meldung ist bereit.' : 'Bereit.');
+  }
   /** Every device has its own battery; `s.battery` is that of the device in the hand. Older saves know only that one. */
   function drain(device, amount) { s.cells[device] = Math.max(20, (s.cells[device] ?? 100) - amount); s.battery = s.cells[HANDHELD[s.mode].device] ?? 100; }
   function transmit(action, text) { s.tx.busy = true; if (!s.used.includes(s.mode)) s.used.push(s.mode); drain(HANDHELD[s.mode].device, s.mode === 'cb' ? 1.4 : 0.7); after(T.transmit, action); radio(text); }
@@ -324,7 +346,7 @@ export function createDay1(api) {
     s.stats.noPath += 1;
     // A readback survives one dropout; after that the message starts over with a new call.
     if (tx.phase !== 'readback' || s.fails > 1) { tx.phase = 'idle'; tx.id = null; tx.heard = null; }
-    log(NAMES.player, NAMES.leitstelle, `Ruf über ${HANDHELD[s.mode].name}`, 'keine Antwort');
+    log('player', 'leitstelle', 'call', [s.mode], 'silence');
     let text = talking() ? 'Nur Rauschen. Keine Antwort.' : 'Nicht zugestellt. Keine Bestätigung.';
     if (s.linked && talking()) text += ' Der Node versteht nur Mesh. Nimm das Mesh-Gerät.';
     radio(text);
@@ -333,15 +355,18 @@ export function createDay1(api) {
     if (s.state === 'dispatch') objective();
     return false;
   }
+  /** What the dispatch centre has understood, field by field. */
+  function understood() {
+    const { id } = s.tx, { slip } = REQUESTS[id], heard = Object.fromEntries(FIELDS.map((f) => [f.id, labelOf(id, f.id, s.req[id].values[f.id])]));
+    if (slip && slipOpen()) heard[slip.field] = slip.label;
+    return heard;
+  }
   function readBack() {
     const { tx } = s;
-    const r = s.req[tx.id];
-    const { slip } = REQUESTS[tx.id];
-    tx.heard = Object.fromEntries(FIELDS.map((f) => [f.id, labelOf(tx.id, f.id, r.values[f.id])]));
+    tx.heard = understood();
     tx.hint = null;
-    if (slip && slipOpen()) tx.heard[slip.field] = slip.label;
     tx.phase = 'readback';
-    radio({ relay: 'Gerti sagt dir, was die Leitstelle verstanden hat. Stimmt alles?' }[heardBy()] ?? 'Die Leitstelle liest zurück. Stimmt alles?');
+    radio(readsBack());
   }
   const slipOpen = () => { const { id } = s.tx; const { slip, answer } = REQUESTS[id]; return !!slip && !s.req[id].slipped && String(s.req[id].values[slip.field]) === String(answer[slip.field]); };
   function acknowledge() {
@@ -350,7 +375,7 @@ export function createDay1(api) {
     s.req[id].status = back ? 'checking' : 'done';
     s.tx = { id: null, phase: 'idle', busy: false, heard: null, hint: null };
     const time = clock();
-    log(NAMES.player, NAMES.leitstelle, messageText(id), 'bestätigt');
+    log('player', 'leitstelle', 'message', [id, { ...s.req[id].values }], 'confirmed');
     radio(heardBy() === 'ham' ? `Leitstelle: „Meldung angenommen, ${time}.“` : centre(`Meldung angenommen, ${time}.`) + (written ? ' Zugestellt, genau wie geschrieben.' : ''));
     if (back) { after(T.back, 'comeBack'); objective(); return; }
     if (written && !s.exact) { s.exact = true; bus.emit('aside:say', { lines: [{ speaker: 'Gerti, über Funk', text: ASIDES['mesh-exact'], states: ['dispatch', 'arrival'], keep: true }] }); }
@@ -368,7 +393,7 @@ export function createDay1(api) {
     const list = ready();
     if (!list.length) { radio('Es ist keine Meldung bereit.'); return; }
     if (s.state === 'send1' && s.timers.some((t) => t.action === 'advice')) return;
-    const typed = heardBy() === 'mesh', tell = () => transmit('txMessage', typed ? 'Du gibst den Text ein und sendest ihn …' : 'Du gibst die Meldung durch …');
+    const typed = heardBy() === 'mesh', tell = () => transmit('txMessage', telling());
     if (tx.phase === 'message') { tell(); return; }
     const id = list.includes(messageId) ? messageId : list[0];
     if (REQUESTS[id].priority < REQUESTS[list[0]].priority) { toast('Dringendes geht vor: zuerst ' + REQUESTS[list[0]].title + '.'); return; }
@@ -394,7 +419,7 @@ export function createDay1(api) {
       const f = REQUESTS[tx.id].slip.field;
       transmit('txReadback', `Du berichtigst: „${FIELDS.find((e) => e.id === f).label}: ${labelOf(tx.id, f, s.req[tx.id].values[f])}.“`);
     } else if (wrong(tx.id).length) { // the slip of the pen is the player's own
-      s.stats.corrections += 1; tx.phase = 'question'; radio('Du schaust auf deinen Zettel.'); open({ kind: 'form', id: tx.id, question: 'Was soll anders heißen? Schau in deine Notizen.', problems: [] });
+      s.stats.corrections += 1; tx.phase = 'question'; radio('Du schaust auf deinen Zettel.'); open({ kind: 'form', id: tx.id, ask: 'own', problems: [] });
     } else transmit('txReadback', 'Du bittest um Wiederholung …');
   }
 
@@ -422,7 +447,7 @@ export function createDay1(api) {
     for (const id of ['insulin', 'blankets', 'lift']) {
       s.req[id].status = 'arrived';
       bus.emit('help:arrived', { requestId: id });
-      log(NAMES.leitstelle, NAMES.player, REQUESTS[id].title, 'Hilfe ist da');
+      log('leitstelle', 'player', 'title', [id], 'here');
     }
     enter('done');
   }
@@ -442,7 +467,7 @@ export function createDay1(api) {
       show();
       return;
     }
-    if (id === 'beds' && hasNews(m.id)) { s.beds = true; closeModal(); log(NAMES.player, NAMES.leitstelle, 'Hochau hat zehn Feldbetten frei', 'bestätigt'); say('beds', true); return; }
+    if (id === 'beds' && hasNews(m.id)) { s.beds = true; closeModal(); log('player', 'leitstelle', 'beds', [], 'confirmed'); say('beds', true); return; }
     const c = d.choices.find((e) => e.id === id);
     if (!c) return;
     closeModal();
@@ -543,9 +568,9 @@ export function createDay1(api) {
   /** The clock moves on without the player waiting, for example on a shortened walk. */
   function pass(minutes) { s.elapsed += (minutes * 60) / CLOCK_SPEED; }
   /** A contact over the amateur radio station is in the log once. */
-  function contact(id, from, text) { if (!s.started || s.contacts.includes(id)) return; s.contacts.push(id); bus.emit('contact', { id }); log(from, NAMES.player, text, 'Funkkontakt'); }
-  /** Plain JSON, safe for localStorage. */
-  const snapshot = () => clone(s);
+  function contact(id) { if (!s.started || s.contacts.includes(id)) return; s.contacts.push(id); bus.emit('contact', { id }); log(id, 'player', 'contact', [id], 'contact'); }
+  /** Plain JSON, safe for localStorage: ids and values, no sentences. */
+  const snapshot = () => { const c = clone(s); delete c.text; if (c.tx.heard) c.tx.heard = true; return c; };
   /** Replays the visible situation on the bus; events carry restored: true for the world. */
   function restore(data) {
     if (data?.v !== 1 || !STATES.includes(data.state) || !data.req || !data.tx) return false;
@@ -561,16 +586,17 @@ export function createDay1(api) {
     const known = (m) => m && (m.kind !== 'dialog' || Object.hasOwn(DIALOGS, m.id));
     s.queue = s.queue.filter(known); if (!known(s.modal)) s.modal = s.queue.shift() ?? null;
     s.timers = s.timers.filter((t) => Object.hasOwn(actions, t.action));
+    for (const m of [s.modal, ...s.queue]) if (m?.question && !m.ask) { m.ask = !m.problems?.length ? 'own' : m.problems.every((f) => missing(m.id).includes(f)) ? 'missing' : 'unclear'; delete m.question; } // once the sentence itself was saved
     lastClock = '';
     bus.emit('log:reset', {});
-    for (const e of s.log) bus.emit('log:add', { ...e });
+    for (const e of s.log) { const w = written(e); if (w) bus.emit('log:add', w); }
     if (s.node) bus.emit('node:placed', { ...s.node, restored: true });
     for (const [requestId, r] of Object.entries(s.req)) {
       if (r.status === 'done' || r.status === 'arrived') bus.emit('help:dispatched', { requestId, restored: true });
       if (r.status === 'arrived') bus.emit('help:arrived', { requestId, restored: true });
     }
     bus.emit('dialog:close', {});
-    quality = route().quality;
+    quality = route().quality; s.text = lastWords(); if (s.tx.phase === 'readback' && s.tx.id) s.tx.heard = understood();
     if (s.state === 'done') enter('done'); else { objective(); radio(); }
     if (s.state === 'intro' && !s.modal && !s.queue.length) actions.introDone(); else show();
     return true;
