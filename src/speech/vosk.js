@@ -3,6 +3,8 @@
 import { fetchAll } from './files.js';
 
 const MODEL = 'vosk/model.tar.gz';
+/** With a list of words Vosk hears one of them in every noise. Words it is less sure of than this count as not understood. */
+export const SURE = 0.6;
 export const SIZE = 46500465 + 5804767;
 /** -> { start(rate), feed(samples), stop() -> text, close() } */
 export async function createVosk({ base, words = null, progress, signal }) {
@@ -15,16 +17,17 @@ export async function createVosk({ base, words = null, progress, signal }) {
   await new Promise((go, fail) => { model.on('load', (m) => (m.result ? go() : fail(new Error('vosk')))); model.on('error', (m) => fail(new Error(m.error))); }).finally(() => URL.revokeObjectURL(blob));
   let spare = null, now = null;
   const make = (rate) => {
-    const r = new model.KaldiRecognizer(rate, ...(words ? [JSON.stringify(words)] : [])), e = { r, rate, open: 0, said: [], done: null };
-    const next = (text) => { if (e.open > 0) { e.open--; if (text) e.said.push(text); } else { if (text) e.said.push(text); e.done?.(e.said.join(' ')); } }; // one answer for every piece, the last one belongs to stop()
-    r.on('partialresult', () => next('')); r.on('result', (m) => next(m.result.text)); r.on('error', () => e.done?.(e.said.join(' ')));
+    const r = new model.KaldiRecognizer(rate, ...(words ? [JSON.stringify(words)] : [])), e = { r, rate, open: 0, said: [], done: null }; r.setWords(true);
+    const next = (list) => { if (list) e.said.push(...list); if (e.open > 0) e.open--; else e.done?.(e.said); }; // one answer for every piece, the last one belongs to stop()
+    r.on('partialresult', () => next()); r.on('result', (m) => next(m.result.result)); r.on('error', () => e.done?.(e.said));
     return e;
   };
   return {
+    last: null, // the words of the last message with how sure Vosk was of each
     prepare(rate) { if (spare?.rate !== rate) { spare?.r.remove(); spare = make(rate); } }, // building the words into a graph takes a moment
     start(rate) { now?.r.remove(); this.prepare(rate); now = spare; spare = null; },
     feed(samples) { now.open++; now.r.acceptWaveformFloat(samples.slice(), now.rate); },
-    async stop() { const e = now; now = null; const text = await new Promise((go) => { e.done = go; e.r.retrieveFinalResult(); }); e.done = null; e.r.remove(); this.prepare(e.rate); return text; },
+    async stop() { const e = now; now = null; const list = await new Promise((go) => { e.done = go; e.r.retrieveFinalResult(); }); e.done = null; e.r.remove(); this.prepare(e.rate); this.last = list.map((w) => [w.word, +w.conf.toFixed(2)]); return list.map((w) => (w.conf < SURE ? '[unk]' : w.word)).join(' '); },
     close() { model.terminate(); },
   };
 }
