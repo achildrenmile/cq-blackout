@@ -1,6 +1,6 @@
 // The printed town map: one drawing for the small map in the corner and for the big one. Nobody has a network, so it is paper.
 // Data is optional: { places: [{id,name,x,z}], heightAt(x,z), town: { near(x,z,r) -> footprints, roadsIn([x0,z0,x1,z1]), coverAt(x,z) } }.
-export const INK = { ink: '#2a251d', halo: '#ece3cd', way: '#c23c12', goal: '#f0a232', house: '#9d8f79', wall: '#6d6150', street: '#fbf6e9', kerb: '#a2947a', path: '#8f7b5b', contour: '#a87c49' };
+export const INK = { ink: '#2a251d', halo: '#ece3cd', way: '#c23c12', goal: '#f0a232', house: '#9d8f79', wall: '#6d6150', street: '#fbf6e9', kerb: '#a2947a', path: '#8f7b5b', contour: '#a87c49', link: '#0b5f73' };
 const PAPER = [217, 207, 183], COVER = { 1: [212, 207, 176], 2: [222, 212, 180], 3: [173, 188, 146], 4: [150, 182, 194], 5: [214, 205, 188], 6: [190, 203, 160] }; // classes: src/world/grass.js
 const STEP = 10; // metres between two contour lines
 
@@ -23,6 +23,10 @@ export function leaves(pts, rx, ry) {
     return { x: ax + (bx - ax) * t, y: ay + (by - ay) * t, angle: Math.atan2(by - ay, bx - ax) };
   }
   return null;
+}
+/** The point of the line a-b nearest to p, all [x, y]. */
+export function nearestOn(a, b, p) {
+  const ex = b[0] - a[0], ey = b[1] - a[1], t = Math.min(1, Math.max(0, ((p[0] - a[0]) * ex + (p[1] - a[1]) * ey) / (ex * ex + ey * ey || 1))); return [a[0] + ex * t, a[1] + ey * t];
 }
 /** The part of a way that is still to walk, beginning at the player. */
 export function ahead(path, p) {
@@ -75,7 +79,7 @@ export function* print(canvas, data, [x0, z0, x1, z1], k) {
     s.putImageData(img, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(small, -c * k / 2, -c * k / 2, n * c * k, m * c * k);
     yield;
     const thin = new Path2D(), bold = new Path2D(), u = c * k; contours(y, n, m, STEP, (L, a, b, e, f) => { const p = L % 5 ? thin : bold; p.moveTo(a * u, b * u); p.lineTo(e * u, f * u); });
-    g.strokeStyle = INK.contour; g.globalAlpha = 0.5; g.lineWidth = 0.7; if (k > 0.2) g.stroke(thin); g.globalAlpha = 0.75; g.lineWidth = 1.1; g.stroke(bold); g.globalAlpha = 1;
+    g.strokeStyle = INK.contour; g.globalAlpha = 0.7; g.lineWidth = 0.9; if (k > 0.2) g.stroke(thin); g.globalAlpha = 0.9; g.lineWidth = 1.4; g.stroke(bold); g.globalAlpha = 1;
     yield;
   }
   if (!town) return;
@@ -105,6 +109,15 @@ export function drawWay(g, pts, width = 3) {
   g.beginPath(); g.moveTo(...pts[0]); for (let i = 1; i < pts.length - 1; i++) g.quadraticCurveTo(...pts[i], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2); g.lineTo(...pts.at(-1));
   g.lineCap = g.lineJoin = 'round'; g.strokeStyle = INK.halo; g.lineWidth = width + 2.5; g.stroke();
   g.setLineDash([width * 2.2, width * 1.9]); g.strokeStyle = INK.way; g.lineWidth = width; g.stroke(); g.setLineDash([]);
+}
+/** Radio link, unlike any way: complete it is a thick double line; stopped at a point it is a thin line up to a cross there, and dots behind it. */
+export function drawLink(g, pts, stop = null) {
+  const trace = (list) => { g.beginPath(); list.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); }, pen = (color, width) => { g.strokeStyle = color; g.lineWidth = width; g.stroke(); };
+  g.save(); g.lineCap = g.lineJoin = 'round';
+  if (!stop) { trace(pts); pen(INK.halo, 10); pen(INK.link, 7); pen(INK.halo, 2.2); g.restore(); return; }
+  trace([pts[0], stop]); pen(INK.halo, 6); pen(INK.link, 2.6);
+  g.setLineDash([0.1, 9]); trace([stop, pts.at(-1)]); pen(INK.halo, 6); pen(INK.link, 3); g.setLineDash([]);
+  const [x, y] = stop, r = 7; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); pen(INK.halo, 9); pen(INK.ink, 4.5); g.restore();
 }
 /** The player: arrow in the direction of view, with the field of view before it. turn: radians clockwise from up. */
 export function drawMe(g, x, y, turn, size = 9) {

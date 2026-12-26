@@ -64,9 +64,9 @@ setClimate(params.get('season') ?? prefs.season, params.get('weather') ?? prefs.
 const LINES = voiceLines({ ...day1, TALK, DOORS, CONTACTS }); // all sentences, before the ones for the season are picked
 dress({ dialogs: day1.DIALOGS, requests: day1.REQUESTS, summary: day1.SUMMARY, closing: day1.CLOSING, TALK, DOORS }, climate.season);
 const quality = pickQuality(params), bus = createBus(), saved = store.get('save');
-let routeOnMap = () => null, operator = operatorOf(params.get('operator') ?? prefs.operator);
+let routeOnMap = () => null, linked = () => false, operator = operatorOf(params.get('operator') ?? prefs.operator);
 const progress = createProgress(bus, store, climate); // hears the end before the end page is drawn
-const ui = createUI(bus, { next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), quality: quality.name, muted: !!prefs.muted, music: prefs.music !== false, minimap: prefs.minimap !== false, hints: prefs.hints !== false, learned: store.get('hints') ?? {}, saveLearned: (l) => store.set('hints', l), season: climate.season, weather: climate.weather, operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: !!saved?.story });
+const ui = createUI(bus, { next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), linked: () => linked(), quality: quality.name, muted: !!prefs.muted, music: prefs.music !== false, minimap: prefs.minimap !== false, hints: prefs.hints !== false, learned: store.get('hints') ?? {}, saveLearned: (l) => store.set('hints', l), season: climate.season, weather: climate.weather, operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: !!saved?.story });
 bus.on('settings', (s) => { operator = operatorOf(s.operator); store.set('settings', s); }); // from the start: the menu works while the city loads
 ui.setLoading(0);
 
@@ -187,14 +187,15 @@ async function boot() {
   function findWay(dt) {
     const t = ui.target; if (!t) { way = guide = null; return; }
     if ((wayIn -= dt) > 0) return; wayIn = 0.2;
-    if (site.inside > 0.5) { // out through the door first, around tables and people
-      const free = (x, z) => { const q = site.interior.collide({ x, z }, 0.4); return !q || Math.hypot(q.x - x, q.z - z) < 0.02; }, me = site.local(player.pos.x, player.pos.z), out = createRoomGuide(free, [-11.4, -9.6, 11.4, 0.3], { x: 0, z: 0.3 }).next(me) ?? { x: 0, z: 0.3 };
-      wayIn = 0.5; way = { ...(me.z > -1 && Math.abs(me.x) < 0.6 ? site.world(0, 2.5) : site.world(out.x, out.z)), length: dist(t) }; return;
-    }
     const goal = city.data.buildingAt(t.x, t.z) && dist(t) > 14 ? site.door : t; // through the door
+    const lead = (from) => { if (!guide || Math.hypot(guide.goal.x - goal.x, guide.goal.z - goal.z) > 6) guide = { goal: { x: goal.x, z: goal.z }, field: createGuide(env, from, goal) }; return guide.field.next(from); };
+    if (site.inside > 0.5) { // out through the door first, around tables and people; the metres count from the door
+      const free = (x, z) => { const q = site.interior.collide({ x, z }, 0.4); return !q || Math.hypot(q.x - x, q.z - z) < 0.02; }, me = site.local(player.pos.x, player.pos.z), out = createRoomGuide(free, [-11.4, -9.6, 11.4, 0.3], { x: 0, z: 0.3 }).next(me) ?? { x: 0, z: 0.3 };
+      const door = site.world(0, 2.5), left = Math.hypot(t.x - door.x, t.z - door.z), home = city.data.buildingAt(t.x, t.z) && left < 40; // the target is this very house
+      wayIn = 0.5; way = { ...(me.z > -1 && Math.abs(me.x) < 0.6 ? door : site.world(out.x, out.z)), length: home ? 0 : left < 14 ? left : lead(door)?.length ?? left, out: home ? null : door }; return;
+    }
     if (dist(t) < 14) { way = { ...yard.gate(player.pos, t), length: dist(t), goal: t }; return; }
-    if (!guide || Math.hypot(guide.goal.x - goal.x, guide.goal.z - goal.z) > 6) guide = { goal: { x: goal.x, z: goal.z }, field: createGuide(env, player.pos, goal) };
-    way = guide.field.next(player.pos); if (way) { way.skip = way.length > 150 && !moving; if (dist(site.front) < 30) Object.assign(way, yard.gate(player.pos, way)); } else if (Math.hypot((guide.from ?? player.pos).x - player.pos.x, (guide.from ?? player.pos).z - player.pos.z) > 40) guide = null; else guide.from ??= { x: player.pos.x, z: player.pos.z };
+    way = lead(player.pos); if (way) { way.skip = way.length > 150 && !moving; if (dist(site.front) < 30) Object.assign(way, yard.gate(player.pos, way)); } else if (Math.hypot((guide.from ?? player.pos).x - player.pos.x, (guide.from ?? player.pos).z - player.pos.z) > 40) guide = null; else guide.from ??= { x: player.pos.x, z: player.pos.z };
   }
   const pin = () => {
     if (!way || !playing || closing.active) return null; const p = way.goal ?? way, d = dist(p); flag.set(p.x, terrain.heightAt(p.x, p.z) + (way.goal ? 2.15 : 1.5), p.z).project(camera);
@@ -206,7 +207,8 @@ async function boot() {
       const g = guide.goal; player.place(to.x, to.z, Math.atan2(to.x - g.x, to.z - g.z)); story.pass(minutes); moving = false; wayIn = 0; near = null; save();
     });
   });
-  routeOnMap = () => (guide && dist(guide.goal) > 14 ? guide.field.path(player.pos) : null);
+  routeOnMap = () => (guide && dist(guide.goal) > 14 ? way?.out ? [{ x: player.pos.x, z: player.pos.z }, ...guide.field.path(way.out)] : guide.field.path(player.pos) : null);
+  linked = () => nodeUp;
   scenery.setWay(() => routeOnMap());
   ui.setMapData({ places: Object.values(PLACES), heightAt: terrain.heightAt, town: env });
 

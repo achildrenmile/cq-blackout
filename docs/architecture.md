@@ -83,6 +83,8 @@ Way, collision and panels
 - `src/ui/minimap.js`: the small map while walking. Ahead is up, so it agrees with the view and with the arrow of the objective (`TURNS = false` makes north up; on the way back everything was then upside down). One sheet of 960 m covers the mission and is printed after the start, not during the title; if the player walks out of it, a new one follows. At most 30 pictures a second, none while nothing changes, the way is read every 0.7 s. The orange arrow at the rim sits where the way leaves the window.
 - It is hidden in dialogs, films, pause and indoors, on a touch screen also while the radio is open. Switch: `settings.minimap`. PC bottom left, touch under the tools on the right.
 - `src/ui/map.js`: the big map, north up, always with the Leuchtturm and the hill, "Du bist hier", goal and distance on foot. `ui.setMapData({ places, heightAt, town })`, `town` is the `env` of the guide.
+- Direction and distance in words come from `src/ui/compass.js`, for the objective and for the big map: the arrow leads to the next step, the word is the direction to the target, the metres are always the way on foot. Indoors they count from the door ("Hinaus, dann 710 m nach Norden"). Without a way there is no number.
+- The big map draws the radio link from the Leuchtturm to the Leitstelle, which lies beyond the sheet and sits as a sign at the rim. Before the node runs (`options.linked`, the real route of the mesh): thin line, cross at the hill, dots behind it, "Kein Funk durch den Berg". After: thick double line over the node, "Mesh über deinen Node".
 - Gerti is not on it: nobody stands at `GERTI`, players would search for her.
 
 ## Picture

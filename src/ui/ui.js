@@ -6,6 +6,7 @@ import { h, icon, formatDistance } from './dom.js';
 import { HELP, ISSUES } from './help.js';
 import { endPage } from './end-page.js';
 import { createInput } from './input.js';
+import { compass, wayWords } from './compass.js';
 import { createMap } from './map.js';
 import { createHints, hintText, nowLine, pieces } from './hints.js';
 import { createMinimap } from './minimap.js';
@@ -492,19 +493,13 @@ export function createUI(bus, options = {}) {
     batteryFill.style.width = `${Math.max(0, Math.min(100, v))}%`;
     battery.classList.toggle('low', v < 25);
   }
-  const DIRS = ['Nord', 'Nordost', 'Ost', 'Südost', 'Süd', 'Südwest', 'West', 'Nordwest'];
   let wayKey = '';
   function renderWay() {
     const { player: p, target: t } = st;
     objWay.hidden = !t || !p;
     skipBtn.hidden = !st.way?.skip;
     if (!t || !p) return;
-    const w = st.way ?? t; // follow the walkable way, not the straight line through houses
-    const bearing = Math.atan2(w.x - p.x, -(w.z - p.z));
-    const d = st.way?.length ?? Math.hypot(t.x - p.x, t.z - p.z);
-    const dir = DIRS[((Math.round((bearing / Math.PI) * 4) % 8) + 8) % 8];
-    const deg = Math.round(((bearing - (p.heading ?? 0)) * 180) / Math.PI);
-    const text = d < 8 ? `${t.label}, du bist da` : `${formatDistance(d)} ${dir}, ${t.label}`;
+    const { turn, text } = wayWords(p, t, st.way), deg = Math.round(((turn - (p.heading ?? 0)) * 180) / Math.PI); // the arrow follows the walkable way, the words name the target
     const key = `${text}${deg}`;
     if (key === wayKey) return;
     wayKey = key;
@@ -512,9 +507,10 @@ export function createUI(bus, options = {}) {
     arrow.style.transform = `rotate(${deg}deg)`;
   }
   const drawMap = () => {
-    const { player: p, target: t } = st, d = t && p && (st.way?.length ?? Math.hypot(t.x - p.x, t.z - p.z)), text = p && `Du schaust nach ${DIRS[((Math.round((p.heading ?? 0) / Math.PI * 4) % 8) + 8) % 8]}en.${t ? d < 8 ? ' Du bist am Ziel.' : ` Ziel: ${t.label}, ${formatDistance(d)}.` : ''}`;
+    const { player: p, target: t } = st, linked = !!options.linked?.();
+    const text = p && `Du schaust nach ${compass(p.heading ?? 0)}en.${t ? ` ${wayWords(p, t, st.way).goal}` : ''} ${linked ? 'Mit Mesh kommst du über deinen Node zur Leitstelle.' : 'Zur Leitstelle ist der Berg im Weg.'}`;
     if (text && mapInfo.textContent !== text) mapInfo.textContent = text;
-    map.draw({ player: p, target: t, node: st.node, path: t ? options.path?.() : null, distance: d });
+    map.draw({ player: p, target: t, node: st.node, path: t ? options.path?.() : null, distance: st.way?.length, linked });
   };
 
   // ---- commands from keyboard and gamepad -----------------------------------
