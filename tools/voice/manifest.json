@@ -1883,6 +1883,62 @@
   },
   "heard": "Kein Problem. Die Boxen bleiben zu, dann bleibt es drinnen auch kalt."
  },
+ "bus-count-0": {
+  "text": "Vierzehn, mit mir. Zwei Kinder sind dabei.",
+  "spoken": "Vierzehn, mit mir. Zwei Kinder sind dabei.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 232,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.59,
+   "same": 0.69
+  },
+  "heard": "14 mit mir. Zwei Kinder sind dabei."
+ },
+ "call-bus-0": {
+  "text": "Hallo? Da ist der Bus! Hört mich jemand?",
+  "spoken": "Hallo? Da ist der Bus! Hört mich jemand?",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.62,
+   "same": 0.74
+  },
+  "heard": "Hallo? Da ist der Bus. Hört mich jemand?"
+ },
+ "call-bus-2": {
+  "text": "Auf der Kogelstraße! Gleich nach der",
+  "spoken": "Auf der Kogelstraße! Gleich nach der",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 258,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.79,
+   "same": 0.77
+  },
+  "heard": "Auf der Kogelstraße, gleich nach der"
+ },
+ "call-bus-4": {
+  "text": "Wir stehen immer noch da. Hallo?",
+  "spoken": "Wir stehen immer noch da. Hallo?",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 219,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.69,
+   "same": 0.66
+  },
+  "heard": "Wir stehen immer noch da. Hallo?"
+ },
  "pick-urgent": {
   "text": "Genau. Wer nicht warten kann, kommt zuerst dran. So macht es die Leitstelle auch.",
   "spoken": "Genau. Wer nicht warten kann, kommt zuerst dran. So macht es die Leitstelle auch.",

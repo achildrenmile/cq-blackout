@@ -20,7 +20,7 @@ export const PENDING = [
   'arriveOxygen-0', 'arriveOxygen-1', 'arriveMissing-0', 'arriveMissing-1', 
   'oxygen-who-0', 'oxygen-what-0', 'oxygen-count-0', 'oxygen-where-0',
   'oxygen-urgency-0', 'missing-who-0', 'missing-look-0', 'missing-where-0', 'missing-urgency-0',
-  'bus-count-0', 'bus-how-0', 'wait-bus', 'call-bus-0', 'call-bus-1', 'call-bus-2', 'call-bus-3', 'call-bus-4',
+  'bus-how-0', 'wait-bus', 'call-bus-1', 'call-bus-3', 
   'call-bus-5', 'call-bus-6', 'farm-where-0', 'farm-cows-0', 'wait-farm', 'call-farm-0', 'call-farm-1', 'call-farm-2', 'call-farm-3', 'call-farm-4', 'call-farm-5',
   'call-farm-6', 
   'oxygen-count-0-v1',
