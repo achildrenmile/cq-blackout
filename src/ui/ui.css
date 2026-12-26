@@ -375,7 +375,7 @@
   .cq-ui .dialog .box { padding: 10px 16px 12px; margin-bottom: 0; }
   .cq-ui .status { flex-direction: row; align-items: center; }
   .cq-ui .gauges { min-height: 48px; }
-  .cq-ui .toasts { top: calc(var(--t) + 72px); }
+  .cq-ui .toasts { top: calc(var(--t) + 84px); }
   .cq-ui { --obj: min(300px, calc(100% - var(--l) - var(--r) - 444px)); } .cq-ui .objective { width: var(--obj); padding: 7px 12px; }
   .cq-ui .radio { width: 340px; max-height: none; top: calc(var(--t) + 54px); bottom: 0; padding-top: 0; border-radius: 12px 12px 0 0; border-bottom: 0; gap: 8px; padding-bottom: var(--b); }
   .cq-ui .antenna { display: none; }

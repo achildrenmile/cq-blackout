@@ -15,7 +15,7 @@ export const WORK = {
   hush: { wait: 2.8, next: null }, // silence, nobody knows yet
 };
 export const GOOD = 0.7; // a place where the node may stand
-const REACH = 4, SEARCH = 40, LOOK = 3.6; // metres to the tripod; seconds of searching until any place will do, seconds for the view before the bars come
+const REACH = 4, SEARCH = 40, LOOK = 4.4; // metres to the tripod; seconds of searching until any place will do, seconds for the view before the bars come
 const CALL = { cry: 3.4, first: 0.3, clear: 0.6, hold: 2.4, plea: 5.5, window: 45, point: 10 }; // quality to be heard at all and to be understood, seconds
 const GAP = 9, CHATTER = [70, 130], CALM = 20; // seconds between two beats, between two snatches of foreign traffic, of peace after a success
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
