@@ -117,8 +117,8 @@ def facts(e, voice):
 
 def main():
     lines = {l['id']: l for l in json.loads(subprocess.run(['node', str(HERE / 'lines.mjs')], capture_output=True, text=True, check=True).stdout)}
-    path = HERE / 'manifest.json'; m = json.loads(path.read_text()); ids = [k for k in m if k in lines]; args = [a for a in sys.argv[1:] if not a.startswith('-')]
-    G = {l['voice']: 'f' if l['range'][0] > 165 else 'm' for l in lines.values()}; voices = sorted(G, key=lambda v: (G[v], v)); of = lambda v: [k for k in ids if m[k]['voice'] == v]
+    path = HERE / 'manifest.json'; m = json.loads(path.read_text()); ids = [k for k in m if k in lines and (OUT / f'{k}.mp3').exists()]; args = [a for a in sys.argv[1:] if not a.startswith('-')]
+    G = {l['voice']: 'f' if l['range'][0] > 165 else 'm' for l in lines.values()}; voices = sorted({m[k]['voice'] for k in ids}, key=lambda v: (G[v], v)); of = lambda v: [k for k in ids if m[k]['voice'] == v]
     with ThreadPoolExecutor(2) as pool: E = dict(zip(ids, pool.map(lambda k: embed(radio(load(OUT / f'{k}.mp3'))), ids)))
     mean = {v: unit(np.mean([E[k] for k in of(v)], 0)) for v in voices}
     def row(name, x, e):

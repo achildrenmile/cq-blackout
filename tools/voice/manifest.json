@@ -27,20 +27,6 @@
   },
   "heard": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch."
  },
- "intro-2": {
-  "text": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
-  "spoken": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
-  "voice": "gerti",
-  "engine": "qwen",
-  "seed": 1,
-  "pitch": 211,
-  "low": 0.023,
-  "timbre": {
-   "woman": 0.65,
-   "same": 0.63
-  },
-  "heard": "Du bist heute zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir."
- },
  "introNervous-0": {
   "text": "War ich beim ersten Mal auch. Eins nach dem andern: zuhören, aufschreiben, weitersagen.",
   "spoken": "War ich beim ersten Mal auch. Eins nach dem andern: zuhören, aufschreiben, weitersagen.",
@@ -749,6 +735,20 @@
   },
   "heard": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen."
  },
+ "intro-exercise": {
+  "text": "Für heut Abend war eine Übung angesetzt, drum ist im Leuchtturm schon alles aufgebaut. Jetzt ist es keine Übung mehr.",
+  "spoken": "Für heut Abend war eine Übung angesetzt, drum ist im Leuchtturm schon alles aufgebaut. Jetzt ist es keine Übung mehr.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 229,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.84,
+   "same": 0.69
+  },
+  "heard": "Für heute Abend war eine Übung angesetzt. Drum ist im Leuchtturm schon alles aufgebaut. Jetzt ist es keine Übung mehr."
+ },
  "introTask-1": {
   "text": "Da wartet eine Frau Moser. Red bitte mit ihr.",
   "spoken": "Da wartet eine Frau Moser. Red bitte mit ihr.",
@@ -762,6 +762,20 @@
    "same": 0.65
   },
   "heard": "»Da wartet eine Frau Moser. Red bitte mit ihr.«"
+ },
+ "intro-2": {
+  "text": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
+  "spoken": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 211,
+  "low": 0.023,
+  "timbre": {
+   "woman": 0.65,
+   "same": 0.63
+  },
+  "heard": "Du bist heute zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir."
  },
  "mesh-exact": {
   "text": "Siehst, geschrieben kommt alles genau so an, wie du es schickst. Gesagt wird aus vierzehn schnell einundvierzig.",
@@ -1034,6 +1048,110 @@
    "same": 0.85
   },
   "low": 0.048
+ },
+ "blankets-count-0": {
+  "text": "Ah, das hab ich vergessen! Zwanzig Decken.",
+  "spoken": "Ah, das hab ich vergessen! Zwanzig Decken.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 101,
+  "low": 0.938,
+  "timbre": {
+   "woman": -0.58
+  },
+  "heard": "Ah, das habe ich vergessen. 20 Decken."
+ },
+ "blankets-why-0": {
+  "text": "Die letzten sechs sind grad weg, und es kommen noch Leute.",
+  "spoken": "Die letzten sechs sind grad weg, und es kommen noch Leute.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 5,
+  "pitch": 113,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.61
+  },
+  "heard": "Die letzten sechs sind gerade weg und es kommen noch Leute."
+ },
+ "night-light": {
+  "text": "Licht! Hörst du, wie sie klatschen?",
+  "spoken": "Licht! Hörst du, wie sie klatschen?",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 113,
+  "low": 0.9,
+  "timbre": {
+   "woman": -0.72
+  },
+  "heard": "Licht. Hörst du, wie sie klatschen?"
+ },
+ "air-pmr-1-0": {
+  "text": "Habt ihr noch Kerzen da drüben?",
+  "spoken": "Habt ihr noch Kerzen da drüben?",
+  "voice": "air1",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 225,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.51
+  },
+  "heard": "Habt ihr noch Kerzen da drüben?"
+ },
+ "air-cb-0-0": {
+  "text": "An alle auf der Straße: In der Raststation gibt es noch heißen Kaffee. Die kochen auf Gas.",
+  "spoken": "An alle auf der Straße: In der Raststation gibt es noch heißen Kaffee. Die kochen auf Gas.",
+  "voice": "driver1",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 86,
+  "low": 0.882,
+  "timbre": {
+   "woman": -0.67
+  },
+  "heard": "An alle auf der Straße. In der Raststation gibt es noch heißen Kaffee. Die kochen auf Gas."
+ },
+ "air-cb-0-1": {
+  "text": "Gut zu wissen! Ich steh vor dem Tunnel und schlaf heut im Laster.",
+  "spoken": "Gut zu wissen! Ich steh vor dem Tunnel und schlaf heut im Laster.",
+  "voice": "driver2",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 137,
+  "low": 0.586,
+  "timbre": {
+   "woman": -0.71
+  },
+  "heard": "Gut zu wissen. Ich stehe vor dem Tunnel und schlaf heute im Laster."
+ },
+ "air-ham-0-1": {
+  "text": "OE0XSW von OE0XHA. Verstanden, bei uns auch. 73.",
+  "spoken": "Oscar Echo Null, Ex-Reh, Sierra, Whiskey von Oscar Echo Null, Ex-Reh, Hotel, Alfa. Verstanden, bei uns auch. dreiundsiebzig.",
+  "voice": "hochau",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 91,
+  "low": 1.0,
+  "timbre": {
+   "woman": -1.09
+  },
+  "heard": "Oskar Eko 0, X-Ray, Syrah, Whisky von Oskar Eko 0, X-Ray, Hotel Alpha. Verstanden bei uns auch, 73."
+ },
+ "air-trucker": {
+  "text": "Servus! Ich steh mit dem Laster am Straßenrand. Helfen kann ich dir da nicht, aber gut, dass wer da ist.",
+  "spoken": "Servus! Ich steh mit dem Laster am Straßenrand. Helfen kann ich dir da nicht, aber gut, dass wer da ist.",
+  "voice": "driver1",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 92,
+  "low": 0.906,
+  "timbre": {
+   "woman": -0.85
+  },
+  "heard": "»Servus. Ich steh mit dem Laster am Straßenrand. Helfen kann ich dir da nicht, aber gut, dass wer da ist.«"
  },
  "leitstelle-ham-0": {
   "text": "OE0KTF von OE0XLS.",
@@ -1658,6 +1776,19 @@
   },
   "low": 0.0
  },
+ "blankets-count-0-mild": {
+  "text": "Ah, das hab ich vergessen! Zwanzig Kisten.",
+  "spoken": "Ah, das hab ich vergessen! Zwanzig Kisten.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 102,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.67
+  },
+  "heard": "Ah, das habe ich vergessen. 20 Kisten."
+ },
  "jakob-nodeTaken-0-mild": {
   "text": "Hast den Node? Dann pass auf dich auf, oben ist es stockfinster.",
   "spoken": "Hast den Nowd? Dann pass auf dich auf, oben ist es stockfinster.",
@@ -1696,19 +1827,5 @@
    "woman": 0.7
   },
   "low": 0.103
- },
- "intro-exercise": {
-  "text": "Für heut Abend war eine Übung angesetzt, drum ist im Leuchtturm schon alles aufgebaut. Jetzt ist es keine Übung mehr.",
-  "spoken": "Für heut Abend war eine Übung angesetzt, drum ist im Leuchtturm schon alles aufgebaut. Jetzt ist es keine Übung mehr.",
-  "voice": "gerti",
-  "engine": "qwen",
-  "seed": 2,
-  "pitch": 229,
-  "low": 0.0,
-  "timbre": {
-   "woman": 0.84,
-   "same": 0.69
-  },
-  "heard": "Für heute Abend war eine Übung angesetzt. Drum ist im Leuchtturm schon alles aufgebaut. Jetzt ist es keine Übung mehr."
  }
 }

@@ -22,7 +22,7 @@ def spoken(text):
 class Pocket:
     """Kyutai Pocket TTS, library voices only."""
     VOICES = dict(jakob='george', leitstelle='peter_yearsley', petek='bill_boerst', reiter='paul', wien='stuart_bell', hochau='michael',
-                  neighbour1='vera', neighbour2='juergen', neighbour3='charles', neighbour4='jane', air1='anna', driver1='javert', driver2='marius')
+                  neighbour2='juergen', neighbour3='charles', neighbour4='jane', air1='anna', driver1='javert', driver2='marius')
     def __init__(self):
         from pocket_tts import TTSModel
         self.model = TTSModel.load_model(language='german_24l'); self.rate = self.model.sample_rate; self.states = {}
@@ -100,6 +100,7 @@ def main():
             if score == 0: break
         tempo = min(1, max(0.88, 17 / best[5]))  # fast takes are slowed down a little, listeners are about 12
         encode(best[1], engine.rate, str(OUT / f"{l['id']}.mp3"), tempo)
+        done = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}  # both engines may run side by side
         done[l['id']] = {**want, 'seed': best[2], **pitch.of(OUT / f"{l['id']}.mp3"), 'timbre': timbre.of(OUT / f"{l['id']}.mp3", l['voice']), **({} if o.quick else {'heard': best[3]})}
         MANIFEST.write_text(json.dumps({l['id']: done[l['id']] for l in lines if l['id'] in done}, ensure_ascii=False, indent=1) + '\n')
         print(f"{l['id']:22} errors {best[4]} pace {best[5]:.0f} take {best[2]} {time.time() - t:.0f}s {best[3] if best[4] else ''} {' '.join(best[6])}", flush=True)
