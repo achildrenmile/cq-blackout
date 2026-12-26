@@ -205,7 +205,7 @@ export function createUI(bus, options = {}) {
   const credits = () => h('div', { class: 'credits' },
     h('h3', {}, 'Wichtig'),
     h('p', {}, 'Auenbruck gibt es nicht. Namen, Personen und Teams sind erfunden, Gelände und Straßen beruhen auf echten Kartendaten.'),
-    h('p', {}, 'In einem echten Notfall: Notruf wählen (112, Feuerwehr 122, Polizei 133, Rettung 144) und den offiziellen Informationen folgen. Geht kein Telefon: zum Leuchtturm, zur Feuerwehr oder zur Polizei.'),
+    h('p', {}, 'In einem echten Notfall: Notruf wählen (112, Feuerwehr 122, Polizei 133, Rettung 144) und den offiziellen Informationen folgen. Geht kein Telefon: zur Anlaufstelle deiner Gemeinde, zur Feuerwehr oder zur Polizei.'),
     h('p', {}, 'Bei echten Einsätzen und Übungen machen das ausgebildete Freiwillige. Diese Geschichte ist erfunden und gehört zu keinem Verein. Auch alle Rufzeichen mit OE0 sind erfunden.'),
     h('h3', {}, 'Daten'),
     h('p', {}, 'Geländedaten: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018, bereitgestellt im Rahmen von COPERNICUS durch die Europäische Union und die ESA'),

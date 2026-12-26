@@ -30,7 +30,7 @@ export const REQUESTS = {
     answer: { who: 'traudl', what: 'sauerstoff', where: 'ahornweg', count: 2, urgency: 'dringend' },
     options: {
       who: [{ id: 'wallner', label: 'Herr Wallner', why: 'Herr Wallner steht bei dir. Den Sauerstoff braucht seine Frau.' }, { id: 'traudl', label: 'Traudl Wallner, 74' }, { id: 'familie', label: 'Familie Wallner', why: 'Die Mannschaft muss wissen, wer den Sauerstoff braucht.' }],
-      what: [{ id: 'strom', label: 'Strom fürs Haus', why: 'Strom kann heute niemand bringen. Flaschen schon.' }, { id: 'medikamente', label: 'Irgendein Medikament', why: 'Es geht um Sauerstoff.' }, { id: 'sauerstoff', label: 'Sauerstoff in Flaschen' }],
+      what: [{ id: 'strom', label: 'Strom fürs Haus', why: 'Flaschen sind schneller da als ein Aggregat.' }, { id: 'medikamente', label: 'Irgendein Medikament', why: 'Es geht um Sauerstoff.' }, { id: 'sauerstoff', label: 'Sauerstoff in Flaschen' }],
       where: [{ id: 'ahornweg9', label: 'Ahornweg 9', why: 'Sechs und neun verwechselt man schnell.' }, { id: 'ahornweg', label: 'Ahornweg 6' }, { id: 'leuchtturm', label: 'Leuchtturm Mitte', why: 'Hier wartet nur Herr Wallner. Seine Frau ist daheim.' }],
       urgency: URGENCY,
     },
@@ -173,7 +173,7 @@ export const REQUESTS = {
       pleas: ['Sind Sie noch da? Im Stall ist der Empfang schlecht.', 'Hallo? Hören Sie mich noch?', 'Wart, ich geh vor die Tür.'],
       window: 'Jetzt steh ich am Misthaufen. Hören Sie mich jetzt?',
     },
-    arrive: 'arriveFarm', result: 'Am Kogelhof sind alle 42 Kühe gemolken. Morgen gibt es frische Milch.', helped: 1,
+    arrive: 'arriveFarm', result: 'Am Kogelhof läuft die Melkmaschine, und alle 42 Kühe kommen dran. Morgen gibt es frische Milch.', helped: 1,
     learned: 'Auch Tiere brauchen Strom: Kühe müssen jeden Tag gemolken werden, Blackout hin oder her.',
     answer: { who: 'lackner', what: 'aggregat', where: 'oben', count: 1, urgency: 'normal' },
     options: {
@@ -197,13 +197,13 @@ export const DIALOGS = {
   oxygenMore: { speaker: 'Herr Wallner', role: 'resident', lines: ['Fragen Sie nur. Ich hab alles im Kopf.'], hub: 'oxygen' },
   chatOxygen: { speaker: 'Herr Wallner', role: 'resident', lines: ['Ich bleib da bei der Tür. Meine Schwägerin sitzt bei ihr.'], choices: ok('Ich bin dran.') },
   chatOxygenSoon: { speaker: 'Herr Wallner', role: 'resident', lines: ['Sie kommen wirklich? Dann kann ich wieder durchatmen. Und sie auch.'], choices: ok('Die Mannschaft bringt den Sauerstoff mit und nimmt Sie gleich mit.', 'told') },
-  dispatchOxygen: { speaker: CENTRE, role: 'dispatch', lines: ['Funkbrücke 7, wir haben entschieden: Ein Rettungswagen fährt und bringt den Sauerstoff mit.', 'Er holt Herrn Wallner beim Leuchtturm ab und fährt mit ihm nach Hause. Bitte sagen Sie es ihm.'], choices: ok('Verstanden, ich geb es weiter.', 'dispatchNext') },
+  dispatchOxygen: { speaker: CENTRE, role: 'dispatch', lines: ['Funkbrücke 7, wir haben entschieden: Ein Rettungswagen fährt und bringt den Sauerstoff mit.', 'Er holt Herrn Wallner beim Leuchtturm ab und fährt mit ihm nach Hause. Bitte sagen Sie es ihm. Und: keine Kerzen in der Nähe vom Sauerstoff.'], choices: ok('Verstanden, ich geb es weiter.', 'dispatchNext') },
   missing: { speaker: 'Frau Kern', role: 'resident', lines: ['Bitte helfen Sie mir! Meine Mutter ist weg.', 'Wie das Licht ausgegangen ist, war sie noch da. Und dann war die Haustür offen.'], hub: 'missing' },
   missingMore: { speaker: 'Frau Kern', role: 'resident', lines: ['Was müssen Sie noch wissen? Fragen Sie, bitte.'], hub: 'missing' },
   chatMissing: { speaker: 'Frau Kern', role: 'resident', lines: ['Gibt es was Neues? Ich bleib da, falls sie herkommt.'], choices: ok('Ich bin dran.') },
   chatMissingSoon: { speaker: 'Frau Kern', role: 'resident', lines: ['Gefunden? Und es geht ihr gut? Ach, Mama!'], choices: ok('Es geht ihr gut. Der Rettungswagen bringt sie gleich her.', 'told') },
-  dispatchMissing: { speaker: CENTRE, role: 'dispatch', lines: ['Funkbrücke 7, wir haben entschieden: Die Polizei sucht, und die Feuerwehr leuchtet die Wege aus.', 'Frau Kern soll bitte beim Leuchtturm bleiben, damit wir sie erreichen. Wir melden uns.'], choices: ok('Verstanden, ich geb es weiter.', 'dispatchNext') },
-  carehome: { speaker: JAKOB, role: 'helper', air: 'leuchtturm', lines: [HELLO, 'Eine Pflegerin vom Lindenhof ist da, das ist das Pflegeheim. Ihr Aggregat braucht Diesel, und lang reicht es nimmer.'], hub: 'carehome' },
+  dispatchMissing: { speaker: CENTRE, role: 'dispatch', lines: ['Funkbrücke 7, wir haben entschieden: Die Polizei sucht, und die Feuerwehr leuchtet die Wege aus.', 'Frau Kern soll bitte beim Leuchtturm bleiben, damit wir sie erreichen. Und daheim soll wer warten, falls die Mutter von selber zurückkommt. Wir melden uns.'], choices: ok('Verstanden, ich geb es weiter.', 'dispatchNext') },
+  carehome: { speaker: JAKOB, role: 'helper', air: 'leuchtturm', lines: [HELLO, 'Eine Pflegerin vom Lindenhof ist da, das ist das Pflegeheim. Ihr Aggregat läuft, aber der Tank war nur halb voll. Lang reicht der Diesel nimmer.'], hub: 'carehome' },
   dispatchCarehome: { speaker: CENTRE, role: 'dispatch', lines: ['Der Diesel ist eingeteilt. Die Feuerwehr bringt die Kanister zum Lindenhof.'], choices: ok('Danke, verstanden.', 'dispatchNext') },
   medicine: { speaker: JAKOB, role: 'helper', air: 'leuchtturm', lines: [HELLO, 'Die Apothekerin vom Stadtplatz ist mit Kühlboxen bei mir. Die Medikamente müssen kalt bleiben, und ihr Kühlschrank steht.', 'Heute Nacht sollen sie noch ins Krankenhaus. Dort läuft einer.'], hub: 'medicine' },
   dispatchMedicine: { speaker: CENTRE, role: 'dispatch', lines: ['Ein Wagen holt die Kühlboxen beim Leuchtturm Mitte ab und bringt sie ins Krankenhaus.'], choices: ok('Danke, verstanden.', 'dispatchNext') },
@@ -212,7 +212,7 @@ export const DIALOGS = {
   dispatchBus: { speaker: CENTRE, role: 'dispatch', lines: ['Die Feuerwehr fährt mit der Motorsäge zur Kogelstraße und holt die Leute ab.', 'Sagen Sie der Fahrerin bitte: Alle sollen im Bus bleiben, bis die Feuerwehr da ist.'], choices: ok('Ich richte es aus.', 'dispatchNext') },
   farm: { speaker: 'Unbekannte Stimme', role: 'radio-call', voice: 'lackner', air: 'kogelhof', lines: ['Hallo, ist da wer? Mit dem Gerät reden wir sonst nur beim Heuen.'], choices: [{ id: 'where', label: 'Ja, ich hör Sie! Wo sind Sie?', do: 'loseCall' }] },
   farmMore: { speaker: 'Herr Lackner', role: 'radio-call', air: 'kogelhof', lines: ['Da sind Sie ja! Lackner heiß ich, vom Kogelhof.', 'Die Melkmaschine steht, und die Kühe müssen heute noch gemolken werden. Sonst tut ihnen das Euter weh.', 'Einen Traktor hab ich. Ich bräuchte nur ein Aggregat zum Anhängen. Im Lauf der Nacht reicht.'], hub: 'farm' },
-  dispatchFarm: { speaker: CENTRE, role: 'dispatch', lines: ['Die Feuerwehr bringt ein Aggregat zum Kogelhof. Der Traktor treibt es an, dann läuft die Melkmaschine.', 'Sagen Sie Herrn Lackner bitte: Zuerst den Hof vom Netz trennen, dann erst anstecken.'], choices: ok('Ich richte es aus.', 'dispatchNext') },
+  dispatchFarm: { speaker: CENTRE, role: 'dispatch', lines: ['Ein Nachbarhof borgt sein Aggregat her, und die Feuerwehr bringt es zum Kogelhof. Der Traktor treibt es an, dann läuft die Melkmaschine.', 'Sagen Sie Herrn Lackner bitte: Zuerst den Notstrom-Umschalter umlegen, dann erst anstecken. Hat er keinen, wartet er auf den Elektriker.'], choices: ok('Ich richte es aus.', 'dispatchNext') },
 
   // Two messages at once: the choices are made of `order` and `hold` of the two cases, see day1.js.
   pick: { speaker: GERTI, role: 'mentor', lines: ['Jetzt hast du zwei Meldungen, und auf dem Kanal ist viel los. Eine geht gleich hinaus, die andere muss ein paar Minuten warten.', 'Welche zuerst? Und wer soll warten?'], pick: true },
@@ -223,7 +223,7 @@ export const DIALOGS = {
 export const CLOSING = {
   arriveOxygen: { speaker: 'Herr Wallner', role: 'resident', lines: ['Da sind sie ja! Und die Flaschen haben sie gleich mit.', 'Jetzt fahr ich heim zu meiner Traudl. Danke. Das vergess ich Ihnen nicht.'] },
   arriveMissing: { speaker: 'Frau Kern', role: 'resident', lines: ['Mama! Da bist du ja!', 'Sie sagt, sie wollte mich von der Schule abholen. Danke, dass ihr nach ihr gesucht habt.'] },
-  arriveCarehome: { speaker: JAKOB, role: 'helper', lines: ['Im Lindenhof brummt das Aggregat wieder. Die Pflegerin sagt, jetzt tanzen sie sogar.'] },
+  arriveCarehome: { speaker: JAKOB, role: 'helper', lines: ['Im Lindenhof läuft das Aggregat weiter, der Diesel ist da. Die Pflegerin sagt, jetzt tanzen sie sogar.'] },
   arriveMedicine: { speaker: JAKOB, role: 'helper', lines: ['Die Kühlboxen gehen jetzt ins Krankenhaus. Und die Apothekerin bleibt da und hilft uns bei der Anmeldung.'] },
   arriveBus: { speaker: GERTI, role: 'mentor', lines: ['Funkbrücke 7, noch was Schönes: Die Straße ist frei, und alle aus dem Bus sind heil im Leuchtturm.'] },
   arriveFarm: { speaker: GERTI, role: 'mentor', lines: ['Funkbrücke 7, noch was Schönes: Am Kogelhof läuft die Melkmaschine. Morgen in der Früh schickt er uns Milch herunter.'] },
@@ -233,7 +233,7 @@ export const CLOSING = {
 export const CHOICES = {
   pick: {
     urgent: { say: 'Genau. Wer nicht warten kann, kommt zuerst dran. So macht es die Leitstelle auch.', end: 'Zuerst {first}, dann {second}. Du hast vorgelassen, wer nicht warten konnte.' },
-    later: { say: 'Ist gut. Dann sag ich den anderen, dass es noch ein paar Minuten dauert. Vergessen wird keiner.', end: 'Zuerst {first}, dann {second}. Das hat ein paar Minuten gekostet, und geholfen wurde allen.' },
+    later: { say: 'Geht auch, vergessen wird keiner. Aber merk dir: Was dringend ist, geht am Funk immer vor.', end: 'Zuerst {first}, dann {second}. Das hat ein paar Minuten gekostet, und geholfen wurde allen.' },
     equal: { say: 'Da gibt es kein Richtig und kein Falsch. Einer muss halt den Anfang machen.', end: 'Zuerst {first}, dann {second}. So hast du entschieden, und geholfen wurde allen.' },
   },
   power: {

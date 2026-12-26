@@ -40,6 +40,6 @@ export function endPage(summary, next, act) {
         act.collection && h('p', { class: 'small' }, h('button', { type: 'button', class: 'link', onclick: act.collection }, TEXT.collectionOpen)),
         h('div', { class: 'untried' }, h('h3', {}, 'Selber funken'), h('ul', { class: 'learned' }, HOBBY.map((l) => h('li', {}, l)))),
         h('p', { class: 'small' }, h('button', { type: 'button', class: 'link', onclick: act.again }, 'Noch einmal, andere Notfälle'), h('button', { type: 'button', class: 'link', onclick: act.credits }, 'Quellen und Hinweise')))),
-    h('footer', {}, h('p', {}, 'Beta: Was war gut, was hakt? ', h('a', { href: ISSUES, target: '_blank', rel: 'noopener' }, 'Schreib es uns')), h('p', {}, 'Im echten Notfall: 112 anrufen. Geht kein Telefon: zum Leuchtturm, zur Feuerwehr oder zur Polizei.')),
+    h('footer', {}, h('p', {}, 'Beta: Was war gut, was hakt? ', h('a', { href: ISSUES, target: '_blank', rel: 'noopener' }, 'Schreib es uns')), h('p', {}, 'Im echten Notfall: 112 anrufen. Geht kein Telefon: zur Anlaufstelle deiner Gemeinde, zur Feuerwehr oder zur Polizei.')),
   ];
 }

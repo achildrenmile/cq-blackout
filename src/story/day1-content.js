@@ -57,7 +57,7 @@ export const REQUESTS = {
     dialogs: { ask: 'moser', again: 'moserMore', wait: 'chatMoser', soon: 'chatMoserSoon', sent: 'dispatchInsulin' },
     goal: { who: 'Frau Moser', talk: 'Sprich mit Frau Moser', tell: 'Sag es Frau Moser: Der Rettungswagen kommt', comes: 'Der Rettungswagen kommt', prompts: ['Mit Frau Moser sprechen', 'Frau Moser Bescheid geben'] },
     write: ['Ich schreib gleich die Meldung.', 'Danke. Ich schreib die Meldung.'],
-    news: 'Der Bub von der Nachbarin ist grad da gewesen. Der Herr Moser ist müde und hat großen Durst. Sie bleibt bei ihm.',
+    news: 'Der Bub von der Nachbarin ist grad da gewesen. Der Herr Moser ist müde und hat großen Durst. Das muss die Leitstelle wissen. Sobald der Node läuft, geb ich es weiter.',
     hail: { talk: 'Ich hör dich gut! Die Frau Moser wartet vor dem Leuchtturm. Frag sie in Ruhe, was sie braucht.', tell: 'Der Wagen ist unterwegs. Sag es der Frau Moser, die wartet schon so lang.' },
     vehicle: 'ambulance',
     slow: 'Der Rettungswagen braucht länger. Überall stehen Autos, und keine Ampel geht.',
@@ -144,7 +144,7 @@ const PROUD = 'Schau hinunter, der Jakob blinkt dir mit dem Licht! Vorher war da
 // The opening. Gerti calls into the dark, nobody has answered yet.
 export const OPENING = {
   evening: 'Hunderttausend Menschen. Ein ganz normaler Abend.',
-  gone: ['Kein Licht.', 'Kein Telefon.', 'Kein Internet.'],
+  gone: ['Kein Licht.', 'Bald kein Telefon.', 'Bald kein Internet.'],
   stars: 'So dunkel war es hier noch nie.',
   call: ['An alle, an alle. Hier ist Funkbrücke 1. Hört mich jemand?', 'Der Strom ist weg. Das Telefon ist tot. Aber der Funk geht noch.', 'Wer ein Funkgerät hat und helfen kann: Wir brauchen jetzt jeden.'],
 };
@@ -217,7 +217,7 @@ export const DIALOGS = {
     speaker: G, role: 'mentor', air: 'gerti', // air: a call over the radio that goes into the log, and from where
     lines: [
       GREETING.call[1],
-      'Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.', // left out when the opening has just told it
+      'Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Und jetzt gehen auch Telefon und Internet nicht mehr.', // left out when the opening has just told it
     ],
   },
   introNervous: { // for whoever calls her a second time before the first message, see answer() in suspense.js
@@ -235,7 +235,7 @@ export const DIALOGS = {
     lines: [
       'Hast alles aufgeschrieben? Dann ruf die Leitstelle. Dort sitzen heute auch Leute vom Funk, die hören auf allen unseren Geräten mit.',
       'Erst anrufen, dann auf Antwort warten, dann die Meldung. Sie lesen dir alles zurück, und du passt auf, ob es stimmt.',
-      'Und am Funk hört jeder mit. Sag nur, was die Leitstelle wirklich braucht.',
+      'Und am Funk hört jeder mit. Was die Hilfe zum Finden braucht, muss sein. Alles andere lass weg.',
     ],
   },
   advice: {
@@ -244,7 +244,7 @@ export const DIALOGS = {
       'Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Föhrenkogel dazwischen.',
       'Die große Funkstation im Leuchtturm darf nur ein Funkamateur bedienen, und unserer ist noch unterwegs. Also helfen wir uns selber und gehen oben drüber.',
       'Im Leuchtturm steht eine Box mit Antenne und Stativ, ein Mesh-Node. Der gibt Textnachrichten weiter.',
-      'Nimm ihn mit und stell ihn oben auf den Föhrenkogel.',
+      'Nimm ihn mit und stell ihn oben auf den Föhrenkogel. Und bleib am Funk, damit ich immer weiß, wo du bist.',
     ],
     choices: [
       { id: 'go', label: 'Ich nehm den Node und geh los.', do: 'goClimb' },
