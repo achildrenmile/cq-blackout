@@ -19,7 +19,7 @@ Vite + three.js (WebGLRenderer), plain ES modules, no framework, no server logic
 | `world/places.js` | `PLACES` | named spots `{ id, name, x, z }`: `leuchtturm`, `kogel`, `leitstelle` |
 | `radio/propagation.js` | `link(a, b, env, opts)` | pure. `a,b = {x,z,h}` (antenna metres above ground), `env = {groundAt, clutterAt}`. Returns `{ distance, rssi, margin, quality 0..1, los, fresnel 0..1, worst:{x,z,excess}, ok }` |
 | `radio/network.js` | `createNetwork(env)` | nodes and routes: `addNode`, `removeNode`, `route(fromId,toId,mode)` -> `{ok, path, weakest}` |
-| `audio/audio.js` | `createAudio()` | `unlock()`, `setNoise(quality)`, `squelch()`, `ptt(on)`, `beep(kind)`, `ambience(opts)`, `step(surface)`, `setMuted(b)`, `say(bytes, {radio})` (one line, stops the previous one, ducks the ambience, resolves when it is over), `hush()` |
+| `audio/audio.js` | `createAudio()` | `unlock()`, `setNoise(quality)`, `squelch()`, `ptt(on)`, `beep(kind)`, `ambience(opts)`, `step(surface)`, `setVolume(all, music)` (percent, see `volume.js`), `say(bytes, {radio})` (one line, stops the previous one, ducks the ambience, resolves when it is over), `hush()` |
 | `audio/voice.js` | `createVoice(bus, audio, {lines})` | plays the recorded line for what is on screen; `voice-lines.js` lists every line with id, speaker and radio or face to face |
 | `story/day1.js` | `createDay1(api)` | data-driven state machine, no DOM, no three.js; testable in Node |
 | `ui/ui.js` | `createUI(bus)` | all DOM: HUD, dialogs, message form, radio panel, logbook, map, touch controls, pause, credits |
@@ -49,7 +49,7 @@ State ids in order: `intro` (Gerti calls every 11 s until the player answers wit
 
 Bus events
 - game -> UI: `objective {text, target?:{x,z,label}}`, `dialog {speaker, role, lines:[], choices?:[{id,label}]}`, `dialog:close`, `form:open {requestId, fields, facts}`, `radio:state {mode, quality, busy, text}`, `log:add {time, from, to, text, status}`, `toast {text, wait?}` (`wait`: it may come when nobody speaks and nothing is looked for), `end {summary}`
-- UI -> game: `dialog:choice {id}`, `form:submit {requestId, values}`, `radio:mode {mode:'pmr'|'mesh'|'cb'|'vhf'|'uhf'}`, `radio:send {messageId}`, `radio:readback {ok}`, `input:move {x,y}`, `input:look {dx,dy}`, `input:turn {time}` (half a turn, in seconds), `input:action`, `input:run {on}`, `ui:pause {on}`, `settings {quality, muted}`
+- UI -> game: `dialog:choice {id}`, `form:submit {requestId, values}`, `radio:mode {mode:'pmr'|'mesh'|'cb'|'vhf'|'uhf'}`, `radio:send {messageId}`, `radio:readback {ok}`, `input:move {x,y}`, `input:look {dx,dy}`, `input:turn {time}` (half a turn, in seconds), `input:action`, `input:run {on}`, `ui:pause {on}`, `settings {quality, volume, musicVolume, …}`
 - game -> world: `help:dispatched {requestId}`, `help:arrived {requestId}`, `node:placed {x,z}`
 - world -> game: `player:near {id}`, `player:interact {id}`
 Node ids in the network: `leuchtturm`, `leitstelle`, `player`, `kogel` (after placing).

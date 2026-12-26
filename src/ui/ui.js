@@ -13,6 +13,7 @@ import { createMap } from './map.js';
 import { createHints, hintText, nowLine, pieces } from './hints.js';
 import { createMinimap } from './minimap.js';
 import { languageButtons } from './language.js';
+import { STEP } from '../audio/volume.js';
 import { createDesk } from './desk.js';
 
 const QUALITY = [['low', 'Niedrig'], ['medium', 'Mittel'], ['high', 'Hoch']];
@@ -20,13 +21,13 @@ const HOLD_MS = 450;
 const ROLES = { mentor: 'Funk', dispatch: 'Funk', mesh: 'Textnachricht', relay: 'Funk', helper: 'Leuchtturm', radio: 'Amateurfunk', resident: '' };
 
 /**
- * createUI(bus, { root, quality, muted, canContinue })
+ * createUI(bus, { root, quality, volume, musicVolume, canContinue })
  * Beyond the documented events it listens to `clock {text}`, `prompt {text|null}`, `log:reset`,
  * and it emits `ui:start {continue}`, `ui:restart`, `radio:ptt {on}`.
  */
 export function createUI(bus, options = {}) {
   const parent = options.root ?? document.body;
-  const settings = { quality: options.quality ?? 'medium', muted: !!options.muted, music: options.music !== false, hints: options.hints !== false, season: options.season ?? 'winter', weather: options.weather ?? LIVE, operator: options.operator ?? 'free', minimap: options.minimap !== false };
+  const settings = { quality: options.quality ?? 'medium', volume: options.volume ?? 100, musicVolume: options.musicVolume ?? 100, hints: options.hints !== false, season: options.season ?? 'winter', weather: options.weather ?? LIVE, operator: options.operator ?? 'free', minimap: options.minimap !== false };
   const offs = [];
   const on = (type, fn) => { bus.on(type, fn); offs.push(() => bus.off(type, fn)); };
   const st = { player: null, way: null, needed: false, target: null, node: null, radio: null, started: false, open: null, story: null, pause: false, title: true, end: false, radioOpen: false, free: false, devTouch: matchMedia('(pointer: coarse)').matches };
@@ -208,6 +209,8 @@ export function createUI(bus, options = {}) {
   // ---- overlays ---------------------------------------------------------
   const overlay = (cls, label, ...children) => h('div', { class: `overlay ${cls}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': label, hidden: true }, ...children);
   const btn = (label, fn, cls) => h('button', { type: 'button', class: cls, onclick: fn }, label);
+  /** Everything and the music. 0 % is off, so there are no switches beside them. */
+  const volumeSliders = () => h('div', { class: 'pair' }, [['volume', 'Lautstärke'], ['musicVolume', 'Musik']].map(([name, label]) => h('label', { class: 'slider' }, h('span', {}, label), h('b', { 'aria-hidden': 'true' }), h('input', { type: 'range', name, min: 0, max: 100, step: STEP, oninput: (e) => setSettings({ [name]: +e.currentTarget.value }) }))));
   const segmentQuality = () => h('div', { class: 'segment', role: 'group', 'aria-label': 'Grafik' }, QUALITY.map(([id, label]) => btn(label, () => setSettings({ quality: id }))));
   const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
   const legal = () => [link('https://oeradio.at/impressum/', 'Impressum'), ' · ', link('https://oeradio.at/datenschutz/', 'Datenschutz'), ' · ', link('https://github.com/achildrenmile/cq-blackout', 'Quellcode auf GitHub')];
@@ -246,7 +249,7 @@ export function createUI(bus, options = {}) {
   // Who you are changes the story from the next start on, not the world.
   const operatorGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wer funkt' }, Object.entries(OPERATORS).map(([id, o]) => btn(h('span', {}, o.label, h('small', {}, o.sub)), () => setSettings({ operator: id }))));
   const setup = h('div', { class: 'setup' }, h('span', {}, 'Du funkst'), operatorGroup, h('span', {}, 'Jahreszeit'), seasonGroup, h('span', {}, 'Wetter'), weatherGroup);
-  const titleQuality = segmentQuality(), titleMute = btn('', () => setSettings({ muted: !settings.muted })), titleMusic = btn('', () => setSettings({ music: !settings.music })), titleMap = btn('', () => setSettings({ minimap: !settings.minimap }));
+  const titleQuality = segmentQuality(), titleSound = volumeSliders(), titleMap = btn('', () => setSettings({ minimap: !settings.minimap }));
   const hintButtons = () => [btn('', () => setSettings({ hints: !settings.hints })), btn('Tipps von vorn', (e) => { hints.reset(); setSettings({ hints: true }); e.currentTarget.textContent = 'Kommen wieder'; })], titleHints = hintButtons(), pauseHints = hintButtons();
   const titleCredits = h('div', { class: 'sheet', hidden: true });
   const back = () => btn('Zurück', () => { early = null; showLoading(); showPage('home'); }, 'back');
@@ -254,7 +257,7 @@ export function createUI(bus, options = {}) {
     sure: h('nav', { class: 'menu sure', 'aria-label': 'Neues Spiel' }, h('p', {}, 'Von vorn beginnen? Dein Stand geht verloren.'), btn('Nein, zurück', () => showPage('home'), 'primary'), btn('Ja, neu beginnen', () => showPage('setup'))),
     home: h('nav', { class: 'menu', 'aria-label': 'Menü' }, continueBtn, newBtn, btn('Einstellungen', () => showPage('options')), btn('Hilfe', () => showHelp(titleCredits)), btn('Quellen und Hinweise', () => showCredits(titleCredits))),
     setup: h('div', { class: 'page', hidden: true }, setup, h('div', { class: 'go' }, startBtn, back())),
-    options: h('div', { class: 'page', hidden: true }, h('div', { class: 'setup' }, h('span', { class: 'both' }, 'Sprache · Language'), languageButtons(), h('span', {}, 'Grafik'), titleQuality, h('span', {}, 'Ton'), h('div', { class: 'segment' }, titleMute, titleMusic), h('span', {}, 'Karte und Tipps im Bild'), h('div', { class: 'segment' }, titleMap, titleHints)), h('div', { class: 'go' }, back())),
+    options: h('div', { class: 'page', hidden: true }, h('div', { class: 'setup' }, h('span', { class: 'both' }, 'Sprache · Language'), languageButtons(), h('span', {}, 'Grafik'), titleQuality, h('span', {}, 'Ton'), titleSound, h('span', {}, 'Karte und Tipps im Bild'), h('div', { class: 'segment' }, titleMap, titleHints)), h('div', { class: 'go' }, back())),
   };
   const title = overlay('title', 'CQ Blackout', h('div', { class: 'title-inner' }, morse, wordmark('h1'), h('p', { class: 'tagline' }, 'Funk, bis die Lichter wieder angehen', h('span', { class: 'beta' }, 'Beta')), loadText,
     pages.home, pages.sure, pages.setup, pages.options, h('p', { class: 'legal' }, ...legal()), h('p', { class: 'build', translate: 'no' }, __BUILD__)), languageButtons('corner'), titleCredits);
@@ -284,8 +287,7 @@ export function createUI(bus, options = {}) {
   const panels = { log: logPanel, map: mapPanel };
 
   const qualityGroup = segmentQuality();
-  const muteBtn = btn('', () => setSettings({ muted: !settings.muted }));
-  const musicBtn = btn('', () => setSettings({ music: !settings.music }));
+  const pauseSound = volumeSliders();
   const mapBtn = btn('', () => setSettings({ minimap: !settings.minimap }));
   const pauseMenu = h('div', { class: 'stack' });
   const pauseCredits = h('div', { class: 'sheet', hidden: true });
@@ -294,7 +296,7 @@ export function createUI(bus, options = {}) {
   function fillPause(confirming = false) {
     pauseMenu.replaceChildren(...(confirming
       ? [h('p', {}, 'Von vorn beginnen? Dein Stand geht verloren.'), btn('Ja, neu beginnen', restart), btn('Nein, zurück', () => { fillPause(); focusFirst(pause); }, 'primary')]
-      : [btn('Weiterspielen', () => setPause(false), 'primary'), h('div', { class: 'row' }, h('span', {}, 'Grafik'), qualityGroup), h('div', { class: 'pair' }, muteBtn, musicBtn), mapBtn, h('div', { class: 'segment' }, pauseHints), btn('Neu beginnen', () => { fillPause(true); focusFirst(pause); }), btn('Hilfe', () => showHelp(pauseCredits)), btn('Quellen und Hinweise', () => showCredits(pauseCredits)), help()]));
+      : [btn('Weiterspielen', () => setPause(false), 'primary'), h('div', { class: 'row' }, h('span', {}, 'Grafik'), qualityGroup), pauseSound, mapBtn, h('div', { class: 'segment' }, pauseHints), btn('Neu beginnen', () => { fillPause(true); focusFirst(pause); }), btn('Hilfe', () => showHelp(pauseCredits)), btn('Quellen und Hinweise', () => showCredits(pauseCredits)), help()]));
   }
   const endBox = h('div', { class: 'box' });
   const endCredits = h('div', { class: 'sheet', hidden: true });
@@ -378,9 +380,8 @@ export function createUI(bus, options = {}) {
     [...operatorGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(OPERATORS)[i] === settings.operator)));
     [...seasonGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(SEASONS)[i] === settings.season)));
     [...weatherGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(weatherChoices(settings.season)[i]?.[0] === settings.weather)));
-    for (const b of [muteBtn, titleMute]) b.textContent = settings.muted ? 'Ton einschalten' : 'Ton ausschalten';
+    for (const s of [titleSound, pauseSound]) for (const input of s.querySelectorAll('input')) { const v = settings[input.name]; input.value = v; input.style.setProperty('--at', `${v}%`); input.previousElementSibling.textContent = `${v} %`; input.setAttribute('aria-valuetext', `${v} %`); }
     for (const g of [titleHints, pauseHints]) g[0].textContent = settings.hints ? 'Tipps aus' : 'Tipps ein';
-    for (const b of [musicBtn, titleMusic]) b.textContent = settings.music ? 'Musik ausschalten' : 'Musik einschalten';
     for (const b of [mapBtn, titleMap]) b.textContent = settings.minimap ? 'Kleine Karte ausblenden' : 'Kleine Karte einblenden';
   }
   function setSettings(change) { Object.assign(settings, change); hints.enabled = settings.hints; renderSettings(); bus.emit('settings', { ...settings }); }
@@ -592,6 +593,7 @@ export function createUI(bus, options = {}) {
       }
       case 'focusClick': document.activeElement?.closest?.('.overlay')?.contains(document.activeElement) ? document.activeElement.click() : st.cinema ? bus.emit('ui:skip', {}) : focusFirst(visibleOverlay()); break;
       case 'focusMove': moveFocus(arg); break;
+      case 'focusSide': { const e = document.activeElement; if (e?.type !== 'range') { moveFocus(arg); break; } if (arg > 0) e.stepUp(); else e.stepDown(); e.dispatchEvent(new Event('input')); break; }
       case 'modalKey': return modalKey(arg);
       default:
     }

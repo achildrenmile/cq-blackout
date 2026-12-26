@@ -154,7 +154,8 @@ export function createInput({ bus, layer, map, stick, knob, blocked, command, on
       if (blocked()) {
         if (i === 9 || i === 1) command('escape');
         else if (i === 0) command('focusClick');
-        else if (i >= 12) command('focusMove', i === 12 || i === 14 ? -1 : 1);
+        else if (i >= 14) command('focusSide', i === 14 ? -1 : 1); // on a slider: quieter, louder
+        else if (i >= 12) command('focusMove', i === 12 ? -1 : 1);
       } else if (i === 0) command('action', true);
       else if (i === 14) command('modeStep', -1);
       else if (i === 15) command('modeStep', 1);
