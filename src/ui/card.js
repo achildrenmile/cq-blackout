@@ -93,8 +93,8 @@ export async function drawCard(canvas, d, rows, map, shape = 'wide') {
   }
   const x = 48, w = W - 48 - size[0] - 48 - 30; framed(g, picture, W - 48 - size[0], 44);
   morse(g, x, 46, 8); line(g, d.title, x - 3, 146, 106, { weight: 700, max: w }); line(g, d.who, x, 188, 36, { max: w }); line(g, d.when, x, 219, 26, { max: w, color: SOFT }); line(g, d.sky, x, 249, 26, { max: w, color: SOFT });
-  figures(g, d, x, 330, w, 70); line(g, d.ways.join(' · '), x, 424, 26, { max: w, weight: 700 });
-  lines(g, d.sentence, x, 465, 31, { max: w, most: 2 });
+  figures(g, d, x, 330, w, 70); line(g, d.ways.join(' · '), x, 412, 26, { max: w, weight: 700 });
+  lines(g, d.sentence, x, 454, 31, { max: w, most: 2 });
   line(g, TEXT.address, x, 545, 38, { weight: 700, color: INK.way, max: w }); line(g, TEXT.game, x, 570, 21, { max: w, color: SOFT });
   TEXT.sources.forEach((s, i) => line(g, s, x, 590 + i * 14, 13, { max: W - 96, color: SOFT, least: 0.5 }));
   return canvas;
