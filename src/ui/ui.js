@@ -170,7 +170,7 @@ export function createUI(bus, options = {}) {
     const ok = canSend(), call = canCall();
     earsBox.hidden = !r.ears?.length; earsBox.replaceChildren(...(r.ears ?? []).map((e) => h('span', { class: e.quality < 0.1 ? 'gone' : undefined }, e.name, h('i', { class: 'heard', 'aria-hidden': 'true' }, Array.from({ length: 5 }, (_, i) => h('i', { class: i < Math.round(e.quality * 5) ? 'on' : undefined }))), h('em', {}, e.quality < 0.1 ? 'nicht zu hören' : e.quality < 0.45 ? 'schwach' : 'gut'))));
     ptt.setAttribute('aria-disabled', String(!ok && !call));
-    pttLabel.textContent = r.busy ? (r.listening ? (mesh ? 'Warten …' : 'Horchen …') : mesh ? 'Wird gesendet …' : 'Auf Sendung …') : call && (r.callFirst || !ok) ? { pmr: 'Halten: Gerti rufen', cb: 'Halten: in den Kanal rufen', mesh: 'An alle: Ist da wer?' }[r.mode] ?? 'Halten: Leitstelle rufen' : !ok ? 'Keine Meldung bereit'
+    pttLabel.textContent = r.busy ? (r.listening ? (mesh ? 'Warten …' : 'Horchen …') : mesh ? 'Wird gesendet …' : 'Auf Sendung …') : call && (r.callFirst || !ok) ? { pmr: r.reply ? 'Halten: Gerti antworten' : 'Halten: Gerti rufen', cb: 'Halten: in den Kanal rufen', mesh: 'An alle: Ist da wer?' }[r.mode] ?? 'Halten: Leitstelle rufen' : !ok ? 'Keine Meldung bereit'
       : r.phase === 'message' ? (mesh ? 'Meldung senden' : 'Halten: Meldung durchgeben') : mesh ? 'Text an die Leitstelle' : 'Halten: Leitstelle rufen';
     showNow();
     radioTool.classList.toggle('badge', open.length > 0 && !st.radioOpen);
@@ -376,7 +376,7 @@ export function createUI(bus, options = {}) {
   function clearGame() {
     if (st.cinema) showCinema(false);
     Object.assign(st, { story: null, open: null, end: false, pause: false, target: null, way: null, node: null, needed: false, radio: null });
-    toasts.replaceChildren(aside); aside.hidden = seek.hidden = true; root.classList.remove('seeking');
+    later = []; toasts.replaceChildren(aside); aside.hidden = seek.hidden = true; root.classList.remove('seeking');
     logList.replaceChildren();
     logEmpty.hidden = false;
     objective.hidden = true;
@@ -435,6 +435,7 @@ export function createUI(bus, options = {}) {
       : [h('button', { type: 'button', class: 'next', onclick: advance }, h('span', {}, 'Weiter'))]));
     if (!st.pause) requestAnimationFrame(() => { if (talk && !dialog.hidden && !dialog.inert) (desk.handle ?? dlgChoices.firstElementChild)?.focus({ preventScroll: true }); });
   }
+  on('dialog:heard', ({ text }) => { const at = shownAt; if (talk && talk.lines[talk.i] === text) setTimeout(() => { if (talk && at === shownAt && st.story === 'dialog' && !st.pause && !st.open && talk.i < talk.lines.length - 1) { guard = 150; talk.i += 1; renderLine(); } }, 420); }); // whoever listens need not press anything
   const quick = () => performance.now() - shownAt < guard; // a key meant for walking must not answer
   function advance() { if (quick()) return; guard = 150; if (talk.i < talk.lines.length - 1) { talk.i += 1; renderLine(); } }
   function choose(id) { if (!quick()) { guard = 150; bus.emit('dialog:choice', { id }); } }
@@ -501,12 +502,17 @@ export function createUI(bus, options = {}) {
   }
 
   // ---- toasts, objective, status ------------------------------------------
-  function toast(text) {
+  // One message at a time. What answers a key comes at once and takes the place of the one before; what can wait (weather, a greeting) comes when nobody speaks and nothing is looked for.
+  let later = [];
+  const note = () => aside.nextElementSibling, quietNow = () => aside.hidden && seek.hidden && !note() && !blocked();
+  function toast(text, wait) {
+    if (wait && !quietNow()) { later.push({ text, until: performance.now() + 14000 }); return; }
+    while (note()) note().remove();
     const t = h('p', { class: 'toast' }, text);
     toasts.append(t);
-    while (toasts.children.length > 3) aside.nextElementSibling.remove();
     setTimeout(() => t.remove(), 4200);
   }
+  function nextToast() { later = later.filter((l) => l.until > performance.now()); if (later.length && quietNow()) toast(later.shift().text); }
   function setBattery(v) {
     batteryText.textContent = `${Math.round(v)} %`; battery.title = `Akku ${KIT[device ?? 'pmr'].short}`; battery.setAttribute('aria-label', `${battery.title}: ${Math.round(v)} %`);
     batteryFill.style.width = `${Math.max(0, Math.min(100, v))}%`;
@@ -539,7 +545,8 @@ export function createUI(bus, options = {}) {
       case 'release': act(false); break;
       case 'radio': if (!st.radioOpen) hints.did('radio'); toggleRadio(); break;
       case 'log': case 'map': toggle(name); break;
-      case 'ptt': { const closed = arg && !st.radioOpen && !blocked(); if (closed) toggleRadio(true); if (!closed || ((canSend() || canCall()) && st.radio.mode !== 'mesh')) press(arg); break; } // held on, the first press already talks; a text is read first
+      case 'ptt': { if (arg && !st.devTouch && !st.free && !blocked()) input.lock(); // after the opening nobody has clicked into the picture yet
+        const closed = arg && !st.radioOpen && !blocked(); if (closed) toggleRadio(true); if (!closed || ((canSend() || canCall()) && st.radio.mode !== 'mesh')) press(arg); break; } // held on, the first press already talks; a text is read first
       case 'yes': case 'no': if (st.radioOpen && st.radio?.phase === 'readback' && !st.radio.busy) bus.emit('radio:readback', { ok: name === 'yes' }); else fumbled(); break;
       case 'skip': if (!blocked() && st.way?.skip) bus.emit('travel:skip', {}); else fumbled(); break;
       case 'modeStep': { const m = st.radio?.modes ?? [], mode = m[m.indexOf(st.radio?.mode) + arg]; if (st.radioOpen && mode) bus.emit('radio:mode', { mode }); break; }
@@ -613,12 +620,13 @@ export function createUI(bus, options = {}) {
     const r = st.radio;
     return { touch: st.devTouch, quiet: blocked() || !st.started || veil.classList.contains('on'), moving: input.moving, running: input.running, looked, idle, fumble: fumbles.length,
       locked: input.locked, free: st.free, pointer: !coarse.matches, prompt: !prompt.hidden && prompt.offsetParent !== null, hold: !!st.work, canCall: canCall(), target: !!st.target, way: st.target ? st.way?.length ?? 0 : 0, skip: !!st.way?.skip,
-      radio: st.radioOpen, needed: !!r?.needed, canSend: canSend(), busy: !!r?.busy, phase: r?.phase ?? 'idle', mode: r?.mode, modes: r?.modes?.length ?? 0, quality: r?.quality ?? 0, licensed: licensed(), minimap: minimap.el.classList.contains('on'), covered: hint.classList.contains('covered') };
+      radio: st.radioOpen, needed: !!r?.needed, canSend: canSend(), reply: !!r?.reply && canCall(), busy: !!r?.busy, phase: r?.phase ?? 'idle', mode: r?.mode, modes: r?.modes?.length ?? 0, quality: r?.quality ?? 0, licensed: licensed(), minimap: minimap.el.classList.contains('on'), covered: hint.classList.contains('covered') };
   };
   const withKeys = (text) => pieces(text).map((t, i) => (i % 2 ? h('kbd', {}, t) : t)).filter((t) => t !== '');
   function showNow() { now.replaceChildren(...nowLine(situation()).map((t) => h('span', {}, ...withKeys(t)))); }
   /** A hint gives way to everything else on the screen. */
   function covered() {
+    if (st.devTouch && (note() || !aside.hidden || !seek.hidden)) return true; // a phone has room for one message
     const a = hint.getBoundingClientRect();
     return [...hud.children, ...toasts.children, radio.querySelector('.onward')].some((e) => {
       if (e === hint || e === layer || e === marker || e.hidden || getComputedStyle(e).visibility === 'hidden') return false;
@@ -629,7 +637,7 @@ export function createUI(bus, options = {}) {
   function renderHints() {
     const t = performance.now(), dt = (t - hintAt) / 1000;
     if (dt < 0.2) return;
-    hintAt = t;
+    hintAt = t; nextToast();
     fumbles = fumbles.filter((f) => t - f < 5000);
     idle = input.moving || looked ? 0 : idle + Math.min(dt, 1);
     const c = situation();
@@ -646,6 +654,7 @@ export function createUI(bus, options = {}) {
   on('radio:mode', () => hints.did('device'));
   on('radio:send', () => { hints.did('talk'); if (st.radio?.phase === 'message') hints.did('message'); });
   on('radio:readback', () => hints.did('readback'));
+  on('radio:call', () => hints.did('talk'));
   on('travel:skip', () => hints.did('skip'));
   on('radio:denied', () => hints.call('licence')); // somebody without a licence reaches for an amateur set
 
@@ -677,7 +686,7 @@ export function createUI(bus, options = {}) {
     logEmpty.hidden = true;
     logList.append(h('li', {}, h('time', {}, e.time), h('div', {}, h('b', {}, `${e.from} an ${e.to}`), h('p', {}, e.text)), h('span', { class: 'state' }, e.status)));
   });
-  on('toast', (t) => toast(t.text));
+  on('toast', (t) => toast(t.text, t.wait));
   on('aside', (a) => { aside.hidden = !a.text; if (!a.text) return; asideName.textContent = a.speaker ?? ''; asideText.textContent = a.text; aside.classList.toggle('told', !a.speaker); heard.hidden = !a.signal; });
   on('aside:signal', ({ quality }) => { [...heard.children].forEach((b, i) => b.classList.toggle('on', i < Math.max(1, Math.round(quality * 5)))); });
   on('seek', (d) => {

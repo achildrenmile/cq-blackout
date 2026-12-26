@@ -7,7 +7,7 @@ import { LICENCE } from './help.js';
  * The situation c, filled in by ui.js:
  * touch, quiet (dialog, map, pause, film: no hints), moving, running, looked (pixels since the last call), idle (seconds without walking and looking),
  * locked, free (the player asked for the mouse pointer), pointer (there is a mouse), prompt, target, way (metres), skip,
- * radio (open), needed, canSend, busy, phase, mode, modes, quality, licensed, minimap (the small map is on the screen), fumble (keys without effect in the last seconds), covered (something lies over the hint)
+ * radio (open), needed, canSend, reply (Gerti waits for an answer), busy, phase, mode, modes, quality, licensed, minimap (the small map is on the screen), fumble (keys without effect in the last seconds), covered (something lies over the hint)
  */
 const reading = (c) => c.phase === 'readback' && !c.busy;
 const free = (c) => !c.radio && !c.prompt;
@@ -17,7 +17,7 @@ export const HINTS = [
   { id: 'cursor', after: 1.2, again: true, when: (c) => !c.touch && c.pointer && !c.locked && !c.free && c.idle > 1, pc: 'Klick ins Bild, dann schaust du dich mit der Maus um.' },
   { id: 'readback', after: 1.5, when: (c) => c.radio && reading(c), pc: 'Vergleich die zwei Spalten. Alles gleich: [J]. Etwas falsch: [N].', touch: 'Vergleich die zwei Spalten. Ist etwas falsch, tipp auf „Nein, berichtigen“.' },
   { id: 'message', after: 2.5, when: (c) => c.radio && c.canSend && c.phase === 'message', pc: (c) => (c.mode === 'mesh' ? 'Die Leitstelle liest mit. Drück noch einmal [T], dann geht die Meldung hinaus.' : 'Die Leitstelle hört zu. Halte [T], dann gibst du die Meldung durch.'), touch: (c) => (c.mode === 'mesh' ? 'Die Leitstelle liest mit. Tipp auf „Meldung senden“.' : 'Die Leitstelle hört zu. Halte die gelbe Taste, dann gibst du die Meldung durch.') },
-  { id: 'talk', after: 1, when: (c) => c.radio && c.canSend && c.phase !== 'message', pc: (c) => (c.mode === 'mesh' ? 'Drück [T], dann geht deine Nachricht hinaus.' : 'Halte [T] gedrückt, solange du sprichst.'), touch: (c) => (c.mode === 'mesh' ? 'Tipp auf „Leitstelle anschreiben“, dann geht deine Nachricht hinaus.' : 'Halte die gelbe Taste gedrückt, solange du sprichst.') },
+  { id: 'talk', after: 1, when: (c) => c.radio && (c.canSend || c.reply) && c.phase !== 'message', pc: (c) => (c.mode === 'mesh' ? 'Drück [T], dann geht deine Nachricht hinaus.' : 'Halte [T] gedrückt, solange du sprichst.'), touch: (c) => (c.mode === 'mesh' ? 'Tipp auf „Leitstelle anschreiben“, dann geht deine Nachricht hinaus.' : 'Halte die gelbe Taste gedrückt, solange du sprichst.') },
   { id: 'licence', after: 2.4, info: 9, when: (c) => c.radio && !c.busy && c.phase !== 'readback', pc: (c) => LICENCE.hint[c.licensed ? 'ham' : 'free'] },
   { id: 'device', after: 2, when: (c) => c.radio && c.canSend && c.quality < 0.2 && c.modes > 1, pc: (c) => `Mit diesem Gerät kommst du hier nicht durch. Probier ein anderes: [1] bis [${c.modes}].`, touch: 'Mit diesem Gerät kommst du hier nicht durch. Tipp auf ein anderes.' },
   { id: 'onward', after: 1.5, when: (c) => c.radio && !c.canSend && !c.busy && c.phase === 'idle', pc: 'Du kannst mit dem Funkgerät weitergehen. [R] steckt es ein.', touch: 'Fertig gefunkt? Tipp auf „Weitergehen“.' },

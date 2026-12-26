@@ -16,7 +16,7 @@ const INSIDE_STATES = ['climb', 'place', 'return', 'send2', 'dispatch'];
 
 export function createLife(ctx, { site, people, moserAt }) {
   const { bus, quality } = ctx, W = site.world, room = site.interior, list = PEOPLE.slice(0, COUNT[quality.name] ?? 11), out = site.yaw;
-  let me = site.front, taken = false, mine = false, talking = null, state = 'intro', moser = 'yard', walking = null, warmed = false, back = false;
+  let me = site.front, taken = false, mine = false, talking = null, state = 'intro', moser = 'yard', partner = null, sounds = () => false, relieved = () => false, walking = null, warmed = false, back = false;
   list.forEach(([id, role, r, x, z, f, seat, action, wish]) => { people?.spawn({ id, role, ...W(x, z), facing: out + f, room: LIGHT[r], ...wish }); if (seat) people?.sit(id, seat); else room.person(id, { x, z }); if (action !== 'idle') people?.setAction(id, action); });
   function seat(where) { // Frau Moser waits in the warm while the player is on the way
     moser = where; people?.remove('moser'); room.person('moser', null); walking = null;
@@ -26,6 +26,13 @@ export function createLife(ctx, { site, people, moserAt }) {
     moser = 'leaving'; walking = [[1.0, -1.7], [0, -0.9], [0, 2.2], [1.6, 6.2]]; people?.sit('moser', 0);
     const next = () => { const q = walking?.shift(); if (!q) { if (moser === 'leaving') seat('yard'); return; } const p = W(...q); people.walkTo('moser', p.x, p.z, next); }; if (people) next(); else moser = 'yard';
   }
+
+  // Whoever speaks in a dialog turns to the player, stays with him, and moves the mouth while the voice is heard.
+  const near = (e) => e && Math.hypot(e.x - me.x, e.z - me.z) < 6;
+  function meet(id) { if (partner === id) return; if (partner) { people.attend(partner, false); if (standing(partner)) { people.setAction(partner, 'idle'); if (partner === 'moser') people.face('moser', out); } } partner = id; if (id) people.attend(id, true); }
+  const standing = (id) => id === 'moser' && moser === 'yard';
+  bus.on('dialog', ({ speaker }) => { const id = people && SPEAKS.find(([n]) => speaker?.includes(n) && !/Funk/.test(speaker))?.[1]; meet(id && near(people.eyes(id)) ? id : null); });
+  for (const t of ['dialog:close', 'form:open', 'end', 'closing:start']) bus.on(t, () => meet(null));
 
   // ---- things to do ----------------------------------------------------------
   const say = (speaker, role, lines, label, then) => { mine = true; talking = then ?? (() => {}); bus.emit('dialog', { speaker, role, lines, choices: [{ id: 'world:ok', label }] }); mine = false; };
@@ -57,6 +64,7 @@ export function createLife(ctx, { site, people, moserAt }) {
   bus.on('player:interact', ({ id }) => (spots[id] ?? yard[id])?.run());
   return {
     moser: () => (moser === 'bench' ? W(MOSER_SEAT[0], -1.5) : moser === 'leaving' ? null : moserAt),
+    /** heard(): a voice sounds just now. glad(): Frau Moser knows that help comes. */ setMood(heard, glad) { sounds = heard; relieved = glad; },
     /** Eyes of the person who speaks, null if it is a voice on the radio or somebody behind a wall. */
     speaker(name) { const id = SPEAKS.find(([n]) => name.includes(n))?.[1], e = id && people?.eyes(id); if (!e) return null; const indoors = site.local(e.x, e.z).z < 0; return indoors === site.inside > 0.5 || (state === 'arrival' && Math.hypot(e.x - me.x, e.z - me.z) < 40) ? e : null; },
     outside: () => moser === 'yard', /** For the closing scene: she stands in the yard, or somebody else plays on. */ wait() { if (moser !== 'yard') seat('yard'); }, gone() { people?.remove('moser'); room.person('moser', null); walking = null; moser = 'gone'; }, useStation(v) { station = v; },
@@ -72,7 +80,9 @@ export function createLife(ctx, { site, people, moserAt }) {
       return best;
     },
     update(p, story) {
-      me = p; state = story; const v = site.view, l = site.local(p.x, p.z), away = Math.hypot(l.x, l.z);
+      me = p; state = story; people?.mood('moser', relieved() || (state === 'arrival' && partner === 'moser') ? 1 : 0);
+      if (partner && standing(partner)) { const e = people.position(partner); if (e) people.face(partner, Math.atan2(p.x - e.x, p.z - e.z)); people.setAction(partner, sounds() ? 'talk' : 'idle'); }
+      const v = site.view, l = site.local(p.x, p.z), away = Math.hypot(l.x, l.z);
       if (state === 'climb' && away > 45) taken = true; // the dialog already said that the player takes it along
       room.node.visible = ['intro', 'request', 'compose', 'send1', 'advice'].includes(state) || (state === 'climb' && !taken);
       const want = INSIDE_STATES.includes(state); if (want && moser === 'yard' && (back || away > 30 || site.inside > 0.9 && !v.outdoors)) seat('bench'); else if (!want && moser === 'bench') { if (away > 40 || !['arrival'].includes(state)) seat('yard'); else leave(); }

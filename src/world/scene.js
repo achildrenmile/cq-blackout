@@ -24,7 +24,7 @@ export async function createScene(ctx, { terrain, city, site }) {
   const life = createLife(ctx, { site, people, moserAt }), doors = createDoors(ctx, terrain, city.data); bus.on('player:interact', ({ id }) => { if (id === 'door') doors.knock(); });
   const chat = people && createYardTalk({ bus, people, crowd: Object.fromEntries(crowd.filter(([id]) => id !== 'moser').map(([id, , x, z, at]) => [id, out + Math.atan2(at[0] - x, at[1] - z)])) });
   let me = null, mine = null, calm = null, hellos = 0; const free = (x, z) => !city.data.buildingAt(x, z) && ![[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].some(([a, c]) => city.data.buildingAt(x + a, z + c));
-  const patrol = people && (await mods['../people/patrol.js']?.())?.createPatrol(people, { world: W, facing: out, count: rounds, centre: PLACES.leitstelle, clear: free, way: () => mine?.(), quiet: () => !!calm?.(), greet: () => bus.emit('toast', { text: HELLO[hellos++ % HELLO.length] }), busy: () => (life.moser() ? [] : [people.position('moser')]) });
+  const patrol = people && (await mods['../people/patrol.js']?.())?.createPatrol(people, { world: W, facing: out, count: rounds, centre: PLACES.leitstelle, clear: free, way: () => mine?.(), quiet: () => !!calm?.(), greet: () => bus.emit('toast', { text: HELLO[hellos++ % HELLO.length], wait: true }), busy: () => (life.moser() ? [] : [people.position('moser')]) });
   const path = approach(city.data, site.front.x, site.front.z, 200);
   const parked = [], alive = new Set(), stage = { on: false, at: null }; // the ambulance belongs to the closing scene
   const slot = (id) => { if (!parked.includes(id)) parked.push(id); return W(-6 - 5 * parked.indexOf(id), 19.7); }; // side by side in front of the house
@@ -42,6 +42,8 @@ export async function createScene(ctx, { terrain, city, site }) {
   return {
     people, cars, life, doors, path, moser: life.moser, /** f() returns the way on the map. */ setWay(f) { mine = f; }, /** f(): true while nobody new should come along. */ setQuiet(f) { calm = f; }, focus: (pos, yaw) => life.focus(pos, yaw) ?? doors.focus(pos, yaw) ?? (site.inside > 0 ? null : chat?.focus(pos, yaw) ?? null), /** The closing scene: nobody walks a round, vehicles do not wait for the player, doors stand where it plays. */ stage,
     reset() { for (const id of alive) cars?.remove?.(id); alive.clear(); parked.length = 0; life.reset(); },
+    /** Who stands still in the yard, without those who walk and drive. */
+    solid(p, r) { for (const [id, , x, z] of people ? crowd : []) if (id !== 'moser') { const o = W(x, z), dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz) || 0.001; if (d < 0.3 + r) { p.x = o.x + (dx / d) * (0.3 + r); p.z = o.z + (dz / d) * (0.3 + r); } } return p; },
     collide(p, r) {
       const push = (o, k) => { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz) || 0.001; if (d < k + r) { p.x = o.x + (dx / d) * (k + r); p.z = o.z + (dz / d) * (k + r); } };
       if (site.inside > 0.3) return p; for (const [id, , x, z] of people ? crowd : []) if (id !== 'moser' || life.outside()) push(W(x, z), 0.3); for (const o of patrol?.positions() ?? []) push(o, 0.28); cars?.collide(p, r); return p;
