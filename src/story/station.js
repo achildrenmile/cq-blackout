@@ -1,8 +1,10 @@
-import { CALLS as C } from '../radio/callsigns.js';
+import { CALLS as C, phonetic } from '../radio/callsigns.js';
 // The amateur radio station on the radio desk in the Leuchtturm, for players with a licence. Pure data.
 // Every contact shows one way to get a message through without mobile network and internet. Places are real, people and callsigns are not.
 // A contact is a short exchange as it is usual for its mode: turns with lines from the air (voice: who speaks, without: only read; signal: what the receiver
 // plays; morse: exactly what is keyed) and with what the player may answer. An option with `wrong` gets this friendly correction, the other one goes on. quiet: nobody has answered yet.
+// screen: what appears letter by letter on the screen of the desk (Morse shows `morse`; veiled: only dots and dashes). image: a picture that builds up line by line.
+// tune: first the station has to be found on the band (src/radio/band.js); loop: what it says meanwhile to somebody else, [turn, line] of its own sentences.
 // The desk belongs to the Leuchtturm, so here the callsign of the Leuchtturm is used, on the handheld the player's own.
 const yes = (label) => ({ id: 'yes', label }), no = (label, wrong) => ({ id: 'no', label, wrong });
 export const GROUPS = [
@@ -36,49 +38,51 @@ export const CONTACTS = {
   },
   ssb: {
     label: 'Kurzwelle, 80 Meter (SSB)', speaker: `Station in Wien, ${C.wien}`,
+    tune: { band: 'shortwave', loop: [[2, 1], [3, 0]], text: 'Am Gerät klebt ein Zettel: „Wien, um 3,64 MHz“. Dreh am Knopf, bis du die Stimme verstehst.' },
     turns: [
-      { lines: [{ signal: 'hf', text: 'Auf 80 Metern geht die Welle steil zum Himmel und kommt weit hinter den Bergen wieder herunter. Das klappt nicht jeden Abend, im Winter reißt es oft ab.' }, { signal: 'hf', text: 'Auf 3,643 MHz rauscht es nur. Was sagst du?' }],
-        options: [no('„CQ CQ CQ“', 'Erst fragen. Vielleicht hörst du nur eine Seite von einem Gespräch.'), yes(`„Ist die Frequenz frei? Hier ist ${C.mitte}.“`)] },
-      { quiet: true, lines: [{ signal: 'hf', text: 'Niemand meldet sich, auch nicht beim zweiten Mal. Die Frequenz ist frei.' }],
-        options: [yes(`„CQ 80 Meter, hier ist ${C.mitte} aus Auenbruck, bitte kommen.“`), no('„Leitstelle, bitte kommen.“', 'Hier rufst du nicht eine Station, sondern alle. Das heißt am Funk CQ.')] },
-      { lines: [{ voice: 'wien', signal: 'hf', text: `${C.mitte} von ${C.wien} in Wien. Du kommst mit fünf sieben, aber es schwankt.` }, { voice: 'wien', text: 'Bei uns ist es auch finster. Das Netz wird erst wieder aufgebaut, Stück für Stück, und das dauert. Kommen.' }],
-        options: [no('„Und wann ist es bei uns so weit?“', 'Das weiß in Wien auch keiner. Bleib bei dem, was sicher ist.'), yes(`„Verstanden. Du kommst mit fünf fünf und QRM, also Störungen. Danke, 73, ${C.mitte}.“`)] },
-      { lines: [{ voice: 'wien', signal: 'hf', text: `73 aus Wien, und haltet durch. ${C.wien}, Ende.` }] },
+      { lines: [{ text: `Klar und deutlich! ${C.wien} in Wien. Er spricht gerade mit einer Station, die du selber nicht hörst.` }, { text: 'Auf 80 Metern geht die Welle steil zum Himmel und kommt weit hinter den Bergen wieder herunter. Das klappt nicht jeden Abend, im Winter reißt es oft ab. Was sagst du?' }],
+        options: [no('„Leitstelle, bitte kommen.“', 'Das ist Wien, nicht die Leitstelle. Zuerst das Rufzeichen, das du gerade gehört hast.'), yes(`„${C.wien} von ${C.mitte} aus Auenbruck, bitte kommen.“`)] },
+      { quiet: true, lines: [{ text: 'Nur Rauschen. Dein Ruf ist untergegangen: Auf Kurzwelle schwankt es ständig.' }],
+        options: [yes(`Noch einmal, langsam: „${C.wien} von ${phonetic(C.mitte).replace(/,/g, '')}, bitte kommen.“`), no('Lauter ins Mikrofon rufen', 'Lauter hilft nicht, das verzerrt nur. Langsam sprechen und das Rufzeichen buchstabieren.')] },
+      { lines: [{ voice: 'wien', text: `${C.mitte} von ${C.wien} in Wien. Du kommst mit fünf sieben, aber es schwankt.` }, { voice: 'wien', text: 'Bei uns ist es auch finster. Das Netz wird erst wieder aufgebaut, Stück für Stück, und das dauert. Kommen.' }],
+        options: [no('„Und wann ist es bei uns so weit?“', 'Das weiß in Wien auch keiner. Bleib bei dem, was sicher ist.'), yes(`„Verstanden: Bei euch ist es auch finster, das Netz kommt Stück für Stück. Du kommst mit fünf fünf und QRM, also Störungen. 73, ${C.mitte}.“`)] },
+      { lines: [{ voice: 'wien', text: `73 aus Wien, und haltet durch. ${C.wien}, Ende.` }] },
     ],
     note: 'Auch Wien ist ohne Strom, das Netz wird aufgebaut',
   },
   qo100: {
     label: 'Satellit QO-100', speaker: `Station in Hamburg, ${C.hamburg}`,
+    tune: { band: 'satellite', loop: [[1, 1], [2, 0]], text: 'Der Satellit steht immer am selben Platz über Afrika. Die Schüssel am Dach braucht nur freie Sicht nach Süden. Such die Stimme aus Hamburg.' },
     turns: [
-      { lines: [{ signal: 'voice', text: 'Der Satellit steht immer am selben Platz über Afrika. Die Schüssel am Dach braucht nur freie Sicht nach Süden.' }, { text: 'Deine eigene Stimme kommt eine Viertelsekunde später zurück. So hörst du, wie laut du bist.' }],
-        options: [no('Volle Leistung, sicher ist sicher', 'Nie lauter als die Bake vom Satelliten. Sonst werden alle anderen leiser.'), yes(`Mit wenig Leistung: „CQ, hier ist ${C.mitte} über QO-100, bitte kommen.“`)] },
-      { lines: [{ voice: 'hamburg', signal: 'voice', text: `${C.mitte} von ${C.hamburg}. Ich bin auf Besuch in Hamburg, und hier brennt Licht.` }, { voice: 'hamburg', text: 'Du kommst mit fünf neun. Soll ich wem was ausrichten? Kommen.' }],
+      { lines: [{ text: `Klar! ${C.hamburg} spricht gerade mit wem anderen. Gleich ist die Frequenz frei.` }, { text: 'Deine eigene Stimme kommt eine Viertelsekunde später zurück. So hörst du, wie laut du bist.' }],
+        options: [no('Volle Leistung, sicher ist sicher', 'Nie lauter als die Bake vom Satelliten. Sonst werden alle anderen leiser.'), yes(`Mit wenig Leistung: „${C.hamburg} von ${C.mitte} über QO-100, bitte kommen.“`)] },
+      { lines: [{ voice: 'hamburg', text: `${C.mitte} von ${C.hamburg}. Ich bin auf Besuch in Hamburg, und hier brennt Licht.` }, { voice: 'hamburg', text: 'Du kommst mit fünf neun. Soll ich wem was ausrichten? Kommen.' }],
         options: [yes(`„Ja, bitte: Im Leuchtturm Auenbruck geht es allen gut. 73, ${C.mitte}.“`), no('Alle Namen von der Liste vorlesen', 'Hier hört halb Europa mit. Namen nur, wenn die Leute das wollen.')] },
-      { lines: [{ voice: 'hamburg', signal: 'voice', text: `Das richte ich gern aus. 73, ${C.hamburg}, Ende.` }, { text: 'DL vor dem Rufzeichen heißt: eine Station aus Österreich, die gerade in Deutschland funkt.' }] },
+      { lines: [{ voice: 'hamburg', text: `Das richte ich gern aus. 73, ${C.hamburg}, Ende.` }, { text: 'DL vor dem Rufzeichen heißt: eine Station aus Österreich, die gerade in Deutschland funkt.' }] },
     ],
     note: 'Hamburg hat Strom und gibt Nachrichten weiter',
   },
   cw: {
     label: 'Kurzwelle, 80 Meter (CW)', speaker: `Morsezeichen, ${C.lienz}`,
     turns: [
-      { lines: [{ signal: 'cw', morse: `CQ CQ DE ${C.lienz} ${C.lienz} K`, text: 'Eine einzelne Station, ganz leise. Lang kurz lang kurz, lang lang kurz lang. Und noch einmal. Was heißt das?' }],
+      { lines: [{ signal: 'cw', morse: `CQ CQ DE ${C.lienz} ${C.lienz} K`, veiled: true, text: 'Eine einzelne Station, ganz leise. Lang kurz lang kurz, lang lang kurz lang. Und noch einmal. Was heißt das?' }],
         options: [no('SOS, ein Notruf', 'Noch einmal hinhören: — · — ·   — — · —. SOS wäre dreimal kurz, dreimal lang, dreimal kurz.'), yes('CQ, ein Ruf an alle')] },
       { lines: [{ text: `Genau. Du schreibst mit: „CQ CQ DE ${C.lienz} ${C.lienz} K“. DE heißt „von“, K heißt „kommen“. Was morst du zurück?` }],
         options: [yes(`„${C.lienz} DE ${C.mitte} ${C.mitte} K“`), no(`„${C.mitte} DE ${C.lienz} K“`, 'Umgekehrt: zuerst, wen du rufst, dann DE, dann dein Rufzeichen.')] },
-      { lines: [{ signal: 'cw', morse: `${C.mitte} DE ${C.lienz} = UR RST 579 = QTH LIENZ = ALLES OK K`, text: `„${C.mitte} DE ${C.lienz} = UR RST 579 = QTH LIENZ = ALLES OK K“` }, { text: '579 heißt: gut lesbar, mittelstark, sauberer Ton. QTH ist der Ort. In Lienz ist also alles in Ordnung.' }],
+      { lines: [{ signal: 'cw', morse: `${C.mitte} DE ${C.lienz} = UR RST 579 = QTH LIENZ = ALLES OK K`, text: 'Lienz antwortet. Lies am Schirm mit.' }, { text: '579 heißt: gut lesbar, mittelstark, sauberer Ton. QTH ist der Ort. In Lienz ist also alles in Ordnung.' }],
         options: [no('Noch einmal „CQ CQ“', 'Ihr habt euch ja schon. Jetzt sagst du, wie du Lienz hörst, und verabschiedest dich.'), yes(`„R = UR RST 559 = 73 = ${C.lienz} DE ${C.mitte} SK“`)] },
-      { lines: [{ signal: 'cw', morse: `73 DE ${C.lienz} SK`, text: `„73 DE ${C.lienz} SK“: liebe Grüße, Ende. Morsen kommt oft noch durch, wenn man eine Stimme nicht mehr versteht.` }] },
+      { lines: [{ signal: 'cw', morse: `73 DE ${C.lienz} SK`, text: '73 heißt liebe Grüße, SK heißt Ende. Morsen kommt oft noch durch, wenn man eine Stimme nicht mehr versteht.' }] },
     ],
     note: 'Lienz meldet: alles in Ordnung',
   },
   js8: {
     label: 'Text am Laptop (JS8)', speaker: `JS8, Graz, ${C.graz}`,
     turns: [
-      { lines: [{ signal: 'js8', text: 'Der Text kommt langsam, Wort für Wort. Der Laptop liest ihn noch, wenn dein Ohr nur Rauschen hört.' }, { signal: 'js8', text: `„${C.graz}: HEARTBEAT JN77“ steht am Schirm: Graz ist da. Was tust du?` }],
+      { lines: [{ signal: 'js8', screen: `${C.graz}: HEARTBEAT JN77`, text: 'Der Text kommt langsam, Wort für Wort. Der Laptop liest ihn noch, wenn dein Ohr nur Rauschen hört.' }, { text: 'Graz ist da, und JN77 sagt, wo ungefähr. Was tust du?' }],
         options: [no('Ins Mikrofon sprechen', 'JS8 kennt nur Text. Du tippst, und der Laptop macht Töne daraus.'), yes(`Tippen: „${C.mitte}: ${C.graz} WIE GEHT ES EUCH?“`)] },
-      { lines: [{ signal: 'js8', text: `„${C.graz}: ${C.mitte} SNR -14 KRANKENHAUS HAT NOTSTROM. ALLES LÄUFT.“` }, { text: 'Minus 14 heißt: Du bist viel leiser als das Rauschen. Und trotzdem ist alles angekommen.' }],
+      { lines: [{ signal: 'js8', screen: `${C.graz}: ${C.mitte} SNR -14 KRANKENHAUS HAT NOTSTROM. ALLES LÄUFT.`, text: 'Graz antwortet.' }, { text: 'Minus 14 heißt: Du bist viel leiser als das Rauschen. Und trotzdem ist alles angekommen.' }],
         options: [yes(`„${C.mitte}: ${C.graz} RR SNR -11 DANKE 73“`), no('Gleich noch einmal fragen', 'Es ist ja alles da. Bestätigen, bedanken, Frequenz freimachen.')] },
-      { lines: [{ signal: 'js8', text: `„${C.graz}: ${C.mitte} 73“` }] },
+      { lines: [{ signal: 'js8', screen: `${C.graz}: ${C.mitte} 73`, text: 'Graz grüßt zurück. Die Frequenz ist wieder frei.' }] },
     ],
     note: 'Graz: Das Krankenhaus hat Notstrom',
   },
@@ -94,27 +98,27 @@ export const CONTACTS = {
   aprs: {
     label: 'Standorte auf der Karte (APRS)', speaker: `APRS, ${C.wagen}`,
     turns: [
-      { lines: [{ signal: 'aprs', text: `Kleine Sender melden, wo sie gerade sind. Auf der Karte wandert ein Punkt über die Uferstraße: ${C.wagen}. Die 9 steht für ein Auto.` }, { text: 'Das ist der Versorgungswagen. Am Steuer sitzt ein Funkamateur.' }],
+      { lines: [{ signal: 'aprs', text: `Kleine Sender melden, wo sie gerade sind. Auf der Karte wandert ein Punkt durch die Straßen: ${C.wagen}. Die 9 steht für ein Auto.` }, { text: 'Das ist der Versorgungswagen. Am Steuer sitzt ein Funkamateur.' }],
         options: [no('Jede Minute fragen, wo er ist', 'Das zeigt dir ja schon die Karte. Und jede Frage belegt die Frequenz für alle.'), yes(`Kurzer Text an ${C.wagen}: „${C.mitte} WARTET. WAS HABT IHR DABEI?“`)] },
-      { lines: [{ signal: 'aprs', text: `„${C.wagen} AN ${C.mitte}: WASSER UND FELDBETTEN. 73“` }, { text: 'Dass der Text angekommen ist, bestätigen die Geräte von selber.' }] },
+      { lines: [{ signal: 'aprs', screen: `${C.wagen} AN ${C.mitte}: WASSER UND FELDBETTEN. 73`, text: 'Der Wagen antwortet mit einem kurzen Text.' }, { text: 'Dass der Text angekommen ist, bestätigen die Geräte von selber.' }] },
     ],
     note: 'Versorgungswagen ist auf der Karte',
   },
   rtty: {
     label: 'Fernschreiber (RTTY)', speaker: `RTTY, Wetterbericht, ${C.wetter}`,
     turns: [
-      { lines: [{ signal: 'rtty', text: 'Zwei Töne, hin und her, so schrieben schon die alten Fernschreiber. Umlaute kennen sie nicht.' }, { signal: 'rtty', text: `„CQ CQ DE ${C.wetter} ${C.wetter} = WETTERBERICHT“` }], forecast: true,
+      { lines: [{ text: 'Zwei Töne, hin und her, so schrieben schon die alten Fernschreiber. Umlaute kennen sie nicht.' }, { signal: 'rtty', screen: `CQ CQ DE ${C.wetter} ${C.wetter} = WETTERBERICHT`, text: 'Eine Wetterstation ruft an alle.' }], forecast: 'Und das ist ihr Bericht.',
         options: [no('„DANKE“', 'Da fehlt, wer dankt. Zuerst das andere Rufzeichen, dann DE, dann deines.'), yes(`„${C.wetter} DE ${C.mitte} = UR RST 599 = TNX 73 SK“`)] },
-      { lines: [{ signal: 'rtty', text: `„${C.mitte} DE ${C.wetter} = 73 SK“` }] },
+      { lines: [{ signal: 'rtty', screen: `${C.mitte} DE ${C.wetter} = 73 SK`, text: 'Die Wetterstation verabschiedet sich.' }] },
     ],
     note: 'Wetterbericht empfangen',
   },
   sstv: {
     label: 'Ein Bild senden (SSTV)', speaker: `SSTV, Seewalden, ${C.seewalden}`,
     turns: [
-      { lines: [{ signal: 'sstv', text: 'Das Bild wird zu Ton, Zeile für Zeile, und kommt in Seewalden wieder als Bild heraus.' }, { text: 'Drei Familien wollen, dass ihre Leute dort Bescheid wissen. Du schreibst die Namen groß auf ein Blatt und fotografierst es.' }],
+      { lines: [{ signal: 'sstv', image: 'hello', text: 'Seewalden schickt ein Bild. Es kommt als Ton an, Zeile für Zeile, und der Laptop macht wieder ein Bild daraus.' }, { text: 'Drei Familien wollen, dass ihre Leute dort Bescheid wissen. Du schreibst die Namen groß auf ein Blatt und fotografierst es.' }],
         options: [no('Gleich senden', 'Es fehlt noch, wer da sendet. Ins Bild gehören beide Rufzeichen.'), yes(`„${C.seewalden} DE ${C.mitte}“ ins Bild schreiben und senden`)] },
-      { lines: [{ signal: 'sstv', text: `Nach einer Minute kommt ein Bild zurück. Darauf steht: „${C.mitte} DE ${C.seewalden}, RSV 595, 73“.` }, { text: 'Daneben drei Namen, drei Häkchen.' }] },
+      { lines: [{ signal: 'sstv', image: 'out', text: 'Dein Zettel geht hinaus.' }, { signal: 'sstv', image: 'back', text: `Und es kommt ein Bild zurück: „${C.mitte} DE ${C.seewalden}, RSV 595, 73“. Drei Namen, drei Häkchen.` }] },
     ],
     note: 'Drei Familiennamen sind in Seewalden, ihre Leute wissen Bescheid',
   },

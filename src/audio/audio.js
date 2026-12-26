@@ -6,6 +6,8 @@
 //
 // Random numbers here only colour the sound, they never touch game rules.
 
+import { buildReceiver } from './receiver.js';
+
 const SILENT = 0.0001; // floor for exponential ramps
 const clamp01 = (n) => Math.min(1, Math.max(0, Number(n) || 0));
 const rand = (min, max) => min + Math.random() * (max - min);
@@ -26,6 +28,8 @@ export function createAudio(opts = {}) {
   const ambient = { generator: 0, wind: 0, inside: 0, rain: 0, hail: 0, crickets: 0 };
   let speech = null; // the line being spoken
   let speechId = 0;
+  let set = null; // the tuned receiver of the radio desk, { voice, stop, … }
+  const calm = () => (set ? 0.25 : 1); // the room steps back while somebody listens into the band
   let heard = false; // sound has really run once
   const hidden = () => !opts.context && !!globalThis.document?.hidden;
 
@@ -243,12 +247,13 @@ export function createAudio(opts = {}) {
   // What the shortwave receiver plays: one oscillator whose pitch or loudness is keyed in advance, over some hiss.
   let signalGain = null;
   function stopSignal() { if (!signalGain) return; const g = signalGain, t = ctx.currentTime; signalGain = null; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.03); setTimeout(() => g.disconnect(), 400); }
-  function playSignal(kind, morse) {
+  function playSignal(kind, morse, tones) {
     const t0 = ctx.currentTime + 0.15, bed = (signalGain = gain(1, out.master)), g = gain(0, bed), o = ctx.createOscillator(), f = o.frequency; let t = t0;
     const at = (freq, d) => { f.setValueAtTime(freq, t); t += d; }, key = (on, d) => { g.gain.setTargetAtTime(on ? 0.13 : 0, t, 0.004); t += d; };
     if (kind === 'cw') { f.value = 640; for (const l of morseUnits(morse)) key(l > 0, Math.abs(l) * 0.07); } else {
       g.gain.setTargetAtTime(kind === 'voice' ? 0 : 0.07, t0, 0.01);
-      if (kind === 'rtty') while (t < t0 + 3.2) at(Math.random() < 0.5 ? 1275 : 1445, 0.022);
+      if (tones) for (const [f, d] of tones) at(f, d); // a real text or picture, see src/radio/modes.js
+      else if (kind === 'rtty') while (t < t0 + 3.2) at(Math.random() < 0.5 ? 1275 : 1445, 0.022);
       else if (kind === 'js8') while (t < t0 + 4) at(1200 + 6.25 * (Math.random() * 8 | 0), 0.16);
       else if (kind === 'aprs') while (t < t0 + 0.9) at(Math.random() < 0.5 ? 1200 : 2200, 0.004);
       else if (kind === 'data') while (t < t0 + 1.8) at(700 + 100 * (Math.random() * 16 | 0), 0.012);
@@ -315,9 +320,9 @@ export function createAudio(opts = {}) {
       setTimeout(() => { s.source.disconnect(); s.level.disconnect(); }, 200);
       if (s.radio) { glide(out.carrier.gain, 0, 0.01); click(t, false); }
       out.bed.gain.cancelScheduledValues?.(t);
-      out.bed.gain.setTargetAtTime(1, t + 0.25, 0.5);
+      out.bed.gain.setTargetAtTime(calm(), t + 0.25, 0.5);
       out.score.gain.cancelScheduledValues?.(t);
-      out.score.gain.setTargetAtTime(1, t + 0.5, 0.9);
+      out.score.gain.setTargetAtTime(calm(), t + 0.5, 0.9);
     }
     s.done(finished);
   }
@@ -401,12 +406,14 @@ export function createAudio(opts = {}) {
       if (!running() || id !== speechId) return false;
       const t = ctx.currentTime;
       const lead = radio ? 0.09 : 0.03;
-      const level = gain(1, radio ? out.radioVoice : door ? out.behindDoor : out.nearVoice);
+      const tuned = radio && set?.voice; // through the receiver it sounds as the dial stands
+      if (tuned) radio = false;
+      const level = gain(1, tuned ? tuned : radio ? out.radioVoice : door ? out.behindDoor : out.nearVoice);
       const source = ctx.createBufferSource();
       source.buffer = buffer;
       source.connect(level);
       glide(out.bed.gain, 0.22, 0.08);
-      glide(out.score.gain, 0.4, 0.25);
+      glide(out.score.gain, Math.min(0.4, calm()), 0.25);
       if (radio) { click(t, true); glide(out.carrier.gain, 0.006, 0.01); }
       return new Promise((done) => {
         speech = { source, level, radio, done };
@@ -442,6 +449,17 @@ export function createAudio(opts = {}) {
         return null;
       }
     },
+
+    /** Samples of a recording, or null. */
+    async decode(data) { try { const bytes = await data; return bytes && running() ? await ctx.decodeAudioData(bytes.slice(0)) : null; } catch { return null; } },
+    /** A buffer to be filled by hand; null without sound. */
+    samples(seconds, rate) { return running() ? ctx.createBuffer(1, Math.max(1, Math.ceil(seconds * rate)), rate) : null; },
+    /** Switches the tuned receiver on: { band, dial, voice: id of the station that speaks in the contact }. null without sound. */
+    receiver(options) {
+      this.receiverOff(); if (!running() || ctx.sampleRate < 32000) return null;
+      const r = buildReceiver(ctx, out.receive, { ...options, white: out.white }); set = { ...r, voice: r.input(options.voice) }; glide(out.bed.gain, calm(), 0.4); glide(out.score.gain, calm(), 0.6); return { ...r, now: () => ctx.currentTime };
+    },
+    receiverOff() { if (!set) return; const old = set; set = null; if (!running()) return; if (speech) this.hush(); old.stop(); glide(out.bed.gain, 1, 0.5); glide(out.score.gain, 1, 0.9); },
 
     /** Stops the spoken line, also one that is still loading. */
     hush() {
@@ -483,7 +501,7 @@ export function createAudio(opts = {}) {
     },
 
     /** Received signal of the station: 'cw' (with morse text), 'rtty', 'js8', 'aprs', 'data', 'sstv', 'hf', 'voice'; null stops it. */
-    signal(kind, morse) { if (!running()) return; stopSignal(); if (kind) playSignal(kind, morse); },
+    signal(kind, morse, tones) { if (!running()) return; stopSignal(); if (kind) playSignal(kind, morse, tones); },
 
     /** {generator: 0..1, wind: 0..1, inside: 0..1}; true means 1, missing keys keep their value. */
     ambience(levels = {}) {
