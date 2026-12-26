@@ -20,3 +20,6 @@ export const CLEARINGS = [[-1355, -37, 27], [-1430, -600, 19], [-1424, -572, 12]
 const EYE = { x: -1427, y: 81, z: -586 }, YARD = { x: -1353, y: 13, z: -45 }, LONG = Math.hypot(YARD.x - EYE.x, YARD.z - EYE.z), UX = (YARD.x - EYE.x) / LONG, UZ = (YARD.z - EYE.z) / LONG;
 /** x, z: where the tree stands; top: height of its tip. */
 export function inView(x, z, top) { const dx = x - EYE.x, dz = z - EYE.z, far = dx * UX + dz * UZ, side = Math.abs(dx * UZ - dz * UX); return far > 0 && far < 420 && side < 9 + far * .13 && top > EYE.y + (YARD.y - EYE.y) * far / LONG - 2; }
+
+/** Where people warm themselves, in metres of the yard. The barrel burns at the far end, more than ten metres from both generators and all fuel; in summer it is only a table with a lantern, near the door. */
+export const fireAt = (season) => (season === 'summer' ? [4.2, 8.2] : [-14, 13.3]);

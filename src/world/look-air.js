@@ -1,5 +1,6 @@
 import { raw } from '../core/post.js';
 import { climate } from '../core/climate.js';
+import { fireAt } from './places.js';
 import { air } from '../core/weather.js';
 import * as THREE from 'three';
 // What hangs in the cold air: halos around lamps, the beam of the flood light, breath. Additive quads, two draw calls.
@@ -15,7 +16,7 @@ export function createAir(ctx, { site, terrain }) {
   halo.frustumCulled = false; halo.renderOrder = 6; scene.add(halo);
   const put = (i, x, y, z, s, r, gr, b) => { for (let k = 0; k < 4; k++) { pos.set([x, y, z], (i * 4 + k) * 3); col.set([r, gr, b], (i * 4 + k) * 3); siz[i * 4 + k] = s; } };
   const yAt = (x, z) => { const w = site.world(x, z); return { x: w.x, z: w.z, y: terrain.heightAt(w.x, w.z) }; };
-  const m = yAt(10.9, 5), lamps = [[{ ...m, y: m.y + 6.2 }, 4.6, [1, .86, .66]], [{ ...yAt(0, 1.4), y: site.base + 2.5 }, 2.4, [.8, .5, .24]], [(() => { const f = yAt(4.2, 8.2); f.y += 1.15; return f; })(), 2.6, [1, .42, .12]], [(() => { const f = yAt(-9, 6.5); f.y += 2.4; return f; })(), 2.4, [.55, .4, .24]]];
+  const m = yAt(10.9, 5), lamps = [[{ ...m, y: m.y + 6.2 }, 4.6, [1, .86, .66]], [{ ...yAt(0, 1.4), y: site.base + 2.5 }, 2.4, [.8, .5, .24]], [(() => { const f = yAt(...fireAt(climate.season)); f.y += 1.15; return f; })(), 2.6, [1, .42, .12]], [(() => { const f = yAt(-9, 6.5); f.y += 2.4; return f; })(), 2.4, [.55, .4, .24]]];
   lamps.forEach(([p, s, c], i) => { put(i, p.x, p.y, p.z, s, ...c); lampLight.value[i].set(p.x, p.y, p.z, [26, 6, 7, 6][i]); lampColor.value[i].setRGB(...c); }); g.attributes.position.needsUpdate = true;
   // Beam of the flood light: a cone that is brightest where it is seen through its middle
   const a = new THREE.Vector3(m.x, m.y + 6.15, m.z), t = yAt(-3, 9), dir = new THREE.Vector3(t.x - a.x, t.y - a.y, t.z - a.z).normalize(), LEN = 13, cone = new THREE.Mesh(new THREE.ConeGeometry(8.2, LEN, 40, 1, true).translate(0, -LEN / 2, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 } },

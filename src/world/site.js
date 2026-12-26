@@ -4,22 +4,22 @@ import { air } from '../core/weather.js';
 import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { PLACES } from './places.js';
+import { PLACES, fireAt } from './places.js';
 import { createInterior, readyFront, stoneMaterial } from './interior.js';
 import { FLOOR, OUT } from './interior-geo.js';
 import { createGensets } from './gensets.js';
 import { surface } from './look-materials.js';
 // Everything that turns an ordinary building into the Leuchtturm: yard, tent, generator, light mast, sign, antennas.
-const tinted = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
+export const tinted = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
 // The yard has hundreds of rounded boxes and tubes. They are all alike but for their size, so three.js makes one of each and the rest are written from it.
 const unit = new RoundedBoxGeometry(1, 1, 1, 1, .1), BN = unit.attributes.normal.array, BS = unit.attributes.position.array.map(Math.sign), pipe = new THREE.CylinderGeometry(1, 1, 1, 6).toNonIndexed(), TP = pipe.attributes.position.array, TN = pipe.attributes.normal.array, INK = new Map();
 const written = (P, N, hex) => { let k = INK.get(hex); if (!k) INK.set(hex, (k = new THREE.Color(hex))); const g = new THREE.BufferGeometry(), a = new Float32Array(P.length); for (let i = 0; i < a.length; i += 3) { a[i] = k.r; a[i + 1] = k.g; a[i + 2] = k.b; } g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
-const box = (w, h, d, x, y, z, hex, ry = 0) => {
+export const box = (w, h, d, x, y, z, hex, ry = 0) => {
   const n = BN.length, P = new Float32Array(n), N = new Float32Array(n), r = Math.min(.018, Math.min(w, h, d) * .3), a = w / 2 - r, b = h / 2 - r, e = d / 2 - r, c = Math.cos(ry), s = Math.sin(ry);
   for (let i = 0; i < n; i += 3) { const nx = BN[i], ny = BN[i + 1], nz = BN[i + 2], X = a * BS[i] + nx * r, Z = e * BS[i + 2] + nz * r; P[i] = c * X + s * Z + x; P[i + 1] = b * BS[i + 1] + ny * r + y; P[i + 2] = c * Z - s * X + z; N[i] = c * nx + s * nz; N[i + 1] = ny; N[i + 2] = c * nz - s * nx; } return written(P, N, hex);
 };
 const UP = new THREE.Vector3(0, 1, 0), TD = new THREE.Vector3(), TQ = new THREE.Quaternion(), TM = new THREE.Matrix4();
-const tube = (r, a, b, hex) => {
+export const tube = (r, a, b, hex) => {
   const l = TD.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).length(), e = TM.makeRotationFromQuaternion(TQ.setFromUnitVectors(UP, TD.normalize())).elements, n = TP.length, P = new Float32Array(n), N = new Float32Array(n);
   for (let i = 0; i < n; i += 3) for (let k = 0; k < 3; k++) { P[i + k] = e[k] * TP[i] * r + e[4 + k] * TP[i + 1] * l + e[8 + k] * TP[i + 2] * r + (a[k] + b[k]) / 2; N[i + k] = e[k] * TN[i] + e[4 + k] * TN[i + 1] + e[8 + k] * TN[i + 2]; } return written(P, N, hex);
 };
@@ -86,7 +86,7 @@ export function createSite(ctx, terrain, city) {
   for (let i = 0; i < 4; i++) { const x = -4.5 + i * 2.4 + (i > 1 ? 2.2 : 0), z = 13, y = gy(x, z); parts.push(box(2.0, .16, .05, x, y + .95, z, '#d8d3c6'), box(2.0, .10, .04, x, y + .52, z, '#c9c5ba'), ...[-.9, .9].flatMap((s) => [box(.05, 1.08, .05, x + s, y + .54, z - .05, '#7d8286'), box(.09, .08, .62, x + s, y + .05, z - .02, '#2c2e30')]), ...[-.72, -.24, .24, .72].map((s) => box(.24, .162, .054, x + s, y + .95, z, '#a83a22'))); }
   { const s = sign('EINSATZZUFAHRT', 'Bitte freihalten!', 1.2, .31); s.position.set(2.5, gy(2.5, 13) + .73, 13.045); g.add(s); }
   // Fire barrel
-  const fx = 4.2, fz = 8.2, fy = gy(fx, fz), burning = climate.season !== 'summer'; if (burning) parts.push(tinted(new THREE.CylinderGeometry(.33, .30, .85, 14, 1, true).translate(fx, fy + .43, fz), '#3b2b22'));
+  const [fx, fz] = fireAt(climate.season), fy = gy(fx, fz), burning = climate.season !== 'summer'; if (burning) parts.push(tinted(new THREE.CylinderGeometry(.33, .30, .85, 14, 1, true).translate(fx, fy + .43, fz), '#3b2b22'));
   const flame = new THREE.Mesh(new THREE.PlaneGeometry(.75, 1.05), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { t: { value: 0 } },
     vertexShader: 'varying vec2 u; void main(){ u = uv; vec4 c = modelViewMatrix * vec4(0.0, position.y, 0.0, 1.0); c.x += position.x; gl_Position = projectionMatrix * c; }',
     fragmentShader: `varying vec2 u; uniform float t; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
