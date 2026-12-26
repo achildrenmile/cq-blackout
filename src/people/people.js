@@ -64,7 +64,7 @@ export function createPeople(ctx, terrain) {
     if (mat.isMeshStandardMaterial) { mat.roughness = 0.86; mat.metalness = 0; }
     // Clothes sit in the lower half of the atlas, faces and hair in the upper half; only clothes are tinted.
     const u = lookUniforms(look, { tint, room, head: m.head, joint: m.head.bindP.slice(anims.index.Head * 3, anims.index.Head * 3 + 3), shoulder: m.head.bindP[anims.index.L_UpperArm * 3], retroCloth: RETRO.has(m.name), lamps: ctx.lamps });
-    mat.onBeforeCompile = (s) => dressShader(s, u); mat.customProgramCacheKey = () => 'cq-person'; mat.userData.show = u.uShow;
+    mat.onBeforeCompile = (s) => dressShader(s, u); mat.customProgramCacheKey = () => 'cq-person'; mat.userData.show = u.uShow; mat.userData.mood = u.uMood;
     return mat;
   }
   const gearMat = new (q().name === 'low' ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial)({ vertexColors: true, side: THREE.DoubleSide, ...(q().name === 'low' ? {} : { roughness: 0.9 }) });
@@ -102,7 +102,7 @@ export function createPeople(ctx, terrain) {
     p.m = m;
     p.bones = anims.bones.map((n, i) => { const b = new THREE.Bone(); b.name = n; b.position.fromArray(m.head.offset, i * 3); return b; });
     anims.parents.forEach((q0, i) => { if (q0 >= 0) p.bones[q0].add(p.bones[i]); });
-    const tint = p.tint && m.head.tint && !p.look0.vest ? p.tint : null, material = p.late || p.room || tint || Object.values(p.look0).some((v) => v !== undefined) ? makeMaterial(m, p.look0, tint, p.room) : m.plain;
+    const tint = p.tint && m.head.tint && !p.look0.vest ? p.tint : null, material = p.late || p.room || tint || p.role === 'resident' || Object.values(p.look0).some((v) => v !== undefined) ? makeMaterial(m, p.look0, tint, p.room) : m.plain;
     p.ownMaterial = material !== m.plain ? material : null;
     p.mesh = new THREE.SkinnedMesh(m.geometries[1], material);
     p.mesh.boundingSphere = m.sphere; p.mesh.boundingBox = m.box;
@@ -226,6 +226,10 @@ export function createPeople(ctx, terrain) {
   function setPose(id, pose) { const p = people.get(id); if (p) p.wish = ARMS[pose] ? pose : null; }
   function hold(id, on) { const p = people.get(id); if (p) p.held = on; }
   function face(id, angle) { const p = people.get(id); if (p) p.want = angle; }
+  /** She looks at the player and stays with him: no glance around, the head follows sooner. */
+  function attend(id, on) { const p = people.get(id); if (p) p.attend = on; }
+  /** 0 worried as the face is, 1 relieved: a small smile. Only for whoever has a material of her own, as residents do. */
+  function mood(id, k) { const p = people.get(id); if (p) p.mood = k; }
   function lookAt(id, on = true) { const p = people.get(id); if (p) p.look = on; }
 
   function remove(id) {
@@ -264,7 +268,7 @@ export function createPeople(ctx, terrain) {
     if (wantClip === 'walk') { if (p.clip !== 'walk') setClip(p, 'walk', p.seed); } else if (wantClip === 'talk') { if (p.clip !== 'talk') setClip(p, 'talk', p.seed * 14); } else if (p.clip !== 'idle' && p.clip !== 'look') setClip(p, 'idle', p.seed * 9);
     // The walk cycle advances with the distance covered, so planted feet stay planted.
     p.time += p.clip === 'walk' ? Math.max(step / (p.m.head.walkSpeed * p.scale), p.speed < 0.06 ? dt * 0.35 : 0) : dt * (0.94 + p.seed * 0.12);
-    if (p.clip === 'idle' && (p.nextLook -= dt) < 0) { setClip(p, 'look', 0); p.nextLook = 9 + p.seed * 16; }
+    if (p.clip === 'idle' && !p.attend && (p.nextLook -= dt) < 0) { setClip(p, 'look', 0); p.nextLook = 9 + p.seed * 16; }
     else if (p.clip === 'look') { const c = anims.clips[`${p.m.head.g}_look`]; if (p.time > c.frames / c.fps - FADE) setClip(p, 'idle', p.seed * 5); }
     sample(p, p.pose);
     if (p.fade < 1) {
@@ -286,9 +290,10 @@ export function createPeople(ctx, terrain) {
         p.bones[anims.index.Head].getWorldQuaternion(tq); va.copy(p.m.headForward).applyQuaternion(tq);
         const up = Math.atan2(camera.position.y - (p.y + 1.6 * p.scale), Math.max(0.6, Math.hypot(dx, dz)));
         yaw = clamp(p.headYaw + wrap(clamp(a, -1.05, 1.05) - wrap(Math.atan2(va.x, va.z) - p.facing)), -1.2, 1.2);
-        pitch = clamp(p.headPitch + clamp(up, -0.4, 0.4) - Math.asin(clamp(va.y, -1, 1)), -0.5, 0.5); k = 4;
+        pitch = clamp(p.headPitch + clamp(up, -0.4, 0.4) - Math.asin(clamp(va.y, -1, 1)), -0.5, 0.5); k = p.attend ? 7 : 4;
       }
     }
+    const face = p.ownMaterial?.userData.mood; if (face) face.value += ((p.mood ?? 0) - face.value) * Math.min(1, dt * 1.6);
     const e = Math.min(1, dt * k); p.headYaw += (yaw - p.headYaw) * e; p.headPitch += (pitch - p.headPitch) * e;
     apply(p); if (p.pose0 || p.prop) propUpdate(p);
   }
@@ -333,7 +338,7 @@ export function createPeople(ctx, terrain) {
   // The first scene needs these two; everybody else is on the way as well (or long here, if preloadPeople() ran early).
   preloadPeople(q().name); const ready = Promise.all(['resident', 'helper'].map(loadModel)).then(() => {});
   return {
-    ready, group, spawn, setAction, setPose, hold, walkTo, face, lookAt, sit, setHidden, remove, update,
+    ready, group, spawn, setAction, setPose, hold, walkTo, face, lookAt, attend, mood, sit, setHidden, remove, update,
     position: (id) => { const p = people.get(id); return p && { x: p.x, y: p.y, z: p.z, facing: p.facing, walking: !!p.target }; },
     /** Where the eyes are, also of somebody who sits. */
     eyes(id) { const p = people.get(id); if (!p) return null; const b = p.ready && p.bones[anims.index.Head]; if (!b) return { x: p.x, y: p.y + (p.sit ? 1.2 : 1.6) * p.scale, z: p.z }; p.root.updateMatrixWorld(true); va.setFromMatrixPosition(b.matrixWorld); return { x: va.x, y: va.y + 0.08, z: va.z }; },
