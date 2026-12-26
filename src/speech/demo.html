@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Selbst sprechen: Versuch</title>
+<style>
+  body { margin: 0 auto; padding: 1rem; max-width: 62rem; background: #10161c; color: #e8e4da; font: 1rem/1.45 system-ui, sans-serif; }
+  h1 { font-size: 1.4rem; margin: 0 0 .3rem; } h2 { font-size: 1.05rem; margin: 1.4rem 0 .4rem; } p { margin: .3rem 0; } small, .dim { color: #a5b0b8; }
+  button, select, input { font: inherit; } button, select { background: #25323c; color: inherit; border: 1px solid #56646e; border-radius: .4rem; padding: .5rem .8rem; } button:disabled { opacity: .5; }
+  #talk { display: block; width: 100%; padding: 1.3rem; margin: .8rem 0; font-size: 1.2rem; background: #7a4b12; border-color: #d18a2c; touch-action: none; user-select: none; -webkit-user-select: none; } #talk.on { background: #b3261e; border-color: #ff8a80; }
+  .row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; } progress { width: 14rem; }
+  .scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: .35rem .6rem .35rem 0; border-bottom: 1px solid #2c3942; vertical-align: top; } .good { color: #8fd694; } .bad { color: #ffb37a; } .none { color: #a5b0b8; }
+</style>
+<body>
+<h1>Selbst sprechen: Versuch</h1>
+<p class="dim">Alles wird auf diesem Gerät erkannt. Die Aufnahme verlässt den Computer nicht und wird nicht gespeichert.</p>
+<div class="row"><label>Erkenner <select id="engine"></select></label><button id="load">Laden</button><progress id="bar" max="1" value="0" hidden></progress><span id="state" role="status"></span></div>
+<h2>Dein Zettel</h2>
+<table id="crib"></table>
+<p>Zum Beispiel: „Leitstelle von Funkbrücke 7. Nebelgasse 14, Karl Moser braucht eine Packung Insulin, dringend.“ Du kannst es auch ganz anders sagen.</p>
+<button id="talk" disabled>Halten und sprechen</button>
+<div class="row"><label>Oder Sprachmemos vom Handy: <input id="files" type="file" accept="audio/*,video/mp4,.m4a,.ogg,.opus,.wav,.mp3" multiple disabled></label></div>
+<h2>Verstanden</h2>
+<div class="scroll"><table id="results"><thead><tr><th>Aufnahme</th><th>Wer</th><th>Was</th><th>Wo</th><th>Wie viele</th><th>Wie dringend</th><th>Dauer</th></tr></thead><tbody></tbody></table></div>
+<script type="module">
+// Try-out page of the speech test, not part of the build. window.trial is for tools: load(engine), hear(url, { live }).
+import { REQUESTS } from '../story/day1-content.js';
+import { NAMES } from '../world/street-names.js';
+import { ENGINES } from './engines.js';
+import { openMic, samplesOf } from './mic.js';
+import { understand } from './understand.js';
+
+const $ = (id) => document.getElementById(id), r = REQUESTS.insulin, FIELDS = ['who', 'what', 'where', 'count', 'urgency'], NAME = { who: 'Wer', what: 'Was', where: 'Wo', count: 'Wie viele', urgency: 'Wie dringend' };
+const label = (f, id) => r.options[f]?.find((o) => o.id === id)?.label ?? String(id), el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+for (const [id, e] of Object.entries(ENGINES)) $('engine').append(new Option(`${e.name} (${Math.round(e.bytes / 1e6)} MB)`, id));
+const wish = new URLSearchParams(location.search).get('engine'); if (ENGINES[wish]) $('engine').value = wish;
+$('crib').append(...FIELDS.map((f) => { const tr = el('tr', ''); tr.append(el('th', NAME[f]), el('td', label(f, r.answer[f]))); return tr; }));
+let engine = null, mic = null, held = false, busy = false;
+const say = (t) => { $('state').textContent = t; }, ready = (on) => { $('talk').disabled = $('files').disabled = !on; };
+
+async function load(id = $('engine').value) {
+  ready(false); $('load').disabled = true; engine?.close(); engine = null; $('bar').hidden = false; $('engine').value = id; const t = performance.now();
+  try {
+    engine = await ENGINES[id].make({ base: '/speech/', streets: NAMES, threads: +new URLSearchParams(location.search).get('threads') || 0, device: new URLSearchParams(location.search).get('device') ?? 'wasm', progress: (k) => { $('bar').value = k; say(k < 1 ? `wird geladen, ${Math.round(k * 100)} %` : 'wird vorbereitet …'); } });
+    engine.prepare(16000); say(`Bereit nach ${((performance.now() - t) / 1000).toFixed(1)} s.`); ready(true); return { ms: performance.now() - t, ...engine.about };
+  } catch (e) { console.error(e); say('Das Laden hat nicht geklappt.'); return { error: String(e) }; } finally { $('bar').hidden = true; $('load').disabled = false; }
+}
+function show(name, text, ms) {
+  const heard = understand(text, r, 'insulin', { streets: NAMES }), tr = el('tr', ''), first = el('td', ''); first.append(el('div', name), el('small', text ? `„${text}“` : 'nichts gehört')); tr.append(first);
+  for (const f of FIELDS) { const v = heard[f], ok = v && (v.vague || v.id === r.answer[f]); tr.append(el('td', !v ? 'fehlt' : v.vague ? 'Moser' : v.label ?? label(f, v.id), !v ? 'none' : ok ? 'good' : 'bad')); }
+  tr.append(el('td', `${(ms / 1000).toFixed(1)} s`)); $('results').tBodies[0].prepend(tr); return { text, heard, ms };
+}
+/** live: feeds the samples in real time, as the microphone does; else all at once. */
+async function hear(src, { live = false, name = src } = {}) {
+  const samples = await samplesOf(typeof src === 'string' ? await fetch(src) : src); engine.start(16000); let t = performance.now();
+  for (let i = 0; i < samples.length; i += 2048) { engine.feed(samples.subarray(i, i + 2048)); if (live) await new Promise((go) => setTimeout(go, Math.max(0, t + (i + 2048) / 16 - performance.now()))); }
+  if (live) t = performance.now(); const text = await engine.stop(); return { seconds: samples.length / 16000, ...show(name, text, performance.now() - t), detail: engine.last };
+}
+$('load').onclick = () => load();
+$('files').onchange = async (e) => { ready(false); for (const f of [...e.target.files]) { say(`${f.name} …`); try { await hear(f, { name: f.name }); say('Fertig.'); } catch (x) { console.error(x); say(`${f.name} kann dieser Browser nicht öffnen.`); } } ready(true); };
+async function press(on) {
+  if (on) {
+    if (held || busy || !engine) return; held = busy = true;
+    try { mic ??= await openMic(); } catch { held = busy = false; say('Kein Mikrofon. Du kannst eine Datei nehmen.'); return; }
+    if (!held) { busy = false; say('Jetzt noch einmal halten und sprechen.'); return; }
+    engine.start(mic.rate); mic.record((s) => engine.feed(s)); $('talk').classList.add('on'); $('talk').textContent = 'Aufnahme läuft, loslassen wenn fertig'; return;
+  }
+  if (!held) return; held = false; if (!$('talk').classList.contains('on')) return;
+  $('talk').classList.remove('on'); $('talk').textContent = 'Einen Augenblick …'; const t = performance.now(); await mic.pause(); const text = await engine.stop(); window.trial.lastMic = show('Mikrofon', text, performance.now() - t); $('talk').textContent = 'Halten und sprechen'; busy = false;
+}
+$('talk').addEventListener('pointerdown', (e) => { e.preventDefault(); press(true); }); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => press(false)); $('talk').addEventListener('contextmenu', (e) => e.preventDefault());
+$('talk').addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) press(true); } }); $('talk').addEventListener('keyup', (e) => { if (e.code === 'Space') press(false); });
+window.trial = { load, hear, press, get isolated() { return crossOriginIsolated; }, get engine() { return engine; } };
+</script>
