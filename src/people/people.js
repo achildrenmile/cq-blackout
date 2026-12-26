@@ -71,17 +71,17 @@ export function createPeople(ctx, terrain) {
 
   // Soft contact shadow under every person, one draw call for all.
   const blobs = blobShadows(192); blobs.material.opacity = q().shadows ? 0.42 : 0.58; group.add(blobs);
-  const box = carryBox();
+  const loads = { box: carryBox(), can: carryCan(), cool: carryCool(), crate: carryCrate() };
 
   // room: light colour for people indoors, who do not count as crowd. A small scale means a child: it is only hinted at, by a cave of blankets (den.js).
-  function spawn({ id, role = 'crowd', x, z, facing = 0, room = null, scale = 0, model: wish = null, look = null }) {
+  function spawn({ id, role = 'crowd', x, z, facing = 0, room = null, scale = 0, model: wish = null, look = null, load = 'box' }) {
     if (people.has(id)) remove(id);
     if (role === 'crowd' && !room && [...people.values()].filter((p) => p.role === 'crowd' && !p.room).length >= q().people) return null;
     const list = ROLES[role] ?? ROLES.crowd;
     const n = role !== 'crowd' ? 0 : room ? [...id].reduce((a, c) => a + c.charCodeAt(0), 0) : crowdNo++;
     const model = wish ?? list[n % list.length];
     const p = {
-      id, role, model, x, z, y: terrain.heightAt(x, z), facing, want: facing, speed: 0, target: null, action: 'idle', carry: false, seed: rng(),
+      id, role, model, load, x, z, y: terrain.heightAt(x, z), facing, want: facing, speed: 0, target: null, action: 'idle', carry: false, seed: rng(),
       clip: 'idle', time: rng() * 9, fade: 1, acc: 0, headYaw: 0, headPitch: 0, jaw: 0, nextLook: 4 + rng() * 14, ready: false, onDone: null, carryK: 0, lod: -1,
       scale: role === 'resident' ? 0.97 : 0.955 + rng() * 0.085, girth: role === 'crowd' ? 0.97 + rng() * 0.09 : 1,
       tint: role === 'crowd' ? TINTS[(Math.floor(n / list.length) * 3 + n) % TINTS.length] : null,
@@ -108,7 +108,7 @@ export function createPeople(ctx, terrain) {
     p.mesh.boundingSphere = m.sphere; p.mesh.boundingBox = m.box;
     p.root.add(p.bones[0], p.mesh);
     p.mesh.bind(new THREE.Skeleton(p.bones, m.inverses), new THREE.Matrix4());
-    const gear = headgear(p.look0); if (gear) { const h = new THREE.Mesh(gear, p.room ? warmGear(p.room) : gearMat); h.quaternion.fromArray(m.head.bindQ, anims.index.Head * 4).invert(); h.castShadow = !!q().shadows && !p.room; p.gear = h; p.bones[anims.index.Head].add(h); }
+    const gear = headgear(p.look0, p.model.startsWith('woman')); if (gear) { const h = new THREE.Mesh(gear, p.room ? warmGear(p.room) : gearMat); h.quaternion.fromArray(m.head.bindQ, anims.index.Head * 4).invert(); h.castShadow = !!q().shadows && !p.room; p.gear = h; p.bones[anims.index.Head].add(h); }
     const n = anims.bones.length;
     p.pose = new Float32Array(n * 4 + 3); p.from = new Float32Array(n * 4 + 3); p.live = new Float32Array(n * 4 + 3);
     p.carryQ = carryQuats(m.head.g);
@@ -322,7 +322,7 @@ export function createPeople(ctx, terrain) {
       const seen = p.root.visible && (dist < 12 || frustum.intersectsSphere(sph));
       const every = !seen ? 10 : dist > 90 ? 6 : dist > 40 ? 3 : q().name === 'low' && dist > 14 ? 2 : 1;
       if ((frame + Math.floor(p.seed * 60)) % every === 0) { animate(p, p.acc, p.stepAcc, dist); p.acc = 0; p.stepAcc = 0; }
-      if (p.carryK > 0.02 && !p.box) { p.box = box.clone(); p.root.add(p.box); }
+      if (p.carryK > 0.02 && !p.box) { p.box = loads[p.load].clone(); p.root.add(p.box); }
       if (p.box) {
         p.box.visible = p.carryK > 0.3;
         if (p.box.visible) {
@@ -386,6 +386,17 @@ function receiverProp() { return (receiverGeo ??= mergeGeometries([tint(new THRE
 /** Phone in the hand, the mesh tag hangs from it: the phone shows what the tag receives. */
 function phoneProp() { return (phoneGeo ??= mergeGeometries([tint(new THREE.BoxGeometry(0.074, 0.152, 0.008), 0x17191b), tint(new THREE.BoxGeometry(0.066, 0.138, 0.001).translate(0, 0, 0.0045), 0x2f9c8d), tint(new THREE.BoxGeometry(0.059, 0.092, 0.0075).translate(0.012, -0.01, -0.0085), 0x26303a)])); }
 
+// Fuel canister with its three grips, held in front with both hands.
+function carryCan() {
+  const C = 0x3a3f24, D = 0x2a2e1a, part = (w, h, d, x, y, z, c = C, turn = 0) => tint(new THREE.BoxGeometry(w, h, d).rotateZ(turn).translate(x, y, z), c);
+  const g = mergeGeometries([part(0.31, 0.32, 0.14, 0, -0.10, 0), part(0.23, 0.05, 0.13, -0.03, 0.08, 0), ...[-0.045, 0, 0.045].map((z) => part(0.17, 0.016, 0.018, -0.035, 0.142, z, D)), ...[-0.115, 0.045].map((x) => part(0.018, 0.045, 0.11, x, 0.122, 0, D)), part(0.055, 0.05, 0.06, 0.115, 0.09, 0, 0x16181a, -0.5), ...[-0.074, 0.074].flatMap((z) => [0.75, -0.75].map((a) => part(0.32, 0.022, 0.012, 0, -0.10, z, D, a)))]); // the pressed cross on both sides
+  return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }));
+}
+const crateMat = () => new THREE.MeshLambertMaterial({ vertexColors: true });
+/** Cool box: blue, white lid, grip. */
+function carryCool() { return new THREE.Mesh(mergeGeometries([tint(new THREE.BoxGeometry(0.36, 0.22, 0.24).translate(0, -0.03, 0), 0x2a6a9c), tint(new THREE.BoxGeometry(0.38, 0.05, 0.26).translate(0, 0.105, 0), 0xdfe3e2), tint(new THREE.BoxGeometry(0.24, 0.018, 0.02).translate(0, 0.02, 0.13), 0xdfe3e2)]), crateMat()); }
+/** Crate of water: open at the top, the bottles look out. */
+function carryCrate() { return new THREE.Mesh(mergeGeometries([tint(new THREE.BoxGeometry(0.38, 0.17, 0.28).translate(0, -0.05, 0), 0x3f6f9a), ...[-0.12, 0, 0.12].flatMap((x) => [-0.07, 0.07].map((z) => tint(new THREE.CylinderGeometry(0.018, 0.034, 0.14, 8).translate(x, 0.09, z), 0x9fc4cf)))]), crateMat()); }
 // Plain cardboard box for the carry action.
 function carryBox() {
   const g = new THREE.BoxGeometry(0.34, 0.22, 0.26); const c = []; const n = g.attributes.normal;

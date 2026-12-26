@@ -57,13 +57,14 @@ function kerchief(hex, border) {
   for (let j = 0; j < R; j++) for (let i = 0; i < N; i++) { const q = j * (N + 1) + i; I.push(q, q + 1, q + N + 2, q, q + N + 2, q + N + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); return g.toNonIndexed();
 }
-function glasses() {
+/** slim: a woman's face is narrower and flatter, so the frame is smaller and sits closer. */
+function glasses(slim) {
   const parts = [], put = (g, x, y, z) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const k = new THREE.Color(0x14110f), a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i += 3) a.set([k.r, k.g, k.b], i); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); parts.push(g.translate(x, y, z)); };
   for (const s of [-1, 1]) { put(new THREE.TorusGeometry(0.021, 0.0018, 4, 16).scale(1.12, 0.86, 1).rotateY(s * 0.16), s * 0.032, 0.082, 0.127); put(new THREE.BoxGeometry(0.0025, 0.004, 0.125).rotateY(s * -0.09), s * 0.066, 0.085, 0.060); }
-  put(new THREE.BoxGeometry(0.018, 0.003, 0.003), 0, 0.086, 0.130); return mergeGeometries(parts);
+  put(new THREE.BoxGeometry(0.018, 0.003, 0.003), 0, 0.086, 0.130); const g = mergeGeometries(parts); return slim ? g.translate(0, -.083, 0).scale(.93, .92, .965).translate(0, .080, 0) : g;
 }
-export function headgear(look) {
-  const parts = []; if (look.cap !== undefined) parts.push(cap(look.cap)); if (look.kerchief) parts.push(kerchief(0x3a5f55, 0x8f7f5c)); if (look.glasses) parts.push(glasses()); return parts.length ? (parts.length > 1 ? mergeGeometries(parts) : parts[0]) : null;
+export function headgear(look, slim) {
+  const parts = []; if (look.cap !== undefined) parts.push(cap(look.cap)); if (look.kerchief) parts.push(kerchief(0x3a5f55, 0x8f7f5c)); if (look.glasses) parts.push(glasses(slim)); return parts.length ? (parts.length > 1 ? mergeGeometries(parts) : parts[0]) : null;
 }
 
 // ---- textures ------------------------------------------------------------------
@@ -74,8 +75,8 @@ export function beardMap() { // drawn in body.js
   return beard;
 }
 let words = null;
-const lettering = () => { // two neutral words for the back of the vest
-  if (words) return words; const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#fff'; g.font = '800 56px Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HELFER', 128, 34, 240); g.fillText('FUNK', 128, 98, 240);
+const lettering = () => { // neutral words for the back of the vest
+  if (words) return words; const cv = document.createElement('canvas'); cv.width = 256; cv.height = 192; const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 256, 192); g.fillStyle = '#fff'; g.font = '800 56px Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HELFER', 128, 34, 240); g.fillText('FUNK', 128, 98, 240); g.font = '800 40px Arial,sans-serif'; g.fillText('ERSTE HILFE', 128, 162, 188);
   words = new THREE.CanvasTexture(cv); words.anisotropy = 4; return words;
 };
 
@@ -86,7 +87,7 @@ export function lookUniforms(look, { tint, room, head, joint, shoulder, retroClo
   const rgb = (h) => new THREE.Color(h ?? 0);
   return {
     uShow: { value: 1 }, uMood: { value: 0 }, uTint: { value: new THREE.Vector3(...(tint ?? [1, 1, 1])) }, uDye: { value: new THREE.Vector3(...(look.dye ?? [0, 0, 0])) }, uRoom: { value: new THREE.Vector3(...(room ?? [0, 0, 0])) }, uJoint: { value: new THREE.Vector3(...joint) }, uBody: { value: new THREE.Vector2(head.pelvisY, shoulder) },
-    uVest: { value: rgb(look.vest) }, uKind: { value: new THREE.Vector4(look.vest ? 1 : 0, look.word === 'FUNK' ? 1 : 0, look.cap !== undefined ? 1 : look.kerchief ? 2 : 0, retroCloth ? 1 : 0) }, uBeard: { value: new THREE.Vector2(look.beard ?? 0, look.tache ?? 0) }, uBeardCol: { value: rgb(look.beardCol) }, uCoat: { value: new THREE.Vector4(...rgb(look.coat).toArray(), look.coat === undefined ? 0 : look.quilt) }, uHair: { value: new THREE.Vector4(...rgb(look.hair).toArray(), look.hair === undefined ? 0 : 1) },
+    uVest: { value: rgb(look.vest) }, uKind: { value: new THREE.Vector4(look.vest ? 1 : 0, Math.max(0, ['HELFER', 'FUNK', 'ERSTE HILFE'].indexOf(look.word)), look.cap !== undefined ? 1 : look.kerchief ? 2 : 0, retroCloth ? 1 : 0) }, uBeard: { value: new THREE.Vector2(look.beard ?? 0, look.tache ?? 0) }, uBeardCol: { value: rgb(look.beardCol) }, uCoat: { value: new THREE.Vector4(...rgb(look.coat).toArray(), look.coat === undefined ? 0 : look.quilt) }, uHair: { value: new THREE.Vector4(...rgb(look.hair).toArray(), look.hair === undefined ? 0 : 1) },
     uBeardMap: { value: look.beard || look.tache ? beardMap() : lettering() }, uWords: { value: lettering() }, uLamps: lamps?.lampLight ?? { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, -999, 0, 0)) }, uLampCol: lamps?.lampColor ?? { value: Array.from({ length: 5 }, () => new THREE.Color(0)) },
   };
 }
@@ -129,7 +130,7 @@ vec3 bumped(vec3 n, vec3 p, float h) { vec3 a = dFdx(p), b = dFdy(p), r1 = cross
     float fold = clamp(own / max(0.004, dot(texture2D(map, vMapUv, 5.0).rgb, LW)), 0.55, 1.35), edge = max(max(smoothstep(uBody.y + 0.001, uBody.y + 0.003, ax), step(up, -0.088)), front * step(ax, open + 0.010));
     float band = max(step(abs(up - 0.055), 0.027), max(step(abs(up - 0.245), 0.027), step(abs(ax - 0.108), 0.024) * step(0.245, up)));
     vec3 c = uVest * mix(0.82, 1.0, fold);
-    if (front < 0.5 && band < 0.5) { vec2 w = vec2(0.5 - vBind.x / 0.30, (up - 0.108) / 0.09); if (all(greaterThan(w, vec2(0.0))) && all(lessThan(w, vec2(1.0)))) c = mix(c, vec3(0.012, 0.014, 0.018), texture2D(uWords, vec2(w.x, 0.5 * w.y + (uKind.y > 0.5 ? 0.0 : 0.5))).r); }
+    if (front < 0.5 && band < 0.5) { vec2 w = vec2(0.5 - vBind.x / 0.30, (up - 0.108) / 0.09); if (all(greaterThan(w, vec2(0.0))) && all(lessThan(w, vec2(1.0)))) c = mix(c, vec3(0.012, 0.014, 0.018), texture2D(uWords, vec2(w.x, (w.y + 2.0 - uKind.y) / 3.0)).r); }
     float weave = 0.93 + 0.07 * step(0.5, fract((vBind.x + vBind.y) * 160.0)); c = mix(c, vec3(0.50, 0.52, 0.53) * fold * weave, band); shine = band * weave * (1.0 - edge); quilt *= 0.4; diffuseColor.rgb = mix(c, uVest * 0.18, edge);
    }
   }
