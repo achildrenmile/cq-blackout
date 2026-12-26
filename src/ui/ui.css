@@ -95,10 +95,10 @@
 /* Handheld radio */
 .cq-ui .radio { position: absolute; right: var(--r); bottom: var(--b); width: 360px; max-height: calc(100% - var(--t) - var(--b) - 118px); display: flex; flex-direction: column; gap: 10px; padding: 8px 14px 14px; background: var(--panel); border: 1px solid var(--edge); border-radius: 16px 16px 10px 10px; pointer-events: auto; }
 .cq-ui .antenna { position: absolute; left: 26px; bottom: 100%; width: 14px; height: 52px; background: var(--panel); border: 1px solid var(--edge); border-bottom: 0; border-radius: 7px 7px 0 0; }
-.cq-ui .radio header { display: flex; align-items: center; gap: 10px; flex: none; }
-.cq-ui .radio .dev { flex: 1; min-width: 0; line-height: 1.2; } .cq-ui .radio .dev b { display: block; } .cq-ui .radio .dev small { font-size: 13px; color: var(--muted); }
+.cq-ui .radio header { display: flex; align-items: center; gap: 8px; flex: none; }
+.cq-ui .radio .dev { flex: 1; min-width: 0; line-height: 1.2; } .cq-ui .radio .dev b { display: block; font-size: 15px; letter-spacing: -.01em; } .cq-ui .radio .dev small { font-size: 13px; color: var(--muted); }
 .cq-ui .call { color: var(--dev); font-weight: 650; letter-spacing: .03em; } .cq-ui .dev small .call { margin-right: 8px; }
-.cq-ui .dev-icon .icon { display: block; width: 34px; height: 34px; stroke-width: 1.6; color: var(--dev); } .cq-ui .dev-line { display: none; }
+.cq-ui .dev-icon .icon { display: block; width: 28px; height: 28px; stroke-width: 1.6; color: var(--dev); } .cq-ui .dev-line { display: none; }
 .cq-ui .radio { --dev: #f0b23c; } .cq-ui .radio[data-device=mesh] { --dev: #4fc4b2; } .cq-ui .radio[data-device=cb] { --dev: #f0853a; } .cq-ui .radio[data-device=ham] { --dev: #7db4ee; }
 .cq-ui .radio .antenna { display: none; }
 .cq-ui .radio-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; overflow-y: auto; min-height: 0; padding: 2px; margin: -2px; }
