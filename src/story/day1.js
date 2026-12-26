@@ -140,7 +140,7 @@ export function createDay1(api) {
       intro: () => ({ text: GREETING.goal }),
       request: () => ({ text: goal1().talk, target: { ...target('leuchtturm', goal1().who), ...api.spot?.('moser') } }),
       compose: () => ({ text: 'Schreib die Meldung' }),
-      send1: () => ({ text: !next && s.req[first()].status === 'checking' ? 'Bleib am Funk' : s.forAll ? 'Hör zu, was Gerti sagt' : 'Ruf die Leitstelle' }),
+      send1: () => ({ text: !next && s.req[first()].status === 'checking' ? 'Bleib am Funk' : s.forAll ? 'Hör zu, was sie am Funk sagen' : 'Ruf die Leitstelle' }),
       advice: () => ({ text: 'Hör zu, was Gerti rät' }),
       climb: () => (s.box ? { text: 'Bring den Node auf den Föhrenkogel', target: target('kogel', 'Föhrenkogel') } : { text: 'Hol den Node im Leuchtturm', target: { ...target('leuchtturm', 'Node beim Funktisch'), ...api.spot('node') } }),
       place: () => (s.build ? { text: 'Stell den Node auf', ...(s.build.at ? { target: { ...s.build.at, label: 'Node' } } : {}) } : { text: 'Such den besten Platz für den Node', target: suspense.spot ? { ...suspense.spot, label: 'Guter Platz' } : target('kogel', 'Föhrenkogel') }),

@@ -120,7 +120,7 @@
 .cq-ui .minimap .open { position: absolute; right: 5px; bottom: 5px; padding: 3px 6px; border-radius: 4px; background: #14181ae0; font-size: 12px; line-height: 1.2; }
 .cq-ui.touch .minimap { left: auto; bottom: auto; right: var(--r); top: calc(var(--t) + 118px); width: 150px; }
 .cq-ui.touch .minimap .open, .cq-ui.touch.radio-open .minimap { display: none; }
-@media (max-width: 640px) { .cq-ui.touch .minimap { top: auto; bottom: calc(var(--b) + 190px); width: 112px; } .cq-ui.radio-open .minimap { display: none; } }
+@media (max-width: 640px) { .cq-ui.touch .minimap { top: auto; bottom: calc(var(--b) + 190px); width: 112px; } .cq-ui.radio-open .minimap, .cq-ui.seeking .minimap { display: none; } }
 @media (max-height: 480px) { .cq-ui.touch .minimap { bottom: auto; top: calc(var(--t) + 56px); width: auto; height: min(118px, calc(100% - var(--t) - var(--b) - 236px)); min-height: 0; } }
 @media (max-height: 325px) { .cq-ui.touch .minimap { display: none; } }
 
