@@ -291,8 +291,8 @@ export function createDay1(api) {
     found() { if (s.state !== 'arrival' || s.found) return; s.found = true; bus.emit('aside:say', { lines: [{ speaker: 'Gerti, über Funk', text: script.REQUESTS[first()].later, states: ['arrival'], keep: true, signal: true }] }); objective(); },
     hailed() {
       s.tx.busy = false; s.tx.listening = false; if (s.state === 'intro' && s.mode === 'pmr') { s.text = 'Gerti hat dich gehört.'; bus.emit('radio:contact', { time: clock(), place: 'gerti', name: script.DIALOGS.intro.speaker, mode: 'pmr' }); actions.introDone(); return; }
-      const r = ['vhf', 'uhf', 'mesh'].includes(s.mode) ? route() : null; if (r) quality = r.quality;
-      radio(suspense.answer(!!r?.ok) ?? (r?.ok ? centre('Wir hören dich gut. Halt den Kanal bitte frei für Meldungen.') : 'Nur Rauschen. Auf dieser Frequenz hört dich hier niemand.'));
+      const r = s.mode !== 'pmr' ? route() : null; if (r) quality = r.quality;
+      radio(suspense.answer(!!r?.ok) ?? (r?.ok ? centre(heardBy() === 'ham' ? ANSWER.report(r.quality) : r.quality >= 0.45 ? 'Wir hören Sie gut, kommen.' : 'Wir hören Sie nur schwach, kommen.') : 'Nur Rauschen. Auf dieser Frequenz hört dich hier niemand.'));
     },
     relayOn() { s.relay = true; s.fails = 0; if (['climb', 'place', 'return'].includes(s.state)) enter('send2'); radio('Gerti hört mit und gibt weiter.'); },
     dispatchNext() {},
@@ -638,7 +638,7 @@ export function createDay1(api) {
   /** The clock moves on without the player waiting, for example on a shortened walk. */
   function pass(minutes) { s.elapsed += (minutes * 60) / CLOCK_SPEED; }
   /** A contact over the amateur radio station is in the log once. */
-  function contact(id, from, text) { if (!s.started || s.contacts.includes(id)) return; s.contacts.push(id); bus.emit('contact', { id }); log(from, NAMES.player, text, 'Funkkontakt'); }
+  function contact(id, from, text) { if (!s.started || s.contacts.includes(id)) return; s.contacts.push(id); bus.emit('contact', { id }); log(from, CALLS.mitte, text, 'Funkkontakt'); }
   /** The texts of this game are chosen, and the world learns who waits in front of the Leuchtturm. */
   function cast(restored = false) { script = tell(s.cases, s.vary); bus.emit('story:cast', { cases: [...s.cases], vary: { ...s.vary }, first: script.REQUESTS[first()], restored }); }
   /** Plain JSON, safe for localStorage. */

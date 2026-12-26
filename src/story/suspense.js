@@ -123,6 +123,7 @@ export function createSuspense(host) {
     if (hill > 260 && !done.includes('cry')) {
       if (gone > 12 && !done.includes('drill')) { G1('drill', ASIDES['intro-exercise']); return; }
       if (gone > 48 && !done.includes('station') && s.operator !== 'ham') { G1('station', DIALOGS.advice.lines[1]); return; }
+      if (gone > 48 && !done.includes('station')) { G1('station', ASIDES['relay-ham']); return; } // every amateur asks why not over the relay
       if (gone > 165 && !done.includes('first')) { G1('first', ASIDES[s.operator === 'ham' ? 'intro-ham' : 'intro-2']); return; }
     }
     if (stranger && hill < 190 && !done.includes('cry2')) { const l = cry(1); tell('cry2', l); if (!done.includes('cry')) done.push('cry'); return; }
@@ -146,7 +147,7 @@ export function createSuspense(host) {
   function lit() { const s = S(); if (s.dark !== 'on') return; s.dark = 'done'; calm = CALM; say([{ speaker: 'Jakob, über Funk', text: NIGHT.light, states: ['arrival'] }]); host.objective(); }
 
   // ---- other people on the air ------------------------------------------
-  const group = () => (['vhf', 'uhf'].includes(S().mode) ? 'ham' : S().mode);
+  const group = () => S().mode === 'vhf' ? 'ham' : S().mode; // the amateurs talk on 2 m, and only there the display fits
   function traffic(dt) {
     const s = S(); if ((chatter -= dt) > 0) return; chatter = 6; if (!host.free() || api.busy?.() || level() > 0.45) return;
     const mode = group(), high = (host.distanceTo('kogel') ?? 999) < 160, list = TRAFFIC[mode] ?? [], i = list.findIndex((l, k) => !s.heard.includes(`${mode}${k}`) && (!l[0].high || high)); if (i < 0) return;
@@ -172,8 +173,8 @@ export function createSuspense(host) {
       let [key, text] = hailKey(); if (key === hailed.key && clock - hailed.at < 60) [key, text] = ['again', HAIL.again]; else hailed = { key, at: clock };
       say([{ speaker: GERTI, text, signal: true }]); return 'Gerti antwortet.';
     }
-    if (s.mode === 'cb') { if (s.heard.includes('trucker')) return 'Nur Krachen. Gerti hat kein CB, die hörst du am PMR.'; s.heard.push('trucker'); say([{ ...TRUCKER, noise: 0.5 }]); return 'Es antwortet jemand.'; }
-    if (s.mode === 'mesh') return ok ? 'Dein Node hat dich gehört. Die Leitstelle schreibt: „Wir lesen mit.“' : 'Kein anderer Node in Reichweite. Niemand hat es gelesen.';
+    if (s.mode === 'cb' && !ok) { if (s.heard.includes('trucker')) return 'Nur Krachen. Gerti hat kein CB, die hörst du am PMR.'; s.heard.push('trucker'); say([{ ...TRUCKER, noise: 0.5 }]); return 'Es antwortet jemand.'; }
+    if (s.mode === 'mesh') return ok ? s.linked ? 'Dein Node hat dich gehört. Die Leitstelle schreibt: „Wir lesen mit.“' : s.relay ? 'Gerti gibt weiter: „Wir lesen mit.“' : 'Die Leitstelle hat dich direkt gehört und schreibt: „Wir lesen mit.“' : 'Kein anderer Node in Reichweite. Niemand hat es gelesen.';
     return null;
   }
 

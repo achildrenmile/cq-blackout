@@ -3,6 +3,7 @@ import { climate } from '../core/climate.js';
 import { air } from '../core/weather.js';
 import * as THREE from 'three';
 import { BASE_Y } from '../core/geo.js';
+import { PLACES } from './places.js';
 import { NOISE_GLSL } from './glsl.js';
 import { loadFar } from './crew.js';
 import { lampLight, lampColor } from './look-air.js';
@@ -159,7 +160,9 @@ export function createSky(ctx) {
       const s = 140 / 2048, a = SIDE.dot(p), b = UPWARD.dot(p);
       moon.target.position.set(p.x, p.y, p.z).addScaledVector(SIDE, Math.round(a / s) * s - a).addScaledVector(UPWARD, Math.round(b / s) * s - b); moon.position.copy(moon.target.position).addScaledVector(MOON_DIR, 200);
       const u = flakes.material.uniforms; u.t.value = t; u.eye.value.copy(camera.position); u.px.value = ctx.renderer.getPixelRatio(); camera.getWorldDirection(u.look.value); u.look.value.y -= .1;
-      const k = air.cloud, wet = air.fall, mist = Math.min(1, air.fog); this.live(k, wet, mist); u.fall.value += dt * (climate.snow ? 1 + air.wind : 1); u.slant.value = climate.snow ? 0 : 0.5 + air.wind * 2.9; u.drift.value += dt * (climate.snow ? 0.4 + air.wind * 2.4 + 7 * u.gust.value : u.slant.value); u.gust.value = Math.min(1, Math.max(0, air.wind * wet - 0.5) * 2);
+      const k = air.cloud, wet = air.fall, mist = Math.min(1, air.fog); this.live(k, wet, mist);
+      if (quality.name === 'low') { const top = 1 - Math.min(1, Math.max(0, (Math.hypot(p.x - PLACES.kogel.x, p.z - PLACES.kogel.z) - 30) / 150)); moon.intensity *= 1 + 0.8 * top; hemi.intensity *= 1 + 0.6 * top; } // on a phone the hilltop would be nearly black
+      u.fall.value += dt * (climate.snow ? 1 + air.wind : 1); u.slant.value = climate.snow ? 0 : 0.5 + air.wind * 2.9; u.drift.value += dt * (climate.snow ? 0.4 + air.wind * 2.4 + 7 * u.gust.value : u.slant.value); u.gust.value = Math.min(1, Math.max(0, air.wind * wet - 0.5) * 2);
       if (climate.snow) flakes.geometry.setDrawRange(0, Math.round(N * wet)); else rain.geometry.setDrawRange(0, Math.round(rain.geometry.attributes.end.count / 2 * wet) * 2);
       if (hail && (hail.visible = air.hail > 0.02)) { hail.geometry.setDrawRange(0, Math.round(hail.geometry.attributes.position.count * air.hail)); const e = 2, h = ctx.heightAt; if (h) hail.floorAt.set(h(p.x, p.z), (h(p.x + e, p.z) - h(p.x - e, p.z)) / 4, (h(p.x, p.z + e) - h(p.x, p.z - e)) / 4, 0); }
       if (flash) { since += dt; if (air.thunder > 0.5 && (strike -= dt) < 0) { strike = 9 + Math.random() * 16; since = 0; bus.emit('weather:thunder', { delay: 1.5 + Math.random() * 3 }); } flash.intensity = since < 0.9 ? 2.6 * Math.exp(-since * 7) * (since > 0.12 && since < 0.2 ? 0.2 : 1) : 0; }

@@ -21,7 +21,7 @@ export function createStation({ bus, story, weather, air, wait = setTimeout }) {
   function show(c, id) {
     const kind = c?.tune ? 'receiver' : SCREENS.includes(id) ? 'screen' : null; if (!kind && !shown) return; shown = kind;
     const said = c?.turns.flatMap((t) => t.lines.filter((l) => l.voice).map((l) => l.text));
-    bus.emit('desk', kind === 'receiver' ? { kind, band: c.tune.band, says: said, loop: c.tune.loop.map(([k, i]) => c.turns[k].lines[i].text) } : { kind, mode: kind && id });
+    bus.emit('desk', kind === 'receiver' ? { kind, band: c.tune.band, says: said, loop: c.tune.loop } : { kind, mode: kind && id });
   }
   function away() { turn = null; found = null; late = null; waiting++; show(null); }
   const say = (...a) => { own = true; ask(...a); own = false; };

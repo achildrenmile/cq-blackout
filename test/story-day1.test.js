@@ -422,7 +422,7 @@ test('without a licence amateur bands stay shut, also from an old save', () => {
 
 test('a contact is logged once and counted at the end', () => {
   const g = game({ operator: 'ham' }); g.day.start(); g.day.contact('ssb', 'Wien', 'x'); g.day.contact('ssb', 'Wien', 'x');
-  assert.equal(g.events.filter((e) => e.type === 'log:add' && e.data.status === 'Funkkontakt').length, 1); finish(g); assert.equal(g.end.stats.contacts, 1);
+  const logged = g.events.filter((e) => e.type === 'log:add' && e.data.status === 'Funkkontakt'); assert.equal(logged.length, 1); assert.equal(logged[0].data.to, 'OE0XLM', 'the desk has the callsign of the Leuchtturm'); finish(g); assert.equal(g.end.stats.contacts, 1);
 });
 
 test('the first thing the player does is to answer Gerti with the talk key, without any window', () => {

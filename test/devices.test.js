@@ -34,4 +34,6 @@ test('the text device keeps what was written, by whom, and only the last message
   const chat = []; noteChat(chat, { text: 'An Leitstelle: „Funkbrücke 7 hat eine Meldung.“' }); noteChat(chat, { text: 'Leitstelle: „Wir lesen mit. Bitte Meldung senden.“' }); noteChat(chat, { text: 'Bereit.' });
   assert.deepEqual(chat, [{ text: 'Funkbrücke 7 hat eine Meldung.', mine: true }, { text: 'Wir lesen mit. Bitte Meldung senden.', mine: false }]);
   for (let i = 0; i < 9; i++) noteChat(chat, { text: `Leitstelle: „${i}“` }); assert.equal(chat.length, 6);
+  for (const text of ['Dein Node hat dich gehört. Die Leitstelle schreibt: „Wir lesen mit.“', 'Die Leitstelle hat dich direkt gehört und schreibt: „Wir lesen mit.“']) { const c = []; noteChat(c, { text }); assert.deepEqual(c, [{ text: 'Wir lesen mit.', mine: false }]); }
+  const own = []; noteChat(own, { text: 'Du schreibst an alle: „Ist da wer?“' }); assert.ok(own[0].mine);
 });

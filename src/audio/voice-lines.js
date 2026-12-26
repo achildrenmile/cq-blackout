@@ -31,6 +31,8 @@ export const PENDING = [
   'placed-2-other', 'dispatchBlankets-0-v1', 'arriveBlankets-0-v1', 'insulin-where-0-v1', 'blankets-count-0-v1', 'lift-where-0-v1', 'oxygen-count-0-v1',
   'oxygen-where-0-v1', 'missing-where-0-v1', 'carehome-count-0-v1', 'medicine-count-0-v1', 'bus-count-0-v1', 'farm-where-0-v1', 'jakob-request-0-other',
   'jakob-climb-0-other',
+  // after the review by a radio amateur
+  'relay-ham', 'station-relais-1-0', 'station-ssb-loop-0', 'station-ssb-loop-1', 'station-qo100-loop-0', 'station-qo100-loop-1', 'leitstelle-3', 'leitstelle-4',
 ];
 
 /** -> [{ id, text, voice, radio }], file: voice/<id>.mp3 */
@@ -70,6 +72,7 @@ export function voiceLines({ DIALOGS, REQUESTS, FIELDS, TALK = {}, DOORS = [], O
   }
   DOORS.forEach((d, i) => { if (d.voice) add(`door-${i}`, d.text, d.voice, false, true); });
   for (const [id, c] of Object.entries(CONTACTS)) c.turns.forEach((t, k) => t.lines.forEach((l, i) => { if (l.voice) add(`station-${id}-${k}-${i}`, l.text, l.voice, true); }));
+  for (const [id, c] of Object.entries(CONTACTS)) c.tune?.loop.forEach((text, i) => add(`station-${id}-loop-${i}`, text, c.turns.flatMap((t) => t.lines).find((l) => l.voice).voice, true));
   for (const l of [...list]) { const s = SWAPS.find((e) => e.from === l.text); if (s) list.push({ ...l, id: `${l.id}-mild`, text: s.to }); } // outside winter
   // The same case with other numbers, and an evening that begins with somebody else (story/draw.js).
   const more = (id, l, text) => { if (!list.some((e) => e.text === text && e.voice === l.voice && e.radio === l.radio)) list.push({ ...l, id, text }); };
@@ -84,4 +87,6 @@ export const PHRASES = [
   'Hier Leitstelle. Senden Sie Ihre Meldung, kommen.',
   'Da fehlt uns noch etwas.',
   'Das ist uns noch nicht klar, bitte prüfen Sie es.',
+  'Wir hören Sie gut, kommen.',
+  'Wir hören Sie nur schwach, kommen.',
 ];

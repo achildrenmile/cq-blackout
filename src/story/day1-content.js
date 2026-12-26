@@ -164,6 +164,7 @@ export const ASIDES = {
   wind: 'Der Wind frischt auf. Schau, dass du das Stativ gut festmachst.',
   dark: 'Was ist das? Der Leuchtturm ist finster! Jakob, was ist los bei euch?',
   'intro-ham': 'Du hast die Lizenz, gell? Dann weißt du ja, wie das geht. Ich bleib am Funk bei dir.',
+  'relay-ham': 'Das Relais steht auf einem anderen Berg, zur Leitstelle kommt es nicht durch. Dein Node schon, und den darf jeder benutzen.',
 };
 
 /** The first contact: Gerti calls, first everybody, then the player, and the talk key is the answer. */

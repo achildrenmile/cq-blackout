@@ -128,7 +128,7 @@ export function createUI(bus, options = {}) {
   /** Name and picture of the device in the hand. The PMR set stays switched on at the belt, that is how Gerti is heard. */
   function showDevice(r) {
     const id = HANDHELD[r.mode]?.device ?? 'pmr'; if (id === device) return; device = id;
-    radio.dataset.device = id; devIcon.replaceChildren(icon(id)); batteryOf.replaceChildren(icon(id)); devName.textContent = KIT[id].short; const ear = id === 'pmr' ? '' : 'PMR hört mit';
+    radio.dataset.device = id; devIcon.replaceChildren(icon(id)); batteryOf.replaceChildren(icon(id)); devName.textContent = KIT[id].short; const ear = id === 'pmr' ? '' : 'Gerti am PMR';
     const call = id === 'ham' && h('span', { class: 'call' }, OWN_CALL.text ?? OWN_CALL.none); // amateur radio: never without the own callsign
     devNote.replaceChildren(...[call, ear || 'Funkbrücke 7'].filter(Boolean)); devLine.replaceChildren(...[call ? GROUPS.ham.label : KIT[id].short, call && call.cloneNode(true), ear].filter(Boolean).flatMap((e, i) => (i ? [' · ', e] : [e])));
   }
@@ -142,7 +142,7 @@ export function createUI(bus, options = {}) {
     const lit = Math.round(q * 10);
     bars.forEach((b, i) => b.classList.toggle('on', i < lit));
     meterText.textContent = q < 0.2 ? 'kein Weg zur Leitstelle' : `Leitstelle: ${q < 0.45 ? 'schwach' : q < 0.7 ? 'brauchbar' : 'gut'}`;
-    radioText.textContent = r.text || 'Bereit.'; radioText.dataset.from = r.mode !== 'mesh' || !r.text ? '' : /^Leitstelle:/.test(r.text) ? 'them' : /^(An Leitstelle|Du )/.test(r.text) ? 'me' : '';
+    radioText.textContent = r.text || 'Bereit.'; radioText.dataset.from = r.mode !== 'mesh' || !r.text ? '' : /^Leitstelle:|schreibt: „/.test(r.text) ? 'them' : /^(An Leitstelle|Du )/.test(r.text) ? 'me' : '';
     radio.classList.toggle('busy', !!r.busy);
 
     const open = (r.messages ?? []).filter((m) => m.status === 'ready');

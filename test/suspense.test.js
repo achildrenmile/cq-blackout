@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createBus } from '../src/core/bus.js';
 import { createDay1 } from '../src/story/day1.js';
-import { CASES, DIALOGS, FIELDS, HAIL, REQUESTS } from '../src/story/day1-content.js';
+import { ASIDES, CASES, DIALOGS, FIELDS, HAIL, REQUESTS } from '../src/story/day1-content.js';
 import { broken } from '../src/story/broken.js';
 import { GOOD, WORK } from '../src/story/suspense.js';
 
@@ -16,7 +16,7 @@ function game({ operator, light = false, cases, vary } = {}) {
   bus.on('aside:say', ({ lines }) => g.said.push(...lines));
   bus.on('dialog', (d) => { g.dialog = d; }); bus.on('dialog:close', () => { g.dialog = null; }); bus.on('form:open', (f) => { g.form = f; }); bus.on('form:submit', () => { g.form = null; }); bus.on('radio:state', (r) => { g.radio = r; }); bus.on('node:placed', (n) => { g.node = n; });
   const day = g.day = createDay1({ bus, operator: () => operator, playerPos: () => g.pos, places: { leuchtturm: HOME, kogel: HILL }, light: () => light, ...(cases ? { draw: () => ({ cases, vary }) } : {}),
-    route: (mode) => { const ok = (mode === 'mesh' && !!g.node) || (operator === 'ham' && mode === 'vhf'); return { ok, weakest: { quality: ok ? 0.8 : 0 } }; },
+    route: (mode) => { if (g.path) return g.path(mode); const ok = (mode === 'mesh' && !!g.node) || (operator === 'ham' && mode === 'vhf'); return { ok, weakest: { quality: ok ? 0.8 : 0 } }; },
     survey: () => g.air.place, bestSpot: () => ({ x: 1, z: 2 }), signal: (id, late) => (id === 'gerti' ? g.air.gerti : late ? g.air.late : g.air.voice), clearer: () => ({ x: 5, z: 6 }) });
   g.wait = (t) => { for (let i = 0; i < t * 10; i++) { day.update(0.1); g.tense.push(day.tension); } };
   g.last = (t) => g.log.filter(([k]) => k === t).at(-1)?.[1]; g.count = (t) => g.log.filter(([k]) => k === t).length;
@@ -88,6 +88,20 @@ test('press to talk always gets an answer that fits', () => {
   g.bus.emit('radio:mode', { mode: 'cb' }); assert.match(call(), /Fernfahrer|Laster/); assert.equal(call(), ''); assert.match(g.radio.text, /kein CB/); g.bus.emit('radio:mode', { mode: 'mesh' }); call(); assert.match(g.radio.text, /Kein anderer Node/);
   g.bus.emit('radio:mode', { mode: 'pmr' }); assert.deepEqual(g.radio.ears.map((e) => e.name), ['Gerti']); g.air.gerti = 0.3; g.wait(1); assert.equal(g.radio.ears[0].quality, 0.3);
   const h = at('send1'); h.said.length = 0; h.bus.emit('radio:call'); h.wait(2); assert.equal(h.said.length, 0, 'a message goes first');
+});
+
+test('a call without a message is answered as the path is, on every radio, and never by a node that is not there', () => {
+  const g = game({ operator: 'ham' }); g.day.start(); g.until(() => g.day.state === 'climb'); let q = 0.8; g.path = () => ({ ok: q > 0, weakest: { quality: q } });
+  const call = (mode, quality) => { q = quality; g.bus.emit('radio:mode', { mode }); g.bus.emit('radio:call'); g.wait(2); return g.radio.text; };
+  assert.match(call('cb', 0.8), /^Leitstelle: „Wir hören Sie gut/); assert.match(call('cb', 0.3), /nur schwach/); assert.match(call('vhf', 0.8), /fünf neun/); assert.match(call('vhf', 0.3), /vier drei/); assert.match(call('uhf', 0), /Rauschen/);
+  assert.match(call('mesh', 0.8), /direkt gehört/); assert.equal(g.day.snapshot().linked, false);
+});
+
+test('with a licence Gerti says why the relay is no way out, without one she tells of the station', () => {
+  for (const [operator, yes, no] of [['ham', ASIDES['relay-ham'], DIALOGS.advice.lines[1]], ['free', DIALOGS.advice.lines[1], ASIDES['relay-ham']]]) {
+    const g = game({ operator }); g.day.start(); g.until(() => g.day.state === 'climb'); g.said.length = 0; for (let k = 0.05; k < 0.6; k += 0.01) { g.pos = { x: HILL.x * k, z: HILL.z * k }; g.wait(3); }
+    const text = g.said.map((l) => l.text); assert.equal(text.filter((t) => t === yes).length, 1, operator); assert.ok(!text.includes(no));
+  }
 });
 
 test('on the way up the stakes rise: a call in pieces, news of the father, wind', () => {
