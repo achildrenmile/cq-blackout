@@ -44,7 +44,7 @@ export function createStation({ bus, story, weather, air, wait = setTimeout }) {
     if (storm()) { away(); return unplugged(); }
     const c = CONTACTS[id], t = c.turns[k], last = k === c.turns.length - 1, heard = k && !t.quiet, lines = [...t.lines];
     if (t.forecast) lines.push({ signal: 'rtty', text: t.forecast, screen: forecast({ label: weather.label, temperature: weather.temperature, next: Object.keys(WEATHER[climate.season][weather.state].next).map((n) => WEATHER[climate.season][n].label) }).slice(1, -1) });
-    if (last) { done.add(id); story.contact(id, c.speaker, c.note); }
+    if (last) { done.add(id); story.contact(id); }
     const choices = last ? [{ id: 'next', label: 'Weiter' }] : [...t.options.map(({ id: o, label }) => ({ id: o, label })), LEAVE];
     const speak = (text) => say(heard ? c.speaker : c.label, heard ? 'radio' : 'notice', text, choices, (pick) => {
       const o = last ? null : t.options.find((e) => e.id === pick);
@@ -52,7 +52,7 @@ export function createStation({ bus, story, weather, air, wait = setTimeout }) {
     });
     turn = { lines }; speak(lines.map((l) => l.text)); receive(lines[0]); // after the dialog: a new one stops the old signal
   }
-  const words = (label) => /„(.+)“/.exec(label)?.[1];
+  const words = (label) => /[„“](.+)[“”]/.exec(label)?.[1];
   const sent = (label) => { if (words(label)) bus.emit('desk:sent', { text: words(label) }); };
   /** Voice: while the player speaks nothing is heard, then the noise is back, and after a moment somebody answers. */
   function transmit(label, then) {

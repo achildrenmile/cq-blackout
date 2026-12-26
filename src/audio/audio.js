@@ -1,12 +1,13 @@
 // Every sound except speech is synthesised with Web Audio. Speech comes as audio files through say().
 //
 // createAudio() creates no AudioContext, unlock() does, also before any user gesture. Noise,
-// ambience and mute are remembered and start with unlock(); one-shot sounds before that are
+// ambience and volume are remembered and start with unlock(); one-shot sounds before that are
 // dropped. Without Web Audio (Node, old browsers) every call is a no-op.
 //
 // Random numbers here only colour the sound, they never touch game rules.
 
 import { buildReceiver } from './receiver.js';
+import { loudness } from './volume.js';
 
 const SILENT = 0.0001; // floor for exponential ramps
 const clamp01 = (n) => Math.min(1, Math.max(0, Number(n) || 0));
@@ -22,7 +23,7 @@ export function morseUnits(text) {
 export function createAudio(opts = {}) {
   let ctx = null;
   let out = null; // nodes of the running graph
-  let muted = false;
+  let volume = 100, musicVolume = 100; // percent, see volume.js
   let noiseQuality = null; // null = squelch closed
   let transmitting = false;
   const ambient = { generator: 0, wind: 0, inside: 0, rain: 0, hail: 0, crickets: 0 };
@@ -98,8 +99,8 @@ export function createAudio(opts = {}) {
   }
 
   function build() {
-    // master -> limiter -> soft ceiling at 0.9 -> mute
-    const mute = gain(muted ? 0 : 1, ctx.destination);
+    // master -> limiter -> soft ceiling at 0.9 -> volume. Gain nodes, because iOS ignores the volume of audio elements
+    const overall = gain(loudness(volume), ctx.destination);
     const ceiling = ctx.createWaveShaper();
     const curve = new Float32Array(2049);
     for (let i = 0; i < curve.length; i++) {
@@ -109,7 +110,7 @@ export function createAudio(opts = {}) {
       curve[i] = Math.sign(x) * (m < 0.6 ? m : 0.6 + 0.3 * Math.tanh((m - 0.6) / 0.3));
     }
     ceiling.curve = curve;
-    ceiling.connect(mute);
+    ceiling.connect(overall);
     const limiter = ctx.createDynamicsCompressor();
     limiter.threshold.value = -10;
     limiter.knee.value = 6;
@@ -190,9 +191,9 @@ export function createAudio(opts = {}) {
     }
 
     // Music runs beside the ambience and steps back while somebody speaks.
-    const score = gain(1, master);
+    const tunes = gain(loudness(musicVolume), master), score = gain(1, tunes);
 
-    out = { score, mute, master, receive, white, hissGain, hissThin, popGain, generator, wind, rain, hail, crickets, bed, walls, behindDoor, nearVoice, radioVoice, carrier };
+    out = { score, tunes, overall, master, receive, white, hissGain, hissThin, popGain, generator, wind, rain, hail, crickets, bed, walls, behindDoor, nearVoice, radioVoice, carrier };
   }
 
   // Click-free move of a parameter to a value.
@@ -364,7 +365,7 @@ export function createAudio(opts = {}) {
       return running() && !hidden() && (ctx.state !== 'running' || stalled());
     },
     get muted() {
-      return muted;
+      return volume === 0;
     },
 
     /** Before a user gesture (click, key, touchend) most browsers only prepare the sound, the first gesture lets it run. Safe to call again. -> Promise<boolean> */
@@ -613,9 +614,11 @@ export function createAudio(opts = {}) {
       }
     },
 
-    setMuted(value) {
-      muted = Boolean(value);
-      if (running()) glide(out.mute.gain, muted ? 0 : 1, 0.015);
+    /** Everything and the music, in percent. At once, but without a click: also while a slider is dragged. */
+    setVolume(all, music = musicVolume) {
+      if (all !== volume && running()) glide(out.overall.gain, loudness(all), 0.02);
+      if (music !== musicVolume && running()) glide(out.tunes.gain, loudness(music), 0.02);
+      volume = all; musicVolume = music;
     },
 
     /** Stops everything and releases the audio device. */

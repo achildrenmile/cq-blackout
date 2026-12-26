@@ -1,5 +1,6 @@
+import { LANG } from '../core/lang.js';
 // Every word on the receiver and on the screens of the radio desk, apart from the contacts themselves (station.js). Pure data, one place for a translation.
-const comma = (n, d) => n.toFixed(d).replace('.', ',');
+const comma = (n, d) => n.toFixed(d).replace('.', LANG === 'de' ? ',' : '.');
 export const DESK = {
   receiver: { shortwave: ['80 Meter', 'LSB'], satellite: ['QO-100', 'USB'] },
   knob: 'Frequenz einstellen',

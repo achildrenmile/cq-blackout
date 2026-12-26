@@ -1,3 +1,4 @@
+import { LANG } from '../core/lang.js';
 /** Tiny element builder. Strings always become text nodes, so nothing from the story can inject markup. */
 export function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);
@@ -42,4 +43,4 @@ export function icon(name) {
   return svg;
 }
 
-export const formatDistance = (m) => (m < 1000 ? `${Math.max(0, Math.round(m / 10) * 10)} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
+export const formatDistance = (m) => (m < 1000 ? `${Math.max(0, Math.round(m / 10) * 10)} m` : `${(m / 1000).toFixed(1).replace('.', LANG === 'de' ? ',' : '.')} km`);

@@ -1,7 +1,8 @@
 // Touch, mouse, keyboard and gamepad -> input events on the bus.
 // While `blocked()` is true nothing moves, and typing in a field never reaches the game.
+import { LANG } from '../core/lang.js';
 const KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
-const STICK = 52;
+const STICK = 52, YES = 'y'; // J for ja; in the other languages the key with the Y on it, wherever it is
 /** How much a finger turns the view, compared with the mouse. Slow: always the same, for looking closely. Fast: one swipe of a thumb is half a turn, also on a small screen. speed: px per ms */
 export function fingerGain(speed, width) {
   const k = Math.min(1, Math.max(0, (speed - 0.1) / 0.5));
@@ -53,7 +54,7 @@ export function createInput({ bus, layer, map, stick, knob, blocked, command, on
     if (blocked()) { if (command('modalKey', e)) e.preventDefault(); return; }
     if (KEYS[e.code] || e.code.startsWith('Shift')) { onDevice('keys'); down.add(e.code); e.preventDefault(); flush(); if (!e.repeat && KEYS[e.code]) steer(); return; }
     if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest?.('button')) return; // the focused button handles it
-    const cmd = { KeyE: 'action', KeyF: 'action', KeyG: 'skip', KeyJ: 'yes', KeyN: 'no', KeyR: 'radio', KeyL: 'log', KeyM: 'map', KeyT: 'ptt', Space: 'ptt', Digit1: 'mode1', Digit2: 'mode2', Digit3: 'mode3', Digit4: 'mode4', Digit5: 'mode5' }[e.code];
+    const cmd = { KeyE: 'action', KeyF: 'action', KeyG: 'skip', KeyJ: 'yes', [YES]: 'yes', KeyN: 'no', KeyR: 'radio', KeyL: 'log', KeyM: 'map', KeyT: 'ptt', Space: 'ptt', Digit1: 'mode1', Digit2: 'mode2', Digit3: 'mode3', Digit4: 'mode4', Digit5: 'mode5' }[e.key === 'y' && LANG !== 'de' ? YES : e.code];
     if (!cmd) { if (e.key.length === 1 && !e.repeat) command('unknown'); return; }
     e.preventDefault();
     if (!e.repeat) command(cmd, true);
@@ -153,7 +154,8 @@ export function createInput({ bus, layer, map, stick, knob, blocked, command, on
       if (blocked()) {
         if (i === 9 || i === 1) command('escape');
         else if (i === 0) command('focusClick');
-        else if (i >= 12) command('focusMove', i === 12 || i === 14 ? -1 : 1);
+        else if (i >= 14) command('focusSide', i === 14 ? -1 : 1); // on a slider: quieter, louder
+        else if (i >= 12) command('focusMove', i === 12 ? -1 : 1);
       } else if (i === 0) command('action', true);
       else if (i === 14) command('modeStep', -1);
       else if (i === 15) command('modeStep', 1);

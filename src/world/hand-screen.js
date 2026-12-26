@@ -37,7 +37,7 @@ const DRAW = {
 function wrap(g, t, max) { const out = ['']; for (const w of t.split(' ')) { const next = out.at(-1) ? `${out.at(-1)} ${w}` : w; if (g.measureText(next).width > max && out.at(-1)) out.push(w); else out[out.length - 1] = next; } return out; }
 /** The chat on the text device, from what the story shows: quoted text is a message, by the player if it does not come from the dispatch centre. */
 export function noteChat(chat, { text: t, phase, readback, messages, current }) {
-  if (!t) return; const quote = /„(.+)“/.exec(t)?.[1], theirs = /^(Leitstelle|Gerti gibt weiter):|schreibt: „/.test(t);
+  if (!t) return; const quote = /[„“](.+)[“”]/.exec(t)?.[1], theirs = t.startsWith('Leitstelle:') || t.startsWith('Gerti gibt weiter:') || t.includes('schreibt: „');
   const add = (text, mine) => { if (chat.at(-1)?.text !== text) chat.push({ text, mine }); if (chat.length > 6) chat.shift(); };
   if (quote) add(quote, !theirs); else if (t.startsWith('Du gibst')) add(messages?.find((m) => m.id === current)?.title ?? 'Meldung', true); else if (phase === 'readback' && readback) add(`Gelesen: ${readback.map((r) => r.heard).join(', ')}. Stimmt das?`, false);
 }

@@ -25,7 +25,7 @@ export function cardData({ rows, summary, season, from, weather, places }, name)
   const top = farthest(rows), ways = waysOf(rows).map((w) => WAYS[w] ?? CONTACTS[w]?.label ?? w);
   return {
     title: TEXT.title, stamp: summary.title, who: TEXT.who(name), when: TEXT.when(season.month, from, summary.time), sky: [season.label, weather.label, TEXT.degrees(weather.temperature)].join(', '),
-    contacts: rows.length, contactsText: TEXT.contacts(rows.length), far: top ? far(top.m).replace(/^rund /, '') : '–', farText: top ? TEXT.farthest(nameOf(top)) : TEXT.farthestNone, ways, waysText: TEXT.ways(ways.length),
+    contacts: rows.length, contactsText: TEXT.contacts(rows.length), far: top ? far(top.m).replace('rund ', '') : '–', farText: top ? TEXT.farthest(nameOf(top)) : TEXT.farthestNone, ways, waysText: TEXT.ways(ways.length),
     sentence: sentence({ rows, summary, places }), choice: choices(summary), rows: rows.map((r) => ({ time: r.time, name: nameOf(r), way: wayName(r), about: aboutOf(r), far: r.m ? far(r.m) : '' })),
     copy: `${TEXT.copyText({ contacts: rows.length, far: top ? far(top.m) : null, ways: list(ways) })}\nhttps://${TEXT.address}`,
   };

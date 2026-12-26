@@ -17,7 +17,7 @@ const DESK = {
   js8: { way: 'js8', band: 'hf', at: 'graz' }, winlink: { way: 'winlink', band: 'hf' }, aprs: { way: 'aprs', band: 'vhf' }, rtty: { way: 'rtty', band: 'hf' }, sstv: { way: 'sstv', band: null },
 };
 const FIGURES = { null: 0, eins: 1, zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 }, word = `(${Object.keys(FIGURES).join('|')})`;
-const SPOKEN = new RegExp(`(?:mit|with|are) ${word} ${word}`, 'i'), WRITTEN = /(?:RS[TV]|SNR) ([-+]?\d+)/;
+const SPOKEN = new RegExp(`(?:mit|with|are|re)(?: only)? ${word} ${word}`, 'i'), WRITTEN = /(?:RS[TV]|SNR) ([-+]?\d+)/;
 /** The report in a sentence: "Du kommst mit fünf neun" -> 59, "UR RST 579" -> 579, "SNR -14" -> -14. null: none in it. */
 export function reportIn(text) { const w = WRITTEN.exec(text), s = SPOKEN.exec(text); return w ? w[1] : s ? `${FIGURES[s[1].toLowerCase()]}${FIGURES[s[2].toLowerCase()]}` : null; }
 const callIn = (text) => /(?:DL\/)?OE0[A-Z]{3}(?:-\d)?/.exec(text)?.[0] ?? null;
@@ -54,27 +54,27 @@ export function createLogbook({ bus, path = () => null }) {
   bus.on('radio:state', (r) => { if (HAM.includes(r.mode)) heard = reportIn(r.text ?? '') ?? heard; });
   bus.on('contact', ({ id }) => { if (!rows.some((r) => r.kind === 'desk' && r.id === id)) add(desk(id)); });
   // from day1.js. place: where the other side is, if the world knows it; id: the message; relay: somebody passes it on; was: the name in the log so far
-  bus.on('radio:contact', ({ time: at, place, name, mode, id, relay, was }) => {
+  bus.on('radio:contact', ({ time: at, place, name, who = null, mode, id, relay, was }) => {
     if (!Object.hasOwn(HANDHELD, mode)) return; const kind = id ? 'call' : 'talk';
-    const before = was ? rows.findIndex((r) => r.kind === 'talk' && r.name === was && r.mode === mode) : -1; if (before >= 0) { rows[before] = { ...rows[before], name }; bus.emit('logbook', { rows }); return; } // the stranger has said who he is
+    const before = was ? rows.findIndex((r) => r.kind === 'talk' && r.name === was && r.mode === mode) : -1; if (before >= 0) { rows[before] = { ...rows[before], name, who }; bus.emit('logbook', { rows }); return; } // the stranger has said who he is
     if (kind === 'talk' && rows.some((r) => r.name === name && r.mode === mode)) return; // one long talk, not a new contact with each sentence
     const way = (place && path(place, mode)) || {}, q = relay ? null : way.q ?? null;
-    add({ time: at ?? time, kind, mode, name, id: id ?? null, m: Number.isFinite(way.m) ? Math.round(way.m) : null, q, via: relay ? 'relay' : null, line: way.line ?? null, ...(HAM.includes(mode) && !relay && kind === 'call' ? { report: heard } : {}) }); heard = null;
+    add({ time: at ?? time, kind, mode, name, who, id: id ?? null, m: Number.isFinite(way.m) ? Math.round(way.m) : null, q, via: relay ? 'relay' : null, line: way.line ?? null, ...(HAM.includes(mode) && !relay && kind === 'call' ? { report: heard } : {}) }); heard = null;
   });
   return {
     get rows() { return rows; },
     snapshot: () => rows.map((r) => ({ ...r })),
     /** saved: from snapshot(). Saves from before the log had none: then the story tells what is certain, and the rest stays open. */
-    restore(saved, story) {
+    restore(saved, story, rename) { // rename(who): the names in the language of today
       const known = (r) => r && typeof r.time === 'string' && (r.kind === 'desk' ? Object.hasOwn(CONTACTS, r.mode) : ['call', 'talk'].includes(r.kind) && (r.mode === null || Object.hasOwn(HANDHELD, r.mode)));
-      rows = Array.isArray(saved) ? saved.filter(known).map((r) => ({ ...r })) : fromStory(story, desk);
+      rows = Array.isArray(saved) ? saved.filter(known).map((r) => ({ ...r, ...('who' in r && r.name && rename ? { name: rename(r.who) } : {}) })) : fromStory(story, desk);
     },
   };
 }
 function fromStory(story, desk) {
   const used = Array.isArray(story?.used) ? story.used : [], contacts = [...(Array.isArray(story?.contacts) ? story.contacts : [])], out = [], empty = { name: null, id: null, m: null, q: null, via: null, line: null };
   for (const e of Array.isArray(story?.log) ? story.log : []) {
-    if (e.status === 'Funkkontakt') { const id = contacts.shift(); if (Object.hasOwn(CONTACTS, id ?? '')) out.push({ time: e.time, ...empty, ...desk(id) }); }
+    if (e.status === 'Funkkontakt' || e.status === 'contact') { const id = contacts.shift(); if (Object.hasOwn(CONTACTS, id ?? '')) out.push({ time: e.time, ...empty, ...desk(id) }); }
     if (e.status !== 'bestätigt' || !e.text?.startsWith(`${FIELDS[0].label}: `)) continue; // a whole message, not a remark in a talk
     const id = Object.keys(REQUESTS).find((k) => REQUESTS[k].options.what.some((o) => o.id === REQUESTS[k].answer.what && e.text.includes(o.label))) ?? null;
     out.push({ time: e.time, ...empty, kind: 'call', mode: used.length === 1 && Object.hasOwn(HANDHELD, used[0]) ? used[0] : null, name: e.to, id });

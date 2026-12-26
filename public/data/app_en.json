@@ -1,0 +1,8 @@
+{
+  "name": "CQ Blackout", "short_name": "CQ Blackout", "lang": "en", "description": "A 3D radio adventure in your browser.",
+  "id": "../", "start_url": "../?lang=en", "scope": "../", "display": "fullscreen", "orientation": "landscape", "background_color": "#0b1118", "theme_color": "#0b1118",
+  "icons": [
+    { "src": "icon_192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon_512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
