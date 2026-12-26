@@ -2,6 +2,20 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
+## Next
+
+**Deutsch**
+- Die Lampe am Mesh-Node leuchtet nach dem Verbinden zuerst durchgehend grün und blinkt dann nur noch kurz aus. Den Moment übersieht man nicht mehr.
+- Kleines Fenster am PC: Gertis Text und die Hinweise machen dem Funkgerät Platz, und die Rückfrage der Leitstelle passt ganz hinein.
+- Frau Moser trägt ein richtiges Kopftuch, und der Atem in der Kälte verdeckt keine Gesichter mehr.
+- Schlussbilder am Hof und beim Lift: Alle stehen von Anfang an da, und am Handy verdeckt der Knopf zum Überspringen den Text nicht mehr.
+
+**English**
+- The lamp of the mesh node stays green at first once it is connected, and then only winks. You no longer miss the moment.
+- Small window on a PC: Gerti's text and the hints make room for the radio, and the read-back of the dispatch centre fits in whole.
+- Frau Moser wears a proper headscarf, and breath in the cold no longer hides faces.
+- Closing pictures at the farm and the lift: everybody is there from the start, and on phones the button to skip no longer covers the text.
+
 ## 0.3.0
 
 **Deutsch**
