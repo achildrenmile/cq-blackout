@@ -67,7 +67,7 @@ export function createUI(bus, options = {}) {
   const minimap = createMinimap({ open: () => toggle('map'), path: options.path });
 
   // ---- radio ------------------------------------------------------------
-  const modeBtn = (mode, label, sub) => h('button', { type: 'button', 'data-mode': mode, onclick: (e) => { e.currentTarget.blur(); bus.emit('radio:mode', { mode }); } }, h('span', {}, HANDHELD[mode].device !== 'ham' && icon(HANDHELD[mode].device), label), h('small', {}, sub));
+  const modeBtn = (mode, label, sub) => h('button', { type: 'button', 'data-mode': mode, onclick: (e) => { e.currentTarget.blur(); bus.emit('radio:mode', { mode }); } }, h('span', {}, label), h('small', {}, sub));
   // Two worlds: radio for everybody, and amateur radio. Without the exam the second one is there to see, but greyed out, and says why.
   const locked = h('button', { type: 'button', class: 'locked', hidden: true, 'aria-label': GROUPS.ham.why, onclick: (e) => { e.currentTarget.blur(); needExam(); } }, h('span', {}, icon('lock'), GROUPS.ham.modes.map((m) => HANDHELD[m].label).join(', ')), h('small', {}, 'für dich gesperrt'));
   const needExam = () => { bus.emit('radio:denied', {}); if (!hints.enabled) toast(GROUPS.ham.why); }; // the hint says it, without hints a toast does
