@@ -389,6 +389,58 @@
   },
   "heard": "Now I'm going home to my Troutle, thank you. I won't forget this."
  },
+ "way-neighbour-0": {
+  "text": "Hello? Do you know what's going on? It's pitch dark at our place.",
+  "spoken": "Hello? Do you know what's going on? It's pitch dark at our place.",
+  "voice": "neighbour1",
+  "seed": 1,
+  "pitch": 258,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.9,
+   "same": 0.75
+  },
+  "heard": "Hello? Do you know what's going on? It's pitch dark at our place."
+ },
+ "way-neighbour-1": {
+  "text": "At the Leuchtturm? Thank you! Then I'll take old Frau Huber from next door along with me.",
+  "spoken": "At the Loychtturm? Thank you! Then I'll take old Frau Huber from next door along with me.",
+  "voice": "neighbour1",
+  "seed": 1,
+  "pitch": 219,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.73,
+   "same": 0.8
+  },
+  "heard": "At the Leuchterm? Thank you. Then I'll take old Frau Huber from next door along with me."
+ },
+ "way-child-0": {
+  "text": "She's been flashing her torch into the night all evening. And nobody flashes back.",
+  "spoken": "She's been flashing her torch into the night all evening. And nobody flashes back.",
+  "voice": "neighbour4",
+  "seed": 1,
+  "pitch": 308,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.06,
+   "same": 0.84
+  },
+  "heard": "She's been flashing her torch into the night all evening, and nobody flashes back."
+ },
+ "way-child-1": {
+  "text": "Look, somebody answered you! She'll never forget that.",
+  "spoken": "Look, somebody answered you! She'll never forget that.",
+  "voice": "neighbour4",
+  "seed": 1,
+  "pitch": 286,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.93,
+   "same": 0.77
+  },
+  "heard": "Look, somebody answered you. She'll never forget that."
+ },
  "insulin-who-0": {
   "text": "It's for my father. Karl Moser, he's seventy-eight.",
   "spoken": "It's for my father. Karl Moser, he's seventy-eight.",
@@ -557,6 +609,84 @@
    "same": 0.74
   },
   "heard": "As soon as you can. The bottle won't last until morning."
+ },
+ "air-pmr-1-0": {
+  "text": "Have you got any candles left over there?",
+  "spoken": "Have you got any candles left over there?",
+  "voice": "air1",
+  "seed": 1,
+  "pitch": 302,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.91,
+   "same": 0.74
+  },
+  "heard": "Have you got any candles left over there?"
+ },
+ "air-pmr-1-1": {
+  "text": "A whole box! I'll bring you some.",
+  "spoken": "A whole box! I'll bring you some.",
+  "voice": "air2",
+  "seed": 1,
+  "pitch": 138,
+  "low": 0.455,
+  "timbre": {
+   "woman": -0.89,
+   "same": 0.8
+  },
+  "heard": "A whole box, I'll bring you some."
+ },
+ "air-cb-0-0": {
+  "text": "To everyone on the road: the service station still has hot coffee. They're cooking on gas.",
+  "spoken": "To everyone on the road: the service station still has hot coffee. They're cooking on gas.",
+  "voice": "driver1",
+  "seed": 1,
+  "pitch": 122,
+  "low": 0.76,
+  "timbre": {
+   "woman": -1.09,
+   "same": 0.84
+  },
+  "heard": "To everyone on the road, the service station still has hot coffee. They're cooking on gas."
+ },
+ "air-cb-0-1": {
+  "text": "Good to know! I'm parked outside the tunnel, and I'm sleeping in the lorry tonight.",
+  "spoken": "Good to know! I'm parked outside the tunnel, and I'm sleeping in the lorry tonight.",
+  "voice": "driver2",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.957,
+  "timbre": {
+   "woman": -1.09,
+   "same": 0.85
+  },
+  "heard": "Good to know I'm parked outside the tunnel and I'm sleeping in the lorry tonight."
+ },
+ "air-ham-0-0": {
+  "text": "OE0XHA, this is OE0XSW. It's dark here too, but everyone's being looked after. Over.",
+  "spoken": "Oscar Echo Zero, X-ray, Hotel, Alfa, this is Oscar Echo Zero, X-ray, Sierra, Whiskey. It's dark here too, but everyone's being looked after. Over.",
+  "voice": "seewalden",
+  "seed": 1,
+  "pitch": 250,
+  "low": 0.009,
+  "timbre": {
+   "woman": 1.11,
+   "same": 0.86
+  },
+  "heard": "Oscar Echo Zero X-Ray Hotel Alpha, this is Oscar Echo Zero X-Ray Sierra Whiskey. It's dark here too, but everyone's being looked after, over."
+ },
+ "air-trucker": {
+  "text": "Hello! I'm parked at the roadside in my lorry. I can't help you from here, but it's good to know somebody's there.",
+  "spoken": "Hello! I'm parked at the roadside in my lorry. I can't help you from here, but it's good to know somebody's there.",
+  "voice": "driver1",
+  "seed": 1,
+  "pitch": 107,
+  "low": 0.845,
+  "timbre": {
+   "woman": -1.06,
+   "same": 0.83
+  },
+  "heard": "Hello, I'm parked at the roadside in my lorry. I can't help you from here, but it's good to know somebody's there."
  },
  "leitstelle-ham-0": {
   "text": "OE0KTF, this is OE0XLS.",
@@ -753,6 +883,110 @@
   },
   "heard": "How urgent is it?"
  },
+ "mitzi-tea-0": {
+  "text": "Here you are. Careful, it's hot.",
+  "spoken": "Here you are. Careful, it's hot.",
+  "voice": "mitzi",
+  "seed": 1,
+  "pitch": 222,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.37,
+   "same": 0.64
+  },
+  "heard": "Here you are. Careful, it's hot."
+ },
+ "mitzi-tea-1": {
+  "text": "There's soup as well. And bring the mug back, won't you?",
+  "spoken": "There's soup as well. And bring the mug back, won't you?",
+  "voice": "mitzi",
+  "seed": 2,
+  "pitch": 258,
+  "low": 0.02,
+  "timbre": {
+   "woman": 0.91,
+   "same": 0.75
+  },
+  "heard": "There's soup as well, and bring the mug back, won't you?"
+ },
+ "mitzi-again-0": {
+  "text": "Another one? There's plenty, the pot is on the gas.",
+  "spoken": "Another one? There's plenty, the pot is on the gas.",
+  "voice": "mitzi",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.87,
+   "same": 0.72
+  },
+  "heard": "Another one? There's plenty. The pot is on the gas."
+ },
+ "door-1": {
+  "text": "We're fine, thank you! Try the lady next door instead.",
+  "spoken": "We're fine, thank you! Try the lady next door instead.",
+  "voice": "neighbour1",
+  "seed": 1,
+  "pitch": 250,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.76,
+   "same": 0.81
+  },
+  "heard": "We're fine, thank you. Try the lady next door instead."
+ },
+ "door-6": {
+  "text": "Thanks for looking in! We've got enough blankets.",
+  "spoken": "Thanks for looking in! We've got enough blankets.",
+  "voice": "neighbour4",
+  "seed": 1,
+  "pitch": 286,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.92,
+   "same": 0.81
+  },
+  "heard": "Thanks for looking in. We've got enough blankets."
+ },
+ "station-relais-1-0": {
+  "text": "OE0XLM, this is OE0XSW. Hello, you're coming through the repeater nice and clear.",
+  "spoken": "Oscar Echo Zero, X-ray, Lima, Mike, this is Oscar Echo Zero, X-ray, Sierra, Whiskey. Hello, you're coming through the repeater nice and clear.",
+  "voice": "seewalden",
+  "seed": 1,
+  "pitch": 276,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.2,
+   "same": 0.8
+  },
+  "heard": "Oscar Echo Zero X-Ray Lima Mike, this is Oscar Echo Zero X-Ray Sierra Whiskey. Hello, you're coming through the repeater nice and clear."
+ },
+ "station-relais-1-1": {
+  "text": "All quiet here, and the water is running. How are you doing? Over.",
+  "spoken": "All quiet here, and the water is running. How are you doing? Over.",
+  "voice": "seewalden",
+  "seed": 1,
+  "pitch": 221,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.13,
+   "same": 0.84
+  },
+  "heard": "All quiet here, and the water is running, how are you doing? Over."
+ },
+ "station-relais-2-0": {
+  "text": "If you need anything, call us. 73, OE0XSW, out.",
+  "spoken": "If you need anything, call us. seventy-three, Oscar Echo Zero, X-ray, Sierra, Whiskey, out.",
+  "voice": "seewalden",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.05,
+   "same": 0.82
+  },
+  "heard": "If you need anything, call us. 73, Oscar Echo Zero, X-Ray, Sierra, Whiskey, out."
+ },
  "dispatchBlankets-0-mild": {
   "text": "The drinking water is sorted. Twenty crates are going to Leuchtturm Mitte with the next vehicle.",
   "spoken": "The drinking water is sorted. Twenty crates are going to Loychtturm Mitte with the next vehicle.",
@@ -778,6 +1012,19 @@
    "same": 0.77
   },
   "heard": "As soon as possible. It can't wait until tomorrow."
+ },
+ "door-6-mild": {
+  "text": "Thanks for looking in! We've got enough water.",
+  "spoken": "Thanks for looking in! We've got enough water.",
+  "voice": "neighbour4",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.03,
+   "same": 0.83
+  },
+  "heard": "Thanks for looking in. We've got enough water."
  },
  "dispatchBlankets-0-v1": {
   "text": "The blankets are sorted. Fifteen are going to Leuchtturm Mitte with the next vehicle.",
