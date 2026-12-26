@@ -82,6 +82,8 @@ At the start you choose who you are. The rules shown are the Austrian ones.
 
 A small town map shows where you are and where to go. The big one (key M) also shows why you cannot reach the dispatch centre from the valley, and what changes once your node is up. Hints appear when you need them, one at a time, and can be switched off.
 
+At the end you get your radio log, and a card with your contacts on the town map to save or share. It is made on your device, nothing is uploaded.
+
 Four seasons, each with its own weather. Snow storms, hail, fog, a branch on the path or a generator that gives up: no two evenings are the same.
 
 And one promise: **help arrives.** There is tension, but no violence, no zombies and no doom.

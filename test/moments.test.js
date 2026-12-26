@@ -101,3 +101,15 @@ test('lines on the way wait for each other, for a voice and for a dialog', async
   bus.emit('aside:say', { lines: [{ text: 'eins', keep: true }, { text: 'zwei' }, { text: 'drei', states: ['climb'] }] }); await run(1); assert.deepEqual(shown, []); speaking = false; await run(0.5); assert.deepEqual(shown, ['eins']);
   blocked = true; await run(1); assert.equal(shown.at(-1), null); blocked = false; await run(12); assert.deepEqual(shown.filter(Boolean), ['eins', 'eins'], 'what must be known comes again, the rest is dropped'); assert.equal(a.busy, false);
 });
+
+test('a kept line that could be read does not come back, and one whose reason is gone is dropped', async () => {
+  const bus = createBus(), shown = []; let blocked = false, dark = true; bus.on('aside', (a) => a.text && shown.push(a.text));
+  const a = createAsides({ bus, say: () => new Promise(() => {}), blocked: () => blocked }), run = async (s) => { for (let i = 0; i < s * 10; i++) { a.update(0.1); await null; } };
+  bus.emit('aside:say', { lines: [{ text: 'gelesen', keep: true }, { text: 'finster', keep: true, when: () => dark }] });
+  await run(5); blocked = true; await run(1); dark = false; blocked = false; await run(5); assert.deepEqual(shown, ['gelesen']); assert.equal(a.busy, false);
+});
+
+test('an answer to the player comes before the lines that wait', async () => {
+  const bus = createBus(), shown = []; bus.on('aside', (a) => a.text && shown.push(a.text)); const a = createAsides({ bus, say: async () => false }), run = async (s) => { for (let i = 0; i < s * 10; i++) { a.update(0.1); await null; } };
+  bus.emit('aside:say', { lines: [{ text: 'eins' }, { text: 'zwei' }] }); await run(0.3); bus.emit('aside:say', { lines: [{ text: 'Antwort', quiet: true, now: true }] }); await run(9); assert.deepEqual(shown, ['eins', 'Antwort', 'eins', 'zwei']);
+});

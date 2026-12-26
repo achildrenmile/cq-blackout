@@ -14,6 +14,10 @@ test('indoors: first out, then the same metres and the same direction as from th
   const door = { x: -1352, z: -47 }, inside = wayWords({ x: -1340, z: -60 }, hill, { x: -1345, z: -55, length: 705, out: door }), before = wayWords(door, hill, { x: -1380, z: -47, length: 705 });
   assert.equal(inside.text, 'Hinaus, dann 710 m nach Norden'); assert.equal(before.text, '710 m Nord, Föhrenkogel'); assert.ok(!inside.there);
 });
+test('indoors, with the target right outside: no zero metres', () => {
+  const w = wayWords({ x: 0, z: 0 }, { x: 4, z: 9, label: 'Frau Moser' }, { x: 0, z: 5, length: 3, out: { x: 0, z: 6 } });
+  assert.equal(w.text, 'Hinaus, Frau Moser ist vor der Tür'); assert.ok(!w.there);
+});
 test('near the target you are there, and without a way there is no wrong number', () => {
   assert.equal(wayWords(yard, { x: yard.x + 3, z: yard.z, label: 'Frau Moser' }, { x: yard.x + 3, z: yard.z, length: 3 }).text, 'Frau Moser, du bist da');
   assert.equal(wayWords(yard, hill, null).text, 'Nord, Föhrenkogel');

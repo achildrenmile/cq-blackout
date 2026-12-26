@@ -27,6 +27,20 @@
   },
   "heard": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch."
  },
+ "intro-2": {
+  "text": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
+  "spoken": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 211,
+  "low": 0.023,
+  "timbre": {
+   "woman": 0.65,
+   "same": 0.63
+  },
+  "heard": "Du bist heute zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir."
+ },
  "introNervous-0": {
   "text": "War ich beim ersten Mal auch. Eins nach dem andern: zuhören, aufschreiben, weitersagen.",
   "spoken": "War ich beim ersten Mal auch. Eins nach dem andern: zuhören, aufschreiben, weitersagen.",
@@ -542,19 +556,7 @@
   },
   "low": 0.793
  },
- "lift-1": {
-  "text": "Bei uns im Sonnwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen.",
-  "spoken": "Bei uns im Sonnwend-Hof, Stiege zwei, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen.",
-  "voice": "petek",
-  "engine": "pocket",
-  "seed": 1,
-  "pitch": 117,
-  "timbre": {
-   "woman": -0.97
-  },
-  "low": 0.882
- },
- "lift-2": {
+ "liftMore-2": {
   "text": "Je schneller sie heraus sind, desto besser. Ich steh vor der Tür und red mit ihnen.",
   "spoken": "Je schneller sie heraus sind, desto besser. Ich steh vor der Tür und red mit ihnen.",
   "voice": "petek",
@@ -747,20 +749,6 @@
   },
   "heard": "Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen."
  },
- "intro-exercise": {
-  "text": "Für heut Abend war eine Übung angesetzt, drum ist im Leuchtturm schon alles aufgebaut. Jetzt ist es keine Übung mehr.",
-  "spoken": "Für heut Abend war eine Übung angesetzt, drum ist im Leuchtturm schon alles aufgebaut. Jetzt ist es keine Übung mehr.",
-  "voice": "gerti",
-  "engine": "qwen",
-  "seed": 2,
-  "pitch": 229,
-  "low": 0.0,
-  "timbre": {
-   "woman": 0.84,
-   "same": 0.69
-  },
-  "heard": "Für heute Abend war eine Übung angesetzt. Drum ist im Leuchtturm schon alles aufgebaut. Jetzt ist es keine Übung mehr."
- },
  "introTask-1": {
   "text": "Da wartet eine Frau Moser. Red bitte mit ihr.",
   "spoken": "Da wartet eine Frau Moser. Red bitte mit ihr.",
@@ -774,20 +762,6 @@
    "same": 0.65
   },
   "heard": "»Da wartet eine Frau Moser. Red bitte mit ihr.«"
- },
- "intro-2": {
-  "text": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
-  "spoken": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
-  "voice": "gerti",
-  "engine": "qwen",
-  "seed": 1,
-  "pitch": 211,
-  "low": 0.023,
-  "timbre": {
-   "woman": 0.65,
-   "same": 0.63
-  },
-  "heard": "Du bist heute zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir."
  },
  "mesh-exact": {
   "text": "Siehst, geschrieben kommt alles genau so an, wie du es schickst. Gesagt wird aus vierzehn schnell einundvierzig.",
@@ -1657,19 +1631,6 @@
   },
   "low": 0.937
  },
- "lift-1-mild": {
-  "text": "Bei uns im Sonnwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen.",
-  "spoken": "Bei uns im Sonnwend-Hof, Stiege zwei, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen.",
-  "voice": "petek",
-  "engine": "pocket",
-  "seed": 2,
-  "pitch": 120,
-  "heard": "Bei uns im Sonnenwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen.",
-  "timbre": {
-   "woman": -0.89
-  },
-  "low": 0.969
- },
  "arriveBlankets-0-mild": {
   "text": "Zwanzig Kisten, ich hab nachgezählt. Die Kleinen haben gleich beim Tragen geholfen.",
   "spoken": "Zwanzig Kisten, ich hab nachgezählt. Die Kleinen haben gleich beim Tragen geholfen.",
@@ -1735,5 +1696,19 @@
    "woman": 0.7
   },
   "low": 0.103
+ },
+ "intro-exercise": {
+  "text": "Für heut Abend war eine Übung angesetzt, drum ist im Leuchtturm schon alles aufgebaut. Jetzt ist es keine Übung mehr.",
+  "spoken": "Für heut Abend war eine Übung angesetzt, drum ist im Leuchtturm schon alles aufgebaut. Jetzt ist es keine Übung mehr.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 229,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.84,
+   "same": 0.69
+  },
+  "heard": "Für heute Abend war eine Übung angesetzt. Drum ist im Leuchtturm schon alles aufgebaut. Jetzt ist es keine Übung mehr."
  }
 }

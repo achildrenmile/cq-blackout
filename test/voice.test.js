@@ -13,14 +13,14 @@ const lines = voiceLines({ ...day1, TALK, DOORS, CONTACTS });
 const again = 'run tools/voice/generate.py, see tools/voice/README.md';
 
 test('every spoken line has a voice file made from its present text', () => {
-  const manifest = JSON.parse(readFileSync(new URL('tools/voice/manifest.json', root)));
+  const manifest = JSON.parse(readFileSync(new URL('tools/voice/manifest.json', root))), missing = [];
   assert.equal(new Set(lines.map((l) => l.id)).size, lines.length, 'ids are unique');
   for (const l of lines) {
-    const file = new URL(`public/voice/${l.id}.mp3`, root);
-    assert.ok(existsSync(file) && statSync(file).size > 2000, `no voice file for ${l.id} "${l.text}": ${again}`);
-    assert.equal(manifest[l.id]?.text, l.text, `the text of ${l.id} has changed: ${again}`);
-    assert.equal(manifest[l.id].voice, l.voice);
+    const file = new URL(`public/voice/${l.id}.mp3`, root), made = existsSync(file) && statSync(file).size > 2000 && manifest[l.id]?.text === l.text && manifest[l.id].voice === l.voice;
+    if (l.pending) assert.ok(!made, `${l.id} is recorded now: take it out of PENDING in src/audio/voice-lines.js`); else assert.ok(made, `no voice file for ${l.id} "${l.text}", or its text has changed: ${again}`);
+    if (!made) missing.push(`${l.id} (${l.voice}): ${l.text}`);
   }
+  assert.deepEqual(missing, [], `not recorded yet, the game shows them silently: ${again}`);
 });
 
 test('no two spoken lines share a file', () => {
@@ -29,7 +29,7 @@ test('no two spoken lines share a file', () => {
 
 test('women sound like women and men like men', () => {
   const manifest = JSON.parse(readFileSync(new URL('tools/voice/manifest.json', root)));
-  for (const l of lines) {
+  for (const l of lines.filter((e) => !e.pending)) {
     const [low, high] = PITCH[GENDER[l.voice]], hz = manifest[l.id]?.pitch; assert.ok(hz, `no recording for ${l.id}`);
     assert.ok(hz >= low && hz <= high, `${l.id}: ${l.voice} speaks at ${hz} Hz, expected ${low} to ${high}`);
   }
@@ -39,7 +39,7 @@ test('women sound like women and men like men', () => {
 const DARK = ['moser'];
 test('women also sound like women over the radio, not only by their pitch', () => {
   const manifest = JSON.parse(readFileSync(new URL('tools/voice/manifest.json', root)));
-  for (const l of lines) {
+  for (const l of lines.filter((e) => !e.pending)) {
     const { timbre, low, pitch } = manifest[l.id], woman = GENDER[l.voice] === 'f'; assert.ok(timbre, `${l.id} is not measured: run tools/voice/timbre.py`);
     if (!DARK.includes(l.voice)) assert.ok((woman ? timbre.woman : -timbre.woman) >= 0.3, `${l.id}: ${l.voice} (${GENDER[l.voice]}) has a timbre of ${timbre.woman}, -1 is like the men, 1 like the women`);
     if (woman) assert.ok(low <= 0.08, `${l.id}: ${Math.round(low * 100)} % of it is creaky or low, median ${pitch} Hz`);

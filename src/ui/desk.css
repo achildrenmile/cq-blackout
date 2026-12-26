@@ -1,0 +1,49 @@
+/* Radio desk: the tuned receiver and the screens, inside the dialog box. */
+.cq-ui .desk:not([data-desk] *) { display: none; }
+.cq-ui [data-desk] .desk, .cq-ui [data-desk] .set { display: contents; }
+.cq-ui .dialog[data-desk=receiver] .box { display: grid; max-width: 1080px; grid-template: 'head dial' auto 'fall dial' minmax(90px, 210px) 'face dial' auto 'line line' auto 'pick pick' auto / minmax(0, 1fr) 236px; column-gap: 22px; }
+.cq-ui [data-desk=receiver] .box > header { grid-area: head; margin-bottom: 8px; }
+.cq-ui [data-desk=receiver] .line { grid-area: line; margin: 12px 0; min-height: 0; } .cq-ui [data-desk=receiver] .choices { grid-area: pick; }
+.cq-ui .set { --dev: #7db4ee; }
+.cq-ui .waterfall { grid-area: fall; height: 100%; border-radius: 6px 6px 0 0; cursor: crosshair; touch-action: none; pointer-events: auto; }
+.cq-ui .face { grid-area: face; grid-template-columns: minmax(0, 1fr); background: #0c0f10; border-radius: 0 0 6px 6px; padding: 10px 14px 12px; display: grid; gap: 4px; }
+.cq-ui .readout { display: flex; align-items: center; gap: 14px; font-size: 14px; color: var(--muted); } .cq-ui .mode { line-height: 1.2; white-space: nowrap; } .cq-ui .mode b { display: block; color: #7db4ee; }
+.cq-ui .freq { font: 700 46px/1 'CQ Schild', system-ui, sans-serif; letter-spacing: .02em; color: #f2fbff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cq-ui .level { flex: 1; display: flex; gap: 3px; align-items: flex-end; justify-content: flex-end; height: 24px; } .cq-ui .level i { width: 8px; height: 14px; border-radius: 1px; background: #28323699; } .cq-ui .level i.on { background: #7db4ee; } .cq-ui .level i:nth-child(n+10) { height: 20px; }
+.cq-ui .on-air { display: none; font-style: normal; font-weight: 700; color: #1b1405; background: var(--accent); border-radius: 4px; padding: 3px 9px; white-space: nowrap; } .cq-ui .tx .on-air { display: block; } .cq-ui .tx .level i.on { background: var(--accent); }
+.cq-ui .ear { min-height: 3.1em; font-size: 17px; line-height: 1.4; } .cq-ui .heard-now { font-weight: 650; } .cq-ui .heard-now[data-what=clear] { color: var(--accent); }
+.cq-ui .quote { color: #c9cdca; min-height: 1.4em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.cq-ui .set-hint { font-size: 15px; line-height: 1.35; min-height: 1.35em; color: var(--muted); } .cq-ui .assist { justify-self: start; min-height: 44px; padding: 6px 14px; }
+.cq-ui .set.clear :is(.set-hint, .assist) { display: none; }
+.cq-ui .dial { grid-area: dial; display: grid; grid-template: 'k k' auto 'a b' auto / 1fr 1fr; gap: 14px; align-content: center; } .cq-ui .dial .nudge { font-size: 24px; line-height: 1; padding: 0; touch-action: none; }
+.cq-ui .vfo { grid-area: k; width: 100%; max-width: 236px; justify-self: center; aspect-ratio: 1; border-radius: 50%; cursor: grab; touch-action: none; pointer-events: auto; background: repeating-conic-gradient(#4a565b 0 2deg, #171c1e 2deg 6deg); box-shadow: 0 6px 18px #000a, 0 0 0 5px #0c0f10; position: relative; } .cq-ui .vfo.gripped { cursor: grabbing; }
+.cq-ui .cap { position: absolute; inset: 7%; border-radius: 50%; background: linear-gradient(150deg, #48545a, #262e31 45%, #1b2124); will-change: transform; } .cq-ui .dimple { position: absolute; left: 37%; top: 7%; width: 26%; height: 26%; border-radius: 50%; background: linear-gradient(200deg, #12171a, #3b464b); }
+.cq-ui .dialog.tx .choices { visibility: hidden; } .cq-ui .dialog.tx .waterfall { opacity: .35; }
+
+.cq-ui .dialog[data-desk=receiver]:has(.set:not(.clear)) .choices button { justify-self: end; min-width: 180px; }
+
+.cq-ui .dialog[data-desk=screen] .box { max-width: 860px; }
+.cq-ui .screen { flex: none; display: grid; gap: 8px; margin-top: 10px; background: #0a1210; border: 1px solid #2b4640; border-radius: 6px; padding: 9px 14px 12px; } .cq-ui .screen-title { font-size: 14px; color: #93b3aa; }
+.cq-ui .tape { height: 168px; overflow-y: auto; font: 600 19px/1.45 ui-monospace, 'DejaVu Sans Mono', monospace; color: #d5f2e4; overflow-wrap: anywhere; } .cq-ui .tape p + p { margin-top: 5px; } .cq-ui .tape small { margin-right: 10px; font: 600 13px system-ui, sans-serif; color: var(--accent); } .cq-ui .tape .own { color: #ffd9a0; }
+.cq-ui .cursor { display: inline-block; width: .6em; height: 1.05em; margin-left: 2px; vertical-align: -.15em; background: currentColor; }
+.cq-ui .keyed { display: flex; flex-wrap: wrap; gap: 6px 20px; } .cq-ui .word { display: flex; flex-wrap: wrap; gap: 4px 9px; } .cq-ui .cell-of { display: grid; justify-items: center; min-width: 20px; line-height: 1.15; } .cq-ui .cell-of i { font-style: normal; font-size: 21px; letter-spacing: .08em; color: #ffb44a; height: 1.1em; } .cq-ui .cell-of b { height: 1.2em; }
+.cq-ui .screen[data-mode=sstv] { grid-template-columns: 1fr; justify-items: center; } .cq-ui .screen[data-mode=sstv] .picture { height: auto; width: min(100%, 44vh * 1.25); aspect-ratio: 5 / 4; image-rendering: auto; } .cq-ui .screen[data-mode=sstv] .tape { display: none; }
+.cq-ui .screen[data-mode=sstv] .screen-title { justify-self: start; }
+.cq-ui .screen[data-mode=aprs] .picture { height: min(40vh, 340px); border-radius: 3px; } .cq-ui .screen[data-mode=aprs] .tape { height: auto; max-height: 84px; min-height: 28px; font-size: 16px; }
+.cq-ui [data-desk=screen] .line { min-height: 0; margin: 12px 0; flex: none; }
+
+@media (max-width: 640px) { /* upright: the knob lies under the thumb */
+  .cq-ui .dialog[data-desk=receiver] .box { grid-template: 'head' auto 'fall' 150px 'face' auto 'line' auto 'dial' auto 'pick' auto / minmax(0, 1fr); padding: 10px 12px 12px; }
+  .cq-ui [data-desk=receiver] .line { font-size: 16px; margin: 10px 0; } .cq-ui .freq { font-size: 36px; } .cq-ui .level i { width: auto; flex: 0 1 5px; min-width: 2px; } .cq-ui .level { gap: 2px; min-width: 0; } .cq-ui .readout { gap: 10px; } .cq-ui .freq { font-size: 34px; }
+  .cq-ui .dial { grid-template: 'a k b' auto / 1fr 190px 1fr; align-items: center; margin-bottom: 12px; } .cq-ui .dial .nudge { height: 64px; }
+  .cq-ui .tx .level { display: none; } .cq-ui .tx .on-air { margin-left: auto; } .cq-ui .set.clear .vfo { width: 120px; } .cq-ui .tape { height: 150px; font-size: 16px; } .cq-ui .screen { padding: 8px 10px 10px; }
+}
+@media (max-height: 480px) and (min-width: 641px) { /* a phone held sideways */
+  .cq-ui .dialog[data-desk] .box { margin-bottom: 0; padding: 8px 14px 10px; }
+  .cq-ui .dialog[data-desk=receiver] .box { max-width: none; height: 100%; grid-template: 'head dial' auto 'fall dial' minmax(56px, 1fr) 'face dial' auto 'line dial' auto 'pick pick' auto / minmax(0, 1fr) 196px; column-gap: 16px; }
+  .cq-ui [data-desk=receiver] .box > header { margin-bottom: 4px; font-size: 14px; } .cq-ui .face { padding: 5px 10px 7px; gap: 1px; } .cq-ui .freq { font-size: 32px; } .cq-ui .ear { min-height: 0; font-size: 15px; } .cq-ui .quote { -webkit-line-clamp: 1; } .cq-ui .set-hint { font-size: 14px; }
+  .cq-ui [data-desk] .line { font-size: 15px; line-height: 1.35; margin: 6px 0; } .cq-ui [data-desk] .choices { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; } .cq-ui [data-desk] .choices button { min-height: 44px; padding: 5px 10px; font-size: 14px; line-height: 1.2; }
+  .cq-ui .dial { gap: 8px; } .cq-ui .dial .nudge { min-height: 44px; } .cq-ui .assist { position: absolute; left: calc(var(--l) + 14px); bottom: calc(var(--b) + 10px); }
+  .cq-ui .dialog[data-desk=screen] .box { display: grid; max-width: none; height: 100%; grid-template: 'scr head' auto 'scr line' 1fr 'scr pick' auto / minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 16px; } .cq-ui [data-desk=screen] .box > header { grid-area: head; } .cq-ui [data-desk=screen] .line { grid-area: line; overflow-y: auto; } .cq-ui [data-desk=screen] .choices { grid-area: pick; grid-template-columns: 1fr; }
+  .cq-ui [data-desk=screen] .desk { display: grid; grid-area: scr; min-height: 0; } .cq-ui .screen { margin: 0; min-height: 0; grid-template-rows: auto minmax(0, 1fr); padding: 6px 10px 8px; } .cq-ui .tape { height: auto; min-height: 0; font-size: 16px; } .cq-ui .screen[data-mode=aprs] { grid-template-rows: auto minmax(0, 1fr) auto; } .cq-ui .screen .picture { height: 100% !important; } .cq-ui .screen[data-mode=sstv] .picture { width: auto; max-width: 100%; }
+}

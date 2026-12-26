@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { createRng } from './core/rng.js';
 import { createBus } from './core/bus.js';
 import { report } from './story/seasons.js';
-import { LIVE, climate, setClimate } from './core/climate.js';
+import { LIVE, SEASONS, climate, clockText, setClimate } from './core/climate.js';
 import { air, createWeather } from './core/weather.js';
 import { dress } from './story/seasons.js';
 import { LEVELS, pickQuality } from './core/quality.js';
@@ -28,13 +28,17 @@ import { createObstacles } from './world/obstacles.js';
 import { createScene } from './world/scene.js';
 import { createStation } from './world/station.js';
 import { createLook } from './world/look.js';
-import { GERTI, PLACES, WAYSIDE } from './world/places.js';
+import { CALLERS, GERTI, PLACES, WAYSIDE } from './world/places.js';
+import { createLookout } from './world/lookout.js';
+import { createHearing } from './radio/hearing.js';
 import { createNetwork } from './radio/network.js';
 import { MODES } from './radio/propagation.js';
 import { operatorOf } from './radio/operators.js';
 import { createAudio } from './audio/audio.js';
 import { createRadioSound } from './audio/radio-sound.js';
 import { createVoice } from './audio/voice.js';
+import { createReceiverSound } from './audio/receiver-sound.js';
+import { approach } from './world/routes.js';
 import { voiceLines } from './audio/voice-lines.js';
 import * as day1 from './story/day1-content.js';
 import { TALK, DOORS } from './world/talk.js';
@@ -50,6 +54,8 @@ import { createFallen } from './world/fallen.js';
 import { createOpening, titleViews } from './story/opening.js';
 import { createClosing } from './story/closing.js';
 import { createProgress } from './story/progress.js';
+import { createLogbook } from './radio/logbook.js';
+import { CALLS } from './radio/callsigns.js';
 import { createUI } from './ui/ui.js';
 
 const params = new URLSearchParams(location.search);
@@ -66,7 +72,12 @@ dress({ dialogs: day1.DIALOGS, requests: day1.REQUESTS, summary: day1.SUMMARY, c
 const quality = pickQuality(params), bus = createBus(), saved = store.get('save');
 let routeOnMap = () => null, linked = () => false, operator = operatorOf(params.get('operator') ?? prefs.operator);
 const progress = createProgress(bus, store, climate); // hears the end before the end page is drawn
-const ui = createUI(bus, { next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), linked: () => linked(), quality: quality.name, muted: !!prefs.muted, music: prefs.music !== false, minimap: prefs.minimap !== false, hints: prefs.hints !== false, learned: store.get('hints') ?? {}, saveLearned: (l) => store.set('hints', l), season: climate.season, weather: climate.weather, operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: !!saved?.story });
+let logbook = null, weatherNow = () => null;
+const keep = { // for the card at the end; a typed name stays in this browser
+  logbook: () => logbook?.rows ?? [], collection: () => progress.collection(), evening: (summary) => ({ rows: [...(logbook?.rows ?? [])], summary, season: SEASONS[climate.season], from: clockText(climate.start), weather: weatherNow(), places: Object.values(PLACES) }),
+  name: { invented: (who) => (who === 'ham' ? CALLS.player : day1.NAMES.player), get: () => store.get('name'), set: (text) => (text ? store.set('name', text) : store.drop('name')) },
+};
+const ui = createUI(bus, { ...keep, next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), linked: () => linked(), quality: quality.name, muted: !!prefs.muted, music: prefs.music !== false, minimap: prefs.minimap !== false, hints: prefs.hints !== false, learned: store.get('hints') ?? {}, saveLearned: (l) => store.set('hints', l), season: climate.season, weather: climate.weather, operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: !!saved?.story });
 bus.on('settings', (s) => { operator = operatorOf(s.operator); store.set('settings', s); }); // from the start: the menu works while the city loads
 ui.setLoading(0);
 
@@ -118,34 +129,54 @@ async function boot() {
   net.addNode({ id: 'leuchtturm', ...site.door, h: 2, modes: ['mesh'] }); // box beside the door
   net.addNode({ id: 'leitstelle', x: PLACES.leitstelle.x, z: PLACES.leitstelle.z, h: city.buildingHeightAt(PLACES.leitstelle.x, PLACES.leitstelle.z) + 8, modes: Object.keys(MODES) });
   net.addNode({ id: 'gerti', ...GERTI, h: 1.6, modes: ['pmr'], relay: false });
+  for (const [id, c] of Object.entries(CALLERS)) net.addNode({ id, x: c.x, z: c.z, h: 1.6, modes: ['pmr'], relay: false });
+  const lookout = createLookout(), stands = (x, z) => { if (city.data.buildingAt(x, z)) return false; const q = scenery.collide(yard.collide(site.collide({ x, z }, 0.5), 0.5), 0.5); return Math.hypot(q.x - x, q.z - z) < 0.05; };
+  const hearing = createHearing({ callers: CALLERS, free: stands, pos: () => (site.inside > 0.5 ? site.door : player.pos), margin(id, x, z) { net.addNode({ id: 'ear', x, z, h: 1.6, modes: ['pmr'], relay: false }); return net.link('ear', id, 'pmr')?.margin ?? -30; } });
+  const viewYaw = (p) => Math.atan2(p.x - site.front.x, p.z - site.front.z) + 0.34; // over the town, the node a little to the side of it
   const body = () => { const n = net.getNode('player'), p = site.inside > 0.5 ? site.door : player.pos; if (!n || Math.hypot(n.x - p.x, n.z - p.z) > 1.5) net.addNode({ id: 'player', x: p.x, z: p.z, h: 1.6, modes: Object.keys(MODES) }); };
-  const story = createDay1({ bus, operator: () => operator, places: spots, spot: () => { const m = scenery.moser(); return m && { x: m.x, z: m.z }; }, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: raised?.yaw ?? player.yaw }), hasFocus: () => !!focus(), busy: () => ui.blocked || moving || asides.busy || !!moments.now || moments.soon, route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
+  const walks = { gerti: GERTI, leuchtturm: PLACES.leuchtturm, leitstelle: PLACES.leitstelle }; // from where a contact may come; other places are not on the map
+  logbook = createLogbook({ bus, path(place, mode) {
+    const to = walks[place]; if (!to) return null; body(); const me = net.getNode('player'), r = net.getNode(place)?.modes.includes(mode) ? net.route('player', place, mode) : null, spot = ({ x, z }) => [Math.round(x), Math.round(z)];
+    return { m: Math.hypot(me.x - to.x, me.z - to.z), q: r?.ok ? r.weakest?.quality ?? null : null, line: r?.ok ? r.path.map((id) => spot(net.getNode(id))) : [spot(me), spot(to)] };
+  } });
+  weatherNow = () => ({ label: weather.label, temperature: weather.temperature });
+  const story = createDay1({ bus, operator: () => operator, places: spots, spot: (id) => { const m = id === 'generator' ? site.generator : scenery.moser(); return m && { x: m.x, z: m.z }; }, sees: () => (dist(site.front) < 90 || dist(PLACES.kogel) < 40) && site.inside < 0.3 && /* also from the hill: the one light goes out */ ((site.front.x - player.pos.x) * -Math.sin(player.yaw) + (site.front.z - player.pos.z) * -Math.cos(player.yaw)) > 0.75 * dist(site.front), playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: raised?.yaw ?? (dist(PLACES.kogel) < 20 ? viewYaw(player.pos) : player.yaw) }), hasFocus: () => !!focus(), blocked: () => ui.blocked || moving,
+    survey: () => lookout.survey(player.pos), bestSpot: () => lookout.spot(), signal: (id, late) => hearing.quality(id, late), clearer: (id, late) => hearing.clearer(id, late), light: () => true, busy: () => ui.blocked || moving || asides.busy || !!moments.now || moments.soon, route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
   const sound = createRadioSound(bus, audio);
-  const voice = createVoice(bus, audio, { lines: LINES });
-  const asides = createAsides({ bus, say: (text) => voice.line(text), speaking: () => audio.speaking, blocked: () => ui.blocked || moving, state: () => story.state });
+  const voice = createVoice(bus, audio, { lines: LINES }); createReceiverSound(bus, audio, voice);
+  const asides = createAsides({ bus, say: (text, quality) => voice.line(text, { quality }), speaking: () => audio.speaking, blocked: () => ui.blocked || moving, state: () => story.state });
   const stage = createStage(ctx, { terrain, people: scenery.people, sound: audio, torch: player.torch });
   const moments = createMoments({ spots: { street: WAYSIDE.street, get wood() { return wood(); } }, stage, asides, last: () => store.get('way'), remember: (p) => store.set('way', p), world: () => ({ pos: player.pos, height: player.pos.y, gone: dist(site.front), signal: gerti, sees: (p) => (p.x - player.pos.x) * -Math.sin(player.yaw) + (p.z - player.pos.z) * -Math.cos(player.yaw) > 0.5 * dist(p), busy: ui.blocked || moving }) }); scenery.setQuiet(() => !!moments.now);
   const station = createStation({ bus, story, weather, air }); scenery.life.useStation(station);
   const outage = createOutage({ bus, sound: (what) => { if (dist(site.front) < 60) audio.genset(what); } });
   const incidents = createIncidents({
-    world: () => ({ outdoors: site.inside < 0.2, onHill: dist(PLACES.kogel) < 60, wayAhead: guide && way ? way.length : 0, fromHouse: dist(site.front), powered: !outage.on, busy: ui.blocked || moving || asides.busy || !!moments.now || moments.soon }),
+    world: () => ({ outdoors: site.inside < 0.2, onHill: dist(PLACES.kogel) < 60, wayAhead: guide && way ? way.length : 0, fromHouse: dist(site.front), powered: !outage.on, busy: ui.blocked || moving || story.tension > 0.6 || // one thing at a time
+         asides.busy || !!moments.now || moments.soon }),
     act: { seen: (id) => bus.emit('incident', { id }), say: (text) => bus.emit('toast', { text }), weather: (what, seconds) => weather.burst(what, seconds), outage: () => outage.start(), branch() {
       const path = guide?.field.path(player.pos) ?? []; let far = 0; for (let i = 1; i < path.length; i++) { const [a, b] = [path[i - 1], path[i]], d = Math.hypot(b.x - a.x, b.z - a.z); if ((far += d) > 24 && d > 0.1) { fallen.place(b.x, b.z, (b.x - a.x) / d, (b.z - a.z) / d); audio.crack(); return true; } } return false; } } });
   opening = createOpening(ctx, { site, city, terrain, sky, audio, music, voice, ui, start, torch: player.torch });
   const closing = createClosing(ctx, { site, city, terrain, sky, scenery, audio, music, voice, ui, compile: () => compileAhead(renderer, scene, camera, post) });
 
-  let paused = false, nodeUp = false, near = null, promptText = null, saveIn = 3, guide = null, way = null, wayIn = 0, moving = false, raised = null, gerti = 0, gertiIn = 0, hears = false, hello = 99, wave = false, flood = 1;
-  const reset = () => { closing.reset(); nodeUp = false; raised = null; hello = 99; wave = false; moments.reset(); stage.reset(); inWood = null; incidents.reset(); outage.reset(); fallen.clear(); net.removeNode('kogel'); site.node.visible = false; scenery.reset(); };
+  let paused = false, nodeUp = false, near = null, promptText = null, saveIn = 3, guide = null, way = null, wayIn = 0, moving = false, raised = null, gerti = 0, gertiIn = 0, hears = false, hello = 99, wave = false, flood = 1, seek = null, work = null, tickIn = 0, slideIn = 0, beatIn = 0, tense = 0, gustIn = 0, plead = '';
+  const reset = () => { closing.reset(); nodeUp = false; raised = null; hello = 99; wave = false; moments.reset(); stage.reset(); inWood = null; incidents.reset(); outage.reset(); fallen.clear(); lookout.reset(); hearing.reset(); seek = null; work = null; gustIn = 0; net.removeNode('kogel'); site.node.visible = false; scenery.reset(); };
   const NODE = 2.8; // metres in front of the player
-  bus.on('node:placed', ({ x, z, yaw = player.yaw, restored }) => { net.addNode({ id: 'kogel', x, z, h: 3, modes: ['mesh'] }); site.placeNode(x + NODE * -Math.sin(yaw), z + NODE * -Math.cos(yaw)); nodeUp = net.route('leuchtturm', 'leitstelle', 'mesh').ok;
-    if (!restored && raised && nodeUp) { hello = 0; wave = moments.signed; audio.beep('send'); setTimeout(() => audio.beep('ack'), 1150); music.once('title', { level: 0.75 }); } raised = null; });
-  // The player turns to the view over the town, and the node grows a little to the side of it.
-  bus.on('node:raise', ({ seconds }) => { const f = site.front, yaw = Math.atan2(player.pos.x - f.x, player.pos.z - f.z) + 0.34; raised = { yaw, x: player.pos.x - NODE * Math.sin(yaw), z: player.pos.z - NODE * Math.cos(yaw), t: 0, seconds, hands: player.hands, turn: { x: player.yaw, v: 0 }, look: { x: player.pitch, v: 0 }, to: player.yaw + Math.atan2(Math.sin(yaw - 0.34 - player.yaw), Math.cos(yaw - 0.34 - player.yaw)) }; audio.mast(); moments.stop(); });
+  bus.on('node:placed', ({ x, z, yaw = player.yaw, restored }) => { net.addNode({ id: 'kogel', x, z, h: 3, modes: ['mesh'] }); site.placeNode(x + NODE * -Math.sin(yaw), z + NODE * -Math.cos(yaw), yaw); nodeUp = net.route('leuchtturm', 'leitstelle', 'mesh').ok;
+    if (!restored && raised && nodeUp) { hello = 0; wave = moments.signed; audio.beep('ack'); music.once('title', { level: 0.75 }); } raised = null; });
+  // The player turns to the view over the town, and the node grows a little to the side of it, step by step in his hands (suspense.js).
+  bus.on('node:raise', ({ at, restored }) => { const p = at ?? player.pos, yaw = at?.yaw ?? viewYaw(p), to = yaw - 0.34; raised = { yaw, x: p.x - NODE * Math.sin(yaw), z: p.z - NODE * Math.cos(yaw), k: 0, lean: 0, hands: player.hands, turn: { x: player.yaw, v: 0 }, look: { x: player.pitch, v: 0 }, to: player.yaw + Math.atan2(Math.sin(to - player.yaw), Math.cos(to - player.yaw)) }; if (restored) raised.hands = -1; moments.stop(); });
+  bus.on('node:build', ({ step, k }) => { if (!raised) return; const was = raised.step; raised.step = step; raised.k = { stand: 0.3 * k, mast: 0.3 + 0.62 * k }[step] ?? 1; raised.hold = k;
+    if (step === was) return; if (step === 'gust') { audio.gust(5.5); gustIn = 0; weather.burst({ air: { wind: 1, cloud: 0.9 }, over: 1.2 }, 8); } if (step === 'hush') weather.burst({ air: { wind: 0.12 }, over: 2 }, 14); });
+  bus.on('node:step', ({ step }) => { if (step === 'stand' || step === 'mast') audio.node('lock'); if (step === 'on') audio.node('on'); });
+  bus.on('siren', () => music.far());
+  bus.on('wind', () => weather.burst({ label: 'Auffrischender Wind', air: { wind: 0.7 }, over: 14 }, 90));
+  bus.on('light:out', ({ restored }) => { incidents.reset(); outage.start('fuel', { seconds: 110, restored }); });
+  bus.on('seek', (d) => { const was = seek; seek = d; if (d?.kind === 'voice' && !was) plead = d.said; if (was?.kind === 'voice' && !d) { audio.squelch(); voice.stop(); } if (d?.kind === 'voice' && d.said !== plead) { plead = d.said; voice.line(d.said, { quality: d.quality }); } });
+  bus.on('work', (d) => { if (!work?.held && d?.held) slideIn = 0; work = d; });
   bus.on('ui:start', ({ continue: resume }) => {
     audio.unlock(); playing = true; reset(); const s = resume && store.get('save');
     scenery.life.resume(s?.taken); if (climate.weather === LIVE && s?.weather) weather.settle(s.weather); if (s?.player) player.place(s.player.x, s.player.z, s.player.yaw); else begin();
     music.reset();
-    if (s && story.restore(s.story)) { station.restore(s.story.contacts ?? []); moments.restore(s.moments); return; }
+    if (s && story.restore(s.story)) { logbook.restore(s.logbook, s.story); station.restore(s.story.contacts ?? []); moments.restore(s.moments); return; }
     playing = false; opening.start().then((seen) => { playing = true; begin(); story.start({ knows: seen }); });
   });
   bus.on('ui:skip', () => { opening.skip(); closing.skip(); });
@@ -157,7 +188,7 @@ async function boot() {
   bus.on('weather:thunder', ({ delay }) => { if (playing || opening.active) audio.thunder(delay); });
   bus.on('weather', (e) => { const text = playing && report(e, climate.season, dist(PLACES.kogel) < 60); if (text) bus.emit('toast', { text }); });
   let shown = null; const showTemp = () => { const text = site.inside > 0.5 ? '' : `${String(weather.temperature).replace('-', '−')} °C`; if (text !== shown) { shown = text; bus.emit('temperature', { text, label: weather.label }); } };
-  save = () => { if (playing && !['intro', 'done'].includes(story.state)) store.set('save', { story: story.snapshot(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, taken: scenery.life.taken, weather: weather.state, moments: moments.snapshot() }); };
+  save = () => { if (playing && !['intro', 'done'].includes(story.state)) store.set('save', { story: story.snapshot(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, taken: scenery.life.taken, weather: weather.state, moments: moments.snapshot(), logbook: logbook.snapshot() }); };
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); save(); });
   canvas.addEventListener('webglcontextrestored', () => location.reload()); // the save brings the player back
   addEventListener('pagehide', () => save()); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
@@ -169,13 +200,13 @@ async function boot() {
     const reach = m && dist(m) < 3.4 && (dist(m) < 0.8 || seen(m) > 0.3) && (scenery.life.outside() ? site.inside < 0.5 : site.inside > 0.5 && (!own || seen(m) > 0.9)); // not through the wall, and indoors the thing in view comes first
     if (reach && !['intro', 'done'].includes(story.state) && !(story.state === 'arrival' && story.told)) return ['moser', story.state === 'arrival' ? 'Frau Moser Bescheid geben' : 'Mit Frau Moser sprechen'];
     if (moments.offer && dist(stage.at(moments.now)) < 9) return ['moment', moments.offer];
-    if (!nodeUp && !raised && ['climb', 'place', 'send2', 'return', 'dispatch'].includes(story.state) && dist(PLACES.kogel) < 10.5) return ['kogel', 'Node aufstellen'];
+    if (raised || (!nodeUp && dist(PLACES.kogel) < 12.5)) { const w = story.work; if (w) return ['kogel', w]; if (raised && dist(raised) < 6) return null; }
     if (!own && fallen.at && dist(fallen.at) < 3.2 && seen(fallen.at) > 0.4) return ['branch', 'Ast wegziehen'];
     if (outage.on && !outage.asking && (own?.[0] === 'yard:power' || (dist(site.generator) < 2.6 && seen(site.generator) > 0.3))) return ['generator', 'Aggregat prüfen'];
     return outage.on && own?.[0] === 'yard:power' ? null : own; // it does not hum now
   }
   bus.on('player:interact', ({ id }) => { if (id === 'moment') moments.answer(); if (id === 'generator') outage.look(); if (id === 'branch') { fallen.pull(); audio.rustle(); bus.emit('toast', { text: 'Der Weg ist wieder frei.' }); } });
-  bus.on('input:action', () => { const f = focus(); if (f) { bus.emit('player:interact', { id: f[0] }); } });
+  bus.on('input:action', () => { const f = focus() ?? (story.searching ? ['kogel'] : null); /* too early: the story says why */ if (f) { bus.emit('player:interact', { id: f[0] }); } });
   function sense() {
     const n = Object.values(spots).find((p) => dist(p) < (p.id === 'kogel' ? 10 : 28))?.id ?? null;
     if (n !== near) { near = n; if (n) bus.emit('player:near', { id: n }); }
@@ -210,7 +241,7 @@ async function boot() {
   routeOnMap = () => (guide && dist(guide.goal) > 14 ? way?.out ? [{ x: player.pos.x, z: player.pos.z }, ...guide.field.path(way.out)] : guide.field.path(player.pos) : null);
   linked = () => nodeUp;
   scenery.setWay(() => routeOnMap());
-  ui.setMapData({ places: Object.values(PLACES), heightAt: terrain.heightAt, town: env });
+  ui.setMapData({ places: Object.values(PLACES), heightAt: terrain.heightAt, town: env, supply: () => approach(city.data, site.front.x, site.front.z, 620) });
 
   let inWood = null; const NOWHERE = { x: 1e6, z: 1e6 };
   function wood() { // chosen once per game, as soon as the last part of the way is certain
@@ -219,13 +250,27 @@ async function boot() {
   }
   // Small things on the way: what Gerti's radio sounds like here, the meetings, and Jakob's greeting with the flood light.
   function wayside(dt) {
-    if ((gertiIn -= dt) < 0 && (hears || story.state === 'climb')) { gertiIn = 0.4; body(); gerti = net.link('player', 'gerti', 'pmr')?.quality ?? 0; if (hears) { audio.setNoise(gerti); bus.emit('aside:signal', { quality: gerti }); } }
+    hearing.update(dt); const line = asides.now, late = story.lost;
+    if ((gertiIn -= dt) < 0 && (hears || story.state === 'climb')) { gertiIn = 0.4; body(); gerti = net.link('player', 'gerti', 'pmr')?.quality ?? 0; if (hears) { const q = line?.noise ?? line?.q ?? (typeof line?.signal === 'string' ? hearing.quality(line.signal, late) : gerti); audio.setNoise(q); bus.emit('aside:signal', { quality: q }); } }
+    if (seek?.kind === 'voice' && !hears) audio.setNoise(seek.quality);
+    // The search for the place: ticks like a detector, faster and higher the better it is.
+    if (seek?.kind === 'node' && story.searching && (tickIn -= dt) < 0) { tickIn = 1.15 - 1.0 * seek.quality ** 0.8; audio.tick(seek.quality); }
+    if (raised) { const { step, k, hold } = raised, r = raised; if (dt && r.hands === player.hands) { ease(r.turn, r.to, 0.7, dt); ease(r.look, innerHeight < 480 ? -0.17 : -0.05, 0.7, dt); player.turn(r.turn.x, r.look.x); }
+      if (work?.held && (slideIn -= dt) < 0) { slideIn = { stand: 0.34, mast: 0.17, gust: 0.42 }[step] ?? 9; audio.node({ stand: 'stand', mast: 'mast', gust: 'creak' }[step], hold); }
+      const goal = step === 'gust' ? 0.34 * (1 - hold) + 0.05 : 0; r.lean += (goal - r.lean) * Math.min(1, dt * 3); gustIn += dt; const shiver = step === 'gust' ? 0.03 * Math.sin(gustIn * 13) + 0.02 * Math.sin(gustIn * 7.3) : 0;
+      site.placeNode(r.x, r.z, r.yaw); site.growNode(k); site.nodeState(['link', 'gust', 'hush'].includes(step) ? 'seek' : 'off', r.lean + shiver); }
     moments.update(dt, story.state); asides.update(dt); stage.update(dt, player.pos, asides.now?.speaker, site.lamp, dist(PLACES.kogel) < 40 ? { ...site.front, y: terrain.heightAt(site.front.x, site.front.z) + 7, k: outage.level * flood } : null);
-    const h = !!asides.now?.signal; if (h !== hears) { hears = h; if (h) gertiIn = 0; else audio.squelch(); }
-    if (raised) { raised.t += dt; const r = raised; if (dt && r.hands === player.hands) { ease(r.turn, r.to, 0.7, dt); ease(r.look, innerHeight < 480 ? -0.17 : -0.05, 0.7, dt); player.turn(r.turn.x, r.look.x); } if (raised.t < raised.seconds) { site.placeNode(raised.x, raised.z); site.growNode(raised.t / raised.seconds); } }
+    const h = !!(asides.now?.signal || asides.now?.noise); if (h !== hears) { hears = h; if (h) gertiIn = 0; else audio.squelch(); }
     if (wave && hello > 6 && !ui.blocked && !asides.busy && story.state !== 'place') { wave = false; const c = WAYSIDE.street[moments.plan.street.indexOf('child')]; stage.greetFrom({ x: c.x, y: terrain.heightAt(c.x, c.z) + 7, z: c.z }); asides.add([{ text: 'Unten in der Siedlung blinkt ein kleines Licht: lang kurz lang kurz. Die Kleine ruft CQ, und sie meint dich.', quiet: true }]); }
     const clear = (raised || hello < 26 || story.state === 'place') && dist(PLACES.kogel) < 60 ? 0.12 : 1; if (sky.dim.fog !== clear) { sky.dim.fog += (clear - sky.dim.fog) * Math.min(1, dt * 0.9); if (Math.abs(clear - sky.dim.fog) < 0.01) sky.dim.fog = clear; } // up here the mist opens for the view
     hello += dt; const beat = hello - 2.4; return (flood = beat > 0 && beat < 22 && beat % 3.6 < 2.1 && beat % 0.7 > 0.4 ? 0 : 1); // three times dark, then a pause
+  }
+
+  /** The heart beats when it gets tight, and the edge of the picture darkens with it. */
+  function pulse(dt) {
+    const goal = opening.active || closing.active || !playing ? 0 : story.tension; tense += (goal - tense) * (1 - Math.exp(-dt * (goal > tense ? 2.2 : 1.2)));
+    if (tense > 0.58 && !audio.speaking && !ui.blocked && (beatIn -= dt) < 0) { beatIn = 1.12 - 0.5 * tense; audio.heart(0.25 + 1.1 * (tense - 0.58)); ui.beat(); }
+    ui.tense(ui.blocked ? 0 : tense);
   }
 
   mark('story');
@@ -237,19 +282,19 @@ async function boot() {
     else if (!playing) { player.update(0); opening.behindTitle(Math.min(0.1, raw), ui.titlePage); }
     if (closing.active) { player.update(0); ui.cinema.hold(closing.playing && audio.asleep); closing.update(closing.playing && audio.asleep ? 0 : Math.min(0.25, raw)); }
     else if (playing && !paused) {
-      talk.update(moving ? 0 : dt); for (let left = dt; left > 0; left -= 0.05) player.update(moving ? 0 : Math.min(left, 0.05)); if (!ui.blocked || story.state !== 'done') story.update(moving ? 0 : dt); sense(); findWay(dt); if (!moving) incidents.update(dt, story.state); fallen.update(dt); outage.update(dt); site.setPower(outage.level * wayside(moving ? 0 : dt));
+      talk.update(moving ? 0 : dt); for (let left = dt; left > 0; left -= 0.05) player.update(moving ? 0 : Math.min(left, 0.05)); if (!ui.blocked || story.state !== 'done') story.update(moving ? 0 : dt); sense(); findWay(dt); if (!moving) incidents.update(dt, story.state); fallen.update(dt); outage.update(dt, dist(site.front) < 60); pulse(dt); site.setPower(outage.level * wayside(moving ? 0 : dt));
       if ((saveIn -= dt) < 0) { saveIn = 5; save(); }
     }
     if (!paused) weather.update(dt, playing); showTemp(); scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos);
-    const g = dist(site.front), hush = site.inside; if (playing) music.update(paused ? 0 : dt, closing.active ? 'done' : story.state, { outdoors: hush < 0.3, quiet: !audio.speaking && !paused }); const sound = { rain: climate.snow ? 0 : air.fall, hail: air.hail, crickets: climate.season === 'summer' ? Math.max(0, 1 - air.fall * 4) * (1 - 0.7 * air.wind) : 0 }, gale = 0.55 + 1.1 * air.wind; audio.ambience(opening.active || closing.active ? { ...sound, ...(opening.active ? opening : closing).ambience } : { ...sound, generator: outage.level * Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: gale * (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
+    const g = dist(site.front), hush = site.inside; if (playing) music.update(paused ? 0 : dt, closing.active ? 'done' : story.state, { outdoors: hush < 0.3, quiet: !audio.speaking && !paused, tension: tense, hold: raised?.step === 'hush' }); const sound = { rain: climate.snow ? 0 : air.fall, hail: air.hail, crickets: climate.season === 'summer' ? Math.max(0, 1 - air.fall * 4) * (1 - 0.7 * air.wind) : 0 }, gale = 0.55 + 1.1 * air.wind; audio.ambience(opening.active || closing.active ? { ...sound, ...(opening.active ? opening : closing).ambience } : { ...sound, generator: outage.level * Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: gale * (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
     ui.update({ player: { x: player.pos.x, z: player.pos.z, heading: -player.yaw }, way, marker: pin(), indoors: site.inside > 0.5 });
-    hand.update(paused ? 0 : dt, { active: playing && !paused && !opening.active && !closing.active && story.state !== 'done', blocked: ui.blocked });
+    hand.update(paused ? 0 : dt, { active: playing && !paused && !raised && !opening.active && !closing.active && story.state !== 'done', blocked: ui.blocked });
     if (!show) return; const finer = pace.judge(now, ui.still); if (finer) { renderer.setPixelRatio(finer); resize(); } draw();
   }
   if (params.has('cam')) { const [x, z, yaw, pitch, up] = params.get('cam').split(',').map(Number); player.place(x, z, yaw); bus.emit('input:look', { dx: 0, dy: -(pitch || 0) / 0.0024 }); player.pos.y += (up || 1.7) - 1.7; }
   await Promise.all([city.props.ready, terrain.pictures, look.ready, hand.ready, site.interior.ready]); mark('foliage'); // painted by workers, the trees are empty before
   frame(last, false); await warmUp({ renderer, scene, camera, post, draw, onProgress: (p) => ui.setLoading(0.8 + 0.2 * p) }).catch(console.warn); mark('warm'); // only saves time later, so a failure here stops nothing
   last = performance.now(); frame(last); reveal(canvas, store); pace.skip(last); renderer.setAnimationLoop((now) => { if (pace.due(now, ui.still)) frame(now); }); ui.setLoading(1); mark('ready'); tunes.then(() => voice.preload());
-  if (test) window.__cq = { ready: true, renderer, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, closing, progress, climate, weather, incidents, outage, fallen, air, flash: () => sky.flash, get stats() { const r = renderer.info.render; return { fps: +pace.fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio: pace.ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
+  if (test) window.__cq = { ready: true, renderer, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, closing, progress, climate, weather, incidents, outage, fallen, air, hearing, lookout, get seek() { return seek; }, get work() { return work; }, get tense() { return tense; }, flash: () => sky.flash, get stats() { const r = renderer.info.render; return { fps: +pace.fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio: pace.ratio, state: story.state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
 }
 boot().catch((e) => { console.error(e); ui.setLoading(0, 'Das Spiel konnte nicht geladen werden. Der Browser braucht WebGL 2 und eine Verbindung.'); });

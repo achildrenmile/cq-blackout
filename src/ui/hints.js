@@ -21,7 +21,8 @@ export const HINTS = [
   { id: 'licence', after: 2.4, info: 9, when: (c) => c.radio && !c.busy && c.phase !== 'readback', pc: (c) => LICENCE.hint[c.licensed ? 'ham' : 'free'] },
   { id: 'device', after: 2, when: (c) => c.radio && c.canSend && c.quality < 0.2 && c.modes > 1, pc: (c) => `Mit diesem Gerät kommst du hier nicht durch. Probier ein anderes: [1] bis [${c.modes}].`, touch: 'Mit diesem Gerät kommst du hier nicht durch. Tipp auf ein anderes.' },
   { id: 'onward', after: 1.5, when: (c) => c.radio && !c.canSend && !c.busy && c.phase === 'idle', pc: 'Du kannst mit dem Funkgerät weitergehen. [R] steckt es ein.', touch: 'Fertig gefunkt? Tipp auf „Weitergehen“.' },
-  { id: 'act', after: 3, when: (c) => c.prompt, pc: 'Drück [E], dann machst du, was da steht.', touch: 'Tipp auf den gelben Knopf, dann machst du, was da steht.' },
+  { id: 'hold', after: 1.2, when: (c) => c.prompt && c.hold, pc: 'Halte [E] gedrückt, bis es fertig ist.', touch: 'Halte den gelben Knopf gedrückt, bis es fertig ist.' },
+  { id: 'act', after: 3, when: (c) => c.prompt && !c.hold, pc: 'Drück [E], dann machst du, was da steht.', touch: 'Tipp auf den gelben Knopf, dann machst du, was da steht.' },
   { id: 'radio', after: 5, when: (c) => c.needed && !c.radio, pc: 'Zum Senden brauchst du dein Funkgerät: [R].', touch: 'Zum Senden tipp oben auf das Funkgerät.' },
   { id: 'walk', after: 2, when: (c) => free(c) && c.target, pc: 'Mit [W] [A] [S] [D] gehst du.', touch: 'Schieb den linken Daumen über das Bild, dann gehst du.' },
   { id: 'look', after: 1.5, when: (c) => free(c) && (c.touch || c.locked), pc: 'Mit der Maus schaust du dich um.', touch: 'Wisch mit dem rechten Daumen, dann schaust du dich um.' },
@@ -88,7 +89,7 @@ export function nowLine(c) {
   const mouse = c.free ? 'Klick ins Bild: umsehen' : 'Klick: Mauszeiger', device = c.modes > 1 ? [`[1]–[${c.modes}] Gerät`] : [];
   if (c.busy) return [mouse];
   if (c.phase === 'readback') return ['[J] stimmt', '[N] berichtigen', mouse];
-  return [...(c.canSend ? [c.mode === 'mesh' ? '[T] senden' : '[T] halten'] : []), ...device, mouse];
+  return [...(c.canSend || c.canCall ? [c.mode === 'mesh' ? '[T] senden' : c.canSend ? '[T] halten' : '[T] rufen'] : []), ...device, mouse];
 }
 /** Splits a text at its keys: [text, key, text, key, ...]. */
 export const pieces = (text) => text.split(/\[([^\]]+)\]/);

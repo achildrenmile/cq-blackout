@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CLOSING } from './day1-content.js';
+import { CASES, CLOSING, REQUESTS } from './day1-content.js';
 // The closing scene: the ambulance comes, Frau Moser says thank you and drives to her father, the other two get their help,
 // and from above candle after candle appears in the dark windows. The power stays off, day 1 is over.
 // The opening ends with a flight down to the one lit house. This one flies up again from there.
@@ -47,7 +47,7 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
   // What is not in the town yet is fetched as soon as the ambulance is on its way. One of each vehicle stands far outside until a new game begins:
   // so the shaders are there before the scene, and stay when a vehicle of the scene goes.
   const STOCK = ['ambulance', 'fire'];
-  bus.on('help:dispatched', ({ requestId }) => { if (requestId !== 'insulin' || !people || cast.size) return; const p = W(0, 3); for (const [id, role] of [['medic', 'medic'], ['fire', 'firefighter']]) { act(id, { role }, [p.x, p.z], [p.x, p.z + 1]); people.setHidden(`end:${id}`, true); }
+  bus.on('help:dispatched', ({ vehicle }) => { if (vehicle !== 'ambulance' || !people || cast.size) return; const p = W(0, 3); for (const [id, role] of [['medic', 'medic'], ['fire', 'firefighter']]) { act(id, { role }, [p.x, p.z], [p.x, p.z + 1]); people.setHidden(`end:${id}`, true); }
     STOCK.forEach((kind, i) => cars?.spawn({ id: `stock:${kind}`, kind, ...W(i * 12, 700) })); compile(); });
 
   const cut = (name) => { shot = name; shotAt = t; sky.dim.fog = name === 'rise' ? 0.12 : 0.5; light(name === 'lift' ? 1.45 : 1); };
@@ -57,37 +57,45 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
     const { speaker, role, lines } = CLOSING[who], radio = role === 'mentor'; ui.cinema.caption(lines[i], radio ? 'Gerti, über Funk' : speaker, cls || (radio ? 'call' : 'talk'));
     const from = t; if (!await voice.line(lines[i])) await at(from + 1.2 + lines[i].length * 0.055);
   }
-  async function play(mine, time) {
+  /** What is told about the other cases, by the vehicle that went out. A new kind of help needs its picture here. */
+  const TELL = {
+    async car(on, line) { // something is carried in: blankets, or water in summer
+      stage.at = null; hum.generator = 0.18; hum.wind = 0.2; cut('blankets'); act('jakob', { role: 'helper', look: { face: 0 } }, w([-6.3, 10.2]), w([-4.6, 12.9]), { action: 'talk' });
+      act('c1', { role: 'patrol', model: 'man3', look: { face: 0 } }, w([-3.4, 7.9]), w([-9, 6.5]), { action: 'carry', to: w([-7.2, 7.6]) }); act('c2', { role: 'patrol', model: 'woman2', look: { face: 0 } }, w([-3.0, 9.4]), w([-9, 6.5]), { action: 'carry', to: w([-6.6, 8.0]) });
+      await say(line, 0); if (!on()) return; await pause(0.1); if (!on()) return;
+    },
+    async fire(on, line) { // the people the fire brigade has brought out
+      ui.cinema.caption(); drop('jakob', 'c1', 'c2'); stage.at = { x: SONN.look[0], z: SONN.look[1] }; hum.generator = 0; hum.wind = 0.35; cut('lift');
+      const cam = [SONN.cam[0] + 1.5, SONN.cam[1]]; cars?.spawn({ id: 'end:fire', kind: 'fire', x: SONN.truck[0], z: SONN.truck[1], heading: SONN.heading }); cars?.lights('end:fire', true); cars?.headlights('end:fire', false); // they would blind the camera
+      SONN.folk.forEach(([x, z, model, face], i) => act(`lift${i}`, { role: 'patrol', model, look: { face } }, [x, z], i === 1 ? cam : [SONN.petek[0], SONN.petek[1] - 1], { pose: i === 1 ? 'greet' : null, action: i === 0 ? 'talk' : 'idle' }));
+      act('petek', { role: 'patrol', model: 'man3', look: { face: 4 } }, SONN.petek, [-1449.6, 57], { pose: 'cup' }); act('fire', { role: 'firefighter' }, SONN.fire, [-1449, 57.4], {}); people?.setHidden('end:fire', false);
+      await pause(0.2); if (!on()) return; audio.squelch(); await say(line, 0); if (!on()) return; await pause(0.1); if (!on()) return;
+    },
+  };
+  async function play(mine, time, cases) {
     const on = () => mine === run, folk = (id, on_) => people?.setAction(id, on_ ? 'talk' : 'idle');
+    const opening = REQUESTS[cases[0]].arrive;
     // 1. The ambulance comes
     people?.face('moser', site.yaw + Math.atan2(-6, 21)); people?.lookAt('moser', false);
-    cut('come'); ambulance([...COME, STOP], 11); cars?.remove('blankets'); { const p = W(-10.4, 18.2), q = W(-9, 14); cars?.spawn({ id: 'end:car', kind: 'car', ...p, heading: Math.atan2(q.x - p.x, q.z - p.z) }); } // out of the way of the camera
+    cut('come'); ambulance([...COME, STOP], 11); for (const id of cases) cars?.remove(id); { const p = W(-10.4, 18.2), q = W(-9, 14); cars?.spawn({ id: 'end:car', kind: 'car', ...p, heading: Math.atan2(q.x - p.x, q.z - p.z) }); } // out of the way of the camera
     await at(0.4); if (!on()) return; ui.cinema.black(false); ui.cinema.caption('Leuchtturm Mitte', `${time} Uhr`);
     await at(2.2); if (!on()) return;
     // 2. Thank you
-    const hello = say('arriveInsulin', 0); // her voice comes before her face
+    const hello = say(opening, 0); // her voice comes before her face
     await pause(0.9); if (!on()) return; cut('thanks'); people?.lookAt('moser', true); people?.face('moser', site.yaw - 0.2); folk('moser', true); hum.generator = 0.18;
     act('medic', { role: 'medic' }, w([-5.2, 9.4]), w([0, 6]), { action: 'carry', to: w([0.55, 5.3]) }); people?.setHidden('end:medic', false);
     await hello; if (!on()) return; await pause(0.1); if (!on()) return;
-    await say('arriveInsulin', 1); if (!on()) return; folk('moser', false); await pause(0.2); if (!on()) return;
+    await say(opening, 1); if (!on()) return; folk('moser', false); await pause(0.2); if (!on()) return;
     // 3. She gets in, and off they go
     ui.cinema.caption(); cut('board'); life.gone();
     act('moser', { role: 'resident' }, w([-3.0, 21.7]), w([-3.4, 25]), { to: w([-3.45, 25.2]) }); act('medic', { role: 'medic' }, w([-1.9, 22.3]), w([-2.6, 25]), { action: 'carry', to: w([-2.5, 25.9]) });
     await pause(2.1); if (!on()) return; drop('moser', 'medic'); cut('leave'); audio.door(); ambulance([STOP, ...ROAD], 1.5);
     await pause(2.2); if (!on()) return;
-    // 4. Blankets, or water in summer
-    cut('blankets'); act('jakob', { role: 'helper', look: { face: 0 } }, w([-6.3, 10.2]), w([-4.6, 12.9]), { action: 'talk' });
-    act('c1', { role: 'patrol', model: 'man3', look: { face: 0 } }, w([-3.4, 7.9]), w([-9, 6.5]), { action: 'carry', to: w([-7.2, 7.6]) }); act('c2', { role: 'patrol', model: 'woman2', look: { face: 0 } }, w([-3.0, 9.4]), w([-9, 6.5]), { action: 'carry', to: w([-6.6, 8.0]) });
-    await say('arriveBlankets', 0); if (!on()) return; await pause(0.1); if (!on()) return;
-    // 5. The three from the lift
-    ui.cinema.caption(); drop('jakob', 'c1', 'c2'); stage.at = { x: SONN.look[0], z: SONN.look[1] }; hum.generator = 0; hum.wind = 0.35; cut('lift');
-    const cam = [SONN.cam[0] + 1.5, SONN.cam[1]]; cars?.spawn({ id: 'end:fire', kind: 'fire', x: SONN.truck[0], z: SONN.truck[1], heading: SONN.heading }); cars?.lights('end:fire', true); cars?.headlights('end:fire', false); // they would blind the camera
-    SONN.folk.forEach(([x, z, model, face], i) => act(`lift${i}`, { role: 'patrol', model, look: { face } }, [x, z], i === 1 ? cam : [SONN.petek[0], SONN.petek[1] - 1], { pose: i === 1 ? 'greet' : null, action: i === 0 ? 'talk' : 'idle' }));
-    act('petek', { role: 'patrol', model: 'man3', look: { face: 4 } }, SONN.petek, [-1449.6, 57], { pose: 'cup' }); act('fire', { role: 'firefighter' }, SONN.fire, [-1449, 57.4], {}); people?.setHidden('end:fire', false);
-    await pause(0.2); if (!on()) return; audio.squelch(); await say('arriveLift', 0); if (!on()) return; await pause(0.1); if (!on()) return;
+    // 4. The others, in their order
+    for (const id of cases.slice(1)) { const { vehicle, arrive } = REQUESTS[id]; await TELL[vehicle]?.(on, arrive); if (!on()) return; }
     // 6. Up over the roofs
     clear(); stage.at = null; cut('rise'); hum.generator = 0.12; ambulance(ROAD.slice(3), 9);
-    await say('arriveLift', 1); if (!on()) return; audio.squelch(); ui.cinema.caption('In den Fenstern stehen Kerzen.'); await pause(2.6); if (!on()) return; ui.cinema.caption();
+    await say('arriveLift', 1); /* Gerti's thanks end every game */ if (!on()) return; audio.squelch(); ui.cinema.caption('In den Fenstern stehen Kerzen.'); await pause(2.6); if (!on()) return; ui.cinema.caption();
     await pause(0.2); if (!on()) return; ui.cinema.title(true); await pause(2.8); if (!on()) return; ui.cinema.title(false);
     await pause(0.3); if (on()) finish();
   }
@@ -100,9 +108,9 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
     /** From the first picture until a new game begins: the camera is ours, also behind the end page. */
     get active() { return active; }, get playing() { return !!done; }, get ambience() { return hum; }, get time() { return t; }, get shot() { return shot; },
     /** -> Promise, resolved when the scene is over or skipped. The player has to stand in the yard. */
-    start({ time }) {
+    start({ time, cases = CASES }) {
       t = 0; waiting = []; active = true; camera.zoom = 1; stage.on = true; hum = { generator: 0.35, wind: 0.2, inside: 0 }; life.wait(); clear(); ui.cinema.begin('closing');
-      return new Promise((go) => { done = go; play(++run, time); });
+      return new Promise((go) => { done = go; play(++run, time, cases); });
     },
     /** Not in the first moment: the key that answered Frau Moser must not skip her thanks. */
     skip() { if (done && t > 1.2) finish(); },

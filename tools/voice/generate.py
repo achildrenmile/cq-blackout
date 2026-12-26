@@ -22,7 +22,7 @@ def spoken(text):
 class Pocket:
     """Kyutai Pocket TTS, library voices only."""
     VOICES = dict(jakob='george', leitstelle='peter_yearsley', petek='bill_boerst', reiter='paul', wien='stuart_bell', hochau='michael',
-                  neighbour1='vera', neighbour2='juergen', neighbour3='charles', neighbour4='jane')
+                  neighbour1='vera', neighbour2='juergen', neighbour3='charles', neighbour4='jane', air1='anna', driver1='javert', driver2='marius')
     def __init__(self):
         from pocket_tts import TTSModel
         self.model = TTSModel.load_model(language='german_24l'); self.rate = self.model.sample_rate; self.states = {}

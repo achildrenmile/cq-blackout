@@ -48,4 +48,5 @@ export function setClimate(season, weather) {
   return Object.assign(climate, { season: s, weather: w, snow: s === 'winter', start: SEASONS[s].start });
 }
 /** 'HH:MM' of the blackout. */
-export const blackoutTime = (c = climate) => { const m = c.start - 45; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+export const blackoutTime = (c = climate) => clockText(c.start - 45);
+export const clockText = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
