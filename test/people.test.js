@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { WEAR, comb } from '../src/people/wardrobe.js';
+import { comb } from '../src/people/wardrobe.js';
 
 const read = (f) => fs.readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
 test('nobody is there twice: model and face are unique in the rooms, in the yard and on the rounds', () => {

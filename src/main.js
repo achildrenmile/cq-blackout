@@ -275,7 +275,9 @@ async function boot() {
   }
 
   mark('story');
-  const draw = () => { renderer.info.reset(); post?.begin(); renderer.clear(); sky.renderBack(renderer); renderer.render(scene, camera); post?.end(); };
+  // Moonlight hardly moves: its shadows are drawn anew in every second picture. Its matrix belongs to the map, so both are of the same moment.
+  let odd = false; const shade = renderer.shadowMap;
+  const draw = () => { const rest = quality.name === 'medium' && shade.autoUpdate && (odd = !odd); if (rest) shade.autoUpdate = false; renderer.info.reset(); post?.begin(); renderer.clear(); sky.renderBack(renderer); renderer.render(scene, camera); post?.end(); if (rest) shade.autoUpdate = true; };
   let last = performance.now(), time = 0;
   function frame(now, show = true) {
     const raw = (now - last) / 1000, dt = Math.min(ui.still ? 0.25 : 0.05, raw); last = now; time += dt;
