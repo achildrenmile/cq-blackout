@@ -15,10 +15,11 @@ export function createVoice(bus, audio, { lines: all, load = fetchLine }) {
     }
     return files.get(id);
   }
-  async function speak(list) {
+  async function speak(list, heard) {
     const mine = ++turn;
     list.forEach((l) => file(l.id));
     for (const l of list) if (mine !== turn || !(await audio.say(file(l.id), { radio: l.radio, door: l.door }))) return;
+    heard?.();
   }
   function stop() { turn++; current = null; audio.hush(); }
 
@@ -26,7 +27,7 @@ export function createVoice(bus, audio, { lines: all, load = fetchLine }) {
     stop();
     if (silent) return; // a text message, or Gerti passing on what somebody else has said
     current = byText.get(text) ?? null;
-    if (current) speak([current]);
+    if (current) speak([current], () => bus.emit('dialog:heard', { text })); // the dialog goes on by itself
     for (const t of next) if (byText.has(t)) file(byText.get(t).id);
   });
   for (const type of ['dialog:close', 'radio:mode', 'ui:start', 'ui:restart', 'log:reset', 'end']) bus.on(type, stop);
@@ -40,7 +41,7 @@ export function createVoice(bus, audio, { lines: all, load = fetchLine }) {
     if (l) answer = setTimeout(() => { if (!current) speak([l]); }, 900);
   });
   bus.on('ui:pause', ({ on }) => {
-    if (on) { turn++; audio.hush(); } else if (current) speak([current]); // once more from the start
+    if (on) { turn++; audio.hush(); } else if (current) { const { text } = current; speak([current], () => bus.emit('dialog:heard', { text })); } // once more from the start
   });
   // Voice radio: an answer arrives when the transmission ends.
   bus.on('radio:state', (r) => {

@@ -24,7 +24,7 @@ import { loadLook, lookReady } from './world/look-materials.js';
 import { createFoliage } from './world/foliage.js';
 import { createSky } from './world/sky.js';
 import { createSite } from './world/site.js';
-import { createObstacles } from './world/obstacles.js';
+import { createObstacles, createYardGuide } from './world/obstacles.js';
 import { createScene } from './world/scene.js';
 import { createStation } from './world/station.js';
 import { createLook } from './world/look.js';
@@ -141,6 +141,7 @@ async function boot() {
     return { m: Math.hypot(me.x - to.x, me.z - to.z), q: r?.ok ? r.weakest?.quality ?? null : null, line: r?.ok ? r.path.map((id) => spot(net.getNode(id))) : [spot(me), spot(to)] };
   } });
   weatherNow = () => ({ label: weather.label, temperature: weather.temperature });
+  let blew = -1e9; bus.on('incident', ({ id }) => { if (['blizzard', 'gale', 'cloudburst', 'hail'].includes(id)) blew = performance.now(); });
   // First the evening that teaches best, then always other emergencies. ?cases=oxygen,farm,... and ?vary=1 are for tests.
   function nextDraw() {
     const wish = params.get('cases')?.split(',').filter((id) => day1.REQUESTS[id]);
@@ -148,11 +149,11 @@ async function boot() {
       : drawCases({ season: climate.season, first: !progress.rounds && !progress.seen.missions.length, seen: progress.seen.missions, last: store.get('draw'), random: createRng(crypto.getRandomValues(new Uint32Array(1))[0]) });
   }
   bus.on('end', ({ summary }) => store.set('draw', { cases: summary.cases, vary: summary.vary })); // only what was played to its end counts
-  const story = createDay1({ bus, operator: () => operator, places: spots, spot: (id) => { const m = id === 'generator' ? site.generator : scenery.moser(); return m && { x: m.x, z: m.z }; }, sees: () => (dist(site.front) < 90 || dist(PLACES.kogel) < 40) && site.inside < 0.3 && /* also from the hill: the one light goes out */ ((site.front.x - player.pos.x) * -Math.sin(player.yaw) + (site.front.z - player.pos.z) * -Math.cos(player.yaw)) > 0.75 * dist(site.front), playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: raised?.yaw ?? (dist(PLACES.kogel) < 20 ? viewYaw(player.pos) : player.yaw) }), hasFocus: () => !!focus(), blocked: () => ui.blocked || moving,
+  const story = createDay1({ bus, stormy: () => performance.now() - blew < 60000, operator: () => operator, places: spots, spot: (id) => { const m = id === 'generator' ? site.generator : scenery.moser(); return m && { x: m.x, z: m.z }; }, sees: () => (dist(site.front) < 90 || dist(PLACES.kogel) < 40) && site.inside < 0.3 && /* also from the hill: the one light goes out */ ((site.front.x - player.pos.x) * -Math.sin(player.yaw) + (site.front.z - player.pos.z) * -Math.cos(player.yaw)) > 0.75 * dist(site.front), playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: raised?.yaw ?? (dist(PLACES.kogel) < 20 ? viewYaw(player.pos) : player.yaw) }), hasFocus: () => !!focus(), blocked: () => ui.blocked || moving,
     survey: () => lookout.survey(player.pos), bestSpot: () => lookout.spot(), signal: (id, late) => hearing.quality(id, late), clearer: (id, late) => hearing.clearer(id, late), light: () => true, draw: nextDraw, busy: () => ui.blocked || moving || asides.busy || !!moments.now || moments.soon, route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
   const sound = createRadioSound(bus, audio);
   const voice = createVoice(bus, audio, { lines: LINES }); createReceiverSound(bus, audio, voice);
-  const asides = createAsides({ bus, say: (text, quality) => voice.line(text, { quality }), speaking: () => audio.speaking, blocked: () => ui.blocked || moving, state: () => story.state });
+  const asides = createAsides({ bus, hold: () => seek?.kind === 'voice', say: (text, quality) => voice.line(text, { quality }), stop: () => voice.stop(), speaking: () => audio.speaking, blocked: () => ui.blocked || moving, state: () => story.state });
   const stage = createStage(ctx, { terrain, people: scenery.people, sound: audio, torch: player.torch });
   const moments = createMoments({ spots: { street: WAYSIDE.street, get wood() { return wood(); } }, stage, asides, last: () => store.get('way'), remember: (p) => store.set('way', p), world: () => ({ pos: player.pos, height: player.pos.y, gone: dist(site.front), signal: gerti, sees: (p) => (p.x - player.pos.x) * -Math.sin(player.yaw) + (p.z - player.pos.z) * -Math.cos(player.yaw) > 0.5 * dist(p), busy: ui.blocked || moving }) }); scenery.setQuiet(() => !!moments.now);
   const station = createStation({ bus, story, weather, air }); scenery.life.useStation(station);
@@ -160,7 +161,7 @@ async function boot() {
   const incidents = createIncidents({
     world: () => ({ outdoors: site.inside < 0.2, onHill: dist(PLACES.kogel) < 60, wayAhead: guide && way ? way.length : 0, fromHouse: dist(site.front), powered: !outage.on, busy: ui.blocked || moving || story.tension > 0.6 || // one thing at a time
          asides.busy || !!moments.now || moments.soon }),
-    act: { seen: (id) => bus.emit('incident', { id }), say: (text) => bus.emit('toast', { text }), weather: (what, seconds) => weather.burst(what, seconds), outage: () => outage.start(), branch() {
+    act: { seen: (id) => bus.emit('incident', { id }), say: (text) => bus.emit('toast', { text, wait: true }), weather: (what, seconds) => weather.burst(what, seconds), outage: () => outage.start(), branch() {
       const path = guide?.field.path(player.pos) ?? []; let far = 0; for (let i = 1; i < path.length; i++) { const [a, b] = [path[i - 1], path[i]], d = Math.hypot(b.x - a.x, b.z - a.z); if ((far += d) > 24 && d > 0.1) { fallen.place(b.x, b.z, (b.x - a.x) / d, (b.z - a.z) / d); audio.crack(); return true; } } return false; } } });
   opening = createOpening(ctx, { site, city, terrain, sky, audio, music, voice, ui, start, torch: player.torch });
   const closing = createClosing(ctx, { site, city, terrain, sky, scenery, audio, music, voice, ui, compile: () => compileAhead(renderer, scene, camera, post) });
@@ -196,7 +197,7 @@ async function boot() {
   bus.on('end', () => store.drop('save'));
   bus.on('player:step', () => audio.step(site.inside > 0.4 || terrain.coverAt(player.pos.x, player.pos.z) === 5 ? 'asphalt' : climate.snow ? 'snow' : 'grass'));
   bus.on('weather:thunder', ({ delay }) => { if (playing || opening.active) audio.thunder(delay); });
-  bus.on('weather', (e) => { const text = playing && report(e, climate.season, dist(PLACES.kogel) < 60); if (text) bus.emit('toast', { text }); });
+  bus.on('weather', (e) => { const text = playing && report(e, climate.season, dist(PLACES.kogel) < 60); if (text) bus.emit('toast', { text, wait: true }); });
   let shown = null; const showTemp = () => { const text = site.inside > 0.5 ? '' : `${String(weather.temperature).replace('-', '−')} °C`; if (text !== shown) { shown = text; bus.emit('temperature', { text, label: weather.label }); } };
   save = () => { if (playing && !['intro', 'done'].includes(story.state)) store.set('save', { story: story.snapshot(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, taken: scenery.life.taken, weather: weather.state, moments: moments.snapshot(), logbook: logbook.snapshot() }); };
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); save(); });
@@ -225,6 +226,7 @@ async function boot() {
   // The way to the current target, over streets and paths and around houses.
   const bump = (x, z) => { if (Math.hypot(x - site.front.x, z - site.front.z) > 26) return false; const q = scenery.collide(yard.collide(site.collide({ x, z }, 0.5), 0.5), 0.5); return Math.hypot(q.x - x, q.z - z) > 0.01; };
   const env = { ...cityEnv(city.data, inside, terrain), bump }, flag = new THREE.Vector3();
+  const yardWay = createYardGuide(site, (p, r) => site.collide(scenery.solid(yard.collide(p, r), r), r));
   function findWay(dt) {
     const t = ui.target; if (!t) { way = guide = null; return; }
     if ((wayIn -= dt) > 0) return; wayIn = 0.2;
@@ -235,22 +237,22 @@ async function boot() {
       const door = site.world(0, 2.5), left = Math.hypot(t.x - door.x, t.z - door.z), home = city.data.buildingAt(t.x, t.z) && left < 40; // the target is this very house
       wayIn = 0.5; way = { ...(me.z > -1 && Math.abs(me.x) < 0.6 ? door : site.world(out.x, out.z)), length: home ? 0 : left < 14 ? left : lead(door)?.length ?? left, out: home ? null : door }; return;
     }
-    if (dist(t) < 14) { way = { ...yard.gate(player.pos, t), length: dist(t), goal: t }; return; }
-    way = lead(player.pos); if (way) { way.skip = way.length > 150 && !moving; if (dist(site.front) < 30) Object.assign(way, yard.gate(player.pos, way)); } else if (Math.hypot((guide.from ?? player.pos).x - player.pos.x, (guide.from ?? player.pos).z - player.pos.z) > 40) guide = null; else guide.from ??= { x: player.pos.x, z: player.pos.z };
+    if (dist(t) < 14) { way = { ...(yardWay(player.pos, t) ?? yard.gate(player.pos, t)), length: dist(t), goal: t }; return; }
+    way = lead(player.pos); if (way) { way.skip = way.length > 190 && !moving; if (dist(site.front) < 30) { const g = yard.gate(player.pos, way); Object.assign(way, yardWay(player.pos, g) ?? g); } } else if (Math.hypot((guide.from ?? player.pos).x - player.pos.x, (guide.from ?? player.pos).z - player.pos.z) > 40) guide = null; else guide.from ??= { x: player.pos.x, z: player.pos.z };
   }
   const pin = () => {
     if (!way || !playing || closing.active) return null; const p = way.goal ?? way, d = dist(p); flag.set(p.x, terrain.heightAt(p.x, p.z) + (way.goal ? 2.15 : 1.5), p.z).project(camera);
     return d < 1.6 || flag.z > 1 || Math.abs(flag.x) > 1 || Math.abs(flag.y) > 1 ? null : { x: (flag.x + 1) / 2 * innerWidth, y: (1 - flag.y) / 2 * innerHeight };
   };
   bus.on('travel:skip', () => {
-    if (!way?.skip || moving) return; const to = guide.field.before(player.pos, guide.goal.x === PLACES.kogel.x ? 86 : 34), minutes = Math.max(1, Math.round(way.length / 75)); if (!to) return; pace.skip(performance.now(), 5000);
+    if (!way?.skip || moving) return; const to = guide.field.before(player.pos, guide.goal.x === PLACES.kogel.x ? 150 : 34), minutes = Math.max(1, Math.round(way.length / 75)); if (!to) return; pace.skip(performance.now(), 5000);
     moving = true; ui.fade(`${minutes} Minuten Fußweg später …`, () => {
-      const g = guide.goal; player.place(to.x, to.z, Math.atan2(to.x - g.x, to.z - g.z)); story.pass(minutes); moving = false; wayIn = 0; near = null; save();
+      const g = guide.goal; player.place(to.x, to.z, Math.atan2(to.x - g.x, to.z - g.z)); story.pass(minutes); moving = false; wayIn = 0; near = null; if (story.state === 'climb') moments.skipped(); save();
     });
   });
   routeOnMap = () => (guide && dist(guide.goal) > 14 ? way?.out ? [{ x: player.pos.x, z: player.pos.z }, ...guide.field.path(way.out)] : guide.field.path(player.pos) : null);
   linked = () => nodeUp;
-  scenery.setWay(() => routeOnMap());
+  scenery.setWay(() => routeOnMap()); scenery.life.setMood(() => audio.speaking, () => story.told);
   ui.setMapData({ places: Object.values(PLACES), heightAt: terrain.heightAt, town: env, supply: () => approach(city.data, site.front.x, site.front.z, 620) });
 
   let inWood = null; const NOWHERE = { x: 1e6, z: 1e6 };
@@ -284,7 +286,9 @@ async function boot() {
   }
 
   mark('story');
-  const draw = () => { renderer.info.reset(); post?.begin(); renderer.clear(); sky.renderBack(renderer); renderer.render(scene, camera); post?.end(); };
+  // Moonlight hardly moves: its shadows are drawn anew in every second picture. Its matrix belongs to the map, so both are of the same moment.
+  let odd = false; const shade = renderer.shadowMap;
+  const draw = () => { const rest = quality.name === 'medium' && shade.autoUpdate && (odd = !odd); if (rest) shade.autoUpdate = false; renderer.info.reset(); post?.begin(); renderer.clear(); sky.renderBack(renderer); renderer.render(scene, camera); post?.end(); if (rest) shade.autoUpdate = true; };
   let last = performance.now(), time = 0;
   function frame(now, show = true) {
     const raw = (now - last) / 1000, dt = Math.min(ui.still ? 0.25 : 0.05, raw); last = now; time += dt;

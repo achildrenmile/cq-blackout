@@ -3,9 +3,9 @@ import { SEASONS, blackoutTime, climate } from '../core/climate.js';
 import { air } from '../core/weather.js';
 import * as THREE from 'three';
 import { OPENING } from './day1-content.js';
-// The opening, just under a minute: the last evening with light, the moment it goes, and Gerti calling into the dark.
+// The opening, three quarters of a minute: the last evening with light, the moment it goes, and Gerti calling into the dark.
 // One take on the real city. The camera ends where the player stands, so the game goes on without a cut.
-const STREET = 8.6, OUT = 13.8, DARK = 20.2, STARS = 26.6, YARD = 32.6, DIVE = 9.5, DOWN = 12.5; // seconds at which the shots begin
+const STREET = 8.6, OUT = 13.8, DARK = 18.6, STARS = 24.6, YARD = 28.8, DIVE = 8.2, DOWN = 11.3; // seconds at which the shots begin
 const ease = (k) => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); }, mix = (a, b, k) => a + (b - a) * k;
 
 // The camera behind the title: a = angle around the lit house, r = distance, aside = how far it looks past the house
@@ -42,7 +42,7 @@ export function createOpening(ctx, { site, city, terrain, sky, audio, music, voi
   const clearAir = (k) => { sky.dim.fog = k; }; // from above the city has to be seen through any fog
   const roofs = (k) => { const c = site.front, y = ground(c.x + 90, c.z); look(c.x + mix(50, 128, k), y + mix(46, 33, ease(k)), c.z + mix(34, 6, k), c.x + 420, y + mix(2, 8, k), c.z + mix(-20, 60, k)); };
   const inStreet = (k, far) => { const s = street ?? { x: start.x, z: start.z, dx: 0, dz: 1 }, a = far + k * 7, x = s.x + s.dx * a, z = s.z + s.dz * a, y = ground(x, z); look(x, y + 1.75, z, x + s.dx * 40, y + 4.4, z + s.dz * 40); };
-  const stars = (s) => { const k = ease(s / 6.4), q = street ?? { x: start.x, z: start.z, dx: 0, dz: 1 }, a = 12 + s * 0.35, x = q.x + q.dx * a, z = q.z + q.dz * a, y = ground(x, z) + 1.75, up = mix(0.06, 0.60, k); look(x, y, z, x + q.dx * Math.cos(up) * 40, y + Math.sin(up) * 40, z + q.dz * Math.cos(up) * 40); };
+  const stars = (s) => { const k = ease(s / 4.6), q = street ?? { x: start.x, z: start.z, dx: 0, dz: 1 }, a = 12 + s * 0.35, x = q.x + q.dx * a, z = q.z + q.dz * a, y = ground(x, z) + 1.75, up = mix(0.06, 0.60, k); look(x, y, z, x + q.dx * Math.cos(up) * 40, y + Math.sin(up) * 40, z + q.dz * Math.cos(up) * 40); };
   // From high over the dark roofs down to the one place with light.
   const FAR = { x: -46, z: 176, y: 72 };
   const dive = (s) => { const k = ease(s / DIVE); if (k >= 1) return yard((s - DIVE) / DOWN); const p = site.world(mix(FAR.x, -15, k), mix(FAR.z, 37, k)), f = site.world(mix(4, -1, k), mix(2, 0, k)), end = ground(p.x, p.z); look(p.x, mix(site.base + FAR.y, end + 7.5, ease(k ** 0.8)), p.z, f.x, mix(site.base + 9, site.base + 2.5, k), f.z); };
@@ -74,20 +74,20 @@ export function createOpening(ctx, { site, city, terrain, sky, audio, music, voi
     for (const s of [0.3, 1.7, 2.9]) at(OUT + 0.7 + s).then(() => { if (on()) hit(0.55); });
     await at(DARK - 2); if (!on()) return; music.once('siren', { level: 0.5, duck: false }); music.bed('dark', 0.6, 5);
     await at(DARK); if (!on()) return; city.setPower(false); daylight(0.6); cut('night'); hum.wind = 0.8;
-    for (const [i, text] of OPENING.gone.entries()) { await at(DARK + 0.8 + i * 1.75); if (!on()) return; ui.cinema.caption(text, null, 'big'); hit(0.45 + i * 0.12); }
+    for (const [i, text] of OPENING.gone.entries()) { await at(DARK + 0.6 + i * 1.7); if (!on()) return; ui.cinema.caption(text, null, 'big'); hit(0.45 + i * 0.12); }
     await at(STARS); if (!on()) return; ui.cinema.caption(); const open = air.fall < 0.1 && air.fog < 0.3; cut(open ? 'stars' : 'alone'); daylight(open ? 0.6 : 0.8, open ? 0.75 : 0.8); hum.wind = 0.45; // in snow, rain or fog nobody sees a star
-    await at(STARS + 1); if (!on()) return; ui.cinema.caption(OPENING.stars);
+    await at(STARS + 0.6); if (!on()) return; ui.cinema.caption(OPENING.stars);
     await at(YARD - 0.45); if (!on()) return; ui.cinema.black(true); ui.cinema.caption(); audio.setNoise(0);
     await at(YARD); if (!on()) return; daylight(0.55); cut('yard'); ui.cinema.black(false); hum.generator = 0.1; hum.wind = 0.6;
-    await pause(2); if (!on()) return; audio.squelch();
+    await pause(1.2); if (!on()) return; audio.squelch();
     for (const text of OPENING.call) {
-      await pause(0.5); if (!on()) return; ui.cinema.caption(text, 'Gerti, über Funk', 'call');
+      await pause(0.35); if (!on()) return; ui.cinema.caption(text, 'Gerti, über Funk', 'call');
       const from = t, heard = await voice.line(text); if (!on()) return; if (!heard) await at(from + 1.2 + text.length * 0.06); if (!on()) return;
     }
     await pause(0.4); if (!on()) return; ui.cinema.caption(); music.once('title', { level: 1 });
-    await pause(1.5); if (!on()) return; ui.cinema.title(true);
-    await pause(4.3); if (!on()) return; ui.cinema.title(false);
-    await pause(0.9); if (on()) finish(true);
+    await pause(0.5); if (!on()) return; ui.cinema.title(true);
+    await pause(2.6); if (!on()) return; ui.cinema.title(false);
+    await pause(0.5); if (on()) finish(true);
   }
   let done = null; // resolves start()
   function finish(seen = false) {
@@ -111,8 +111,8 @@ export function createOpening(ctx, { site, city, terrain, sky, audio, music, voi
     /** After the player has set the camera. */
     update(dt) {
       if (!done) return; t += dt;
-      if (shot === 'outage') city.grid.z = 200 + Math.max(0, t - shotAt - 0.3) * 330;
-      if (shot === 'outage') { const k = ease((t - shotAt) / 5); daylight(mix(1.15, 0.5, k), mix(0.7, 0.45, k)); }
+      if (shot === 'outage') city.grid.z = 200 + Math.max(0, t - shotAt - 0.3) * 450;
+      if (shot === 'outage') { const k = ease((t - shotAt) / 4); daylight(mix(1.15, 0.5, k), mix(0.7, 0.45, k)); }
       if (shot === 'yard') { const s = t - shotAt; daylight(mix(0.55, 1, ease((s - 5) / 14))); sky.dim.clear *= Math.max(0, 1 - dt / 3); torch.intensity = 11 * ease((s - DIVE - DOWN + 3) / 3); hum.generator = mix(0.05, 0.4, ease(s / 12)); }
       if (shot === 'stars') sky.dim.clear = ease((t - shotAt + 0.4) / 2.2);
       const due = waiting.filter((w) => w.when <= t); waiting = waiting.filter((w) => w.when > t); for (const w of due) w.go();

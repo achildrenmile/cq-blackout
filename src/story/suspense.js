@@ -1,7 +1,7 @@
 // What makes the evening gripping: the node goes up by hand, a stranger is lost in the noise and won back, the light goes out,
 // other people are on the air, and one number says how tense it is right now. Pure logic like day1.js, no DOM, no three.js.
 // Nothing here can be lost: whoever waits gets help, it only takes longer.
-import { ASIDES, CHOICES, HAIL, NIGHT, TRAFFIC, TRUCKER } from './day1-content.js';
+import { ASIDES, CHOICES, DIALOGS, GREETING, HAIL, NIGHT, TRAFFIC, TRUCKER } from './day1-content.js';
 import { broken } from './broken.js';
 
 const GERTI = 'Gerti, über Funk';
@@ -15,7 +15,7 @@ export const WORK = {
   hush: { wait: 2.8, next: null }, // silence, nobody knows yet
 };
 export const GOOD = 0.7; // a place where the node may stand
-const REACH = 4, SEARCH = 40; // metres to the tripod; seconds of searching until any place will do
+const REACH = 4, SEARCH = 40, LOOK = 4.4; // metres to the tripod; seconds of searching until any place will do, seconds for the view before the bars come
 const CALL = { cry: 3.4, first: 0.3, clear: 0.6, hold: 2.4, plea: 5.5, window: 45, point: 10 }; // quality to be heard at all and to be understood, seconds
 const GAP = 9, CHATTER = [70, 130], CALM = 20; // seconds between two beats, between two snatches of foreign traffic, of peace after a success
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -57,7 +57,7 @@ export function createSuspense(host) {
     const s = S(), { next } = WORK[step];
     held = false;
     bus.emit('node:step', { step });
-    if (next) { s.build.step = next; s.build.k = 0; if (next === 'gust') bus.emit('toast', { text: 'Eine Böe! Der Mast kippt!' }); if (next === 'hush') bus.emit('toast', { text: 'Du drückst die Beine fest in den Boden. Er steht.' }); show(); return; }
+    if (next) { s.build.step = next; s.build.k = 0; show(); return; }
     s.raise = s.build.at; s.build = null; work(null); seek(null); calm = CALM; host.placed();
   }
   function build(dt) {
@@ -69,15 +69,15 @@ export function createSuspense(host) {
       work(here ? { text: w.label, k: Math.min(1, b.k), held, urgent: b.step === 'gust' } : null);
     }
     if (b.step === 'link') seek({ kind: 'node', title: 'Der Node sucht Verbindung', quality: Math.min(0.6, b.k * 0.8), text: 'Noch leuchtet die Lampe gelb.' });
-    else if (b.step === 'gust') seek({ kind: 'node', title: 'Verbindung weg', quality: 0, text: 'Der Wind reißt am Mast.' });
-    else if (b.step === 'hush') seek({ kind: 'node', title: 'Der Node sucht Verbindung', quality: 0.1 + b.k * 0.2, text: 'Still sein. Warten.' }); else seek(null);
+    else if (b.step === 'gust') seek({ kind: 'node', title: 'Verbindung weg', quality: 0, text: 'Eine Böe! Der Mast kippt!' });
+    else if (b.step === 'hush') seek({ kind: 'node', title: 'Der Node sucht Verbindung', quality: 0.1 + b.k * 0.2, text: 'Er steht. Jetzt still sein und warten.' }); else seek(null);
     show(); if (b.k >= 1) finished(b.step);
   }
   /** On the hill, before the tripod stands: the bars say where it is good. */
   function searching(dt) {
     search += dt; const q = survey(), good = goodSpot();
     if (search > CALL.point && !good && !spot) { spot = api.bestSpot?.() ?? null; if (spot) host.objective(); }
-    seek({ kind: 'node', title: 'Platz für den Node', quality: q, text: good ? 'Hier geht es auf beide Seiten gut. Stell ihn auf!' : q > 0.45 ? 'Schon besser. Noch ein paar Schritte.' : 'Schwach. Geh herum und schau auf die Balken.' });
+    if (search > LOOK) seek({ kind: 'node', title: 'Platz für den Node', quality: q, text: good ? 'Hier geht es auf beide Seiten gut. Stell ihn auf!' : q > 0.45 ? 'Schon besser. Noch ein paar Schritte.' : 'Schwach. Geh herum und schau auf die Balken.' });
   }
 
   // ---- the stranger -----------------------------------------------------
@@ -109,16 +109,26 @@ export function createSuspense(host) {
   }
 
   // ---- on the way up ----------------------------------------------------
-  /** Small steps of rising stakes while the player climbs. One at a time, never over a meeting. Whoever takes the shortcut hears the most important one. */
+  /**
+   * Small steps of rising stakes while the player climbs. One at a time, never over a meeting. Gerti fills the first empty streets, then it gets serious.
+   * Nothing begins so close to the top that it would still be told there: the search needs the ears. Whoever takes the shortcut hears the stranger, and the news if there is room.
+   */
   function beats(dt) {
     const s = S(); if ((gap -= dt) > 0 || !host.free() || api.busy?.()) return;
     const done = s.beats, gone = host.distanceTo('leuchtturm') ?? 0, hill = host.distanceTo('kogel') ?? 999, first = host.script().REQUESTS[host.first()], stranger = s.cases.find((id) => host.script().REQUESTS[id].call && s.req[id].status === 'new');
     const tell = (id, lines) => { done.push(id); gap = GAP; say(lines.map((l) => ({ states: ['climb', 'place'], ...l }))); };
     const cry = (n) => { const { call } = host.script().REQUESTS[stranger], q = Math.min(n ? 0.55 : 0.38, signal(caller(stranger))); return [{ speaker: call.stranger, text: broken(call.cry[n], q), full: call.cry[n], signal: caller(stranger), q }, ...(done.includes('cry') ? [] : [{ speaker: GERTI, text: host.script().ASIDES[`cry-heard${call.she ? '-she' : ''}`], signal: true }])]; };
-    if (stranger && hill < 170 && !done.includes('cry2')) { const l = cry(1); tell('cry2', l); if (!done.includes('cry')) done.push('cry'); return; }
+    const G1 = (id, text) => tell(id, [{ speaker: GERTI, text, signal: true }]);
+    if (hill < 45) return;
+    if (hill > 260 && !done.includes('cry')) {
+      if (gone > 12 && !done.includes('drill')) { G1('drill', ASIDES['intro-exercise']); return; }
+      if (gone > 48 && !done.includes('station') && s.operator !== 'ham') { G1('station', DIALOGS.advice.lines[1]); return; }
+      if (gone > 165 && !done.includes('first')) { G1('first', ASIDES[s.operator === 'ham' ? 'intro-ham' : 'intro-2']); return; }
+    }
+    if (stranger && hill < 190 && !done.includes('cry2')) { const l = cry(1); tell('cry2', l); if (!done.includes('cry')) done.push('cry'); return; }
     if (stranger && gone > 130 && hill > 260 && !done.includes('cry')) { const l = cry(0); tell('cry', l); return; }
-    if (gone > 270 && !done.includes('news')) { const sent = s.req[host.first()].status === 'done', text = sent ? first.slow : first.news; if (text) { tell('news', [{ speaker: GERTI, text, signal: true }]); return; } }
-    if (hill < 95 && !done.includes('wind')) { tell('wind', [{ speaker: GERTI, text: ASIDES.wind, signal: true }]); bus.emit('wind', { rising: true }); }
+    if (gone > 270 && hill > 70 && !done.includes('news')) { const sent = s.req[host.first()].status === 'done', text = sent ? first.slow : first.news; if (text) { tell('news', [{ speaker: GERTI, text, signal: true }]); return; } }
+    if (hill < 110 && !done.includes('wind')) { if (api.stormy?.()) done.push('wind'); /* she has just told of the storm */ else tell('wind', [{ speaker: GERTI, text: ASIDES.wind, signal: true }]); bus.emit('wind', { rising: true }); }
   }
 
   // ---- the light --------------------------------------------------------
@@ -151,12 +161,14 @@ export function createSuspense(host) {
     return s.state === 'arrival' && !s.told && !(first.later && !s.found) ? ['tell', first.hail.tell] : ['wait', HAIL.wait];
   }
   /** Press to talk without a message: somebody is there, or it says why not. -> what the player says */
-  const calling = () => ({ pmr: '„Funkbrücke 1 von Funkbrücke 7, kommen.“', cb: '„Hier Funkbrücke 7 auf Kanal 9. Hört mich wer?“', mesh: 'Du schreibst an alle: „Ist da wer?“' })[S().mode] ?? null;
+  const nervous = () => S().state === 'request' && S().mode === 'pmr' && hailed.key === 'talk';
+  const calling = () => (nervous() ? GREETING.nervous : null) ?? ({ pmr: '„Funkbrücke 1 von Funkbrücke 7, kommen.“', cb: '„Hier Funkbrücke 7 auf Kanal 9. Hört mich wer?“', mesh: 'Du schreibst an alle: „Ist da wer?“' })[S().mode] ?? null;
   /** -> text for the radio panel */
   function answer(ok) {
     const s = S();
     if (s.mode === 'pmr') {
       const q = signal('gerti'); if (q < 0.1) return 'Nur Rauschen. Hier hört dich Gerti nicht. Geh ein paar Schritte.';
+      if (nervous()) { hailed = { key: 'nervous', at: clock }; say(DIALOGS.introNervous.lines.map((t) => ({ speaker: GERTI, text: t, signal: true }))); return 'Gerti antwortet.'; }
       let [key, text] = hailKey(); if (key === hailed.key && clock - hailed.at < 60) [key, text] = ['again', HAIL.again]; else hailed = { key, at: clock };
       say([{ speaker: GERTI, text, signal: true }]); return 'Gerti antwortet.';
     }
@@ -191,7 +203,8 @@ export function createSuspense(host) {
       if (s.build) build(dt);
       else if (s.state === 'place' && !s.linked && !s.relay && !s.placing) { if (host.free()) searching(dt); }
       else if (s.call && ['first', 'lost'].includes(s.call.phase)) hunt(dt); else seek(null);
-      if (['climb', 'place'].includes(s.state) && !s.build) beats(dt);
+      if (s.state === 'climb' && !s.build) beats(dt);
+      if (s.state === 'place' && !s.linked && !s.beats.includes('wind')) { s.beats.push('wind'); bus.emit('wind', { rising: true }); } // no room for the words, but it does blow
       if (!['intro', 'compose', 'send1', 'advice', 'place', 'done'].includes(s.state) && !(s.call && s.call.phase !== 'talk')) traffic(dt);
     },
     /** A new game, or a saved one: what the world and the screen have to know. */
