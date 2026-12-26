@@ -51,6 +51,8 @@ export function createVoice(bus, audio, { lines, load = fetchLine }) {
   });
 
   return {
+    /** The recording of a sentence, or of a file id: promise of bytes or null. */
+    bytes: (what) => { const l = byText.get(what) ?? lines.find((e) => e.id === what); return l ? file(l.id) : Promise.resolve(null); },
     /** Speaks one line outside a dialog. -> Promise<boolean>, true when it was heard to its end. */
     async line(text) { const l = byText.get(text); return !!l && audio.say(file(l.id), { radio: l.radio }); },
     stop,

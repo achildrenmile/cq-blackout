@@ -12,6 +12,7 @@ import { compass, wayWords } from './compass.js';
 import { createMap } from './map.js';
 import { createHints, hintText, nowLine, pieces } from './hints.js';
 import { createMinimap } from './minimap.js';
+import { createDesk } from './desk.js';
 
 const QUALITY = [['low', 'Niedrig'], ['medium', 'Mittel'], ['high', 'Hoch']];
 const HOLD_MS = 450;
@@ -245,7 +246,8 @@ export function createUI(bus, options = {}) {
   const dlgRole = h('span');
   const dlgLine = h('p', { class: 'line', 'aria-live': 'polite' });
   const dlgChoices = h('div', { class: 'choices' });
-  const dialog = overlay('dialog', 'Gespräch', h('div', { class: 'box' }, h('header', {}, dlgName, dlgRole), dlgLine, dlgChoices));
+  const desk = createDesk(bus); // receiver and screens of the radio desk, part of the dialog so that keys, focus and pause are the same
+  const dialog = overlay('dialog', 'Gespräch', h('div', { class: 'box' }, h('header', {}, dlgName, dlgRole), desk.el, dlgLine, dlgChoices)); dialog.addEventListener('wheel', desk.wheel, { passive: false });
 
   const form = overlay('form', 'Meldung schreiben');
   const logList = h('ol', { class: 'log' });
@@ -421,7 +423,7 @@ export function createUI(bus, options = {}) {
     dlgChoices.replaceChildren(...(last
       ? talk.choices.map((c, i) => h('button', { type: 'button', onclick: () => choose(c.id) }, h('kbd', {}, i + 1), h('span', {}, c.label)))
       : [h('button', { type: 'button', class: 'next', onclick: advance }, h('span', {}, 'Weiter'))]));
-    if (!st.pause) requestAnimationFrame(() => { if (talk && !dialog.hidden && !dialog.inert) dlgChoices.firstElementChild?.focus({ preventScroll: true }); });
+    if (!st.pause) requestAnimationFrame(() => { if (talk && !dialog.hidden && !dialog.inert) (desk.handle ?? dlgChoices.firstElementChild)?.focus({ preventScroll: true }); });
   }
   const quick = () => performance.now() - shownAt < guard; // a key meant for walking must not answer
   function advance() { if (quick()) return; guard = 150; if (talk.i < talk.lines.length - 1) { talk.i += 1; renderLine(); } }
@@ -574,6 +576,7 @@ export function createUI(bus, options = {}) {
     if (st.pause || st.title || st.end) return false;
     if (st.open && ((st.open === 'log' && e.code === 'KeyL') || (st.open === 'map' && e.code === 'KeyM'))) { if (!e.repeat) toggle(st.open); return true; }
     if (st.story !== 'dialog') return false;
+    if (desk.key(e)) return true;
     if (e.repeat) return ['KeyE', 'Space', 'Enter'].includes(e.code);
     if (e.code === 'ArrowDown' || e.code === 'ArrowUp') { moveFocus(e.code === 'ArrowDown' ? 1 : -1); return true; }
     const last = talk.i >= talk.lines.length - 1;
@@ -696,7 +699,8 @@ export function createUI(bus, options = {}) {
       renderHints();
     },
     /** Ground, streets and houses, see sheet.js; all optional */
-    setMapData(d) { mapData = d; map.setData(d); minimap.setData(d); },
+    setMapData(d) { mapData = d; map.setData(d); minimap.setData(d); desk.setData(d); },
+    desk,
     get target() { return st.target; },
     cinema: {
       /** kind: 'opening' or 'closing', for the style. */
@@ -723,7 +727,7 @@ export function createUI(bus, options = {}) {
     get blocked() { return blocked(); },
     /** Nothing moves that anybody looks at: five pictures a second are enough. */
     get still() { return st.pause || st.open === 'map'; },
-    dispose() { stayAwake(false); input.dispose(); minimap.dispose(); press(false); offs.forEach((f) => f()); root.remove(); },
+    dispose() { stayAwake(false); input.dispose(); minimap.dispose(); desk.dispose(); press(false); offs.forEach((f) => f()); root.remove(); },
   };
   ui.setCanContinue(!!options.canContinue);
   { let was = 'home'; try { was = sessionStorage.getItem('cq-page') ?? 'home'; } catch { /* private window */ } showPage(pages[was] ? was : 'home', false); }

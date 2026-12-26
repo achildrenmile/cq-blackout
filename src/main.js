@@ -35,6 +35,8 @@ import { operatorOf } from './radio/operators.js';
 import { createAudio } from './audio/audio.js';
 import { createRadioSound } from './audio/radio-sound.js';
 import { createVoice } from './audio/voice.js';
+import { createReceiverSound } from './audio/receiver-sound.js';
+import { approach } from './world/routes.js';
 import { voiceLines } from './audio/voice-lines.js';
 import * as day1 from './story/day1-content.js';
 import { TALK, DOORS } from './world/talk.js';
@@ -134,7 +136,7 @@ async function boot() {
   weatherNow = () => ({ label: weather.label, temperature: weather.temperature });
   const story = createDay1({ bus, operator: () => operator, places: spots, spot: () => { const m = scenery.moser(); return m && { x: m.x, z: m.z }; }, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: raised?.yaw ?? player.yaw }), hasFocus: () => !!focus(), busy: () => ui.blocked || moving || asides.busy || !!moments.now || moments.soon, route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
   const sound = createRadioSound(bus, audio);
-  const voice = createVoice(bus, audio, { lines: LINES });
+  const voice = createVoice(bus, audio, { lines: LINES }); createReceiverSound(bus, audio, voice);
   const asides = createAsides({ bus, say: (text) => voice.line(text), speaking: () => audio.speaking, blocked: () => ui.blocked || moving, state: () => story.state });
   const stage = createStage(ctx, { terrain, people: scenery.people, sound: audio, torch: player.torch });
   const moments = createMoments({ spots: { street: WAYSIDE.street, get wood() { return wood(); } }, stage, asides, last: () => store.get('way'), remember: (p) => store.set('way', p), world: () => ({ pos: player.pos, height: player.pos.y, gone: dist(site.front), signal: gerti, sees: (p) => (p.x - player.pos.x) * -Math.sin(player.yaw) + (p.z - player.pos.z) * -Math.cos(player.yaw) > 0.5 * dist(p), busy: ui.blocked || moving }) }); scenery.setQuiet(() => !!moments.now);
@@ -223,7 +225,7 @@ async function boot() {
   routeOnMap = () => (guide && dist(guide.goal) > 14 ? way?.out ? [{ x: player.pos.x, z: player.pos.z }, ...guide.field.path(way.out)] : guide.field.path(player.pos) : null);
   linked = () => nodeUp;
   scenery.setWay(() => routeOnMap());
-  ui.setMapData({ places: Object.values(PLACES), heightAt: terrain.heightAt, town: env });
+  ui.setMapData({ places: Object.values(PLACES), heightAt: terrain.heightAt, town: env, supply: () => approach(city.data, site.front.x, site.front.z, 620) });
 
   let inWood = null; const NOWHERE = { x: 1e6, z: 1e6 };
   function wood() { // chosen once per game, as soon as the last part of the way is certain

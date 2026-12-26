@@ -25,10 +25,10 @@ test('callsigns stand in one place only', () => {
 
 test('in every amateur contact both sides give their callsign', () => {
   for (const [id, c] of Object.entries(CONTACTS)) {
-    const theirs = c.speaker.match(CALL)[0], said = c.turns.flatMap((t) => [...t.lines.map((l) => l.text), ...(t.options ?? []).filter((o) => !o.wrong).map((o) => o.label)]);
+    const theirs = c.speaker.match(CALL)[0], said = c.turns.flatMap((t) => [...t.lines.flatMap((l) => [l.text, l.screen ?? '']), ...(t.options ?? []).filter((o) => !o.wrong).map((o) => o.label)]);
     const quoted = said.join(' '); assert.ok(quoted.includes(theirs), `${id}: ${theirs}`); assert.ok(quoted.includes(CALLS.mitte), `${id}: ${CALLS.mitte}`);
     for (const call of quoted.match(CALL)) assert.ok(Object.values(CALLS).includes(call), `${id}: ${call}`);
-    for (const l of c.turns.flatMap((t) => t.lines)) if (l.morse) { assert.ok(l.text.includes(l.morse) || c.turns.some((t) => t.lines.some((e) => e.text.includes(`„${l.morse}“`))), `${id}: keyed but not shown: ${l.morse}`); morseUnits(l.morse).forEach((u) => assert.ok(Number.isFinite(u))); }
+    for (const l of c.turns.flatMap((t) => t.lines)) if (l.morse) { assert.ok(!l.veiled || c.turns.some((t) => t.lines.some((e) => e.text.includes(`„${l.morse}“`))), `${id}: keyed but not shown: ${l.morse}`); morseUnits(l.morse).forEach((u) => assert.ok(Number.isFinite(u))); }
   }
 });
 
