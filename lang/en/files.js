@@ -38,6 +38,7 @@ export default {
     'laufen': 'run',
   },
   'src/ui/ui.js': {
+    'halten': 'hold',
     'Du ': 'You',
     'dringend': 'urgent',
     'Esc': 'Esc',

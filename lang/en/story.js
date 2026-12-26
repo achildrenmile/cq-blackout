@@ -191,7 +191,7 @@ export default {
   'Ich schau noch einmal.': "I'll look again.",
   'Funkbrücke 7, wir haben entschieden: Ein Rettungswagen fährt, und die Mannschaft besorgt das Insulin.': 'Radio Bridge 7, we have decided: an ambulance is going out, and the crew will get the insulin.',
   'Er holt Frau Moser beim Leuchtturm ab und fährt mit ihr zum Vater. Bitte sagen Sie es ihr.': 'It will pick up Frau Moser at the Leuchtturm and take her to her father. Please let her know.',
-  'Verstanden, ich geb es weiter.': "Understood, I'll tell her.",
+  'Verstanden, ich geb es weiter.': "Understood, I'll pass it on.",
   'Decken sind eingeteilt. Zwanzig Stück gehen mit dem nächsten Fahrzeug zum Leuchtturm Mitte.': 'The blankets are sorted. Twenty are going to Leuchtturm Mitte with the next vehicle.',
   'Danke, verstanden.': 'Thanks, understood.',
   'Die Feuerwehr ist zum Sonnwendhof unterwegs.': 'The fire brigade is on its way to the Sonnwendhof.',
