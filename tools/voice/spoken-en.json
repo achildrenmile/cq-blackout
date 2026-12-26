@@ -2,7 +2,14 @@
  "say": {
   "73": "seventy-three",
   "PMR": "P M R",
-  "CB": "C B"
+  "CB": "C B",
+  "Leuchtturm": "Loychtturm",
+  "Föhrenkogel": "Fur-en-kogel",
+  "Föhrenkogels": "Fur-en-kogels",
+  "Nebelgasse": "Nebel Gassa",
+  "Stadtplatz": "Shtatt-plats",
+  "Traudl": "Trowdle",
+  "Jakob": "Yakob"
  },
  "names": [
   "frau",
@@ -56,6 +63,7 @@
   "grey": "gray",
   "neighbour": "neighbor",
   "neighbours": "neighbors",
+  "neighbouring": "neighboring",
   "ok": "okay",
   "colour": "color",
   "mom": "mum",

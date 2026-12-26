@@ -1,0 +1,834 @@
+{
+ "moser-0": {
+  "text": "Are you from the radio team? Thank goodness.",
+  "spoken": "Are you from the radio team? Thank goodness.",
+  "voice": "moser",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.6,
+   "same": 0.76
+  },
+  "heard": "Are you from the radio team? Thank goodness."
+ },
+ "moser-1": {
+  "text": "My father needs his insulin, and I can't get hold of anyone.",
+  "spoken": "My father needs his insulin, and I can't get hold of anyone.",
+  "voice": "moser",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.007,
+  "timbre": {
+   "woman": 0.51,
+   "same": 0.82
+  },
+  "heard": "My father needs his insulin and I can't get hold of anyone."
+ },
+ "moserMore-0": {
+  "text": "What else do you need to know?",
+  "spoken": "What else do you need to know?",
+  "voice": "moser",
+  "seed": 1,
+  "pitch": 308,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.51,
+   "same": 0.68
+  },
+  "heard": "What else do you need to know?"
+ },
+ "dispatchInsulin-0": {
+  "text": "Radio Bridge 7, we have decided: an ambulance is going out, and the crew will get the insulin.",
+  "spoken": "Radio Bridge 7, we have decided: an ambulance is going out, and the crew will get the insulin.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.947,
+  "timbre": {
+   "woman": -1.06,
+   "same": 0.88
+  },
+  "heard": "Radio Bridge 7, we have decided, an ambulance is going out, and the crew will get the insulin."
+ },
+ "dispatchInsulin-1": {
+  "text": "It will pick up Frau Moser at the Leuchtturm and take her to her father. Please let her know.",
+  "spoken": "It will pick up Frau Moser at the Loychtturm and take her to her father. Please let her know.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 99,
+  "low": 0.846,
+  "timbre": {
+   "woman": -1.15,
+   "same": 0.76
+  },
+  "heard": "It will pick up Frau Moser at the Leutterm and take her to her father. Please let her know."
+ },
+ "dispatchBlankets-0": {
+  "text": "The blankets are sorted. Twenty are going to Leuchtturm Mitte with the next vehicle.",
+  "spoken": "The blankets are sorted. Twenty are going to Loychtturm Mitte with the next vehicle.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 101,
+  "low": 0.923,
+  "timbre": {
+   "woman": -1.2,
+   "same": 0.81
+  },
+  "heard": "The blankets are sorted. Twenty are going to Leuchtturm Mitte with the next vehicle."
+ },
+ "dispatchLift-0": {
+  "text": "The fire brigade is on its way to the Sonnwendhof.",
+  "spoken": "The fire brigade is on its way to the Sonnwendhof.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 114,
+  "low": 0.944,
+  "timbre": {
+   "woman": -1.16,
+   "same": 0.81
+  },
+  "heard": "The fire brigade is on its way to the Sunwindhof."
+ },
+ "dispatchLift-1": {
+  "text": "Please tell Herr Petek not to try anything with the lift himself. Just keep talking to the people inside.",
+  "spoken": "Please tell Herr Petek not to try anything with the lift himself. Just keep talking to the people inside.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.784,
+  "timbre": {
+   "woman": -1.22,
+   "same": 0.83
+  },
+  "heard": "Please tell Herr Pettig not to try anything with the lift himself. Just keep talking to the people inside."
+ },
+ "beds-0": {
+  "text": "Ten camp beds in Hochau, I've noted that. We can use those tonight. Thank you!",
+  "spoken": "Ten camp beds in Hochau, I've noted that. We can use those tonight. Thank you!",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 99,
+  "low": 1.0,
+  "timbre": {
+   "woman": -1.14,
+   "same": 0.84
+  },
+  "heard": "Ten camp beds in Hochao, I've noted that. We can use those tonight. Thank you."
+ },
+ "chatMoser-0": {
+  "text": "Have you heard anything yet? I'll wait here, I'm not going anywhere.",
+  "spoken": "Have you heard anything yet? I'll wait here, I'm not going anywhere.",
+  "voice": "moser",
+  "seed": 1,
+  "pitch": 250,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.68,
+   "same": 0.71
+  },
+  "heard": "Have you heard anything yet? I'll wait here. I'm not going anywhere."
+ },
+ "chatMoserSoon-0": {
+  "text": "They're sending someone? Oh, that's such a weight off my mind.",
+  "spoken": "They're sending someone? Oh, that's such a weight off my mind.",
+  "voice": "moser",
+  "seed": 1,
+  "pitch": 302,
+  "low": 0.008,
+  "timbre": {
+   "woman": 0.58,
+   "same": 0.76
+  },
+  "heard": "They're sending someone. Oh, that's such a weight off my mind."
+ },
+ "oxygen-0": {
+  "text": "Good evening. Are you from the radio team? I've walked the whole way.",
+  "spoken": "Good evening. Are you from the radio team? I've walked the whole way.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.733,
+  "timbre": {
+   "woman": -0.8,
+   "same": 0.76
+  },
+  "heard": "Good evening. Are you from the radio team? I've walked the whole way."
+ },
+ "oxygen-1": {
+  "text": "My wife needs oxygen from a machine. And the machine needs electricity.",
+  "spoken": "My wife needs oxygen from a machine. And the machine needs electricity.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 121,
+  "low": 0.746,
+  "timbre": {
+   "woman": -0.77,
+   "same": 0.82
+  },
+  "heard": "My wife needs oxygen from a machine, and the machine needs electricity."
+ },
+ "oxygenMore-0": {
+  "text": "Just ask. I have it all in my head.",
+  "spoken": "Just ask. I have it all in my head.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 140,
+  "low": 0.381,
+  "timbre": {
+   "woman": -0.83,
+   "same": 0.55
+  },
+  "heard": "Just ask. I have it all in my head."
+ },
+ "chatOxygen-0": {
+  "text": "I'll stay here by the door. My sister-in-law is sitting with her.",
+  "spoken": "I'll stay here by the door. My sister-in-law is sitting with her.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 95,
+  "low": 0.944,
+  "timbre": {
+   "woman": -1.05,
+   "same": 0.7
+  },
+  "heard": "I'll stay here by the door. My sister-in-law is sitting with her."
+ },
+ "chatOxygenSoon-0": {
+  "text": "They're really coming? Then I can breathe again. And so can she.",
+  "spoken": "They're really coming? Then I can breathe again. And so can she.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 135,
+  "low": 0.5,
+  "timbre": {
+   "woman": -0.87,
+   "same": 0.82
+  },
+  "heard": "They're really coming? Then I can breathe again. And so can she."
+ },
+ "dispatchOxygen-0": {
+  "text": "Radio Bridge 7, we have decided: an ambulance is going out, and it's bringing the oxygen.",
+  "spoken": "Radio Bridge 7, we have decided: an ambulance is going out, and it's bringing the oxygen.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 95,
+  "low": 1.0,
+  "timbre": {
+   "woman": -1.03,
+   "same": 0.87
+  },
+  "heard": "Radio Bridge 7, we have decided. An ambulance is going out and it's bringing the oxygen."
+ },
+ "dispatchOxygen-1": {
+  "text": "It will pick up Herr Wallner at the Leuchtturm and take him home. Please let him know. And: no candles anywhere near the oxygen.",
+  "spoken": "It will pick up Herr Wallner at the Loychtturm and take him home. Please let him know. And: no candles anywhere near the oxygen.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 117,
+  "low": 0.868,
+  "timbre": {
+   "woman": -1.17,
+   "same": 0.85
+  },
+  "heard": "It will pick up Herr Walner at the loiterum and take him home. Please let him know. And no candles anywhere near the oxygen."
+ },
+ "dispatchMissing-0": {
+  "text": "Radio Bridge 7, we have decided: the police are searching, and the fire brigade is lighting up the paths.",
+  "spoken": "Radio Bridge 7, we have decided: the police are searching, and the fire brigade is lighting up the paths.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 95,
+  "low": 0.98,
+  "timbre": {
+   "woman": -1.19,
+   "same": 0.87
+  },
+  "heard": "Radio Bridge 7, we have decided. The police are searching and the fire brigade is lighting up the paths."
+ },
+ "dispatchMissing-1": {
+  "text": "Please ask Frau Kern to stay at the Leuchtturm so that we can reach her. And somebody should wait at home, in case her mother comes back by herself. We'll be in touch.",
+  "spoken": "Please ask Frau Kern to stay at the Loychtturm so that we can reach her. And somebody should wait at home, in case her mother comes back by herself. We'll be in touch.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 102,
+  "low": 0.909,
+  "timbre": {
+   "woman": -1.1,
+   "same": 0.86
+  },
+  "heard": "Please ask Frau Kern to stay at the Leutterm so that we can reach her. And somebody should wait at home in case her mother comes back by herself. We'll be in touch."
+ },
+ "dispatchCarehome-0": {
+  "text": "The diesel is sorted. The fire brigade is taking the cans to the Lindenhof.",
+  "spoken": "The diesel is sorted. The fire brigade is taking the cans to the Lindenhof.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 101,
+  "low": 1.0,
+  "timbre": {
+   "woman": -1.16,
+   "same": 0.87
+  },
+  "heard": "The diesel is sorted. The fire brigade is taking the cans to the Lindenhof."
+ },
+ "dispatchMedicine-0": {
+  "text": "A vehicle will collect the cool boxes from Leuchtturm Mitte and take them to the hospital.",
+  "spoken": "A vehicle will collect the cool boxes from Loychtturm Mitte and take them to the hospital.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 103,
+  "low": 0.879,
+  "timbre": {
+   "woman": -1.15,
+   "same": 0.87
+  },
+  "heard": "A vehicle will collect the cool boxes from Leuchtturm Mitte and take them to the hospital."
+ },
+ "dispatchBus-0": {
+  "text": "The fire brigade is going to Kogelstraße with a chainsaw to fetch the people.",
+  "spoken": "The fire brigade is going to Kogelstraße with a chainsaw to fetch the people.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 115,
+  "low": 0.821,
+  "timbre": {
+   "woman": -1.04,
+   "same": 0.83
+  },
+  "heard": "The fire brigade is going to Kogelstrasse with a chainsaw to fetch the people."
+ },
+ "dispatchBus-1": {
+  "text": "Please tell the driver: everyone should stay in the bus until the fire brigade gets there.",
+  "spoken": "Please tell the driver: everyone should stay in the bus until the fire brigade gets there.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 114,
+  "low": 0.663,
+  "timbre": {
+   "woman": -1.22,
+   "same": 0.84
+  },
+  "heard": "Please tell the driver, everyone should stay in the bus until the fire brigade gets there."
+ },
+ "dispatchFarm-0": {
+  "text": "A neighbouring farm is lending its generator, and the fire brigade is taking it to the Kogelhof. The tractor drives it, then the milking machine will run.",
+  "spoken": "A neighbouring farm is lending its generator, and the fire brigade is taking it to the Kogelhof. The tractor drives it, then the milking machine will run.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 103,
+  "low": 0.974,
+  "timbre": {
+   "woman": -1.18,
+   "same": 0.88
+  },
+  "heard": "A neighboring farm is lending its generator, and the fire brigade is taking it to the Kogelhof. The tractor drives it, then the milking machine will run."
+ },
+ "dispatchFarm-1": {
+  "text": "Please tell Herr Lackner: first throw the changeover switch for emergency power, and only then plug in. If he hasn't got one, he should wait for the electrician.",
+  "spoken": "Please tell Herr Lackner: first throw the changeover switch for emergency power, and only then plug in. If he hasn't got one, he should wait for the electrician.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 127,
+  "low": 0.676,
+  "timbre": {
+   "woman": -1.2,
+   "same": 0.86
+  },
+  "heard": "Please tell Herr Lackner, first throw the changeover switch for emergency power, and only then plug in. If he hasn't got one, he should wait for the electrician."
+ },
+ "arriveInsulin-0": {
+  "text": "The ambulance is here! They're getting the insulin, and I can go with them right away.",
+  "spoken": "The ambulance is here! They're getting the insulin, and I can go with them right away.",
+  "voice": "moser",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.56,
+   "same": 0.72
+  },
+  "heard": "The ambulance is here, they're getting the insulin and I can go with them right away."
+ },
+ "arriveInsulin-1": {
+  "text": "Dad will be so surprised. Thank you. Really.",
+  "spoken": "Dad will be so surprised. Thank you. Really.",
+  "voice": "moser",
+  "seed": 1,
+  "pitch": 211,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.45,
+   "same": 0.73
+  },
+  "heard": "Dad will be so surprised. Thank you. Really."
+ },
+ "arriveOxygen-0": {
+  "text": "Here they are! And they've got the bottles with them.",
+  "spoken": "Here they are! And they've got the bottles with them.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 122,
+  "low": 0.612,
+  "timbre": {
+   "woman": -0.91,
+   "same": 0.71
+  },
+  "heard": "Here they are, and they've got the bottles with them."
+ },
+ "arriveOxygen-1": {
+  "text": "Now I'm going home to my Traudl. Thank you. I won't forget this.",
+  "spoken": "Now I'm going home to my Trowdle. Thank you. I won't forget this.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 103,
+  "low": 0.827,
+  "timbre": {
+   "woman": -0.92,
+   "same": 0.69
+  },
+  "heard": "Now I'm going home to my Troutle, thank you. I won't forget this."
+ },
+ "insulin-who-0": {
+  "text": "It's for my father. Karl Moser, he's seventy-eight.",
+  "spoken": "It's for my father. Karl Moser, he's seventy-eight.",
+  "voice": "moser",
+  "seed": 1,
+  "pitch": 242,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.72,
+   "same": 0.76
+  },
+  "heard": "It's for my father, Carl Moser. He's 78."
+ },
+ "insulin-who-1": {
+  "text": "He's waiting at home. The neighbour is sitting with him.",
+  "spoken": "He's waiting at home. The neighbour is sitting with him.",
+  "voice": "moser",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.55,
+   "same": 0.76
+  },
+  "heard": "He's waiting at home. The neighbor is sitting with him."
+ },
+ "insulin-what-0": {
+  "text": "Insulin, one pack. I've brought the empty box, it has the name on it.",
+  "spoken": "Insulin, one pack. I've brought the empty box, it has the name on it.",
+  "voice": "moser",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.008,
+  "timbre": {
+   "woman": 0.71,
+   "same": 0.8
+  },
+  "heard": "Insulin one pack, I've brought the empty box, it has the name on it."
+ },
+ "insulin-what-1": {
+  "text": "The chemist's is shut, and the phones don't work.",
+  "spoken": "The chemist's is shut, and the phones don't work.",
+  "voice": "moser",
+  "seed": 2,
+  "pitch": 286,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.39,
+   "same": 0.76
+  },
+  "heard": "The chemist's is shut and the phones don't work."
+ },
+ "insulin-where-0": {
+  "text": "Nebelgasse 14, on the ground floor.",
+  "spoken": "Nebel Gassa 14, on the ground floor.",
+  "voice": "moser",
+  "seed": 1,
+  "pitch": 246,
+  "low": 0.01,
+  "timbre": {
+   "woman": 0.89,
+   "same": 0.79
+  },
+  "heard": "Nebulgasa 14 on the ground floor."
+ },
+ "insulin-where-1": {
+  "text": "I've got the key with me. I'll go along if somebody can take me.",
+  "spoken": "I've got the key with me. I'll go along if somebody can take me.",
+  "voice": "moser",
+  "seed": 1,
+  "pitch": 239,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.63,
+   "same": 0.78
+  },
+  "heard": "I've got the key with me. I'll go along if somebody can take me."
+ },
+ "insulin-urgency-0": {
+  "text": "This evening. It can't wait until tomorrow.",
+  "spoken": "This evening. It can't wait until tomorrow.",
+  "voice": "moser",
+  "seed": 1,
+  "pitch": 216,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.43,
+   "same": 0.73
+  },
+  "heard": "This evening, it can't wait until tomorrow."
+ },
+ "insulin-urgency-1": {
+  "text": "He says he's fine. He always says that, even when he isn't.",
+  "spoken": "He says he's fine. He always says that, even when he isn't.",
+  "voice": "moser",
+  "seed": 1,
+  "pitch": 219,
+  "low": 0.009,
+  "timbre": {
+   "woman": 0.63,
+   "same": 0.73
+  },
+  "heard": "He says he's fine. He always says that, even when he isn't."
+ },
+ "oxygen-who-0": {
+  "text": "It's for my wife. Traudl Wallner, she's seventy-four.",
+  "spoken": "It's for my wife. Trowdle Wallner, she's seventy-four.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 138,
+  "low": 0.424,
+  "timbre": {
+   "woman": -0.99,
+   "same": 0.76
+  },
+  "heard": "It's for my wife, Troutel Wallner. She's 74."
+ },
+ "oxygen-what-0": {
+  "text": "Oxygen in bottles. We have one spare bottle, she's on that now.",
+  "spoken": "Oxygen in bottles. We have one spare bottle, she's on that now.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 128,
+  "low": 0.546,
+  "timbre": {
+   "woman": -0.83,
+   "same": 0.77
+  },
+  "heard": "Oxygen in bottles? We have one spare bottle. She's on that now."
+ },
+ "oxygen-count-0": {
+  "text": "Two bottles. The supplier always brings them, but I can't get hold of him.",
+  "spoken": "Two bottles. The supplier always brings them, but I can't get hold of him.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.604,
+  "timbre": {
+   "woman": -0.99,
+   "same": 0.77
+  },
+  "heard": "Two bottles. The supplier always brings them, but I can't get hold of him."
+ },
+ "oxygen-where-0": {
+  "text": "Ahornweg 6, right by the garden gate.",
+  "spoken": "Ahornweg 6, right by the garden gate.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 118,
+  "low": 0.827,
+  "timbre": {
+   "woman": -0.96,
+   "same": 0.78
+  },
+  "heard": "A Hornweg Six, right by the garden gate."
+ },
+ "oxygen-urgency-0": {
+  "text": "As soon as you can. The bottle won't last until morning.",
+  "spoken": "As soon as you can. The bottle won't last until morning.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 126,
+  "low": 0.6,
+  "timbre": {
+   "woman": -0.9,
+   "same": 0.74
+  },
+  "heard": "As soon as you can. The bottle won't last until morning."
+ },
+ "leitstelle-ham-0": {
+  "text": "OE0KTF, this is OE0XLS.",
+  "spoken": "Oscar Echo Zero, Kilo, Tango, Foxtrot, this is Oscar Echo Zero, X-ray, Lima, Sierra.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 107,
+  "low": 0.971,
+  "timbre": {
+   "woman": -1.2,
+   "same": 0.84
+  },
+  "heard": "Oscar Echo Zero, Kilo, Tango, Foxtrot. This is Oscar Echo Zero, X-Ray, Lima, Sierra."
+ },
+ "leitstelle-ham-1": {
+  "text": "You're five nine.",
+  "spoken": "You're five nine.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 86,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.99,
+   "same": 0.71
+  },
+  "heard": "You're 5'9\"."
+ },
+ "leitstelle-ham-2": {
+  "text": "You're five seven.",
+  "spoken": "You're five seven.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 101,
+  "low": 1.0,
+  "timbre": {
+   "woman": -1.02,
+   "same": 0.71
+  },
+  "heard": "You're 5'7\"."
+ },
+ "leitstelle-ham-3": {
+  "text": "You're only four three.",
+  "spoken": "You're only four three.",
+  "voice": "leitstelle",
+  "seed": 2,
+  "pitch": 105,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.77,
+   "same": 0.65
+  },
+  "heard": "You're only 4'3\"."
+ },
+ "leitstelle-ham-4": {
+  "text": "73, OE0XLS, out.",
+  "spoken": "seventy-three, Oscar Echo Zero, X-ray, Lima, Sierra, out.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 106,
+  "low": 1.0,
+  "timbre": {
+   "woman": -1.05,
+   "same": 0.8
+  },
+  "heard": "73, Oscar Echo Zero, X-Ray, Lima, Sierra, out."
+ },
+ "leitstelle-0": {
+  "text": "This is dispatch. Go ahead with your message, over.",
+  "spoken": "This is dispatch. Go ahead with your message, over.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 116,
+  "low": 0.841,
+  "timbre": {
+   "woman": -1.1,
+   "same": 0.9
+  },
+  "heard": "This is Dispatch. Go ahead with your message over."
+ },
+ "leitstelle-1": {
+  "text": "We're still missing something.",
+  "spoken": "We're still missing something.",
+  "voice": "leitstelle",
+  "seed": 3,
+  "pitch": 105,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.97,
+   "same": 0.74
+  },
+  "heard": "We're still missing something."
+ },
+ "leitstelle-2": {
+  "text": "That isn't clear to us yet, please check it.",
+  "spoken": "That isn't clear to us yet, please check it.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 99,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.9,
+   "same": 0.78
+  },
+  "heard": "That isn't clear to us yet. Please check it."
+ },
+ "leitstelle-3": {
+  "text": "We hear you loud and clear, over.",
+  "spoken": "We hear you loud and clear, over.",
+  "voice": "leitstelle",
+  "seed": 2,
+  "pitch": 109,
+  "low": 1.0,
+  "timbre": {
+   "woman": -1.06,
+   "same": 0.63
+  },
+  "heard": "We hear you loud and clear. Over."
+ },
+ "leitstelle-4": {
+  "text": "You're very weak here, over.",
+  "spoken": "You're very weak here, over.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 114,
+  "low": 0.787,
+  "timbre": {
+   "woman": -0.67,
+   "same": 0.44
+  },
+  "heard": "You're very weak here, over."
+ },
+ "leitstelle-who": {
+  "text": "Who needs the help?",
+  "spoken": "Who needs the help?",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 133,
+  "low": 0.568,
+  "timbre": {
+   "woman": -1.04,
+   "same": 0.72
+  },
+  "heard": "Who needs the help?"
+ },
+ "leitstelle-what": {
+  "text": "What exactly do they need?",
+  "spoken": "What exactly do they need?",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.759,
+  "timbre": {
+   "woman": -1.03,
+   "same": 0.75
+  },
+  "heard": "What exactly do they need?"
+ },
+ "leitstelle-where": {
+  "text": "Where exactly?",
+  "spoken": "Where exactly?",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 121,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.75,
+   "same": 0.63
+  },
+  "heard": "Where exactly?"
+ },
+ "leitstelle-count": {
+  "text": "How many?",
+  "spoken": "How many?",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.667,
+  "timbre": {
+   "woman": -0.62,
+   "same": 0.59
+  },
+  "heard": "How many?"
+ },
+ "leitstelle-urgency": {
+  "text": "How urgent is it?",
+  "spoken": "How urgent is it?",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 123,
+  "low": 0.571,
+  "timbre": {
+   "woman": -1.12,
+   "same": 0.7
+  },
+  "heard": "How urgent is it?"
+ },
+ "dispatchBlankets-0-mild": {
+  "text": "The drinking water is sorted. Twenty crates are going to Leuchtturm Mitte with the next vehicle.",
+  "spoken": "The drinking water is sorted. Twenty crates are going to Loychtturm Mitte with the next vehicle.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.814,
+  "timbre": {
+   "woman": -1.08,
+   "same": 0.85
+  },
+  "heard": "The drinking water is sorted. Twenty crates are going to Leuchtturm Mieti with the next vehicle."
+ },
+ "insulin-urgency-0-mild": {
+  "text": "As soon as possible. It can't wait until tomorrow.",
+  "spoken": "As soon as possible. It can't wait until tomorrow.",
+  "voice": "moser",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.64,
+   "same": 0.77
+  },
+  "heard": "As soon as possible. It can't wait until tomorrow."
+ },
+ "dispatchBlankets-0-v1": {
+  "text": "The blankets are sorted. Fifteen are going to Leuchtturm Mitte with the next vehicle.",
+  "spoken": "The blankets are sorted. Fifteen are going to Loychtturm Mitte with the next vehicle.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 100,
+  "low": 0.844,
+  "timbre": {
+   "woman": -1.11,
+   "same": 0.83
+  },
+  "heard": "The blankets are sorted. Fifteen are going to Leuchtturm Mitty with the next vehicle."
+ },
+ "insulin-where-0-v1": {
+  "text": "Nebelgasse 41, on the ground floor.",
+  "spoken": "Nebel Gassa 41, on the ground floor.",
+  "voice": "moser",
+  "seed": 1,
+  "pitch": 258,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.44,
+   "same": 0.67
+  },
+  "heard": "Nebel Gasa 41 on the ground floor."
+ },
+ "oxygen-count-0-v1": {
+  "text": "Three bottles. The supplier always brings them, but I can't get hold of him.",
+  "spoken": "Three bottles. The supplier always brings them, but I can't get hold of him.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 114,
+  "low": 0.659,
+  "timbre": {
+   "woman": -1.04,
+   "same": 0.77
+  },
+  "heard": "Three bottles. The supplier always brings them, but I can't get hold of him."
+ },
+ "oxygen-where-0-v1": {
+  "text": "Ahornweg 9, right by the garden gate.",
+  "spoken": "Ahornweg 9, right by the garden gate.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 113,
+  "low": 0.737,
+  "timbre": {
+   "woman": -0.88,
+   "same": 0.74
+  },
+  "heard": "A Hornweg 9 right by the garden gate."
+ }
+}
