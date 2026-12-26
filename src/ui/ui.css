@@ -388,6 +388,7 @@
   .cq-ui .modes .group p { margin-bottom: 4px; line-height: 14px; } .cq-ui .modes button { min-height: 44px; padding: 3px 2px; line-height: 1.15; } .cq-ui .radio-text { font-size: 15px; line-height: 1.3; } .cq-ui .messages button { min-height: 40px; padding: 4px 12px; } .cq-ui .messages span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cq-ui .radio .display { padding: 7px 11px; } .cq-ui .meter { line-height: 16px; }
   .cq-ui .bars { gap: 2px; height: 14px; } .cq-ui .bars i { width: 5px; }
   .cq-ui .radio-text { min-height: 0; margin-top: 4px; }
+  .cq-ui .radio-body { gap: 6px; flex: 1; align-content: start; } /* the talk key keeps its place */ .cq-ui .modes small { font-size: 12px; } .cq-ui .radio.contact .group p span { display: none; } /* two or three lines of text, and the message stays whole */
   .cq-ui .ptt { min-height: 50px !important; }
   .cq-ui.radio-open :is(.action, .prompt) { display: none !important; }
   .cq-ui.radio-open .toasts { left: calc((100% - 340px) / 2); width: calc(100% - 380px); }
@@ -397,8 +398,8 @@
   .cq-ui .reading .radio-text { margin: 0; }
   .cq-ui .reading .radio-body { gap: 4px; }
   .cq-ui .readback table { font-size: 14px; line-height: 1.2; }
-  .cq-ui .readback :is(th, td) { padding: 4px 8px 4px 0; }
-  .cq-ui .readback thead th:first-child { width: 88px; }
+  .cq-ui .readback :is(th, td) { padding: 2px 8px 2px 0; }
+  .cq-ui .readback thead th:first-child { width: 94px; }
   .cq-ui .skip { min-height: 44px; }
   .cq-ui .answer { margin-top: 0; padding: 4px 0; position: sticky; bottom: -2px; background: var(--panel); }
   .cq-ui aside { position: sticky; top: 0; }
