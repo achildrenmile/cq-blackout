@@ -51,7 +51,7 @@ Ambulance, fire engine and passenger car are built in code (`src/people/vehicle-
 
 ## Clothing, helpers and yard
 
-All built in code: vests, caps, glasses, beards and winter jackets (`src/people/looks.js`), rounds (`src/people/patrol.js`), tent, benches, leads and signs (`src/world/site.js`, `src/world/gensets.js`), the radio in the hand (`src/world/hand.js`). "HELFER" and "FUNK" name no organisation. The beard texture is derived at run time from the `man3` avatar.
+All built in code: vests, caps, glasses, beards and winter jackets (`src/people/looks.js`), rounds (`src/people/patrol.js`), tent, benches, leads and signs (`src/world/site.js`, `src/world/gensets.js`), the radio in the hand (`src/world/hand.js`). "HELFER", "FUNK" and "ERSTE HILFE" name no organisation, and nobody wears an emblem. The farm, its tractor and the painted cows (`src/world/farm.js`) are built in code too. The beard texture is derived at run time from the `man3` avatar.
 
 - Klagenfurt has "Leuchttürme" at fire stations for emergency calls in a blackout: https://www.klagenfurt.at/fileadmin/user_upload/Stadt_Klagenfurt/01-StadtSERVICE/Sicherheit/Zivil-___Katastrophenschutz/2026-Infoblatt_Blackout_Barrierefrei.pdf. "Leuchtturm Mitte" and its building are invented.
 - Callsigns: the digit after OE stands for the state, 1 to 9 (Amateurfunkverordnung, https://gesetzefinden.at/bundesrecht/verordnungen/afv); OE0 has only been used for special events (https://www.qsl.net/oe4whg). The X after the digit for relays, beacons and club stations: BGBl. II 390/2008, https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2008_II_390/BGBLA_2008_II_390.pdf. None of the callsigns in the game was found in a web search on 2026-12-25.
