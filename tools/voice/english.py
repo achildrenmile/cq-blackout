@@ -121,9 +121,9 @@ def speak(o):
         MANIFEST.write_text(json.dumps({l['id']: done[l['id']] for l in all_ if l['id'] in done}, ensure_ascii=False, indent=1) + '\n'); print(f'  {(time.time() - t) / len(group):.1f} s a line, {len(todo)} left', flush=True)
 
 def scale():
-    """As timbre.py --scale, with the English voices. A voice is judged by a line that has not learned from it."""
-    E = {v: speaker.embed(timbre.radio(timbre.load(REF / f'{v}.wav'))) for v in sum(timbre.LEARN.values(), [])}; w, b = timbre.line(E); SCALE.write_text(json.dumps({'from': timbre.LEARN, 'b': round(b, 5), 'w': [round(float(v), 5) for v in w]}) + '\n')
-    for f in sorted(REF.glob('*.wav')): e = speaker.embed(timbre.radio(timbre.load(f))); print(f'{f.stem:11}{VOICES[f.stem]["sex"]} {timbre.woman(e, timbre.line(E, f.stem)):5.2f}')
+    """As timbre.py --scale, with all English voices. A voice is judged by a line that has not learned from it."""
+    timbre.LEARN = {g: [v for v in VOICES if VOICES[v]['sex'] == g] for g in 'fm'}; E = {v: speaker.embed(timbre.radio(timbre.load(REF / f'{v}.wav'))) for v in VOICES}; w, b = timbre.line(E); SCALE.write_text(json.dumps({'from': timbre.LEARN, 'b': round(b, 5), 'w': [round(float(v), 5) for v in w]}) + '\n')
+    for v, e in E.items(): print(f'{v:11}{VOICES[v]["sex"]} {timbre.woman(e, timbre.line(E, v)):5.2f}')
 
 def check():
     m = json.loads(MANIFEST.read_text()); all_ = lines(); heard = transcribe([OUT / f"{l['id']}.mp3" for l in all_]); rows = {}

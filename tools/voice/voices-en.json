@@ -10,132 +10,154 @@
   "sex": "f",
   "seen": "older woman with headscarf (resident)",
   "made": "Female voice. A woman of about fifty, clear feminine voice in a medium to high register, worried, close to tears, polite. No rasp. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "Are you from the radio team? Thank goodness. My father needs his insulin, and I can't get hold of anyone. Please help us."
+  "text": "Are you from the radio team? Thank goodness. My father needs his insulin, and I can't get hold of anyone. Please help us.",
+  "seed": 3
  },
  "mitzi": {
   "sex": "f",
   "seen": "woman at the tea counter (woman1)",
-  "made": "Female voice. A cheerful woman of about fifty, bright, warm, high feminine voice, brisk and kind. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "There you go, take this. Careful, it's hot. There's soup as well, plenty for everyone, the kettle's on the gas."
+  "made": "Female voice. A cheerful woman of about fifty, bright, warm feminine voice in a medium register, brisk and kind. Native speaker, standard southern British English, clear pronunciation.",
+  "text": "There you go, take this. Careful, it's hot. There's soup as well, plenty for everyone, the kettle's on the gas.",
+  "seed": 3
  },
  "seewalden": {
   "sex": "f",
   "seen": "never seen, radio only",
   "made": "Female voice. A woman of about forty, clear, calm feminine voice in a medium to high register, friendly and matter-of-fact. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "All quiet here, and the water is running. We can hear you well. If you need anything at all, just call us. Over."
+  "text": "All quiet here, and the water is running. We can hear you well. If you need anything at all, just call us. Over.",
+  "seed": 1
  },
  "hamburg": {
   "sex": "f",
   "seen": "never seen, radio only",
-  "made": "Female voice. A young woman of about twenty-eight, bright, friendly, high feminine voice, confident. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "Good evening from Hamburg! The lights are on here. We can hear you nicely, and I'll gladly pass your messages on."
+  "made": "Female voice. A young woman of about twenty-eight, friendly, clear feminine voice in a medium register, confident and relaxed. Native speaker, standard southern British English, clear pronunciation.",
+  "text": "Good evening from Hamburg! The lights are on here. We can hear you nicely, and I'll gladly pass your messages on.",
+  "seed": 3
  },
  "neighbour1": {
   "sex": "f",
   "seen": "neighbour in the street (woman2), and behind a door",
-  "made": "Female voice. A woman of about thirty-five, light, clear feminine voice, a little anxious, then relieved. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "Hello? Do you know what's going on? It's pitch dark at our place. I've got two candles left, and that's all."
+  "made": "Female voice. A woman of about thirty-five, light, clear feminine voice in a medium register, a little anxious. Native speaker, standard southern British English, clear pronunciation.",
+  "text": "Hello? Do you know what's going on? It's pitch dark at our place. I've got two candles left, and that's all.",
+  "seed": 1
  },
  "neighbour4": {
   "sex": "f",
   "seen": "mother of the girl with the torch (woman1), and behind a door",
   "made": "Female voice. A woman of about thirty, soft, high, clear feminine voice, tender. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "We're all fine here, thank you. The little one is asleep already. She's been flashing her torch into the night all evening."
+  "text": "We're all fine here, thank you. The little one is asleep already. She's been flashing her torch into the night all evening.",
+  "seed": 3
  },
  "jakob": {
   "sex": "m",
   "seen": "helper at the front desk (helper)",
   "made": "Male voice. A man of about fifty, deep, warm, calm masculine baritone, good-natured, dry humour. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "We've got something for dispatch as well. A few families are staying with us overnight, and we could do with some blankets here."
+  "text": "We've got something for dispatch as well. A few families are staying with us overnight, and we could do with some blankets here.",
+  "seed": 1
  },
  "leitstelle": {
   "sex": "m",
   "seen": "never seen, radio only",
   "made": "Male voice. A man of about forty-five, low, firm masculine voice, calm, precise, professional and friendly. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "This is dispatch. Go ahead with your message, over. We have decided: an ambulance is going out right now. Please stay on the radio."
+  "text": "This is dispatch. Go ahead with your message, over. We have decided: an ambulance is going out right now. Please stay on the radio.",
+  "seed": 3
  },
  "petek": {
   "sex": "m",
   "seen": "man at the lift in the closing scene",
   "made": "Male voice. An elderly man of about seventy, low masculine voice, slightly weathered, polite, unsure of the radio. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "Hello? Is anyone there? This is my granddaughter's radio. The lift is stuck, and there are three people inside. Please come."
+  "text": "Hello? Is anyone there? This is my granddaughter's radio. The lift is stuck, and there are three people inside. Please come.",
+  "seed": 2
  },
  "reiter": {
   "sex": "m",
   "seen": "father in the warm room",
   "made": "Male voice. A man of about thirty-eight, soft low masculine voice, relaxed and grateful. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "We're warm and dry here, that's what matters. The children think it's an adventure. Thank you for everything you're doing."
+  "text": "We're warm and dry here, that's what matters. The children think it's an adventure. Thank you for everything you're doing.",
+  "seed": 1
  },
  "hochau": {
   "sex": "m",
   "seen": "never seen, radio only",
   "made": "Male voice. A man of about thirty-five, clear masculine voice in a medium to low register, brisk and helpful. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "I read you loud and clear. We have ten camp beds to spare. Please tell dispatch about it. Over."
+  "text": "I read you loud and clear. We have ten camp beds to spare. Please tell dispatch about it. Over.",
+  "seed": 1
  },
  "wien": {
   "sex": "m",
   "seen": "never seen, radio only",
   "made": "Male voice. A man of about sixty, deep masculine voice, unhurried, tired but kind. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "It's dark here too. The grid is only now being built up again, bit by bit, and that takes time. Hang in there. Over."
+  "text": "It's dark here too. The grid is only now being built up again, bit by bit, and that takes time. Hang in there. Over.",
+  "seed": 3
  },
  "neighbour2": {
   "sex": "m",
   "seen": "man with the lantern (man2), behind a door, and the announcer in the radio",
   "made": "Male voice. A man of about fifty-five, deep, friendly masculine voice, steady. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "This is the emergency broadcast. The power is out in large parts of the country. Please look in on your neighbours."
+  "text": "This is the emergency broadcast. The power is out in large parts of the country. Please look in on your neighbours.",
+  "seed": 3
  },
  "neighbour3": {
   "sex": "m",
   "seen": "man with the battery radio (man3), and behind a door",
   "made": "Male voice. A man of about forty, low masculine voice, cheerful. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "I've got a battery radio here. They say it could take a while. Never mind, we've got tea, and we've got time."
+  "text": "I've got a battery radio here. They say it could take a while. Never mind, we've got tea, and we've got time.",
+  "seed": 3
  },
  "wallner": {
   "sex": "m",
   "seen": "man waiting at the Leuchtturm (man1)",
   "made": "Male voice. An old man of about seventy-six, deep, warm, calm masculine voice, a little out of breath, polite and tired. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "My wife needs oxygen from a machine, and the machine needs electricity. I've walked the whole way here. Can you help us?"
+  "text": "My wife needs oxygen from a machine, and the machine needs electricity. I've walked the whole way here. Can you help us?",
+  "seed": 3
  },
  "kern": {
   "sex": "f",
   "seen": "woman waiting at the Leuchtturm (woman1)",
-  "made": "Female voice. A woman of about forty, high, clear, soft feminine voice, pure tone, frightened and pleading, speaking fast. No rasp. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "Please help me! My mother is gone. When the lights went out, she was still there. And then the front door was open."
+  "made": "Female voice. A woman of about forty, soft, clear feminine alto voice, pure tone, worried but quiet and controlled. No rasp. Native speaker, standard southern British English, clear pronunciation.",
+  "text": "My mother is gone. When the lights went out, she was still there, and then the front door was open. I've looked everywhere in the house.",
+  "seed": 2
  },
  "sommer": {
   "sex": "f",
   "seen": "never seen, radio only (the bus driver)",
   "made": "Female voice. A woman of about thirty-eight, strong, bright, clear feminine voice, pure tone, brisk, dry humour, down to earth. No rasp. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "There you are again! I'm the bus driver. Nobody's hurt, but I'm not letting anyone out in the dark. Please come soon."
+  "text": "There you are again! I'm the bus driver. Nobody's hurt, but I'm not letting anyone out in the dark. Please come soon.",
+  "seed": 1
  },
  "lackner": {
   "sex": "m",
   "seen": "never seen, radio only (the farmer)",
   "made": "Male voice. An older man of about sixty-five, deep, warm, calm old man's voice, strong and steady, masculine. Relaxed, clearly spoken. Native speaker, standard southern British English.",
-  "text": "Good evening. I'm calling from the farm. The milking machine has stopped, and the cows still have to be milked today."
+  "text": "Good evening. I'm calling from the farm. The milking machine has stopped, and the cows still have to be milked today.",
+  "seed": 2
  },
  "air1": {
   "sex": "f",
   "seen": "never seen, radio only (a neighbour on PMR)",
   "made": "Female voice. A woman of about thirty, light, high, clear feminine voice, friendly and quick. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "Hello over there, can you hear me? Have you got any candles left? We've only got one, and it's nearly burnt down."
+  "text": "Hello over there, can you hear me? Have you got any candles left? We've only got one, and it's nearly burnt down.",
+  "seed": 2
  },
  "air2": {
   "sex": "m",
   "seen": "never seen, radio only (the man next door on PMR)",
   "made": "Male voice. A man of about fifty, strong, full, warm masculine baritone, cheerful and helpful. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "Candles? I've got a whole box of them at home. Wait a moment, I'll come over and bring you some right away."
+  "text": "Candles? I've got a whole box of them at home. Wait a moment, I'll come over and bring you some right away.",
+  "seed": 1
  },
  "driver1": {
   "sex": "m",
   "seen": "never seen, radio only (lorry driver on CB)",
   "made": "Male voice. A lorry driver of about forty-five, deep, rough masculine voice, relaxed and good-humoured. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "To everyone on the road: the service station still has hot coffee. They're cooking on gas. Drive carefully, all of you."
+  "text": "To everyone on the road: the service station still has hot coffee. They're cooking on gas. Drive carefully, all of you.",
+  "seed": 1
  },
  "driver2": {
   "sex": "m",
   "seen": "never seen, radio only (second lorry driver on CB)",
   "made": "Male voice. A lorry driver of about sixty, low, slow masculine voice, tired but cheerful. Native speaker, standard southern British English, clear pronunciation.",
-  "text": "Good to know, thanks! I'm parked outside the tunnel, and I'm sleeping in the lorry tonight. I've got a warm blanket."
+  "text": "Good to know, thanks! I'm parked outside the tunnel, and I'm sleeping in the lorry tonight. I've got a warm blanket.",
+  "seed": 1
  }
 }
