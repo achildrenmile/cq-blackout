@@ -4,15 +4,16 @@ import { createBus } from '../src/core/bus.js';
 import { createRng } from '../src/core/rng.js';
 import { createDay1, STATES, HANDLED } from '../src/story/day1.js';
 import { DIALOGS, REQUESTS, FIELDS } from '../src/story/day1-content.js';
+import { CALLS } from '../src/radio/callsigns.js';
 
 const HILL = { x: -1500, z: -900 };
 const HOME = { x: 0, z: 0 };
 const OUT = ['objective', 'dialog', 'dialog:close', 'form:open', 'radio:state', 'log:add', 'log:reset', 'toast', 'end', 'clock', 'help:dispatched', 'help:arrived', 'node:placed', 'closing:start', 'contact'];
 
 /** Fake game: mesh reaches the dispatch centre once the node stands (unless told otherwise). */
-function game({ route, before, operator } = {}) {
+function game({ route, before, operator, by = 'mesh' } = {}) {
   const bus = createBus();
-  const g = { bus, pos: { ...HOME }, node: null, events: [], dialog: null, form: null, radio: null, end: null, routes: 0 };
+  const g = { bus, by, pos: { ...HOME }, node: null, events: [], dialog: null, form: null, radio: null, end: null, routes: 0 };
   for (const type of OUT) bus.on(type, (data) => g.events.push({ type, data }));
   bus.on('dialog', (d) => { g.dialog = d; });
   bus.on('dialog:close', () => { g.dialog = null; });
@@ -38,6 +39,8 @@ function game({ route, before, operator } = {}) {
   g.count = (type) => g.events.filter((e) => e.type === type).length;
   return g;
 }
+/** From the hill everything is spoken, so the dispatch centre reads back. */
+const spoken = { by: 'pmr', route: (mode, n, w) => !!w.node };
 const right = (id) => ({ ...REQUESTS[id].answer });
 const mismatch = (radio) => radio.readback.some((r) => r.sent !== r.heard);
 
@@ -56,7 +59,7 @@ function step(g) {
   else if (was === 'arrival') { g.pos = { ...HOME }; if (!day.told) bus.emit('player:interact', { id: 'moser' }); else { g.wait(4); bus.emit('closing:done', {}); } }
   else if (was === 'return') { g.pos = { ...HOME }; g.wait(7); }
   else {
-    if (was !== 'send1' && g.radio.mode !== 'mesh') bus.emit('radio:mode', { mode: 'mesh' });
+    if (was !== 'send1' && g.radio.mode !== g.by) bus.emit('radio:mode', { mode: g.by });
     g.send(g.radio.current);
     g.wait(1);
   }
@@ -78,7 +81,7 @@ test('whole story: three messages, help arrives three times', () => {
   assert.deepEqual(g.events.filter((e) => e.type === 'help:dispatched').map((e) => e.data.requestId), ['insulin', 'blankets', 'lift']);
   assert.deepEqual(g.events.filter((e) => e.type === 'help:arrived').map((e) => e.data.requestId), ['insulin', 'blankets', 'lift']);
   assert.equal(g.end.stats.delivered, 3);
-  assert.equal(g.end.stats.corrections, 2);
+  assert.equal(g.end.stats.corrections, 0, 'a text needs no read-back'); assert.ok(!g.events.some((e) => e.type === 'radio:state' && e.data.phase === 'readback'));
   assert.match(g.end.time, /^\d\d:\d\d$/);
 });
 
@@ -109,7 +112,7 @@ test('blocked path: noise, no acknowledgement, then advice', () => {
 
 test('path lost before the acknowledgement: not acknowledged, can be repeated', () => {
   let open = true;
-  const g = game({ route: (mode, n, w) => open && mode === 'mesh' && !!w.node });
+  const g = game({ by: 'pmr', route: (mode, n, w) => open && !!w.node });
   g.day.start();
   until(g, () => g.radio.phase === 'readback' && !mismatch(g.radio) && !g.radio.busy);
   open = false;
@@ -130,21 +133,22 @@ test('missing and wrong fields lead to a question, not to a failure', () => {
   until(g, () => g.form?.requestId === 'insulin');
   g.bus.emit('form:submit', { requestId: 'insulin', values: { ...right('insulin'), where: '', who: 'moser' } });
   until(g, () => !!g.form?.question);
-  assert.deepEqual(g.form.problems, ['who', 'where']);
+  assert.deepEqual(g.form.problems, ['where'], 'the dispatch centre asks only for what is missing');
   assert.match(g.form.question, /Wo genau/);
   assert.equal(g.form.facts.length, 4);
   g.bus.emit('form:submit', { requestId: 'insulin', values: { ...right('insulin'), count: 7 } });
   g.send();
-  assert.deepEqual(g.form.problems, ['count']);
+  assert.equal(g.form, null); assert.equal(g.count('help:dispatched'), 0); g.wait(5); assert.equal(g.form, null); until(g, () => !!g.form?.question); // it finds out later, gently
+  assert.deepEqual(g.form.problems, ['count']); assert.match(g.events.filter((e) => e.type === 'toast').at(-1).data.text, /„7“ stimmt nicht/);
   g.bus.emit('form:submit', { requestId: 'insulin', values: undefined });
   g.send();
   assert.equal(g.form.problems.length, FIELDS.length);
   finish(g);
-  assert.equal(g.end.stats.questions, 3);
+  assert.equal(g.end.stats.questions, 2); assert.equal(g.end.stats.returned, 1);
 });
 
 test('wrong readback is not accepted; needless correction only repeats', () => {
-  const g = game();
+  const g = game(spoken);
   g.day.start();
   until(g, () => g.radio.phase === 'readback');
   assert.ok(mismatch(g.radio));
@@ -161,18 +165,27 @@ test('wrong readback is not accepted; needless correction only repeats', () => {
   g.bus.emit('radio:readback', { ok: false });
   g.wait(2);
   assert.ok(!mismatch(g.radio));
-  finish(g);
+  finish(g); assert.equal(g.end.stats.missed, 1); assert.equal(g.end.stats.corrections, 1, 'the one that Gerti found does not count');
+});
+
+test('on voice radio wrong values are read back as they were sent, and can be put right', () => {
+  const g = game(spoken); g.day.start(); until(g, () => g.form?.requestId === 'insulin');
+  g.bus.emit('form:submit', { requestId: 'insulin', values: { ...right('insulin'), where: 'nebelgasse4' } }); until(g, () => g.radio.phase === 'readback');
+  assert.ok(!mismatch(g.radio)); assert.equal(g.radio.readback.find((r) => r.id === 'where').heard, 'Nebelgasse 4');
+  g.bus.emit('radio:readback', { ok: false }); assert.equal(g.form.requestId, 'insulin'); assert.deepEqual(g.form.problems, []); finish(g); assert.equal(g.end.stats.returned, 0);
+});
+
+test('another radio ends the contact', () => {
+  const g = game({ route: () => true, by: 'pmr' }); g.day.start(); until(g, () => g.radio.phase === 'readback');
+  g.bus.emit('radio:mode', { mode: 'cb' }); assert.equal(g.radio.phase, 'idle'); assert.match(g.radio.text, /Kontakt ist zu Ende/); finish(g);
 });
 
 test('urgent message goes first', () => {
   const g = game();
   g.day.start();
-  until(g, () => g.day.state === 'climb');
+  until(g, () => g.dialog?.choices.some((c) => c.id === 'back')); g.bus.emit('dialog:choice', { id: 'back' });
   g.wait(21);
-  assert.equal(g.dialog, null, 'no radio call from the man next door');
-  g.pos = { x: 300, z: 0 };
-  g.wait(4);
-  assert.match(g.dialog.speaker, /Jakob/);
+  assert.equal(g.dialog.speaker, 'Jakob, über Mesh'); assert.ok(g.dialog.silent, 'the first text over the new node');
   until(g, () => g.radio.messages.length === 2 && g.day.state === 'send2');
   g.bus.emit('radio:mode', { mode: 'mesh' });
   g.send('blankets');
@@ -185,7 +198,7 @@ test('no path at all: the mentor relays after three tries', () => {
   const g = game({ route: () => false });
   g.day.start();
   finish(g);
-  assert.ok(g.events.some((e) => e.type === 'dialog' && /Relais/.test(e.data.lines.join())));
+  assert.ok(g.events.some((e) => e.type === 'dialog' && e.data.role === 'relay' && e.data.silent && e.data.speaker === 'Gerti gibt weiter'));
 });
 
 test('path always open: the node still goes up for the others', () => {
@@ -346,7 +359,7 @@ test('objectives: Frau Moser herself is the target, mesh is asked for only until
   until(g, () => g.day.state === 'request');
   assert.deepEqual([last().target.x, last().target.z, last().target.label], [3, 4, 'Frau Moser']);
   until(g, () => g.day.state === 'send2' && !g.dialog && !g.form);
-  assert.match(last().text, /Schalt auf Mesh/);
+  assert.match(last().text, /Nimm das Mesh-Gerät/);
   g.bus.emit('radio:mode', { mode: 'mesh' });
   assert.doesNotMatch(last().text, /Schalt/);
 });
@@ -444,4 +457,29 @@ test('every device has its own battery, older saves share the one they had', () 
   g.bus.emit('radio:mode', { mode: 'pmr' }); assert.ok(g.radio.battery < cb);
   const old = g.day.snapshot(); delete old.cells; old.battery = 61;
   const h = game(); assert.ok(h.day.restore(old)); assert.equal(h.radio.battery, 61); h.bus.emit('radio:mode', { mode: 'mesh' }); assert.equal(h.radio.battery, 61);
+});
+
+/** Everything the dispatch centre says or writes, and how it is shown. */
+const fromCentre = (g) => ({ radio: g.events.filter((e) => e.type === 'radio:state').map((e) => e.data.text), dialogs: g.events.filter((e) => e.type === 'dialog' && ['mesh', 'relay', 'dispatch'].includes(e.data.role)).map((e) => e.data) });
+
+test('over mesh the dispatch centre writes, it is never heard', () => {
+  const g = game(); g.day.start(); finish(g); const { radio, dialogs } = fromCentre(g);
+  assert.equal(dialogs.length, 4); for (const d of dialogs.filter((e) => !e.speaker.startsWith('Jakob'))) assert.ok(d.silent && d.role === 'mesh' && d.speaker === 'Leitstelle, über Mesh', d.speaker);
+  assert.ok(radio.some((t) => /Zugestellt, genau wie geschrieben/.test(t))); assert.ok(!radio.some((t) => /liest zurück|Wir lesen mit/.test(t)));
+  assert.doesNotMatch(JSON.stringify(g.events), /OE0/, 'no callsign without amateur radio');
+});
+
+test('when Gerti passes it on, nobody hears the dispatch centre itself', () => {
+  const g = game({ route: () => false }); g.day.start(); finish(g); const { radio, dialogs } = fromCentre(g);
+  assert.equal(dialogs.length, 3); for (const d of dialogs) { assert.ok(d.silent && d.role === 'relay' && d.speaker === 'Gerti gibt weiter'); for (const l of d.lines) assert.match(l, /^„.+“$/); }
+  assert.ok(radio.some((t) => t.startsWith('Gerti gibt weiter:'))); assert.ok(g.radio.relay);
+});
+
+test('on amateur bands both sides give their callsign, at the start and at the end', () => {
+  const g = game({ operator: 'ham', route: (mode, n, w) => mode === 'vhf' || (mode === 'mesh' && !!w.node) });
+  g.day.start(); until(g, () => g.day.state === 'send1' && !g.dialog); g.bus.emit('radio:mode', { mode: 'vhf' }); until(g, () => g.day.snapshot().req.insulin.status === 'done');
+  const { radio, dialogs } = fromCentre(g), own = CALLS.player, centre = CALLS.leitstelle;
+  assert.ok(radio.some((t) => t.startsWith(`„${centre} von ${own}`))); assert.ok(radio.some((t) => t.startsWith(`„${own} von ${centre}.`)));
+  assert.ok(radio.some((t) => t.includes(`${centre} von ${own}, kommen`))); assert.ok(dialogs[0].lines.at(-1).includes(`73, ${centre}`)); assert.ok(dialogs[0].choices[0].label.endsWith(`73, ${own}.`)); assert.ok(!dialogs[0].silent);
+  for (const mode of ['pmr', 'cb']) { const f = game({ operator: 'ham', route: () => true }); f.day.start(); until(f, () => f.day.state === 'send1' && !f.dialog); f.bus.emit('radio:mode', { mode }); f.events.length = 0; until(f, () => f.day.snapshot().req.insulin.status === 'done'); assert.doesNotMatch(JSON.stringify(f.events), /OE0/, mode); }
 });

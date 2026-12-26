@@ -1,10 +1,11 @@
 // Who you are on the air, and what you carry. Two worlds: licence-free radio for everybody ("Jedermannfunk"), and amateur radio, which needs an exam.
+import { CALLS } from './callsigns.js';
 export const GROUPS = {
   free: { label: 'Jedermannfunk', sub: 'ohne Prüfung', short: 'darf jeder, ohne Prüfung', modes: ['pmr', 'mesh', 'cb'] },
   ham: { label: 'Amateurfunk', sub: 'nur mit Prüfung, Bewilligung und Rufzeichen', short: 'Prüfung, Rufzeichen', modes: ['vhf', 'uhf'], why: 'Amateurfunk geht nur mit Prüfung, Bewilligung und eigenem Rufzeichen.' },
 };
-/** The player's own callsign, only ever shown on the amateur handheld. The one place to put it: set `text` (a callsign that cannot belong to anybody). */
-export const OWN_CALL = { text: null, none: 'OE0…' };
+/** The player's own callsign, only ever shown on the amateur handheld. */
+export const OWN_CALL = { text: CALLS.player };
 /** One device per kind of radio; 2 m and 70 cm share one. `name` stands in the panel, `short` in the status line. */
 export const KIT = {
   pmr: { name: 'PMR-Handfunkgerät', short: 'PMR-Gerät' },

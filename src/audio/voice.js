@@ -21,8 +21,9 @@ export function createVoice(bus, audio, { lines, load = fetchLine }) {
   }
   function stop() { turn++; current = null; audio.hush(); }
 
-  bus.on('dialog:line', ({ text, next = [] }) => {
+  bus.on('dialog:line', ({ text, next = [], silent }) => {
     stop();
+    if (silent) return; // a text message, or Gerti passing on what somebody else has said
     current = byText.get(text) ?? null;
     if (current) speak([current]);
     for (const t of next) if (byText.has(t)) file(byText.get(t).id);
@@ -42,7 +43,7 @@ export function createVoice(bus, audio, { lines, load = fetchLine }) {
   });
   // Voice radio: an answer arrives when the transmission ends.
   bus.on('radio:state', (r) => {
-    const answered = busy && !r.busy && r.mode !== 'mesh';
+    const answered = busy && !r.busy && r.mode !== 'mesh' && !r.relay;
     busy = r.busy;
     if (!answered) return;
     const heard = lines.filter((l) => l.voice === 'leitstelle' && r.text?.includes(l.text)).sort((a, b) => r.text.indexOf(a.text) - r.text.indexOf(b.text));

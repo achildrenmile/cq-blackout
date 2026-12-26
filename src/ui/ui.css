@@ -223,6 +223,7 @@
 .cq-ui .dialog .box > header { padding: 0; min-height: 0; justify-content: flex-start; gap: 10px; }
 .cq-ui .dialog header b { color: var(--accent); }
 .cq-ui .dialog .line { font-size: 18px; margin: 6px 0 14px; min-height: 2.9em; text-wrap: pretty; }
+.cq-ui .dialog[data-role=mesh] .line { width: fit-content; max-width: 88%; min-height: 0; padding: 9px 14px; background: #17605c; color: #f2fbf8; border-radius: 4px 14px 14px 14px; } /* a text message, not a voice */
 .cq-ui .choices { display: grid; gap: 8px; }
 .cq-ui .choices button { display: flex; align-items: center; gap: 10px; text-align: left; line-height: 1.3; }
 .cq-ui .choices .next { justify-self: end; min-width: 130px; justify-content: center; }
@@ -288,6 +289,7 @@
 .cq-ui .figures b { display: block; font: 700 54px/.95 'CQ Schild', system-ui, sans-serif; color: #ffb44a; }
 .cq-ui .figures span { display: block; font-size: 15px; line-height: 1.25; } .cq-ui .figures small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
 .cq-ui .ways { padding: 10px 24px 14px; display: grid; gap: 10px; align-content: start; border-left: 1px solid var(--line); }
+.cq-ui .end .ways { grid-auto-rows: max-content; } .cq-ui .end .ways .learned { margin-top: 4px; }
 .cq-ui .way { text-align: left; font-size: 18px; font-weight: 650; padding: 11px 16px; line-height: 1.25; } .cq-ui .way small { display: block; font-size: 14px; font-weight: 450; opacity: .85; }
 .cq-ui .untried { margin-top: 4px; } .cq-ui .untried dl { margin: 5px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: 15px; line-height: 1.3; } .cq-ui .untried dt { color: #ffcf8a; font-weight: 600; } .cq-ui .untried dd { margin: 0; }
 .cq-ui .ways .small { display: flex; flex-wrap: wrap; gap: 0 18px; } .cq-ui button.link { min-height: 44px; padding: 0; background: none; border: 0; font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }

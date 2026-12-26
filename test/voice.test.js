@@ -99,6 +99,12 @@ test('the dispatch centre asks its questions one after the other on voice radio,
   assert.deepEqual(t.said, ['leitstelle-1 radio', 'leitstelle-where radio', 'leitstelle-count radio']);
 });
 
+test('a text message, and words that Gerti passes on, are not spoken', async () => {
+  const t = setup();
+  t.bus.emit('dialog:line', { ...line('dispatchInsulin-0'), silent: true }); await t.settle(); assert.deepEqual(t.said, []);
+  t.bus.emit('radio:state', { mode: 'pmr', relay: true, busy: true, text: '' }); t.bus.emit('radio:state', { mode: 'pmr', relay: true, busy: false, text: 'Gerti gibt weiter: „Da fehlt uns noch etwas.“' }); await t.settle(); assert.deepEqual(t.said, []);
+});
+
 test('missing files leave the game silent but running', async () => {
   const t = setup(async () => { throw new Error('404'); });
   t.bus.emit('dialog:line', line('intro-0'));

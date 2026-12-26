@@ -54,6 +54,8 @@ Ambulance, fire engine and passenger car are built in code (`src/people/vehicle-
 All built in code: vests, caps, glasses, beards and winter jackets (`src/people/looks.js`), rounds (`src/people/patrol.js`), tent, benches, leads and signs (`src/world/site.js`, `src/world/gensets.js`), the radio in the hand (`src/world/hand.js`). "HELFER" and "FUNK" name no organisation. The beard texture is derived at run time from the `man3` avatar.
 
 - Klagenfurt has "Leuchttürme" at fire stations for emergency calls in a blackout: https://www.klagenfurt.at/fileadmin/user_upload/Stadt_Klagenfurt/01-StadtSERVICE/Sicherheit/Zivil-___Katastrophenschutz/2026-Infoblatt_Blackout_Barrierefrei.pdf. "Leuchtturm Mitte" and its building are invented.
+- Callsigns: the digit after OE stands for the state, 1 to 9 (Amateurfunkverordnung, https://gesetzefinden.at/bundesrecht/verordnungen/afv); OE0 has only been used for special events (https://www.qsl.net/oe4whg). The X after the digit for relays, beacons and club stations: BGBl. II 390/2008, https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2008_II_390/BGBLA_2008_II_390.pdf. None of the callsigns in the game was found in a web search on 2026-12-25.
+- How contacts run: https://adl612.oevsv.at/export/shared/.content/.galleries/pdf-Downloads/Betriebstechnik_OE3DHS.pdf (voice), https://oe6.oevsv.at/export/sites/oe6/referate/cwschule/praesentationen/Betriebstechnik-fuer-Telegrafisten.pdf (Morse), https://www.darc.de/fileadmin/filemounts/gs/Funkbetrieb/ETHIK_UND_BETRIEBSHINWEISE_rev3__3_.pdf (relays, asking for a free frequency). 3.643 MHz, pauses on the relay and short reports: https://oe1.oevsv.at/export/sites/oe1/not-und-katastrophenfunk/doc/Richtlinie-NF-Wien-1_0.pdf
 - Beer table 220 x 50 cm, bench 220 x 25 cm: https://www.kaufland.at/product/502417861/, https://www.bauhaus.at/bierzeltgarnituren/bierbank/p/21789373. The tables in the tent are shortened to 180 cm to fit.
 - Clothing per season follows the climate: December about -4 to 4 degrees, https://www.wohin-und-wann.de/when/europa/-sterreich/klagenfurt/dezember/; July about 25 degrees by day, https://www.wetter.de/klima/europa/oesterreich/klagenfurt-s112310/juli.html
 
@@ -78,7 +80,7 @@ Generated offline on 2026-12-24 and 25 with `tools/voice/generate.py`; the game 
 | Station in Wien | `stuart_bell` | Voice-Zero, from LibriVox, CC0 |
 | Leuchtturm St. Veit | `michael` | VCTK corpus, speaker p360, CC BY 4.0 |
 
-Gerti, Frau Moser, Mitzi and the stations in Villach and Hamburg speak with Qwen3-TTS (Alibaba, Apache 2.0, `Qwen3-TTS-12Hz-0.6B-Base`), since the library voices had a foreign accent in German. Their voices belong to nobody: `tools/voice/design.py` invented them from the descriptions in `tools/voice/voices.json` (`Qwen3-TTS-12Hz-1.7B-VoiceDesign`).
+Gerti, Frau Moser, Mitzi and the stations in Seewalden and Hamburg speak with Qwen3-TTS (Alibaba, Apache 2.0, `Qwen3-TTS-12Hz-0.6B-Base`), since the library voices had a foreign accent in German. Their voices belong to nobody: `tools/voice/design.py` invented them from the descriptions in `tools/voice/voices.json` (`Qwen3-TTS-12Hz-1.7B-VoiceDesign`).
 
 Compared and not used: Piper `thorsten-high` and `kerstin-medium` (CC0, clearly more misheard words).
 

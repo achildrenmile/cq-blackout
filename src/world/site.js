@@ -98,8 +98,18 @@ export function createSite(ctx, terrain, city) {
   }
   // Roof antennas: vertical, small Yagi, coax
   const top = b.height; parts.push(tube(.035, [-3, top - .5, -3], [-3, top + 5.4, -3], '#a7adb3'), tube(.012, [-3, top + 5.4, -3], [-3, top + 7.2, -3], '#dfe3e7'), tube(.02, [-3, top + 4.4, -3.9], [-3, top + 4.4, -1.7], '#b8bec4')); for (let i = 0; i < 6; i++) parts.push(tube(.008, [-3 - .42 + i * .02, top + 4.4, -3.8 + i * .4], [-3 + .42 - i * .02, top + 4.4, -3.8 + i * .4], '#cfd4d9')); parts.push(tube(.014, [-3, top, -2.9], [-1.9, 3.1, .06], '#15171a'));
+  { // Dish for the QO-100 satellite: from here it stands at azimuth 164 degrees, 35 degrees high. An offset dish looks about 22 degrees higher than it leans, so it stands almost upright.
+    const az = 164 * Math.PI / 180, wx = Math.sin(az), wz = -Math.cos(az), c = Math.cos(yaw), s = Math.sin(yaw), dx = wx * c - wz * s, dz = wx * s + wz * c, lean = 13 * Math.PI / 180, y = top + 3.3, at = [-3 + dx * .26, y, -3 + dz * .26];
+    const F = [dx * Math.cos(lean), Math.sin(lean), dz * Math.cos(lean)], U = [-dx * Math.sin(lean), Math.cos(lean), -dz * Math.sin(lean)], on = (f, u) => at.map((v, i) => v + F[i] * f + U[i] * u);
+    const pts = Array.from({ length: 7 }, (_, i) => new THREE.Vector2(.5 * i / 6 + 1e-4, .09 * (i / 6) ** 2)), basis = new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(new THREE.Vector3(...U), new THREE.Vector3(...F)).negate(), new THREE.Vector3(...F), new THREE.Vector3(...U)).setPosition(...at);
+    if (basis.determinant() < 0) basis.multiply(new THREE.Matrix4().makeScale(-1, 1, 1));
+    for (const [d, side] of [[0, 1], [-.006, -1]]) { const q = new THREE.LatheGeometry(pts, 26); if (side < 0) { const ix = q.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; } q.computeVertexNormals(); parts.push(tinted(q.scale(1, 1, 1.08).translate(0, d, 0).applyMatrix4(basis), '#c9ccca')); } // front and back
+    parts.push(tube(.012, on(.03, -.52), on(.54, -.44), '#8f959a'), tube(.03, on(.50, -.43), on(.62, -.48), '#dfe3e2'), tube(.02, [-3, y, -3], on(-.01, 0), '#7c8287'), tube(.008, on(.54, -.46), [-3, top + 2.4, -3], '#15171a'));
+    // Wire for shortwave: from the mast down to both ends of the roof, with insulators and cord
+    for (const [x, z] of [[-10.6, -.4], [10.6, -.4]]) { const a = [-3, top + 5.2, -3], b = [x, top + .9, z], m = (k) => a.map((v, i) => v + (b[i] - v) * k - (i === 1 ? Math.sin(k * Math.PI) * .25 : 0)); for (let i = 0; i < 6; i++) parts.push(tube(.007, m(i / 6 * .92), m((i + 1) / 6 * .92), '#4e555a')); parts.push(tube(.02, m(.915), m(.93), '#e9ece9'), tube(.004, m(.93), b, '#c9b98c'), tube(.02, [x, top - .3, z], [x, top + .95, z], '#8f959a')); }
+  }
   const merged = new THREE.Mesh(mergeGeometries(parts), solid); merged.castShadow = merged.receiveShadow = true; g.add(merged);
-  const s1 = sign('LEUCHTTURM MITTE', 'Hilfe · Auskunft · Notruf über Funk'); s1.scale.setScalar(.83); s1.position.set(0, 3.46, 1.84); g.add(s1);
+  const s1 = sign('LEUCHTTURM MITTE', 'Hilfe · Auskunft · Wir geben Notrufe weiter'); s1.scale.setScalar(.83); s1.position.set(0, 3.46, 1.84); g.add(s1);
   // Real lights, few and local
   const flood = new THREE.SpotLight(0xffe2bd, 52, 70, 1.2, 1, 1.35); flood.position.set(ex + 1.4, ey + 6.1, ez + .1); flood.target.position.set(-3, 0, 7); if (quality.name === 'high') { flood.castShadow = true; flood.shadow.mapSize.setScalar(1024); flood.shadow.bias = -.0008; flood.shadow.normalBias = .04; } g.add(flood, flood.target);
   const door = new THREE.PointLight(0xffb672, 13, 16, 1.7); door.position.set(0, 2.3, 1.6); g.add(door);
