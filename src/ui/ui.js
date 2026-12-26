@@ -5,12 +5,15 @@ import './ui.css';
 import { h, icon, formatDistance } from './dom.js';
 import { HELP, ISSUES } from './help.js';
 import { endPage } from './end-page.js';
+import { collectionList, contactList, createKeepsake } from './keepsake.js';
+import { TEXT } from './keepsake-texts.js';
 import { createInput } from './input.js';
 import { compass, wayWords } from './compass.js';
 import { createMap } from './map.js';
 import { createHints, hintText, nowLine, pieces } from './hints.js';
 import { createMinimap } from './minimap.js';
 import { languageButtons } from './language.js';
+import { createDesk } from './desk.js';
 
 const QUALITY = [['low', 'Niedrig'], ['medium', 'Mittel'], ['high', 'Hoch']];
 const HOLD_MS = 450;
@@ -46,20 +49,26 @@ export function createUI(bus, options = {}) {
   const tools = h('nav', { class: 'tools', 'aria-label': 'Werkzeuge' }, radioTool,
     tool('log', 'Funktagebuch', 'L', () => toggle('log')), tool('map', 'Karte', 'M', () => toggle('map')), tool('menu', 'Menü', 'Esc', () => setPause(true)));
   const promptText = h('span');
-  const prompt = h('p', { class: 'prompt', hidden: true }, h('kbd', {}, 'E'), promptText);
+  const promptHold = h('small', { hidden: true }, 'halten'), prompt = h('p', { class: 'prompt', hidden: true }, h('i', { class: 'fill', 'aria-hidden': 'true' }), h('kbd', {}, 'E'), promptText, promptHold);
+  // Looking for a good place, or for somebody in the noise: ten bars that grow while the player moves.
+  const seekName = h('b'), seekText = h('p'), seekBars = Array.from({ length: 10 }, () => h('i')), seek = h('div', { class: 'seek', hidden: true }, h('header', {}, seekName, h('span', { class: 'bars', 'aria-hidden': 'true' }, seekBars)), seekText);
+  const strain = h('i', { class: 'strain', hidden: true, 'aria-hidden': 'true' });
   // What somebody says while the player walks on; stays as long as the voice speaks. Bars: how well Gerti is heard.
   const asideName = h('span'), asideText = h('span'), heard = h('i', { class: 'heard', 'aria-hidden': 'true' }, ...Array.from({ length: 5 }, () => h('i'))), aside = h('p', { class: 'toast aside', hidden: true }, h('small', {}, asideName, heard), asideText);
   const toasts = h('div', { class: 'toasts', role: 'status' }, aside);
   const knob = h('i');
   const stick = h('div', { class: 'stick', 'aria-hidden': 'true' }, knob);
   const actionBtn = h('button', { class: 'action', type: 'button', 'aria-label': 'Aktion' }, h('span', {}, 'Aktion'));
-  actionBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); bus.emit('input:action'); });
+  let acting = false; const act = (down) => { if (down) { acting = true; bus.emit('input:action'); } else if (acting) { acting = false; bus.emit('input:release'); } }; // some actions want to be held
+  actionBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); try { actionBtn.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } act(true); });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) actionBtn.addEventListener(t, () => act(false));
+  actionBtn.addEventListener('contextmenu', (e) => e.preventDefault());
   actionBtn.addEventListener('click', (e) => { if (e.detail === 0) bus.emit('input:action'); });
   const layer = h('div', { class: 'look-layer' });
   const minimap = createMinimap({ open: () => toggle('map'), path: options.path });
 
   // ---- radio ------------------------------------------------------------
-  const modeBtn = (mode, label, sub) => h('button', { type: 'button', 'data-mode': mode, onclick: (e) => { e.currentTarget.blur(); bus.emit('radio:mode', { mode }); } }, h('span', {}, HANDHELD[mode].device !== 'ham' && icon(HANDHELD[mode].device), label), h('small', {}, sub));
+  const modeBtn = (mode, label, sub) => h('button', { type: 'button', 'data-mode': mode, onclick: (e) => { e.currentTarget.blur(); bus.emit('radio:mode', { mode }); } }, h('span', {}, label), h('small', {}, sub));
   // Two worlds: radio for everybody, and amateur radio. Without the exam the second one is there to see, but greyed out, and says why.
   const locked = h('button', { type: 'button', class: 'locked', hidden: true, 'aria-label': GROUPS.ham.why, onclick: (e) => { e.currentTarget.blur(); needExam(); } }, h('span', {}, icon('lock'), GROUPS.ham.modes.map((m) => HANDHELD[m].label).join(', ')), h('small', {}, 'für dich gesperrt'));
   const needExam = () => { bus.emit('radio:denied', {}); if (!hints.enabled) toast(GROUPS.ham.why); }; // the hint says it, without hints a toast does
@@ -69,7 +78,7 @@ export function createUI(bus, options = {}) {
   const bars = Array.from({ length: 10 }, () => h('i'));
   const meterText = h('span', { class: 'meter-text' });
   const meter = h('div', { class: 'meter' }, h('span', { class: 'bars', 'aria-hidden': 'true' }, bars), meterText);
-  const radioText = h('p', { class: 'radio-text', 'aria-live': 'polite' });
+  const radioText = h('p', { class: 'radio-text', 'aria-live': 'polite' }), earsBox = h('div', { class: 'ears', hidden: true });
   const messages = h('div', { class: 'messages', role: 'radiogroup', 'aria-label': 'Meldung wählen' });
   const readback = h('div', { class: 'readback' });
   const pttLabel = h('span');
@@ -78,15 +87,18 @@ export function createUI(bus, options = {}) {
   const radio = h('section', { class: 'radio', 'aria-label': 'Funkgerät', hidden: true },
     h('i', { class: 'antenna', 'aria-hidden': 'true' }),
     h('header', {}, devIcon, h('div', { class: 'dev' }, devName, devNote), h('button', { type: 'button', class: 'onward', title: 'Funkgerät einstecken und weitergehen', onclick: (e) => { e.currentTarget.blur(); toggleRadio(false); } }, 'Weitergehen', h('kbd', {}, 'R'))),
-    h('div', { class: 'radio-body' }, h('div', { class: 'display' }, devLine, meter, radioText), modes, messages, readback), ptt, now);
+    h('div', { class: 'radio-body' }, h('div', { class: 'display' }, devLine, meter, earsBox, radioText), modes, messages, readback), ptt, now);
   const hint = h('p', { class: 'hint', role: 'status', hidden: true });
   const hud = h('div', { class: 'hud' }, layer, marker, h('i', { class: 'dot', 'aria-hidden': 'true' }), objective,
-    h('div', { class: 'status' }, h('div', { class: 'plate gauges' }, clock, temp, battery), tools), minimap.el, stick, actionBtn, prompt, radio, hint);
+    h('div', { class: 'status' }, h('div', { class: 'plate gauges' }, clock, temp, battery), tools), minimap.el, stick, actionBtn, prompt, seek, radio, hint);
 
   let chosen = null;
   let held = null; // running press of the talk key
   const canSend = () => { const r = st.radio; return !!r && !r.busy && ['idle', 'message'].includes(r.phase ?? 'idle') && (r.messages ?? [{ status: 'ready' }]).some((m) => m.status === 'ready'); };
-  const send = () => bus.emit('radio:send', { messageId: chosen ?? st.radio?.current ?? null });
+  /** Nothing to send, but the key is alive: somebody may be listening. */
+  const canCall = () => { const r = st.radio; return !!r && !r.busy && !!r.callable; };
+  const send = () => (canCall() && (st.radio.callFirst || !canSend()) ? bus.emit('radio:call', {}) : sendMessage());
+  const sendMessage = () => bus.emit('radio:send', { messageId: chosen ?? st.radio?.current ?? null });
   function press(down) {
     if (!down) {
       if (!held) return;
@@ -99,7 +111,7 @@ export function createUI(bus, options = {}) {
       return;
     }
     if (held || !st.radioOpen || blocked()) return;
-    if (!canSend()) { if (!st.radio?.busy) fumbled(); return; }
+    if (!canSend() && !canCall()) { if (!st.radio?.busy) fumbled(); return; }
     if (st.radio.mode === 'mesh') { send(); return; }
     ptt.classList.add('down');
     held = { sent: false, timer: setTimeout(() => { if (held) { held.sent = true; send(); } }, HOLD_MS) };
@@ -107,7 +119,7 @@ export function createUI(bus, options = {}) {
   }
   ptt.addEventListener('pointerdown', (e) => { e.preventDefault(); if (e.button) return; press(true); });
   ptt.addEventListener('contextmenu', (e) => e.preventDefault());
-  ptt.addEventListener('click', (e) => { if (e.detail === 0 && canSend()) send(); }); // keyboard and screen reader
+  ptt.addEventListener('click', (e) => { if (e.detail === 0 && (canSend() || canCall())) send(); }); // keyboard and screen reader
   const lift = () => press(false);
   window.addEventListener('pointerup', lift);
   window.addEventListener('pointercancel', lift);
@@ -117,7 +129,7 @@ export function createUI(bus, options = {}) {
   /** Name and picture of the device in the hand. The PMR set stays switched on at the belt, that is how Gerti is heard. */
   function showDevice(r) {
     const id = HANDHELD[r.mode]?.device ?? 'pmr'; if (id === device) return; device = id;
-    radio.dataset.device = id; devIcon.replaceChildren(icon(id)); batteryOf.replaceChildren(icon(id)); devName.textContent = KIT[id].short; const ear = id === 'pmr' ? '' : 'PMR hört mit';
+    radio.dataset.device = id; devIcon.replaceChildren(icon(id)); batteryOf.replaceChildren(icon(id)); devName.textContent = KIT[id].short; const ear = id === 'pmr' ? '' : 'Gerti am PMR';
     const call = id === 'ham' && h('span', { class: 'call' }, OWN_CALL.text ?? OWN_CALL.none); // amateur radio: never without the own callsign
     devNote.replaceChildren(...[call, ear || 'Funkbrücke 7'].filter(Boolean)); devLine.replaceChildren(...[call ? GROUPS.ham.label : KIT[id].short, call && call.cloneNode(true), ear].filter(Boolean).flatMap((e, i) => (i ? [' · ', e] : [e])));
   }
@@ -130,8 +142,8 @@ export function createUI(bus, options = {}) {
     const q = Math.max(0, Math.min(1, r.quality ?? 0));
     const lit = Math.round(q * 10);
     bars.forEach((b, i) => b.classList.toggle('on', i < lit));
-    meterText.textContent = q < 0.2 ? 'kein Weg zur Leitstelle' : q < 0.45 ? 'schwach' : q < 0.7 ? 'brauchbar' : 'gut';
-    radioText.textContent = r.text || 'Bereit.'; radioText.dataset.from = r.mode !== 'mesh' || !r.text ? '' : r.text.startsWith('Leitstelle:') ? 'them' : r.text.startsWith('Du ') ? 'me' : '';
+    meterText.textContent = q < 0.2 ? 'kein Weg zur Leitstelle' : `Leitstelle: ${q < 0.45 ? 'schwach' : q < 0.7 ? 'brauchbar' : 'gut'}`;
+    radioText.textContent = r.text || 'Bereit.'; radioText.dataset.from = r.mode !== 'mesh' || !r.text ? '' : r.text.startsWith('Leitstelle:') || r.text.includes('schreibt: „') ? 'them' : r.text.startsWith('Du ') || r.text.startsWith('An Leitstelle') ? 'me' : '';
     radio.classList.toggle('busy', !!r.busy);
 
     const open = (r.messages ?? []).filter((m) => m.status === 'ready');
@@ -156,9 +168,10 @@ export function createUI(bus, options = {}) {
           h('button', { type: 'button', disabled: !!r.busy, onclick: () => bus.emit('radio:readback', { ok: true }) }, 'Stimmt alles ', h('kbd', {}, 'J'))));
     }
     const mesh = r.mode === 'mesh';
-    const ok = canSend();
-    ptt.setAttribute('aria-disabled', String(!ok));
-    pttLabel.textContent = r.busy ? (mesh ? 'Wird gesendet …' : 'Auf Sendung …') : !ok ? 'Keine Meldung bereit'
+    const ok = canSend(), call = canCall();
+    earsBox.hidden = !r.ears?.length; earsBox.replaceChildren(...(r.ears ?? []).map((e) => h('span', { class: e.quality < 0.1 ? 'gone' : undefined }, e.name, h('i', { class: 'heard', 'aria-hidden': 'true' }, Array.from({ length: 5 }, (_, i) => h('i', { class: i < Math.round(e.quality * 5) ? 'on' : undefined }))), h('em', {}, e.quality < 0.1 ? 'nicht zu hören' : e.quality < 0.45 ? 'schwach' : 'gut'))));
+    ptt.setAttribute('aria-disabled', String(!ok && !call));
+    pttLabel.textContent = r.busy ? (r.listening ? (mesh ? 'Warten …' : 'Horchen …') : mesh ? 'Wird gesendet …' : 'Auf Sendung …') : call && (r.callFirst || !ok) ? { pmr: r.reply ? 'Halten: Gerti antworten' : 'Halten: Gerti rufen', cb: 'Halten: in den Kanal rufen', mesh: 'An alle: Ist da wer?' }[r.mode] ?? 'Halten: Leitstelle rufen' : !ok ? 'Keine Meldung bereit'
       : r.phase === 'message' ? (mesh ? 'Meldung senden' : 'Halten: Meldung durchgeben') : mesh ? 'Text an die Leitstelle' : 'Halten: Leitstelle rufen';
     showNow();
     radioTool.classList.toggle('badge', open.length > 0 && !st.radioOpen);
@@ -193,7 +206,7 @@ export function createUI(bus, options = {}) {
   const credits = () => h('div', { class: 'credits' },
     h('h3', {}, 'Wichtig'),
     h('p', {}, 'Auenbruck gibt es nicht. Namen, Personen und Teams sind erfunden, Gelände und Straßen beruhen auf echten Kartendaten.'),
-    h('p', {}, 'In einem echten Notfall: Notruf wählen (112, Feuerwehr 122, Polizei 133, Rettung 144) und den offiziellen Informationen folgen. Geht kein Telefon: zum Leuchtturm, zur Feuerwehr oder zur Polizei.'),
+    h('p', {}, 'In einem echten Notfall: Notruf wählen (112, Feuerwehr 122, Polizei 133, Rettung 144) und den offiziellen Informationen folgen. Geht kein Telefon: zur Anlaufstelle deiner Gemeinde, zur Feuerwehr oder zur Polizei.'),
     h('p', {}, 'Bei echten Einsätzen und Übungen machen das ausgebildete Freiwillige. Diese Geschichte ist erfunden und gehört zu keinem Verein. Auch alle Rufzeichen mit OE0 sind erfunden.'),
     h('h3', {}, 'Daten'),
     h('p', {}, 'Geländedaten: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018, bereitgestellt im Rahmen von COPERNICUS durch die Europäische Union und die ESA'),
@@ -244,17 +257,21 @@ export function createUI(bus, options = {}) {
   const dlgRole = h('span');
   const dlgLine = h('p', { class: 'line', 'aria-live': 'polite' });
   const dlgChoices = h('div', { class: 'choices' });
-  const dialog = overlay('dialog', 'Gespräch', h('div', { class: 'box' }, h('header', {}, dlgName, dlgRole), dlgLine, dlgChoices));
+  const desk = createDesk(bus); // receiver and screens of the radio desk, part of the dialog so that keys, focus and pause are the same
+  const dialog = overlay('dialog', 'Gespräch', h('div', { class: 'box' }, h('header', {}, dlgName, dlgRole), desk.el, dlgLine, dlgChoices)); dialog.addEventListener('wheel', desk.wheel, { passive: false });
 
   const form = overlay('form', 'Meldung schreiben');
   const logList = h('ol', { class: 'log' });
   const logEmpty = h('p', { class: 'empty' }, 'Noch keine Einträge. Jeder Funkspruch wird hier festgehalten.');
-  const logPanel = overlay('panel', 'Funktagebuch', h('div', { class: 'box' }, head('Funktagebuch', () => toggle('log')), logEmpty, logList));
+  // Two pages: everything that was said, and the contacts as a radio log.
+  const contacts = h('div', { class: 'scroll', hidden: true }), said = h('div', { class: 'scroll' }, logEmpty, logList), logTabs = h('div', { class: 'segment tabs', role: 'group', 'aria-label': 'Funktagebuch' }, [[TEXT.saidTab, false], [TEXT.contactsTab, true]].map(([text, on]) => btn(text, () => showContacts(on))));
+  function showContacts(on) { contacts.hidden = !on; said.hidden = on; [...logTabs.children].forEach((b, i) => b.setAttribute('aria-pressed', String(!!i === on))); if (on) contacts.replaceChildren(contactList(options.logbook?.() ?? [])); }
+  const logPanel = overlay('panel', 'Funktagebuch', h('div', { class: 'box' }, head('Funktagebuch', () => toggle('log')), logTabs, said, contacts)); showContacts(false);
   const canvas = h('canvas', { role: 'img', 'aria-label': 'Karte mit Standort und Ziel' });
   const mapInfo = h('span', { role: 'status' });
   const mapPanel = overlay('panel map', 'Karte', h('div', { class: 'box' }, h('header', {}, h('h2', {}, 'Karte'), mapInfo, h('button', { type: 'button', class: 'shut', onclick: () => toggle('map') }, 'Schließen ', h('kbd', {}, 'M'))), canvas));
   mapPanel.addEventListener('click', (e) => { if (e.target === mapPanel) toggle('map'); });
-  const map = createMap(canvas);
+  const map = createMap(canvas); let mapData = {};
   const panels = { log: logPanel, map: mapPanel };
 
   const qualityGroup = segmentQuality();
@@ -281,7 +298,7 @@ export function createUI(bus, options = {}) {
   const cinema = h('div', { class: 'cinema', hidden: true }, h('i', { class: 'blackness' }), caption, bigTitle, holdText, btn([ 'Überspringen ', h('kbd', {}, 'Leertaste') ], () => bus.emit('ui:skip', {}), 'skip-cinema'));
   const showCinema = (on) => { st.cinema = on; cinema.hidden = !on; sync(); };
   const veil = h('div', { class: 'veil', role: 'status' });
-  const root = h('div', { class: 'cq-ui' }, veil, cinema, hud, dialog, form, logPanel, mapPanel, end, pause, title, toasts);
+  const root = h('div', { class: 'cq-ui' }, strain, veil, cinema, hud, dialog, form, logPanel, mapPanel, end, pause, title, toasts);
   parent.append(root);
 
   function head(text, close) { return h('header', {}, h('h2', {}, text), h('button', { type: 'button', class: 'close', 'aria-label': 'Schließen', onclick: close }, '×')); }
@@ -332,7 +349,8 @@ export function createUI(bus, options = {}) {
     if (st.open) focusFirst(panels[st.open]);
     else if (!st.devTouch) { document.activeElement?.blur?.(); input.lock(); }
     if (st.open === 'map') { hints.did('map'); drawMap(); }
-    if (st.open === 'log') logList.lastElementChild?.scrollIntoView({ block: 'end' });
+    if (st.open === 'log') showContacts(!contacts.hidden);
+    if (st.open === 'log') (contacts.hidden ? logList : contacts.querySelector('.log'))?.lastElementChild?.scrollIntoView({ block: 'end' });
   }
   function setPause(value) {
     if (value === st.pause || st.title || st.cinema || (value && st.end)) return;
@@ -359,7 +377,7 @@ export function createUI(bus, options = {}) {
   function clearGame() {
     if (st.cinema) showCinema(false);
     Object.assign(st, { story: null, open: null, end: false, pause: false, target: null, way: null, node: null, needed: false, radio: null });
-    toasts.replaceChildren(aside); aside.hidden = true;
+    later = []; toasts.replaceChildren(aside); aside.hidden = seek.hidden = true; root.classList.remove('seeking');
     logList.replaceChildren();
     logEmpty.hidden = false;
     objective.hidden = true;
@@ -416,8 +434,9 @@ export function createUI(bus, options = {}) {
     dlgChoices.replaceChildren(...(last
       ? talk.choices.map((c, i) => h('button', { type: 'button', onclick: () => choose(c.id) }, h('kbd', {}, i + 1), h('span', {}, c.label)))
       : [h('button', { type: 'button', class: 'next', onclick: advance }, h('span', {}, 'Weiter'))]));
-    if (!st.pause) requestAnimationFrame(() => { if (talk && !dialog.hidden && !dialog.inert) dlgChoices.firstElementChild?.focus({ preventScroll: true }); });
+    if (!st.pause) requestAnimationFrame(() => { if (talk && !dialog.hidden && !dialog.inert) (desk.handle ?? dlgChoices.firstElementChild)?.focus({ preventScroll: true }); });
   }
+  on('dialog:heard', ({ text }) => { const at = shownAt; if (talk && talk.lines[talk.i] === text) setTimeout(() => { if (talk && at === shownAt && st.story === 'dialog' && !st.pause && !st.open && talk.i < talk.lines.length - 1) { guard = 150; talk.i += 1; renderLine(); } }, 420); }); // whoever listens need not press anything
   const quick = () => performance.now() - shownAt < guard; // a key meant for walking must not answer
   function advance() { if (quick()) return; guard = 150; if (talk.i < talk.lines.length - 1) { talk.i += 1; renderLine(); } }
   function choose(id) { if (!quick()) { guard = 150; bus.emit('dialog:choice', { id }); } }
@@ -474,7 +493,7 @@ export function createUI(bus, options = {}) {
       h('div', { class: 'scroll' },
         f.question && h('p', { class: 'question', role: 'alert' }, h('b', {}, 'Leitstelle fragt nach: '), f.question),
         h('div', { class: 'cols' },
-          h('aside', {}, h('h3', {}, 'Deine Notizen'), f.facts?.length ? h('ul', {}, f.facts.map((t) => h('li', {}, t))) : h('p', {}, 'Du hast noch nichts notiert.')),
+          h('aside', {}, h('h3', {}, 'Deine Notizen'), f.facts?.length ? h('ul', {}, f.facts.map((t) => h('li', {}, t))) : h('p', {}, f.empty ?? 'Du hast noch nichts notiert.')),
           h('div', { class: 'fields' }, f.fields.map(field)))),
       h('footer', {}, h('p', {}, 'Was fehlt, fragt die Leitstelle nach.'), h('button', { type: 'submit', class: 'primary' }, 'Meldung fertig')));
     form.replaceChildren(el);
@@ -484,12 +503,21 @@ export function createUI(bus, options = {}) {
   }
 
   // ---- toasts, objective, status ------------------------------------------
-  function toast(text) {
-    const t = h('p', { class: 'toast' }, text);
+  // One message at a time. What answers a key comes at once and takes the place of the one before; what can wait (weather, a greeting) comes when nobody speaks and nothing is looked for.
+  let later = []; const waits = new WeakMap();
+  const note = () => aside.nextElementSibling, quietNow = () => st.radio?.phase !== 'readback' && aside.hidden && seek.hidden && !note() && !blocked() && !(st.devTouch && !prompt.hidden);
+  const twice = () => aside.classList.toggle('twice', !seek.hidden && asideName.textContent === seekName.textContent); // the panel already shows what he says
+  /** Something more important begins: what can wait comes back later. */
+  function putOff() { const t = note(), e = waits.get(t); if (e) { if (e.left-- > 0) later.unshift(e); t.remove(); } }
+  /** wait: it can wait, for 14 s at most and once more after an interruption. when: only while this is true. e: an entry of `later`. */
+  function toast(text, wait, when, e = wait && { text, when, until: performance.now() + 14000, left: 1 }) {
+    if (e && !quietNow()) { later.push(e); return; }
+    while (note()) note().remove();
+    const t = h('p', { class: 'toast' }, text); if (e) waits.set(t, e);
     toasts.append(t);
-    while (toasts.children.length > 3) aside.nextElementSibling.remove();
     setTimeout(() => t.remove(), 4200);
   }
+  function nextToast() { later = later.filter((l) => l.until > performance.now() && (l.when?.() ?? true)); if (later.length && quietNow()) { const e = later.shift(); toast(e.text, true, e.when, e); } }
   function setBattery(v) {
     batteryText.textContent = `${Math.round(v)} %`; battery.title = `Akku ${KIT[device ?? 'pmr'].short}`; battery.setAttribute('aria-label', `${battery.title}: ${Math.round(v)} %`);
     batteryFill.style.width = `${Math.max(0, Math.min(100, v))}%`;
@@ -501,7 +529,7 @@ export function createUI(bus, options = {}) {
     objWay.hidden = !t || !p;
     skipBtn.hidden = !st.way?.skip;
     if (!t || !p) return;
-    const { turn, text } = wayWords(p, t, st.way), deg = Math.round(((turn - (p.heading ?? 0)) * 180) / Math.PI); // the arrow follows the walkable way, the words name the target
+    const { turn, text } = wayWords(p, t, st.way, !prompt.hidden && !t.through), deg = Math.round(((turn - (p.heading ?? 0)) * 180) / Math.PI); // the arrow follows the walkable way, the words name the target
     const key = `${text}${deg}`;
     if (key === wayKey) return;
     wayKey = key;
@@ -518,10 +546,12 @@ export function createUI(bus, options = {}) {
   // ---- commands from keyboard and gamepad -----------------------------------
   function command(name, arg) {
     switch (name) {
-      case 'action': bus.emit('input:action'); break;
+      case 'action': act(true); break;
+      case 'release': act(false); break;
       case 'radio': if (!st.radioOpen) hints.did('radio'); toggleRadio(); break;
       case 'log': case 'map': toggle(name); break;
-      case 'ptt': { const closed = arg && !st.radioOpen && !blocked(); if (closed) toggleRadio(true); if (!closed || (canSend() && st.radio.mode !== 'mesh')) press(arg); break; } // held on, the first press already talks; a text is read first
+      case 'ptt': { if (arg && !st.devTouch && !st.free && !blocked()) input.lock(); // after the opening nobody has clicked into the picture yet
+        const closed = arg && !st.radioOpen && !blocked(); if (closed) toggleRadio(true); if (!closed || ((canSend() || canCall()) && st.radio.mode !== 'mesh')) press(arg); break; } // held on, the first press already talks; a text is read first
       case 'yes': case 'no': if (st.radioOpen && st.radio?.phase === 'readback' && !st.radio.busy) bus.emit('radio:readback', { ok: name === 'yes' }); else fumbled(); break;
       case 'skip': if (!blocked() && st.way?.skip) bus.emit('travel:skip', {}); else fumbled(); break;
       case 'modeStep': { const m = st.radio?.modes ?? [], mode = m[m.indexOf(st.radio?.mode) + arg]; if (st.radioOpen && mode) bus.emit('radio:mode', { mode }); break; }
@@ -569,6 +599,7 @@ export function createUI(bus, options = {}) {
     if (st.pause || st.title || st.end) return false;
     if (st.open && ((st.open === 'log' && e.code === 'KeyL') || (st.open === 'map' && e.code === 'KeyM'))) { if (!e.repeat) toggle(st.open); return true; }
     if (st.story !== 'dialog') return false;
+    if (desk.key(e)) return true;
     if (e.repeat) return ['KeyE', 'Space', 'Enter'].includes(e.code);
     if (e.code === 'ArrowDown' || e.code === 'ArrowUp') { moveFocus(e.code === 'ArrowDown' ? 1 : -1); return true; }
     const last = talk.i >= talk.lines.length - 1;
@@ -593,13 +624,14 @@ export function createUI(bus, options = {}) {
   const situation = () => {
     const r = st.radio;
     return { touch: st.devTouch, quiet: blocked() || !st.started || veil.classList.contains('on'), moving: input.moving, running: input.running, looked, idle, fumble: fumbles.length,
-      locked: input.locked, free: st.free, pointer: !coarse.matches, prompt: !prompt.hidden && prompt.offsetParent !== null, target: !!st.target, way: st.target ? st.way?.length ?? 0 : 0, skip: !!st.way?.skip,
-      radio: st.radioOpen, needed: !!r?.needed, canSend: canSend(), busy: !!r?.busy, phase: r?.phase ?? 'idle', mode: r?.mode, modes: r?.modes?.length ?? 0, quality: r?.quality ?? 0, licensed: licensed(), minimap: minimap.el.classList.contains('on'), covered: hint.classList.contains('covered') };
+      locked: input.locked, free: st.free, pointer: !coarse.matches, prompt: !prompt.hidden && prompt.offsetParent !== null, hold: !!st.work, canCall: canCall(), target: !!st.target, way: st.target ? st.way?.length ?? 0 : 0, skip: !!st.way?.skip,
+      radio: st.radioOpen, needed: !!r?.needed, canSend: canSend(), reply: !!r?.reply && canCall(), busy: !!r?.busy, phase: r?.phase ?? 'idle', mode: r?.mode, modes: r?.modes?.length ?? 0, quality: r?.quality ?? 0, licensed: licensed(), minimap: minimap.el.classList.contains('on'), covered: hint.classList.contains('covered') };
   };
   const withKeys = (text) => pieces(text).map((t, i) => (i % 2 ? h('kbd', {}, t) : t)).filter((t) => t !== '');
   function showNow() { now.replaceChildren(...nowLine(situation()).map((t) => h('span', {}, ...withKeys(t)))); }
   /** A hint gives way to everything else on the screen. */
   function covered() {
+    if (st.devTouch && (note() || !aside.hidden || !seek.hidden)) return true; // a phone has room for one message
     const a = hint.getBoundingClientRect();
     return [...hud.children, ...toasts.children, radio.querySelector('.onward')].some((e) => {
       if (e === hint || e === layer || e === marker || e.hidden || getComputedStyle(e).visibility === 'hidden') return false;
@@ -610,7 +642,7 @@ export function createUI(bus, options = {}) {
   function renderHints() {
     const t = performance.now(), dt = (t - hintAt) / 1000;
     if (dt < 0.2) return;
-    hintAt = t;
+    hintAt = t; nextToast();
     fumbles = fumbles.filter((f) => t - f < 5000);
     idle = input.moving || looked ? 0 : idle + Math.min(dt, 1);
     const c = situation();
@@ -627,6 +659,7 @@ export function createUI(bus, options = {}) {
   on('radio:mode', () => hints.did('device'));
   on('radio:send', () => { hints.did('talk'); if (st.radio?.phase === 'message') hints.did('message'); });
   on('radio:readback', () => hints.did('readback'));
+  on('radio:call', () => hints.did('talk'));
   on('travel:skip', () => hints.did('skip'));
   on('radio:denied', () => hints.call('licence')); // somebody without a licence reaches for an amateur set
 
@@ -658,20 +691,32 @@ export function createUI(bus, options = {}) {
     logEmpty.hidden = true;
     logList.append(h('li', {}, h('time', {}, e.time), h('div', {}, h('b', {}, `${e.from} an ${e.to}`), h('p', {}, e.text)), h('span', { class: 'state' }, e.status)));
   });
-  on('toast', (t) => toast(t.text));
-  on('aside', (a) => { aside.hidden = !a.text; if (!a.text) return; asideName.textContent = a.speaker ?? ''; asideText.textContent = a.text; aside.classList.toggle('told', !a.speaker); heard.hidden = !a.signal; });
+  on('toast', (t) => toast(t.text, t.wait, t.when));
+  on('aside', (a) => { aside.hidden = !a.text; if (!a.text) return; asideName.textContent = a.speaker ?? ''; asideText.textContent = a.text; aside.classList.toggle('told', !a.speaker); heard.hidden = !a.signal; twice(); putOff(); });
   on('aside:signal', ({ quality }) => { [...heard.children].forEach((b, i) => b.classList.toggle('on', i < Math.max(1, Math.round(quality * 5)))); });
+  on('seek', (d) => {
+    if (d && seek.hidden && d.kind === 'voice' && st.radioOpen && !canSend() && !st.radio?.busy) toggleRadio(false); // hands free and off you go
+    if (seek.hidden !== !d) seek.hidden = !d; if (!d) return; seek.dataset.kind = d.kind; root.classList.toggle('seeking', true);
+    if (seekName.textContent !== d.title) seekName.textContent = d.title; if (seekText.textContent !== d.text) seekText.textContent = d.text; seekBars.forEach((b, i) => b.classList.toggle('on', i < Math.round(d.quality * 10))); twice(); putOff(); seek.classList.toggle('good', d.quality >= 0.7);
+  });
+  on('seek', (d) => { if (!d) { root.classList.remove('seeking'); twice(); } });
+  on('work', (d) => {
+    if (!d && !st.work) return; if (!!d !== !!st.work) { prompt.classList.toggle('work', !!d); promptHold.hidden = !d; actionBtn.firstElementChild.textContent = d ? 'Halten' : 'Aktion'; if (!d) prompt.classList.remove('urgent', 'held'); } st.work = d;
+    if (d) { root.style.setProperty('--work', d.k.toFixed(3)); prompt.classList.toggle('urgent', d.urgent); prompt.classList.toggle('held', d.held); }
+  });
   on('clock', (c) => { clock.textContent = c.text; });
   on('temperature', (t) => { temp.textContent = t.text; temp.title = t.label; temp.setAttribute('aria-label', `${t.label}, ${t.text}`); });
-  on('prompt', (p) => { if (p?.id === 'kogel' && st.devTouch && st.radioOpen) toggleRadio(false); // the button lies under the radio
+  on('prompt', (p) => { if (p?.text && st.devTouch) putOff(); if (p?.id === 'kogel' && st.devTouch && st.radioOpen) toggleRadio(false); // the button lies under the radio
     prompt.hidden = !p?.text; promptText.textContent = p?.text ?? ''; actionBtn.classList.toggle('ready', !!p?.text); });
   on('node:placed', (n) => { st.node = { x: n.x, z: n.z }; });
   on('end', ({ summary: s }) => {
+    const evening = options.evening?.(s), keepsake = evening && createKeepsake({ evening, map: mapData, name: options.name }); // what the player may keep
     Object.assign(st, { end: true, story: null, open: null });
     endBox.replaceChildren(...endPage(s, options.next?.() ?? { season: 'summer', untried: [] }, {
       season(id) { showPage('setup', false); setSettings({ season: id, weather: weatherChoices(id).some(([w]) => w === settings.weather) ? settings.weather : LIVE }); }, // loads the city anew and comes back on the page to start from
       operator(id) { setSettings({ operator: id }); restart(); },
       again: restart, credits: () => showCredits(endCredits),
+      ways: keepsake?.ways, teaser: keepsake && keepsake.teaser(() => showSheet(endCredits, TEXT.heading, keepsake.sheet)), collection: options.collection && (() => showSheet(endCredits, TEXT.collection, () => collectionList(options.collection()))),
     }));
     sync();
     focusFirst(end);
@@ -689,7 +734,8 @@ export function createUI(bus, options = {}) {
       renderHints();
     },
     /** Ground, streets and houses, see sheet.js; all optional */
-    setMapData(d) { map.setData(d); minimap.setData(d); },
+    setMapData(d) { mapData = d; map.setData(d); minimap.setData(d); desk.setData(d); },
+    desk,
     get target() { return st.target; },
     cinema: {
       /** kind: 'opening' or 'closing', for the style. */
@@ -700,6 +746,9 @@ export function createUI(bus, options = {}) {
       hold(on) { if (holdText.hidden === on) holdText.hidden = !on; },
       end() { showCinema(false); },
     },
+    /** 0..1: the edge of the picture gets dark when it is tight. */
+    tense(v) { const k = Math.max(0, v - 0.5) * 2; if (strain.hidden !== k < 0.02) strain.hidden = k < 0.02; if (k >= 0.02) strain.style.opacity = (k * 0.85).toFixed(2); },
+    beat() { strain.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' }); },
     /** Black screen with a line of text while the player is moved; `change` runs in the dark. */
     fade(text, change) {
       veil.textContent = text; veil.classList.add('on'); input.reset();
@@ -716,7 +765,7 @@ export function createUI(bus, options = {}) {
     get blocked() { return blocked(); },
     /** Nothing moves that anybody looks at: five pictures a second are enough. */
     get still() { return st.pause || st.open === 'map'; },
-    dispose() { stayAwake(false); input.dispose(); minimap.dispose(); press(false); offs.forEach((f) => f()); root.remove(); },
+    dispose() { stayAwake(false); input.dispose(); minimap.dispose(); desk.dispose(); press(false); offs.forEach((f) => f()); root.remove(); },
   };
   ui.setCanContinue(!!options.canContinue);
   { let was = 'home'; try { was = sessionStorage.getItem('cq-page') ?? 'home'; } catch { /* private window */ } showPage(pages[was] ? was : 'home', false); }

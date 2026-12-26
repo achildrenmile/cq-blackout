@@ -13,4 +13,6 @@ export const NO_TEXT = new Set([
   // messages for the console, parts of cache keys
   'Audio is not available', 'Voice line cannot be played', 'Music cannot be played', 'bloom shader changed, broken pixels are not caught', 'model {0}: {1}', 'texture {0}: {1}', 'Unknown radio mode: {0}', 'chunk made without the worker', 'no worker', '{0} made without a worker', 'foliage painted without a worker',
   'light does not fit the rooms, run tools/bake-interior.mjs', 'interior light missing', 'texture missing', 'mountain backdrop missing', ', wet leaves',
+  // signs on the air, addresses, classes and keys of the parts that came with the changing cases
+  'CQ CQ CQ TEST K', 'R R TNX UR RST 579 579 BK', 'QRL? QRL?', 'VVV VVV = 73 73 E E', '{0}…', '…', 'node {0} {1}', 'CQ SSTV', '{0} DE {1} = 73 SK', '{0} …', '–', '{0}  DE {1}', '{0} DE {1}', 'done decided', 'KeyF', 'Winlink', 'CQ BLACKOUT', 'cqblackout.oeradio.at', 'log contacts', 'air calls', 'credits collection', 'way keepsake', 'AbortError', 'no picture', 'BUTTON', 'ArrowLeft', 'ArrowRight', 'segment tabs', 'float a = max(0.0, 1.0 - length(u)); a *= a;',
 ]);

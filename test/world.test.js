@@ -7,7 +7,7 @@ import { parseTerrain } from '../src/world/terrain-data.js';
 import { createGuide, createRoomGuide, cityEnv } from '../src/core/guide.js';
 import { pushBox } from '../src/core/push.js';
 import { approach } from '../src/world/routes.js';
-import { PLACES } from '../src/world/places.js';
+import { PLACES, fireAt } from '../src/world/places.js';
 import { createNetwork } from '../src/radio/network.js';
 import { MODES } from '../src/radio/propagation.js';
 const load = (f) => { const b = fs.readFileSync(new URL('../public/data/' + f, import.meta.url)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
@@ -61,4 +61,11 @@ test('the way out of a room goes around a table', () => {
   const free = (x, z) => x > 0 && x < 6 && z > 0 && z < 6 && !(x > 1 && x < 6 && z > 2 && z < 3), g = createRoomGuide(free, [0, 0, 6, 6], { x: 3, z: 0.6 }), p = { x: 4, z: 5 };
   for (let i = 0; i < 400 && Math.hypot(p.x - 3, p.z - 0.6) > 0.4; i++) { const n = g.next(p), d = Math.hypot(n.x - p.x, n.z - p.z) || 1, s = Math.min(0.1, d); p.x += (n.x - p.x) / d * s; p.z += (n.z - p.z) / d * s; assert.ok(!(p.x > 1.2 && p.z > 2.2 && p.z < 2.8), `${p.x} ${p.z}`); }
   assert.ok(Math.hypot(p.x - 3, p.z - 0.6) <= 0.4);
+});
+
+test('nobody makes a fire near the fuel, and the Kogelhof stands on flat, empty ground', () => {
+  const [x, z] = fireAt('winter'); for (const [a, b, what] of [[7.8, 5.9, 'canisters'], [9.5, 5, 'generator'], [-4.75, 3.15, 'canister of the small generator'], [-5.5, 3.3, 'small generator'], [-9, 6.5, 'tent']]) assert.ok(Math.hypot(x - a, z - b) > (what === 'tent' ? 8 : 10), `${what} is too near`);
+  const farm = fs.readFileSync(new URL('../src/world/farm.js', import.meta.url), 'utf8').match(/FARM = \{ x: (-?\d+), z: (-?\d+)/).slice(1).map(Number); let low = 1e9, high = -1e9;
+  for (let i = -14; i <= 14; i += 2) for (let j = -14; j <= 16; j += 2) { const h = terrain.heightAt(farm[0] + i, farm[1] + j); low = Math.min(low, h); high = Math.max(high, h); assert.equal(city.buildingAt(farm[0] + i, farm[1] + j), null); }
+  assert.ok(high - low < 1.2, `the yard of the farm leans by ${high - low} m`);
 });

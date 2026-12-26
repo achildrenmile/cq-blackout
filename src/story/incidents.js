@@ -1,6 +1,6 @@
 import { LIVE, climate } from '../core/climate.js';
 // What goes wrong on top of the mission: at random, and only what fits the season in Auenbruck. Nothing here can stop the mission.
-// `air` replaces the weather for `time` seconds; `lead` comes before it with the words `warn`: the wind rises; `fixed` names the chosen weather in which it may still happen; `when(world)` limits the place.
+// `air` replaces the weather for `time` seconds; `lead` comes before it with the words `warn`: the wind rises; `fixed` names the chosen weather in which it may still happen; `when(world)` limits the place; `story`: not by chance, the story brings it (suspense.js).
 export const INCIDENTS = {
   blizzard: { seasons: ['winter'], fixed: ['wet', 'heavy'], time: [60, 85], label: 'Schneesturm', temp: -6, air: { cloud: 1, fall: 1, fog: 1, wind: 1 }, lead: { cloud: 1, wind: 0.85 }, warn: 'Gerti: „Der Wind wird stärker. Da kommt gleich ein Schneesturm.“', start: 'Gerti: „Schneesturm! Kopf runter, bleib am Weg.“', hill: 'Gerti: „Schneesturm! Dort oben siehst du gleich nichts mehr. Bleib am Weg.“', end: 'Gerti: „Der Schneesturm ist durch.“' },
   hail: { seasons: ['spring', 'summer'], fixed: ['wet', 'storm'], time: [32, 48], label: 'Hagel', temp: 9, air: { cloud: 1, fall: 0.7, fog: 0.1, wind: 0.8, thunder: 1, hail: 1 }, lead: { cloud: 1, wind: 0.75 }, warn: 'Gerti: „Der Wind frischt auf, und im Westen ist es ganz schwarz. Da kommt was.“', start: 'Gerti: „Hagel! Stell dich unter, wenn du kannst.“', hill: 'Gerti: „Hagel! Weg von den hohen Bäumen und Kopf schützen.“', end: 'Gerti: „Der Hagel ist vorbei. Schau, ob die Antennen noch stehen.“' },
@@ -8,19 +8,19 @@ export const INCIDENTS = {
   gale: { seasons: ['spring', 'autumn'], fixed: ['wet'], time: [45, 70], label: 'Sturmböen', air: { cloud: 0.9, fall: 0.35, wind: 1 }, then: 'branch', lead: { cloud: 0.9, wind: 0.6 }, warn: 'Gerti: „Hörst du den Wind? Er wird stärker.“', start: 'Gerti: „Sturmböen! Pass auf herabfallende Äste auf.“', end: 'Gerti: „Der Wind lässt nach.“' },
   fogbank: { seasons: ['autumn', 'winter'], fixed: [], time: [70, 100], label: 'Nebel', over: 45, air: { cloud: 0.6, fall: 0, fog: 1, wind: 0.05 }, start: 'Gerti: „Vom See zieht Nebel herein. Leucht auf den Weg.“', end: 'Gerti: „Der Nebel reißt auf.“' },
   branch: { seasons: ['winter', 'spring', 'summer', 'autumn'], when: (w) => w.outdoors && w.wayAhead > 60, start: 'Vor dir ist ein Ast auf den Weg gefallen. Zieh ihn zur Seite.' },
-  outage: { seasons: ['winter', 'spring', 'summer', 'autumn'], when: (w) => w.powered && w.fromHouse < 60, start: 'Das Notstromaggregat ist ausgefallen! Es steht rechts vom Eingang.' },
+  outage: { story: true, seasons: ['winter', 'spring', 'summer', 'autumn'], when: (w) => w.powered && w.fromHouse < 60, start: 'Das Notstromaggregat ist ausgefallen! Es steht rechts vom Eingang.' },
 };
 const LEAD = 45; // seconds of rising wind before a storm
 const FIRST = [45, 90], GAP = [75, 140], STATES = ['request', 'climb', 'place', 'return', 'send2', 'dispatch', 'arrival'];
 
 /**
  * world(): { outdoors, onHill, wayAhead, powered, fromHouse, busy }  where the player is; busy = a dialog is open
- * act: { weather(spec, seconds), branch() -> placed?, outage(), say(text) }
+ * act: { weather(spec, seconds), branch() -> placed?, ahead() -> the branch still lies ahead, outage(), say(text, when) }
  */
 export function createIncidents({ world, act, random = Math.random }) {
-  const between = ([a, b]) => a + (b - a) * random(), fits = (i) => i.seasons.includes(climate.season) && (!i.air || climate.weather === LIVE || i.fixed.includes(climate.weather));
+  const between = ([a, b]) => a + (b - a) * random(), fits = (i) => !i.story && i.seasons.includes(climate.season) && (!i.air || climate.weather === LIVE || i.fixed.includes(climate.weather));
   let left = between(FIRST), used = [], spell = null, next = null;
-  function strike(id) { const i = INCIDENTS[id]; if (i.air) { const time = between(i.time); spell = { id, left: time }; act.weather(i, time); } act.say(world().onHill && i.hill ? i.hill : i.start); }
+  function strike(id) { const i = INCIDENTS[id]; if (i.air) { const time = between(i.time); spell = { id, left: time }; act.weather(i, time); } act.say(world().onHill && i.hill ? i.hill : i.start, id === 'branch' ? act.ahead : undefined); }
   function begin(id) {
     const i = INCIDENTS[id], w = world(); if (!i || (i.when && !i.when(w))) return false;
     if (id === 'branch' && !act.branch()) return false; if (id === 'outage') act.outage();

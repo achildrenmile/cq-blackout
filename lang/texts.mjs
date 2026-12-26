@@ -7,14 +7,14 @@ import { parseSync } from 'vite';
 const SKIP = new Set(['ImportDeclaration', 'ExportAllDeclaration', 'ImportExpression', 'TaggedTemplateExpression']);
 const parsed = (code, file) => { const { program, errors } = parseSync(file, code, { lang: 'js', sourceType: 'module' }); if (errors.length) throw new Error(`${file}: ${errors[0].message}`); return program; };
 
-/** -> [{ key, start, end, parts }] in the order of the file; parts: the expressions of a template. Object keys and import paths are no texts. */
+/** -> [{ key, start, end, parts }] in the order of the file; parts: the expressions of a template. Object keys and import paths are no texts, except keys with a space in them: these are sentences to be exchanged (VARIANTS in cases-content.js). */
 export function texts(code, file) {
   const found = [];
   (function walk(node, parent, slot) {
     if (!node || typeof node !== 'object') return;
     if (Array.isArray(node)) { for (const n of node) walk(n, parent, slot); return; }
     if (typeof node.type !== 'string' || SKIP.has(node.type)) return;
-    if (node.type === 'Literal') { if (typeof node.value === 'string' && slot !== 'key') found.push({ key: node.value, start: node.start, end: node.end, parts: [] }); return; }
+    if (node.type === 'Literal') { if (typeof node.value === 'string' && (slot !== 'key' || node.value.includes(' '))) found.push({ key: node.value, start: node.start, end: node.end, parts: [] }); return; }
     if (node.type === 'TemplateLiteral') found.push({ key: node.quasis.map((q, i) => (i ? `{${i - 1}}` : '') + q.value.cooked).join(''), start: node.start, end: node.end, parts: node.expressions.map((e) => [e.start, e.end]) });
     for (const [k, v] of Object.entries(node)) if (k !== 'type') walk(v, node, k === 'key' && !node.computed ? 'key' : k);
   })(parsed(code, file), null, null);

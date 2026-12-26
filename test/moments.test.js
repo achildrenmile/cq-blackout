@@ -33,6 +33,14 @@ function climb({ plan, speed = 7.2, from = HOME, answer = false, blocked = () =>
   return g;
 }
 
+test('who was not met on the way up waits on the way home, once', async () => {
+  const bus = createBus(), said = [], shown = new Set(), pos = { x: K.x, z: K.z }; let state = 'climb'; const asides = createAsides({ bus, say: async () => false, state: () => state }); bus.on('aside', (a) => { if (a.text) said.push(a.text); });
+  const m = createMoments({ spots: SPOTS, asides, stage: { show: (id) => shown.add(id), hide: (id) => shown.delete(id), act() {}, at: () => null }, world: () => ({ pos, height: 0, gone: 300, signal: 1, busy: false }) });
+  m.restore({ plan: { street: ['child', 'neighbour'], wood: 'fox' }, done: ['child', 'neighbour', 'fox', 'weak', 'clear'] }); assert.equal(m.plan.home, 'radio'); state = 'arrival';
+  m.update(0.1, state); assert.equal(shown.size, 0); Object.assign(pos, { x: SPOTS.home.x + 5, z: SPOTS.home.z }); for (let i = 0; i < 600; i++) { await null; m.update(0.1, state); asides.update(0.1); }
+  assert.ok(shown.has('radio')); assert.equal(m.now, null); assert.equal(said.length, 2); Object.assign(pos, { x: K.x, z: K.z }); m.update(0.1, state); assert.equal(shown.size, 0);
+});
+
 test('Gerti is weak between the houses and clear on the hill', () => {
   const at = []; let p = { ...HOME }; for (let l = 0; l < 720 && Math.hypot(p.x - K.x, p.z - K.z) > 10; l++) { p = step(p, 1); at.push({ ...p, q: hears(p)?.quality ?? 0, y: terrain.heightAt(p.x, p.z) }); }
   assert.ok(at[5].q > 0.9); assert.ok(Math.min(...at.filter((a) => a.y < 25).map((a) => a.q)) < 0.42, 'weak somewhere in the streets'); assert.ok(at.filter((a) => a.y > 38).every((a) => a.q > 0.9));
@@ -41,7 +49,7 @@ test('Gerti is weak between the houses and clear on the hill', () => {
 
 test('people stand on open ground beside the way', () => {
   const path = []; let p = { ...HOME }; for (let l = 0; l < 720 && Math.hypot(p.x - K.x, p.z - K.z) > 10; l++) path.push(p = step(p, 1));
-  for (const [name, s] of [['first', WAYSIDE.street[0]], ['second', WAYSIDE.street[1]], ['wood', wood]]) {
+  for (const [name, s] of [['first', WAYSIDE.street[0]], ['second', WAYSIDE.street[1]], ['home', WAYSIDE.home], ['wood', wood]]) {
     const d = Math.min(...path.map((q) => Math.hypot(q.x - s.x, q.z - s.z))); assert.ok(d > 1 && d < 16, `${name}: ${d.toFixed(1)} m from the way`);
     for (let a = 0; a < 6.28; a += 0.5) assert.ok(!house(s.x + Math.cos(a) * 1.2, s.z + Math.sin(a) * 1.2), name);
   }
@@ -100,4 +108,23 @@ test('lines on the way wait for each other, for a voice and for a dialog', async
   const a = createAsides({ bus, say: async () => false, speaking: () => speaking, blocked: () => blocked, state: () => state }), run = async (s) => { for (let i = 0; i < s * 10; i++) { a.update(0.1); await null; } };
   bus.emit('aside:say', { lines: [{ text: 'eins', keep: true }, { text: 'zwei' }, { text: 'drei', states: ['climb'] }] }); await run(1); assert.deepEqual(shown, []); speaking = false; await run(0.5); assert.deepEqual(shown, ['eins']);
   blocked = true; await run(1); assert.equal(shown.at(-1), null); blocked = false; await run(12); assert.deepEqual(shown.filter(Boolean), ['eins', 'eins'], 'what must be known comes again, the rest is dropped'); assert.equal(a.busy, false);
+});
+
+test('a kept line that could be read does not come back, and one whose reason is gone is dropped', async () => {
+  const bus = createBus(), shown = []; let blocked = false, dark = true; bus.on('aside', (a) => a.text && shown.push(a.text));
+  const a = createAsides({ bus, say: () => new Promise(() => {}), blocked: () => blocked }), run = async (s) => { for (let i = 0; i < s * 10; i++) { a.update(0.1); await null; } };
+  bus.emit('aside:say', { lines: [{ text: 'gelesen', keep: true }, { text: 'finster', keep: true, when: () => dark }] });
+  await run(5); blocked = true; await run(1); dark = false; blocked = false; await run(5); assert.deepEqual(shown, ['gelesen']); assert.equal(a.busy, false);
+});
+
+test('an answer to the player comes before the lines that wait', async () => {
+  const bus = createBus(), shown = []; bus.on('aside', (a) => a.text && shown.push(a.text)); const a = createAsides({ bus, say: async () => false }), run = async (s) => { for (let i = 0; i < s * 10; i++) { a.update(0.1); await null; } };
+  bus.emit('aside:say', { lines: [{ text: 'eins' }, { text: 'zwei' }] }); await run(0.3); bus.emit('aside:say', { lines: [{ text: 'Antwort', quiet: true, now: true }] }); await run(9); assert.deepEqual(shown, ['eins', 'Antwort', 'eins', 'zwei']);
+});
+
+test('an answer in the yard cuts off a running voice, and what was cut off is told again', async () => {
+  const bus = createBus(), shown = []; let stops = 0, sounds = false; bus.on('aside', (a) => a.text && shown.push(a.text));
+  const a = createAsides({ bus, speaking: () => sounds, stop: () => { stops++; sounds = false; }, say: () => { sounds = true; return new Promise((r) => setTimeout(() => { sounds = false; r(true); }, 30)); } }), run = async (n) => { for (let i = 0; i < n; i++) { a.update(0.1); await null; } };
+  bus.emit('aside:say', { lines: [{ text: 'Ein langer Satz von Gerti über den ganzen langen Abend.' }] }); await run(5); bus.emit('aside:say', { lines: [{ text: 'Servus!', now: true }] }); await run(1);
+  assert.equal(stops, 1); assert.equal(shown.at(-1), 'Servus!'); await new Promise((r) => setTimeout(r, 40)); await run(60); await new Promise((r) => setTimeout(r, 40)); await run(20); assert.match(shown.at(-1), /langer Satz/); assert.equal(shown.length, 3);
 });

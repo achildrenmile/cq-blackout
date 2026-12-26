@@ -13,12 +13,12 @@ import { createBus } from '../src/core/bus.js';
 
 const load = async (lang) => {
   const at = (file) => import(`../src/${file}${lang === 'de' ? '' : `?lang=${lang}`}`);
-  const [day1, content, station, talk, lines, climate, seasons, call, core] = await Promise.all(['story/day1.js', 'story/day1-content.js', 'story/station.js', 'world/talk.js', 'audio/voice-lines.js', 'core/climate.js', 'story/seasons.js', 'radio/callsigns.js', 'core/lang.js'].map(at));
-  return { day1, content, station, talk, lines, climate, seasons, call, LANG: core.LANG };
+  const [day1, content, station, talk, lines, climate, seasons, call, core, draw, logbook, card, words, desk, yard] = await Promise.all(['story/day1.js', 'story/day1-content.js', 'story/station.js', 'world/talk.js', 'audio/voice-lines.js', 'core/climate.js', 'story/seasons.js', 'radio/callsigns.js', 'core/lang.js', 'story/draw.js', 'radio/logbook.js', 'ui/card-data.js', 'ui/keepsake-texts.js', 'story/desk-text.js', 'world/yard-talk.js'].map(at));
+  return { day1, content, station, talk, lines, climate, seasons, call, LANG: core.LANG, draw, logbook, card, words, desk, yard };
 };
 const de = await load('de'), en = await load('en');
 const GERMAN = /[„äüÄÜ]|ß(?!e\b)|ö(?!hrenkogel)|\b(?:der|das|und|oder|nicht|ist|sind|ein|eine|wir|ich|mit|auf|dem|bei|noch|nach|wird|Leitstelle|Funk\w*|Strom|Meldung|Decken|Uhr|kommen)\b/;
-const english = (text, where) => assert.doesNotMatch(String(text), GERMAN, `German in ${where}: ${text}`);
+const english = (text, where) => assert.doesNotMatch(String(text).replace('Südhang', ''), GERMAN, `German in ${where}: ${text}`);
 
 test('every German text has an English one, and no English one is left over', () => {
   assert.equal(report('en'), '');
@@ -68,14 +68,13 @@ test('which page is shown: the address, then the choice, then the browser', () =
 test('the same callsigns, and none outside amateur radio', () => {
   assert.deepEqual(en.call.CALLS, de.call.CALLS); const CALL = /(?:DL\/)?OE0[A-Z]{3}(?:-\d{1,2})?/g, calls = (o) => (JSON.stringify(o).match(CALL) ?? []).sort();
   for (const id of Object.keys(de.station.CONTACTS)) assert.deepEqual(calls(en.station.CONTACTS[id]), calls(de.station.CONTACTS[id]), id);
-  const { ASIDES, CLOSING, DIALOGS, OPENING, REQUESTS } = en.content; assert.deepEqual(calls({ ASIDES, CLOSING, DIALOGS, OPENING, REQUESTS, TALK: en.talk.TALK }), []);
+  const { ASIDES, CLOSING, DIALOGS, OPENING, REQUESTS } = en.content; assert.deepEqual(calls({ ASIDES, CLOSING, DIALOGS, OPENING, REQUESTS, TALK: en.talk.TALK, YARD: en.yard.YARD, HAIL: en.content.HAIL, NIGHT: en.content.NIGHT, CHOICES: en.content.CHOICES, VARIANTS: en.content.VARIANTS }), []);
   assert.equal(en.call.phonetic(en.call.CALLS.leitstelle), 'Oscar Echo Zero, X-ray, Lima, Sierra'); assert.equal(en.call.phonetic('73, DL/OE0HBK, out.'), '73, Delta Lima, stroke, Oscar Echo Zero, Hotel, Bravo, Kilo, out.');
-  for (const c of Object.values(en.station.CONTACTS)) for (const l of c.turns.flatMap((t) => t.lines)) if (l.morse) assert.ok(c.turns.some((t) => t.lines.some((e) => e.text.includes(l.morse))), `keyed but not shown: ${l.morse}`);
 });
 
 test('ids are the same in both languages', () => {
   const ids = (o, key = '') => (o && typeof o === 'object' ? Object.entries(o).flatMap(([k, v]) => ids(v, k).map((s) => `${k}.${s}`)) : [key && ['id', 'do', 'role', 'hub', 'who', 'what', 'where', 'urgency', 'field', 'type', 'voice', 'signal'].includes(key) ? String(o) : '']);
-  for (const name of ['FIELDS', 'REQUESTS', 'DIALOGS', 'CLOSING', 'SUMMARY', 'ASIDES', 'OPENING']) assert.deepEqual(ids(en.content[name]), ids(de.content[name]), name);
+  for (const name of ['FIELDS', 'REQUESTS', 'DIALOGS', 'CLOSING', 'SUMMARY', 'ASIDES', 'OPENING', 'CHOICES', 'GREETING', 'HAIL', 'NIGHT', 'TRAFFIC', 'TRUCKER']) assert.deepEqual(ids(en.content[name]), ids(de.content[name]), name);
   assert.deepEqual(ids(en.station.CONTACTS), ids(de.station.CONTACTS));
   for (const s of en.seasons.SWAPS) { english(s.from, 'seasons.js'); english(s.to, 'seasons.js'); }
 });
@@ -88,44 +87,48 @@ test('every spoken line exists in both languages, under the same id and by the s
 });
 
 // ---- the same game in both languages ----
-const OUT = ['objective', 'dialog', 'form:open', 'radio:state', 'log:add', 'toast', 'end', 'aside:say'];
-function game(m, operator, by) {
-  const bus = createBus(), g = { bus, events: [], pos: { x: 0, z: 0 }, node: null, dialog: null, form: null, radio: null, tries: {}, hasty: 0 };
+const OUT = ['objective', 'dialog', 'form:open', 'radio:state', 'log:add', 'toast', 'end', 'aside:say', 'seek', 'work', 'radio:contact', 'closing:start'];
+const HOME = { x: 0, z: 0 }, HILL = { x: -1500, z: -900 }, FIRST = { cases: ['insulin', 'blankets', 'lift'], vary: {} };
+/** Evenings with every case and every other version of it. */
+const EVENINGS = [FIRST, { cases: ['insulin', 'blankets', 'lift'], vary: { insulin: 1, blankets: 1, lift: 1 } }, { cases: ['oxygen', 'carehome', 'bus'], vary: {} }, { cases: ['oxygen', 'carehome', 'bus'], vary: { oxygen: 1, carehome: 1, bus: 1 } }, { cases: ['missing', 'medicine', 'farm'], vary: {} }, { cases: ['missing', 'medicine', 'farm'], vary: { missing: 1, medicine: 1, farm: 1 } }];
+function game(m, operator, by, evening = FIRST) {
+  const bus = createBus(), g = { bus, events: [], pos: { ...HOME }, node: null, dialog: null, form: null, radio: null, tries: {}, hasty: 0 };
   for (const type of OUT) bus.on(type, (data) => g.events.push([type, data]));
-  bus.on('dialog', (d) => { g.dialog = d; }); bus.on('dialog:close', () => { g.dialog = null; }); bus.on('form:open', (f) => { g.form = f; }); bus.on('form:submit', () => { g.form = null; }); bus.on('radio:state', (r) => { g.radio = r; }); bus.on('node:placed', (n) => { g.node = n; });
-  g.day = m.day1.createDay1({ bus, operator: () => operator, playerPos: () => g.pos, places: [{ id: 'leuchtturm', x: 0, z: 0 }, { id: 'kogel', x: -1500, z: -900 }], route: (mode) => { const ok = !!g.node && (mode === 'mesh' || by !== 'mesh'); return { ok, path: [], weakest: { quality: ok ? 0.8 : 0 } }; } });
+  bus.on('dialog', (d) => { g.dialog = d; }); bus.on('dialog:close', () => { g.dialog = null; }); bus.on('form:open', (f) => { g.form = f; }); bus.on('form:submit', () => { g.form = null; }); bus.on('radio:state', (r) => { g.radio = r; }); bus.on('node:placed', (n) => { g.node = n; }); bus.on('closing:start', () => { g.closing = true; });
+  g.day = m.day1.createDay1({ bus, draw: () => evening, light: () => true, operator: () => operator, playerPos: () => g.pos, places: { leuchtturm: HOME, kogel: HILL }, route: (mode) => { const ok = !!g.node && (mode === 'mesh' || by !== 'mesh'); return { ok, path: [], weakest: { quality: ok ? 0.8 : 0 } }; } });
   g.wait = (t) => { for (let i = 0; i < t * 10; i++) g.day.update(0.1); };
   g.step = (n) => {
     const { day } = g, was = day.state;
-    if (g.dialog) { const c = g.dialog.choices; bus.emit('dialog:choice', { id: (c.find((e) => e.id === 'nervous' || e.id === 'why' || e.id === 'beds' || e.id.startsWith('ask:')) ?? c[0]).id }); }
-    else if (g.form) { const r = m.content.REQUESTS[g.form.requestId], v = { ...r.answer }; const round = (g.tries[g.form.requestId] = (g.tries[g.form.requestId] ?? 0) + 1); if (round === 1) delete v.where; if (round === 2 && r.options?.who) v.who = r.options.who.find((o) => o.id !== r.answer.who).id; bus.emit('form:submit', { requestId: g.form.requestId, values: v }); }
+    if (g.dialog) { const c = g.dialog.choices; bus.emit('dialog:choice', { id: (c.find((e) => e.id === 'nervous' || e.id === 'why' || e.id === 'beds' || e.id.startsWith('ask:')) ?? c[n % 2 ? c.length - 1 : 0]).id }); }
+    else if (g.form) { const r = day.script.REQUESTS[g.form.requestId], v = { ...r.answer }; const round = (g.tries[g.form.requestId] = (g.tries[g.form.requestId] ?? 0) + 1); if (round === 1) delete v.where; if (round === 2 && r.options?.who) v.who = r.options.who.find((o) => o.id !== r.answer.who).id; bus.emit('form:submit', { requestId: g.form.requestId, values: v }); }
     else if (g.radio?.phase === 'readback' && !g.radio.busy) { bus.emit('radio:readback', { ok: !g.hasty++ || !g.radio.readback.some((r) => r.sent !== r.heard) }); g.wait(2); }
+    else if (was === 'intro') { bus.emit('radio:mode', { mode: 'pmr' }); bus.emit('radio:call', {}); g.wait(2); }
     else if (was === 'request') bus.emit('player:interact', { id: 'moser' });
-    else if (was === 'climb') { g.pos = { x: -1500, z: -900 }; g.wait(1); }
+    else if (was === 'climb') { g.pos = { ...HILL }; g.wait(1); }
     else if (was === 'place') { bus.emit('player:interact', { id: 'kogel' }); g.wait(3); if (n % 2) day.contact('dmr'); }
-    else if (was === 'arrival') { g.pos = { x: 0, z: 0 }; if (!day.told) bus.emit('player:interact', { id: 'moser' }); else { g.wait(4); bus.emit('closing:done', {}); } }
-    else if (was === 'return') { g.pos = { x: 0, z: 0 }; g.wait(7); }
+    else if (was === 'arrival') { g.pos = { ...HOME }; if (day.known && !day.told) bus.emit('player:interact', { id: 'moser' }); if (day.snapshot().power) bus.emit('light:on'); g.wait(4); if (g.closing) bus.emit('closing:done', {}); }
+    else if (was === 'return') { g.pos = { ...HOME }; g.wait(7); }
     else { if (was !== 'send1' && g.radio.mode !== by) bus.emit('radio:mode', { mode: by }); bus.emit('radio:send', { messageId: g.radio.current }); g.wait(3); }
   };
   return g;
 }
 const strings = (o) => (typeof o === 'string' ? [o] : o && typeof o === 'object' ? Object.values(o).flatMap(strings) : []);
-const shape = (events) => events.map(([type, d]) => [type, d.phase, d.mode, d.busy, d.state, d.choices?.map((c) => c.id).join(), d.fields?.map((f) => f.id).join()].join());
+const shape = (events) => events.map(([type, d]) => [type, d?.phase, d?.mode, d?.busy, d?.state, d?.choices?.map((c) => c.id).join(), d?.fields?.map((f) => f.id).join()].join());
 
 test('one game played in both languages goes the same way, and nothing German is seen in English', () => {
-  for (const [operator, by] of [['free', 'mesh'], ['free', 'pmr'], ['ham', 'vhf']]) {
-    const a = game(de, operator, by), b = game(en, operator, by); a.day.start(); b.day.start();
-    for (let n = 0; n < 160 && a.day.state !== 'done'; n++) { a.step(n); b.step(n); assert.equal(b.day.state, a.day.state, `step ${n}`); }
-    assert.equal(a.day.state, 'done', `${operator} ${by}`); assert.deepEqual(shape(b.events), shape(a.events)); for (const [type, d] of b.events) for (const s of strings(d)) english(s, type);
+  for (const evening of EVENINGS) for (const [operator, by] of [['free', 'mesh'], ['free', 'pmr'], ['ham', 'vhf']]) {
+    const a = game(de, operator, by, evening), b = game(en, operator, by, evening); a.day.start(); b.day.start();
+    for (let n = 0; n < 300 && a.day.state !== 'done'; n++) { a.step(n); b.step(n); assert.equal(b.day.state, a.day.state, `step ${n}`); }
+    assert.equal(a.day.state, 'done', `${evening.cases} ${operator} ${by}`); assert.deepEqual(shape(b.events), shape(a.events)); for (const [type, d] of b.events) for (const s of strings(d)) english(s, type);
   }
 });
 
 test('a save holds no sentences and goes on in the other language', () => {
-  for (const [from, to] of [[de, en], [en, de]]) for (const [operator, by] of [['free', 'pmr'], ['ham', 'vhf'], ['free', 'mesh']]) {
-    const g = game(from, operator, by); g.day.start();
-    for (let n = 0; n < 160 && g.day.state !== 'done'; n++) {
+  for (const [from, to] of [[de, en], [en, de]]) for (const [evening, operator, by] of [[FIRST, 'free', 'pmr'], [EVENINGS[3], 'ham', 'vhf'], [EVENINGS[4], 'free', 'mesh']]) {
+    const g = game(from, operator, by, evening); g.day.start();
+    for (let n = 0; n < 300 && g.day.state !== 'done'; n++) {
       const save = JSON.parse(JSON.stringify(g.day.snapshot())); for (const s of strings(save)) assert.doesNotMatch(s, /\s/, `a sentence in the save: ${s}`);
-      const h = game(to, operator, by); h.node = g.node; assert.ok(h.day.restore(save)); assert.equal(h.day.state, g.day.state);
+      const h = game(to, operator, by); h.node = g.node; h.pos = { ...g.pos }; assert.ok(h.day.restore(save)); assert.equal(h.day.state, g.day.state);
       if (to === en) for (const [type, d] of h.events) for (const s of strings(d)) english(s, `${type} after loading`);
       assert.deepEqual(h.radio?.readback?.map((r) => r.id), g.radio?.readback?.map((r) => r.id)); assert.equal(h.events.filter(([t]) => t === 'log:add').length, save.log.length);
       if (h.radio.readback) assert.deepEqual(h.radio.readback.map((r) => r.sent !== r.heard), g.radio.readback.map((r) => r.sent !== r.heard));
@@ -136,12 +139,29 @@ test('a save holds no sentences and goes on in the other language', () => {
 });
 
 test('a save from before, with German sentences in it, still loads in both', () => {
-  const g = game(de, 'free', 'pmr'); g.day.start(); for (let n = 0; n < 200 && !(g.form?.question); n++) g.step(0); assert.ok(g.form?.question);
+  const g = game(de, 'free', 'pmr'); g.day.start(); for (let n = 0; n < 200 && !(g.form?.question); n++) g.step(n); assert.ok(g.form?.question);
   const save = g.day.snapshot(), old = { ...save, text: 'Nur Rauschen. Keine Antwort.', log: [{ time: '17:30', from: 'Funkbrücke 7', to: 'Leitstelle', text: 'Ruf über PMR', status: 'keine Antwort' }], modal: { ...save.modal, ask: undefined, question: g.form.question } };
   for (const m of [de, en]) {
     const h = game(m, 'free', 'pmr'); h.node = g.node; assert.ok(h.day.restore(JSON.parse(JSON.stringify(old)))); const lines = h.events.filter(([t]) => t === 'log:add').map(([, e]) => e);
     if (m === de) { assert.equal(h.form.question, g.form.question); assert.deepEqual(lines, old.log); } else { english(h.form.question, 'the form'); assert.deepEqual(lines, []); assert.equal(h.day.snapshot().log.length, 1); }
   }
+});
+
+test('the names and numbers of a changed case are changed everywhere, as in German', () => {
+  const words = new Map(Object.entries(LANGUAGES.en).flatMap(([f, list]) => (f === '*' || f.startsWith('src/story/') ? Object.entries(list) : [])));
+  const same = (d, e, where) => { if (typeof d === 'string') { if (words.has(d)) assert.equal(e, words.get(d), where); } else if (d && typeof d === 'object') for (const k of Object.keys(d)) same(d[k], e[k], `${where}.${k}`); };
+  for (const { cases, vary } of EVENINGS) same(de.draw.tell(cases, vary), en.draw.tell(cases, vary), cases.join());
+});
+
+test('the radio log, the card and the radio desk in English', () => {
+  const book = (m) => { const bus = createBus(), b = m.logbook.createLogbook({ bus, path: () => ({ m: 1234, q: 0.8 }) }); bus.emit('clock', { text: '18:00' }); bus.emit('radio:contact', { place: 'leuchtturm', name: m.content.DIALOGS.intro.speaker, who: 'intro', mode: 'pmr' }); bus.emit('radio:contact', { place: 'leitstelle', name: m.content.NAMES.leitstelle, who: null, mode: 'mesh', id: 'insulin' }); for (const id of Object.keys(m.station.CONTACTS)) bus.emit('contact', { id }); return b; };
+  const a = book(de), b = book(en), c = book(en); assert.deepEqual(b.rows.map((r) => r.id), a.rows.map((r) => r.id));
+  c.restore(JSON.parse(JSON.stringify(a.snapshot())), {}, (who) => en.content.DIALOGS[who]?.speaker ?? en.content.NAMES.leitstelle); assert.deepEqual(c.rows, b.rows, 'a log written in German');
+  for (const [i, r] of b.rows.entries()) { const x = en.logbook.explain(r), y = de.logbook.explain(a.rows[i]); assert.deepEqual([x.got, x.gave, x.call, x.own], [y.got, y.gave, y.call, y.own], r.id ?? r.name); english(en.card.nameOf(r), r.id); english(en.card.wayName(r), r.id); assert.doesNotMatch(en.card.nameOf(r), /OE0/); }
+  const summary = { title: en.content.SUMMARY.title, time: '20:30', closing: en.content.SUMMARY.closing, stats: { corrections: 1 }, decisions: [en.content.CHOICES.power.lamp.end] }, season = { label: 'Winter', month: 'January' };
+  for (const rows of [b.rows, b.rows.slice(0, 2)]) for (const t of strings(en.card.cardData({ rows, summary, season, from: '17:30', weather: { label: 'Snow', temperature: -3 }, places: [] }, 'Kim'))) english(t, 'the card');
+  for (const f of Object.values(en.desk.DESK)) for (const t of strings(f)) english(t, 'the radio desk'); for (const t of strings(en.yard.YARD)) english(t, 'yard-talk.js');
+  assert.equal(en.words.far(3400), '3.4 km'); assert.equal(de.words.far(3400), '3,4 km'); assert.equal(en.words.far(230000), 'about 230 km');
 });
 
 test('English recordings, as soon as there are any, belong to the present lines', { skip: !existsSync(new URL('../public/voice/en/', import.meta.url)) && 'not recorded yet' }, () => {

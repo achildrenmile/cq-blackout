@@ -1,5 +1,8 @@
 // Short words that may also be ids elsewhere: they are only replaced in the file named here. An entry here goes before the ones for all files.
 export default {
+  'src/audio/voice-lines.js': {
+    'Sommer': 'Sommer', // the bus driver, not the season
+  },
   'src/audio/voice.js': {
     'voice/{0}.mp3': 'voice/en/{0}.mp3',
   },
@@ -15,6 +18,8 @@ export default {
     'Wo': 'Where',
   },
   'src/story/day1.js': {
+    'sie': 'her',
+    'ihn': 'him',
     'fehlt': 'missing',
   },
   'src/story/moments.js': {
@@ -53,5 +58,48 @@ export default {
     'lassen!': 'alone!',
     'Tom': 'Tom',
     'nein': 'no',
+  },
+  'src/story/progress.js': {
+    'einer': 'one',
+    'zwei': 'two',
+    'drei': 'three',
+    'vier': 'four',
+    'sechs': 'six',
+    'sieben': 'seven',
+    'acht': 'eight',
+  },
+  'src/story/desk-text.js': {
+    '80 Meter': '80 metres',
+    'APRS-Karte': 'APRS map',
+  },
+  'src/story/cases-content.js': {
+    '2 Flaschen': '2 bottles',
+    '3 Flaschen': '3 bottles',
+    '8 Kanister': '8 cans',
+    '12 Kanister': '12 cans',
+    '15 Decken': '15 blankets',
+  },
+  'src/ui/card-data.js': {
+    'rund ': 'about ',
+  },
+  'src/ui/hints.js': {
+    '[T] rufen': '[T] call',
+  },
+  'src/ui/keepsake.js': {
+    'quer': 'landscape',
+    'hoch': 'portrait',
+  },
+  'src/ui/keepsake-texts.js': {
+    'UKW': 'VHF/UHF',
+    '80-Meter-Band': '80 metre band',
+    'QO-100, 2,4 und 10 GHz': 'QO-100, 2.4 and 10 GHz',
+    '27 MHz, 11 Meter': '27 MHz, 11 metres',
+    'schwach': 'weak',
+    'brauchbar': 'usable',
+    'gut': 'good',
+    '{0} Funkkontakte': '{0} radio contacts',
+    'cq-blackout-karte': 'cq-blackout-card',
+    'Hoch': 'Portrait',
+    'Einen Fehler': 'One mistake',
   },
 };

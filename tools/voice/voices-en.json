@@ -75,5 +75,45 @@
   "sex": "m",
   "seen": "man with the battery radio (man3), and behind a door",
   "made": "Male voice. A man of about forty, low masculine voice, cheerful. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "wallner": {
+  "sex": "m",
+  "seen": "man waiting at the Leuchtturm (man1)",
+  "made": "Male voice. An old man of about seventy-six, deep, warm, calm masculine voice, a little out of breath, polite and tired. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "kern": {
+  "sex": "f",
+  "seen": "woman waiting at the Leuchtturm (woman1)",
+  "made": "Female voice. A woman of about forty, high, clear, soft feminine voice, pure tone, frightened and pleading, speaking fast. No rasp. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "sommer": {
+  "sex": "f",
+  "seen": "never seen, radio only (the bus driver)",
+  "made": "Female voice. A woman of about thirty-eight, strong, bright, clear feminine voice, pure tone, brisk, dry humour, down to earth. No rasp. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "lackner": {
+  "sex": "m",
+  "seen": "never seen, radio only (the farmer)",
+  "made": "Male voice. A farmer of about fifty-eight, very deep, gruff, powerful masculine bass voice, slow, calm and friendly. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "air1": {
+  "sex": "f",
+  "seen": "never seen, radio only (a neighbour on PMR)",
+  "made": "Female voice. A woman of about thirty, light, high, clear feminine voice, friendly and quick. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "air2": {
+  "sex": "m",
+  "seen": "never seen, radio only (the man next door on PMR)",
+  "made": "Male voice. A man of about fifty, strong, full, warm masculine baritone, cheerful and helpful. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "driver1": {
+  "sex": "m",
+  "seen": "never seen, radio only (lorry driver on CB)",
+  "made": "Male voice. A lorry driver of about forty-five, deep, rough masculine voice, relaxed and good-humoured. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "driver2": {
+  "sex": "m",
+  "seen": "never seen, radio only (second lorry driver on CB)",
+  "made": "Male voice. A lorry driver of about sixty, low, slow masculine voice, tired but cheerful. Native speaker, standard southern British English, clear pronunciation."
  }
 }

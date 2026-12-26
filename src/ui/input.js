@@ -39,7 +39,7 @@ export function createInput({ bus, layer, stick, knob, blocked, command, onDevic
     stick.classList.remove('active');
     knob.style.transform = '';
   }
-  function reset() { down.clear(); resetStick(); lookPointer = null; vec.pad = [0, 0]; runPad = false; command('ptt', false); flush(); }
+  function reset() { down.clear(); resetStick(); lookPointer = null; vec.pad = [0, 0]; runPad = false; command('ptt', false); command('release'); flush(); }
 
   // ---- keyboard ----
   listen(window, 'keydown', (e) => {
@@ -56,6 +56,7 @@ export function createInput({ bus, layer, stick, knob, blocked, command, onDevic
   });
   listen(window, 'keyup', (e) => {
     if (e.code === 'KeyT' || e.code === 'Space') command('ptt', false);
+    if (e.code === 'KeyE' || e.code === 'KeyF') command('release');
     if (down.delete(e.code)) flush();
   });
   listen(window, 'blur', reset);
@@ -141,6 +142,7 @@ export function createInput({ bus, layer, stick, knob, blocked, command, onDevic
     now.forEach((on, i) => {
       if (on === !!before[i]) return;
       if (i === 7) { command('ptt', on); return; }
+      if (i === 0 && !on) command('release');
       if (!on) return;
       if (blocked()) {
         if (i === 9 || i === 1) command('escape');

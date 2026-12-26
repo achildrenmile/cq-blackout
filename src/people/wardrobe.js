@@ -37,11 +37,11 @@ export function undress(index, uv, wear) {
   return out.slice(0, n);
 }
 
-// Loose strands of hair: transparent cards in the upper right of the atlas. On the bald head of man1 they are black splinters; under a headscarf nobody sees them.
+// Loose strands of hair: transparent cards in the upper right of the atlas. On the bald head of man1 they are black splinters, around the smooth hair of Frau Moser a ragged fringe; under a headscarf nobody sees them.
 const strands = (name, u, v) => u > 0.5 && v < (name === 'man1' ? 0.437 : 0.312);
 /** Index list without strands that only do harm. */
-export function comb(name, index, uv, wear) {
-  if (name !== 'man1' && (name !== 'resident' || wear.short)) return index;
+export function comb(name, index, uv) {
+  if (name !== 'man1' && name !== 'resident') return index;
   const keep = []; for (let i = 0; i < index.length; i += 3) if (![0, 1, 2].every((k) => strands(name, uv[index[i + k] * 2] / 65535, uv[index[i + k] * 2 + 1] / 65535))) keep.push(index[i], index[i + 1], index[i + 2]);
   return Uint16Array.from(keep);
 }
@@ -96,7 +96,7 @@ export async function repaint(name, wear, image, { uv, si, sw, index, bones }) {
   // Skin tone from the cheeks.
   const tone = [0, 0, 0]; let m = 0; for (let y = 0.17; y < 0.2; y += 0.002) for (let x = 0.22; x < 0.3; x += 0.002) { const i = ((y * H | 0) * W + (x * W | 0)) * 4; for (let k = 0; k < 3; k++) tone[k] += px[i + k]; m++; }
   for (let k = 0; k < 3; k++) tone[k] /= m;
-  if (name === 'man3') tidyFace(px, W, H, wear.short);
+  if (name === 'man3') tidyFace(px, W, H, wear.short); if (name === 'resident') tidyNeck(px, W, H, tone);
   const arm = armMask(uv, si, sw, index, bones, W, H), gl = [cfg.gloves >> 16, (cfg.gloves >> 8) & 255, cfg.gloves & 255], bare = wear.short && cfg.short;
   // Sleeve colour: the mean of the forearm. Cuffs were speckled with glove colour when the models were made, so they are woven again.
   const cloth = [0, 0, 0]; let n = 0; for (let i = arm.from; i < arm.to; i++) if (arm.fore[i] > 0.6 && arm.hand[i] < 0.25 && !arm.bare[i]) { for (let k = 0; k < 3; k++) cloth[k] += px[i * 4 + k]; n++; } for (let k = 0; k < 3; k++) cloth[k] /= Math.max(1, n);
@@ -114,6 +114,15 @@ export async function repaint(name, wear, image, { uv, si, sw, index, bones }) {
     if (k) { for (let j = 0; j < 3; j++) px[d + j] = Math.min(255, tone[j] * k); px[d + 3] = 204; }
   }
   return createImageBitmap(data, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+}
+
+// Behind the ears of Frau Moser the atlas is unpainted: a white patch between hair and neck. It becomes skin in the shade of the hair.
+function tidyNeck(px, W, H, tone) {
+  for (let y = 0.17 * H | 0; y < 0.266 * H; y++) for (let x = 0.085 * W | 0; x < 0.425 * W; x++) {
+    const u = x / W, k = (y / H - 0.17) / 0.092, i = (y * W + x) * 4, hi = Math.max(px[i], px[i + 1], px[i + 2]), lo = Math.min(px[i], px[i + 1], px[i + 2]);
+    if (!((u > 0.106 - 0.014 * k && u < 0.16) || (u > 0.34 && u < 0.404 + 0.012 * k)) || lo < 105) continue;
+    const t = 1 - smooth(24, 52, hi - lo); for (let j = 0; j < 3; j++) px[i + j] += (tone[j] * 0.84 - px[i + j]) * t;
+  }
 }
 
 // The courier came with soot on his face and a woolly hat that is painted on his head. The soot goes; in summer the hat becomes short hair.

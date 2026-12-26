@@ -48,7 +48,7 @@ export const MODES = {
   },
   cb: { // licence-free in Austria: 4 W FM, no repeaters (Fernmeldebuero, FSB-LN)
     id: 'cb',
-    freqMHz: 27.205,
+    freqMHz: 27.065, // channel 9
     eirp: 36 - 18, // 4 W into a handheld whip that is far too short for 11 m. UNSURE
     rxGain: -18, // dBi. UNSURE
     sensitivity: -107, // external noise, not the receiver, sets the limit on 27 MHz. UNSURE

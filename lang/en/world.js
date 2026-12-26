@@ -2,6 +2,7 @@
 // German text: English text. How it works: docs/architecture.md, "Two languages".
 export default {
   // src/people/looks.js
+  'ERSTE HILFE': 'ERSTE HILFE',
   // Words on clothes and vehicles stay as they are in Austria, like the street names: some are part of the pictures in public/models.
   'HELFER': 'HELFER',
   'FUNK': 'RADIO',
@@ -21,12 +22,14 @@ export default {
   // src/world/gensets.js
   'NOTSTROM': 'EMERGENCY',
   // src/world/hand-screen.js
+  'Gerti gibt weiter:': 'Gerti passes on:',
   'Noch keine Nachricht': 'No messages yet',
   'Nachricht …': 'Message…',
   'Leitstelle:': 'Dispatch:',
   'Du gibst': "You're",
   'Gelesen: {0}. Stimmt das?': 'Read: {0}. Is that right?',
   // src/world/interior-life.js
+  'Tür zum Leuchtturm': 'Door to the Leuchtturm',
   'Mitzi': 'Mitzi',
   'Reiter': 'Reiter',
   'Mesh-Node mitnehmen': 'Take the mesh node',

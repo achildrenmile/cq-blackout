@@ -7,6 +7,15 @@ def model():
     from faster_whisper import WhisperModel
     if _m is None: _m=WhisperModel('Systran/faster-whisper-medium',device='cpu',compute_type='int8',cpu_threads=4,download_root=os.path.expanduser('~/.cache/huggingface/hub'))
     return _m
+def local(name):
+    """The folder of a model that is already here, so that nothing asks the network; else its name."""
+    from huggingface_hub import snapshot_download
+    try: return snapshot_download(name,local_files_only=True)
+    except Exception: return name
+def device():
+    """Where the big voice models run: the graphics card if this environment can use it, else the processor. With two cards HIP_VISIBLE_DEVICES says which one."""
+    import torch
+    return dict(device_map='cuda:0',dtype=torch.bfloat16) if torch.cuda.is_available() else dict(device_map='cpu',dtype=torch.float32)
 def load(f): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar','16000','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32)
 def hear(f): return ' '.join(s.text.strip() for s in model().transcribe(load(f),language='de',beam_size=5,condition_on_previous_text=False)[0])
 def hear_all(files):
@@ -18,11 +27,11 @@ def hear_all(files):
         for f,w in zip(files,wavs): subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar','16000',w],check=True)
         subprocess.run([cli,'-m',os.environ['WHISPER_MODEL'],*os.environ.get('WHISPER_ARGS','').split(),'-l','de','-nt','-np','-otxt',*wavs],check=True,capture_output=True)
         return [' '.join(open(w+'.txt').read().split()) for w in wavs]
-NUM={'8':'acht','40':'vierzig','1':'eins','2':'zwei','3':'drei','7':'sieben','14':'vierzehn','20':'zwanzig','73':'dreiundsiebzig','78':'achtundsiebzig','80':'achtzig','10':'zehn','5':'fünf','4':'vier','9':'neun','0':'null','59':'fünf neun','57':'fünf sieben','43':'vier drei','41':'einundvierzig'}
+NUM={'6':'sechs','12':'zwölf','15':'fünfzehn','17':'siebzehn','34':'vierunddreissig','42':'zweiundvierzig','74':'vierundsiebzig','81':'einundachtzig','8':'acht','40':'vierzig','1':'eins','2':'zwei','3':'drei','7':'sieben','14':'vierzehn','20':'zwanzig','73':'dreiundsiebzig','78':'achtundsiebzig','80':'achtzig','10':'zehn','5':'fünf','4':'vier','9':'neun','0':'null','59':'fünf neun','57':'fünf sieben','43':'vier drei','41':'einundvierzig'}
 # The same word for the listener: Whisper writes colloquial forms (hab, heut) in full
-SAME={'oskar':'oscar','eko':'echo','maik':'mike','alpha':'alfa','whisky':'whiskey','fox':'foxtrot','juliet':'juliett','gertie':'gerti','heut':'heute','andern':'anderen','okay':'ok','note':'node','kreuzbergel':'kogel','sonnenwendhof':'sonnwendhof',**{w:w+'e' for w in 'hab seh erreich geb hör steh red pass schau geh wart bleib fahr sag'.split()}}
+SAME={'oskar':'oscar','eko':'echo','maik':'mike','alpha':'alfa','whisky':'whiskey','fox':'foxtrot','juliet':'juliett','gertie':'gerti','heut':'heute','andern':'anderen','okay':'ok','note':'node','naut':'node','grad':'gerade','heraussen':'heraus','walner':'wallner','walners':'wallners','kreuzbergel':'kogel','sonnenwendhof':'sonnwendhof',**{w:w+'e' for w in 'hab seh erreich geb hör steh red pass schau geh wart bleib fahr sag versteh zähl melk heiss vergess häng'.split()}}
 def norm(s):
-    s=s.lower().replace('ß','ss'); s=re.sub(r'(\d)[,:.-](?=\d)',r'\1 ',s); s=re.sub(r'\d+',lambda m:NUM.get(m[0],m[0]),s); s=re.sub(r"[-–']",' ',s); s=s.replace('xray','x ray').replace('ex ray','x ray').replace('fox trot','foxtrot'); return [SAME.get(w,w) for w in re.sub(r'[^\wäöü ]','',s).split()]
+    s=s.lower().replace('ß','ss'); s=re.sub(r'(\d)[,:.-](?=\d)',r'\1 ',s); s=re.sub(r'\d+',lambda m:NUM.get(m[0],m[0]),s); s=re.sub(r"[-–']",' ',s); s=s.replace('xray','x ray').replace('ex ray','x ray').replace('fox trot','foxtrot').replace('notstrom umschalter','notstromumschalter'); return [SAME.get(w,w) for w in re.sub(r'[^\wäöü ]','',s).split()]
 def dist(a,b):
     d=list(range(len(b)+1))
     for i,x in enumerate(a,1):

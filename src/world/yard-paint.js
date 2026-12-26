@@ -1,6 +1,7 @@
 import { createRng } from '../core/rng.js';
 import { climate } from '../core/climate.js';
 import { canvas } from './canvas.js';
+import { fireAt } from './places.js';
 export const SIZE = 58; // metres that the picture covers
 /** Footprints, wheel tracks, shovelled path and soft contact shadows around the entrance. Runs once at load, in the worker of crew.js. at, yaw: place and direction of the Leuchtturm; path: the last corners of the street to it. -> { px, N } */
 export function paintYard({ low, at: [mx, mz], yaw, path }) {
@@ -22,12 +23,12 @@ export function paintYard({ low, at: [mx, mz], yaw, path }) {
   // Footprints
   const print = (x, z, a, left) => { const c = Math.cos(a), s = Math.sin(a), o = left ? .085 : -.085, px = x - s * o, pz = z + c * o, t = a + (left ? .13 : -.13), k = .5 + r() * .45; for (const [d, rx, ry, v, al] of [[0, .16, .085, 168, .4], [.05, .078, .04, 40, k], [-.072, .04, .034, 40, k]]) { H.fillStyle = grey(v, al); H.beginPath(); H.ellipse(px + c * d, pz + s * d, rx, ry, t, 0, 7); H.fill(); } };
   const trail = (a, b) => { const l = Math.hypot(b.x - a.x, b.z - a.z), t = Math.atan2(b.z - a.z, b.x - a.x), bend = (r() - .5) * 1.6; let side = r() < .5; for (let d = 0; d < l; d += .66 + r() * .1) { const k = Math.sin(d / l * Math.PI) * bend; print(a.x + Math.cos(t) * d - Math.sin(t) * k, a.z + Math.sin(t) * d + Math.cos(t) * k, t + (r() - .5) * .2, (side = !side)); } };
-  const spots = [[0, 2.4], [1.6, 6.2], [-9, 8.6], [-10, 11.5], [4.2, 9.6], [9.5, 7], [-4.5, 14.4], [3, 18], [-6, 19], [8, 15.5], [-14, 9.4], [14, 12], [-18, 18], [12, 26], [-2, 27]].map(([x, z]) => W(x + (r() - .5), z + (r() - .5)));
+  const spots = [[0, 2.4], [1.6, 6.2], [-9, 8.6], [-10, 11.5], [fireAt(climate.season)[0], fireAt(climate.season)[1] + 1.4], [9.5, 7], [-4.5, 14.4], [3, 18], [-6, 19], [8, 15.5], [-14, 9.4], [14, 12], [-18, 18], [12, 26], [-2, 27]].map(([x, z]) => W(x + (r() - .5), z + (r() - .5)));
   for (const s of spots.slice(0, 11)) { blob(D, s, 2.2, 90, .5); for (let i = 0; i < 26; i++) { const a = r() * 6.28, d = r() ** .7 * 1.8; print(s.x + Math.cos(a) * d, s.z + Math.sin(a) * d, r() * 6.28, r() < .5); } }
   for (let i = 0; i < 74; i++) { const a = spots[r() * spots.length | 0], b = spots[r() * spots.length | 0]; if (a !== b) trail({ x: a.x + (r() - .5) * 2, z: a.z + (r() - .5) * 2 }, { x: b.x + (r() - .5) * 2, z: b.z + (r() - .5) * 2 }); }
   // Fire barrel melts the snow; soft occlusion under everything that stands here
-  const barrel = W(4.2, 8.2); if (climate.season !== 'summer') blob(B, barrel, 1.5, 255, 1); if (climate.season !== 'summer') blob(D, barrel, 2.1, 255, .8);
-  const dark = [[4.2, 8.2, .8, .8], [9.5, 5, 1.9, .75], [9.0, 5, 1.6, .6], [-10.4, 6.9, 1.2, .5], [-9, 6.9, 1.4, .5], [-7.6, 6.9, 1.2, .5], [-10.4, 5.3, 1.1, .7], [-8, 5.3, 1.0, .6], [11.1, 5, .6, .5]];
+  const at = fireAt(climate.season), barrel = W(...at); if (climate.season !== 'summer') blob(B, barrel, 1.5, 255, 1); if (climate.season !== 'summer') blob(D, barrel, 2.1, 255, .8);
+  const dark = [[...at, .8, .8], [9.5, 5, 1.9, .75], [9.0, 5, 1.6, .6], [-10.4, 6.9, 1.2, .5], [-9, 6.9, 1.4, .5], [-7.6, 6.9, 1.2, .5], [-10.4, 5.3, 1.1, .7], [-8, 5.3, 1.0, .6], [11.1, 5, .6, .5]];
   for (let i = 0; i < 4; i++) for (const s of [-.9, .9]) dark.push([-4.5 + i * 2.4 + (i > 1 ? 2.2 : 0) + s, 13, .42, .7]);
   // Height, dirt and bare ground go into red, green and blue of one picture, so only that one is read back: reading is what takes time
   for (const [g, hue] of [[H, '#f00'], [D, '#0f0'], [B, '#00f']]) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = hue; g.fillRect(0, 0, N, N); }
