@@ -114,13 +114,13 @@ export function createSuspense(host) {
    * Nothing begins so close to the top that it would still be told there: the search needs the ears. Whoever takes the shortcut hears the stranger, and the news if there is room.
    */
   function beats(dt) {
-    const s = S(); if ((gap -= dt) > 0 || !host.free() || api.busy?.()) return;
+    const s = S(); if ((gap -= dt) > 0 || !s.box || !host.free() || api.busy?.()) return;
     const done = s.beats, gone = host.distanceTo('leuchtturm') ?? 0, hill = host.distanceTo('kogel') ?? 999, first = host.script().REQUESTS[host.first()], stranger = s.cases.find((id) => host.script().REQUESTS[id].call && s.req[id].status === 'new');
     const tell = (id, lines) => { done.push(id); gap = GAP; say(lines.map((l) => ({ states: ['climb', 'place'], ...l }))); };
     const cry = (n) => { const { call } = host.script().REQUESTS[stranger], q = Math.min(n ? 0.55 : 0.38, signal(caller(stranger))); return [{ speaker: call.stranger, text: broken(call.cry[n], q), full: call.cry[n], signal: caller(stranger), q }, ...(done.includes('cry') ? [] : [{ speaker: GERTI, text: host.script().ASIDES[`cry-heard${call.she ? '-she' : ''}`], signal: true }])]; };
     const G1 = (id, text) => tell(id, [{ speaker: GERTI, text, signal: true }]);
     if (hill < 45) return;
-    if (hill > 260 && !done.includes('cry')) {
+    if (hill > 260 && !done.includes('cry') && !s.again) {
       if (gone > 12 && !done.includes('drill')) { G1('drill', ASIDES['intro-exercise']); return; }
       if (gone > 48 && !done.includes('station') && s.operator !== 'ham') { G1('station', DIALOGS.advice.lines[1]); return; }
       if (gone > 48 && !done.includes('station')) { G1('station', ASIDES['relay-ham']); return; } // every amateur asks why not over the relay
@@ -149,10 +149,10 @@ export function createSuspense(host) {
   // ---- other people on the air ------------------------------------------
   const group = () => S().mode === 'vhf' ? 'ham' : S().mode; // the amateurs talk on 2 m, and only there the display fits
   function traffic(dt) {
-    const s = S(); if ((chatter -= dt) > 0) return; chatter = 6; if (!host.free() || api.busy?.() || level() > 0.45) return;
+    const s = S(), silent = () => S().tx.phase === 'idle' && !S().tx.busy; if ((chatter -= dt) > 0) return; chatter = 6; if (!silent() || !host.free() || api.busy?.() || level() > 0.45) return;
     const mode = group(), high = (host.distanceTo('kogel') ?? 999) < 160, list = TRAFFIC[mode] ?? [], i = list.findIndex((l, k) => !s.heard.includes(`${mode}${k}`) && (!l[0].high || high)); if (i < 0) return;
     s.heard.push(`${mode}${i}`); chatter = CHATTER[0] + (CHATTER[1] - CHATTER[0]) * ((clock * 7.3) % 1);
-    say(list[i].map((l) => ({ speaker: l.speaker, text: l.text, quiet: !l.voice, ...(mode === 'mesh' ? { tone: 'message' } : { noise: 0.55 }) })));
+    say(list[i].map((l) => ({ speaker: l.speaker, text: l.text, when: silent, quiet: !l.voice, ...(mode === 'mesh' ? { tone: 'message' } : { noise: 0.55 }) })));
   }
   function hailKey() {
     const s = S(), first = host.script().REQUESTS[host.first()];

@@ -261,7 +261,6 @@ export const VARIANTS = {
 export const OTHER_FIRST = {
   'Frau Moser bleibt inzwischen im Warmen. Der Jakob macht ihr einen Tee.': 'Der Jakob schaut inzwischen auf alle, die da warten.',
   'Frau Moser bleibt inzwischen im Leuchtturm. Der Jakob macht ihr einen Tee.': 'Der Jakob schaut inzwischen auf alle, die da warten.',
-  'Nimm das Mesh-Gerät und schick das Insulin zuerst, Dringendes geht vor. Mich hörst weiter am PMR.': 'Nimm das Mesh-Gerät und schick deine Meldung. Mich hörst weiter am PMR.',
   'Pressiert nicht so wie das Insulin. Im Lauf der Nacht reicht.': 'Pressiert nicht. Im Lauf der Nacht reicht.',
   'Familie Moser': 'Eine Familie aus der Siedlung',
   'Du bist vom Funk? Gut. Die Frau Moser steht draußen vor der Tür und wartet auf dich.': 'Du bist vom Funk? Gut. Draußen vor der Tür wartet schon wer auf dich.',

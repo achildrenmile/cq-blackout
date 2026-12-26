@@ -28,7 +28,7 @@ export const PENDING = [
   'medicine-count-0', 'medicine-why-0', 'wait-medicine', 'bus-count-0', 'bus-how-0', 'wait-bus', 'call-bus-0', 'call-bus-1', 'call-bus-2', 'call-bus-3', 'call-bus-4',
   'call-bus-5', 'call-bus-6', 'farm-where-0', 'farm-cows-0', 'wait-farm', 'call-farm-0', 'call-farm-1', 'call-farm-2', 'call-farm-3', 'call-farm-4', 'call-farm-5',
   'call-farm-6', 'pick-urgent', 'pick-later', 'pick-equal', 'power-radio', 'power-lamp', 'hail-cry-she', 'wait-blankets-mild', 'adviceWhy-1-other', 'blankets-2-other',
-  'placed-2-other', 'dispatchBlankets-0-v1', 'arriveBlankets-0-v1', 'insulin-where-0-v1', 'blankets-count-0-v1', 'lift-where-0-v1', 'oxygen-count-0-v1',
+  'placed-2', 'dispatchBlankets-0-v1', 'arriveBlankets-0-v1', 'insulin-where-0-v1', 'blankets-count-0-v1', 'lift-where-0-v1', 'oxygen-count-0-v1',
   'oxygen-where-0-v1', 'missing-where-0-v1', 'carehome-count-0-v1', 'medicine-count-0-v1', 'bus-count-0-v1', 'farm-where-0-v1', 'jakob-request-0-other',
   'jakob-climb-0-other',
   // after the review by a radio amateur

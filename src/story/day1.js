@@ -5,11 +5,11 @@
 //   route(mode, [from, to]),  -> { ok, path, weakest }
 //   playerPos(),              -> { x, z, yaw? }
 //   now(),                    optional: 'HH:MM' or minutes since midnight; default is an own clock
-//   spot(id),                 optional: { x, z } of 'moser' or 'generator'
+//   spot(id),                 optional: { x, z } of 'moser', 'generator' or 'node' (the box in the house, or the door as long as the player is outside; without it he has the box at once)
 //   sees(),                   optional: the player looks at the lit house, a good moment for the light to go out
 //   busy(),                   optional: true while something else is open on screen
 //   places,                   optional: [{ id, name, x, z }] for objective targets
-//   draw(),                   optional: { cases: ids of the emergencies of a new game in order, vary: { id: version } }, see draw.js (default: CASES as written)
+//   draw(),                   optional: { cases: ids of the emergencies of a new game in order, vary: { id: version }, again: not the first evening, Gerti explains less }, see draw.js (default: CASES as written)
 //   signal, clearer, survey, bestSpot, light, blocked: see suspense.js
 // }
 import { climate } from '../core/climate.js';
@@ -21,7 +21,7 @@ import { tell } from './draw.js';
 import { createSuspense } from './suspense.js';
 
 export const STATES = ['intro', 'request', 'compose', 'send1', 'advice', 'climb', 'place', 'return', 'send2', 'dispatch', 'arrival', 'done'];
-export const HANDLED = ['dialog:choice', 'form:submit', 'radio:mode', 'radio:send', 'radio:readback', 'player:near', 'player:interact', 'input:action', 'closing:done', 'input:release', 'radio:call', 'light:on'];
+export const HANDLED = ['dialog:choice', 'form:submit', 'radio:mode', 'radio:send', 'radio:readback', 'player:near', 'player:interact', 'input:action', 'closing:done', 'input:release', 'radio:call', 'light:on', 'node:taken'];
 
 const FALLBACK_PLACES = { leuchtturm: { x: 0, z: 0 }, kogel: toLocal(46.631, 14.291) };
 const CLOCK_SPEED = 6; // game seconds per real second
@@ -29,6 +29,7 @@ const NEAR = 35;
 const NEAR_HILL = 10; // the lookout; the node closes the gap up to 30 m around it (test/world.test.js)
 const T = { transmit: 1.6, noise: 2.2, listen: 1.9, retry: 3.6, dark: 7, proud: 2.6, text: 14, back: 15, comes: 2.2, patience: 5, again: 11, closing: 90, free: 10, found: 3, power: 12 };
 const FAILS_UNTIL_RELAY = 3;
+const LEFT = [28, 50]; // metres from the Leuchtturm without the node: Gerti's box is missed, Jakob brings it
 
 const GERTI = 'Gerti, über Funk';
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -40,7 +41,7 @@ function fresh(cases = CASES, vary = {}) {
     cases: [...cases], vary: { ...vary }, pick: null, hold: null, found: false, power: null, beats: [], heard: [], build: null, call: null, dark: null,
     req: Object.fromEntries(cases.map((id) => [id, { status: 'new', values: {}, asked: [], slipped: false }])),
     tx: { id: null, phase: 'idle', busy: false, heard: null, hint: null },
-    node: null, raise: null, knows: false, linked: false, relay: false, fails: 0, placeFails: 0, at: null,
+    node: null, raise: null, box: false, missed: false, again: false, knows: false, linked: false, relay: false, fails: 0, placeFails: 0, at: null,
     told: false, used: [], log: [], stats: { questions: 0, corrections: 0, missed: 0, returned: 0, noPath: 0 },
   };
 }
@@ -128,8 +129,12 @@ export function createDay1(api) {
 
   // ---- output -----------------------------------------------------------
   function target(id, label) { const p = place(id); return { id, x: p.x, z: p.z, label }; }
+  /** Speaking does not get through here, but the node stands. */
+  const onlyMesh = () => s.linked && !s.relay && talking() && !route().ok;
+  let muted = false;
   function objective() {
-    const send = (id) => ({ text: `Sende an die Leitstelle: ${script.REQUESTS[id].title}` });
+    muted = onlyMesh();
+    const send = (id) => ({ text: `${muted ? 'Nimm das Mesh-Gerät und sende' : talking() ? 'Ruf die Leitstelle' : 'Sende an die Leitstelle'}: ${script.REQUESTS[id].title}` });
     const next = ready()[0];
     const table = {
       intro: () => ({ text: GREETING.goal }),
@@ -137,10 +142,10 @@ export function createDay1(api) {
       compose: () => ({ text: 'Schreib die Meldung' }),
       send1: () => ({ text: !next && s.req[first()].status === 'checking' ? 'Bleib am Funk' : s.forAll ? 'Hör zu, was Gerti sagt' : 'Ruf die Leitstelle' }),
       advice: () => ({ text: 'Hör zu, was Gerti rät' }),
-      climb: () => ({ text: 'Bring den Node auf den Föhrenkogel', target: target('kogel', 'Föhrenkogel') }),
+      climb: () => (s.box ? { text: 'Bring den Node auf den Föhrenkogel', target: target('kogel', 'Föhrenkogel') } : { text: 'Hol den Node im Leuchtturm', target: { ...target('leuchtturm', 'Node beim Funktisch'), ...api.spot('node') } }),
       place: () => (s.build ? { text: 'Stell den Node auf', ...(s.build.at ? { target: { ...s.build.at, label: 'Node' } } : {}) } : { text: 'Such den besten Platz für den Node', target: suspense.spot ? { ...suspense.spot, label: 'Guter Platz' } : target('kogel', 'Föhrenkogel') }),
       return: () => ({ text: 'Geh zurück zum Leuchtturm oder sende von unterwegs', target: target('leuchtturm', 'Leuchtturm Mitte') }),
-      send2: () => ({ text: s.req[first()].status === 'checking' ? 'Bleib am Funk' : s.mode === 'mesh' || s.relay || s.operator === 'ham' ? `Sende an die Leitstelle: ${script.REQUESTS[first()].title}` : `Nimm das Mesh-Gerät und sende: ${script.REQUESTS[first()].title}` }),
+      send2: () => (s.req[first()].status === 'checking' ? { text: 'Bleib am Funk' } : send(first())),
       dispatch: () => {
         if (s.call && ['first', 'lost'].includes(s.call.phase)) { const [he, him] = script.REQUESTS[s.call.id].call.she ? ['Sie', 'sie'] : ['Er', 'ihn']; return { text: s.call.phase === 'lost' ? `${he} ist weg! Such die Stelle, wo du ${him} wieder hörst` : `Da ruft jemand. Such die Stelle, wo du ${him} verstehst`, ...(suspense.spot ? { target: { ...suspense.spot, label: `Hier hörst du ${him} besser` } } : {}) }; }
         if (s.hold === 'wait') return { text: CHOICES.wait };
@@ -186,7 +191,8 @@ export function createDay1(api) {
       choices.push({ id: 'write', label: script.REQUESTS[d.hub].write[asked.length ? 1 : 0] });
     }
     if (hasNews(id)) choices = [...choices, { id: 'beds', label: 'Verstanden. Und Hochau hat zehn Feldbetten frei.' }];
-    if (d.later) lines = lines.filter((_, i) => !d.later.includes(i)); // told on the way up instead
+    if (s.again && d.again) lines = lines.filter((_, i) => d.again.includes(i));
+    else if (d.later) lines = lines.filter((_, i) => !d.later.includes(i)); // told on the way up instead
     const via = d.role === 'dispatch' ? s.modal?.via ?? heardBy() : null;
     if (via === 'ham') lines = [...lines, ANSWER.bye];
     if (via === 'ham') choices = choices.map((c, i) => (i ? c : { ...c, label: `${c.label} 73, ${CALLS.player}.` }));
@@ -223,6 +229,7 @@ export function createDay1(api) {
     // A direct path can deliver the insulin early: never fall back behind `dispatch` after that.
     if (s.req[first()].status === 'done' && STATES.indexOf(state) < STATES.indexOf('dispatch') && !(s.forAll && ['climb', 'place'].includes(state))) state = 'dispatch';
     s.state = state;
+    if (state === 'climb' && !api.spot?.('node') || state === 'place') pack();
     objective();
     if (state === 'climb') { if (isNear('kogel')) enter('place'); }
     if (state === 'place') toast('Du bist oben! Schau zurück: Das helle Licht da unten ist der Leuchtturm.');
@@ -233,6 +240,8 @@ export function createDay1(api) {
     }
     radio();
   }
+  /** The node is on the player's back. */
+  function pack() { if (s.box) return; s.box = true; bus.emit('node:packed', {}); }
   /** What the player has decided, for the end page and the card. */
   const decisions = () => [
     ...(s.pick ? [fill(CHOICES.pick[s.pick.kind].end, { first: script.REQUESTS[s.pick.first].order, second: script.REQUESTS[s.pick.second].order })] : []),
@@ -276,7 +285,8 @@ export function createDay1(api) {
     },
     adviceWhy() { say('adviceWhy', true); },
     goClimb() { enter('climb'); },
-    goSend2() { enter('send2'); },
+    /** From the hill the dispatch centre hears a voice, so the first message is spoken and read back. */
+    goCall() { if (!talking()) s.mode = 'pmr'; enter('send2'); },
     goReturn() { enter('return'); },
     goDispatch() { enter('dispatch'); },
     /** The stranger says where he is, and is gone. */
@@ -310,7 +320,7 @@ export function createDay1(api) {
     text() {
       const id = s.cases[1]; if (!id || script.REQUESTS[id].arrives.how !== 'text' || s.req[id].status !== 'new' || !['place', 'return', 'send2', 'dispatch'].includes(s.state)) return;
       // Jakob writes, so not while the player stands next to him, and not into the view from the top.
-      if (s.state === 'place' || s.tx.phase !== 'idle' || s.tx.busy || s.modal || s.placing || api.busy?.() || (s.state !== 'dispatch' && isNear('leuchtturm'))) after(3, 'text'); else say(script.REQUESTS[id].dialogs.ask);
+      if (s.state === 'place' || s.tx.phase !== 'idle' || s.tx.busy || s.modal || s.placing || api.busy?.() || (s.state !== 'dispatch' && isNear('leuchtturm')) || (s.state === 'send2' && isNear('kogel', 60)) /* first the call from up here */) after(3, 'text'); else say(script.REQUESTS[id].dialogs.ask);
     },
     placeCheck() {
       s.placing = false;
@@ -532,6 +542,7 @@ export function createDay1(api) {
     if (d.air) bus.emit('radio:contact', { time: clock(), place: d.air, name: d.speaker, mode: m.id === 'blankets' && s.linked ? 'mesh' : 'pmr' }); // somebody has called, and the player has answered
     actions[c.do]();
   }
+  const told = (d) => (s.again && d.again ? d.lines.filter((_, i) => d.again.includes(i)) : d.lines);
   function submit(requestId, values) {
     const m = s.modal;
     if (m?.kind !== 'form' || m.id !== requestId) return;
@@ -543,7 +554,7 @@ export function createDay1(api) {
       s.tx.phase = 'message';
       radio('Meldung ergänzt. Sende sie noch einmal.');
     } else if (s.state === 'compose') { enter('send1'); radio('Meldung ist bereit.'); // Gerti explains while the key already works; the first call ends the lesson
-      bus.emit('aside:say', { lines: script.DIALOGS[s.operator === 'ham' ? 'composedHam' : 'composed'].lines.map((text) => ({ speaker: GERTI, text, states: ['send1'], keep: true, signal: true, when: () => s.tx.phase === 'idle' && !s.tx.busy && !s.timers.some((t) => t.action === 'advice') })) }); }
+      bus.emit('aside:say', { lines: told(script.DIALOGS[s.operator === 'ham' ? 'composedHam' : 'composed']).map((text) => ({ speaker: GERTI, text, states: ['send1'], keep: true, signal: true, when: () => s.tx.phase === 'idle' && !s.tx.busy && !s.timers.some((t) => t.action === 'advice') })) }); }
     else { toast('Meldung ist notiert.'); objective(); radio(); }
   }
 
@@ -557,7 +568,7 @@ export function createDay1(api) {
           s.mode = event.mode; drain(HANDHELD[s.mode].device, 0);
           const cut = ['message', 'readback'].includes(s.tx.phase); if (cut) s.tx = { id: null, phase: 'idle', busy: false, heard: null, hint: null };
           quality = route().quality;
-          if (s.state === 'send2') objective();
+          if (['send2', 'dispatch'].includes(s.state)) objective();
           radio((cut ? 'Der Kontakt ist zu Ende. ' : '') + HANDHELD[event.mode].about); // another radio, another contact
         }
         break;
@@ -572,6 +583,7 @@ export function createDay1(api) {
       case 'input:release': suspense.release(); break;
       case 'radio:call': hail(); break;
       case 'light:on': suspense.lit(); break;
+      case 'node:taken': if (s.state === 'climb' && !s.box) { pack(); objective(); } break;
       case 'closing:done': finish(); break;
       case 'input:action':
         // Fallback in case the world has no interaction point there.
@@ -610,6 +622,12 @@ export function createDay1(api) {
     poll = 0.5;
     refresh();
     if (s.state === 'climb' && isNear('kogel')) enter('place');
+    if (['send2', 'dispatch'].includes(s.state) && onlyMesh() !== muted) objective();
+    if (s.state === 'climb' && !s.box) {
+      const p = api.spot('node'), key = `node ${Math.round(p.x)} ${Math.round(p.z)}`, gone = distanceTo('leuchtturm') ?? 0; if (key !== goal) { goal = key; objective(); }
+      if (gone > LEFT[1]) { pack(); toast('Jakob läuft dir nach und gibt dir den Node. Jetzt kann es losgehen.'); objective(); }
+      else if (gone > LEFT[0] && !s.missed) { s.missed = true; toast('Halt, der Node! Er steht noch im Leuchtturm, gleich beim Funktisch.'); }
+    }
     if (s.state === 'return' && isNear('leuchtturm')) enter('send2');
     if (s.state === 'arrival') {
       const p = s.told ? null : api.spot?.('moser'), key = s.told ? `told ${isNear('leuchtturm')}` : p ? `${Math.round(p.x)} ${Math.round(p.z)}` : ''; // she comes out to the yard
@@ -626,7 +644,7 @@ export function createDay1(api) {
   /** knows: the player has just seen the opening. */
   function start({ knows = false } = {}) {
     const drawn = api.draw ? api.draw() : { cases: CASES }; // no silent way back to the known evening: a draw that gives nothing is an error
-    s = fresh(drawn.cases, drawn.vary); s.knows = knows; suspense.reset(); cast();
+    s = fresh(drawn.cases, drawn.vary); s.knows = knows; s.again = !!drawn.again; suspense.reset(); cast();
     closing = 0;
     s.operator = operatorOf(api.operator?.());
     s.started = true;
@@ -650,6 +668,7 @@ export function createDay1(api) {
     s = { ...fresh(cases), ...clone(data), started: true }; if (!s.vary || typeof s.vary !== 'object') s.vary = {}; suspense.reset(); cast(true);
     s.operator = operatorOf(s.operator); if (!Array.isArray(s.contacts)) s.contacts = [];
     if (!modes().includes(s.mode)) s.mode = 'pmr';
+    if (!('box' in data)) s.box = !['intro', 'request', 'compose', 'send1', 'advice'].includes(s.state); // in older saves nobody had to fetch it
     if (!data.cells) s.cells = Object.fromEntries(Object.keys(KIT).map((id) => [id, s.battery]));
     closing = coming = 0; goal = ''; s.stats = { ...fresh().stats, ...s.stats };
     // Saves from before the closing scene: there the help came one by one, in dialogs that no longer exist.

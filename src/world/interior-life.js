@@ -45,11 +45,11 @@ export function createLife(ctx, { site, people, moserAt }) {
   bus.on('dialog:choice', ({ id }) => { if (!id?.startsWith('world:') || !talking) return; const f = talking, was = shown; talking = null; f(id.slice(6)); if (shown === was) bus.emit('dialog:close', {}); }); // one dialog may follow the other without closing in between
   /** Several answers: pick(id) gets the chosen one. */
   const ask = (speaker, role, lines, choices, pick) => { mine = true; talking = pick; bus.emit('dialog', { speaker, role, lines, choices: choices.map((c) => ({ id: `world:${c.id}`, label: c.label })) }); mine = false; };
-  let station = null;
+  let station = null; bus.on('node:packed', () => { taken = true; });
   const toast = (text) => bus.emit('toast', { text }), nodeHere = () => room.node.visible;
   const spots = {
     'in:node': { at: [-3.7, -3.75], r: 1.5, label: () => (!nodeHere() ? null : state === 'climb' ? 'Mesh-Node mitnehmen' : 'Mesh-Node ansehen'), run() {
-      if (state === 'climb') { taken = true; toast('Node eingepackt. Auf zum Föhrenkogel.'); } else toast('Eine Box mit Antenne. Sie gibt Textnachrichten weiter.'); } },
+      if (state === 'climb') { bus.emit('node:taken', {}); toast('Node eingepackt. Auf zum Föhrenkogel.'); } else toast('Eine Box mit Antenne. Sie gibt Textnachrichten weiter.'); } },
     'in:board': { at: [0, -8.1], r: 1.7, label: () => 'Anschlagtafel lesen', run: () => say('Anschlagtafel', 'notice', ['„Oma Hedi: Wir sind bei Tante Gitti. Alles gut! Lukas und Mama.“', '„Suche Windeln, Größe 4.“ Darunter in anderer Schrift: „Liegen an der Anmeldung.“', (climate.snow ? '„Beim Nachbarn klopfen. Alle in ein Zimmer, das bleibt warm. Kerzen nie allein lassen.“' : '„Beim Nachbarn klopfen. Wasser abfüllen. Kerzen nie allein lassen.“')], 'Weiter') },
     'in:jakob': { at: [2.2, -3.5], r: 1.75, label: () => 'Mit Jakob sprechen', run() {
       const J = TALK.jakob, lines = state === 'climb' ? [...(nodeHere() ? J.nodeHere : J.nodeTaken), ...J.climb] : ['intro', 'request', 'dispatch', 'arrival'].includes(state) ? J[state] : J.other;
@@ -72,7 +72,7 @@ export function createLife(ctx, { site, people, moserAt }) {
     /** Eyes of the person who speaks, null if it is a voice on the radio or somebody behind a wall. */
     speaker(name) { const id = SPEAKS.find(([n]) => name.includes(n))?.[1], e = id && people?.eyes(id); if (!e) return null; const indoors = site.local(e.x, e.z).z < 0; return indoors === site.inside > 0.5 || (state === 'arrival' && Math.hypot(e.x - me.x, e.z - me.z) < 40) ? e : null; },
     outside: () => moser === 'yard', /** Role, model and look of whoever waits. */ get figure() { return who; }, /** For the closing scene: she stands in the yard, or somebody else plays on. */ wait() { if (moser !== 'yard') seat('yard'); }, gone() { people?.remove('moser'); room.person('moser', null); walking = null; moser = 'gone'; }, useStation(v) { station = v; },
-    get taken() { return taken; }, resume(v) { taken = !!v; back = true; }, // part of the save
+    /** Where to go for the node: to the door, and inside in front of it. */ nodeAt: () => (site.inside > 0.5 ? W(-3.0, -3.4) : { x: site.door.x, z: site.door.z }), get taken() { return taken; }, resume(v) { taken = !!v; back = true; }, // part of the save
     reset() { taken = false; warmed = false; if (moser !== 'yard') seat('yard'); },
     focus(pos, yaw) {
       const l = site.local(pos.x, pos.z); let best = null, near = 9;
@@ -87,7 +87,6 @@ export function createLife(ctx, { site, people, moserAt }) {
       me = p; state = story; people?.mood('moser', relieved() || (state === 'arrival' && partner === 'moser') ? 1 : 0);
       if (partner && standing(partner)) { const e = people.position(partner); if (e) people.face(partner, Math.atan2(p.x - e.x, p.z - e.z)); people.setAction(partner, sounds() ? 'talk' : 'idle'); }
       const v = site.view, l = site.local(p.x, p.z), away = Math.hypot(l.x, l.z);
-      if (state === 'climb' && away > 45) taken = true; // the dialog already said that the player takes it along
       room.node.visible = ['intro', 'request', 'compose', 'send1', 'advice'].includes(state) || (state === 'climb' && !taken);
       const want = INSIDE_STATES.includes(state); if (want && moser === 'yard' && (back || away > 30 || site.inside > 0.9 && !v.outdoors)) seat('bench'); else if (!want && moser === 'bench') { if (away > 40 || !['arrival'].includes(state)) seat('yard'); else leave(); }
       if (state !== 'intro') back = false;

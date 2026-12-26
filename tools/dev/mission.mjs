@@ -36,6 +36,10 @@ while (Date.now() - T0 < 1500e3) {
     await L(0, 3); await L(0, -2.2); g.log('in', await st(), (await g.S()).obj); await g.shot('inside'); await L(-3, -3.4); await look(-3.7, -3.75); await g.shot('node'); await act(); g.log('after taking', await st());
     await g.b.cmd('Page.reload'); await g.ready(); await g.shot('title2'); await g.hit('Fortsetzen'); await sleep(1200); g.log('after reload', await st(), (await g.S()).obj); await g.shot('reloaded');
     await L(1.2, -2.4); await look(2.35, -1.2); await g.shot('moser-in'); await act(); await talk(); await L(1.6, -3.2); await look(2.2, -4.28); await act(); await talk(); await L(0, -2.4); await L(0, -5.9); await g.shot('corridor'); g.log('corridor', await st()); await L(-5, -7); const wx = await g.ev('__cq.site.world(0,3)'); await g.walk(wx.x, wx.z, { stop: 1, max: 30, run: false, arrow: true, until: (q) => q.way?.skip }); g.log('out by the arrow', await st()); await g.shot('out'); continue; }
+  if (s.st === 'climb' && /Hol den Node/.test(s.obj) && !process.env.CQ_NOBOX) { // into the house, take it, out again
+    const go = async (x, z, o = {}) => { const p = await g.ev(`__cq.site.world(${x},${z})`); return g.walk(p.x, p.z, { stop: .7, max: 40, run: false, ...o }); };
+    g.log('fetch the node |', s.obj); await go(0, 5); await go(0, 3); await go(0, -2.2); await snap('fetch-in'); g.log('  indoors |', (await g.S()).obj); await go(-3, -3.4); await go(-3.7, -3.75, { stop: .1, max: 1.1 }); await snap('fetch-node');
+    if (mobile) await g.hit('.action'); else await g.press('KeyE'); await sleep(700); g.log('  took it |', (await g.S()).obj); await snap('fetch-took'); await go(0, -2.2); await go(0, 4); continue; }
   const skip = (!process.env.CQ_WALK || (process.env.CQ_WALK === 'back' && s.st === 'climb')) && ['climb', 'return', 'arrival'].includes(s.st) && await g.ev(`!!document.querySelector('.skip')?.offsetParent`);
   if (skip) { await snap('skip'); if (mobile) await g.hit('.skip'); else await g.press('KeyG'); await sleep(2600); await snap('skipped'); await sleep(300); if ((await g.S()).x === s.x) g.log('skip did nothing'); }
   if (s.st === 'climb') { await g.walk(P.k.x, P.k.z, { stop: 6, max: 420, arrow: true, until: (q) => q.st !== 'climb', tick: async (q, d) => { for (const m of [600, 350, 150]) if (d < m && !shots['way' + m]) await snap('way' + m); } }); await sleep(300); continue; }
@@ -52,7 +56,7 @@ while (Date.now() - T0 < 1500e3) {
     if (r.busy) { await sleep(300); continue; } await snap('radio-' + s.st);
     if (r.rb) { await snap('readback'); const wrong = r.rb.some(([a, b]) => a !== b); if (mobile) await g.hit(wrong ? 'Nein, berichtigen' : 'Stimmt alles'); else await g.press(wrong ? 'KeyN' : 'KeyJ'); await sleep(600); continue; }
     if (s.st === 'send1' && process.env.CQ_FIRST && !g.first) { g.first = 1; if (mobile) await g.hit(`[data-mode=${process.env.CQ_FIRST}]`); else await g.press('Digit' + (1 + await g.ev(`['pmr','mesh','cb','vhf','uhf'].indexOf('${process.env.CQ_FIRST}')`))); await sleep(300); continue; }
-    if (s.st !== 'send1' && !r.mesh) { if (mobile) await g.hit('[data-mode=mesh]'); else await g.press('Digit2'); await sleep(200); continue; }
+    if (/Mesh-Gerät/.test(s.obj) && !r.mesh) { if (mobile) await g.hit('[data-mode=mesh]'); else await g.press('Digit2'); await sleep(200); continue; }
     if (r.dis || await g.ev('!!__cq.seek || !__cq.story.snapshot().cases.some((id) => __cq.story.snapshot().req[id].status === "ready")')) { if (idle === 6) { g.log('  just calling'); if (mobile) await g.hit('.ptt', 900); else await g.press('KeyT', 900); await sleep(2500); await snap('hail'); } await sleep(500); if (++idle > 80) { g.log('nothing to send', r.txt); break; } continue; }
     if (mobile) await g.hit('.ptt', 900); else await g.press('KeyT', 900); await sleep(500); g.log('  radio:', r.txt); continue; }
   await sleep(300);

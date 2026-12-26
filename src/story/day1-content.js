@@ -232,7 +232,7 @@ export const DIALOGS = {
   },
   moserMore: { speaker: 'Frau Moser', role: 'resident', lines: ['Was müssen Sie noch wissen?'], hub: 'insulin' },
   composed: {
-    speaker: G, role: 'mentor',
+    speaker: G, role: 'mentor', again: [0], // again: the only lines on a later evening, when the player knows the rest
     lines: [
       'Hast alles aufgeschrieben? Dann ruf die Leitstelle. Dort sitzen heute auch Leute vom Funk, die hören auf allen unseren Geräten mit.',
       'Erst anrufen, dann auf Antwort warten, dann die Meldung. Sie lesen dir alles zurück, und du passt auf, ob es stimmt.',
@@ -240,7 +240,7 @@ export const DIALOGS = {
     ],
   },
   advice: {
-    speaker: G, role: 'mentor', later: [1], // later: lines told on the way up, see beats() in suspense.js
+    speaker: G, role: 'mentor', again: [2, 3], later: [1], // later: lines told on the way up, see beats() in suspense.js
     lines: [
       'Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Föhrenkogel dazwischen.',
       'Die große Funkstation im Leuchtturm darf nur ein Funkamateur bedienen, und unserer ist noch unterwegs. Also helfen wir uns selber und gehen oben drüber.',
@@ -273,15 +273,15 @@ export const DIALOGS = {
   },
   placed: {
     speaker: G, role: 'mentor',
-    lines: ['Da ist er! Ich seh deinen Node, und die Leitstelle sieht ihn auch.', PROUD, 'Nimm das Mesh-Gerät und schick das Insulin zuerst, Dringendes geht vor. Mich hörst weiter am PMR.'],
+    lines: ['Da ist er! Ich seh deinen Node, und die Leitstelle sieht ihn auch.', PROUD, 'Und von da oben hört dich die Leitstelle auch am PMR. Ruf sie gleich und gib deine Meldung durch.'], // by voice, so that every evening has a readback
     choices: [
-      { id: 'here', label: 'Ich sende gleich von hier.', do: 'goSend2' },
+      { id: 'here', label: 'Ich ruf sie gleich von hier.', do: 'goCall' },
       { id: 'back', label: 'Ich geh zuerst zurück zum Leuchtturm.', do: 'goReturn' },
     ],
   },
   // With a licence the first call already gets through on 2 m. The node is for all the others.
   nodeForAll: {
-    speaker: G, role: 'mentor',
+    speaker: G, role: 'mentor', again: [2],
     lines: [
       'Siehst, mit fünf Watt auf zwei Metern kommst grad noch über den Berg. Dafür hast du die Lizenz gemacht.',
       'Aber der Jakob und die anderen haben keine. Für die brauchen wir den Mesh-Node, den darf jeder benutzen.',
