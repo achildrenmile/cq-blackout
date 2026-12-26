@@ -72,7 +72,7 @@ export function createLife(ctx, { site, people, moserAt }) {
     /** Eyes of the person who speaks, null if it is a voice on the radio or somebody behind a wall. */
     speaker(name) { const id = SPEAKS.find(([n]) => name.includes(n))?.[1], e = id && people?.eyes(id); if (!e) return null; const indoors = site.local(e.x, e.z).z < 0; return indoors === site.inside > 0.5 || (state === 'arrival' && Math.hypot(e.x - me.x, e.z - me.z) < 40) ? e : null; },
     outside: () => moser === 'yard', /** Role, model and look of whoever waits. */ get figure() { return who; }, /** For the closing scene: she stands in the yard, or somebody else plays on. */ wait() { if (moser !== 'yard') seat('yard'); }, gone() { people?.remove('moser'); room.person('moser', null); walking = null; moser = 'gone'; }, useStation(v) { station = v; },
-    /** Where to go for the node: to the door, and inside in front of it. */ nodeAt: () => (site.inside > 0.5 ? W(-3.0, -3.4) : { x: site.door.x, z: site.door.z }), get taken() { return taken; }, resume(v) { taken = !!v; back = true; }, // part of the save
+    /** Where to go for the node: to the door, and inside in front of it. */ nodeAt: () => (site.inside > 0.02 ? W(-3.0, -3.4) : { x: site.door.x, z: site.door.z, label: 'Tür zum Leuchtturm' }), get taken() { return taken; }, resume(v) { taken = !!v; back = true; }, // part of the save
     reset() { taken = false; warmed = false; if (moser !== 'yard') seat('yard'); },
     focus(pos, yaw) {
       const l = site.local(pos.x, pos.z); let best = null, near = 9;
