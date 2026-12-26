@@ -1,0 +1,77 @@
+{
+ "gerti": {
+  "sex": "f",
+  "seen": "never seen, radio only",
+  "made": "Female voice. A lively, warm woman in her early forties, bright, clear, feminine soprano speaking voice, smooth and clean, no rasp, no huskiness, no vocal fry. Friendly, energetic, encouraging. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "moser": {
+  "sex": "f",
+  "seen": "older woman with headscarf (resident)",
+  "made": "Female voice. A woman of about fifty, clear feminine voice in a medium to high register, worried, close to tears, polite. No rasp. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "mitzi": {
+  "sex": "f",
+  "seen": "woman at the tea counter (woman1)",
+  "made": "Female voice. A cheerful woman of about fifty, bright, warm, high feminine voice, brisk and kind. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "seewalden": {
+  "sex": "f",
+  "seen": "never seen, radio only",
+  "made": "Female voice. A woman of about forty, clear, calm feminine voice in a medium to high register, friendly and matter-of-fact. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "hamburg": {
+  "sex": "f",
+  "seen": "never seen, radio only",
+  "made": "Female voice. A young woman of about twenty-eight, bright, friendly, high feminine voice, confident. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "neighbour1": {
+  "sex": "f",
+  "seen": "neighbour in the street (woman2), and behind a door",
+  "made": "Female voice. A woman of about thirty-five, light, clear feminine voice, a little anxious, then relieved. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "neighbour4": {
+  "sex": "f",
+  "seen": "mother of the girl with the torch (woman1), and behind a door",
+  "made": "Female voice. A woman of about thirty, soft, high, clear feminine voice, tender. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "jakob": {
+  "sex": "m",
+  "seen": "helper at the front desk (helper)",
+  "made": "Male voice. A man of about fifty, deep, warm, calm masculine baritone, good-natured, dry humour. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "leitstelle": {
+  "sex": "m",
+  "seen": "never seen, radio only",
+  "made": "Male voice. A man of about forty-five, low, firm masculine voice, calm, precise, professional and friendly. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "petek": {
+  "sex": "m",
+  "seen": "man at the lift in the closing scene",
+  "made": "Male voice. An elderly man of about seventy, low masculine voice, slightly weathered, polite, unsure of the radio. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "reiter": {
+  "sex": "m",
+  "seen": "father in the warm room",
+  "made": "Male voice. A man of about thirty-eight, soft low masculine voice, relaxed and grateful. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "hochau": {
+  "sex": "m",
+  "seen": "never seen, radio only",
+  "made": "Male voice. A man of about thirty-five, clear masculine voice in a medium to low register, brisk and helpful. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "wien": {
+  "sex": "m",
+  "seen": "never seen, radio only",
+  "made": "Male voice. A man of about sixty, deep masculine voice, unhurried, tired but kind. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "neighbour2": {
+  "sex": "m",
+  "seen": "man with the lantern (man2), behind a door, and the announcer in the radio",
+  "made": "Male voice. A man of about fifty-five, deep, friendly masculine voice, steady. Native speaker, standard southern British English, clear pronunciation."
+ },
+ "neighbour3": {
+  "sex": "m",
+  "seen": "man with the battery radio (man3), and behind a door",
+  "made": "Male voice. A man of about forty, low masculine voice, cheerful. Native speaker, standard southern British English, clear pronunciation."
+ }
+}

@@ -148,3 +148,9 @@ test('English recordings, as soon as there are any, belong to the present lines'
   const manifest = JSON.parse(readFileSync(new URL('../tools/voice/manifest-en.json', import.meta.url)));
   for (const l of all(en)) { assert.ok(existsSync(new URL(`../public/voice/en/${l.id}.mp3`, import.meta.url)), `no recording of ${l.id}`); assert.equal(manifest[l.id]?.text, l.text, `the text of ${l.id} has changed`); }
 });
+
+test('every English speaker has a planned voice of the right sex', async () => {
+  const plan = JSON.parse(readFileSync(new URL('../tools/voice/voices-en.json', import.meta.url))), { GENDER } = en.lines;
+  assert.deepEqual(Object.keys(plan).sort(), [...new Set(all(en).map((l) => l.voice))].sort());
+  for (const [who, v] of Object.entries(plan)) { assert.equal(v.sex, GENDER[who], who); assert.match(v.made, v.sex === 'f' ? /^Female voice\./ : /^Male voice\./, who); assert.doesNotMatch(v.made, v.sex === 'f' ? /\bmasculine\b/ : /\bfeminine\b/, who); }
+});
