@@ -155,8 +155,9 @@ test('a weak signal takes words away, always the same ones, and a clear one none
   const t = 'Da sind Leute drin! Drei Leute! Hört mich denn keiner?'; assert.equal(broken(t, 1), t); assert.equal(broken(t, 0.4), broken(t, 0.4)); assert.ok(broken(t, 0.1).length < broken(t, 0.6).length); assert.match(broken(t, 0.1), /…/);
 });
 
-test('saves from the version before still load and lead to the end', () => {
-  const saves = JSON.parse(readFileSync(new URL('./fixtures/saves-2026-12-26.json', import.meta.url))); assert.ok(Object.keys(saves).length > 30);
+// saves-live-b432df1: every situation of the first public version, written by its own code.
+for (const file of ['saves-2026-12-26', 'saves-live-b432df1']) test(`saves from a version before still load and lead to the end: ${file}`, () => {
+  const saves = JSON.parse(readFileSync(new URL(`./fixtures/${file}.json`, import.meta.url))); assert.ok(Object.keys(saves).length > 30);
   for (const [name, { save, pos }] of Object.entries(saves)) for (const light of [false, true]) {
     const g = game({ operator: save.operator, light }); g.pos = { ...pos }; if (save.node) g.node = save.node; assert.ok(g.day.restore(save), name); try { g.until(() => g.day.state === 'done'); } catch (e) { assert.fail(`${name}: ${e.message}`); }
   }
