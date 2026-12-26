@@ -152,6 +152,9 @@ Way, collision and panels
 
 ## Emergency power
 
+- `src/world/farm.js`: the Kogelhof, a stable with tractor and generator for one picture of the closing scene. Built when that case is on (`story:cast`), hidden otherwise. It stands on a flat meadow, metres of its own (`farmAt`); light is drawn, not lit.
+- `fireAt(season)` in `places.js`: where the barrel burns, more than ten metres from every generator and canister (tested); in summer a table with a lantern near the door. The fire extinguisher stands beside the trailer (`gensets.js`).
+- What people carry (`people.spawn({load})`): `box`, `can` for fuel, `cool`, `crate`.
 - `src/world/gensets.js`: the trailer in the yard (panel, exhaust smoke that follows the wind, leads), a small set at the tent, one at the house on the Föhrenkogel, at five houses along the way and a large one at the dispatch centre. The two in the yard can be looked at (`yard:` spots in `interior-life.js`).
 
 ## Operators

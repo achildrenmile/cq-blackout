@@ -3,7 +3,7 @@ import { approach } from './routes.js';
 import { createLife } from './interior-life.js';
 import { createDoors } from './doors.js';
 import { climate } from '../core/climate.js';
-import { PLACES } from './places.js';
+import { PLACES, fireAt } from './places.js';
 import { lampColor, lampLight } from './look-air.js';
 // People and vehicles around the Leuchtturm and what they do when help is on its way.
 const mods = import.meta.glob(['../people/people.js', '../people/vehicles.js', '../people/patrol.js']);
@@ -14,10 +14,10 @@ export async function createScene(ctx, { terrain, city, site }) {
   ctx.lamps = { lampLight, lampColor };
   const people = await mods['../people/people.js']?.().then((m) => m.createPeople(ctx, site.terrain)), cars = await mods['../people/vehicles.js']?.().then((m) => m.createVehicles(ctx, terrain));
   await Promise.all([people?.ready, cars?.ready]);
-  const moserAt = W(1.6, 6.2), fire = [4.2, 8.2], tea = [-9, 6.4], rounds = quality.people > 8 ? 3 : 2; // id, role, x, z, looks at, action, pose, model and face
+  const moserAt = W(1.6, 6.2), fire = fireAt(climate.season), by = (x, z) => [fire[0] + x, fire[1] + z], tea = [-9, 6.4], rounds = quality.people > 8 ? 3 : 2; // id, role, x, z, looks at, action, pose, model and face
   const crowd = [
-    ['moser', 'resident', 1.6, 6.2, [1.6, 20], 'idle'], ['helper1', 'helper', -9.1, 5.75, [-8.6, 9], 'talk', null, { look: { face: 1 } }], ['q1', 'crowd', -8.5, 8.0, tea, 'idle', 'cup', { model: 'man1', look: { face: 0 } }], ['f1', 'crowd', 5.16, 8.75, fire, 'idle', 'warm', { model: 'man3', look: { face: 0 } }], ['f2', 'crowd', 3.42, 8.98, fire, 'idle', 'warm', { model: 'woman2', look: { face: 0 } }], ['police1', 'police', -4.5, 14.4, [-1.5, 22], 'idle'],
-    ['q2', 'crowd', -10.3, 9.7, [-9.4, 10.3], 'talk', null, { model: 'woman1', look: { face: 1 } }], ['q3', 'crowd', -9.4, 10.3, [-10.3, 9.7], 'idle', 'cup', { model: 'man2', look: { face: 0 } }], ['f3', 'crowd', 4.72, 7.18, fire, 'idle', 'warm', { model: 'man4', look: { face: 4 } }], ['w1', 'crowd', 8.6, 15.6, [7.5, 16.1], 'talk', null, { model: 'man2', look: { face: 1 } }], ['w2', 'crowd', 7.5, 16.1, [8.6, 15.6], 'idle', 'fold', { model: 'woman2', look: { face: 2 } }],
+    ['moser', 'resident', 1.6, 6.2, [1.6, 20], 'idle'], ['helper1', 'helper', -9.1, 5.75, [-8.6, 9], 'talk', null, { look: { face: 1 } }], ['q1', 'crowd', -8.5, 8.0, tea, 'idle', 'cup', { model: 'man1', look: { face: 0 } }], ['f1', 'crowd', ...by(.96, .55), fire, 'idle', 'warm', { model: 'man3', look: { face: 0 } }], ['f2', 'crowd', ...by(-.78, .78), fire, 'idle', 'warm', { model: 'woman2', look: { face: 0 } }], ['police1', 'police', -4.5, 14.4, [-1.5, 22], 'idle'],
+    ['q2', 'crowd', -10.3, 9.7, [-9.4, 10.3], 'talk', null, { model: 'woman1', look: { face: 1 } }], ['q3', 'crowd', -9.4, 10.3, [-10.3, 9.7], 'idle', 'cup', { model: 'man2', look: { face: 0 } }], ['f3', 'crowd', ...by(.52, -1.02), fire, 'idle', 'warm', { model: 'man4', look: { face: 4 } }], ['w1', 'crowd', 8.6, 15.6, [7.5, 16.1], 'talk', null, { model: 'man2', look: { face: 1 } }], ['w2', 'crowd', 7.5, 16.1, [8.6, 15.6], 'idle', 'fold', { model: 'woman2', look: { face: 2 } }],
     ['q4', 'crowd', -10.8, 12.1, [-9.8, 12.7], 'talk', null, { model: 'man4', look: { face: 0 } }], ['q5', 'crowd', -9.8, 12.7, [-10.8, 12.1], 'talk', null, { model: 'man1', look: { face: 3 } }], ['c1', 'crowd', -14, 9, [-13, 9.6], 'idle', 'fold', { model: 'man3', look: { face: 1 } }], ['c2', 'crowd', -13, 9.6, [-14, 9], 'talk', null, { model: 'woman2', look: { face: 1 } }],
   ].slice(0, quality.people - rounds);
   for (const [id, role, x, z, at, action, pose, wish] of crowd) { people?.spawn({ id, role, ...W(x, z), facing: out + Math.atan2(at[0] - x, at[1] - z), ...wish }); if (action !== 'idle') people?.setAction(id, action); if (pose) people?.setPose(id, pose === 'warm' && climate.season === 'summer' ? null : pose); }

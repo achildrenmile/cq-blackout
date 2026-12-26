@@ -1,6 +1,8 @@
 import * as THREE from 'three';
+import { climate } from '../core/climate.js';
 import { CASES, CHOICES } from './day1-content.js';
 import { tell } from './draw.js';
+import { createFarm, farmAt } from '../world/farm.js';
 // The closing scene: the ambulance comes, Frau Moser says thank you and drives to her father, the other two get their help,
 // and from above candle after candle appears in the dark windows. The power stays off, day 1 is over.
 // The opening ends with a flight down to the one lit house. This one flies up again from there.
@@ -11,13 +13,13 @@ const COME = [[17.9, 52.2], [13.9, 48.9], [5.3, 41.2], [-0.6, 33.6]], STOP = [-4
 // Sonnwendhof, a block of flats 160 m away, in metres of the world
 const SONN = { cam: [-1454.4, 51.6], look: [-1446.6, 56.4], truck: [-1441.2, 51.7], heading: -1.39, folk: [[-1449.6, 57.6, 'woman1', 0], [-1448.5, 57.0, 'man2', 3], [-1450.6, 57.0, 'man1', 0]], petek: [-1446.7, 57.6], fire: [-1445.6, 55.6] };
 
-// The farm on the slope of the Föhrenkogel, also in metres of the world
-const HOF = { cam: [-1287.2, -557.4], look: [-1279.6, -565.6], truck: [-1276.6, -563.2], heading: 2.75, farmer: [-1282.4, -567.2], wife: [-1284.0, -567.8], fire: [-1280.9, -566.2] };
+// The Kogelhof (world/farm.js), in metres of the farm: fire engine, farmer, his wife, fire fighter
+const HOF = { cam: [-1.6, 15.6], look: [-.7, 0], truck: [-9.6, 5.4], to: [0, 4.0], farmer: [1.5, 4.0], wife: [-1.3, 2.6], fire: [.35, 4.7], crew: [[7.35, 1.35], [-3.6, 3.4]] };
 
 export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, music, voice, ui, compile = () => {} }) {
   const { scene, camera, bus } = ctx, { people, cars, life, stage } = scenery, W = site.world, ground = (x, z) => terrain.heightAt(x, z);
   const eye = new THREE.Vector3(), aim = new THREE.Vector3(), quat = new THREE.Quaternion(), m4 = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
-  let t = 0, shot = null, shotAt = 0, waiting = [], run = 0, done = null, active = false, wide = 68, hum = { generator: 0.3, wind: 0.2, inside: 0 }, script = tell(); const cast = new Set();
+  let t = 0, shot = null, shotAt = 0, waiting = [], run = 0, done = null, active = false, wide = 68, hum = { generator: 0.3, wind: 0.2, inside: 0 }, script = tell(); const cast = new Set(), farm = createFarm(ctx, terrain); let atFarm = false;
   void scene;
 
   // ---- camera: x, height above the ground, z of the eye and of what it looks at; lens is the vertical angle ----
@@ -37,7 +39,7 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
     lift: (s) => { const k = s / 7, [x, z] = SONN.cam, [a, b] = SONN.look; view(mix(x, x + 0.9, k), ground(x, z) + 1.6, mix(z, z + 0.5, k), a, ground(a, b) + 1.5, b, 42); },
     /** The boxes go out to the car. */
     guests: (s) => { const k = s / 7; yard(mix(3.1, 2.8, k), 1.62, mix(5.0, 5.3, k), -1.5, 1.3, 17, 46); },
-    farm: (s) => { const k = s / 7, [x, z] = HOF.cam, [a, b] = HOF.look; view(mix(x, x + 0.8, k), ground(x, z) + 1.6, mix(z, z - 0.3, k), a, ground(a, b) + 1.4, b, 44); },
+    farm: (s) => { const k = s / 7, [x, z] = farmAt([mix(HOF.cam[0], HOF.cam[0] + .9, k), mix(HOF.cam[1], HOF.cam[1] - .5, k)]), [a, b] = farmAt(HOF.look); view(x, ground(x, z) + 1.65, z, a, ground(a, b) + 1.75, b, 42); },
     rise: (s) => {
       const k = ease(s / RISE), q = 1 - (1 - k) ** 1.7, over = Math.max(0, s - RISE * 0.75), a = W(mix(-4, -30, k) + Math.sin(over * 0.03) * 16, mix(31, 118, k)), f = W(mix(1, -2, k), mix(4, -62, k));
       view(a.x, site.base + mix(4.5, 58, q), a.z, f.x, site.base + mix(3.4, 2, k), f.z, 60);
@@ -52,14 +54,14 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
   const w = ([x, z]) => { const p = W(x, z); return [p.x, p.z]; };
   const drop = (...ids) => { for (const id of ids) { people?.remove(`end:${id}`); cast.delete(`end:${id}`); } };
   function ambulance(pts, speed) { const l = pts.map((p) => W(...p)); cars?.remove('end:ambulance'); cars?.spawn({ id: 'end:ambulance', kind: 'ambulance', ...l[0], heading: Math.atan2(l[1].x - l[0].x, l[1].z - l[0].z), speed }); cars?.lights('end:ambulance', true); cars?.drive('end:ambulance', l.slice(1)); }
-  function clear() { for (const id of cast) people?.remove(id); cast.clear(); for (const id of ['end:ambulance', 'end:fire', 'end:car']) cars?.remove(id); }
+  function clear() { farm.hide(); for (const id of cast) people?.remove(id); cast.clear(); for (const id of ['end:ambulance', 'end:fire', 'end:car']) cars?.remove(id); }
   // What is not in the town yet is fetched as soon as the ambulance is on its way. One of each vehicle stands far outside until a new game begins:
   // so the shaders are there before the scene, and stay when a vehicle of the scene goes.
-  const STOCK = ['ambulance', 'fire'];
+  const STOCK = ['ambulance', 'fire']; bus.on('story:cast', ({ cases }) => { atFarm = cases.some((id) => script.REQUESTS[id]?.picture === 'farm'); });
   bus.on('help:dispatched', ({ vehicle }) => { if (vehicle !== 'ambulance' || !people || cast.size) return; const p = W(0, 3); for (const [id, role] of [['medic', 'medic'], ['fire', 'firefighter']]) { act(id, { role }, [p.x, p.z], [p.x, p.z + 1]); people.setHidden(`end:${id}`, true); }
-    STOCK.forEach((kind, i) => cars?.spawn({ id: `stock:${kind}`, kind, ...W(i * 12, 700) })); compile(); });
+    STOCK.forEach((kind, i) => cars?.spawn({ id: `stock:${kind}`, kind, ...W(i * 12, 700) })); if (atFarm) farm.prepare(); compile(); });
 
-  const cut = (name) => { shot = name; shotAt = t; sky.dim.fog = name === 'rise' ? 0.12 : 0.5; light(name === 'lift' ? 1.45 : name === 'farm' ? 1.9 : 1); };
+  const cut = (name) => { shot = name; shotAt = t; sky.dim.fog = name === 'rise' ? 0.12 : 0.5; light(name === 'lift' ? 1.45 : name === 'farm' ? 1.35 : 1); };
   const at = (when) => new Promise((go) => waiting.push({ when, go })), pause = (s) => at(t + s);
   /** One recorded sentence with its caption; without sound it stays long enough to be read. */
   async function say(who, i, cls = '') {
@@ -67,42 +69,45 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
     const from = t; if (!await voice.line(lines[i])) await at(from + 1.2 + lines[i].length * 0.055);
   }
   const jakob = () => act('jakob', { role: 'helper', look: { face: 0 } }, w([-6.3, 10.2]), w([-4.6, 12.9]), { action: 'talk' });
-  const near = () => { stage.at = null; hum.generator = 0.18; hum.wind = 0.2; drop('c1', 'c2', 'g0', 'g1', 'g2', 'g3', 'g4', 'fire', 'wife', 'petek', 'lift0', 'lift1', 'lift2'); cars?.remove('end:fire'); };
+  const near = () => { stage.at = null; farm.hide(); hum.generator = 0.18; hum.wind = 0.2; drop('c1', 'c2', 'g0', 'g1', 'g2', 'g3', 'g4', 'fire', 'fire2', 'fire3', 'wife', 'petek', 'lift0', 'lift1', 'lift2'); cars?.remove('end:fire'); };
   const gear = () => people?.setHidden('end:fire', false);
+  /** The colleagues of the first fire fighter: two more, one on phones. [place, looks at, options] */
+  const CREW = [{ beard: 0.9, beardCol: 0x4a2e1c }, { tache: 1, beardCol: 0x231a14 }], crew = (...at) => at.slice(0, ctx.quality.name === 'low' ? 1 : 2).forEach(([a, b, o], i) => act(`fire${i + 2}`, { role: 'firefighter', look: CREW[i], load: o?.load }, a, b, o));
   /** What is told about the other cases: `picture` of the case, or its vehicle. A new kind of help needs its picture here. */
   const TELL = {
     async car(on, line) { // something is carried in: blankets, or water in summer
-      near(); cut('blankets'); jakob();
-      act('c1', { role: 'patrol', model: 'man3', look: { face: 0 } }, w([-3.4, 7.9]), w([-9, 6.5]), { action: 'carry', to: w([-7.2, 7.6]) }); act('c2', { role: 'patrol', model: 'woman2', look: { face: 0 } }, w([-3.0, 9.4]), w([-9, 6.5]), { action: 'carry', to: w([-6.6, 8.0]) });
+      const load = climate.season === 'summer' ? 'crate' : 'box'; near(); cut('blankets'); jakob();
+      act('c1', { role: 'patrol', load, model: 'man3', look: { face: 0 } }, w([-3.4, 7.9]), w([-9, 6.5]), { action: 'carry', to: w([-7.2, 7.6]) }); act('c2', { role: 'patrol', load, model: 'woman2', look: { face: 0 } }, w([-3.0, 9.4]), w([-9, 6.5]), { action: 'carry', to: w([-6.6, 8.0]) });
       await say(line, 0); if (!on()) return; await pause(0.1); if (!on()) return;
     },
     async nurse(on, line) { // the nurse from the care home, and a fire fighter who has filled the canisters
       near(); cut('blankets'); jakob(); act('g0', { role: 'patrol', model: 'woman1', look: { face: 4, vest: 0x4a9fc4 } }, w([-7.3, 11.1]), w([-6.1, 10.3]), { action: 'idle', pose: 'cup' });
-      act('fire', { role: 'firefighter' }, w([-3.2, 8.9]), w([-9, 6.5]), { action: 'carry', to: w([-6.4, 7.6]) }); gear();
+      act('fire', { role: 'firefighter', load: 'can' }, w([-3.2, 8.9]), w([-9, 6.5]), { action: 'carry', to: w([-6.1, 8.0]) }); gear(); crew([w([-1.7, 9.6]), w([-9, 6.5]), { action: 'carry', load: 'can', to: w([-4.7, 8.7]) }]);
       await say(line, 0); if (!on()) return; await pause(0.1);
     },
     async boxes(on, line) { // the cool boxes go out to the car, the chemist stays
       near(); cut('blankets'); jakob(); act('g0', { role: 'patrol', model: 'woman1', look: { face: 1 } }, w([-7.3, 11.1]), w([-6.1, 10.3]), { action: 'idle' });
-      act('c1', { role: 'patrol', model: 'man3', look: { face: 0 } }, w([-8.4, 7.4]), w([-3, 8]), { action: 'carry', to: w([-3.2, 8.9]) }); act('c2', { role: 'patrol', model: 'man2', look: { face: 0 } }, w([-9.6, 6.9]), w([-3, 8]), { action: 'carry', to: w([-4.4, 8.2]) });
+      act('c1', { role: 'patrol', load: 'cool', model: 'man3', look: { face: 0 } }, w([-8.4, 7.4]), w([-3, 8]), { action: 'carry', to: w([-3.2, 8.9]) }); act('c2', { role: 'patrol', load: 'cool', model: 'man2', look: { face: 0 } }, w([-9.6, 6.9]), w([-3, 8]), { action: 'carry', to: w([-4.4, 8.2]) });
       await say(line, 0); if (!on()) return; await pause(0.1);
     },
     async guests(on, line) { // the fire brigade has brought the people from the bus to the Leuchtturm
       ui.cinema.caption(); near(); drop('jakob'); cut('guests'); const p = W(...STOP), q = W(...ROAD[0]); cars?.spawn({ id: 'end:fire', kind: 'fire', ...p, heading: Math.atan2(q.x - p.x, q.z - p.z) }); cars?.lights('end:fire', true);
       [['woman2', 0, [0.1, 13.6], [-0.7, 8.4]], ['man2', 3, [0.7, 15.2], [0.9, 9.6]], ['woman1', 2, [-0.3, 16.6], [-0.5, 10.6]], ['man4', 1, [0.6, 18.2], [0.5, 12.2]], ['man1', 0, [-0.4, 19.8], [-0.2, 13.8]]].forEach(([model, face, a, b], i) => act(`g${i}`, { role: 'patrol', model, look: { face } }, w(a), w(b), { to: w(b) }));
-      act('fire', { role: 'firefighter' }, w([-4.3, 17.6]), w([-1.5, 16.5]), {}); gear();
+      act('fire', { role: 'firefighter' }, w([-4.3, 17.6]), w([-1.5, 16.5]), {}); gear(); crew([w([1.9, 17.4]), w([0.3, 16]), {}], [w([-6.4, 23.6]), w([-2, 20]), {}]);
       await pause(0.6); if (!on()) return; audio.squelch(); await say(line, 0); if (!on()) return; await pause(0.3);
     },
     async farm(on, line) { // up at the farm: the fire brigade has brought the generator
-      ui.cinema.caption(); near(); drop('jakob'); stage.at = { x: HOF.look[0], z: HOF.look[1] }; hum.generator = 0.3; hum.wind = 0.35; cut('farm');
-      cars?.spawn({ id: 'end:fire', kind: 'fire', x: HOF.truck[0], z: HOF.truck[1], heading: HOF.heading }); cars?.lights('end:fire', true); 
-      act('petek', { role: 'patrol', model: 'man3', look: { face: 4 } }, HOF.farmer, HOF.fire, { action: 'talk' }); act('wife', { role: 'patrol', model: 'woman2', look: { face: 0 } }, HOF.wife, HOF.cam, { pose: 'greet' }); act('fire', { role: 'firefighter' }, HOF.fire, HOF.farmer, {}); gear();
+      const [ax, az] = farmAt([0, 0]), [cx, cz] = farmAt(HOF.truck), [tx, tz] = farmAt(HOF.to), f = farmAt(HOF.farmer), h = farmAt(HOF.fire);
+      ui.cinema.caption(); near(); drop('jakob'); stage.at = { x: ax, z: az }; hum.generator = 0.3; hum.wind = 0.35; farm.show(); cut('farm');
+      cars?.spawn({ id: 'end:fire', kind: 'fire', x: cx, z: cz, heading: Math.atan2(tx - cx, tz - cz) }); cars?.lights('end:fire', true);
+      act('petek', { role: 'patrol', model: 'man3', look: { face: 4 } }, f, h, { action: 'talk' }); act('wife', { role: 'patrol', model: 'woman2', look: { face: 0 } }, farmAt(HOF.wife), farmAt(HOF.cam), { pose: 'greet' }); act('fire', { role: 'firefighter' }, h, f, {}); gear(); crew([farmAt(HOF.crew[0]), farmAt([6.6, 2.9]), {}], [farmAt(HOF.crew[1]), farmAt(HOF.wife), {}]);
       await pause(0.2); if (!on()) return; audio.squelch(); await say(line, 0); if (!on()) return; await pause(0.1);
     },
     async fire(on, line) { // the people the fire brigade has brought out
-      ui.cinema.caption(); drop('jakob', 'c1', 'c2'); stage.at = { x: SONN.look[0], z: SONN.look[1] }; hum.generator = 0; hum.wind = 0.35; cut('lift');
+      ui.cinema.caption(); drop('jakob', 'c1', 'c2'); stage.at = { x: SONN.look[0], z: SONN.look[1] }; hum.generator = 0; hum.wind = 0.35; farm.hide(); cut('lift');
       const cam = [SONN.cam[0] + 1.5, SONN.cam[1]]; cars?.spawn({ id: 'end:fire', kind: 'fire', x: SONN.truck[0], z: SONN.truck[1], heading: SONN.heading }); cars?.lights('end:fire', true); cars?.headlights('end:fire', false); // they would blind the camera
       SONN.folk.forEach(([x, z, model, face], i) => act(`lift${i}`, { role: 'patrol', model, look: { face } }, [x, z], i === 1 ? cam : [SONN.petek[0], SONN.petek[1] - 1], { pose: i === 1 ? 'greet' : null, action: i === 0 ? 'talk' : 'idle' }));
-      act('petek', { role: 'patrol', model: 'man3', look: { face: 4 } }, SONN.petek, [-1449.6, 57], { pose: 'cup' }); act('fire', { role: 'firefighter' }, SONN.fire, [-1449, 57.4], {}); people?.setHidden('end:fire', false);
+      act('petek', { role: 'patrol', model: 'man3', look: { face: 4 } }, SONN.petek, [-1449.6, 57], { pose: 'cup' }); act('fire', { role: 'firefighter' }, SONN.fire, [-1449, 57.4], {}); gear(); crew([[-1444.4, 54.2], SONN.fire, {}], [[-1447.9, 55.4], [-1449, 57.4], {}]);
       await pause(0.2); if (!on()) return; audio.squelch(); await say(line, 0); if (!on()) return; await pause(0.1); if (!on()) return;
     },
   };
