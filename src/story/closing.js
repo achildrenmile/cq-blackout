@@ -87,7 +87,7 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
     await pause(0.2); if (!on()) return; audio.squelch(); await say('arriveLift', 0); if (!on()) return; await pause(0.1); if (!on()) return;
     // 6. Up over the roofs
     clear(); stage.at = null; cut('rise'); hum.generator = 0.12; ambulance(ROAD.slice(3), 9);
-    await say('arriveLift', 1); if (!on()) return; ui.cinema.caption(); audio.squelch();
+    await say('arriveLift', 1); if (!on()) return; audio.squelch(); ui.cinema.caption('In den Fenstern stehen Kerzen.'); await pause(2.6); if (!on()) return; ui.cinema.caption();
     await pause(0.2); if (!on()) return; ui.cinema.title(true); await pause(2.8); if (!on()) return; ui.cinema.title(false);
     await pause(0.3); if (on()) finish();
   }
