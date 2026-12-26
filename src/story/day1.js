@@ -351,6 +351,7 @@ export function createDay1(api) {
     s.tx = { id: null, phase: 'idle', busy: false, heard: null, hint: null };
     const time = clock();
     log(NAMES.player, NAMES.leitstelle, messageText(id), 'bestätigt');
+    bus.emit('radio:contact', { time, place: 'leitstelle', name: NAMES.leitstelle, mode: s.mode, id, relay: heardBy() === 'relay' }); // for the radio log
     radio(heardBy() === 'ham' ? `Leitstelle: „Meldung angenommen, ${time}.“` : centre(`Meldung angenommen, ${time}.`) + (written ? ' Zugestellt, genau wie geschrieben.' : ''));
     if (back) { after(T.back, 'comeBack'); objective(); return; }
     if (written && !s.exact) { s.exact = true; bus.emit('aside:say', { lines: [{ speaker: 'Gerti, über Funk', text: ASIDES['mesh-exact'], states: ['dispatch', 'arrival'], keep: true }] }); }
@@ -446,6 +447,7 @@ export function createDay1(api) {
     const c = d.choices.find((e) => e.id === id);
     if (!c) return;
     closeModal();
+    if (d.air) bus.emit('radio:contact', { time: clock(), place: d.air, name: d.speaker, mode: m.id === 'blankets' && s.linked ? 'mesh' : 'pmr' }); // somebody has called, and the player has answered
     actions[c.do]();
   }
   function submit(requestId, values) {

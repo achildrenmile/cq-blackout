@@ -92,7 +92,7 @@ export const ASIDES = {
 // choice: { id, label, do }  `do` names an action in day1.js
 export const DIALOGS = {
   intro: {
-    speaker: G, role: 'mentor',
+    speaker: G, role: 'mentor', air: 'gerti', // air: a call over the radio that goes into the log, and from where
     lines: [
       'Funkbrücke 7 von Funkbrücke 1. Servus, hörst mich? Ich bin die Gerti.',
       'Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.', // left out when the opening has just told it
@@ -141,7 +141,7 @@ export const DIALOGS = {
     choices: [{ id: 'go', label: 'Verstanden. Ich geh los.', do: 'goClimb' }],
   },
   blankets: {
-    speaker: NAMES.desk, role: 'helper',
+    speaker: NAMES.desk, role: 'helper', air: 'leuchtturm',
     lines: [
       'Funkbrücke 7, da ist der Jakob vom Leuchtturm. Ich hab auch was für die Leitstelle.',
       'Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten zwanzig Decken hierher.',
@@ -214,7 +214,7 @@ export const DIALOGS = {
     choices: [{ id: 'ok', label: 'Gern. Funkbrücke 7, Ende.', do: 'dispatchNext' }],
   },
   lift: {
-    speaker: 'Herr Petek, Sonnwendhof', role: 'resident',
+    speaker: 'Herr Petek, Sonnwendhof', role: 'resident', air: 'sonnwendhof',
     lines: [
       'Hallo? Hört mich wer? Das ist das Funkgerät von meiner Enkelin.',
       'Bei uns im Sonnwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen.',
