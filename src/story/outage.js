@@ -2,11 +2,11 @@
 // The radios run on batteries, so the mission never depends on it.
 export const CAUSES = {
   fuel: { text: 'Der Tank ist fast leer, da hat sich der Motor selber abgeschaltet. Er ist noch heiß. Daneben stehen volle Kanister.', right: { id: 'cool', label: 'Abkühlen lassen, Feuer und Licht weg, dann nachfüllen' },
-    wrong: [{ id: 'pour', label: 'Sofort nachfüllen', why: 'Halt! Treibstoff auf einem heißen Motor kann sich entzünden.' }, { id: 'crank', label: 'Noch einmal starten', why: 'Der Motor schaltet gleich wieder ab. Der Tank ist fast leer.' }] },
+    wrong: [{ id: 'pour', label: 'Sofort nachfüllen, damit das Licht schnell wieder angeht', why: 'Halt! Treibstoff auf einem heißen Motor kann sich entzünden.' }, { id: 'crank', label: 'Noch einmal starten, vielleicht läuft er dann weiter', why: 'Der Motor schaltet gleich wieder ab. Der Tank ist fast leer.' }] },
   load: { text: 'Die Anzeige sagt „Überlast“. Im Zelt hängen zwei Wasserkocher und der Scheinwerfer an derselben Leitung.', right: { id: 'unplug', label: 'Einen Wasserkocher abstecken, dann einschalten' },
-    wrong: [{ id: 'again', label: 'Einfach wieder einschalten', why: 'Der Schalter fällt sofort wieder. Es hängt noch immer zu viel daran.' }, { id: 'jam', label: 'Den Schalter festklemmen', why: 'Auf keinen Fall! Die Leitung wird heiß und kann brennen.' }] },
+    wrong: [{ id: 'again', label: 'Einfach wieder einschalten und schauen, ob es hält', why: 'Der Schalter fällt sofort wieder. Es hängt noch immer zu viel daran.' }, { id: 'jam', label: 'Den Schalter festklemmen, damit er oben bleibt', why: 'Auf keinen Fall! Die Leitung wird heiß und kann brennen.' }] },
   damp: { text: 'Der FI-Schutzschalter hat ausgelöst. Eine Steckverbindung liegt im Nassen.', right: { id: 'dry', label: 'Aggregat ausschalten, Jakob holen, trockenes Kabel nehmen, dann FI einschalten' },
-    wrong: [{ id: 'again', label: 'Den FI gleich wieder einschalten', why: 'Er fällt sofort wieder. Der Stecker ist noch nass.' }, { id: 'bridge', label: 'Den FI überbrücken', why: 'Auf keinen Fall! Der FI schützt vor einem tödlichen Stromschlag.' }] },
+    wrong: [{ id: 'again', label: 'Den FI gleich wieder einschalten und schauen, ob er diesmal oben bleibt', why: 'Er fällt sofort wieder. Der Stecker ist noch nass.' }, { id: 'bridge', label: 'Den FI überbrücken, damit das Licht auf jeden Fall an bleibt', why: 'Auf keinen Fall! Der FI schützt vor einem tödlichen Stromschlag.' }] },
 };
 const HELPERS = 75; // seconds until the helpers have fixed it themselves
 

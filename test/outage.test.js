@@ -10,6 +10,9 @@ test('light goes with the generator and comes back with the right answer', () =>
     bus.emit('dialog:choice', { id: `outage:${c.right.id}` }); assert.ok(!o.on && !o.asking); assert.ok(seen.some(([t]) => t === 'dialog:close')); run(3); assert.equal(o.level, 1);
   }
 });
+test('the right answer does not stand out by its length', () => {
+  for (const [name, c] of Object.entries(CAUSES)) for (const w of c.wrong) assert.ok(w.label.length > c.right.label.length * 0.75 && w.label.length < c.right.label.length * 1.25, `${name}: ${w.label}`);
+});
 test('nobody has to care: the helpers repair it, but not while the player stands at it', () => {
   const { o, run } = make(); o.start(); run(70); assert.ok(o.on); o.look(); run(60); assert.ok(o.on); const b = make(); b.o.start(); b.run(80); assert.ok(!b.o.on); assert.equal(b.o.level, 1);
 });
