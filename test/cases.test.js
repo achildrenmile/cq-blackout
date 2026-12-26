@@ -128,3 +128,9 @@ test('a save without the new parts goes on as the evening it was, and a broken o
   const bus = createBus(), day = createDay1({ bus, route: () => ({ ok: false }), playerPos: () => HOME }); day.start(); const old = day.snapshot(); for (const k of ['vary', 'pick', 'hold', 'found', 'power']) delete old[k];
   assert.ok(day.restore(old)); assert.equal(day.script.REQUESTS.insulin.answer.where, 'nebelgasse'); assert.deepEqual(day.snapshot().vary, {}); assert.equal(day.restore({ ...old, cases: ['insulin', 'nope'] }), false);
 });
+
+test('the game itself draws: main.js calls the draw of draw.js, not something else of that name', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), name = main.match(/import \{ draw(?: as (\w+))?, versions \} from '\.\/story\/draw\.js'/), own = name[1] ?? 'draw';
+  assert.match(main, new RegExp(`: ${own}\\(\\{ season: climate\\.season`)); assert.doesNotMatch(main, new RegExp(`(?:const|let|var|function) ${own}\\b`), 'nothing in main.js hides it');
+  assert.throws(() => createDay1({ bus: createBus(), draw: () => undefined }).start(), 'a draw that gives nothing is noticed');
+});

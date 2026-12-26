@@ -43,7 +43,7 @@ import { voiceLines } from './audio/voice-lines.js';
 import * as day1 from './story/day1-content.js';
 import { TALK, DOORS } from './world/talk.js';
 import { createDay1 } from './story/day1.js';
-import { draw, versions } from './story/draw.js';
+import { draw as drawCases, versions } from './story/draw.js';
 import { CONTACTS } from './story/station.js';
 import { createMusic } from './audio/music.js';
 import { createIncidents } from './story/incidents.js';
@@ -145,7 +145,7 @@ async function boot() {
   function nextDraw() {
     const wish = params.get('cases')?.split(',').filter((id) => day1.REQUESTS[id]);
     return wish?.length === 3 ? { cases: wish, vary: Object.fromEntries(wish.map((id) => [id, versions(id, climate.season).includes(+params.get('vary')) ? +params.get('vary') : 0])) }
-      : draw({ season: climate.season, first: !progress.rounds && !progress.seen.missions.length, seen: progress.seen.missions, last: store.get('draw'), random: createRng(crypto.getRandomValues(new Uint32Array(1))[0]) });
+      : drawCases({ season: climate.season, first: !progress.rounds && !progress.seen.missions.length, seen: progress.seen.missions, last: store.get('draw'), random: createRng(crypto.getRandomValues(new Uint32Array(1))[0]) });
   }
   bus.on('end', ({ summary }) => store.set('draw', { cases: summary.cases, vary: summary.vary })); // only what was played to its end counts
   const story = createDay1({ bus, operator: () => operator, places: spots, spot: (id) => { const m = id === 'generator' ? site.generator : scenery.moser(); return m && { x: m.x, z: m.z }; }, sees: () => (dist(site.front) < 90 || dist(PLACES.kogel) < 40) && site.inside < 0.3 && /* also from the hill: the one light goes out */ ((site.front.x - player.pos.x) * -Math.sin(player.yaw) + (site.front.z - player.pos.z) * -Math.cos(player.yaw)) > 0.75 * dist(site.front), playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: raised?.yaw ?? (dist(PLACES.kogel) < 20 ? viewYaw(player.pos) : player.yaw) }), hasFocus: () => !!focus(), blocked: () => ui.blocked || moving,

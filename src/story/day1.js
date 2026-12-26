@@ -617,7 +617,7 @@ export function createDay1(api) {
 
   /** knows: the player has just seen the opening. */
   function start({ knows = false } = {}) {
-    const drawn = api.draw?.() ?? { cases: CASES };
+    const drawn = api.draw ? api.draw() : { cases: CASES }; // no silent way back to the known evening: a draw that gives nothing is an error
     s = fresh(drawn.cases, drawn.vary); s.knows = knows; suspense.reset(); cast();
     closing = 0;
     s.operator = operatorOf(api.operator?.());

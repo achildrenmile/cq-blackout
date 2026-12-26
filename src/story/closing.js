@@ -28,6 +28,8 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
     /** Over the shoulder of Frau Moser: blue light on the snow, then the ambulance itself. */
     come: (s) => yard(mix(2.7, 2.45, s / 5), 1.66, mix(3.9, 4.15, s / 5), mix(-1.2, -2.6, ease(s / 4)), 1.35, 20, 46),
     thanks: (s) => { const k = s / 10; yard(mix(0.95, 1.12, k), 1.58, mix(8.75, 8.35, k), 1.5, 1.36, 6.2, 33); },
+    /** The two who found each other. */
+    found: (s) => { const k = s / 10; yard(mix(0.8, 0.95, k), 1.56, mix(9.0, 8.7, k), 1.22, 1.34, 6.2, 33); },
     /** Behind the two on their way to the side door. */
     board: (s) => yard(mix(-1.5, -1.8, s / 3), 1.6, mix(19.2, 19.9, s / 3), -3.9, 1.42, 26, 44),
     leave: (s) => yard(-14.4, 1.4, 29.6, mix(-4.4, -6.2, ease(s / 2.5)), 1.45, mix(25.6, 25.2, ease(s / 2.5)), 46),
@@ -86,7 +88,7 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
     },
     async guests(on, line) { // the fire brigade has brought the people from the bus to the Leuchtturm
       ui.cinema.caption(); near(); drop('jakob'); cut('guests'); const p = W(...STOP), q = W(...ROAD[0]); cars?.spawn({ id: 'end:fire', kind: 'fire', ...p, heading: Math.atan2(q.x - p.x, q.z - p.z) }); cars?.lights('end:fire', true);
-      [['woman2', 0, [-2.2, 17.4], [0.3, 9.2]], ['man2', 3, [-1.0, 19.3], [1.3, 10.6]], ['woman1', 2, [-3.4, 20.0], [-0.8, 11.0]], ['man4', 1, [-0.2, 21.6], [0.4, 13.4]], ['man1', 0, [-2.4, 22.6], [-1.4, 14.0]]].forEach(([model, face, a, b], i) => act(`g${i}`, { role: 'patrol', model, look: { face } }, w(a), w(b), { to: w(b) }));
+      [['woman2', 0, [0.1, 13.6], [-0.7, 8.4]], ['man2', 3, [0.7, 15.2], [0.9, 9.6]], ['woman1', 2, [-0.3, 16.6], [-0.5, 10.6]], ['man4', 1, [0.6, 18.2], [0.5, 12.2]], ['man1', 0, [-0.4, 19.8], [-0.2, 13.8]]].forEach(([model, face, a, b], i) => act(`g${i}`, { role: 'patrol', model, look: { face } }, w(a), w(b), { to: w(b) }));
       act('fire', { role: 'firefighter' }, w([-4.3, 17.6]), w([-1.5, 16.5]), {}); gear();
       await pause(0.6); if (!on()) return; audio.squelch(); await say(line, 0); if (!on()) return; await pause(0.3);
     },
@@ -111,11 +113,12 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
     people?.face('moser', site.yaw + Math.atan2(-6, 21)); people?.lookAt('moser', false);
     cut('come'); ambulance([...COME, STOP], 11); for (const id of cases) cars?.remove(id); { const p = W(-10.4, 18.2), q = W(-9, 14); cars?.spawn({ id: 'end:car', kind: 'car', ...p, heading: Math.atan2(q.x - p.x, q.z - p.z) }); } // out of the way of the camera
     await at(0.4); if (!on()) return; ui.cinema.black(false); ui.cinema.caption('Leuchtturm Mitte', `${time} Uhr`);
+    if (brings) act('mother', brings, w([3.1, 10.8]), w([1.9, 6.6]), { to: w([2.3, 7.9]) }); // she is seen before her daughter calls
     await at(2.2); if (!on()) return;
     // 2. Thank you
     const hello = say(opening, 0); // her voice comes before her face
-    await pause(0.9); if (!on()) return; cut('thanks'); people?.lookAt('moser', true); people?.face('moser', site.yaw - 0.2); folk('moser', true); hum.generator = 0.18;
-    if (brings) act('mother', brings, w([-1.6, 8.6]), w([0, 6.6]), { to: w([0.72, 6.05]), then: () => { const a = W(0.72, 6.05), b = W(1.6, 6.2); people?.face('end:mother', Math.atan2(b.x - a.x, b.z - a.z)); } });
+    await pause(0.9); if (!on()) return; cut(brings ? 'found' : 'thanks'); people?.lookAt('moser', !brings); people?.face('moser', site.yaw - (brings ? 0.85 : 0.2)); folk('moser', true); hum.generator = 0.18;
+    if (brings) act('mother', brings, w([0.62, 6.75]), w([1.6, 6.2]), { to: w([0.8, 6.4]), then: () => { const a = W(0.8, 6.4), b = W(1.6, 6.2); people?.face('end:mother', Math.atan2(b.x - a.x, b.z - a.z)); } });
     act('medic', { role: 'medic' }, w([-5.2, 9.4]), w([0, 6]), brings ? { to: w([-0.35, 4.9]) } : { action: 'carry', to: w([0.55, 5.3]) }); people?.setHidden('end:medic', false);
     await hello; if (!on()) return; await pause(0.1); if (!on()) return;
     await say(opening, 1); if (!on()) return; folk('moser', false); await pause(0.2); if (!on()) return;
