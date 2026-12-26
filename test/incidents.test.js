@@ -12,7 +12,7 @@ const run = (season, weather, { place = {}, seconds = 4000, seed = 3, state = 'c
 };
 
 test('every season has its own troubles, and all of them come', () => {
-  for (const s of Object.keys(SEASONS)) { const { seen } = run(s, 'live'); assert.deepEqual([...seen].sort(), Object.keys(INCIDENTS).filter((k) => INCIDENTS[k].seasons.includes(s)).sort(), s); }
+  for (const s of Object.keys(SEASONS)) { const { seen } = run(s, 'live'); assert.deepEqual([...seen].sort(), Object.keys(INCIDENTS).filter((k) => !INCIDENTS[k].story && INCIDENTS[k].seasons.includes(s)).sort(), s); }
   assert.ok(!INCIDENTS.hail.seasons.includes('winter')); assert.deepEqual(INCIDENTS.blizzard.seasons, ['winter']); assert.ok(!INCIDENTS.fogbank.seasons.includes('summer'));
 });
 

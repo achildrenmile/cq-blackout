@@ -1,3 +1,4 @@
+import { createYardTalk } from './yard-talk.js';
 import { approach } from './routes.js';
 import { createLife } from './interior-life.js';
 import { createDoors } from './doors.js';
@@ -21,28 +22,30 @@ export async function createScene(ctx, { terrain, city, site }) {
   ].slice(0, quality.people - rounds);
   for (const [id, role, x, z, at, action, pose, wish] of crowd) { people?.spawn({ id, role, ...W(x, z), facing: out + Math.atan2(at[0] - x, at[1] - z), ...wish }); if (action !== 'idle') people?.setAction(id, action); if (pose) people?.setPose(id, pose === 'warm' && climate.season === 'summer' ? null : pose); }
   const life = createLife(ctx, { site, people, moserAt }), doors = createDoors(ctx, terrain, city.data); bus.on('player:interact', ({ id }) => { if (id === 'door') doors.knock(); });
+  const chat = people && createYardTalk({ bus, people, crowd: Object.fromEntries(crowd.filter(([id]) => id !== 'moser').map(([id, , x, z, at]) => [id, out + Math.atan2(at[0] - x, at[1] - z)])) });
   let me = null, mine = null, calm = null, hellos = 0; const free = (x, z) => !city.data.buildingAt(x, z) && ![[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].some(([a, c]) => city.data.buildingAt(x + a, z + c));
   const patrol = people && (await mods['../people/patrol.js']?.())?.createPatrol(people, { world: W, facing: out, count: rounds, centre: PLACES.leitstelle, clear: free, way: () => mine?.(), quiet: () => !!calm?.(), greet: () => bus.emit('toast', { text: HELLO[hellos++ % HELLO.length] }), busy: () => (life.moser() ? [] : [people.position('moser')]) });
   const path = approach(city.data, site.front.x, site.front.z, 200);
-  const slot = { blankets: W(-6, 19.7) }, KIND = { blankets: 'car', lift: 'fire' }, alive = new Set(), stage = { on: false, at: null }; // the ambulance belongs to the closing scene
-  function add(id, p, heading) { if (alive.has(id)) return; alive.add(id); cars?.spawn({ id, kind: KIND[id], x: p.x, z: p.z, heading }); }
+  const parked = [], alive = new Set(), stage = { on: false, at: null }; // the ambulance belongs to the closing scene
+  const slot = (id) => { if (!parked.includes(id)) parked.push(id); return W(-6 - 5 * parked.indexOf(id), 19.7); }; // side by side in front of the house
+  function add(id, kind, p, heading) { if (alive.has(id)) return; alive.add(id); cars?.spawn({ id, kind, x: p.x, z: p.z, heading }); }
   function arriveAt(id, restored) {
     if (!cars || !path.length) return;
-    if (restored) { add(id, slot[id], 0); return; }
-    add(id, path[0], Math.atan2(path[1].x - path[0].x, path[1].z - path[0].z)); cars.lights(id, true);
-    cars.drive(id, [...path, slot[id]]);
+    if (restored) { add(id, 'car', slot(id), 0); return; }
+    add(id, 'car', path[0], Math.atan2(path[1].x - path[0].x, path[1].z - path[0].z)); cars.lights(id, true);
+    cars.drive(id, [...path, slot(id)]);
   }
-  bus.on('help:dispatched', ({ requestId, restored }) => {
-    if (requestId === 'blankets') arriveAt('blankets', restored);
-    if (requestId === 'lift' && cars && path.length && !restored) { const way = [...path].reverse(), i = way.findIndex((q) => !me || Math.hypot(q.x - me.x, q.z - me.z) > 14), from = i > 0 && i < way.length - 1 ? way.slice(i) : way; add('lift', from[0], Math.atan2(from[1].x - from[0].x, from[1].z - from[0].z)); /* never on top of the player */ cars.lights('lift', true); cars.drive('lift', from, () => { cars.remove?.('lift'); alive.delete('lift'); }); }
+  bus.on('help:dispatched', ({ requestId: id, vehicle, restored }) => {
+    if (vehicle === 'car') arriveAt(id, restored);
+    if (vehicle === 'fire' && cars && path.length && !restored) { const way = [...path].reverse(), i = way.findIndex((q) => !me || Math.hypot(q.x - me.x, q.z - me.z) > 14), from = i > 0 && i < way.length - 1 ? way.slice(i) : way; add(id, 'fire', from[0], Math.atan2(from[1].x - from[0].x, from[1].z - from[0].z)); /* never on top of the player */ cars.lights(id, true); cars.drive(id, from, () => { cars.remove?.(id); alive.delete(id); }); }
   });
   return {
-    people, cars, life, doors, path, moser: life.moser, /** f() returns the way on the map. */ setWay(f) { mine = f; }, /** f(): true while nobody new should come along. */ setQuiet(f) { calm = f; }, focus: (pos, yaw) => life.focus(pos, yaw) ?? doors.focus(pos, yaw), /** The closing scene: nobody walks a round, vehicles do not wait for the player, doors stand where it plays. */ stage,
-    reset() { for (const id of alive) cars?.remove?.(id); alive.clear(); life.reset(); },
+    people, cars, life, doors, path, moser: life.moser, /** f() returns the way on the map. */ setWay(f) { mine = f; }, /** f(): true while nobody new should come along. */ setQuiet(f) { calm = f; }, focus: (pos, yaw) => life.focus(pos, yaw) ?? doors.focus(pos, yaw) ?? (site.inside > 0 ? null : chat?.focus(pos, yaw) ?? null), /** The closing scene: nobody walks a round, vehicles do not wait for the player, doors stand where it plays. */ stage,
+    reset() { for (const id of alive) cars?.remove?.(id); alive.clear(); parked.length = 0; life.reset(); },
     collide(p, r) {
       const push = (o, k) => { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz) || 0.001; if (d < k + r) { p.x = o.x + (dx / d) * (k + r); p.z = o.z + (dz / d) * (k + r); } };
       if (site.inside > 0.3) return p; for (const [id, , x, z] of people ? crowd : []) if (id !== 'moser' || life.outside()) push(W(x, z), 0.3); for (const o of patrol?.positions() ?? []) push(o, 0.28); cars?.collide(p, r); return p;
     },
-    update(dt, t, p, state) { me = p; life.update(p, state); doors.update(stage.at ?? p); const seen = site.view.outdoors; doors.mesh.visible = seen; for (const [id] of crowd) if (id !== 'moser' || life.outside()) people?.setHidden(id, !seen); patrol?.update(dt, p, Math.hypot(p.x - site.front.x, p.z - site.front.z), seen && !stage.on); people?.update(dt, t, p); cars?.update(dt, t, stage.on ? null : p); },
+    update(dt, t, p, state) { me = p; life.update(p, state); if (!stage.on) chat?.update(dt, p, state); doors.update(stage.at ?? p); const seen = site.view.outdoors; doors.mesh.visible = seen; for (const [id] of crowd) if (id !== 'moser' || life.outside()) people?.setHidden(id, !seen); patrol?.update(dt, p, Math.hypot(p.x - site.front.x, p.z - site.front.z), seen && !stage.on); people?.update(dt, t, p); cars?.update(dt, t, stage.on ? null : p); },
   };
 }

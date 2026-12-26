@@ -11,12 +11,12 @@ export const CAUSES = {
 const HELPERS = 75; // seconds until the helpers have fixed it themselves
 
 export function createOutage({ bus, random = Math.random, sound = () => {} }) {
-  let on = false, level = 1, age = 9, cause = null, asking = false, tried = [];
+  let on = false, level = 1, age = 9, cause = null, asking = false, tried = [], help = HELPERS;
   function ask(text) {
     const c = CAUSES[cause], all = [c.right, ...c.wrong.filter((w) => !tried.includes(w.id))], k = Math.floor(random() * all.length); asking = true; // the right answer is not always the first
     bus.emit('dialog', { speaker: 'Notstromaggregat', lines: [text], choices: [...all.slice(k), ...all.slice(0, k)].map(({ id, label }) => ({ id: `outage:${id}`, label })) });
   }
-  function repair(text) { on = false; age = 0; asking = false; sound('start'); bus.emit('toast', { text }); }
+  function repair(text) { on = false; age = 0; asking = false; sound('start'); bus.emit('toast', { text }); bus.emit('light:on', {}); }
   bus.on('dialog:choice', ({ id }) => {
     if (!asking || !id?.startsWith('outage:')) return; const c = CAUSES[cause], pick = id.slice(7);
     if (pick === c.right.id) { bus.emit('dialog:close', {}); repair('Das Aggregat läuft wieder. Der Hof hat Licht!'); return; }
@@ -24,12 +24,13 @@ export function createOutage({ bus, random = Math.random, sound = () => {} }) {
   });
   return {
     get on() { return on; }, get level() { return level; }, get asking() { return asking; }, get cause() { return cause; },
-    start(why) { if (on) return; on = true; age = 0; tried = []; const keys = Object.keys(CAUSES); cause = why ?? keys[Math.floor(random() * keys.length)]; sound('stop'); },
+    /** why: the cause, or by chance. seconds until the helpers do it; restored: it has been dark before. */
+    start(why, { seconds = HELPERS, restored = false } = {}) { help = seconds; if (on) return; on = true; age = restored ? 5 : 0; tried = []; const keys = Object.keys(CAUSES); cause = why ?? keys[Math.floor(random() * keys.length)]; if (!restored) sound('stop'); },
     look() { if (on && !asking) ask(CAUSES[cause].text); },
     reset() { on = asking = false; level = 1; age = 9; },
     /** Every frame. level: 1 = full light, 0 = dark, with a flicker in between. */
-    update(dt) {
-      if (!asking) age += dt; if (on && age > HELPERS) repair('Die Helfer haben das Aggregat wieder in Gang gebracht.');
+    update(dt, near = true) {
+      if (!asking && (near || age < 5)) age += dt; if (on && age > help) repair('Die Helfer haben das Aggregat wieder in Gang gebracht.');
       const k = Math.min(1, age / 1.6), flicker = k < 1 && Math.sin(age * 31) * Math.sin(age * 13 + 1) > 0.15 ? 0.45 : 1; level = on ? (1 - k) * flicker : level === 1 && k === 1 ? 1 : k * flicker;
     },
   };

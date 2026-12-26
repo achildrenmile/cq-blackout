@@ -1,3 +1,4 @@
+import { CALLS } from '../radio/callsigns.js';
 // All day-1 texts and facts. Pure data, no logic. In-game language is German.
 // People, teams, callsigns, streets and buildings are invented.
 
@@ -21,11 +22,38 @@ const URGENCY = [
   { id: 'dringend', label: 'Dringend, so schnell wie möglich' },
 ];
 
-// `slip` is the mistake the dispatch centre makes in its first readback. Only on voice radio: a text arrives as it was sent, or not at all.
+/**
+ * The emergencies of the evening. The engine (day1.js, suspense.js) knows nothing about insulin or blankets: everything about a case stands here.
+ * title, priority      in the radio panel; the higher priority goes first
+ * arrives.how          'person': somebody stands in front of you, always the first case. 'text': a message over mesh or radio. 'call': a stranger, first in pieces; `from` is his place in CALLERS (world/places.js)
+ * dialogs              keys of DIALOGS: ask (with `hub`: the case), first (a call: before he is lost again), again, wait, soon, sent (answer of the dispatch centre)
+ * goal                 words for the objective
+ * answer, options      the right message and what can be chosen; slip: the mistake in the first readback, only on voice radio: a text arrives as it was sent, or not at all
+ * facts, questions     notes the player has at once, and what he learns by asking. A question without `fact` is only a kind word.
+ * prefilled            the text of the message is already in the form, only what is asked about is open
+ * heardOnly            no notes in the form: listen and remember. They appear when the dispatch centre has to ask.
+ * write                labels of the button that leads to the form: [before a question, after it]
+ * call                 of a stranger: cry (on the way up), cut (where he is lost), pleas (while the player searches), window (he comes back by himself)
+ * news, slow           what Gerti hears while the player climbs: before and after the message is out
+ * hail                 what Gerti answers in this case when she is called: talk (before), tell (the good news is out)
+ * vehicle              what drives: 'ambulance' (only the first case, it belongs to the closing scene), 'car' (comes to the Leuchtturm), 'fire' (drives off)
+ * arrive, result, helped  sentence of the closing scene (CLOSING), line on the end page, number of people
+ */
+/** The cases of a game, in this order. The first one is always somebody in front of the Leuchtturm. */
+export const CASES = ['insulin', 'blankets', 'lift'];
 export const REQUESTS = {
   insulin: {
     title: 'Insulin für Karl Moser',
     priority: 2,
+    arrives: { how: 'person', person: 'moser' },
+    dialogs: { ask: 'moser', again: 'moserMore', wait: 'chatMoser', soon: 'chatMoserSoon', sent: 'dispatchInsulin' },
+    goal: { who: 'Frau Moser', talk: 'Sprich mit Frau Moser', tell: 'Sag es Frau Moser: Der Rettungswagen kommt', comes: 'Der Rettungswagen kommt' },
+    write: ['Ich schreib gleich die Meldung.', 'Danke. Ich schreib die Meldung.'],
+    news: 'Der Bub von der Nachbarin ist grad da gewesen. Der Herr Moser ist müde und hat großen Durst. Sie bleibt bei ihm.',
+    hail: { talk: 'Ich hör dich gut! Die Frau Moser wartet vor dem Leuchtturm. Frag sie in Ruhe, was sie braucht.', tell: 'Der Wagen ist unterwegs. Sag es der Frau Moser, die wartet schon so lang.' },
+    vehicle: 'ambulance',
+    slow: 'Der Rettungswagen braucht länger. Überall stehen Autos, und keine Ampel geht.',
+    arrive: 'arriveInsulin', result: 'Karl Moser hat sein Insulin.', helped: 1,
     answer: { who: 'karl', what: 'insulin', where: 'nebelgasse', count: 1, urgency: 'dringend' },
     options: {
       who: [{ id: 'moser', label: 'Frau Moser' }, { id: 'karl', label: 'Karl Moser, 78' }, { id: 'familie', label: 'Familie Moser' }],
@@ -44,6 +72,12 @@ export const REQUESTS = {
   blankets: {
     title: 'Decken für den Leuchtturm',
     priority: 1,
+    arrives: { how: 'text' },
+    dialogs: { ask: 'blankets', sent: 'dispatchBlankets' },
+    prefilled: true,
+    vehicle: 'car',
+    write: ['Ich schick es so weiter.', 'Gut, ich schick es weiter.'],
+    arrive: 'arriveBlankets', result: 'Im Leuchtturm Mitte schlafen heute alle unter warmen Decken.', helped: 0,
     answer: { who: 'gaeste', what: 'decken', where: 'leuchtturm', count: 20, urgency: 'normal' },
     options: {
       who: [{ id: 'team', label: 'Das Funkteam' }, { id: 'gaeste', label: 'Leute, die im Leuchtturm schlafen' }, { id: 'moser', label: 'Familie Moser' }],
@@ -51,11 +85,28 @@ export const REQUESTS = {
       where: [{ id: 'leuchtturm', label: 'Leuchtturm Mitte' }, { id: 'kogel', label: 'Föhrenkogel' }, { id: 'nebelgasse', label: 'Nebelgasse 14' }],
       urgency: URGENCY,
     },
-    facts: ['Leute, die heute im Leuchtturm Mitte schlafen', '20 Decken', 'Im Lauf der Nacht reicht'],
+    facts: ['Leute, die heute im Leuchtturm Mitte schlafen', 'Im Lauf der Nacht reicht'],
+    questions: [
+      { id: 'count', label: 'Wie viele Decken braucht ihr?', fact: '20 Decken', lines: ['Ah, das hab ich vergessen! Zwanzig Decken.'] },
+      { id: 'why', label: 'Habt ihr selber keine mehr?', lines: ['Die letzten sechs sind grad weg, und es kommen noch Leute.'] },
+    ],
   },
   lift: {
     title: 'Lift steckt im Sonnwendhof',
     priority: 2,
+    arrives: { how: 'call', from: 'sonnwendhof' },
+    dialogs: { first: 'lift', ask: 'liftMore', sent: 'dispatchLift' },
+    heardOnly: true,
+    vehicle: 'fire',
+    write: ['Ich geb es weiter, Herr Petek.', 'Danke, Herr Petek. Ich geb es weiter.'],
+    call: {
+      stranger: 'Unbekannte Stimme',
+      cry: ['Hallo? Ist da wer? Bitte, hört mich jemand?', 'Da sind Leute drin! Drei Leute! Hört mich denn keiner?'],
+      cut: 'Im Sonnwendhof! Bei uns im Stiegenhaus, da ist der',
+      pleas: ['Hören Sie mich noch? Das Gerät piepst schon.', 'Drei Leute sind drin! Hallo? Sind Sie noch da?', 'Ich geh ein Stück, vielleicht wird es besser.'],
+      window: 'Jetzt steh ich beim Fenster. Hören Sie mich jetzt?',
+    },
+    arrive: 'arriveLift', result: 'Drei Leute sind aus dem Lift heraußen und wieder daheim.', helped: 3,
     answer: { who: 'bewohner', what: 'befreien', where: 'stiege2', count: 3, urgency: 'dringend' },
     options: {
       who: [{ id: 'bewohner', label: 'Bewohner im Lift' }, { id: 'petek', label: 'Herr Petek' }, { id: 'haus', label: 'Das ganze Haus' }],
@@ -64,7 +115,11 @@ export const REQUESTS = {
       urgency: URGENCY,
     },
     slip: { field: 'count', label: '2' },
-    facts: ['Drei Bewohner stecken im Lift, niemand verletzt', 'Sonnwendhof, Stiege 2', 'Es ist kalt drin, sie sollen so schnell wie möglich heraus'],
+    facts: ['Drei Bewohner stecken im Lift, niemand verletzt', 'Sonnwendhof', 'Es ist kalt drin, sie sollen so schnell wie möglich heraus'],
+    questions: [
+      { id: 'where', label: 'Welche Stiege?', fact: 'Stiege 2', lines: ['Stiege 2! Entschuldigung, ich bin ganz durcheinander.'] },
+      { id: 'how', label: 'Wie geht es den dreien?', lines: ['Sie singen, stellen Sie sich vor! Damit die Zeit vergeht.'] },
+    ],
   },
 };
 
@@ -86,8 +141,48 @@ export const ASIDES = {
   'introTask-1': 'Da wartet eine Frau Moser. Red bitte mit ihr.',
   'intro-2': 'Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.',
   'mesh-exact': 'Siehst, geschrieben kommt alles genau so an, wie du es schickst. Gesagt wird aus vierzehn schnell einundvierzig.',
+  'cry-heard': 'Hast das gehört? Da ruft wer! Ich versteh kein Wort. Vielleicht hörst ihn von oben besser.',
+  'cry-again': 'Da ist er wieder, der Mann! Bei mir kracht es nur. Du stehst besser, such dir die Stelle, wo er klar wird.',
+  wind: 'Der Wind frischt auf. Schau, dass du das Stativ gut festmachst.',
+  dark: 'Was ist das? Der Leuchtturm ist finster! Jakob, was ist los bei euch?',
   'intro-ham': 'Du hast die Lizenz, gell? Dann weißt du ja, wie das geht. Ich bleib am Funk bei dir.',
 };
+
+// What Gerti answers when the player calls her without a message. By situation, see hailKey() in suspense.js.
+export const HAIL = {
+  climb: 'Ich bin da. Geh nur weiter hinauf, mit jedem Meter wirst du klarer.',
+  cry: 'Den Mann hab ich auch gehört, aber ganz zerhackt. Oben am Föhrenkogel verstehst ihn sicher besser.',
+  place: 'Such dir eine Stelle, wo es auf beide Seiten gut geht. Und mach alles ordentlich fest, da oben geht ein Wind.',
+  lost: 'Geh ein paar Schritte, dorthin, wo weniger im Weg steht. Am Funk machen ein paar Meter viel aus.',
+  wait: 'Bleib dran. Auch wenn du nichts hörst: In der Leitstelle arbeiten sie gerade für dich.',
+  dark: 'Ich seh es auch, im Leuchtturm ist es finster! Schau bitte nach dem Aggregat.',
+  again: 'Ich bin schon noch da. Das ist das Schöne am Funk, gell?',
+};
+// Jakob on the radio when the light in the Leuchtturm goes out and comes back.
+export const NIGHT = {
+  dark: 'Das Aggregat ist aus! Wir haben Taschenlampen, keiner hat Angst. Aber wir brauchen dich hier.',
+  light: 'Licht! Hörst du, wie sie klatschen?',
+};
+// Other people on the air. Heard now and then on the device in the hand, each once a game. voice: who will speak it; without one it is only read.
+// Strangers have voices of their own (air1, air2, driver1, driver2), a woman a woman's and a man a man's. On PMR, CB and mesh nobody has a callsign. high: only from the hill.
+export const TRAFFIC = {
+  pmr: [
+    [{ speaker: 'Zwei Kinder, über PMR', text: '„Adler, hier Fuchs! Siehst du meine Taschenlampe?“ „Ja! Blink noch einmal!“' }],
+    [{ speaker: 'Nachbarin, über PMR', text: 'Habt ihr noch Kerzen da drüben?', voice: 'air1' }, { speaker: 'Nachbar, über PMR', text: 'Eine ganze Schachtel! Ich bring dir welche hinüber.', voice: 'air2' }],
+  ],
+  cb: [
+    [{ speaker: 'Fernfahrer, über CB', text: 'An alle auf der Straße: In der Raststation gibt es noch heißen Kaffee. Die kochen auf Gas.', voice: 'driver1' }, { speaker: 'Zweiter Fernfahrer, über CB', text: 'Gut zu wissen! Ich steh vor dem Tunnel und schlaf heut im Laster.', voice: 'driver2' }],
+  ],
+  mesh: [
+    [{ speaker: 'An alle, über Mesh', text: '„Sind bei der Oma. Allen geht es gut. Lukas“' }],
+    [{ speaker: 'Mesh', text: 'Neuer Node in Reichweite: „Südhang“, Akku 62 %.' }],
+  ],
+  ham: [
+    [{ speaker: 'Seewalden, über 2 Meter', high: true, text: `${CALLS.hochau} von ${CALLS.seewalden}. Bei uns ist es auch finster, aber alle sind versorgt. Kommen.`, voice: 'seewalden' }, { speaker: 'Hochau, über 2 Meter', text: `${CALLS.seewalden} von ${CALLS.hochau}. Verstanden, bei uns auch. 73.`, voice: 'hochau' }],
+  ],
+};
+/** Somebody answers once when the player calls into the CB channel. */
+export const TRUCKER = { speaker: 'Fernfahrer, über CB', text: 'Servus! Ich steh mit dem Laster am Straßenrand. Helfen kann ich dir da nicht, aber gut, dass wer da ist.', voice: 'driver1' };
 
 // choice: { id, label, do }  `do` names an action in day1.js
 export const DIALOGS = {
@@ -144,10 +239,10 @@ export const DIALOGS = {
     speaker: NAMES.desk, role: 'helper', air: 'leuchtturm',
     lines: [
       'Funkbrücke 7, da ist der Jakob vom Leuchtturm. Ich hab auch was für die Leitstelle.',
-      'Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten zwanzig Decken hierher.',
+      'Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten Decken hierher.',
       'Pressiert nicht so wie das Insulin. Im Lauf der Nacht reicht.',
     ],
-    choices: [{ id: 'write', label: 'Ich schreib es auf.', do: 'writeBlankets' }],
+    hub: 'blankets',
   },
   placeFail: {
     speaker: G, role: 'mentor',
@@ -214,13 +309,18 @@ export const DIALOGS = {
     choices: [{ id: 'ok', label: 'Gern. Funkbrücke 7, Ende.', do: 'dispatchNext' }],
   },
   lift: {
-    speaker: 'Herr Petek, Sonnwendhof', role: 'resident', air: 'sonnwendhof',
+    speaker: 'Unbekannte Stimme', role: 'radio-call', voice: 'petek', air: 'sonnwendhof',
+    lines: ['Hallo? Hört mich wer? Das ist das Funkgerät von meiner Enkelin.'],
+    choices: [{ id: 'where', label: 'Ja, ich hör Sie! Wo sind Sie?', do: 'loseCall' }],
+  },
+  liftMore: {
+    speaker: 'Herr Petek', role: 'radio-call', air: 'sonnwendhof',
     lines: [
-      'Hallo? Hört mich wer? Das ist das Funkgerät von meiner Enkelin.',
-      'Bei uns im Sonnwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen.',
+      'Gott sei Dank, Sie sind noch da! Petek ist mein Name.',
+      'Bei uns im Sonnwendhof steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen.',
       'Je schneller sie heraus sind, desto besser. Ich steh vor der Tür und red mit ihnen.',
     ],
-    choices: [{ id: 'write', label: 'Ich hör Sie, Herr Petek. Ich geb es weiter.', do: 'writeLift' }],
+    hub: 'lift',
   },
   chatMoser: { speaker: 'Frau Moser', role: 'resident', lines: ['Haben Sie schon was gehört? Ich wart da, ich geh nirgends hin.'], choices: [{ id: 'ok', label: 'Ich bin dran.', do: 'close' }] },
   chatMoserSoon: { speaker: 'Frau Moser', role: 'resident', lines: ['Ein Wagen kommt? Ach, da fällt mir ein Stein vom Herzen.'], choices: [{ id: 'ok', label: 'Die Mannschaft besorgt das Insulin und nimmt Sie gleich mit.', do: 'told' }] },
@@ -240,11 +340,6 @@ export const CLOSING = {
 
 export const SUMMARY = {
   title: 'Die Hilfe ist angekommen.',
-  lines: [
-    'Karl Moser hat sein Insulin.',
-    'Im Leuchtturm Mitte schlafen heute alle unter warmen Decken.',
-    'Drei Leute sind aus dem Lift heraußen und wieder daheim.',
-  ],
   learned: [
     'Hügel und Häuser halten Funk auf. Ein Gerät am richtigen Platz verbindet beide Seiten.',
     'Wer, was, wo, wie viele, wie dringend: Damit kann die Leitstelle entscheiden.',

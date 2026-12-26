@@ -1,7 +1,8 @@
 // Speaks the lines that are on screen. Listens to the bus, so story and UI know nothing about sound files.
 
 /** opts: lines from voiceLines(), load(id) -> Promise<ArrayBuffer|null> (default: fetch voice/<id>.mp3). */
-export function createVoice(bus, audio, { lines, load = fetchLine }) {
+export function createVoice(bus, audio, { lines: all, load = fetchLine }) {
+  const lines = all.filter((l) => !l.pending); // what is not recorded yet is only read
   const byText = new Map(lines.map((l) => [l.text, l]));
   const files = new Map(); // id -> promise of the bytes; all lines together are about 1 MB
   let current = null; // dialog line on screen
@@ -54,7 +55,8 @@ export function createVoice(bus, audio, { lines, load = fetchLine }) {
     /** The recording of a sentence, or of a file id: promise of bytes or null. */
     bytes: (what) => { const l = byText.get(what) ?? lines.find((e) => e.id === what); return l ? file(l.id) : Promise.resolve(null); },
     /** Speaks one line outside a dialog. -> Promise<boolean>, true when it was heard to its end. */
-    async line(text) { const l = byText.get(text); return !!l && audio.say(file(l.id), { radio: l.radio }); },
+    async line(text, { quality = 1 } = {}) { const l = byText.get(text); return !!l && audio.say(file(l.id), { radio: l.radio, quality }); },
+    /** The same words with holes, while somebody is looked for. */ has(text) { return byText.has(text); },
     stop,
     /** Fetches everything one after the other, so later lines start at once and survive a lost connection. */
     async preload() { for (const l of lines) await file(l.id); },
