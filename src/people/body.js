@@ -1,6 +1,6 @@
 // One dressed body out of its two files: everything up to the upload, without three.js, so body-worker.js can do it beside the main thread.
 import { unpack, loadBitmap } from './pack.js';
-import { WEAR, canvas, repaint, slim, undress } from './wardrobe.js';
+import { WEAR, canvas, repaint, comb, slim, undress } from './wardrobe.js';
 
 const got = (url, priority) => fetch(url, { priority }).then(unpack);
 let anims = null; const loadAnims = (base) => (anims ??= got(`${base}anims.bin`).catch((e) => { anims = null; throw e; }));
@@ -16,7 +16,7 @@ export async function body({ base, name, size, season, priority }) {
   const [{ head: { bones } }, { head, view }, winter] = await Promise.all([loadAnims(base), got(`${base}${name}.bin`, priority), loadBitmap(`${base}${name}.webp`, size, priority)]);
   const n = head.verts, own = (Type, count) => view(Type, count).slice(), wear = WEAR[season], snow = season === 'winter';
   const p16 = view(Int16Array, n * 3), uv = own(Uint16Array, n * 2), lods = head.lods.map((l) => own(Uint16Array, l)), nor = view(Int8Array, n * 3), si = own(Uint8Array, n * 4), sw = own(Uint8Array, n * 4);
-  const pos = Float32Array.from(p16, (v) => v * 1e-4), index = snow ? lods : lods.map((ix) => undress(ix, uv, wear)), image = await repaint(name, wear, winter, { uv, si, sw, index: index[0], bones });
+  const pos = Float32Array.from(p16, (v) => v * 1e-4), index = lods.map((ix) => comb(name, snow ? ix : undress(ix, uv, wear), uv)), image = await repaint(name, wear, winter, { uv, si, sw, index: index[0], bones });
   if (!snow) slim(name, wear, { pos, nor, si, sw, uv, bones, pelvisY: head.bindP[1], bindP: head.bindP });
   return { head, image, index, pos, uv, si, sw, nor: padded(nor), arm: armWeights(si, sw, bones) };
 }

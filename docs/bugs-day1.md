@@ -1,5 +1,7 @@
 # Bugs in day 1
 
+A record of the first rounds up to 2026-12-25, before the changing emergencies and the new radio start. Texts and steps named here may have changed since.
+
 Found by playing with real key, mouse and touch events (`tools/dev/mission.mjs`). PC is 1280x720 or 1920x1080, phone is the phone emulation of Chrome. No real phone was used. "Before the merge" means: checked before the new graphics, rooms and voices came in, not repeated since.
 
 ## Fixed

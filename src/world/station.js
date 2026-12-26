@@ -1,31 +1,63 @@
 import { CONTACTS, GROUPS, forecast } from '../story/station.js';
+import { CALLS } from '../radio/callsigns.js';
 import { WEATHER, climate } from '../core/climate.js';
 // The amateur radio station at the radio desk: a tree of dialogs. Only for players with a licence, and never in a thunderstorm.
-const BACK = { id: 'back', label: 'Zurück' }, END = { id: 'end', label: 'Funkgerät weglegen' }, WHO = 'Amateurfunkstation';
-export function createStation({ bus, story, weather, air }) {
+const BACK = { id: 'back', label: 'Zurück' }, END = { id: 'end', label: 'Funkgerät weglegen' }, LEAVE = { id: 'leave', label: 'Abbrechen' }, WHO = 'Amateurfunkstation';
+export function createStation({ bus, story, weather, air, wait = setTimeout }) {
   const done = new Set(); let ask = null;
   const storm = () => air.thunder > 0.3, tick = (id, label) => ({ id, label: done.has(id) ? `${label} ✓` : label });
   for (const t of ['log:reset', 'ui:restart']) bus.on(t, () => done.clear());
   function unplugged() { ask(WHO, 'notice', ['Draußen blitzt es. Die Antennen sind abgesteckt und geerdet, so wie es sich gehört.', 'Sobald das Gewitter durch ist, geht es weiter.'], [END], () => {}); }
   function menu() {
     if (storm()) return unplugged();
-    ask(WHO, 'notice', ['Kein Handynetz, kein Internet, aber eine Antenne am Dach. Wie willst du funken?'], [...GROUPS.map((g) => ({ id: g.id, label: g.label })), END], (id) => { const g = GROUPS.find((e) => e.id === id); if (g) group(g); });
+    ask(WHO, 'notice', [`Kein Handynetz, kein Internet, aber Antennen am Dach. Hier meldest du dich mit dem Rufzeichen vom Leuchtturm, ${CALLS.mitte}. Wie willst du funken?`], [...GROUPS.map((g) => ({ id: g.id, label: g.label })), END], (id) => { const g = GROUPS.find((e) => e.id === id); if (g) group(g); });
   }
   function group(g) {
     if (g.contacts.length === 1) return call(g.contacts[0], menu);
     ask(WHO, 'notice', [`${g.label}: Wen rufst du?`], [...g.contacts.map((id) => tick(id, CONTACTS[id].label)), BACK], (id) => (CONTACTS[id] ? call(id, () => group(g)) : menu()));
   }
+  // The desk shows what the contact needs beside the words: the tuned receiver, or a screen for text and pictures (src/ui/desk.js). `desk` opens it, kind null puts it away.
+  const SCREENS = ['cw', 'js8', 'rtty', 'aprs', 'sstv']; let shown = null, own = false, paused = false, late = null, waiting = 0;
+  function show(c, id) {
+    const kind = c?.tune ? 'receiver' : SCREENS.includes(id) ? 'screen' : null; if (!kind && !shown) return; shown = kind;
+    const said = c?.turns.flatMap((t) => t.lines.filter((l) => l.voice).map((l) => l.text));
+    bus.emit('desk', kind === 'receiver' ? { kind, band: c.tune.band, says: said, loop: c.tune.loop } : { kind, mode: kind && id });
+  }
+  function away() { turn = null; found = null; late = null; waiting++; show(null); }
+  const say = (...a) => { own = true; ask(...a); own = false; };
+  /** Later, but not while the game stands still, and not if the player has left the desk meanwhile. */
+  const soon = (fn, ms) => { const mine = ++waiting; wait(() => { if (mine !== waiting) return; if (paused) late = fn; else fn(); }, ms); };
+  bus.on('ui:pause', ({ on }) => { paused = on; if (!on && late) { const fn = late; late = null; fn(); } });
+  for (const t of ['dialog:close', 'log:reset', 'ui:restart', 'ui:start', 'form:open', 'end']) bus.on(t, away);
+  bus.on('dialog', () => { if (!own && shown) away(); }); // the story has something to say
+  let found = null; bus.on('receiver:clear', () => { const go = found; found = null; go?.(); });
+
+  // One exchange, turn by turn. Lines may bring their own signal; the ones after the first start when they are shown.
+  const receive = (l) => { if (l?.signal) bus.emit('station:signal', { signal: l.signal, morse: l.morse, screen: l.screen, image: l.image, veiled: l.veiled }); }; let turn = null;
+  bus.on('dialog:line', ({ text }) => { const i = turn?.lines.findIndex((l) => l.text === text) ?? -1; if (i > 0) receive(turn.lines[i]); });
   function call(id, after) {
-    if (storm()) return unplugged();
-    const c = CONTACTS[id], lines = c.lines.map((l) => l.text), finish = () => { done.add(id); story.contact(id, c.speaker, c.note); };
-    if (c.forecast) lines.push(forecast({ label: weather.label, temperature: weather.temperature, next: Object.keys(WEATHER[climate.season][weather.state].next).map((n) => WEATHER[climate.season][n].label) }));
-    const receive = () => bus.emit('station:signal', { signal: c.signal, morse: c.morse }); // after the dialog: a new one stops the old signal
-    if (!c.quiz) { ask(c.speaker, 'radio', lines, [{ id: 'next', label: 'Danke, verstanden.' }], () => { finish(); after(); }); receive(); return; }
-    const quiz = (text) => ask(c.speaker, 'radio', text, c.quiz.options, (pick) => {
-      if (pick !== c.quiz.right) { quiz([c.quiz.wrong]); receive(); return; }
-      finish(); ask(c.speaker, 'radio', [c.quiz.done], [{ id: 'next', label: 'Weiter' }], after);
+    if (storm()) return unplugged(); const c = CONTACTS[id], leave = () => { away(); after(); }; show(c, id);
+    if (!c.tune) return exchange(id, leave, 0);
+    found = () => exchange(id, leave, 0); say(c.label, 'notice', [c.tune.text], [LEAVE], leave);
+  }
+  function exchange(id, leave, k) {
+    if (storm()) { away(); return unplugged(); }
+    const c = CONTACTS[id], t = c.turns[k], last = k === c.turns.length - 1, heard = k && !t.quiet, lines = [...t.lines];
+    if (t.forecast) lines.push({ signal: 'rtty', text: t.forecast, screen: forecast({ label: weather.label, temperature: weather.temperature, next: Object.keys(WEATHER[climate.season][weather.state].next).map((n) => WEATHER[climate.season][n].label) }).slice(1, -1) });
+    if (last) { done.add(id); story.contact(id, c.speaker, c.note); }
+    const choices = last ? [{ id: 'next', label: 'Weiter' }] : [...t.options.map(({ id: o, label }) => ({ id: o, label })), LEAVE];
+    const speak = (text) => say(heard ? c.speaker : c.label, heard ? 'radio' : 'notice', text, choices, (pick) => {
+      const o = last ? null : t.options.find((e) => e.id === pick);
+      if (last || !o) leave(); else if (o.wrong) { speak([o.wrong]); receive(t.lines.find((l) => l.morse)); } else if (c.tune) transmit(o.label, () => exchange(id, leave, k + 1)); else { sent(o.label); exchange(id, leave, k + 1); }
     });
-    quiz([...lines, c.quiz.ask]); receive();
+    turn = { lines }; speak(lines.map((l) => l.text)); receive(lines[0]); // after the dialog: a new one stops the old signal
+  }
+  const words = (label) => /„(.+)“/.exec(label)?.[1];
+  const sent = (label) => { if (words(label)) bus.emit('desk:sent', { text: words(label) }); };
+  /** Voice: while the player speaks nothing is heard, then the noise is back, and after a moment somebody answers. */
+  function transmit(label, then) {
+    turn = null; say('Du', 'radio', [label], [{ id: 'wait', label: '…' }], () => {}); bus.emit('receiver:tx', { on: true });
+    soon(() => { bus.emit('receiver:tx', { on: false }); soon(then, 900); }, 1900);
   }
   return { label: () => (story.operator === 'ham' ? 'Amateurfunkstation benutzen' : null), open(f) { ask = f; menu(); }, restore(ids) { ids.forEach((id) => done.add(id)); } };
 }

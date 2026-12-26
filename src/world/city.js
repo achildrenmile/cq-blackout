@@ -126,9 +126,9 @@ function facadeMaterial(uni, low) {
                   vec3 room = vec3(0.010, 0.011, 0.014) + 0.010 * vnoise(rq * 1.4 + id * 7.0); vec3 cur = (r2 < 0.5 ? vec3(0.13, 0.125, 0.115) : vec3(0.10, 0.075, 0.06)) * fold;
                   vec2 cp = (cq - vec2(mid.x + (rnd - 0.5) * 0.5, a.y + 0.10));
                   if (power < 0.01) { // candles, now and then a torch that wanders over the ceiling
-                    float h4 = hash21(id * 4.7 + s2 * 80.0), candle = (church ? 0.0 : step(0.945 - 0.36 * tapers, r2)) * (1.0 + tapers * 8.0 * smoothstep(25.0, 170.0, dist)) * (0.78 + 0.22 * vnoise(vec2(clock * (2.2 + 2.0 * h4) + r2 * 90.0, r2 * 50.0))) * mix(0.45, 1.25, h4); bool torch = h4 > 0.80;
+                    float h4 = hash21(id * 4.7 + s2 * 80.0), candle = (church ? 0.0 : step(0.945 - 0.24 * tapers, r2)) * (1.0 + tapers * 2.0 * smoothstep(25.0, 170.0, dist)) * (0.78 - 0.30 * tapers + (0.22 + 0.55 * tapers) * vnoise(vec2(clock * (2.2 + 2.0 * h4) + r2 * 90.0, r2 * 50.0))) * mix(0.45, 1.25, h4); bool torch = h4 > 0.80 + 0.21 * tapers; // from above only candles, no white torch
                     vec2 tp = torch ? rq - mid - vec2(0.45, 0.25) * vec2(sin(clock * 0.31 + h4 * 40.0), sin(clock * 0.23 + h4 * 9.0) + 1.0) : cp; float pool = 0.14 + 1.1 * exp(-dot(tp, tp) * (torch ? 1.3 : 2.2)), body_ = torch ? 0.0 : exp(-dot(cp * vec2(26.0, 9.0), cp * vec2(26.0, 9.0)));
-                    glow = (torch ? vec3(0.62, 0.72, 0.85) : mix(vec3(1.0, 0.42, 0.12), vec3(1.0, 0.56, 0.24), hash21(id + 5.0))) * candle * (pool * mix(0.55, 0.42 * fold, hang) + 3.0 * body_ * (1.0 - hang)) * 0.55;
+                    glow = (torch ? vec3(0.62, 0.72, 0.85) : mix(vec3(1.0, 0.42, 0.12), vec3(1.0, 0.56, 0.24), hash21(id + 5.0)) * mix(vec3(1.0), vec3(1.0, 0.74, 0.50), tapers)) * candle * (pool * mix(0.55, 0.42 * fold, hang) + 3.0 * body_ * (1.0 - hang)) * 0.55;
                   } else { // rooms with their lamps on: every room its own bulb, brightness, wall and furniture
                     vec4 L = church ? vec4(1.0, 0.6, 0.3, 0.05) : shop ? shopLight(id, vA.z) : roomLight(id, vA.z); float lampy = b.y - 0.25 + 0.3 * r2; vec2 lp = rq - vec2(mid.x + (rnd - 0.5) * 0.8, lampy); float fall = 0.38 + 0.75 * exp(-dot(lp, lp) * 0.9);
                     if (shop) { float sh = floor(rq.y * 2.4), up_ = step(rq.y, b.y - 0.75), goods = step(fract(rq.y * 2.4), 0.25 + 0.6 * hash21(vec2(floor(rq.x * 3.6), sh))); L.rgb *= mix(vec3(1.0), mix(vec3(0.20), 0.62 + 0.42 * vec3(hash21(vec2(floor(rq.x * 3.6), sh + 3.0)), hash21(vec2(floor(rq.x * 3.6), sh + 8.0)), hash21(vec2(floor(rq.x * 2.0), sh + 5.0))), goods), up_ * (1.0 - blur * 0.7)); fall = 0.55 + 0.9 * smoothstep(b.y - 0.9, b.y, rq.y); }
@@ -160,7 +160,7 @@ function facadeMaterial(uni, low) {
 // rd: metres from the centre line, metres along, width, class (0 street, 1 footway, 2 path, 5 strip along a house wall: metres from it, window cell, seed)
 // re: metres to the next carriageway, 1 with pavements, one number per street
 function roadMaterial(uni, low) {
-  const m = new THREE.MeshStandardMaterial({ roughness: 0.95, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, side: THREE.DoubleSide });
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.95, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, side: THREE.DoubleSide, forceSinglePass: true /* flat on the ground: two passes would only build the shader anew twice per block and picture */ });
   m.onBeforeCompile = (s) => {
     groundUniforms(s); Object.assign(s.uniforms, uni);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 rd; attribute vec3 re; varying vec4 vR; varying vec3 vP, vE;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = rd; vE = re; vP = position;');

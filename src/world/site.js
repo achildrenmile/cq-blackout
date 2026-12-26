@@ -4,22 +4,22 @@ import { air } from '../core/weather.js';
 import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { PLACES } from './places.js';
+import { PLACES, fireAt } from './places.js';
 import { createInterior, readyFront, stoneMaterial } from './interior.js';
 import { FLOOR, OUT } from './interior-geo.js';
 import { createGensets } from './gensets.js';
 import { surface } from './look-materials.js';
 // Everything that turns an ordinary building into the Leuchtturm: yard, tent, generator, light mast, sign, antennas.
-const tinted = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
+export const tinted = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
 // The yard has hundreds of rounded boxes and tubes. They are all alike but for their size, so three.js makes one of each and the rest are written from it.
 const unit = new RoundedBoxGeometry(1, 1, 1, 1, .1), BN = unit.attributes.normal.array, BS = unit.attributes.position.array.map(Math.sign), pipe = new THREE.CylinderGeometry(1, 1, 1, 6).toNonIndexed(), TP = pipe.attributes.position.array, TN = pipe.attributes.normal.array, INK = new Map();
 const written = (P, N, hex) => { let k = INK.get(hex); if (!k) INK.set(hex, (k = new THREE.Color(hex))); const g = new THREE.BufferGeometry(), a = new Float32Array(P.length); for (let i = 0; i < a.length; i += 3) { a[i] = k.r; a[i + 1] = k.g; a[i + 2] = k.b; } g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
-const box = (w, h, d, x, y, z, hex, ry = 0) => {
+export const box = (w, h, d, x, y, z, hex, ry = 0) => {
   const n = BN.length, P = new Float32Array(n), N = new Float32Array(n), r = Math.min(.018, Math.min(w, h, d) * .3), a = w / 2 - r, b = h / 2 - r, e = d / 2 - r, c = Math.cos(ry), s = Math.sin(ry);
   for (let i = 0; i < n; i += 3) { const nx = BN[i], ny = BN[i + 1], nz = BN[i + 2], X = a * BS[i] + nx * r, Z = e * BS[i + 2] + nz * r; P[i] = c * X + s * Z + x; P[i + 1] = b * BS[i + 1] + ny * r + y; P[i + 2] = c * Z - s * X + z; N[i] = c * nx + s * nz; N[i + 1] = ny; N[i + 2] = c * nz - s * nx; } return written(P, N, hex);
 };
 const UP = new THREE.Vector3(0, 1, 0), TD = new THREE.Vector3(), TQ = new THREE.Quaternion(), TM = new THREE.Matrix4();
-const tube = (r, a, b, hex) => {
+export const tube = (r, a, b, hex) => {
   const l = TD.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).length(), e = TM.makeRotationFromQuaternion(TQ.setFromUnitVectors(UP, TD.normalize())).elements, n = TP.length, P = new Float32Array(n), N = new Float32Array(n);
   for (let i = 0; i < n; i += 3) for (let k = 0; k < 3; k++) { P[i + k] = e[k] * TP[i] * r + e[4 + k] * TP[i + 1] * l + e[8 + k] * TP[i + 2] * r + (a[k] + b[k]) / 2; N[i + k] = e[k] * TN[i] + e[4 + k] * TN[i + 1] + e[8 + k] * TN[i + 2]; } return written(P, N, hex);
 };
@@ -86,7 +86,7 @@ export function createSite(ctx, terrain, city) {
   for (let i = 0; i < 4; i++) { const x = -4.5 + i * 2.4 + (i > 1 ? 2.2 : 0), z = 13, y = gy(x, z); parts.push(box(2.0, .16, .05, x, y + .95, z, '#d8d3c6'), box(2.0, .10, .04, x, y + .52, z, '#c9c5ba'), ...[-.9, .9].flatMap((s) => [box(.05, 1.08, .05, x + s, y + .54, z - .05, '#7d8286'), box(.09, .08, .62, x + s, y + .05, z - .02, '#2c2e30')]), ...[-.72, -.24, .24, .72].map((s) => box(.24, .162, .054, x + s, y + .95, z, '#a83a22'))); }
   { const s = sign('EINSATZZUFAHRT', 'Bitte freihalten!', 1.2, .31); s.position.set(2.5, gy(2.5, 13) + .73, 13.045); g.add(s); }
   // Fire barrel
-  const fx = 4.2, fz = 8.2, fy = gy(fx, fz), burning = climate.season !== 'summer'; if (burning) parts.push(tinted(new THREE.CylinderGeometry(.33, .30, .85, 14, 1, true).translate(fx, fy + .43, fz), '#3b2b22'));
+  const [fx, fz] = fireAt(climate.season), fy = gy(fx, fz), burning = climate.season !== 'summer'; if (burning) parts.push(tinted(new THREE.CylinderGeometry(.33, .30, .85, 14, 1, true).translate(fx, fy + .43, fz), '#3b2b22'));
   const flame = new THREE.Mesh(new THREE.PlaneGeometry(.75, 1.05), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { t: { value: 0 } },
     vertexShader: 'varying vec2 u; void main(){ u = uv; vec4 c = modelViewMatrix * vec4(0.0, position.y, 0.0, 1.0); c.x += position.x; gl_Position = projectionMatrix * c; }',
     fragmentShader: `varying vec2 u; uniform float t; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
@@ -98,8 +98,18 @@ export function createSite(ctx, terrain, city) {
   }
   // Roof antennas: vertical, small Yagi, coax
   const top = b.height; parts.push(tube(.035, [-3, top - .5, -3], [-3, top + 5.4, -3], '#a7adb3'), tube(.012, [-3, top + 5.4, -3], [-3, top + 7.2, -3], '#dfe3e7'), tube(.02, [-3, top + 4.4, -3.9], [-3, top + 4.4, -1.7], '#b8bec4')); for (let i = 0; i < 6; i++) parts.push(tube(.008, [-3 - .42 + i * .02, top + 4.4, -3.8 + i * .4], [-3 + .42 - i * .02, top + 4.4, -3.8 + i * .4], '#cfd4d9')); parts.push(tube(.014, [-3, top, -2.9], [-1.9, 3.1, .06], '#15171a'));
+  { // Dish for the QO-100 satellite: from here it stands at azimuth 164 degrees, 35 degrees high. An offset dish looks about 22 degrees higher than it leans, so it stands almost upright.
+    const az = 164 * Math.PI / 180, wx = Math.sin(az), wz = -Math.cos(az), c = Math.cos(yaw), s = Math.sin(yaw), dx = wx * c - wz * s, dz = wx * s + wz * c, lean = 13 * Math.PI / 180, y = top + 3.3, at = [-3 + dx * .26, y, -3 + dz * .26];
+    const F = [dx * Math.cos(lean), Math.sin(lean), dz * Math.cos(lean)], U = [-dx * Math.sin(lean), Math.cos(lean), -dz * Math.sin(lean)], on = (f, u) => at.map((v, i) => v + F[i] * f + U[i] * u);
+    const pts = Array.from({ length: 7 }, (_, i) => new THREE.Vector2(.5 * i / 6 + 1e-4, .09 * (i / 6) ** 2)), basis = new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(new THREE.Vector3(...U), new THREE.Vector3(...F)).negate(), new THREE.Vector3(...F), new THREE.Vector3(...U)).setPosition(...at);
+    if (basis.determinant() < 0) basis.multiply(new THREE.Matrix4().makeScale(-1, 1, 1));
+    for (const [d, side] of [[0, 1], [-.006, -1]]) { const q = new THREE.LatheGeometry(pts, 26); if (side < 0) { const ix = q.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; } q.computeVertexNormals(); parts.push(tinted(q.scale(1, 1, 1.08).translate(0, d, 0).applyMatrix4(basis), '#c9ccca')); } // front and back
+    parts.push(tube(.012, on(.03, -.52), on(.54, -.44), '#8f959a'), tube(.03, on(.50, -.43), on(.62, -.48), '#dfe3e2'), tube(.02, [-3, y, -3], on(-.01, 0), '#7c8287'), tube(.008, on(.54, -.46), [-3, top + 2.4, -3], '#15171a'));
+    // Wire for shortwave: from the mast down to both ends of the roof, with insulators and cord
+    for (const [x, z] of [[-10.6, -.4], [10.6, -.4]]) { const a = [-3, top + 5.2, -3], b = [x, top + .9, z], m = (k) => a.map((v, i) => v + (b[i] - v) * k - (i === 1 ? Math.sin(k * Math.PI) * .25 : 0)); for (let i = 0; i < 6; i++) parts.push(tube(.007, m(i / 6 * .92), m((i + 1) / 6 * .92), '#4e555a')); parts.push(tube(.02, m(.915), m(.93), '#e9ece9'), tube(.004, m(.93), b, '#c9b98c'), tube(.02, [x, top - .3, z], [x, top + .95, z], '#8f959a')); }
+  }
   const merged = new THREE.Mesh(mergeGeometries(parts), solid); merged.castShadow = merged.receiveShadow = true; g.add(merged);
-  const s1 = sign('LEUCHTTURM MITTE', 'Hilfe · Auskunft · Notruf über Funk'); s1.scale.setScalar(.83); s1.position.set(0, 3.46, 1.84); g.add(s1);
+  const s1 = sign('LEUCHTTURM MITTE', 'Hilfe · Auskunft · Wir geben Notrufe weiter'); s1.scale.setScalar(.83); s1.position.set(0, 3.46, 1.84); g.add(s1);
   // Real lights, few and local
   const flood = new THREE.SpotLight(0xffe2bd, 52, 70, 1.2, 1, 1.35); flood.position.set(ex + 1.4, ey + 6.1, ez + .1); flood.target.position.set(-3, 0, 7); if (quality.name === 'high') { flood.castShadow = true; flood.shadow.mapSize.setScalar(1024); flood.shadow.bias = -.0008; flood.shadow.normalBias = .04; } g.add(flood, flood.target);
   const door = new THREE.PointLight(0xffb672, 13, 16, 1.7); door.position.set(0, 2.3, 1.6); g.add(door);
@@ -116,7 +126,7 @@ export function createSite(ctx, terrain, city) {
   const glowFar = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), color: new THREE.Color(2.9, 1.7, .78), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); glowFar.position.set(0, 15, 8); glowFar.scale.set(66, 46, 1); glowFar.visible = false; g.add(glowFar);
   // Mesh node, placed by the player on the hill
   const nodeG = new THREE.Group(), np = [tube(.018, [0, .95, 0], [0, 2.6, 0], '#8f959b'), box(.17, .24, .09, 0, 1.55, .07, '#3c4a3d'), box(.36, .02, .26, 0, 1.98, .10, '#10151f'), tube(.009, [0, 2.6, 0], [0, 3.1, 0], '#1a1c1f')]; const tripod = [tube(.024, [0, 0, 0], [0, 1.22, 0], '#7d848a')]; for (const a of [0, 2.1, 4.2]) tripod.push(tube(.014, [0, 1.0, 0], [Math.cos(a) * .7, 0, Math.sin(a) * .7], '#6d7277'));
-  const mast = new THREE.Group(), stand = new THREE.Mesh(mergeGeometries(tripod), solid); mast.add(new THREE.Mesh(mergeGeometries(np), solid)); nodeG.add(mast, stand); stand.castShadow = mast.children[0].castShadow = true; const led = new THREE.Mesh(new THREE.SphereGeometry(.018, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(.3, 5, 1.2) })); led.position.set(.04, 1.62, .125); mast.add(led); let awake = true; nodeG.visible = false; scene.add(nodeG);
+  const mast = new THREE.Group(), stand = new THREE.Mesh(mergeGeometries(tripod), solid); mast.add(new THREE.Mesh(mergeGeometries(np), solid)); nodeG.add(mast, stand); stand.castShadow = mast.children[0].castShadow = true; const led = new THREE.Mesh(new THREE.SphereGeometry(.026, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(.1, 2.6, .35) })); led.position.set(.04, 1.62, .125); mast.add(led); const GREEN = led.material.color.clone(), AMBER = new THREE.Color(2.4, .85, .03); let awake = true, seeks = false; nodeG.visible = false; scene.add(nodeG);
   // Indoors only the strip in front of the windows is kept, and its shadows stand still. Everything comes back at the door.
   let indoors = false; const ball = new THREE.Sphere(), mat4 = new THREE.Matrix4(), tint = new THREE.Color();
   const ahead = (x, z, r, far) => { const l = local(x, z); return l.z + r > 0 && Math.hypot(l.x, l.z) - r < far && l.z + r > (Math.abs(l.x) - r - 12) * 0.35; };
@@ -125,12 +135,16 @@ export function createSite(ctx, terrain, city) {
     const { props } = city; if (!on) props.flush(p); else for (const o of props.all) { let k = 0; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, mat4); if (!ahead(mat4.elements[12], mat4.elements[14], 3, 130)) continue; if (k !== i) { o.setMatrixAt(k, mat4); if (o.instanceColor) { o.getColorAt(i, tint); o.setColorAt(k, tint); } } k++; } o.count = k; o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; }
     if (quality.shadows) { ctx.renderer.shadowMap.autoUpdate = !on; ctx.renderer.shadowMap.needsUpdate = true; }
   }
-  const wired = [[flood, flood.intensity], [door, door.intensity], [tent, tent.intensity]], full = [...glows, power.gauges].map((m) => [m, m.color.clone()]); let live = 1;
+  const wired = [[flood, flood.intensity], [door, door.intensity], [tent, tent.intensity]], full = [...glows, power.gauges].map((m) => [m, m.color.clone()]); let live = 1, lamp = 0;
   return {
     group: g, world, generator: world(ex - .5, ez + .9), get live() { return live; },
     /** Light in the yard and in the house, 0..1. The lamps stay in the scene, only dark. */
-    setPower(k) { if (k === live) return; live = k; for (const [l, i] of wired) l.intensity = i * k; for (const [m, c] of full) m.color.copy(c).multiplyScalar(.015 + .985 * k); interior.dim(k); power.run(k); }, front: world(0, 9), door: world(0, 2.6), yaw, node: nodeG, base: b.base, power,
-    placeNode(x, z) { nodeG.position.set(x, terrain.heightAt(x, z), z); nodeG.visible = true; this.growNode(1); awake = true; },
+    /** k: the generator, 1 full light; hall: at least so much in the rooms, from a battery. */
+    setPower(k, hall = 0) { if (k === live && hall === lamp) return; live = k; lamp = hall; for (const [l, i] of wired) l.intensity = i * k; for (const [m, c] of full) m.color.copy(c).multiplyScalar(.015 + .985 * k); interior.dim(Math.max(k, hall)); power.run(k); }, front: world(0, 9), door: world(0, 2.6), yaw, node: nodeG, base: b.base, power,
+    /** yaw: the lamp and the box look back at the one who stands there. */
+    placeNode(x, z, yaw = 0) { nodeG.position.set(x, terrain.heightAt(x, z), z); nodeG.visible = true; nodeG.rotation.set(0, yaw, 0, 'YXZ'); this.growNode(1); awake = true; seeks = false; led.material.color.copy(GREEN); },
+    /** While it is being built: the lamp ('off', 'seek' yellow) and how far the wind bends it, in radians. */
+    nodeState(lamp, lean = 0) { seeks = lamp === 'seek'; if (seeks) led.material.color.copy(AMBER); nodeG.rotation.x = -lean * .3; nodeG.rotation.z = -lean; },
     /** The node goes up: first the legs, then the mast, k from 0 to 1. The lamp stays dark until placeNode(). */
     growNode(k) { awake = false; const e = (a, b) => { const t = Math.min(1, Math.max(0, (k - a) / (b - a))); return t * t * (3 - 2 * t); }, l = .22 + .78 * e(0, .3); stand.scale.set(l, 1, l); mast.position.y = -.98 * (1 - e(.3, .92)); },
     get lamp() { return nodeG.visible && awake && led.visible ? led.getWorldPosition(new THREE.Vector3()) : null; },
@@ -142,7 +156,7 @@ export function createSite(ctx, terrain, city) {
       const l = local(p.x, p.z), s = Math.abs(l.x) < OUT.x && l.z > OUT.back ? Math.min(1, Math.max(0, (0.5 - l.z) / 2)) : 0; this.inside = s * s * (3 - 2 * s);
       this.view = interior.view(); const out = this.view.outdoors; interior.update(t); for (const o of [city.group, terrain.group, merged, stone, ...cloths, ...city.props.all]) o.visible = out; power.update(dt, out); if (this.view.indoor !== indoors) trim(indoors = this.view.indoor, p);
       const hot = THREE.MathUtils.smoothstep(Math.hypot(l.x, l.z), 140, 320) * live * (1 - .9 * Math.min(1, air.fog)); glowFar.visible = hot > .01; glowFar.material.opacity = hot;
-      flame.material.uniforms.t.value = t; fire.intensity = burning ? 13 + 3.5 * Math.sin(t * 9.1) * Math.sin(t * 5.3) + 2 * Math.sin(t * 17) : 3.2; beacon.visible = t % 2 < 1.1; led.visible = awake && t % 1.6 < .25;
+      flame.material.uniforms.t.value = t; fire.intensity = burning ? 13 + 3.5 * Math.sin(t * 9.1) * Math.sin(t * 5.3) + 2 * Math.sin(t * 17) : 3.2; beacon.visible = t % 2 < 1.1; led.visible = awake ? t % 1.6 < .25 : seeks && t % .5 < .25;
     },
   };
 }

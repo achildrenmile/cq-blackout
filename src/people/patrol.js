@@ -3,8 +3,8 @@ import { ORANGE, YELLOW } from './looks.js';
 
 // [x, z] walk through, [x, z, look x, look z, seconds, pose] stop there. Metres of the yard; they keep clear of barriers, tent, fire, door, of Frau Moser and of the first view from the player's start to the door.
 const ROUNDS = [
-  { id: 'v1', model: 'man4', look: { vest: YELLOW, cap: 0x1d2a44, word: 'FUNK', face: 1 }, way: [[-5.1, 9.6, -8.4, 7.2, 6, 'talk'], [-4.0, 6.4], [-2.7, 4.3, 0, 1, 7, 'radio'], [-3.6, 6.4], [-3.0, 10.7], [0.1, 12.2], [0, 14.3], [-2.3, 15.1, 1, 24, 7, 'radio'], [0, 14.3], [0.1, 12.2], [-3.2, 10.7]] },
-  { id: 'v2', model: 'woman1', look: { vest: ORANGE, cap: ORANGE, word: 'HELFER', face: 0 }, way: [[7.3, 7.7, 9, 5.2, 8, 'idle'], [6.7, 10.9], [6.9, 12.2], [6.9, 14.2, 3, 22, 6, 'radio'], [6.9, 12.2], [5.6, 11.2], [-1.3, 11.4, 0.2, 2, 7, 'talk'], [5.6, 11.2], [6.7, 10.4]] },
+  { id: 'v1', model: 'man4', look: { vest: YELLOW, cap: 0x1d2a44, word: 'FUNK', face: 1 }, way: [[-5.1, 9.6, -8.4, 7.2, 6, 'talk'], [-4.0, 6.4], [-2.7, 4.3, 0, 1, 7, 'radio'], [-3.6, 6.4], [-3.0, 10.7], [0.1, 12.2], [0, 14.3], [-2.3, 15.1, 1, 24, 7, 'text'], [0, 14.3], [0.1, 12.2], [-3.2, 10.7]] },
+  { id: 'v2', model: 'woman1', look: { vest: 0x1f9a58, cap: 0x23262b, word: 'ERSTE HILFE', face: 0 }, way: [[7.3, 7.7, 9, 5.2, 8, 'idle'], [6.7, 10.9], [6.9, 12.2], [6.9, 14.2, 3, 22, 6, 'radio'], [6.9, 12.2], [5.6, 11.2], [-1.3, 11.4, 0.2, 2, 7, 'talk'], [5.6, 11.2], [6.7, 10.4]] },
   { id: 'v3', model: 'man1', look: { vest: ORANGE, cap: 0x26282c, word: 'HELFER', face: 2 }, way: [[6.0, 4.9, 9, 5, 7, 'radio'], [3.4, 4.1], [-0.6, 4.2], [-3.2, 5.2], [-4.2, 10.9, -8.6, 8, 5, 'idle'], [-6.5, 12.2], [-6.9, 14.8, -4, 24, 8, 'talk'], [-6.5, 12.2], [-3.4, 8.6], [-3.2, 5.2], [-0.6, 4.2], [3.4, 4.1]] },
 ];
 const WALKERS = [{ model: 'man2', look: { vest: YELLOW, cap: 0x7a1e1c, word: 'FUNK', face: 0 } }, { model: 'woman2', look: { vest: ORANGE, cap: 0x2b3a30, word: 'HELFER', face: 1 } }, { model: 'man4', look: { vest: ORANGE, cap: 0x23262b, word: 'HELFER', face: 3 } }];
@@ -19,7 +19,7 @@ export function createPatrol(people, { world, facing, count, centre, clear, way,
   function next(g) {
     const n = g.i + g.dir; if (!g.loop && (n < 0 || n >= g.pts.length)) { g.done = true; return; }
     g.i = (n + g.pts.length) % g.pts.length; const p = g.pts[g.i]; people.setPose(g.id, null); people.setAction(g.id, 'idle');
-    people.walkTo(g.id, p.x, p.z, () => { if (!p.s) { next(g); return; } g.stop = p.s * (0.8 + 0.5 * ((g.i * 7 + list.indexOf(g) * 3) % 5) / 4); people.face(g.id, p.f); if (p.pose === 'talk') people.setAction(g.id, 'talk'); else if (p.pose === 'radio') people.setPose(g.id, 'radio'); });
+    people.walkTo(g.id, p.x, p.z, () => { if (!p.s) { next(g); return; } g.stop = p.s * (0.8 + 0.5 * ((g.i * 7 + list.indexOf(g) * 3) % 5) / 4); people.face(g.id, p.f); if (p.pose === 'talk') people.setAction(g.id, 'talk'); else if (p.pose === 'radio' || p.pose === 'text') people.setPose(g.id, p.pose); });
   }
   function step(g, dt, me) {
     const p = people.position(g.id); if (!p) return; const near = Math.hypot(p.x - me.x, p.z - me.z) < 2.6; if (g.stop > 0) { g.stop -= near ? dt * 4 : dt; // does not stand in the player's view for long

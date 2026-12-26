@@ -38,7 +38,7 @@ export function createInput({ bus, layer, stick, knob, blocked, command, onDevic
     stick.classList.remove('active');
     knob.style.transform = '';
   }
-  function reset() { down.clear(); resetStick(); lookPointer = null; vec.pad = [0, 0]; runPad = false; command('ptt', false); flush(); }
+  function reset() { down.clear(); resetStick(); lookPointer = null; vec.pad = [0, 0]; runPad = false; command('ptt', false); command('release'); flush(); }
 
   // ---- keyboard ----
   listen(window, 'keydown', (e) => {
@@ -46,15 +46,16 @@ export function createInput({ bus, layer, stick, knob, blocked, command, onDevic
     if (e.code === 'Escape') { if (!e.repeat) command('escape'); return; }
     if (isField(e.target)) return;
     if (blocked()) { if (command('modalKey', e)) e.preventDefault(); return; }
-    if (KEYS[e.code] || e.code.startsWith('Shift')) { onDevice('keys'); down.add(e.code); e.preventDefault(); flush(); return; }
+    if (KEYS[e.code] || e.code.startsWith('Shift')) { onDevice('keys'); down.add(e.code); e.preventDefault(); flush(); if (!e.repeat && KEYS[e.code]) steer(); return; }
     if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest?.('button')) return; // the focused button handles it
     const cmd = { KeyE: 'action', KeyF: 'action', KeyG: 'skip', KeyJ: 'yes', KeyN: 'no', KeyR: 'radio', KeyL: 'log', KeyM: 'map', KeyT: 'ptt', Space: 'ptt', Digit1: 'mode1', Digit2: 'mode2', Digit3: 'mode3', Digit4: 'mode4', Digit5: 'mode5' }[e.code];
-    if (!cmd) return;
+    if (!cmd) { if (e.key.length === 1 && !e.repeat) command('unknown'); return; }
     e.preventDefault();
     if (!e.repeat) command(cmd, true);
   });
   listen(window, 'keyup', (e) => {
     if (e.code === 'KeyT' || e.code === 'Space') command('ptt', false);
+    if (e.code === 'KeyE' || e.code === 'KeyF') command('release');
     if (down.delete(e.code)) flush();
   });
   listen(window, 'blur', reset);
@@ -70,9 +71,11 @@ export function createInput({ bus, layer, stick, knob, blocked, command, onDevic
     const retry = () => { if (!retried) again = setTimeout(() => { if (!blocked() && wanted()) lock(true); }, 1400); };
     try { layer.requestPointerLock()?.catch?.(retry); } catch { /* dragging still works */ }
   }
+  /** Back to walking: from here on the mouse looks around again. */
+  function steer() { if (locked() || lookPointer) return; command('steer'); lock(); }
   function unlock() { clearTimeout(again); if (locked()) { releasing = true; document.exitPointerLock(); } }
   listen(document, 'pointerlockchange', () => {
-    if (locked()) { if (blocked()) unlock(); return; }
+    if (locked()) { if (blocked()) unlock(); else command('steer'); return; }
     if (!releasing) command('lockLost');
     releasing = false;
   });
@@ -80,8 +83,7 @@ export function createInput({ bus, layer, stick, knob, blocked, command, onDevic
 
   listen(layer, 'pointerdown', (e) => {
     if (blocked()) return;
-    if (e.pointerType === 'mouse') { onDevice('keys'); if (!locked()) lock(); } else onDevice('touch');
-    if (locked()) return;
+    if (e.pointerType === 'mouse') { onDevice('keys'); if (locked()) { if (!e.button) command('pointer'); return; } steer(); } else { onDevice('touch'); command('touchView'); }
     e.preventDefault();
     try { layer.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
     const r = layer.getBoundingClientRect();
@@ -139,6 +141,7 @@ export function createInput({ bus, layer, stick, knob, blocked, command, onDevic
     now.forEach((on, i) => {
       if (on === !!before[i]) return;
       if (i === 7) { command('ptt', on); return; }
+      if (i === 0 && !on) command('release');
       if (!on) return;
       if (blocked()) {
         if (i === 9 || i === 1) command('escape');
@@ -155,5 +158,5 @@ export function createInput({ bus, layer, stick, knob, blocked, command, onDevic
   listen(window, 'gamepadconnected', wake);
   if ([...(navigator.getGamepads?.() ?? [])].some(Boolean)) wake();
 
-  return { get moving() { return sent !== '0,0' && sent !== '0.000,0.000'; }, reset, lock: () => lock(), unlock, flush, dispose() { cancelAnimationFrame(raf); unlock(); off.forEach((f) => f()); } };
+  return { get moving() { return sent !== '0,0' && sent !== '0.000,0.000'; }, get running() { return run; }, get locked() { return locked(); }, reset, lock: () => lock(), unlock, flush, dispose() { cancelAnimationFrame(raf); unlock(); off.forEach((f) => f()); } };
 }

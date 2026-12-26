@@ -6,9 +6,9 @@ export const TALK = {
     nodeHere: ['Der Node steht drüben am Funktisch. Nimm ihn nur mit.'],
     nodeTaken: ['Hast den Node? Dann pass auf dich auf, oben ist es glatt.'],
     climb: ['Ich schau inzwischen auf die Frau Moser.'],
-    dispatch: ['Ich hab am Funk mitgehört. Die Leitstelle schickt wen, das hilft uns sehr.'],
+    dispatch: ['Ich hab es schon mitbekommen. Die Leitstelle schickt wen, das hilft uns sehr.'],
     arrival: ['Draußen tut sich was. Schau, der Wagen kommt.'],
-    other: ['Vierzig Leute hab ich heut schon aufgeschrieben. Alle haben einen Platz.', 'Tee gibt es links, Betten rechts. Und wer was weiß, sagt es mir.'],
+    other: ['Zwölf Leute hab ich schon aufgeschrieben. Und es werden mehr.', 'Tee gibt es links, Betten rechts. Und wer was weiß, sagt es mir.'],
   },
   mitzi: {
     tea: ['Da, nimm. Vorsicht, der ist heiß.', 'Suppe gibt es auch. Und bring das Häferl wieder zurück, gell?'],

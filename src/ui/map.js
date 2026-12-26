@@ -1,134 +1,52 @@
-// Simple canvas map, north up. Data is optional: { places, bounds, heightAt, roads }.
+// The big map, north up: the same printed sheet as in the corner, unfolded. Data: see sheet.js.
 import { formatDistance } from './dom.js';
-
-const COLORS = { land: '#1b2124', road: '#4a5358', grid: '#262d31', text: '#e6e3da', muted: '#a3abad', accent: '#e9a23b', halo: '#14181a' };
-
-function shade({ bounds: b, heightAt }) {
-  const n = 160;
-  const c = document.createElement('canvas');
-  c.width = c.height = n;
-  const g = c.getContext('2d');
-  const img = g.createImageData(n, n);
-  const sx = (b.maxX - b.minX) / n;
-  const sz = (b.maxZ - b.minZ) / n;
-  const y = Array.from({ length: n * n }, (_, i) => heightAt(b.minX + ((i % n) + 0.5) * sx, b.minZ + (Math.floor(i / n) + 0.5) * sz) || 0);
-  const low = Math.min(...y.filter((_, i) => i % 7 === 0));
-  for (let i = 0; i < y.length; i++) {
-    const right = i % n < n - 1 ? y[i + 1] : y[i];
-    const down = y[i + n] ?? y[i];
-    const slope = ((right - y[i]) / sx + (down - y[i]) / sz) * 60; // light from the north-west
-    const v = 30 + Math.min(45, Math.max(0, (y[i] - low) * 0.16)) + Math.max(-16, Math.min(22, slope));
-    img.data.set([v * 0.88, v, v * 1.03, 255], i * 4);
-  }
-  g.putImageData(img, 0, 0);
-  return c;
-}
+import { compassArrow } from './compass.js';
+import { INK, ahead, atRim, drawGoal, drawLink, drawMe, drawPlace, drawWay, frame, nearestOn, print, settle } from './sheet.js';
 
 export function createMap(canvas) {
-  let data = {};
-  let relief = null;
+  let data = {}, sheet = null;
   return {
-    setData(d) { data = { ...data, ...d }; relief = null; },
-    draw({ player, target, node, path }) {
-      const r = canvas.getBoundingClientRect();
-      if (r.width < 2 || r.height < 2) return;
-      const ratio = Math.min(2, devicePixelRatio || 1);
-      if (canvas.width !== Math.round(r.width * ratio) || canvas.height !== Math.round(r.height * ratio)) {
-        canvas.width = Math.round(r.width * ratio);
-        canvas.height = Math.round(r.height * ratio);
+    setData(d) { data = { ...data, ...d }; sheet = null; },
+    /** distance: metres on foot to the target; linked: the node carries the radio over the hill */
+    draw({ player, target, node, path, distance, linked }) {
+      const box = canvas.getBoundingClientRect(), W = box.width, H = box.height; if (W < 2 || H < 2) return;
+      const ratio = Math.min(2, devicePixelRatio || 1), w = Math.round(W * ratio), hh = Math.round(H * ratio); if (canvas.width !== w || canvas.height !== hh) { canvas.width = w; canvas.height = hh; }
+      const g = canvas.getContext('2d'), places = data.places ?? [], close = places.filter((p) => p.id !== 'leitstelle'), short = H < 330;
+      // The Leuchtturm and the hill are always on it, so it looks the same whenever it is opened.
+      const hq = places.find((p) => p.id === 'leitstelle'), home = places.find((p) => p.id === 'leuchtturm'), kogel = places.find((p) => p.id === 'kogel');
+      const beyond = hq && kogel && { x: kogel.x, z: kogel.z + Math.sign(hq.z - kogel.z) * 130 }; // room behind the hill, so that the line is seen to end there
+      const v = frame([player, target, node, beyond, ...close], W, H, { pad: short ? 34 : 62 }), key = [v.x, v.z].map(Math.round).join() + v.k.toFixed(3) + w + hh;
+      if (sheet?.key !== key) { sheet = { key, canvas: sheet?.canvas ?? document.createElement('canvas') }; for (const _ of print(sheet.canvas, data, [v.x - W / 2 / v.k, v.z - H / 2 / v.k, v.x + W / 2 / v.k, v.z + H / 2 / v.k], v.k * ratio)); }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(sheet.canvas, 0, 0); g.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const at = (p) => [W / 2 + (p.x - v.x) * v.k, H / 2 + (p.z - v.z) * v.k], labels = [], font = (size) => `650 ${size}px system-ui, sans-serif`;
+      const label = (text, [x, y], look, gap, up) => { g.font = font(look ? 15 : 14); labels.push({ text, look, x, y, gap, up, w: g.measureText(text).width + (look ? 16 : 4), h: look ? 25 : 18 }); };
+      // Why you climb: the straight line to the Leitstelle runs into the hill, over the node it gets there.
+      let rim = null;
+      if (hq) { const [x, y] = at(hq), r = atRim(x - W / 2, y - H / 2, W / 2 - 26, H / 2 - 26); rim = [W / 2 + r.x, H / 2 + r.y]; if (r.out) for (const o of [target, player]) if (o) { const [ox, oy] = at(o); if (Math.abs(ox - rim[0]) < 34 && Math.abs(oy - 14 - rim[1]) < 40) rim[0] = ox + (ox < W / 2 + 60 ? 44 : -44); } rim.out = r.out; } // the pin stays free
+      const stop = rim && home && kogel && !linked ? nearestOn(at(home), rim, at(kogel)) : null;
+      if (rim && home) { if (linked && node) drawLink(g, [at(home), at(node), rim]); else if (stop) drawLink(g, [at(home), rim], stop); }
+      drawWay(g, player && ahead(path, player)?.map(at), 3.6);
+      const same = (p) => target?.label === p.name || node && p.id === 'kogel' && Math.hypot(p.x - node.x, p.z - node.z) < 15;
+      if (player) label('Du bist hier', at(player), ['#12313f', '#fff'], 19);
+      if (target) label(distance >= 8 ? `${target.label}, ${formatDistance(distance)}` : target.label, at(target), [INK.goal, INK.ink], 16, 30);
+      for (const p of places) if (!same(p)) {
+        const [x, y] = at(p), r = p === hq ? rim : atRim(x - W / 2, y - H / 2, W / 2 - 26, H / 2 - 26), q = p === hq ? rim : [W / 2 + r.x, H / 2 + r.y];
+        if (!r.out) { drawPlace(g, p.id, ...q); label(p.name, q, null, 15); }
+        else if (player) { drawPlace(g, p.id, ...q, 0.9); label(`${compassArrow(player, p)} ${p.name}, ${formatDistance(Math.hypot(p.x - player.x, p.z - player.z))}${W < 500 ? '' : ' Luftlinie'}`, q, null, 15); }
       }
-      const g = canvas.getContext('2d');
-      g.setTransform(ratio, 0, 0, ratio, 0, 0);
-      g.fillStyle = COLORS.land;
-      g.fillRect(0, 0, r.width, r.height);
-
-      const places = data.places ?? [];
-      const pts = (target ? [player, target, node] : [player, node, ...places]).filter(Boolean); // on the way, show the way
-      if (!pts.length) pts.push({ x: 0, z: 0 });
-      const xs = pts.map((p) => p.x);
-      const zs = pts.map((p) => p.z);
-      const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-      const cz = (Math.min(...zs) + Math.max(...zs)) / 2;
-      const pad = 56;
-      const k = Math.min((r.width - pad * 2) / Math.max(600, Math.max(...xs) - Math.min(...xs)), (r.height - pad * 2) / Math.max(600, Math.max(...zs) - Math.min(...zs)));
-      const X = (x) => r.width / 2 + (x - cx) * k;
-      const Z = (z) => r.height / 2 + (z - cz) * k;
-
-      if (data.bounds && data.heightAt) {
-        relief ??= shade(data);
-        const b = data.bounds;
-        g.imageSmoothingEnabled = true;
-        g.drawImage(relief, X(b.minX), Z(b.minZ), (b.maxX - b.minX) * k, (b.maxZ - b.minZ) * k);
-      } else {
-        g.strokeStyle = COLORS.grid;
-        g.beginPath();
-        for (let x = X(Math.floor(cx / 250) * 250) % (250 * k); x < r.width; x += 250 * k) { g.moveTo(x, 0); g.lineTo(x, r.height); }
-        for (let z = Z(Math.floor(cz / 250) * 250) % (250 * k); z < r.height; z += 250 * k) { g.moveTo(0, z); g.lineTo(r.width, z); }
-        g.stroke();
-      }
-      g.strokeStyle = COLORS.road;
-      g.lineWidth = 1;
-      g.beginPath();
-      for (const road of data.roads ?? []) road.forEach((p, i) => (i ? g.lineTo(X(p.x), Z(p.z)) : g.moveTo(X(p.x), Z(p.z))));
-      g.stroke();
-
-      if (path?.length > 1) {
-        g.strokeStyle = COLORS.accent; g.lineWidth = 3; g.setLineDash([2, 7]); g.lineCap = 'round';
-        g.beginPath(); path.forEach((p, i) => (i ? g.lineTo(X(p.x), Z(p.z)) : g.moveTo(X(p.x), Z(p.z)))); g.stroke();
-        g.setLineDash([]); g.lineCap = 'butt';
-      }
-
-      g.font = '600 13px system-ui, sans-serif';
-      g.textBaseline = 'middle';
-      g.lineJoin = 'round';
-      const label = (text, x, z, color) => {
-        const w = g.measureText(text).width;
-        const left = x + 20 + w > r.width - 6;
-        g.textAlign = left ? 'right' : 'left';
-        g.strokeStyle = COLORS.halo;
-        g.lineWidth = 4;
-        const tx = left ? Math.max(w + 6, x - 20) : x + 20;
-        g.strokeText(text, tx, z);
-        g.fillStyle = color;
-        g.fillText(text, tx, z);
-      };
-      const targetOnPlace = target && places.some((p) => p.id === target.id);
-      for (const p of places) {
-        const on = target && p.id === target.id;
-        g.fillStyle = on ? COLORS.accent : COLORS.muted;
-        g.fillRect(X(p.x) - 5, Z(p.z) - 5, 10, 10);
-        label(p.name, X(p.x), Z(p.z), on ? COLORS.accent : COLORS.text);
-      }
-      if (target && !targetOnPlace) {
-        g.fillStyle = COLORS.accent;
-        g.fillRect(X(target.x) - 5, Z(target.z) - 5, 10, 10);
-        label(target.label, X(target.x), Z(target.z), COLORS.accent);
-      }
-      if (node) {
-        g.strokeStyle = COLORS.accent;
-        g.lineWidth = 2;
-        for (const rad of [10, 15]) { g.beginPath(); g.arc(X(node.x), Z(node.z), rad, 0, Math.PI * 2); g.stroke(); }
-      }
-      if (player) {
-        g.save();
-        g.translate(X(player.x), Z(player.z));
-        g.rotate(player.heading ?? 0);
-        g.beginPath();
-        g.moveTo(0, -12); g.lineTo(8, 9); g.lineTo(0, 4); g.lineTo(-8, 9); g.closePath();
-        g.strokeStyle = COLORS.halo; g.lineWidth = 4; g.stroke();
-        g.fillStyle = '#fff'; g.fill();
-        g.restore();
-      }
-      // Scale bar and north.
-      const step = [50, 100, 200, 500, 1000, 2000, 5000].find((m) => m * k > 60) ?? 5000;
-      g.fillStyle = COLORS.text;
-      g.fillRect(14, r.height - 16, step * k, 2);
-      g.textAlign = 'left';
-      g.strokeStyle = COLORS.halo; g.lineWidth = 4;
-      g.strokeText(formatDistance(step), 14, r.height - 28);
-      g.fillText(formatDistance(step), 14, r.height - 28);
-      g.strokeText('N ↑', r.width - 38, 18);
-      g.fillText('N ↑', r.width - 38, 18);
+      if (stop) label('Kein Funk durch den Berg', stop, null, 15); else if (linked && node && rim) label('Mesh über deinen Node', [(at(node)[0] + rim[0]) / 2, (at(node)[1] + rim[1]) / 2], null, 12);
+      if (node) { drawPlace(g, 'node', ...at(node)); label('Dein Node', at(node), null, 15); }
+      if (target) drawGoal(g, ...at(target), 10);
+      if (player) drawMe(g, ...at(player), player.heading ?? 0, 12);
+      settle(labels, W, H).forEach(({ left, top }, i) => {
+        const l = labels[i]; g.font = font(l.look ? 15 : 14); g.textAlign = 'left'; g.textBaseline = 'middle';
+        if (l.look) { g.beginPath(); g.roundRect(left, top, l.w, l.h, 5); g.fillStyle = l.look[0]; g.fill(); g.fillStyle = l.look[1]; g.fillText(l.text, left + 8, top + l.h / 2 + 0.5); }
+        else { g.lineJoin = 'round'; g.strokeStyle = INK.halo; g.lineWidth = 4; g.strokeText(l.text, left + 2, top + l.h / 2); g.fillStyle = INK.ink; g.fillText(l.text, left + 2, top + l.h / 2); }
+      });
+      // Scale and north
+      const step = [50, 100, 200, 500, 1000, 2000].find((m) => m * v.k > 60) ?? 5000; g.font = font(13); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.strokeStyle = INK.halo; g.fillStyle = INK.ink; g.lineWidth = 4;
+      g.strokeText(formatDistance(step), 14, H - 21); g.fillText(formatDistance(step), 14, H - 21); g.fillRect(14, H - 15, step * v.k, 2.5); g.fillRect(14, H - 19, 1.5, 7); g.fillRect(12.5 + step * v.k, H - 19, 1.5, 7);
+      g.save(); g.translate(W - 24, 32); g.beginPath(); g.moveTo(0, -20); g.lineTo(7, 4); g.lineTo(0, 0); g.lineTo(-7, 4); g.closePath(); g.lineWidth = 4; g.stroke(); g.fill(); g.textAlign = 'center'; g.strokeText('N', 0, 18); g.fillText('N', 0, 18); g.restore();
     },
   };
 }

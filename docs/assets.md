@@ -51,15 +51,18 @@ Ambulance, fire engine and passenger car are built in code (`src/people/vehicle-
 
 ## Clothing, helpers and yard
 
-All built in code: vests, caps, glasses, beards and winter jackets (`src/people/looks.js`), rounds (`src/people/patrol.js`), tent, benches, leads and signs (`src/world/site.js`, `src/world/gensets.js`), the radio in the hand (`src/world/hand.js`). "HELFER" and "FUNK" name no organisation. The beard texture is derived at run time from the `man3` avatar.
+All built in code: vests, caps, glasses, beards and winter jackets (`src/people/looks.js`), rounds (`src/people/patrol.js`), tent, benches, leads and signs (`src/world/site.js`, `src/world/gensets.js`), the radio in the hand (`src/world/hand.js`). "HELFER", "FUNK" and "ERSTE HILFE" name no organisation, and nobody wears an emblem. The farm, its tractor and the painted cows (`src/world/farm.js`) are built in code too. The beard texture is derived at run time from the `man3` avatar.
 
 - Klagenfurt has "Leuchttürme" at fire stations for emergency calls in a blackout: https://www.klagenfurt.at/fileadmin/user_upload/Stadt_Klagenfurt/01-StadtSERVICE/Sicherheit/Zivil-___Katastrophenschutz/2026-Infoblatt_Blackout_Barrierefrei.pdf. "Leuchtturm Mitte" and its building are invented.
+- Callsigns: the digit after OE stands for the state, 1 to 9 (Amateurfunkverordnung, https://gesetzefinden.at/bundesrecht/verordnungen/afv); OE0 has only been used for special events (https://www.qsl.net/oe4whg). The X after the digit for relays, beacons and club stations: BGBl. II 390/2008, https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2008_II_390/BGBLA_2008_II_390.pdf. None of the callsigns in the game was found in a web search on 2026-12-25.
+- How contacts run: https://adl612.oevsv.at/export/shared/.content/.galleries/pdf-Downloads/Betriebstechnik_OE3DHS.pdf (voice), https://oe6.oevsv.at/export/sites/oe6/referate/cwschule/praesentationen/Betriebstechnik-fuer-Telegrafisten.pdf (Morse), https://www.darc.de/fileadmin/filemounts/gs/Funkbetrieb/ETHIK_UND_BETRIEBSHINWEISE_rev3__3_.pdf (relays, asking for a free frequency). 3.643 MHz, pauses on the relay and short reports: https://oe1.oevsv.at/export/sites/oe1/not-und-katastrophenfunk/doc/Richtlinie-NF-Wien-1_0.pdf
+- Band use at the radio desk: IARU Region 1 HF band plan, November 2020, https://mysarl.org.za/wp-content/uploads/2025/06/IARU-Region-1-HF-Band-PLan-November-2020.pdf (80 m: Morse to 3570 kHz, narrow data modes to 3600 kHz, speech above in lower sideband, lowest dial setting 3603 kHz); QO-100: https://en.wikipedia.org/wiki/Es%27hail_2 (speech 10489.650 to 10489.850 MHz, beacon at 10489.750). Apart from 3.643 MHz all signals there are invented.
 - Beer table 220 x 50 cm, bench 220 x 25 cm: https://www.kaufland.at/product/502417861/, https://www.bauhaus.at/bierzeltgarnituren/bierbank/p/21789373. The tables in the tent are shortened to 180 cm to fit.
 - Clothing per season follows the climate: December about -4 to 4 degrees, https://www.wohin-und-wann.de/when/europa/-sterreich/klagenfurt/dezember/; July about 25 degrees by day, https://www.wetter.de/klima/europa/oesterreich/klagenfurt-s112310/juli.html
 
 ## Voices: Kyutai Pocket TTS and Qwen3-TTS
 
-Generated offline on 2026-12-24 and 25 with `tools/voice/generate.py`; the game ships only the finished audio files `public/voice/*.mp3`, no model.
+All voices are made on a computer. Generated offline since 2026-12-24 with `tools/voice/generate.py`; the game ships only the finished audio files `public/voice/*.mp3`, no model.
 
 | | |
 |---|---|
@@ -76,9 +79,19 @@ Generated offline on 2026-12-24 and 25 with `tools/voice/generate.py`; the game 
 | Herr Petek | `bill_boerst` | Voice-Zero, from LibriVox, CC0 |
 | Herr Reiter | `paul` | VCTK corpus, speaker p259, CC BY 4.0 |
 | Station in Wien | `stuart_bell` | Voice-Zero, from LibriVox, CC0 |
-| Leuchtturm St. Veit | `michael` | VCTK corpus, speaker p360, CC BY 4.0 |
+| Leuchtturm Hochau | `michael` | VCTK corpus, speaker p360, CC BY 4.0 |
+| Man with a lantern, radio announcer | `juergen` | Mozilla Common Voice, German (Common Voice Spontaneous Speech 3.0), CC0 1.0, see below |
+| Neighbour with the old radio | `charles` | VCTK corpus, speaker p254, CC BY 4.0 |
+| Mother with the child | `jane` | VCTK corpus, speaker p339, CC BY 4.0 |
+| Woman on PMR | `anna` | VCTK corpus, speaker p228, CC BY 4.0 |
+| Lorry driver on CB | `javert` | Unmute Voice Donation Project (`voice-donations/Butter.wav`), CC0 |
+| Second lorry driver on CB | `marius` | Unmute Voice Donation Project (`voice-donations/Selfie.wav`), CC0 |
 
-Gerti, Frau Moser, Mitzi and the stations in Villach and Hamburg speak with Qwen3-TTS (Alibaba, Apache 2.0, `Qwen3-TTS-12Hz-0.6B-Base`), since the library voices had a foreign accent in German. Their voices belong to nobody: `tools/voice/design.py` invented them from the descriptions in `tools/voice/voices.json` (`Qwen3-TTS-12Hz-1.7B-VoiceDesign`).
+The list in the program is `VOICES` in `tools/voice/generate.py`; the source of each voice stands in `pocket_tts/utils/utils.py`, the licences in the README of kyutai/tts-voices (read on 2026-12-26).
+
+`juergen` is not in that README. Kyutai named the source on GitHub: https://github.com/kyutai-labs/pocket-tts/issues/190 links the dataset page `cmmytggb100hamf07z06g4iae` of the Mozilla Data Collective, https://github.com/kyutai-labs/pocket-tts/issues/439 says CC0 1.0 and names a second page, `cmu5mc2sn00s5mi07udtq2864`. Mozilla has since taken both pages down. The first is archived with its title and licence: https://web.archive.org/web/20260323130144/https://datacollective.mozillafoundation.org/datasets/cmmytggb100hamf07z06g4iae (all read on 2026-12-26). It forbids finding out who a speaker is and passing on the dataset itself; the game contains neither a name nor the sample, only newly made sentences.
+
+Gerti, Frau Moser, Mitzi, Frau Sommer, Herr Wallner, Frau Kern, Herr Lackner, a woman in the street, a man on PMR and the stations in Seewalden and Hamburg speak with Qwen3-TTS (Alibaba, Apache 2.0, `Qwen3-TTS-12Hz-0.6B-Base`), since the library voices had a foreign accent in German. Their voices belong to nobody: `tools/voice/design.py` invented them from the descriptions in `tools/voice/voices.json` (`Qwen3-TTS-12Hz-1.7B-VoiceDesign`).
 
 Compared and not used: Piper `thorsten-high` and `kerstin-medium` (CC0, clearly more misheard words).
 
@@ -151,3 +164,17 @@ No file was taken over and no photograph copied. The buildings are generated in 
 Looks (only looked at, on Wikimedia Commons): categories "Stadthauptpfarrkirche hl. Egid, Klagenfurt", "Klagenfurt Cathedral", "Landhaus Klagenfurt"; files "Klagenfurt Landhaus Grundriss.png" (place of the two towers), "Kreuzberglkirche, Klagenfurt 1.jpg", "Klagenfurt - Lindwurm-2.jpg", and photographs of Alter Platz and of street signs in Klagenfurt (dark blue enamel, white letters, white line). Also de.wikipedia.org/wiki/Landhaus_Klagenfurt and /Kreuzberglkirche.
 
 House types (`src/world/stock.js`) are a rule, not a survey: footprint, height and distance to Neuer Platz decide between old town front, plain block and villa. The colour of a single house is not the real one, except for the landmarks. The Leuchtturm is invented and carries no number.
+
+## Radio devices
+
+Built in code (`src/world/devices.js`, `src/world/hand-mesh.js`, props in `src/world/interior-geo.js` and `src/people/people.js`). They are no copies of a product and carry no names or logos. Only sizes and the usual layout come from real devices; no picture or model was taken over.
+
+| Device | Size in the game (mm) | Orientation for the size |
+|---|---|---|
+| PMR446 handheld | 56 x 100 x 30, fixed 50 mm antenna, 0.5 W | common PMR sets, 58 x 100 x 33 and 60 x 113 x 27 |
+| Mesh device (LoRa) | 72 x 115 x 20, screen 320 x 240, trackball, keyboard, 22 dBm | LILYGO T-Deck Plus, https://www.cnx-software.com/2024/08/30/lilygo-t-deck-plus-a-blackberry-like-esp32-s3-devkit-with-qwerty-keyboard-trackball-lora-gps-battery-and-more/ |
+| Mesh tag beside a phone | 59 x 92 x 7.5 | WisMesh Tag, https://docs.rakwireless.com/product-categories/meshtastic/wismesh-tag/overview |
+| CB handheld | 70 x 140 x 32, 250 mm antenna, 4 W FM | Midland Alan 42 DS, https://www.thomann.de/gr/midland_alan_42_ds.htm |
+| 2 m / 70 cm handheld | 52.5 x 104.5 x 31, 170 mm antenna, 5 W | Yaesu FT-65, https://www.rigpix.com/yaesu/ft65re_manual.pdf |
+
+The antenna lengths are estimates from pictures.

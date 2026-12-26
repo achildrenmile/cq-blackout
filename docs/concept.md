@@ -1,8 +1,20 @@
 # CQ Blackout – concept and requirements
 
-Status: requirements confirmed on 2026-12-24, day-1 prototype built. Lines marked ANNAHME are assumptions still to be confirmed; OPEN items are undecided.
+Status: requirements confirmed on 2026-12-24, day 1 built and in beta. This document records decisions and their dates, not the present state of the game. Lines marked ANNAHME are assumptions still to be confirmed; OPEN items are undecided.
 
 > **2026-12-25:** the game no longer names a real town. It plays in the invented Auenbruck (hill: Föhrenkogel). Where this document says Klagenfurt or Kreuzbergl, it records earlier decisions and sources.
+
+## Where the game stands (2026-12-26)
+What changed against the plan below. How it works: [architecture.md](architecture.md).
+
+- Day 1 is complete. Every game has three of nine emergencies: one person at the door, one message from the Leuchtturm, one stranger on the radio. The first game on a device is always insulin, blankets and lift.
+- Two decisions without a wrong answer: which message goes first, and where the last full battery goes. Help reaches everybody.
+- The game starts with the talk key: Gerti calls until the player answers.
+- All four seasons with their weather are built, not only winter. The licence-free set is PMR, CB and LoRa mesh; with the amateur radio exam 2 m, 70 cm and the radio desk (repeater, DMR, shortwave, QO-100, digital modes, SSTV) are added.
+- Fire service, police and ambulance appear, but the player only passes messages on; the dispatch centre decides. Their point of view was reviewed in a simulation by an AI. No member of these services has checked it.
+- All voices are made on a computer.
+- Not built: walkable dispatch centre, days 2 and 3, English (comes as the first update).
+- Not tested: a real phone, iPhone, Safari, Firefox. The test with five people and the one at a radio event are still to come.
 
 ## Goal
 - A 3D adventure/RPG in a realistic world, built around a **blackout**: power, mobile network and internet are down, and radio operators help (2026-12-24).
@@ -71,13 +83,35 @@ Status: requirements confirmed on 2026-12-24, day-1 prototype built. Lines marke
 
 - **Escalation (2026-12-24):** "ruhig etwas eskalieren lassen" – situations may escalate (crowds at a supermarket, arguments over fuel, break-ins, a Leuchtturm getting overrun). Agreed frame: tension rises over the days and real consequences happen, but no gore, the player stays non-violent, and resolution comes through communication and the emergency services; "es wird geholfen" stays the ending. ANNAHME: aim for an age rating around 12 so it works for young newcomers and courses.
 
+## Tension (plan, 2026-12-26)
+Owner: "super spannend", "ruhig etwas eskalieren lassen", but "es wird geholfen" and "alles realistisch". So: nobody can lose, nobody dies, and still every step has something at stake. Suspense comes from **not knowing yet**: silence before an answer, a voice in the noise, a lamp that does not turn green.
+
+| Step | At stake | Player holds the breath | Relief |
+|---|---|---|---|
+| First call | Karl Moser needs his insulin tonight | key released, two seconds of silence, then only noise | Gerti is there and has a plan |
+| Way up | time: the neighbour's boy brings news of Karl; the wind rises | a stranger calls, in pieces: "... drei ... drin ... kalt ..." | small meetings, Gerti gets clearer with every metre |
+| Summit | without the node nobody in the Leuchtturm reaches help | the bars while searching; then a gust takes the mast before the lamp is green: hold on; silence | green lamp, music, Jakob blinks from below |
+| Insulin by text | is it through? | no confirmation, the device tries a second time | "Zugestellt", the ambulance drives |
+| The stranger | three people in a cold lift, a toy radio with an empty battery | he is there, and gone again in the middle of the address; the player has to walk to win him back | the voice stands clear in the noise |
+| His message | nothing written down, and he forgot the staircase | remember, and ask back | the fire brigade is on its way |
+| Light out | the one light in the valley goes dark: the generator is dry | the way down with a dark Leuchtturm ahead | the motor catches, the yard is lit |
+| Waiting | is the ambulance coming? | quiet yard, a siren very far away | blue light on the snow, closing scene |
+
+Rules
+- **A wave, not a ramp.** After each peak there are at least 20 seconds without pressure. Heartbeat, music and the dark rim of the picture follow one number, `tension()` (0 to 1), and fall at once when something succeeds.
+- **No lose state, no countdown on the screen.** Waiting makes things leaner, never lost: the mast leans but does not fall, the stranger finds a window by himself after a while, helpers repair the generator.
+- **Physics decides.** What is heard comes from the radio model; the stranger's set only has less power. Moving helps because it really would.
+- **Radio is alive.** Press to talk always reaches somebody or tells why not. Gerti answers to the situation, and now and then other people are heard on the channel.
+- **Three messages, three tasks.** One with notes; one text that lacks a number; one only heard, with a gap to ask about.
+- Medical content stays at "tired, thirsty, the neighbour is with him". No advice, no deadline in hours.
+
 ## Users and roles
 - **Devices (2026-12-24):** PC and phone are equal targets. Touch controls and keyboard/mouse/gamepad from the start.
 - Conflict with "everything realistic": resolved by quality levels on the same world and story, not by two games. Phones get fewer people at once, lower-detail models and textures, shorter view distance (darkness and fog help) and simpler shadows; PCs get the full look. Everything is built and tested on a mid-range phone first.
 - ANNAHME, to be measured in the prototype: about 30 fps on a mid-range phone, 60 fps on a normal PC, first playable scene after at most about 30 MB of download, the rest streamed by city district.
 
 ## Use cases
-Prototype = day 1, winter, proposal awaiting confirmation. Actor is always the player (newcomer).
+Prototype = day 1, winter, confirmed 2026-12-24. Actor is always the player (newcomer).
 
 **UC1 Take a request (MVP).** Trigger: a resident comes to the Leuchtturm. Flow: talk, ask back, fill in who, what, where, how many, how urgent. Error: a missing field makes the Leitstelle ask back and costs time.
 - Given a resident needs insulin, when the player asks for name, place and urgency, then a complete message is ready to send.
@@ -91,7 +125,7 @@ Prototype = day 1, winter, proposal awaiting confirmation. Actor is always the p
 **UC4 Help arrives (MVP).** Trigger: the Leitstelle has the message. Flow: it decides, a vehicle drives off visibly, the resident is helped.
 - Given an acknowledged request, when the Leitstelle dispatches, then the player sees the help arrive at the Leuchtturm.
 
-Later: walkable Leitstelle with arriving staff and handover, supplies, escalation events, Gerlitzen repeater, HF, QO-100, days 2 and 3, other seasons, local app. Never (for now): fighting, multiplayer, accounts.
+Later (as planned on 2026-12-24; seasons, HF, QO-100 and a mountain repeater are built by now): walkable Leitstelle with arriving staff and handover, supplies, escalation events, Gerlitzen repeater, HF, QO-100, days 2 and 3, other seasons, local app. Never (for now): fighting, multiplayer, accounts.
 
 ## Out of scope
 - 2D-only or map-only version.

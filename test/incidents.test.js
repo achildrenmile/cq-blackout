@@ -12,7 +12,7 @@ const run = (season, weather, { place = {}, seconds = 4000, seed = 3, state = 'c
 };
 
 test('every season has its own troubles, and all of them come', () => {
-  for (const s of Object.keys(SEASONS)) { const { seen } = run(s, 'live'); assert.deepEqual([...seen].sort(), Object.keys(INCIDENTS).filter((k) => INCIDENTS[k].seasons.includes(s)).sort(), s); }
+  for (const s of Object.keys(SEASONS)) { const { seen } = run(s, 'live'); assert.deepEqual([...seen].sort(), Object.keys(INCIDENTS).filter((k) => !INCIDENTS[k].story && INCIDENTS[k].seasons.includes(s)).sort(), s); }
   assert.ok(!INCIDENTS.hail.seasons.includes('winter')); assert.deepEqual(INCIDENTS.blizzard.seasons, ['winter']); assert.ok(!INCIDENTS.fogbank.seasons.includes('summer'));
 });
 
@@ -32,4 +32,11 @@ test('an incident takes over the weather and gives it back', () => {
   setClimate('summer', 'wet'); const w = createWeather({ random: createRng(1) }), go = (s) => { for (let i = 0; i < s * 10; i++) w.update(0.1); };
   w.burst(INCIDENTS.hail, 40); go(15); assert.ok(air.hail === 1 && air.thunder === 1); assert.equal(w.label, 'Hagel'); go(30); assert.ok(air.hail < 0.1); go(60); assert.ok(air.thunder === 0 && air.hail === 0); assert.equal(w.label, 'Regen');
   w.burst(INCIDENTS.hail, 40); go(5); w.settle('clear'); assert.equal(air.hail, 0); setClimate();
+});
+
+test('a storm announces itself: first only the wind rises, and the temperature follows slowly', () => {
+  setClimate('winter', 'live'); const w = createWeather({ random: createRng(2) }), said = [], place = { outdoors: true, onHill: false, wayAhead: 0, powered: false, fromHouse: 90, busy: false };
+  const i = createIncidents({ random: createRng(3), world: () => place, act: { say: (t) => said.push(t), weather: (x, s) => w.burst(x, s), branch: () => false, outage: () => {} } }), go = (s) => { for (let k = 0; k < s * 10; k++) { w.update(0.1); i.update(0.1, 'climb'); } };
+  w.settle('clear'); const { wind, temp } = air; assert.ok(i.begin('blizzard')); go(40); assert.equal(said.length, 1); assert.ok(air.wind > wind + 0.5); assert.ok(air.fall === 0 && air.fog === 0); assert.equal(w.label, 'Klar');
+  go(25); assert.match(said[1], /Schneesturm!/); assert.ok(air.fall > 0.9); assert.equal(w.label, 'Schneesturm'); assert.ok(Math.abs(air.temp - temp) < 1.5); setClimate();
 });

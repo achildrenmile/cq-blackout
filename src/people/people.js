@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loadBody, loadClips, preloadPeople } from './early.js';
 import { climate } from '../core/climate.js';
-import { dressShader, headgear, coat, lookUniforms, variant } from './looks.js';
+import { ROOM_FACES, dressShader, headgear, coat, lookUniforms, variant } from './looks.js';
+import { den } from './den.js';
 
 const ROLES = {
   resident: ['resident'], helper: ['helper'], dispatcher: ['dispatcher'], firefighter: ['firefighter'], police: ['police'], medic: ['medic'],
@@ -63,34 +64,36 @@ export function createPeople(ctx, terrain) {
     if (mat.isMeshStandardMaterial) { mat.roughness = 0.86; mat.metalness = 0; }
     // Clothes sit in the lower half of the atlas, faces and hair in the upper half; only clothes are tinted.
     const u = lookUniforms(look, { tint, room, head: m.head, joint: m.head.bindP.slice(anims.index.Head * 3, anims.index.Head * 3 + 3), shoulder: m.head.bindP[anims.index.L_UpperArm * 3], retroCloth: RETRO.has(m.name), lamps: ctx.lamps });
-    mat.onBeforeCompile = (s) => dressShader(s, u); mat.customProgramCacheKey = () => 'cq-person'; mat.userData.show = u.uShow;
+    mat.onBeforeCompile = (s) => dressShader(s, u); mat.customProgramCacheKey = () => 'cq-person'; mat.userData.show = u.uShow; mat.userData.mood = u.uMood;
     return mat;
   }
   const gearMat = new (q().name === 'low' ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial)({ vertexColors: true, side: THREE.DoubleSide, ...(q().name === 'low' ? {} : { roughness: 0.9 }) });
 
   // Soft contact shadow under every person, one draw call for all.
   const blobs = blobShadows(192); blobs.material.opacity = q().shadows ? 0.42 : 0.58; group.add(blobs);
-  const box = carryBox();
+  const loads = { box: carryBox(), can: carryCan(), cool: carryCool(), crate: carryCrate() };
 
-  // room: light colour for people indoors, who do not count as crowd; scale and head shape a child.
-  function spawn({ id, role = 'crowd', x, z, facing = 0, room = null, scale = 0, model: wish = null, look = null }) {
+  // room: light colour for people indoors, who do not count as crowd. A small scale means a child: it is only hinted at, by a cave of blankets (den.js).
+  function spawn({ id, role = 'crowd', x, z, facing = 0, room = null, scale = 0, model: wish = null, look = null, load = 'box' }) {
     if (people.has(id)) remove(id);
     if (role === 'crowd' && !room && [...people.values()].filter((p) => p.role === 'crowd' && !p.room).length >= q().people) return null;
     const list = ROLES[role] ?? ROLES.crowd;
     const n = role !== 'crowd' ? 0 : room ? [...id].reduce((a, c) => a + c.charCodeAt(0), 0) : crowdNo++;
     const model = wish ?? list[n % list.length];
     const p = {
-      id, role, model, x, z, y: terrain.heightAt(x, z), facing, want: facing, speed: 0, target: null, action: 'idle', carry: false, seed: rng(),
+      id, role, model, load, x, z, y: terrain.heightAt(x, z), facing, want: facing, speed: 0, target: null, action: 'idle', carry: false, seed: rng(),
       clip: 'idle', time: rng() * 9, fade: 1, acc: 0, headYaw: 0, headPitch: 0, jaw: 0, nextLook: 4 + rng() * 14, ready: false, onDone: null, carryK: 0, lod: -1,
       scale: role === 'resident' ? 0.97 : 0.955 + rng() * 0.085, girth: role === 'crowd' ? 0.97 + rng() * 0.09 : 1,
       tint: role === 'crowd' ? TINTS[(Math.floor(n / list.length) * 3 + n) % TINTS.length] : null,
       root: new THREE.Group(), room, sit: 0, hidden: false,
     };
-    p.look0 = look ? { ...(look.face === undefined ? {} : variant(model, look.face)), ...look } : role === 'crowd' && !scale ? variant(model, room ? n : Math.floor(n / list.length) + n) : {};
-    if (!room && (role === 'crowd' || role === 'patrol')) p.look0 = { ...p.look0, ...coat(model, climate.season, [...id].reduce((a, c) => a * 3 + c.charCodeAt(0), 0)) };
+    p.look0 = look ? { ...(look.face === undefined ? {} : variant(model, look.face)), ...look } : role === 'crowd' && !scale ? variant(model, room ? ROOM_FACES[id] ?? n : Math.floor(n / list.length) + n) : {};
+    if (!room && (role === 'crowd' || role === 'patrol')) p.look0 = { ...coat(model, climate.season, [...id].reduce((a, c) => a * 3 + c.charCodeAt(0), 0)), ...p.look0 }; // a jacket of one's own comes first
     if (climate.snow && p.look0.cap !== undefined && WOOL.has(model)) p.look0 = { ...p.look0, cap: undefined }; // woolly hats in winter
+    if (role === 'resident' && climate.season !== 'summer') p.look0 = { ...p.look0, kerchief: true };
     if (scale) { p.scale = scale; p.child = scale < 0.85; p.girth = 1; }
     p.pose0 = null; p.poseK = 0; p.root.userData.warm = !!room; people.set(id, p); group.add(p.root); placeRoot(p);
+    if (p.child) { p.scale = p.girth = 1; placeRoot(p); p.root.add(...den(gearMat, room)); return p.root; }
     const waits = !here.has(model); loadModel(model).then((m) => { p.late = waits && frame > 0; if (people.get(id) === p && !disposed) build(p, m); });
     return p.root;
   }
@@ -99,16 +102,16 @@ export function createPeople(ctx, terrain) {
     p.m = m;
     p.bones = anims.bones.map((n, i) => { const b = new THREE.Bone(); b.name = n; b.position.fromArray(m.head.offset, i * 3); return b; });
     anims.parents.forEach((q0, i) => { if (q0 >= 0) p.bones[q0].add(p.bones[i]); });
-    const tint = p.tint && m.head.tint && !p.look0.vest ? p.tint : null, material = p.late || p.room || tint || Object.values(p.look0).some((v) => v !== undefined) ? makeMaterial(m, p.look0, tint, p.room) : m.plain;
+    const tint = p.tint && m.head.tint && !p.look0.vest ? p.tint : null, material = p.late || p.room || tint || p.role === 'resident' || Object.values(p.look0).some((v) => v !== undefined) ? makeMaterial(m, p.look0, tint, p.room) : m.plain;
     p.ownMaterial = material !== m.plain ? material : null;
     p.mesh = new THREE.SkinnedMesh(m.geometries[1], material);
     p.mesh.boundingSphere = m.sphere; p.mesh.boundingBox = m.box;
     p.root.add(p.bones[0], p.mesh);
     p.mesh.bind(new THREE.Skeleton(p.bones, m.inverses), new THREE.Matrix4());
-    const gear = headgear(p.look0); if (gear) { const h = new THREE.Mesh(gear, p.room ? warmGear(p.room) : gearMat); h.quaternion.fromArray(m.head.bindQ, anims.index.Head * 4).invert(); h.castShadow = !!q().shadows && !p.room; p.gear = h; p.bones[anims.index.Head].add(h); }
+    const gear = headgear(p.look0, p.model.startsWith('woman')); if (gear) { const h = new THREE.Mesh(gear, p.room ? warmGear(p.room) : gearMat); h.quaternion.fromArray(m.head.bindQ, anims.index.Head * 4).invert(); h.castShadow = !!q().shadows && !p.room; p.gear = h; p.bones[anims.index.Head].add(h); }
     const n = anims.bones.length;
     p.pose = new Float32Array(n * 4 + 3); p.from = new Float32Array(n * 4 + 3); p.live = new Float32Array(n * 4 + 3);
-    p.carryQ = carryQuats(m.head.g); if (p.child) p.bones[anims.index.Head].scale.setScalar(1.2);
+    p.carryQ = carryQuats(m.head.g);
     p.ready = true; if (p.carry) p.carryK = 1; if (p.late) show(p, 0);
     sample(p, p.pose); p.live.set(p.pose); apply(p);
   }
@@ -153,7 +156,7 @@ export function createPeople(ctx, terrain) {
       // Rest axes of the spine chain: local x runs up the neck, local z is the nodding axis.
       for (const [name, k] of [['Spine2', 0.22], ['Neck', 0.32], ['Head', 0.46]]) p.bones[ix[name]].quaternion.multiply(tq.setFromAxisAngle(AX, p.headYaw * k)).multiply(tq.setFromAxisAngle(AZ, -p.headPitch * k));
     }
-    if (!p.sit && p.poseK > 0.01) armPose(p);
+    if (!p.sit && p.poseK > 0.01 && ARMS[p.pose0]) armPose(p);
     if (p.sit) sitDown(p); // last, the arms hang on the neck bone
   }
 
@@ -163,9 +166,9 @@ export function createPeople(ctx, terrain) {
     p.bones[0].position.set(0, p.sit / p.scale + 0.1, -0.02);
     const bind = (n) => qa.fromArray(h.bindQ, ix[n] * 4); const at = (n, o) => o.fromArray(h.bindP, ix[n] * 3);
     const aim = (n, end, x, y, z, parentWorld) => { at(n, va); at(end, vb).sub(va).normalize(); const want = qb.setFromUnitVectors(vb, vn.set(x, y, z).normalize()).multiply(bind(n)); p.bones[ix[n]].quaternion.copy(qs.copy(parentWorld).invert().multiply(want)); parentWorld.copy(want); };
-    const feet = p.child ? -0.15 : 0;
+    
     for (const [side, k] of [['L', 1], ['R', -1]]) {
-      qp.copy(rot('Spine')); aim(`${side}_Thigh`, `${side}_Calf`, k * (0.16 + 0.1 * p.seed), -0.1 + feet, 1, qp); aim(`${side}_Calf`, `${side}_Foot`, k * 0.02, -1, (k * s > 0 ? -0.18 : 0.06) + (p.child ? 0.25 : 0), qp);
+      qp.copy(rot('Spine')); aim(`${side}_Thigh`, `${side}_Calf`, k * (0.16 + 0.1 * p.seed), -0.1, 1, qp); aim(`${side}_Calf`, `${side}_Foot`, k * 0.02, -1, (k * s > 0 ? -0.18 : 0.06), qp);
       p.bones[ix[`${side}_Foot`]].quaternion.copy(qs.copy(qp).invert().multiply(bind(`${side}_Foot`)));
       if (p.clip === 'talk') continue;
       qp.copy(rot(`${side}_Clavicle`)); aim(`${side}_UpperArm`, `${side}_Forearm`, k * 0.14, -1, 0.34 + 0.1 * s, qp); aim(`${side}_Forearm`, `${side}_Hand`, -k * (0.42 + 0.2 * s), -0.30, 0.95, qp);
@@ -187,7 +190,7 @@ export function createPeople(ctx, terrain) {
     b[ix.Spine2].quaternion.multiply(tq.setFromAxisAngle(AZ, 0.014 * Math.sin(t * 1.7)));
   }
   // Arms towards something: over the fire, a cup, a radio at the mouth. Directions of upper arm and forearm in the space of the model, x outwards.
-  const ARMS = { warm: { L: [[0.20, -1, 0.42], [-0.10, 0.02, 1]], R: [[0.24, -1, 0.36], [-0.14, -0.02, 1]] }, cup: { R: [[0.16, -1, 0.22], [-0.42, 0.42, 1]] }, radio: { R: [[0.34, -0.85, 0.55], [-0.62, 1, 0.42]] }, greet: { R: [[0.62, -0.42, 0.42], [0.22, 1, 0.24]] }, fold: { L: [[0.10, -1, 0.34], [-1, 0.10, 0.52]], R: [[0.12, -1, 0.36], [-1, 0.22, 0.30]] } };
+  const ARMS = { warm: { L: [[0.20, -1, 0.42], [-0.10, 0.02, 1]], R: [[0.24, -1, 0.36], [-0.14, -0.02, 1]] }, cup: { R: [[0.16, -1, 0.22], [-0.42, 0.42, 1]] }, radio: { R: [[0.34, -0.85, 0.55], [-0.62, 1, 0.42]] }, listen: { R: [[0.20, -1, 0.30], [-0.48, 0.55, 0.9]] }, text: { R: [[0.16, -1, 0.26], [-0.46, 0.50, 1]] }, greet: { R: [[0.62, -0.42, 0.42], [0.22, 1, 0.24]] }, fold: { L: [[0.10, -1, 0.34], [-1, 0.10, 0.52]], R: [[0.12, -1, 0.36], [-1, 0.22, 0.30]] } };
   function armPose(p) {
     const ix = anims.index, h = p.m.head, t = p.life ?? 0, k0 = p.poseK * p.poseK * (3 - 2 * p.poseK), world = (n, o) => { o.identity(); const c = []; for (let i = ix[n]; i >= 0; i = anims.parents[i]) c.push(i); while (c.length) o.multiply(p.bones[c.pop()].quaternion); return o; };
     for (const side of ['L', 'R']) {
@@ -199,10 +202,11 @@ export function createPeople(ctx, terrain) {
       const hand = p.bones[ix[`${side}_Hand`]].quaternion; hand.slerp(qa.identity(), k0 * 0.8);
     }
   }
-  const PROPS = { cup: cupProp, radio: radioProp };
+  const PROPS = { cup: cupProp, radio: radioProp, listen: receiverProp, text: phoneProp };
+  const TURN = { radio: [-0.15, 2.7, 0.35], listen: [0, 0.35, -0.08], text: [0.75, Math.PI, 0] };
   function propUpdate(p) { // held things follow the hand, upright
     const kind = p.poseK > 0.25 && PROPS[p.pose0] ? p.pose0 : null; if ((p.propKind ?? null) !== kind) { if (p.prop) { p.root.remove(p.prop); p.prop = null; } p.propKind = kind; if (kind) { p.prop = new THREE.Mesh(PROPS[kind](), p.room ? warmGear(p.room) : gearMat); p.root.add(p.prop); } }
-    if (!p.prop) return; p.root.updateMatrixWorld(true); const ix = anims.index; va.setFromMatrixPosition(p.bones[ix.R_Hand].matrixWorld); vb.setFromMatrixPosition(p.bones[ix.R_Forearm].matrixWorld); p.root.worldToLocal(va); p.root.worldToLocal(vb); vn.copy(va).sub(vb).normalize(); p.prop.position.copy(va).addScaledVector(vn, 0.085); p.prop.position.x += kind === 'cup' ? 0.035 : 0.03; p.prop.position.z += 0.012; p.prop.rotation.set(kind === 'radio' ? -0.15 : 0, kind === 'radio' ? 2.7 : 0, kind === 'radio' ? 0.35 : 0);
+    if (!p.prop) return; p.root.updateMatrixWorld(true); const ix = anims.index; va.setFromMatrixPosition(p.bones[ix.R_Hand].matrixWorld); vb.setFromMatrixPosition(p.bones[ix.R_Forearm].matrixWorld); p.root.worldToLocal(va); p.root.worldToLocal(vb); vn.copy(va).sub(vb).normalize(); p.prop.position.copy(va).addScaledVector(vn, 0.085); p.prop.position.x += kind === 'cup' ? 0.035 : 0.03; p.prop.position.z += 0.012; p.prop.rotation.set(...(TURN[kind] ?? [0, 0, 0]));
   }
 
   function placeRoot(p) {
@@ -218,10 +222,14 @@ export function createPeople(ctx, terrain) {
   function walkTo(id, x, z, onDone) { const p = people.get(id); if (!p) return; p.target = { x, z }; p.onDone = onDone ?? null; }
   function sit(id, height) { const p = people.get(id); if (p) p.sit = height; }
   function setHidden(id, on) { const p = people.get(id); if (p) p.hidden = on; }
-  /** 'warm', 'cup', 'radio', 'fold', 'greet' or null. */
-  function setPose(id, pose) { const p = people.get(id); if (p) p.wish = pose; }
+  /** 'warm', 'cup', 'radio' (PMR set at the mouth), 'listen' (broadcast receiver), 'text' (phone with a mesh tag), 'fold', 'greet' or null. */
+  function setPose(id, pose) { const p = people.get(id); if (p) p.wish = ARMS[pose] ? pose : null; }
   function hold(id, on) { const p = people.get(id); if (p) p.held = on; }
   function face(id, angle) { const p = people.get(id); if (p) p.want = angle; }
+  /** She looks at the player and stays with him: no glance around, the head follows sooner. */
+  function attend(id, on) { const p = people.get(id); if (p) p.attend = on; }
+  /** 0 worried as the face is, 1 relieved: a small smile. Only for whoever has a material of her own, as residents do. */
+  function mood(id, k) { const p = people.get(id); if (p) p.mood = k; }
   function lookAt(id, on = true) { const p = people.get(id); if (p) p.look = on; }
 
   function remove(id) {
@@ -260,7 +268,7 @@ export function createPeople(ctx, terrain) {
     if (wantClip === 'walk') { if (p.clip !== 'walk') setClip(p, 'walk', p.seed); } else if (wantClip === 'talk') { if (p.clip !== 'talk') setClip(p, 'talk', p.seed * 14); } else if (p.clip !== 'idle' && p.clip !== 'look') setClip(p, 'idle', p.seed * 9);
     // The walk cycle advances with the distance covered, so planted feet stay planted.
     p.time += p.clip === 'walk' ? Math.max(step / (p.m.head.walkSpeed * p.scale), p.speed < 0.06 ? dt * 0.35 : 0) : dt * (0.94 + p.seed * 0.12);
-    if (p.clip === 'idle' && (p.nextLook -= dt) < 0) { setClip(p, 'look', 0); p.nextLook = 9 + p.seed * 16; }
+    if (p.clip === 'idle' && !p.attend && (p.nextLook -= dt) < 0) { setClip(p, 'look', 0); p.nextLook = 9 + p.seed * 16; }
     else if (p.clip === 'look') { const c = anims.clips[`${p.m.head.g}_look`]; if (p.time > c.frames / c.fps - FADE) setClip(p, 'idle', p.seed * 5); }
     sample(p, p.pose);
     if (p.fade < 1) {
@@ -282,9 +290,10 @@ export function createPeople(ctx, terrain) {
         p.bones[anims.index.Head].getWorldQuaternion(tq); va.copy(p.m.headForward).applyQuaternion(tq);
         const up = Math.atan2(camera.position.y - (p.y + 1.6 * p.scale), Math.max(0.6, Math.hypot(dx, dz)));
         yaw = clamp(p.headYaw + wrap(clamp(a, -1.05, 1.05) - wrap(Math.atan2(va.x, va.z) - p.facing)), -1.2, 1.2);
-        pitch = clamp(p.headPitch + clamp(up, -0.4, 0.4) - Math.asin(clamp(va.y, -1, 1)), -0.5, 0.5); k = 4;
+        pitch = clamp(p.headPitch + clamp(up, -0.4, 0.4) - Math.asin(clamp(va.y, -1, 1)), -0.5, 0.5); k = p.attend ? 7 : 4;
       }
     }
+    const face = p.ownMaterial?.userData.mood; if (face) face.value += ((p.mood ?? 0) - face.value) * Math.min(1, dt * 1.6);
     const e = Math.min(1, dt * k); p.headYaw += (yaw - p.headYaw) * e; p.headPitch += (pitch - p.headPitch) * e;
     apply(p); if (p.pose0 || p.prop) propUpdate(p);
   }
@@ -313,7 +322,7 @@ export function createPeople(ctx, terrain) {
       const seen = p.root.visible && (dist < 12 || frustum.intersectsSphere(sph));
       const every = !seen ? 10 : dist > 90 ? 6 : dist > 40 ? 3 : q().name === 'low' && dist > 14 ? 2 : 1;
       if ((frame + Math.floor(p.seed * 60)) % every === 0) { animate(p, p.acc, p.stepAcc, dist); p.acc = 0; p.stepAcc = 0; }
-      if (p.carryK > 0.02 && !p.box) { p.box = box.clone(); p.root.add(p.box); }
+      if (p.carryK > 0.02 && !p.box) { p.box = loads[p.load].clone(); p.root.add(p.box); }
       if (p.box) {
         p.box.visible = p.carryK > 0.3;
         if (p.box.visible) {
@@ -329,7 +338,7 @@ export function createPeople(ctx, terrain) {
   // The first scene needs these two; everybody else is on the way as well (or long here, if preloadPeople() ran early).
   preloadPeople(q().name); const ready = Promise.all(['resident', 'helper'].map(loadModel)).then(() => {});
   return {
-    ready, group, spawn, setAction, setPose, hold, walkTo, face, lookAt, sit, setHidden, remove, update,
+    ready, group, spawn, setAction, setPose, hold, walkTo, face, lookAt, attend, mood, sit, setHidden, remove, update,
     position: (id) => { const p = people.get(id); return p && { x: p.x, y: p.y, z: p.z, facing: p.facing, walking: !!p.target }; },
     /** Where the eyes are, also of somebody who sits. */
     eyes(id) { const p = people.get(id); if (!p) return null; const b = p.ready && p.bones[anims.index.Head]; if (!b) return { x: p.x, y: p.y + (p.sit ? 1.2 : 1.6) * p.scale, z: p.z }; p.root.updateMatrixWorld(true); va.setFromMatrixPosition(b.matrixWorld); return { x: va.x, y: va.y + 0.08, z: va.z }; },
@@ -368,10 +377,26 @@ function setBlob(mesh, i, p, terrain, x, z, w, l) {
 
 // Small things in hands, built once.
 const tint = (g, hex) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const k = new THREE.Color(hex), a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i += 3) a.set([k.r, k.g, k.b], i); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
-let cupGeo = null, radioGeo = null;
+let cupGeo = null, radioGeo = null, receiverGeo = null, phoneGeo = null;
 function cupProp() { return (cupGeo ??= mergeGeometries([tint(new THREE.CylinderGeometry(0.041, 0.035, 0.092, 14, 1, true), 0xb8452a), tint(new THREE.CircleGeometry(0.036, 14).rotateX(-Math.PI / 2).translate(0, 0.036, 0), 0x3a1c0c), tint(new THREE.TorusGeometry(0.024, 0.006, 5, 10).translate(-0.05, 0, 0), 0xb8452a)])); }
-function radioProp() { return (radioGeo ??= mergeGeometries([tint(new THREE.BoxGeometry(0.056, 0.115, 0.032), 0x17191b), tint(new THREE.CylinderGeometry(0.0055, 0.007, 0.13, 7).translate(-0.017, 0.12, 0), 0x0d0e0f), tint(new THREE.CylinderGeometry(0.008, 0.008, 0.016, 8).translate(0.012, 0.065, 0), 0x2a2d30), tint(new THREE.BoxGeometry(0.036, 0.022, 0.002).translate(0, 0.028, 0.017), 0xb8c45a), tint(new THREE.BoxGeometry(0.038, 0.034, 0.002).translate(0, -0.022, 0.017), 0x303438)])); }
+/** The small PMR set of the helpers: 56 x 100 x 30 mm, yellow, stub antenna. */
+function radioProp() { return (radioGeo ??= mergeGeometries([tint(new THREE.BoxGeometry(0.056, 0.100, 0.030), 0xc98a14), tint(new THREE.BoxGeometry(0.044, 0.080, 0.002).translate(0, 0.001, 0.0155), 0x1b1e20), tint(new THREE.CylinderGeometry(0.0058, 0.0085, 0.05, 8).translate(-0.0165, 0.075, 0), 0x121416), tint(new THREE.CylinderGeometry(0.007, 0.007, 0.011, 8).translate(0.0135, 0.0555, 0), 0x22262a), tint(new THREE.BoxGeometry(0.026, 0.018, 0.002).translate(0, 0.026, 0.0165), 0xb4c878)])); }
+/** The battery radio of the man on the street: broadcast, 170 x 95 x 45 mm, handle and telescopic antenna. It only receives. */
+function receiverProp() { return (receiverGeo ??= mergeGeometries([tint(new THREE.BoxGeometry(0.17, 0.095, 0.045), 0x7a2f25), tint(new THREE.BoxGeometry(0.085, 0.078, 0.003).translate(-0.036, 0, 0.0235), 0x2a2826), tint(new THREE.BoxGeometry(0.066, 0.024, 0.003).translate(0.044, 0.022, 0.0235), 0xe8d9a8), tint(new THREE.CylinderGeometry(0.011, 0.011, 0.008, 12).rotateX(Math.PI / 2).translate(0.03, -0.022, 0.025), 0xc9c4b6), tint(new THREE.CylinderGeometry(0.011, 0.011, 0.008, 12).rotateX(Math.PI / 2).translate(0.058, -0.022, 0.025), 0xc9c4b6), tint(new THREE.TorusGeometry(0.07, 0.005, 5, 14, Math.PI).scale(1, 0.5, 1).translate(0, 0.045, 0), 0x2a2826), tint(new THREE.CylinderGeometry(0.0015, 0.0025, 0.32, 6).translate(0, 0.16, 0).rotateZ(0.45).translate(-0.075, 0.045, -0.015), 0xb9bdc0)])); }
+/** Phone in the hand, the mesh tag hangs from it: the phone shows what the tag receives. */
+function phoneProp() { return (phoneGeo ??= mergeGeometries([tint(new THREE.BoxGeometry(0.074, 0.152, 0.008), 0x17191b), tint(new THREE.BoxGeometry(0.066, 0.138, 0.001).translate(0, 0, 0.0045), 0x2f9c8d), tint(new THREE.BoxGeometry(0.059, 0.092, 0.0075).translate(0.012, -0.01, -0.0085), 0x26303a)])); }
 
+// Fuel canister with its three grips, held in front with both hands.
+function carryCan() {
+  const C = 0x3a3f24, D = 0x2a2e1a, part = (w, h, d, x, y, z, c = C, turn = 0) => tint(new THREE.BoxGeometry(w, h, d).rotateZ(turn).translate(x, y, z), c);
+  const g = mergeGeometries([part(0.31, 0.32, 0.14, 0, -0.10, 0), part(0.23, 0.05, 0.13, -0.03, 0.08, 0), ...[-0.045, 0, 0.045].map((z) => part(0.17, 0.016, 0.018, -0.035, 0.142, z, D)), ...[-0.115, 0.045].map((x) => part(0.018, 0.045, 0.11, x, 0.122, 0, D)), part(0.055, 0.05, 0.06, 0.115, 0.09, 0, 0x16181a, -0.5), ...[-0.074, 0.074].flatMap((z) => [0.75, -0.75].map((a) => part(0.32, 0.022, 0.012, 0, -0.10, z, D, a)))]); // the pressed cross on both sides
+  return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }));
+}
+const crateMat = () => new THREE.MeshLambertMaterial({ vertexColors: true });
+/** Cool box: blue, white lid, grip. */
+function carryCool() { return new THREE.Mesh(mergeGeometries([tint(new THREE.BoxGeometry(0.36, 0.22, 0.24).translate(0, -0.03, 0), 0x2a6a9c), tint(new THREE.BoxGeometry(0.38, 0.05, 0.26).translate(0, 0.105, 0), 0xdfe3e2), tint(new THREE.BoxGeometry(0.24, 0.018, 0.02).translate(0, 0.02, 0.13), 0xdfe3e2)]), crateMat()); }
+/** Crate of water: open at the top, the bottles look out. */
+function carryCrate() { return new THREE.Mesh(mergeGeometries([tint(new THREE.BoxGeometry(0.38, 0.17, 0.28).translate(0, -0.05, 0), 0x3f6f9a), ...[-0.12, 0, 0.12].flatMap((x) => [-0.07, 0.07].map((z) => tint(new THREE.CylinderGeometry(0.018, 0.034, 0.14, 8).translate(x, 0.09, z), 0x9fc4cf)))]), crateMat()); }
 // Plain cardboard box for the carry action.
 function carryBox() {
   const g = new THREE.BoxGeometry(0.34, 0.22, 0.26); const c = []; const n = g.attributes.normal;
