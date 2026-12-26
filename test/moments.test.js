@@ -33,6 +33,14 @@ function climb({ plan, speed = 7.2, from = HOME, answer = false, blocked = () =>
   return g;
 }
 
+test('who was not met on the way up waits on the way home, once', async () => {
+  const bus = createBus(), said = [], shown = new Set(), pos = { x: K.x, z: K.z }; let state = 'climb'; const asides = createAsides({ bus, say: async () => false, state: () => state }); bus.on('aside', (a) => { if (a.text) said.push(a.text); });
+  const m = createMoments({ spots: SPOTS, asides, stage: { show: (id) => shown.add(id), hide: (id) => shown.delete(id), act() {}, at: () => null }, world: () => ({ pos, height: 0, gone: 300, signal: 1, busy: false }) });
+  m.restore({ plan: { street: ['child', 'neighbour'], wood: 'fox' }, done: ['child', 'neighbour', 'fox', 'weak', 'clear'] }); assert.equal(m.plan.home, 'radio'); state = 'arrival';
+  m.update(0.1, state); assert.equal(shown.size, 0); Object.assign(pos, { x: SPOTS.home.x + 5, z: SPOTS.home.z }); for (let i = 0; i < 600; i++) { await null; m.update(0.1, state); asides.update(0.1); }
+  assert.ok(shown.has('radio')); assert.equal(m.now, null); assert.equal(said.length, 2); Object.assign(pos, { x: K.x, z: K.z }); m.update(0.1, state); assert.equal(shown.size, 0);
+});
+
 test('Gerti is weak between the houses and clear on the hill', () => {
   const at = []; let p = { ...HOME }; for (let l = 0; l < 720 && Math.hypot(p.x - K.x, p.z - K.z) > 10; l++) { p = step(p, 1); at.push({ ...p, q: hears(p)?.quality ?? 0, y: terrain.heightAt(p.x, p.z) }); }
   assert.ok(at[5].q > 0.9); assert.ok(Math.min(...at.filter((a) => a.y < 25).map((a) => a.q)) < 0.42, 'weak somewhere in the streets'); assert.ok(at.filter((a) => a.y > 38).every((a) => a.q > 0.9));
@@ -41,7 +49,7 @@ test('Gerti is weak between the houses and clear on the hill', () => {
 
 test('people stand on open ground beside the way', () => {
   const path = []; let p = { ...HOME }; for (let l = 0; l < 720 && Math.hypot(p.x - K.x, p.z - K.z) > 10; l++) path.push(p = step(p, 1));
-  for (const [name, s] of [['first', WAYSIDE.street[0]], ['second', WAYSIDE.street[1]], ['wood', wood]]) {
+  for (const [name, s] of [['first', WAYSIDE.street[0]], ['second', WAYSIDE.street[1]], ['home', WAYSIDE.home], ['wood', wood]]) {
     const d = Math.min(...path.map((q) => Math.hypot(q.x - s.x, q.z - s.z))); assert.ok(d > 1 && d < 16, `${name}: ${d.toFixed(1)} m from the way`);
     for (let a = 0; a < 6.28; a += 0.5) assert.ok(!house(s.x + Math.cos(a) * 1.2, s.z + Math.sin(a) * 1.2), name);
   }

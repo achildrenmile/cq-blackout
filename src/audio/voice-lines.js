@@ -22,9 +22,10 @@ export const PENDING = [
   'oxygen-urgency-0', 'missing-who-0', 'missing-look-0', 'missing-where-0', 'missing-urgency-0',
   'bus-how-0', 'wait-bus', 'call-bus-1', 'call-bus-3', 
   'call-bus-5', 'call-bus-6', 'farm-where-0', 'farm-cows-0', 'wait-farm', 'call-farm-0', 'call-farm-1', 'call-farm-2', 'call-farm-3', 'call-farm-4', 'call-farm-5',
-  'call-farm-6', 
-  'oxygen-count-0-v1',
-  'oxygen-where-0-v1', 'missing-where-0-v1', 'bus-count-0-v1', 'farm-where-0-v1', 
+  'call-farm-6', 'oxygen-count-0-v1',
+  'oxygen-where-0-v1', 'missing-where-0-v1', 'bus-count-0-v1', 'farm-where-0-v1',
+  // after the review by a radio amateur
+  'placed-2', 'relay-ham', 'station-relais-1-0', 'station-ssb-loop-0', 'station-ssb-loop-1', 'station-qo100-loop-0', 'station-qo100-loop-1', 'leitstelle-3', 'leitstelle-4',
 ];
 
 /** -> [{ id, text, voice, radio }], file: voice/<id>.mp3 */
@@ -64,6 +65,7 @@ export function voiceLines({ DIALOGS, REQUESTS, FIELDS, TALK = {}, DOORS = [], O
   }
   DOORS.forEach((d, i) => { if (d.voice) add(`door-${i}`, d.text, d.voice, false, true); });
   for (const [id, c] of Object.entries(CONTACTS)) c.turns.forEach((t, k) => t.lines.forEach((l, i) => { if (l.voice) add(`station-${id}-${k}-${i}`, l.text, l.voice, true); }));
+  for (const [id, c] of Object.entries(CONTACTS)) c.tune?.loop.forEach((text, i) => add(`station-${id}-loop-${i}`, text, c.turns.flatMap((t) => t.lines).find((l) => l.voice).voice, true));
   for (const l of [...list]) { const s = SWAPS.find((e) => e.from === l.text); if (s) list.push({ ...l, id: `${l.id}-mild`, text: s.to }); } // outside winter
   // The same case with other numbers, and an evening that begins with somebody else (story/draw.js).
   const more = (id, l, text) => { if (!list.some((e) => e.text === text && e.voice === l.voice && e.radio === l.radio)) list.push({ ...l, id, text }); };
@@ -78,4 +80,6 @@ export const PHRASES = [
   'Hier Leitstelle. Senden Sie Ihre Meldung, kommen.',
   'Da fehlt uns noch etwas.',
   'Das ist uns noch nicht klar, bitte prüfen Sie es.',
+  'Wir hören Sie gut, kommen.',
+  'Wir hören Sie nur schwach, kommen.',
 ];

@@ -4,7 +4,7 @@ import { CALLS as C, phonetic } from '../radio/callsigns.js';
 // A contact is a short exchange as it is usual for its mode: turns with lines from the air (voice: who speaks, without: only read; signal: what the receiver
 // plays; morse: exactly what is keyed) and with what the player may answer. An option with `wrong` gets this friendly correction, the other one goes on. quiet: nobody has answered yet.
 // screen: what appears letter by letter on the screen of the desk (Morse shows `morse`; veiled: only dots and dashes). image: a picture that builds up line by line.
-// tune: first the station has to be found on the band (src/radio/band.js); loop: what it says meanwhile to somebody else, [turn, line] of its own sentences.
+// tune: first the station has to be found on the band (src/radio/band.js); loop: what it says meanwhile to somebody else, by the voice of its answers.
 // The desk belongs to the Leuchtturm, so here the callsign of the Leuchtturm is used, on the handheld the player's own.
 const yes = (label) => ({ id: 'yes', label }), no = (label, wrong) => ({ id: 'no', label, wrong });
 export const GROUPS = [
@@ -17,9 +17,9 @@ export const CONTACTS = {
   relais: {
     label: 'Relais am Berg (FM)', speaker: `Leuchtturm Seewalden, ${C.seewalden}`,
     turns: [
-      { lines: [{ signal: 'voice', text: 'Das Relais am Berg empfängt dich und sendet dich stärker weiter. Es läuft auf Batterie, also fass dich kurz. Gerade ist es still.' }],
+      { lines: [{ signal: 'voice', text: 'Das Relais am Berg empfängt dich und sendet dich stärker weiter. Bis nach Seewalden reicht es, bis zur Leitstelle nicht. Es läuft auf Batterie, also fass dich kurz.' }],
         options: [no('„Hallo, hört mich wer?“', 'So weiß keiner, wer da ruft. Zuerst das andere Rufzeichen, dann deines.'), yes(`„${C.seewalden} von ${C.mitte} über das Relais, kommen.“`)] },
-      { lines: [{ voice: 'seewalden', signal: 'voice', text: `${C.mitte} von ${C.seewalden}. Servus, du kommst mit fünf neun.` }, { voice: 'seewalden', text: 'Bei uns ist alles ruhig, und das Wasser läuft. Wie geht es euch? Kommen.' }],
+      { lines: [{ voice: 'seewalden', signal: 'voice', text: `${C.mitte} von ${C.seewalden}. Servus, du kommst klar über das Relais.` }, { voice: 'seewalden', text: 'Bei uns ist alles ruhig, und das Wasser läuft. Wie geht es euch? Kommen.' }],
         options: [yes(`Kurz warten, dann: „Verstanden, Wasser läuft. Bei uns ist es auch ruhig. 73, ${C.mitte}.“`), no('Gleich antworten, ohne Pause', 'Lass zwischen den Durchgängen eine kleine Pause. Dann kommt auch ein Notruf dazwischen.')] },
       { lines: [{ voice: 'seewalden', signal: 'voice', text: `Wenn ihr was braucht, ruft uns. 73, ${C.seewalden}, Ende.` }, { signal: 'cw', morse: C.relais, text: `Dann morst das Relais noch sein eigenes Rufzeichen: ${C.relais}.` }] },
     ],
@@ -38,21 +38,21 @@ export const CONTACTS = {
   },
   ssb: {
     label: 'Kurzwelle, 80 Meter (SSB)', speaker: `Station in Wien, ${C.wien}`,
-    tune: { band: 'shortwave', loop: [[2, 1], [3, 0]], text: 'Am Gerät klebt ein Zettel: „Wien, um 3,64 MHz“. Dreh am Knopf, bis du die Stimme verstehst.' },
+    tune: { band: 'shortwave', loop: [`Verstanden, bei euch läuft das Wasser noch. Hier ist ${C.wien} in Wien, kommen.`, 'Bei uns sitzt das ganze Haus mit Taschenlampen im Stiegenhaus beisammen. Kommen.'], text: 'Am Gerät klebt ein Zettel: „Wien, um 3,64 MHz“. Dreh am Knopf, bis du die Stimme verstehst.' },
     turns: [
-      { lines: [{ text: `Klar und deutlich! ${C.wien} in Wien. Er spricht gerade mit einer Station, die du selber nicht hörst.` }, { text: 'Auf 80 Metern geht die Welle steil zum Himmel und kommt weit hinter den Bergen wieder herunter. Das klappt nicht jeden Abend, im Winter reißt es oft ab. Was sagst du?' }],
+      { lines: [{ text: `Klar und deutlich! ${C.wien} in Wien. Er spricht gerade mit einer Station, die du selber nicht hörst. Gleich ist die Frequenz frei.` }, { text: 'Auf 80 Metern geht die Welle steil zum Himmel und kommt weit hinter den Bergen wieder herunter. Das klappt nicht jeden Abend, im Winter reißt es oft ab. Was sagst du?' }],
         options: [no('„Leitstelle, bitte kommen.“', 'Das ist Wien, nicht die Leitstelle. Zuerst das Rufzeichen, das du gerade gehört hast.'), yes(`„${C.wien} von ${C.mitte} aus Auenbruck, bitte kommen.“`)] },
       { quiet: true, lines: [{ text: 'Nur Rauschen. Dein Ruf ist untergegangen: Auf Kurzwelle schwankt es ständig.' }],
         options: [yes(`Noch einmal, langsam: „${C.wien} von ${phonetic(C.mitte).replace(/,/g, '')}, bitte kommen.“`), no('Lauter ins Mikrofon rufen', 'Lauter hilft nicht, das verzerrt nur. Langsam sprechen und das Rufzeichen buchstabieren.')] },
       { lines: [{ voice: 'wien', text: `${C.mitte} von ${C.wien} in Wien. Du kommst mit fünf sieben, aber es schwankt.` }, { voice: 'wien', text: 'Bei uns ist es auch finster. Das Netz wird erst wieder aufgebaut, Stück für Stück, und das dauert. Kommen.' }],
-        options: [no('„Und wann ist es bei uns so weit?“', 'Das weiß in Wien auch keiner. Bleib bei dem, was sicher ist.'), yes(`„Verstanden: Bei euch ist es auch finster, das Netz kommt Stück für Stück. Du kommst mit fünf fünf und QRM, also Störungen. 73, ${C.mitte}.“`)] },
+        options: [no('„Und wann ist es bei uns so weit?“', 'Das weiß in Wien auch keiner. Bleib bei dem, was sicher ist.'), yes(`„Verstanden: Bei euch ist es auch finster, das Netz kommt Stück für Stück. Du kommst mit fünf fünf und QSB, also Schwankungen. 73, ${C.mitte}.“`)] },
       { lines: [{ voice: 'wien', text: `73 aus Wien, und haltet durch. ${C.wien}, Ende.` }] },
     ],
     note: 'Auch Wien ist ohne Strom, das Netz wird aufgebaut',
   },
   qo100: {
     label: 'Satellit QO-100', speaker: `Station in Hamburg, ${C.hamburg}`,
-    tune: { band: 'satellite', loop: [[1, 1], [2, 0]], text: 'Der Satellit steht immer am selben Platz über Afrika. Die Schüssel am Dach braucht nur freie Sicht nach Süden. Such die Stimme aus Hamburg.' },
+    tune: { band: 'satellite', loop: [`Danke, ich hab alles aufgeschrieben. Hier ist ${C.hamburg}, kommen.`, 'Die Grüße an deine Schwester geb ich gern weiter. Kommen.'], text: 'Der Satellit steht immer am selben Platz über Afrika. Die Schüssel am Dach braucht nur freie Sicht nach Süden. Such die Stimme aus Hamburg.' },
     turns: [
       { lines: [{ text: `Klar! ${C.hamburg} spricht gerade mit wem anderen. Gleich ist die Frequenz frei.` }, { text: 'Deine eigene Stimme kommt eine Viertelsekunde später zurück. So hörst du, wie laut du bist.' }],
         options: [no('Volle Leistung, sicher ist sicher', 'Nie lauter als die Bake vom Satelliten. Sonst werden alle anderen leiser.'), yes(`Mit wenig Leistung: „${C.hamburg} von ${C.mitte} über QO-100, bitte kommen.“`)] },
@@ -80,7 +80,7 @@ export const CONTACTS = {
     turns: [
       { lines: [{ signal: 'js8', screen: `${C.graz}: HEARTBEAT JN77`, text: 'Der Text kommt langsam, Wort für Wort. Der Laptop liest ihn noch, wenn dein Ohr nur Rauschen hört.' }, { text: 'Graz ist da, und JN77 sagt, wo ungefähr. Was tust du?' }],
         options: [no('Ins Mikrofon sprechen', 'JS8 kennt nur Text. Du tippst, und der Laptop macht Töne daraus.'), yes(`Tippen: „${C.mitte}: ${C.graz} WIE GEHT ES EUCH?“`)] },
-      { lines: [{ signal: 'js8', screen: `${C.graz}: ${C.mitte} SNR -14 KRANKENHAUS HAT NOTSTROM. ALLES LÄUFT.`, text: 'Graz antwortet.' }, { text: 'Minus 14 heißt: Du bist viel leiser als das Rauschen. Und trotzdem ist alles angekommen.' }],
+      { lines: [{ signal: 'js8', screen: `${C.graz}: ${C.mitte} SNR -14 KRANKENHAUS HAT NOTSTROM. ALLES LAEUFT.`, text: 'Graz antwortet.' }, { text: 'Minus 14 heißt: Du bist viel leiser als das Rauschen. Und trotzdem ist alles angekommen.' }],
         options: [yes(`„${C.mitte}: ${C.graz} RR SNR -11 DANKE 73“`), no('Gleich noch einmal fragen', 'Es ist ja alles da. Bestätigen, bedanken, Frequenz freimachen.')] },
       { lines: [{ signal: 'js8', screen: `${C.graz}: ${C.mitte} 73`, text: 'Graz grüßt zurück. Die Frequenz ist wieder frei.' }] },
     ],
@@ -124,7 +124,7 @@ export const CONTACTS = {
   },
 };
 const UMLAUT = { Ä: 'AE', Ö: 'OE', Ü: 'UE', ß: 'SS' };
-/** Capitals as a teleprinter writes them: its five-bit code has no umlauts. (JS8 does have them.) */
+/** Capitals as a teleprinter writes them: its five-bit code has no umlauts. */
 export const teleprint = (text) => text.toUpperCase().replace(/[ÄÖÜß]/g, (c) => UMLAUT[c]);
 /** Weather report in the style of a teleprinter. next: what may follow, as in climate.js. */
 export function forecast({ label, temperature, next }) {

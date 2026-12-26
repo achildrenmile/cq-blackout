@@ -69,6 +69,11 @@ test('silent in dialogs, when switched off, and new again after a reset', () => 
   h.enabled = false; assert.deepEqual(run(h, 20), []); run(h, 1, { moving: true }); assert.ok(h.learned.walk, 'still learns');
   h.enabled = true; h.reset(); assert.deepEqual(h.learned, {}); assert.deepEqual(run(h, 3), ['walk']);
 });
+test('while Gerti waits for an answer nobody is told to walk on', () => {
+  const by = (id) => HINTS.find((e) => e.id === id), c = { ...base, radio: true, phase: 'idle' };
+  assert.ok(by('onward').when(c)); assert.ok(!by('onward').when({ ...c, reply: true })); assert.ok(!by('device').when({ ...c, canSend: true, quality: 0, modes: 3, needed: false }));
+});
+
 test('covered hints do not count as read', () => {
   const h = createHints({ learned: { talk: 1 } }); run(h, 30, { radio: true, covered: true }); assert.ok(!h.learned.licence);
 });
@@ -88,6 +93,6 @@ test('the line in the radio panel follows what is possible', () => {
 });
 test('help tells licence-free radio and amateur radio apart', () => {
   const names = HELP.map(([n]) => n); assert.ok(names.includes(LICENCE.free.name) && names.includes(LICENCE.ham.name));
-  assert.match(LICENCE.ham.more.join(' '), /nennt jeder sein Rufzeichen, am Anfang und am Ende/); // mandatory on the air, so the game names them too
+  assert.match(LICENCE.ham.more.join(' '), /nennt jeder sein Rufzeichen, am Anfang, am Ende und zwischendurch/); // mandatory on the air, so the game names them too
   assert.ok(!LICENCE.free.devices.flat().join().includes('70 cm'));
 });

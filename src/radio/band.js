@@ -7,8 +7,9 @@
 const kHz = 1e3, SAT = 10489e6;
 export const PASS = [300, 2700]; // what the receiver lets through, Hz of sound
 export const CLEAR = 80; // so many Hz off still sounds natural
+/** speech: from here on the first hint (turn right) has done its work */
 export const BANDS = {
-  shortwave: { from: 3500 * kHz, to: 3800 * kHz, start: 3570.5 * kHz, side: -1, target: 'wien', noise: 1, fading: 0.28, statics: true, stations: [
+  shortwave: { from: 3500 * kHz, to: 3800 * kHz, start: 3570.5 * kHz, speech: 3600 * kHz, side: -1, target: 'wien', noise: 1, fading: 0.28, statics: true, stations: [
     { id: 'cw1', kind: 'cw', hz: 3569.9 * kHz, level: 0.55, text: 'CQ CQ CQ TEST K', dit: 0.066 },
     { id: 'cw2', kind: 'cw', hz: 3566.4 * kHz, level: 0.3, text: 'R R TNX UR RST 579 579 BK', dit: 0.05 },
     { id: 'cw3', kind: 'cw', hz: 3561.2 * kHz, level: 0.42, text: 'QRL? QRL?', dit: 0.08 },
@@ -22,7 +23,7 @@ export const BANDS = {
     { id: 'far2', kind: 'voice', hz: 3657.7 * kHz, level: 0.22, clips: ['way-light-0', 'door-5'] },
     { id: 'far3', kind: 'voice', hz: 3713.2 * kHz, level: 0.25, clips: ['door-5', 'way-light-1'] },
   ] },
-  satellite: { from: SAT + 640 * kHz, to: SAT + 860 * kHz, start: SAT + 748.8 * kHz, side: 1, target: 'hamburg', noise: 0.45, fading: 0, statics: false, stations: [
+  satellite: { from: SAT + 640 * kHz, to: SAT + 860 * kHz, start: SAT + 748.8 * kHz, speech: SAT + 760 * kHz, side: 1, target: 'hamburg', noise: 0.45, fading: 0, statics: false, stations: [
     { id: 'beacon', kind: 'psk', hz: SAT + 750 * kHz, level: 0.5, wide: 400, symbol: 1 / 400 },
     { id: 'far1', kind: 'voice', hz: SAT + 703.3 * kHz, level: 0.3, clips: ['way-light-0', 'door-3'] },
     { id: 'far2', kind: 'voice', hz: SAT + 772.6 * kHz, level: 0.28, clips: ['way-radio-0', 'door-5'] },
@@ -90,7 +91,7 @@ export function createTuning(band, { dial = band.start } = {}) {
     get hint() {
       if (clear || helper) return null; const off = t.off, s = t.seconds, to = want > t.dial ? 'right' : 'left';
       if (Math.abs(off) < 1600 && near > 7) return Math.abs(off) <= CLEAR ? null : [off > 0 ? 'high' : 'low', band.side];
-      if (s < 14) return ['begin']; if (s > 48) return ['mark']; if (Math.abs(off) > 9000) return ['far', to]; return ['look'];
+      if (s < 14 && t.dial < band.speech) return ['begin']; if (s > 48) return ['mark']; if (Math.abs(off) > 9000) return ['far', to]; return ['look'];
     },
     get marked() { return t.seconds > 48; }, get offer() { return t.seconds > 30 && !helper && !clear; },
   };

@@ -81,7 +81,7 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
       await say(line, 0); if (!on()) return; await pause(0.1); if (!on()) return;
     },
     async nurse(on, line) { // the nurse from the care home, and a fire fighter who has filled the canisters
-      near(); cut('blankets'); jakob(); act('g0', { role: 'patrol', model: 'woman1', look: { face: 4, vest: 0x4a9fc4 } }, w([-7.3, 11.1]), w([-6.1, 10.3]), { action: 'idle', pose: 'cup' });
+      near(); cut('blankets'); jakob(); act('g0', { role: 'patrol', model: 'woman2', look: { face: 4, vest: 0x4a9fc4 } }, w([-7.3, 11.1]), w([-6.1, 10.3]), { action: 'idle', pose: 'cup' });
       act('fire', { role: 'firefighter', load: 'can' }, w([-3.2, 8.9]), w([-9, 6.5]), { action: 'carry', to: w([-6.1, 8.0]) }); gear(); crew([w([-1.7, 9.6]), w([-9, 6.5]), { action: 'carry', load: 'can', to: w([-4.7, 8.7]) }]);
       await say(line, 0); if (!on()) return; await pause(0.1);
     },

@@ -67,7 +67,7 @@ export function createUI(bus, options = {}) {
   const minimap = createMinimap({ open: () => toggle('map'), path: options.path });
 
   // ---- radio ------------------------------------------------------------
-  const modeBtn = (mode, label, sub) => h('button', { type: 'button', 'data-mode': mode, onclick: (e) => { e.currentTarget.blur(); bus.emit('radio:mode', { mode }); } }, h('span', {}, HANDHELD[mode].device !== 'ham' && icon(HANDHELD[mode].device), label), h('small', {}, sub));
+  const modeBtn = (mode, label, sub) => h('button', { type: 'button', 'data-mode': mode, onclick: (e) => { e.currentTarget.blur(); bus.emit('radio:mode', { mode }); } }, h('span', {}, label), h('small', {}, sub));
   // Two worlds: radio for everybody, and amateur radio. Without the exam the second one is there to see, but greyed out, and says why.
   const locked = h('button', { type: 'button', class: 'locked', hidden: true, 'aria-label': GROUPS.ham.why, onclick: (e) => { e.currentTarget.blur(); needExam(); } }, h('span', {}, icon('lock'), GROUPS.ham.modes.map((m) => HANDHELD[m].label).join(', ')), h('small', {}, 'für dich gesperrt'));
   const needExam = () => { bus.emit('radio:denied', {}); if (!hints.enabled) toast(GROUPS.ham.why); }; // the hint says it, without hints a toast does
@@ -128,7 +128,7 @@ export function createUI(bus, options = {}) {
   /** Name and picture of the device in the hand. The PMR set stays switched on at the belt, that is how Gerti is heard. */
   function showDevice(r) {
     const id = HANDHELD[r.mode]?.device ?? 'pmr'; if (id === device) return; device = id;
-    radio.dataset.device = id; devIcon.replaceChildren(icon(id)); batteryOf.replaceChildren(icon(id)); devName.textContent = KIT[id].short; const ear = id === 'pmr' ? '' : 'PMR hört mit';
+    radio.dataset.device = id; devIcon.replaceChildren(icon(id)); batteryOf.replaceChildren(icon(id)); devName.textContent = KIT[id].short; const ear = id === 'pmr' ? '' : 'Gerti am PMR';
     const call = id === 'ham' && h('span', { class: 'call' }, OWN_CALL.text ?? OWN_CALL.none); // amateur radio: never without the own callsign
     devNote.replaceChildren(...[call, ear || 'Funkbrücke 7'].filter(Boolean)); devLine.replaceChildren(...[call ? GROUPS.ham.label : KIT[id].short, call && call.cloneNode(true), ear].filter(Boolean).flatMap((e, i) => (i ? [' · ', e] : [e])));
   }
@@ -142,7 +142,7 @@ export function createUI(bus, options = {}) {
     const lit = Math.round(q * 10);
     bars.forEach((b, i) => b.classList.toggle('on', i < lit));
     meterText.textContent = q < 0.2 ? 'kein Weg zur Leitstelle' : `Leitstelle: ${q < 0.45 ? 'schwach' : q < 0.7 ? 'brauchbar' : 'gut'}`;
-    radioText.textContent = r.text || 'Bereit.'; radioText.dataset.from = r.mode !== 'mesh' || !r.text ? '' : /^Leitstelle:/.test(r.text) ? 'them' : /^(An Leitstelle|Du )/.test(r.text) ? 'me' : '';
+    radioText.textContent = r.text || 'Bereit.'; radioText.dataset.from = r.mode !== 'mesh' || !r.text ? '' : /^Leitstelle:|schreibt: „/.test(r.text) ? 'them' : /^(An Leitstelle|Du )/.test(r.text) ? 'me' : '';
     radio.classList.toggle('busy', !!r.busy);
 
     const open = (r.messages ?? []).filter((m) => m.status === 'ready');
@@ -503,19 +503,20 @@ export function createUI(bus, options = {}) {
 
   // ---- toasts, objective, status ------------------------------------------
   // One message at a time. What answers a key comes at once and takes the place of the one before; what can wait (weather, a greeting) comes when nobody speaks and nothing is looked for.
-  let later = [];
-  const note = () => aside.nextElementSibling, quietNow = () => aside.hidden && seek.hidden && !note() && !blocked() && !(st.devTouch && !prompt.hidden);
+  let later = []; const waits = new WeakMap();
+  const note = () => aside.nextElementSibling, quietNow = () => st.radio?.phase !== 'readback' && aside.hidden && seek.hidden && !note() && !blocked() && !(st.devTouch && !prompt.hidden);
   const twice = () => aside.classList.toggle('twice', !seek.hidden && asideName.textContent === seekName.textContent); // the panel already shows what he says
   /** Something more important begins: what can wait comes back later. */
-  function putOff() { const t = note(); if (t?.dataset.wait) { later.unshift({ text: t.textContent, until: performance.now() + 14000 }); t.remove(); } }
-  function toast(text, wait) {
-    if (wait && !quietNow()) { later.push({ text, until: performance.now() + 14000 }); return; }
+  function putOff() { const t = note(), e = waits.get(t); if (e) { if (e.left-- > 0) later.unshift(e); t.remove(); } }
+  /** wait: it can wait, for 14 s at most and once more after an interruption. when: only while this is true. e: an entry of `later`. */
+  function toast(text, wait, when, e = wait && { text, when, until: performance.now() + 14000, left: 1 }) {
+    if (e && !quietNow()) { later.push(e); return; }
     while (note()) note().remove();
-    const t = h('p', { class: 'toast', ...(wait ? { 'data-wait': '1' } : {}) }, text);
+    const t = h('p', { class: 'toast' }, text); if (e) waits.set(t, e);
     toasts.append(t);
     setTimeout(() => t.remove(), 4200);
   }
-  function nextToast() { later = later.filter((l) => l.until > performance.now()); if (later.length && quietNow()) toast(later.shift().text, true); }
+  function nextToast() { later = later.filter((l) => l.until > performance.now() && (l.when?.() ?? true)); if (later.length && quietNow()) { const e = later.shift(); toast(e.text, true, e.when, e); } }
   function setBattery(v) {
     batteryText.textContent = `${Math.round(v)} %`; battery.title = `Akku ${KIT[device ?? 'pmr'].short}`; battery.setAttribute('aria-label', `${battery.title}: ${Math.round(v)} %`);
     batteryFill.style.width = `${Math.max(0, Math.min(100, v))}%`;
@@ -527,7 +528,7 @@ export function createUI(bus, options = {}) {
     objWay.hidden = !t || !p;
     skipBtn.hidden = !st.way?.skip;
     if (!t || !p) return;
-    const { turn, text } = wayWords(p, t, st.way), deg = Math.round(((turn - (p.heading ?? 0)) * 180) / Math.PI); // the arrow follows the walkable way, the words name the target
+    const { turn, text } = wayWords(p, t, st.way, !prompt.hidden && !t.through), deg = Math.round(((turn - (p.heading ?? 0)) * 180) / Math.PI); // the arrow follows the walkable way, the words name the target
     const key = `${text}${deg}`;
     if (key === wayKey) return;
     wayKey = key;
@@ -689,7 +690,7 @@ export function createUI(bus, options = {}) {
     logEmpty.hidden = true;
     logList.append(h('li', {}, h('time', {}, e.time), h('div', {}, h('b', {}, `${e.from} an ${e.to}`), h('p', {}, e.text)), h('span', { class: 'state' }, e.status)));
   });
-  on('toast', (t) => toast(t.text, t.wait));
+  on('toast', (t) => toast(t.text, t.wait, t.when));
   on('aside', (a) => { aside.hidden = !a.text; if (!a.text) return; asideName.textContent = a.speaker ?? ''; asideText.textContent = a.text; aside.classList.toggle('told', !a.speaker); heard.hidden = !a.signal; twice(); putOff(); });
   on('aside:signal', ({ quality }) => { [...heard.children].forEach((b, i) => b.classList.toggle('on', i < Math.max(1, Math.round(quality * 5)))); });
   on('seek', (d) => {
