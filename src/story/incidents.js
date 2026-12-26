@@ -15,12 +15,12 @@ const FIRST = [45, 90], GAP = [75, 140], STATES = ['request', 'climb', 'place', 
 
 /**
  * world(): { outdoors, onHill, wayAhead, powered, fromHouse, busy }  where the player is; busy = a dialog is open
- * act: { weather(spec, seconds), branch() -> placed?, outage(), say(text) }
+ * act: { weather(spec, seconds), branch() -> placed?, ahead() -> the branch still lies ahead, outage(), say(text, when) }
  */
 export function createIncidents({ world, act, random = Math.random }) {
   const between = ([a, b]) => a + (b - a) * random(), fits = (i) => !i.story && i.seasons.includes(climate.season) && (!i.air || climate.weather === LIVE || i.fixed.includes(climate.weather));
   let left = between(FIRST), used = [], spell = null, next = null;
-  function strike(id) { const i = INCIDENTS[id]; if (i.air) { const time = between(i.time); spell = { id, left: time }; act.weather(i, time); } act.say(world().onHill && i.hill ? i.hill : i.start); }
+  function strike(id) { const i = INCIDENTS[id]; if (i.air) { const time = between(i.time); spell = { id, left: time }; act.weather(i, time); } act.say(world().onHill && i.hill ? i.hill : i.start, id === 'branch' ? act.ahead : undefined); }
   function begin(id) {
     const i = INCIDENTS[id], w = world(); if (!i || (i.when && !i.when(w))) return false;
     if (id === 'branch' && !act.branch()) return false; if (id === 'outage') act.outage();

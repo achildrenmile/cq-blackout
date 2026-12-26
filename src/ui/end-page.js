@@ -34,12 +34,13 @@ export function endPage(summary, next, act) {
       h('div', { class: 'ways' },
         act.teaser,
         h('h3', {}, 'Und noch einmal, aber anders'),
-        way('Andere Jahreszeit', `Weiter im ${SEASONS[next.season].label}`, () => act.season(next.season), 'primary'),
+        way('Noch einmal, andere Notfälle', 'Neue Leute, neue Meldungen', act.again, 'primary'),
+        way('Andere Jahreszeit', `Weiter im ${SEASONS[next.season].label}`, () => act.season(next.season)),
         ham ? way('Ohne Prüfung spielen', 'Vom Leuchtturm aus geht es nur mit dem Node', () => act.operator('free')) : way('Mit Amateurfunkprüfung spielen', 'Kurzwelle, Satellit und Morsen', () => act.operator('ham')),
         next.untried.length > 0 && h('div', { class: 'untried' }, h('h3', {}, 'Das kennst du noch nicht'), h('dl', {}, next.untried.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]))),
         act.collection && h('p', { class: 'small' }, h('button', { type: 'button', class: 'link', onclick: act.collection }, TEXT.collectionOpen)),
         h('div', { class: 'untried' }, h('h3', {}, 'Selber funken'), h('ul', { class: 'learned' }, HOBBY.map((l) => h('li', {}, l)))),
-        h('p', { class: 'small' }, h('button', { type: 'button', class: 'link', onclick: act.again }, 'Noch einmal, andere Notfälle'), h('button', { type: 'button', class: 'link', onclick: act.credits }, 'Quellen und Hinweise')))),
+        h('p', { class: 'small' }, h('button', { type: 'button', class: 'link', onclick: act.credits }, 'Quellen und Hinweise')))),
     h('footer', {}, h('p', {}, 'Beta: Was war gut, was hakt? ', h('a', { href: ISSUES, target: '_blank', rel: 'noopener' }, 'Schreib es uns')), h('p', {}, 'Im echten Notfall: 112 anrufen. Geht kein Telefon: zur Anlaufstelle deiner Gemeinde, zur Feuerwehr oder zur Polizei.')),
   ];
 }

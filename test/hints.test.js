@@ -69,6 +69,11 @@ test('silent in dialogs, when switched off, and new again after a reset', () => 
   h.enabled = false; assert.deepEqual(run(h, 20), []); run(h, 1, { moving: true }); assert.ok(h.learned.walk, 'still learns');
   h.enabled = true; h.reset(); assert.deepEqual(h.learned, {}); assert.deepEqual(run(h, 3), ['walk']);
 });
+test('while Gerti waits for an answer nobody is told to walk on', () => {
+  const by = (id) => HINTS.find((e) => e.id === id), c = { ...base, radio: true, phase: 'idle' };
+  assert.ok(by('onward').when(c)); assert.ok(!by('onward').when({ ...c, reply: true })); assert.ok(!by('device').when({ ...c, canSend: true, quality: 0, modes: 3, needed: false }));
+});
+
 test('covered hints do not count as read', () => {
   const h = createHints({ learned: { talk: 1 } }); run(h, 30, { radio: true, covered: true }); assert.ok(!h.learned.licence);
 });

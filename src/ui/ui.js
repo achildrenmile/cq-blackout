@@ -503,19 +503,20 @@ export function createUI(bus, options = {}) {
 
   // ---- toasts, objective, status ------------------------------------------
   // One message at a time. What answers a key comes at once and takes the place of the one before; what can wait (weather, a greeting) comes when nobody speaks and nothing is looked for.
-  let later = [];
-  const note = () => aside.nextElementSibling, quietNow = () => aside.hidden && seek.hidden && !note() && !blocked() && !(st.devTouch && !prompt.hidden);
+  let later = []; const waits = new WeakMap();
+  const note = () => aside.nextElementSibling, quietNow = () => st.radio?.phase !== 'readback' && aside.hidden && seek.hidden && !note() && !blocked() && !(st.devTouch && !prompt.hidden);
   const twice = () => aside.classList.toggle('twice', !seek.hidden && asideName.textContent === seekName.textContent); // the panel already shows what he says
   /** Something more important begins: what can wait comes back later. */
-  function putOff() { const t = note(); if (t?.dataset.wait) { later.unshift({ text: t.textContent, until: performance.now() + 14000 }); t.remove(); } }
-  function toast(text, wait) {
-    if (wait && !quietNow()) { later.push({ text, until: performance.now() + 14000 }); return; }
+  function putOff() { const t = note(), e = waits.get(t); if (e) { if (e.left-- > 0) later.unshift(e); t.remove(); } }
+  /** wait: it can wait, for 14 s at most and once more after an interruption. when: only while this is true. e: an entry of `later`. */
+  function toast(text, wait, when, e = wait && { text, when, until: performance.now() + 14000, left: 1 }) {
+    if (e && !quietNow()) { later.push(e); return; }
     while (note()) note().remove();
-    const t = h('p', { class: 'toast', ...(wait ? { 'data-wait': '1' } : {}) }, text);
+    const t = h('p', { class: 'toast' }, text); if (e) waits.set(t, e);
     toasts.append(t);
     setTimeout(() => t.remove(), 4200);
   }
-  function nextToast() { later = later.filter((l) => l.until > performance.now()); if (later.length && quietNow()) toast(later.shift().text, true); }
+  function nextToast() { later = later.filter((l) => l.until > performance.now() && (l.when?.() ?? true)); if (later.length && quietNow()) { const e = later.shift(); toast(e.text, true, e.when, e); } }
   function setBattery(v) {
     batteryText.textContent = `${Math.round(v)} %`; battery.title = `Akku ${KIT[device ?? 'pmr'].short}`; battery.setAttribute('aria-label', `${battery.title}: ${Math.round(v)} %`);
     batteryFill.style.width = `${Math.max(0, Math.min(100, v))}%`;
@@ -527,7 +528,7 @@ export function createUI(bus, options = {}) {
     objWay.hidden = !t || !p;
     skipBtn.hidden = !st.way?.skip;
     if (!t || !p) return;
-    const { turn, text } = wayWords(p, t, st.way), deg = Math.round(((turn - (p.heading ?? 0)) * 180) / Math.PI); // the arrow follows the walkable way, the words name the target
+    const { turn, text } = wayWords(p, t, st.way, !prompt.hidden), deg = Math.round(((turn - (p.heading ?? 0)) * 180) / Math.PI); // the arrow follows the walkable way, the words name the target
     const key = `${text}${deg}`;
     if (key === wayKey) return;
     wayKey = key;
@@ -689,7 +690,7 @@ export function createUI(bus, options = {}) {
     logEmpty.hidden = true;
     logList.append(h('li', {}, h('time', {}, e.time), h('div', {}, h('b', {}, `${e.from} an ${e.to}`), h('p', {}, e.text)), h('span', { class: 'state' }, e.status)));
   });
-  on('toast', (t) => toast(t.text, t.wait));
+  on('toast', (t) => toast(t.text, t.wait, t.when));
   on('aside', (a) => { aside.hidden = !a.text; if (!a.text) return; asideName.textContent = a.speaker ?? ''; asideText.textContent = a.text; aside.classList.toggle('told', !a.speaker); heard.hidden = !a.signal; twice(); putOff(); });
   on('aside:signal', ({ quality }) => { [...heard.children].forEach((b, i) => b.classList.toggle('on', i < Math.max(1, Math.round(quality * 5)))); });
   on('seek', (d) => {

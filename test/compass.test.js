@@ -20,6 +20,7 @@ test('indoors, with the target right outside: no zero metres', () => {
 });
 test('near the target you are there, and without a way there is no wrong number', () => {
   assert.equal(wayWords(yard, { x: yard.x + 3, z: yard.z, label: 'Frau Moser' }, { x: yard.x + 3, z: yard.z, length: 3 }).text, 'Frau Moser, du bist da');
+  assert.equal(wayWords(yard, { x: yard.x + 3, z: yard.z, label: 'Aggregat' }, { x: yard.x + 3, z: yard.z, length: 3 }, false).text, 'Aggregat, gleich da', 'only where something can be done');
   assert.equal(wayWords(yard, hill, null).text, 'Nord, Föhrenkogel');
 });
 test('all eight directions', () => {
