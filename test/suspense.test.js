@@ -97,7 +97,7 @@ test('from the hill the first message goes out by voice and is read back, in eve
     g.pick('here'); assert.equal(g.day.state, 'send2'); assert.match(g.last('objective').text, /^Ruf die Leitstelle: /); g.wait(30); assert.equal(g.dialog, null, 'Jakob waits until the first call is over');
     g.bus.emit('radio:send', {}); g.wait(5); g.bus.emit('radio:send', {}); g.wait(3); assert.equal(g.radio.phase, 'readback'); assert.ok(g.radio.readback.some((r) => r.sent !== r.heard), first);
     g.bus.emit('radio:readback', { ok: false }); g.wait(3); g.bus.emit('radio:readback', { ok: true }); g.wait(3); assert.equal(g.count('help:dispatched'), 1); assert.equal(g.day.state, 'dispatch');
-    g.until(() => g.day.snapshot().pick); g.bus.emit('radio:mode', { mode: 'pmr' }); assert.match(g.last('objective').text, /^Ruf die Leitstelle: /); g.pos = { ...HOME }; g.wait(1); assert.match(g.last('objective').text, /^Nimm das Mesh-Gerät/);
+    g.until(() => g.day.snapshot().pick); g.bus.emit('radio:mode', { mode: 'pmr' }); g.pos = { ...HOME }; g.wait(1); assert.match(g.last('objective').text, /^Nimm das Mesh-Gerät/);
   }
   const h = game(); h.path = () => ({ ok: !!h.node, weakest: { quality: h.node ? 0.9 : 0 } }); h.day.start(); h.until(() => h.day.state === 'climb'); h.pos = { ...HILL }; h.until(() => h.dialog?.choices.some((c) => c.id === 'back')); h.pick('back'); h.path = (m) => ({ ok: m === 'mesh', weakest: { quality: 0.9 } }); h.pos = { ...HOME }; h.wait(1); assert.equal(h.day.state, 'send2'); assert.match(h.last('objective').text, /^Nimm das Mesh-Gerät/);
 });

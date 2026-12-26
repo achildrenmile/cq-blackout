@@ -528,7 +528,7 @@ export function createUI(bus, options = {}) {
     objWay.hidden = !t || !p;
     skipBtn.hidden = !st.way?.skip;
     if (!t || !p) return;
-    const { turn, text } = wayWords(p, t, st.way, !prompt.hidden), deg = Math.round(((turn - (p.heading ?? 0)) * 180) / Math.PI); // the arrow follows the walkable way, the words name the target
+    const { turn, text } = wayWords(p, t, st.way, !prompt.hidden && !t.through), deg = Math.round(((turn - (p.heading ?? 0)) * 180) / Math.PI); // the arrow follows the walkable way, the words name the target
     const key = `${text}${deg}`;
     if (key === wayKey) return;
     wayKey = key;

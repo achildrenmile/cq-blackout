@@ -134,7 +134,7 @@ export function createDay1(api) {
   let muted = false;
   function objective() {
     muted = onlyMesh();
-    const send = (id) => ({ text: `${muted ? 'Nimm das Mesh-Gerät und sende' : talking() ? 'Ruf die Leitstelle' : 'Sende an die Leitstelle'}: ${script.REQUESTS[id].title}` });
+    const send = (id) => ({ text: `${muted || s.linked && talking() && id === s.cases[1] /* came as a text, and this is what the node is for */ ? 'Nimm das Mesh-Gerät und sende' : talking() ? 'Ruf die Leitstelle' : 'Sende an die Leitstelle'}: ${script.REQUESTS[id].title}` });
     const next = ready()[0];
     const table = {
       intro: () => ({ text: GREETING.goal }),
