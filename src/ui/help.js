@@ -7,7 +7,7 @@ export const LICENCE = {
   ] },
   ham: { name: 'Amateurfunk', about: 'Nur mit Prüfung, Bewilligung und eigenem Rufzeichen. Dafür mehr Leistung, Relais am Berg, Kurzwelle und Satellit.', devices: [
     ['Amateurfunk-Handgerät', '2 m und 70 cm, für Stadt und Umgebung.'], ['Am Funktisch', 'Kurzwelle bis in andere Länder, Funk über einen Satelliten und Morsen.'],
-  ], more: ['Funkamateure reden sonst nur untereinander. Im Notfall dürfen sie auch Meldungen für andere weitergeben.', 'Im Amateurfunk nennt jeder sein Rufzeichen, am Anfang und am Ende. Bei PMR, CB und Mesh gibt es keines. Die Rufzeichen im Spiel sind erfunden.'] },
+  ], more: ['Funkamateure reden sonst nur untereinander. Im Notfall dürfen sie auch Meldungen für andere weitergeben.', 'Im Amateurfunk nennt jeder sein Rufzeichen, am Anfang, am Ende und zwischendurch. Bei PMR, CB und Mesh gibt es keines. Die Rufzeichen im Spiel sind erfunden.'] },
   all: ['Am Funk hört jeder mit. Sag nur, was nötig ist.', 'Feuerwehr, Rettung und Polizei haben ihren eigenen Funk. Der gehört nur ihnen.'],
   hint: {
     free: 'PMR, CB und Mesh sind Jedermannfunk: Die darf jeder benutzen. Amateurfunk geht nur mit Prüfung, Bewilligung und Rufzeichen.',

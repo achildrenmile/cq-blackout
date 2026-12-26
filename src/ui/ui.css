@@ -161,7 +161,7 @@
 .cq-ui .modes .group { position: relative; } .cq-ui .modes .group p { font-size: 12px; line-height: 15px; margin: 0 0 5px; padding-bottom: 2px; white-space: nowrap; color: var(--muted); border-bottom: 2px solid #f0b23c99; } .cq-ui .modes .group[data-group=ham] p { border-color: #7db4ee99; } .cq-ui .modes .group p b { display: block; font-size: 13px; color: var(--text); font-weight: 650; }
 .cq-ui .modes .own { position: absolute; right: 0; top: 0; } .cq-ui .modes .own .icon { width: 17px; height: 17px; }
 .cq-ui .keys-of { display: flex; gap: 5px; } .cq-ui .keys-of button { flex: 1 1 0; min-width: 0; font-size: 15px; } .cq-ui .keys-of span { display: flex; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; } .cq-ui .keys-of .icon { width: 16px; height: 16px; flex: none; stroke-width: 1.8; }
-.cq-ui .modes [data-group=ham] .icon { color: #7db4ee; } .cq-ui .modes [data-group=free] .icon { color: #f0b23c; }
+.cq-ui .modes [data-group=ham] .icon { color: #7db4ee; }
 .cq-ui .modes .locked { color: var(--muted); background: none; border-style: dashed; } .cq-ui .modes .locked .icon { color: inherit; } .cq-ui .modes .locked small { font-size: 12px; }
 .cq-ui .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .cq-ui .pair button { padding: 8px; } @media (max-height: 480px) { .cq-ui .pair { display: contents; } }
 .cq-ui .segment small { display: block; font-size: 12px; font-weight: 400; line-height: 1.25; color: var(--muted); }
@@ -177,7 +177,8 @@
 .cq-ui .readback th { font-weight: 500; color: var(--muted); font-size: 14px; }
 .cq-ui .readback thead th:first-child { width: 24%; }
 .cq-ui .readback .hint td { color: var(--accent); font-weight: 650; }
-.cq-ui .radio.reading .modes { display: none; }
+.cq-ui .radio.reading :is(.modes, .ears) { display: none; } .cq-ui .reading .radio-text { min-height: 0; }
+.cq-ui .reading .answer { position: sticky; bottom: 0; padding: 6px 0 2px; margin-top: 4px; background: var(--panel); }
 .cq-ui .answer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .cq-ui .answer button { padding: 8px; line-height: 1.2; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .cq-ui .ptt { flex: none; min-height: 68px !important; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--accent) !important; border-color: var(--accent) !important; color: var(--on-accent) !important; touch-action: none !important; }
@@ -390,7 +391,7 @@
   .cq-ui .ptt { min-height: 50px !important; }
   .cq-ui.radio-open :is(.action, .prompt) { display: none !important; }
   .cq-ui.radio-open .toasts { left: calc((100% - 340px) / 2); width: calc(100% - 380px); }
-  .cq-ui .radio.reading { width: 440px; }
+  .cq-ui .radio.reading { width: 440px; } .cq-ui.radio-open:has(.radio.reading) .toasts { left: calc((100% - 440px) / 2); width: calc(100% - 480px); }
   .cq-ui .reading .meter { display: none; }
   .cq-ui .reading .display { padding: 5px 12px; min-height: 40px; display: grid; align-items: center; }
   .cq-ui .reading .radio-text { margin: 0; }

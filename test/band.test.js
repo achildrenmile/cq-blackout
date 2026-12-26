@@ -54,7 +54,9 @@ test('trace of a recording: a tone lands in its cell', () => { const rate = 2400
 
 test('timetable of a station', () => { const tr = { at: 1000, loop: true, seconds: 10, parts: [{ at: 1, seconds: 3 }] }; assert.equal(playing(tr, 1500), null); assert.ok(playing(tr, 3000)); assert.ok(playing(tr, 13000)); assert.equal(playing({ ...tr, until: 12000 }, 13000), null); });
 
-test('what a tuned contact sends meanwhile are its own recorded sentences', () => { for (const c of Object.values(CONTACTS)) if (c.tune) { assert.ok(BANDS[c.tune.band]); for (const [k, i] of c.tune.loop) assert.ok(c.turns[k].lines[i].voice); } });
+test('what a tuned contact says to somebody else is not what the player hears later, and gives the callsign', () => { for (const c of Object.values(CONTACTS)) if (c.tune) { assert.ok(BANDS[c.tune.band]); const later = c.turns.flatMap((t) => t.lines.map((l) => l.text)); assert.ok(c.tune.loop.some((t) => /OE0[A-Z]{3}/.test(t))); for (const t of c.tune.loop) assert.ok(!later.includes(t), t); } });
+
+test('among the voices nobody says that this is where Morse is', () => { const t = createTuning(BANDS.shortwave, { dial: 3637000 }); t.update(0.1); assert.deepEqual(t.hint, ['look']); });
 
 // ---- modes ----
 test('RTTY can be read back from its tones', () => {
