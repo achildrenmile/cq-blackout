@@ -42,7 +42,7 @@ test('women also sound like women over the radio, not only by their pitch', () =
   for (const l of lines.filter((e) => !e.pending)) {
     const { timbre, low, pitch } = manifest[l.id], woman = GENDER[l.voice] === 'f'; assert.ok(timbre, `${l.id} is not measured: run tools/voice/timbre.py`);
     if (!DARK.includes(l.voice)) assert.ok((woman ? timbre.woman : -timbre.woman) >= 0.3, `${l.id}: ${l.voice} (${GENDER[l.voice]}) has a timbre of ${timbre.woman}, -1 is like the men, 1 like the women`);
-    if (woman) assert.ok(low <= 0.08, `${l.id}: ${Math.round(low * 100)} % of it is creaky or low, median ${pitch} Hz`);
+    if (woman) assert.ok(low <= 0.06, `${l.id}: ${Math.round(low * 100)} % of it is creaky or low, median ${pitch} Hz`);
     if ('same' in timbre) assert.ok(timbre.same >= 0.6, `${l.id} does not sound like ${l.voice} any more (${timbre.same})`);
   }
 });

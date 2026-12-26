@@ -5,7 +5,8 @@
  },
  "moser": {
   "text": "Sind Sie vom Funk? Gott sei Dank. Mein Vater braucht sein Insulin, und ich erreiche niemanden.",
-  "made": "Weibliche Stimme. Eine zarte Frau um die 52, deutsche Muttersprachlerin, sehr helle, dünne, weibliche Stimme in hoher Stimmlage. Akzentfreies Hochdeutsch, aufgeregt, voller Sorge, bittend."
+  "made": "Weibliche Stimme. Eine Frau um die 45, deutsche Muttersprachlerin, helle, klare, weiche Frauenstimme in hoher Stimmlage, reiner Klang, ohne Rauheit, ohne Hauch, ohne Knarren. Akzentfreies Hochdeutsch, besorgt und angespannt, aber gefasst, höflich, eindringlich. Klare Aussprache.",
+  "seed": 3
  },
  "mitzi": {
   "text": "Da, nimm. Vorsicht, der ist heiß. Suppe gibt es auch. Ist genug da, der Kessel steht am Gas.",
@@ -21,7 +22,7 @@
  },
  "neighbour1": {
   "text": "Funkbrücke sieben von Funkbrücke eins. Servus, hörst mich? Ich bin die Gerti. Der Strom ist weg, in der ganzen Stadt. Ich bleib am Funk bei dir.",
-  "made": "Weibliche Stimme. Eine Frau um die 45, deutsche Muttersprachlerin, strahlende, klare Frauenstimme in hoher Lage, jugendlich geblieben, mit hörbarem Lächeln. Akzentfreies Hochdeutsch, energisch, warm und zuversichtlich, flott."
+  "made": "Weibliche Stimme. Eine Frau um die 40, deutsche Muttersprachlerin, feminine, helle, melodische Stimme, klar wie eine Radiomoderatorin am Morgen. Akzentfreies Hochdeutsch, fröhlich, zugewandt, voller Energie."
  },
  "air2": {
   "text": "Kerzen? Da hab ich noch eine ganze Schachtel daheim. Wartet kurz, ich komm gleich zu euch hinüber.",

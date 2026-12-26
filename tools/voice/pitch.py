@@ -22,8 +22,8 @@ def pitch(x, rate=16000):
     f = track(x, rate); return round(float(np.median(f))) if len(f) else 0
 
 def low(x, rate=16000):
-    """Share of voiced frames under 150 Hz: in a woman's line these are creaky or dropped parts."""
-    f = track(x, rate); return float((f < 150).mean()) if len(f) else 1.
+    """Share of voiced frames under 135 Hz: in a woman's line these are creaky or dropped parts, an ordinary end of a sentence stays above."""
+    f = track(x, rate); return float((f < 135).mean()) if len(f) else 1.
 
 def of(file):
     """Median pitch and share of low frames of a finished recording."""

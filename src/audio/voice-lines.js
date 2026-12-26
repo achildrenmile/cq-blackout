@@ -13,7 +13,6 @@ const BY_NAME = [['Moser', 'moser'], ['Jakob', 'jakob'], ['Petek', 'petek'], ['W
 const KNOWN_AIR = { seewalden: 1, hochau: 1 }; // the player can meet them at the station too
 /** Written, but not yet recorded: the game shows these sentences and stays silent. Take an id out as soon as its file is there; the test watches both. */
 export const PENDING = [
-  'air-pmr-1-1', 'air-ham-0-0', 
   // the changing cases and the decisions
   'oxygen-0', 'oxygen-1', 'oxygenMore-0', 'chatOxygen-0', 'chatOxygenSoon-0', 'missing-0', 'missing-1', 'missingMore-0',
   'chatMissing-0', 'chatMissingSoon-0', 
@@ -25,7 +24,7 @@ export const PENDING = [
   'bus-count-0', 'bus-how-0', 'wait-bus', 'call-bus-0', 'call-bus-1', 'call-bus-2', 'call-bus-3', 'call-bus-4',
   'call-bus-5', 'call-bus-6', 'farm-where-0', 'farm-cows-0', 'wait-farm', 'call-farm-0', 'call-farm-1', 'call-farm-2', 'call-farm-3', 'call-farm-4', 'call-farm-5',
   'call-farm-6', 'pick-urgent', 'pick-later', 'pick-equal', 'hail-cry-she', 'adviceWhy-1-other', 
-  'placed-2-other', 'insulin-where-0-v1', 'oxygen-count-0-v1',
+  'placed-2-other', 'oxygen-count-0-v1',
   'oxygen-where-0-v1', 'missing-where-0-v1', 'bus-count-0-v1', 'farm-where-0-v1', 
 ];
 

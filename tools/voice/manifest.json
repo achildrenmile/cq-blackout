@@ -20,7 +20,7 @@
   "engine": "qwen",
   "seed": 1,
   "pitch": 222,
-  "low": 0.018,
+  "low": 0.004,
   "timbre": {
    "woman": 0.88,
    "same": 0.72
@@ -61,13 +61,13 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Sind sie vom Funk? Gott sei Dank!",
-  "pitch": 264,
+  "pitch": 211,
+  "low": 0.0,
   "timbre": {
-   "woman": -0.4,
-   "same": 0.82
+   "woman": 0.51,
+   "same": 0.72
   },
-  "low": 0.03
+  "heard": "Sind sie vom Funk? Gott sei Dank."
  },
  "moser-1": {
   "text": "Mein Vater braucht sein Insulin, und ich erreich niemanden.",
@@ -75,13 +75,13 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Mein Vater braucht sein Insulin und ich erreiche niemanden.",
-  "pitch": 267,
+  "pitch": 209,
+  "low": 0.0,
   "timbre": {
-   "woman": -0.58,
-   "same": 0.87
+   "woman": 1.03,
+   "same": 0.86
   },
-  "low": 0.051
+  "heard": "Mein Vater braucht sein Insulin und ich erreiche niemanden."
  },
  "moserMore-0": {
   "text": "Was müssen Sie noch wissen?",
@@ -89,13 +89,13 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Was müssen Sie noch wissen?",
-  "pitch": 246,
+  "pitch": 198,
+  "low": 0.0,
   "timbre": {
-   "woman": -0.32,
-   "same": 0.72
+   "woman": 1.0,
+   "same": 0.62
   },
-  "low": 0.0
+  "heard": "Was müssen Sie noch wissen?"
  },
  "composed-0": {
   "text": "Hast alles aufgeschrieben? Dann ruf die Leitstelle. Dort sitzen heute auch Leute vom Funk, die hören auf allen unseren Geräten mit.",
@@ -160,7 +160,7 @@
   "engine": "qwen",
   "seed": 2,
   "pitch": 225,
-  "low": 0.012,
+  "low": 0.0,
   "timbre": {
    "woman": 0.75,
    "same": 0.74
@@ -174,7 +174,7 @@
   "engine": "qwen",
   "seed": 2,
   "pitch": 219,
-  "low": 0.012,
+  "low": 0.0,
   "timbre": {
    "woman": 0.91,
    "same": 0.73
@@ -233,7 +233,7 @@
   "timbre": {
    "woman": -0.52
   },
-  "low": 0.862
+  "low": 0.734
  },
  "blankets-1": {
   "text": "Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten Decken hierher.",
@@ -242,7 +242,7 @@
   "engine": "pocket",
   "seed": 3,
   "pitch": 110,
-  "low": 1.0,
+  "low": 0.927,
   "timbre": {
    "woman": -0.66
   },
@@ -258,7 +258,7 @@
   "timbre": {
    "woman": -0.66
   },
-  "low": 1.0
+  "low": 0.889
  },
  "placeFail-0": {
   "text": "Der Node läuft, aber er sieht die andere Seite noch nicht.",
@@ -467,7 +467,7 @@
   "timbre": {
    "woman": -1.11
   },
-  "low": 0.983
+  "low": 0.954
  },
  "dispatchInsulin-1": {
   "text": "Er holt Frau Moser beim Leuchtturm ab und fährt mit ihr zum Vater. Bitte sagen Sie es ihr.",
@@ -479,7 +479,7 @@
   "timbre": {
    "woman": -1.08
   },
-  "low": 0.964
+  "low": 0.847
  },
  "dispatchBlankets-0": {
   "text": "Decken sind eingeteilt. Zwanzig Stück gehen mit dem nächsten Fahrzeug zum Leuchtturm Mitte.",
@@ -491,7 +491,7 @@
   "timbre": {
    "woman": -1.17
   },
-  "low": 0.926
+  "low": 0.851
  },
  "dispatchLift-0": {
   "text": "Die Feuerwehr ist zum Sonnwendhof unterwegs.",
@@ -503,7 +503,7 @@
   "timbre": {
    "woman": -0.75
   },
-  "low": 0.908
+  "low": 0.868
  },
  "dispatchLift-1": {
   "text": "Sagen Sie Herrn Petek bitte: am Lift nichts selber versuchen, nur mit den Leuten reden.",
@@ -516,7 +516,7 @@
   "timbre": {
    "woman": -1.17
   },
-  "low": 0.993
+  "low": 0.978
  },
  "beds-0": {
   "text": "Zehn Feldbetten in Hochau, das ist notiert. Die können wir heute noch brauchen. Danke!",
@@ -529,7 +529,7 @@
   "timbre": {
    "woman": -1.04
   },
-  "low": 0.947
+  "low": 0.904
  },
  "lift-0": {
   "text": "Hallo? Hört mich wer? Das ist das Funkgerät von meiner Enkelin.",
@@ -541,7 +541,7 @@
   "timbre": {
    "woman": -0.76
   },
-  "low": 0.793
+  "low": 0.733
  },
  "liftMore-0": {
   "text": "Gott sei Dank, Sie sind noch da! Petek ist mein Name.",
@@ -550,7 +550,7 @@
   "engine": "pocket",
   "seed": 2,
   "pitch": 125,
-  "low": 0.929,
+  "low": 0.659,
   "timbre": {
    "woman": -0.82
   },
@@ -563,7 +563,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 113,
-  "low": 1.0,
+  "low": 0.97,
   "timbre": {
    "woman": -0.87
   },
@@ -580,7 +580,7 @@
   "timbre": {
    "woman": -0.78
   },
-  "low": 0.961
+  "low": 0.82
  },
  "chatMoser-0": {
   "text": "Haben Sie schon was gehört? Ich wart da, ich geh nirgends hin.",
@@ -588,13 +588,13 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "»Haben Sie schon was gehört? Ich warte da. Ich gehe nirgends hin.«",
-  "pitch": 262,
+  "pitch": 271,
+  "low": 0.0,
   "timbre": {
-   "woman": -0.28,
-   "same": 0.84
+   "woman": 0.85,
+   "same": 0.71
   },
-  "low": 0.008
+  "heard": "Haben Sie schon was gehört? Ich warte da, ich geh nirgends hin."
  },
  "chatMoserSoon-0": {
   "text": "Ein Wagen kommt? Ach, da fällt mir ein Stein vom Herzen.",
@@ -602,13 +602,13 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Ein Wagen kommt. Ach, da fällt mir ein Stein vom Herzen.",
-  "pitch": 271,
+  "pitch": 188,
+  "low": 0.01,
   "timbre": {
-   "woman": -0.45,
-   "same": 0.85
+   "woman": 0.72,
+   "same": 0.84
   },
-  "low": 0.017
+  "heard": "Ein Wagen kommt? Ach, da fällt mir ein Stein vom Herzen."
  },
  "dispatchOxygen-0": {
   "text": "Funkbrücke 7, wir haben entschieden: Ein Rettungswagen fährt und bringt den Sauerstoff mit.",
@@ -617,7 +617,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 93,
-  "low": 0.961,
+  "low": 0.914,
   "timbre": {
    "woman": -1.14
   },
@@ -630,7 +630,7 @@
   "engine": "pocket",
   "seed": 3,
   "pitch": 90,
-  "low": 0.979,
+  "low": 0.926,
   "timbre": {
    "woman": -1.04
   },
@@ -643,7 +643,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 90,
-  "low": 0.949,
+  "low": 0.911,
   "timbre": {
    "woman": -0.99
   },
@@ -669,7 +669,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 123,
-  "low": 0.915,
+  "low": 0.765,
   "timbre": {
    "woman": -0.78
   },
@@ -682,7 +682,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 105,
-  "low": 0.91,
+  "low": 0.795,
   "timbre": {
    "woman": -1.2
   },
@@ -695,7 +695,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 131,
-  "low": 0.885,
+  "low": 0.61,
   "timbre": {
    "woman": -0.8
   },
@@ -708,7 +708,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 116,
-  "low": 0.842,
+  "low": 0.747,
   "timbre": {
    "woman": -0.64
   },
@@ -721,7 +721,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 102,
-  "low": 0.993,
+  "low": 0.963,
   "timbre": {
    "woman": -1.11
   },
@@ -734,7 +734,7 @@
   "engine": "pocket",
   "seed": 2,
   "pitch": 97,
-  "low": 0.927,
+  "low": 0.831,
   "timbre": {
    "woman": -1.09
   },
@@ -747,7 +747,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 94,
-  "low": 0.951,
+  "low": 0.896,
   "timbre": {
    "woman": -0.96
   },
@@ -760,7 +760,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 100,
-  "low": 0.971,
+  "low": 0.931,
   "timbre": {
    "woman": -1.15
   },
@@ -773,7 +773,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 101,
-  "low": 0.977,
+  "low": 0.959,
   "timbre": {
    "woman": -1.18
   },
@@ -786,7 +786,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 115,
-  "low": 0.929,
+  "low": 0.83,
   "timbre": {
    "woman": -0.73
   },
@@ -868,27 +868,27 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "pitch": 276,
-  "heard": "Der Wagen ist da. Um das Insulin kümmern sie sich und ich darf gleich mitfahren.",
+  "pitch": 195,
+  "low": 0.05,
   "timbre": {
-   "woman": -0.39,
-   "same": 0.9
+   "woman": 0.9,
+   "same": 0.81
   },
-  "low": 0.006
+  "heard": "Der Wagen ist da. Um das Insulin kümmern sie sich und ich darf gleich mitfahren."
  },
  "arriveInsulin-1": {
   "text": "Der Papa wird schauen. Danke Ihnen. Wirklich.",
   "spoken": "Der Papa wird schauen. Danke Ihnen. Wirklich.",
   "voice": "moser",
   "engine": "qwen",
-  "seed": 1,
-  "heard": "Der Papa wird schauen. Danke Ihnen. Wirklich.",
-  "pitch": 264,
+  "seed": 2,
+  "pitch": 182,
+  "low": 0.0,
   "timbre": {
-   "woman": -0.44,
-   "same": 0.87
+   "woman": 0.69,
+   "same": 0.8
   },
-  "low": 0.058
+  "heard": "Der Papa wird schauen. Danke Ihnen. Wirklich."
  },
  "arriveBlankets-0": {
   "text": "Zwanzig Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut.",
@@ -900,7 +900,7 @@
   "timbre": {
    "woman": -0.59
   },
-  "low": 0.956
+  "low": 0.702
  },
  "arriveLift-0": {
   "text": "Funkbrücke 7, noch was Schönes: Im Sonnwendhof sind alle drei aus dem Lift heraußen.",
@@ -909,7 +909,7 @@
   "engine": "qwen",
   "seed": 1,
   "pitch": 213,
-  "low": 0.012,
+  "low": 0.0,
   "timbre": {
    "woman": 0.78,
    "same": 0.78
@@ -937,7 +937,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 113,
-  "low": 0.946,
+  "low": 0.859,
   "timbre": {
    "woman": -0.82
   },
@@ -950,7 +950,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 119,
-  "low": 0.82,
+  "low": 0.697,
   "timbre": {
    "woman": -0.83
   },
@@ -1019,7 +1019,7 @@
   "engine": "qwen",
   "seed": 1,
   "pitch": 211,
-  "low": 0.023,
+  "low": 0.0,
   "timbre": {
    "woman": 0.65,
    "same": 0.63
@@ -1089,7 +1089,7 @@
   "engine": "qwen",
   "seed": 1,
   "pitch": 232,
-  "low": 0.01,
+  "low": 0.0,
   "timbre": {
    "woman": 0.93,
    "same": 0.6
@@ -1142,27 +1142,29 @@
   "text": "Hallo? Wissen Sie, was los ist? Bei uns ist alles finster.",
   "spoken": "Hallo? Wissen Sie, was los ist? Bei uns ist alles finster.",
   "voice": "neighbour1",
-  "engine": "pocket",
+  "engine": "qwen",
   "seed": 1,
-  "pitch": 182,
-  "heard": "Hallo? Wissen Sie, was los ist? Bei uns ist alles finster.",
+  "pitch": 234,
+  "low": 0.0,
   "timbre": {
-   "woman": 0.5
+   "woman": 0.47,
+   "same": 0.81
   },
-  "low": 0.046
+  "heard": "Hallo? Wissen Sie, was los ist? Bei uns ist alles finster."
  },
  "way-neighbour-1": {
   "text": "Im Leuchtturm? Danke! Dann nehme ich die alte Frau Huber von nebenan gleich mit.",
   "spoken": "Im Leuchtturm? Danke! Dann nehme ich die alte Frau Huber von nebenan gleich mit.",
   "voice": "neighbour1",
-  "engine": "pocket",
+  "engine": "qwen",
   "seed": 1,
-  "pitch": 186,
-  "heard": "Im Leuchtturm? Danke. Dann nehme ich die alte Frau Huber von nebenan gleich mit.",
+  "pitch": 250,
+  "low": 0.0,
   "timbre": {
-   "woman": 0.76
+   "woman": 0.79,
+   "same": 0.66
   },
-  "low": 0.063
+  "heard": "Im Leuchtturm? Danke, dann nehme ich die alte Frau Huber von nebenan gleich mit."
  },
  "way-child-0": {
   "text": "Sie blinkt schon die ganze Zeit in die Nacht hinaus. Und keiner blinkt zurück.",
@@ -1201,7 +1203,7 @@
   "timbre": {
    "woman": -1.2
   },
-  "low": 0.962
+  "low": 0.947
  },
  "way-radio-1": {
   "text": "Hast das gehört? Zwei Batterien, und das alte Radio redet noch. Das Handy ist tot.",
@@ -1214,7 +1216,7 @@
   "timbre": {
    "woman": -0.76
   },
-  "low": 0.99
+  "low": 0.951
  },
  "way-light-0": {
   "text": "Nicht erschrecken, ich bin es nur! Ich suche unsere Katze. Hast du sie vielleicht gesehen?",
@@ -1227,7 +1229,7 @@
   "timbre": {
    "woman": -1.16
   },
-  "low": 0.98
+  "low": 0.961
  },
  "way-light-1": {
   "text": "Da ist sie ja! Du alter Gauner, jetzt gehen wir heim.",
@@ -1240,7 +1242,7 @@
   "timbre": {
    "woman": -0.95
   },
-  "low": 0.98
+  "low": 0.96
  },
  "insulin-who-0": {
   "text": "Für meinen Vater. Karl Moser, achtundsiebzig ist er.",
@@ -1248,13 +1250,13 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "»Für meinen Vater. Karl Moser, 78 ist er.«",
-  "pitch": 254,
+  "pitch": 186,
+  "low": 0.01,
   "timbre": {
-   "woman": -0.39,
-   "same": 0.88
+   "woman": 0.78,
+   "same": 0.8
   },
-  "low": 0.008
+  "heard": "Für meinen Vater, Karl Moser 78, ist er."
  },
  "insulin-who-1": {
   "text": "Er wartet daheim, die Nachbarin sitzt bei ihm.",
@@ -1262,13 +1264,13 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Er wartet daheim, die Nachbarin sitzt bei ihm.",
-  "pitch": 267,
+  "pitch": 188,
+  "low": 0.0,
   "timbre": {
-   "woman": -0.46,
-   "same": 0.83
+   "woman": 0.7,
+   "same": 0.69
   },
-  "low": 0.02
+  "heard": "Er wartet daheim, die Nachbarin sitzt bei ihm."
  },
  "insulin-what-0": {
   "text": "Insulin, eine Packung. Die leere Schachtel hab ich mit, da steht der Name drauf.",
@@ -1276,13 +1278,13 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "pitch": 267,
-  "heard": "Insulin, eine Packung. Die leere Schachtel habe ich mit, da steht der Name drauf.",
+  "pitch": 184,
+  "low": 0.0,
   "timbre": {
-   "woman": -0.41,
-   "same": 0.84
+   "woman": 0.93,
+   "same": 0.85
   },
-  "low": 0.006
+  "heard": "Insulin. Eine Packung. Die leere Schachtel habe ich mit, da steht der Name drauf."
  },
  "insulin-what-1": {
   "text": "Die Apotheke hat zu, und das Telefon geht ja nicht.",
@@ -1290,13 +1292,13 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Die Apotheke hat zu und das Telefon geht ja nicht.",
-  "pitch": 264,
+  "pitch": 198,
+  "low": 0.011,
   "timbre": {
-   "woman": -0.6,
-   "same": 0.85
+   "woman": 0.61,
+   "same": 0.73
   },
-  "low": 0.02
+  "heard": "Die Apotheke hat zu und das Telefon geht ja nicht."
  },
  "insulin-where-0": {
   "text": "Nebelgasse 14, im Erdgeschoß.",
@@ -1304,13 +1306,13 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Nebelgasse 14, im Erdgeschoss.",
-  "pitch": 219,
+  "pitch": 211,
+  "low": 0.031,
   "timbre": {
-   "woman": -0.51,
-   "same": 0.72
+   "woman": 0.66,
+   "same": 0.74
   },
-  "low": 0.037
+  "heard": "Nebelgasse 14 im Erdgeschoss"
  },
  "insulin-where-1": {
   "text": "Den Schlüssel hab ich eingesteckt. Ich fahr mit, wenn mich wer mitnimmt.",
@@ -1318,13 +1320,13 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Den Schlüssel habe ich eingesteckt. Ich fahre mit, wenn mich wer mitnimmt.",
-  "pitch": 250,
+  "pitch": 168,
+  "low": 0.037,
   "timbre": {
-   "woman": -0.4,
-   "same": 0.82
+   "woman": 0.84,
+   "same": 0.83
   },
-  "low": 0.022
+  "heard": "Den Schlüssel hab ich eingesteckt. Ich fahr mit, wenn mich wer mitnimmt."
  },
  "insulin-urgency-0": {
   "text": "Heute Abend noch. Bis morgen warten geht nicht.",
@@ -1332,13 +1334,13 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "heard": "Heute Abend noch. Bis morgen warten geht nicht.",
-  "pitch": 267,
+  "pitch": 211,
+  "low": 0.0,
   "timbre": {
-   "woman": -0.41,
-   "same": 0.83
+   "woman": 0.88,
+   "same": 0.88
   },
-  "low": 0.011
+  "heard": "»Heute Abend noch. Bis morgen warten geht nicht.«"
  },
  "insulin-urgency-1": {
   "text": "Er sagt, es geht schon. Das sagt er immer, auch wenn es nicht geht.",
@@ -1346,13 +1348,13 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "pitch": 291,
-  "heard": "Er sagt, es geht schon. Das sagt er immer, auch wenn es nicht geht.",
+  "pitch": 219,
+  "low": 0.0,
   "timbre": {
-   "woman": -0.41,
-   "same": 0.85
+   "woman": 0.95,
+   "same": 0.82
   },
-  "low": 0.048
+  "heard": "Er sagt, es geht schon. Das sagt er immer, auch wenn es nicht geht."
  },
  "news-insulin": {
   "text": "Der Bub von der Nachbarin ist grad da gewesen. Der Herr Moser ist müde und hat großen Durst. Das muss die Leitstelle wissen. Sobald der Node läuft, geb ich es weiter.",
@@ -1430,7 +1432,7 @@
   "engine": "pocket",
   "seed": 5,
   "pitch": 113,
-  "low": 1.0,
+  "low": 0.932,
   "timbre": {
    "woman": -0.61
   },
@@ -1443,7 +1445,7 @@
   "engine": "pocket",
   "seed": 2,
   "pitch": 119,
-  "low": 0.99,
+  "low": 0.898,
   "timbre": {
    "woman": -0.83
   },
@@ -1456,7 +1458,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 134,
-  "low": 0.84,
+  "low": 0.511,
   "timbre": {
    "woman": -0.87
   },
@@ -1469,7 +1471,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 112,
-  "low": 0.967,
+  "low": 0.891,
   "timbre": {
    "woman": -0.99
   },
@@ -1482,7 +1484,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 119,
-  "low": 0.905,
+  "low": 0.832,
   "timbre": {
    "woman": -0.7
   },
@@ -1495,7 +1497,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 122,
-  "low": 0.734,
+  "low": 0.544,
   "timbre": {
    "woman": -0.59
   },
@@ -1508,7 +1510,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 119,
-  "low": 0.974,
+  "low": 0.774,
   "timbre": {
    "woman": -0.76
   },
@@ -1521,7 +1523,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 111,
-  "low": 0.99,
+  "low": 0.861,
   "timbre": {
    "woman": -0.97
   },
@@ -1534,7 +1536,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 128,
-  "low": 0.81,
+  "low": 0.762,
   "timbre": {
    "woman": -0.81
   },
@@ -1547,7 +1549,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 110,
-  "low": 0.848,
+  "low": 0.797,
   "timbre": {
    "woman": -0.7
   },
@@ -1560,7 +1562,7 @@
   "engine": "pocket",
   "seed": 3,
   "pitch": 125,
-  "low": 0.881,
+  "low": 0.791,
   "timbre": {
    "woman": -0.79
   },
@@ -1573,7 +1575,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 134,
-  "low": 0.838,
+  "low": 0.559,
   "timbre": {
    "woman": -0.84
   },
@@ -1586,7 +1588,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 123,
-  "low": 1.0,
+  "low": 0.795,
   "timbre": {
    "woman": -0.79
   },
@@ -1599,7 +1601,7 @@
   "engine": "pocket",
   "seed": 3,
   "pitch": 125,
-  "low": 0.906,
+  "low": 0.754,
   "timbre": {
    "woman": -0.81
   },
@@ -1612,7 +1614,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 119,
-  "low": 0.907,
+  "low": 0.804,
   "timbre": {
    "woman": -0.66
   },
@@ -1625,7 +1627,7 @@
   "engine": "pocket",
   "seed": 2,
   "pitch": 116,
-  "low": 1.0,
+  "low": 0.905,
   "timbre": {
    "woman": -0.53
   },
@@ -1638,7 +1640,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 122,
-  "low": 0.899,
+  "low": 0.761,
   "timbre": {
    "woman": -0.87
   },
@@ -1651,7 +1653,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 114,
-  "low": 0.935,
+  "low": 0.888,
   "timbre": {
    "woman": -0.74
   },
@@ -1664,7 +1666,7 @@
   "engine": "pocket",
   "seed": 2,
   "pitch": 118,
-  "low": 0.942,
+  "low": 0.803,
   "timbre": {
    "woman": -0.76
   },
@@ -1677,7 +1679,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 120,
-  "low": 0.978,
+  "low": 0.876,
   "timbre": {
    "woman": -0.73
   },
@@ -1718,7 +1720,7 @@
   "engine": "qwen",
   "seed": 1,
   "pitch": 216,
-  "low": 0.021,
+  "low": 0.005,
   "timbre": {
    "woman": 0.68,
    "same": 0.63
@@ -1760,7 +1762,7 @@
   "engine": "qwen",
   "seed": 1,
   "pitch": 271,
-  "low": 0.008,
+  "low": 0.0,
   "timbre": {
    "woman": 0.96,
    "same": 0.68
@@ -1788,7 +1790,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 111,
-  "low": 0.939,
+  "low": 0.844,
   "timbre": {
    "woman": -0.76
   },
@@ -1801,7 +1803,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 113,
-  "low": 0.9,
+  "low": 0.8,
   "timbre": {
    "woman": -0.72
   },
@@ -1819,6 +1821,20 @@
    "woman": 0.51
   },
   "heard": "Habt ihr noch Kerzen da drüben?"
+ },
+ "air-pmr-1-1": {
+  "text": "Eine ganze Schachtel! Ich bring dir welche hinüber.",
+  "spoken": "Eine ganze Schachtel! Ich bring dir welche hinüber.",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 133,
+  "low": 0.533,
+  "timbre": {
+   "woman": -0.46,
+   "same": 0.84
+  },
+  "heard": "Eine ganze Schachtel, ich bring dir welche hinüber."
  },
  "air-cb-0-0": {
   "text": "An alle auf der Straße: In der Raststation gibt es noch heißen Kaffee. Die kochen auf Gas.",
@@ -1840,11 +1856,25 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 137,
-  "low": 0.586,
+  "low": 0.414,
   "timbre": {
    "woman": -0.71
   },
   "heard": "Gut zu wissen. Ich stehe vor dem Tunnel und schlaf heute im Laster."
+ },
+ "air-ham-0-0": {
+  "text": "OE0XHA von OE0XSW. Bei uns ist es auch finster, aber alle sind versorgt. Kommen.",
+  "spoken": "Oscar Echo Null, Ex-Reh, Hotel, Alfa von Oscar Echo Null, Ex-Reh, Sierra, Whiskey. Bei uns ist es auch finster, aber alle sind versorgt. Kommen.",
+  "voice": "seewalden",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 225,
+  "low": 0.008,
+  "timbre": {
+   "woman": 1.15,
+   "same": 0.85
+  },
+  "heard": "Oscar Echo 0, X-Ray, Hotel, Alpha von Oscar Echo 0, X-Ray, Sierra, Whisky. Bei uns ist es auch finster, aber alle sind versorgt. Kommen!"
  },
  "air-ham-0-1": {
   "text": "OE0XSW von OE0XHA. Verstanden, bei uns auch. 73.",
@@ -1866,7 +1896,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 92,
-  "low": 0.906,
+  "low": 0.885,
   "timbre": {
    "woman": -0.85
   },
@@ -1896,7 +1926,7 @@
   "timbre": {
    "woman": -0.76
   },
-  "low": 1.0
+  "low": 0.788
  },
  "leitstelle-ham-2": {
   "text": "Sie kommen mit fünf sieben.",
@@ -1948,7 +1978,7 @@
   "timbre": {
    "woman": -1.03
   },
-  "low": 1.0
+  "low": 0.974
  },
  "leitstelle-1": {
   "text": "Da fehlt uns noch etwas.",
@@ -1972,7 +2002,7 @@
   "timbre": {
    "woman": -0.94
   },
-  "low": 0.911
+  "low": 0.679
  },
  "leitstelle-who": {
   "text": "Wer braucht die Hilfe?",
@@ -1984,7 +2014,7 @@
   "timbre": {
    "woman": -0.76
   },
-  "low": 0.829
+  "low": 0.771
  },
  "leitstelle-what": {
   "text": "Was genau wird gebraucht?",
@@ -1996,7 +2026,7 @@
   "timbre": {
    "woman": -0.7
   },
-  "low": 1.0
+  "low": 0.844
  },
  "leitstelle-where": {
   "text": "Wo genau?",
@@ -2020,7 +2050,7 @@
   "timbre": {
    "woman": -0.57
   },
-  "low": 0.81
+  "low": 0.714
  },
  "leitstelle-urgency": {
   "text": "Wie dringend ist es?",
@@ -2032,7 +2062,7 @@
   "timbre": {
    "woman": -0.94
   },
-  "low": 0.852
+  "low": 0.556
  },
  "jakob-intro-0": {
   "text": "Servus! Ich bin der Jakob. Wer hereinkommt, meldet sich bei mir.",
@@ -2044,7 +2074,7 @@
   "timbre": {
    "woman": -0.77
   },
-  "low": 0.808
+  "low": 0.606
  },
  "jakob-request-0": {
   "text": "Du bist vom Funk? Gut. Die Frau Moser steht draußen vor der Tür und wartet auf dich.",
@@ -2057,7 +2087,7 @@
   "timbre": {
    "woman": -0.77
   },
-  "low": 0.907
+  "low": 0.78
  },
  "jakob-nodeHere-0": {
   "text": "Der Node steht drüben am Funktisch. Nimm ihn nur mit.",
@@ -2070,7 +2100,7 @@
   "timbre": {
    "woman": -0.79
   },
-  "low": 0.987
+  "low": 0.935
  },
  "jakob-nodeTaken-0": {
   "text": "Hast den Node? Dann pass auf dich auf, oben ist es glatt.",
@@ -2083,7 +2113,7 @@
   "timbre": {
    "woman": -0.77
   },
-  "low": 0.829
+  "low": 0.486
  },
  "jakob-climb-0": {
   "text": "Ich schau inzwischen auf die Frau Moser.",
@@ -2095,7 +2125,7 @@
   "timbre": {
    "woman": -0.72
   },
-  "low": 0.63
+  "low": 0.37
  },
  "jakob-dispatch-0": {
   "text": "Ich hab es schon mitbekommen. Die Leitstelle schickt wen, das hilft uns sehr.",
@@ -2108,7 +2138,7 @@
   "timbre": {
    "woman": -0.7
   },
-  "low": 0.955
+  "low": 0.82
  },
  "jakob-arrival-0": {
   "text": "Draußen tut sich was. Schau, der Wagen kommt.",
@@ -2120,7 +2150,7 @@
   "timbre": {
    "woman": -1.01
   },
-  "low": 0.955
+  "low": 0.932
  },
  "jakob-other-0": {
   "text": "Zwölf Leute hab ich schon aufgeschrieben. Und es werden mehr.",
@@ -2133,7 +2163,7 @@
   "timbre": {
    "woman": -0.89
   },
-  "low": 0.941
+  "low": 0.752
  },
  "jakob-other-1": {
   "text": "Tee gibt es links, Betten rechts. Und wer was weiß, sagt es mir.",
@@ -2145,7 +2175,7 @@
   "timbre": {
    "woman": -0.67
   },
-  "low": 1.0
+  "low": 0.987
  },
  "mitzi-tea-0": {
   "text": "Da, nimm. Vorsicht, der ist heiß.",
@@ -2218,14 +2248,15 @@
   "text": "Uns geht es gut, danke! Schau lieber bei der Nachbarin.",
   "spoken": "Uns geht es gut, danke! Schau lieber bei der Nachbarin.",
   "voice": "neighbour1",
-  "engine": "pocket",
+  "engine": "qwen",
   "seed": 1,
-  "pitch": 174,
-  "heard": "Uns geht es gut, danke. Schau lieber bei der Nachbarin.",
+  "pitch": 267,
+  "low": 0.0,
   "timbre": {
-   "woman": 0.81
+   "woman": 0.77,
+   "same": 0.7
   },
-  "low": 0.086
+  "heard": "Uns geht es gut, danke. Schau lieber bei der Nachbarin."
  },
  "door-3": {
   "text": "Wer ist da? … Vom Funk? Gut, dass es euch gibt!",
@@ -2238,7 +2269,7 @@
   "timbre": {
    "woman": -0.51
   },
-  "low": 0.558
+  "low": 0.512
  },
  "door-5": {
   "text": "Wir sitzen alle in der Küche, da ist es warm. Alles in Ordnung!",
@@ -2251,20 +2282,20 @@
   "timbre": {
    "woman": -0.72
   },
-  "low": 0.879
+  "low": 0.864
  },
  "door-6": {
   "text": "Danke fürs Nachschauen! Wir haben genug Decken.",
   "spoken": "Danke fürs Nachschauen! Wir haben genug Decken.",
   "voice": "neighbour4",
   "engine": "pocket",
-  "seed": 1,
-  "pitch": 205,
-  "heard": "Danke fürs Nachschauen, wir haben genug Decken.",
+  "seed": 2,
+  "pitch": 229,
+  "low": 0.011,
   "timbre": {
-   "woman": 0.78
+   "woman": 0.51
   },
-  "low": 0.12
+  "heard": "Danke fürs Nachschauen, wir haben genug Decken."
  },
  "station-relais-1-0": {
   "text": "OE0XLM von OE0XSW. Servus, du kommst mit fünf neun.",
@@ -2278,7 +2309,7 @@
    "woman": 1.22,
    "same": 0.78
   },
-  "low": 0.014
+  "low": 0.005
  },
  "station-relais-1-1": {
   "text": "Bei uns ist alles ruhig, und das Wasser läuft. Wie geht es euch? Kommen.",
@@ -2292,7 +2323,7 @@
    "woman": 1.25,
    "same": 0.89
   },
-  "low": 0.017
+  "low": 0.0
  },
  "station-relais-2-0": {
   "text": "Wenn ihr was braucht, ruft uns. 73, OE0XSW, Ende.",
@@ -2306,7 +2337,7 @@
    "woman": 1.28,
    "same": 0.8
   },
-  "low": 0.023
+  "low": 0.006
  },
  "station-dmr-1-0": {
   "text": "OE0XLM von OE0XHA. Ich höre dich klar.",
@@ -2358,7 +2389,7 @@
   "timbre": {
    "woman": -0.94
   },
-  "low": 0.834
+  "low": 0.68
  },
  "station-ssb-2-1": {
   "text": "Bei uns ist es auch finster. Das Netz wird erst wieder aufgebaut, Stück für Stück, und das dauert. Kommen.",
@@ -2371,7 +2402,7 @@
   "timbre": {
    "woman": -1.14
   },
-  "low": 0.588
+  "low": 0.454
  },
  "station-ssb-3-0": {
   "text": "73 aus Wien, und haltet durch. OE0WMK, Ende.",
@@ -2384,7 +2415,7 @@
   "timbre": {
    "woman": -1.13
   },
-  "low": 0.739
+  "low": 0.555
  },
  "station-qo100-1-0": {
   "text": "OE0XLM von DL/OE0HBK. Ich bin auf Besuch in Hamburg, und hier brennt Licht.",
@@ -2398,7 +2429,7 @@
    "woman": 1.05,
    "same": 0.88
   },
-  "low": 0.009
+  "low": 0.0
  },
  "station-qo100-1-1": {
   "text": "Du kommst mit fünf neun. Soll ich wem was ausrichten? Kommen.",
@@ -2435,7 +2466,7 @@
   "engine": "qwen",
   "seed": 2,
   "pitch": 182,
-  "low": 0.044,
+  "low": 0.0,
   "timbre": {
    "woman": 0.61,
    "same": 0.64
@@ -2449,7 +2480,7 @@
   "engine": "pocket",
   "seed": 3,
   "pitch": 114,
-  "low": 1.0,
+  "low": 0.889,
   "timbre": {
    "woman": -0.75
   },
@@ -2466,7 +2497,7 @@
   "timbre": {
    "woman": -1.26
   },
-  "low": 0.937
+  "low": 0.873
  },
  "liftMore-1-mild": {
   "text": "Bei uns im Sonnwendhof steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen.",
@@ -2475,7 +2506,7 @@
   "engine": "pocket",
   "seed": 2,
   "pitch": 117,
-  "low": 0.994,
+  "low": 0.898,
   "timbre": {
    "woman": -0.94
   },
@@ -2492,7 +2523,7 @@
   "timbre": {
    "woman": -0.58
   },
-  "low": 0.965
+  "low": 0.772
  },
  "insulin-urgency-0-mild": {
   "text": "So schnell wie möglich. Bis morgen warten geht nicht.",
@@ -2500,13 +2531,13 @@
   "voice": "moser",
   "engine": "qwen",
   "seed": 1,
-  "pitch": 258,
-  "heard": "So schnell wie möglich. Bis morgen warten geht nicht.",
+  "pitch": 242,
+  "low": 0.011,
   "timbre": {
-   "woman": -0.3,
-   "same": 0.82
+   "woman": 0.9,
+   "same": 0.8
   },
-  "low": 0.0
+  "heard": "So schnell wie möglich. Bis morgen warten geht nicht."
  },
  "blankets-count-0-mild": {
   "text": "Ah, das hab ich vergessen! Zwanzig Kisten.",
@@ -2515,7 +2546,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 102,
-  "low": 1.0,
+  "low": 0.943,
   "timbre": {
    "woman": -0.67
   },
@@ -2528,7 +2559,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 123,
-  "low": 0.898,
+  "low": 0.806,
   "timbre": {
    "woman": -0.69
   },
@@ -2541,7 +2572,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 140,
-  "low": 0.774,
+  "low": 0.377,
   "timbre": {
    "woman": -0.69
   },
@@ -2558,7 +2589,7 @@
   "timbre": {
    "woman": -0.72
   },
-  "low": 0.901
+  "low": 0.691
  },
  "door-5-mild": {
   "text": "Wir sitzen alle in der Küche und spielen Karten. Alles in Ordnung!",
@@ -2578,13 +2609,13 @@
   "spoken": "Danke fürs Nachschauen! Wir haben genug Wasser.",
   "voice": "neighbour4",
   "engine": "pocket",
-  "seed": 1,
-  "pitch": 205,
-  "heard": "Danke fürs Nachschauen. Wir haben genug Wasser.",
+  "seed": 2,
+  "pitch": 229,
+  "low": 0.022,
   "timbre": {
-   "woman": 0.7
+   "woman": 0.52
   },
-  "low": 0.103
+  "heard": "Danke fürs Nachschauen. Wir haben genug Wasser."
  },
  "blankets-2-other": {
   "text": "Pressiert nicht. Im Lauf der Nacht reicht.",
@@ -2606,7 +2637,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 91,
-  "low": 0.908,
+  "low": 0.874,
   "timbre": {
    "woman": -1.31
   },
@@ -2619,11 +2650,25 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 122,
-  "low": 0.932,
+  "low": 0.737,
   "timbre": {
    "woman": -0.54
   },
   "heard": "15 Decken, ich habe nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut."
+ },
+ "insulin-where-0-v1": {
+  "text": "Nebelgasse 41, im Erdgeschoß.",
+  "spoken": "Nebelgasse 41, im Erdgeschoß.",
+  "voice": "moser",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 183,
+  "low": 0.029,
+  "timbre": {
+   "woman": 0.81,
+   "same": 0.77
+  },
+  "heard": "Nebelgasse 41 im Erdgeschoss."
  },
  "blankets-count-0-v1": {
   "text": "Ah, das hab ich vergessen! Fünfzehn Decken.",
@@ -2632,7 +2677,7 @@
   "engine": "pocket",
   "seed": 5,
   "pitch": 123,
-  "low": 0.892,
+  "low": 0.703,
   "timbre": {
    "woman": -0.38
   },
@@ -2645,7 +2690,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 132,
-  "low": 0.8,
+  "low": 0.579,
   "timbre": {
    "woman": -0.92
   },
@@ -2658,7 +2703,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 110,
-  "low": 0.975,
+  "low": 0.95,
   "timbre": {
    "woman": -0.71
   },
@@ -2671,7 +2716,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 103,
-  "low": 1.0,
+  "low": 0.925,
   "timbre": {
    "woman": -0.85
   },
@@ -2684,7 +2729,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 112,
-  "low": 0.892,
+  "low": 0.819,
   "timbre": {
    "woman": -0.91
   },
@@ -2697,7 +2742,7 @@
   "engine": "pocket",
   "seed": 1,
   "pitch": 139,
-  "low": 0.765,
+  "low": 0.294,
   "timbre": {
    "woman": -0.8
   },
