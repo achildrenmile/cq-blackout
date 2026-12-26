@@ -13,19 +13,9 @@ const BY_NAME = [['Moser', 'moser'], ['Jakob', 'jakob'], ['Petek', 'petek'], ['W
 const KNOWN_AIR = { seewalden: 1, hochau: 1 }; // the player can meet them at the station too
 /** Written, but not yet recorded: the game shows these sentences and stays silent. Take an id out as soon as its file is there; the test watches both. */
 export const PENDING = [
-  // the changing cases and the decisions
-  'oxygen-0', 'oxygen-1', 'oxygenMore-0', 'chatOxygen-0', 'chatOxygenSoon-0', 'missing-0', 'missing-1', 'missingMore-0',
-  'chatMissing-0', 'chatMissingSoon-0', 
-  'bus-0', 'busMore-0', 'busMore-1', 'busMore-2', 'farm-0', 'farmMore-0', 'farmMore-1', 'farmMore-2', 
-  'arriveOxygen-0', 'arriveOxygen-1', 'arriveMissing-0', 'arriveMissing-1', 
-  'oxygen-who-0', 'oxygen-what-0', 'oxygen-count-0', 'oxygen-where-0',
-  'oxygen-urgency-0', 'missing-who-0', 'missing-look-0', 'missing-where-0', 'missing-urgency-0',
-  'bus-how-0', 'wait-bus', 'call-bus-1', 'call-bus-3', 
-  'call-bus-5', 'call-bus-6', 'farm-where-0', 'farm-cows-0', 'wait-farm', 'call-farm-0', 'call-farm-1', 'call-farm-2', 'call-farm-3', 'call-farm-4', 'call-farm-5',
-  'call-farm-6', 'oxygen-count-0-v1',
-  'oxygen-where-0-v1', 'missing-where-0-v1', 'bus-count-0-v1', 'farm-where-0-v1',
-  // after the review by a radio amateur
-  'station-relais-1-0', 
+  // Lackner has no voice yet
+  'farm-0', 'farmMore-0', 'farmMore-1', 'farmMore-2', 'farm-where-0', 'farm-where-0-v1', 'farm-cows-0', 'wait-farm',
+  'call-farm-0', 'call-farm-1', 'call-farm-2', 'call-farm-3', 'call-farm-4', 'call-farm-5', 'call-farm-6',
 ];
 
 /** -> [{ id, text, voice, radio }], file: voice/<id>.mp3 */
