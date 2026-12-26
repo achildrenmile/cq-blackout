@@ -11,7 +11,7 @@ export const MOMENTS = {
   clear: { when: (w) => w.height > 38 && w.signal > 0.9 && !w.meeting, steps: [say(G, 'Da bist du ja, ganz klar! Siehst, je höher du bist, desto weiter kommt der Funk.', 'gerti', { radio: true, signal: true })] },
   neighbour: { at: 'street', near: 26, steps: [
     say('Nachbarin', 'Hallo? Wissen Sie, was los ist? Bei uns ist alles finster.', 'neighbour1', { ask: 'Der Nachbarin antworten' }),
-    { say: { speaker: DU, text: 'Der Strom ist in der ganzen Stadt weg. Im Leuchtturm Mitte gibt es Licht, Tee und Funk.', quiet: true } },
+    { say: { speaker: DU, text: 'Der Strom ist in der ganzen Stadt weg. Im Leuchtturm Mitte gibt es Tee, Wärme und Funk.', quiet: true } },
     say('Nachbarin', 'Im Leuchtturm? Danke! Dann nehme ich die alte Frau Huber von nebenan gleich mit.', 'neighbour1'), act('leave')] },
   child: { at: 'street', near: 28, steps: [
     say('Mutter', 'Sie blinkt schon die ganze Zeit in die Nacht hinaus. Und keiner blinkt zurück.', 'neighbour4', { ask: 'Mit der Lampe zurückblinken' }), act('flash'),
@@ -25,13 +25,14 @@ export const MOMENTS = {
     say('Mann mit Laterne', 'Da ist sie ja! Du alter Gauner, jetzt gehen wir heim.', 'neighbour2'), act('home')] },
   fox: { at: 'wood', near: 24, steps: [act('stare'), tell('Zwei Augen im Dunkeln. Sie schauen dich an.'), { reach: 9, for: 9 }, act('flee'), wait(0.5), tell('Ein Fuchs! Der hat sich mehr erschreckt als du.')] },
 };
+const HOMEWARD = ['return', 'arrival'], left = (street) => of('street').find((id) => !street.includes(id)); // who was not met on the way up waits on the way home
 const of = (at) => Object.keys(MOMENTS).filter((id) => MOMENTS[id].at === at), STREETS = 2, LOST = 28, PATIENCE = 15, AHEAD = 40; // metres and seconds until people give up; so many metres before a meeting nothing else should begin
 
 /** -> { street: [id, id], wood: id }: never the same as in the game before. */
 export function choose(random, last) {
   for (let i = 0; ; i++) {
     const pool = of('street'), street = []; while (street.length < STREETS) street.push(...pool.splice(Math.floor(random() * pool.length), 1));
-    const wood = of('wood')[Math.floor(random() * of('wood').length)], p = { street, wood }; if (i > 20 || JSON.stringify(p) !== JSON.stringify(last)) return p;
+    const wood = of('wood')[Math.floor(random() * of('wood').length)], p = { street, wood, home: left(street) }; if (i > 20 || JSON.stringify(p) !== JSON.stringify(last)) return p;
   }
 }
 
@@ -42,7 +43,7 @@ export function choose(random, last) {
  */
 export function createMoments({ world, spots, stage, asides, random = Math.random, last = () => null, remember = () => {} }) {
   let plan = null, done = new Set(), shown = new Set(), now = null, step = 0, clock = 0, offer = null, answered = false, signed = false, rest = 0, quiet = -1, soon = false;
-  const spotOf = (id) => (plan.wood === id ? spots.wood : spots.street[plan.street.indexOf(id)]), ids = () => ['weak', ...plan.street, plan.wood, 'clear'], far = (w, p) => Math.hypot(w.pos.x - p.x, w.pos.z - p.z);
+  const spotOf = (id) => (plan.wood === id ? spots.wood : plan.home === id ? spots.street[0] : spots.street[plan.street.indexOf(id)]), ids = () => ['weak', ...plan.street, plan.wood, 'clear'], far = (w, p) => Math.hypot(w.pos.x - p.x, w.pos.z - p.z);
   function finish() { if (now) done.add(now); now = null; offer = null; rest = 2.5; }
   function advance() { step++; clock = 0; offer = null; answered = false; quiet = -1; if (step >= MOMENTS[now].steps.length) finish(); else enter(); }
   function enter() {
@@ -67,6 +68,13 @@ export function createMoments({ world, spots, stage, asides, random = Math.rando
     update(dt, state) {
       soon = false;
       if (state === 'place' && now) { const w = world(); if (!w.busy) run(dt, w); return; } // the last one may go on at the top
+      if (plan && HOMEWARD.includes(state) && !done.has(plan.home)) {
+        const w = world(), id = plan.home, d = far(w, spotOf(id)); if (now && now !== id) { asides.clear(); finish(); }
+        if (!shown.has(id) && d < 95) { shown.add(id); stage.show(id, spotOf(id)); } else if (shown.has(id) && d > 110) { shown.delete(id); stage.hide(id); }
+        for (const o of [...shown]) if (o !== id && far(w, spotOf(o)) > 60) { stage.hide(o); shown.delete(o); }
+        if (now) { if (!w.busy) run(dt, w); } else if (!w.busy && !asides.busy && (rest -= dt) <= 0 && d < MOMENTS[id].near && (w.sees?.(spotOf(id)) ?? true)) { now = id; step = clock = 0; answered = false; quiet = -1; enter(); }
+        return;
+      }
       if (state !== 'climb') { if (now) { asides.clear(); finish(); } if (shown.size) { const w = world(); for (const id of [...shown]) if (state === 'request' || far(w, spotOf(id)) > 60) { stage.hide(id); shown.delete(id); } } return; }
       if (!plan) { plan = choose(random, last()); remember(plan); }
       const w = world(); let near = false;
@@ -79,7 +87,7 @@ export function createMoments({ world, spots, stage, asides, random = Math.rando
     snapshot: () => plan && { plan, done: [...done], signed },
     restore(s) {
       const good = Array.isArray(s?.plan?.street) && s.plan.street.length === STREETS && s.plan.street.every((id) => MOMENTS[id]?.at === 'street') && MOMENTS[s.plan.wood]?.at === 'wood';
-      if (!good) return; plan = { street: [...s.plan.street], wood: s.plan.wood }; done = new Set((Array.isArray(s.done) ? s.done : []).filter((id) => MOMENTS[id])); signed = !!s.signed;
+      if (!good) return; plan = { street: [...s.plan.street], wood: s.plan.wood, home: left(s.plan.street) }; done = new Set((Array.isArray(s.done) ? s.done : []).filter((id) => MOMENTS[id])); signed = !!s.signed;
     },
   };
 }
