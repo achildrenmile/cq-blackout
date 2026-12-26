@@ -1,4 +1,5 @@
 // The receiver panel: waterfall, frequency, signal bars and the big knob. What it shows comes from src/radio/band.js; the sound listens to `receiver:dial`.
+import { LANG } from '../core/lang.js';
 import { h } from './dom.js';
 import { DESK } from '../story/desk-text.js';
 import { BANDS, CELL, CELLS, HOP, PASS, createTuning, describe, digits, garble, heardAt, holdHz, knobHz, madeUp, playing, station, wheelHz } from '../radio/band.js';
@@ -47,7 +48,7 @@ export function createReceiver(bus) {
     if (n > 0) for (const [from, count, y] of [[head, ROWS - head, 0], [0, head, ROWS - head]]) if (count) g.drawImage(sheet, a, from, n, count, left + a * scale, top + y * one, n * scale, count * one);
     // frequency scale
     g.fillStyle = '#0c0f10'; g.fillRect(0, 0, W, top); g.font = '600 12px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const every = px * 1000 * 5 < 150 ? 5000 : 2000;
-    for (let f = Math.ceil((tuning.dial - W / 2 / px) / 1000) * 1000; f < tuning.dial + W / 2 / px; f += 1000) { if (f < band.from || f > band.to) continue; const big = f % every === 0; g.fillStyle = big ? '#ece9e1' : '#7d888b'; g.fillRect(x(f) - 0.5, big ? top - 5 : top - 3, 1, big ? 5 : 3); if (big) g.fillText(f > 1e9 ? ((f - 10489e6) / 1e3).toFixed(0) : (f / 1e6).toFixed(3).replace('.', ','), x(f), 8); }
+    for (let f = Math.ceil((tuning.dial - W / 2 / px) / 1000) * 1000; f < tuning.dial + W / 2 / px; f += 1000) { if (f < band.from || f > band.to) continue; const big = f % every === 0; g.fillStyle = big ? '#ece9e1' : '#7d888b'; g.fillRect(x(f) - 0.5, big ? top - 5 : top - 3, 1, big ? 5 : 3); if (big) g.fillText(f > 1e9 ? ((f - 10489e6) / 1e3).toFixed(0) : (f / 1e6).toFixed(3).replace('.', LANG === 'de' ? ',' : '.'), x(f), 8); }
     // the bracket: what is inside it is heard
     const b0 = x(tuning.dial + band.side * PASS[0]), b1 = x(tuning.dial + band.side * PASS[1]), l = Math.min(b0, b1), r = Math.max(b0, b1), done = tuning.clear; g.fillStyle = done ? '#ffffff14' : '#e9a23b1c'; g.fillRect(l, top, r - l, tall);
     for (const [color, wide] of [['#071016', 6], [done ? '#fff' : '#ffb44a', 2.5]]) { g.strokeStyle = color; g.lineWidth = wide; g.beginPath(); for (const [q, d] of [[l, 8], [r, -8]]) { g.moveTo(q + d, top + 2); g.lineTo(q, top + 2); g.lineTo(q, H - 2); g.lineTo(q + d, H - 2); } g.stroke(); }

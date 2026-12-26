@@ -444,7 +444,7 @@ export default {
   'Wo war sie zuletzt?': 'Where was she last?',
   'Daheim bei uns. Birkenweg 9.': 'At home, with us. Birkenweg 9.',
   'Seit wann ist sie weg?': 'How long has she been gone?',
-  'Seit gut einer halben Stunde. Im Dunkeln findet sie nicht heim': "For a good half hour. She can't find her way home in the dark",
+  'Seit gut einer halben Stunde. Im Dunkeln findet sie nicht heim': "Gone for a good half hour. She can't find her way home in the dark",
   'Seit gut einer halben Stunde. Im Finstern findet sie nicht mehr heim.': "A good half hour. She can't find her way home in the dark any more.",
   'Diesel für den Lindenhof': 'Diesel for the Lindenhof',
   'Ich schick es so weiter.': "I'll pass it on just like that.",
