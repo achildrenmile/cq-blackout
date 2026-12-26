@@ -17,7 +17,7 @@
 > No power. No phone. No internet. The town of Auenbruck has gone dark, and a voice is calling into the night.
 > You have a radio in your hand. It is your first evening.
 >
-> *Answer her.*
+> *Hold the key. Answer her.*
 
 **Auf Deutsch:** Das Spiel soll Menschen für den Funk begeistern und zeigen, was er kann, zum Beispiel bei einem Blackout. [Gleich losspielen](https://cqblackout.oeradio.at), [erzählen, wie es war](https://github.com/achildrenmile/cq-blackout/issues/new?template=rueckmeldung.yml) oder [mitmachen](CONTRIBUTING.md).
 
@@ -30,10 +30,16 @@ In the game every call for help becomes a message with five answers. So here is 
 | **Who** | You, new in an invented emergency radio team, with Gerti as your mentor on the air |
 | **What** | A 3D radio adventure: listen, write it down, get it through, check the readback |
 | **Where** | Auenbruck, a town that does not exist, on terrain that does |
-| **How many** | One evening so far: day 1, from the first call to the ambulance leaving |
-| **How urgent** | A woman's father needs his insulin tonight |
+| **How many** | One evening, three emergencies. Nine are waiting, and every new game draws again |
+| **How urgent** | The first time, a woman's father needs his insulin tonight |
 
 *Readback correct? Then over to you.*
+
+## It starts with a key
+
+No tutorial. Gerti calls into the dark until somebody holds the talk key and answers. That somebody is you.
+
+At the Leuchtturm, the contact point for everybody who needs help, somebody is waiting already. You listen, ask, write the message and get it to the dispatch centre. Until you notice that something is in the way.
 
 ## There is a hill in the way
 
@@ -49,7 +55,7 @@ In the game every call for help becomes a message with five answers. So here is 
    LoRa mesh      )))  up  ▲  and down again  )))   "Received."
 ```
 
-That is the heart of the game. With PMR, mesh, CB, 2 m and 70 cm the game does not decide by script whether you get through, it calculates it: distance, ground reflection, Fresnel zone, diffraction over the hill, houses in the way, all on real elevation data. If it does not work from here, you put on your jacket and climb.
+That is the heart of the game. With PMR, mesh, CB, 2 m and 70 cm the game does not decide by script whether you get through, it calculates it: distance, ground reflection, Fresnel zone, diffraction over the hill, houses in the way, all on real elevation data. If it does not work from here, you take the mesh node, a box with antenna and tripod, and climb. Hold the mast when the gust comes.
 
 (A game model, not a planning tool. Values we had to estimate are marked `UNSURE` in [`src/radio/propagation.js`](src/radio/propagation.js).)
 
@@ -64,6 +70,22 @@ That is the heart of the game. With PMR, mesh, CB, 2 m and 70 cm the game does n
   </tr>
 </table>
 
+## No two evenings are the same
+
+The first evening is always the same one, because it explains best: insulin, blankets, a stuck lift. After that every game draws three emergencies, one of each kind, and unseen ones come first:
+
+| Somebody at the door | A message from the Leuchtturm | A strange voice in the noise |
+|---|---|---|
+| Insulin for a father | Blankets, in summer drinking water | A lift with three people in it |
+| Oxygen for a wife | Diesel for a care home | A bus between two fallen trees |
+| A mother who has gone missing | Cool boxes from the pharmacy (not in winter) | A farm where 42 cows want to be milked |
+
+If one comes back, its numbers or addresses have usually changed. Knowing the answer by heart does not help.
+
+Twice you decide. Two messages are ready and the channel is busy: which one goes first? Later the light goes out and one full battery is left: for the radio desk or for the lamp in the hall? There is no wrong button. Everybody gets help, but the evening ends a little differently.
+
+Four seasons, each with the weather that belongs to it: snow storms, hail, cloudbursts, fog, a branch on the path. You choose before the start, or let the weather do what it wants.
+
 ## What is in your radio bag
 
 At the start you choose who you are. The rules shown are the Austrian ones.
@@ -76,24 +98,31 @@ At the start you choose who you are. The rules shown are the Austrian ones.
 
 - **Every kind of radio is a device of its own**, with its own battery. In the cold you hold it with gloves, in summer without.
 - **Contacts run as they do on the air:** both callsigns, a report, the message, the readback, 73. All callsigns are invented, OE0 and three letters. PMR, CB and mesh have none.
-- **Spoken is not written.** The dispatch centre reads a spoken message back, and it may have heard wrong. A mesh text arrives exactly as you typed it.
+- **At the desk you really tune.** On 80 metres and over the satellite you turn the dial until the noise becomes a voice.
+- **Spoken is not written.** The dispatch centre reads a spoken message back, and it may have heard wrong. You compare. A mesh text arrives exactly as you typed it.
+
+## Who does what
+
+Radio operators pass messages on. The dispatch centre decides, and then the ambulance, the fire service or the police go to work. They have their own radio, and it belongs only to them.
+
+In the game one dispatch centre does everything. In reality each service has its own, and a crisis staff shares out blankets and diesel. The help in the game says so too.
+
+The texts were checked against public sources where we found any, and the view of the fire service, police, ambulance and crisis staff was played through **as a simulation, by an AI**. No member of these services has looked at the game yet. If you are one: [please tell us what is wrong](https://github.com/achildrenmile/cq-blackout/issues/new?template=rueckmeldung.yml).
 
 ## You will not get lost
 
-A small town map shows where you are and where to go. The big one (key M) also shows why you cannot reach the dispatch centre from the valley, and what changes once your node is up. Hints appear when you need them, one at a time, and can be switched off.
+A small town map shows where you are and where to go. It turns with you. The big one (key M) also shows why you cannot reach the dispatch centre from the valley, and what changes once your node is up. If the way is too long, shorten it. Hints appear when you need them, one at a time, and can be switched off.
 
 At the end you get your radio log, and a card with your contacts on the town map to save or share. It is made on your device, nothing is uploaded.
 
-Four seasons, each with its own weather. Snow storms, hail, fog, a branch on the path or a generator that gives up: no two evenings are the same.
-
-And one promise: **help arrives.** There is tension, but no violence, no zombies and no doom.
+One promise: **help arrives.** There is tension, but no violence, no zombies and no doom.
 
 ## Take part
 
 You need neither code nor a licence. Really.
 
 - 🎮 **Play and tell us how it was:** [feedback form](https://github.com/achildrenmile/cq-blackout/issues/new?template=rueckmeldung.yml), device and browser included. This helps most.
-- 💡 **Send an idea:** [what should happen on day 2?](https://github.com/achildrenmile/cq-blackout/issues/new?template=idee.yml)
+- 💡 **Send an idea:** [which emergency is missing, what should happen on day 2?](https://github.com/achildrenmile/cq-blackout/issues/new?template=idee.yml)
 - 📻 **You know radio?** Tell us what we got wrong.
 - 🛠️ **You build things?** Code, models, sound: start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -106,19 +135,21 @@ No GitHub account? Write to [kontakt@oeradio.at](mailto:kontakt@oeradio.at).
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # radio model, story, and the mission on the real map
+npm test         # radio model, every evening that can be drawn, the mission on the real map
 npm run build    # static files in dist/
 ```
 
 | | PC | Phone |
 |---|---|---|
 | Walk, look | WASD, mouse (Shift runs) | left thumb, right thumb |
-| Act | E | button |
+| Talk, take, put down; hold it to set up the node | E | button |
 | Radio out, back to walking | R | buttons, *Weitergehen* |
-| Choose the device, talk | 1 to 5, hold T | buttons |
+| Choose the device, hold to talk | 1 to 5, T | buttons |
 | Readback right or wrong | J, N | buttons |
 | Shorten the way | G | button |
 | Log, map, menu | L, M, Esc | buttons |
+
+A gamepad works too: sticks to walk and look, A to act, X for the radio, cross left and right for the device, right trigger to talk.
 
 Needs a browser with WebGL 2. `?q=low`, `medium` or `high` sets the graphics.
 
@@ -136,7 +167,11 @@ A red `test` means nothing was uploaded. A red `deploy` means the upload or the 
 
 The Cloudflare token is a secret of the GitHub environment `production`, which only `main` may use. Pull requests never see it.
 
-**Status: beta.** Day 1 is playable from start to end, in German and English (English has no voices yet, only text). The days after it are still to be built. Much of the game was made with the help of AI (Claude, Anthropic); voices are synthetic.
+**Status: beta.** Day 1 is playable from start to end, in German and English. The days after day 1 are still to be built.
+
+What we do not know yet: how it runs on a real phone, on an iPhone, in Safari and in Firefox. So far it has only been played in Chromium, the phone as an emulation on a PC. If you try one of them, tell us, good or bad.
+
+Much of the game was made with the help of AI (Claude, Anthropic). **All voices were made on a computer**, nobody stood at a microphone for this game.
 
 Auenbruck is an invented stand-in: town, hill, streets, people and teams do not exist. Terrain (Copernicus DEM) and buildings (OpenStreetMap) come from real map data.
 

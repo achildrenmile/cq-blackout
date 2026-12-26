@@ -1,8 +1,20 @@
 # CQ Blackout – concept and requirements
 
-Status: requirements confirmed on 2026-12-24, day-1 prototype built. Lines marked ANNAHME are assumptions still to be confirmed; OPEN items are undecided.
+Status: requirements confirmed on 2026-12-24, day 1 built and in beta. This document records decisions and their dates, not the present state of the game. Lines marked ANNAHME are assumptions still to be confirmed; OPEN items are undecided.
 
 > **2026-12-25:** the game no longer names a real town. It plays in the invented Auenbruck (hill: Föhrenkogel). Where this document says Klagenfurt or Kreuzbergl, it records earlier decisions and sources.
+
+## Where the game stands (2026-12-26)
+What changed against the plan below. How it works: [architecture.md](architecture.md).
+
+- Day 1 is complete. Every game has three of nine emergencies: one person at the door, one message from the Leuchtturm, one stranger on the radio. The first game on a device is always insulin, blankets and lift.
+- Two decisions without a wrong answer: which message goes first, and where the last full battery goes. Help reaches everybody.
+- The game starts with the talk key: Gerti calls until the player answers.
+- All four seasons with their weather are built, not only winter. The licence-free set is PMR, CB and LoRa mesh; with the amateur radio exam 2 m, 70 cm and the radio desk (repeater, DMR, shortwave, QO-100, digital modes, SSTV) are added.
+- Fire service, police and ambulance appear, but the player only passes messages on; the dispatch centre decides. Their point of view was reviewed in a simulation by an AI. No member of these services has checked it.
+- All voices are made on a computer.
+- Not built: walkable dispatch centre, days 2 and 3, English (comes as the first update).
+- Not tested: a real phone, iPhone, Safari, Firefox. The test with five people and the one at a radio event are still to come.
 
 ## Goal
 - A 3D adventure/RPG in a realistic world, built around a **blackout**: power, mobile network and internet are down, and radio operators help (2026-12-24).
@@ -99,7 +111,7 @@ Rules
 - ANNAHME, to be measured in the prototype: about 30 fps on a mid-range phone, 60 fps on a normal PC, first playable scene after at most about 30 MB of download, the rest streamed by city district.
 
 ## Use cases
-Prototype = day 1, winter, proposal awaiting confirmation. Actor is always the player (newcomer).
+Prototype = day 1, winter, confirmed 2026-12-24. Actor is always the player (newcomer).
 
 **UC1 Take a request (MVP).** Trigger: a resident comes to the Leuchtturm. Flow: talk, ask back, fill in who, what, where, how many, how urgent. Error: a missing field makes the Leitstelle ask back and costs time.
 - Given a resident needs insulin, when the player asks for name, place and urgency, then a complete message is ready to send.
@@ -113,7 +125,7 @@ Prototype = day 1, winter, proposal awaiting confirmation. Actor is always the p
 **UC4 Help arrives (MVP).** Trigger: the Leitstelle has the message. Flow: it decides, a vehicle drives off visibly, the resident is helped.
 - Given an acknowledged request, when the Leitstelle dispatches, then the player sees the help arrive at the Leuchtturm.
 
-Later: walkable Leitstelle with arriving staff and handover, supplies, escalation events, Gerlitzen repeater, HF, QO-100, days 2 and 3, other seasons, local app. Never (for now): fighting, multiplayer, accounts.
+Later (as planned on 2026-12-24; seasons, HF, QO-100 and a mountain repeater are built by now): walkable Leitstelle with arriving staff and handover, supplies, escalation events, Gerlitzen repeater, HF, QO-100, days 2 and 3, other seasons, local app. Never (for now): fighting, multiplayer, accounts.
 
 ## Out of scope
 - 2D-only or map-only version.

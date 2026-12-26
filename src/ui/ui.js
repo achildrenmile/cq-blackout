@@ -144,7 +144,7 @@ export function createUI(bus, options = {}) {
     bars.forEach((b, i) => b.classList.toggle('on', i < lit));
     meterText.textContent = q < 0.2 ? 'kein Weg zur Leitstelle' : `Leitstelle: ${q < 0.45 ? 'schwach' : q < 0.7 ? 'brauchbar' : 'gut'}`;
     radioText.textContent = r.text || 'Bereit.'; radioText.dataset.from = r.mode !== 'mesh' || !r.text ? '' : r.text.startsWith('Leitstelle:') || r.text.includes('schreibt: „') ? 'them' : r.text.startsWith('Du ') || r.text.startsWith('An Leitstelle') ? 'me' : '';
-    radio.classList.toggle('busy', !!r.busy);
+    radio.classList.toggle('busy', !!r.busy); radio.classList.toggle('contact', !!r.busy || (r.phase ?? 'idle') !== 'idle' || r.ears?.length > 1);
 
     const open = (r.messages ?? []).filter((m) => m.status === 'ready');
     if (!open.some((m) => m.id === chosen)) chosen = null;

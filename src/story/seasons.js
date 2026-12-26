@@ -22,6 +22,7 @@ export const SWAPS = [
   { except: ['winter', 'spring', 'autumn'], from: 'Passt schon. Bis dahin rücken wir halt ein bissl zusammen.', to: 'Passt schon. Bis dahin teilen wir halt ein bissl.' },
   { except: ['winter', 'spring', 'autumn'], from: 'Decken hat dort niemand verlangt.', to: 'Trinkwasser hat dort niemand verlangt.' },
   { except: ['winter', 'spring', 'autumn'], from: 'Heizgerät', to: 'Kühlgerät' },
+  { except: ['winter', 'spring', 'autumn'], from: 'Decken insgesamt', to: 'Kisten insgesamt' },
   { except: ['winter', 'spring', 'autumn'], from: '20 Decken', to: '20 Kisten Trinkwasser' },
   { except: ['winter', 'spring', 'autumn'], from: 'Er braucht es noch heute Abend', to: 'Er braucht es so schnell wie möglich' },
   { except: ['winter', 'spring', 'autumn'], from: 'Im Leuchtturm Mitte schlafen heute alle unter warmen Decken.', to: 'Im Leuchtturm Mitte haben heute Nacht alle genug zu trinken.' },

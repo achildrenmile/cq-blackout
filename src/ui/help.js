@@ -21,7 +21,7 @@ export const HELP = [
     'Du kannst nichts kaputt machen und nicht verlieren.',
   ]],
   ['Steuerung am PC', null, [
-    ['W A S D', 'gehen'], ['Maus', 'umsehen'], ['Umschalt', 'laufen'], ['E', 'reden, nehmen, hinstellen'], ['R', 'Funkgerät nehmen oder einstecken'], ['1 bis 5', 'Gerät wählen'], ['T', 'sprechen, gedrückt halten'], ['J / N', 'Rücklesen stimmt / stimmt nicht'], ['G', 'Weg abkürzen'], ['L', 'Tagebuch'], ['M', 'Karte'], ['Esc', 'Funkgerät einstecken oder Pause'],
+    ['W A S D', 'gehen'], ['Maus', 'umsehen'], ['Umschalt', 'laufen'], ['E', 'reden, nehmen. Zum Aufstellen gedrückt halten'], ['R', 'Funkgerät nehmen oder einstecken'], ['1 bis 5', 'Gerät wählen'], ['T', 'sprechen, gedrückt halten'], ['J / N', 'Rücklesen stimmt / stimmt nicht'], ['G', 'Weg abkürzen'], ['L', 'Tagebuch'], ['M', 'Karte'], ['Esc', 'Funkgerät einstecken oder Pause'],
   ]],
   ['Funken und gehen', ['Mit dem Funkgerät in der Hand kannst du weitergehen und dich umsehen. „Weitergehen“ oder noch einmal R steckt es ein, nach einem Gespräch macht es das von selbst. Das PMR-Gerät bleibt immer eingeschaltet. Darüber hörst du Gerti. Willst du am PC auf einen Knopf klicken, klick einmal: Dann kommt der Mauszeiger. Ein Klick ins Bild oder eine Gehtaste bringt dich zurück.']],
   ['Steuerung am Handy', ['Halte das Handy quer. Der linke Daumen geht, der rechte schaut sich um. Schiebst du links weiter hinaus, läufst du. Alles andere sind Knöpfe am Bildschirm. „Weitergehen“ steckt das Funkgerät ein.']],
@@ -31,6 +31,11 @@ export const HELP = [
     '3. Senden: Drück die Sprechtaste und halte sie. Am Mesh-Gerät tippst du statt zu sprechen. Hörst du nur Rauschen, ist etwas im Weg.',
     '4. Vergleichen: Gesprochenes liest dir die Leitstelle zurück. Stimmt etwas nicht, sag nein. Ein Text kommt genau so an, wie du ihn schreibst.',
   ]],
+  ['Jeder Abend ist anders', [
+    'Beim ersten Mal erklärt dir der Abend alles Schritt für Schritt. Danach warten andere Leute mit anderen Notfällen auf dich, jedes Mal drei von neun.',
+    'Zweimal entscheidest du selber, zum Beispiel, welche Meldung zuerst hinausgeht. Falsch ist keine Antwort, geholfen wird allen.',
+    'Vor dem Start wählst du Jahreszeit und Wetter, und ob du mit oder ohne Amateurfunkprüfung spielst.',
+  ]],
   ['Welcher Funk kann was?', [LICENCE.intro]],
   [LICENCE.free.name, [LICENCE.free.about], LICENCE.free.devices],
   [LICENCE.ham.name, [LICENCE.ham.about], LICENCE.ham.devices, LICENCE.ham.more],
@@ -38,6 +43,6 @@ export const HELP = [
   ['Wenn etwas nicht klappt', null, [
     ['Kein Ton', 'Tipp oder klick einmal ins Bild. Schau dann, ob der Ton im Spiel, im Browser-Tab oder am Gerät aus ist.'], ['Es ruckelt', 'Stell die Grafik auf „Niedrig“ und schließ andere Tabs.'], ['Keine Maus im Bild', 'Klick ins Bild oder drück W, dann schaust du dich wieder um.'], ['Kein Weg', 'Der gelbe Pfeil zeigt den Weg. Mit „Weg abkürzen“ bist du gleich fast dort.'], ['Wo bin ich?', 'Die kleine Karte am Rand zeigt dich als Pfeil. Tipp darauf oder drück M, dann wird sie groß. Ausblenden kannst du sie im Menü.'], ['Weitermachen', 'Das Spiel merkt sich deinen Stand in diesem Browser. „Fortsetzen“ steht im Menü.'], ['Karte zum Abend', 'Am Ende bekommst du eine Karte zum Speichern. Sie entsteht auf deinem Gerät. Das Spiel schickt weder sie noch deinen Namen weg.'], ['Tipps', 'In der Pause kannst du sie ausschalten oder noch einmal von vorn zeigen lassen.'],
   ]],
-  ['Und in echt?', ['In einem echten Notfall wähl den Notruf: 112, Feuerwehr 122, Polizei 133, Rettung 144. Geht kein Telefon: zur Anlaufstelle deiner Gemeinde, zur Feuerwehr oder zur Polizei.', 'Eine echte Anlaufstelle, mancherorts Leuchtturm genannt, ist für Notrufe und Auskunft da. Betten und Essen gibt es dort meistens nicht. Darum daheim vorsorgen: Wasser, Essen, Licht, Radio mit Batterien und die eigenen Medikamente.', 'Im Spiel macht die Leitstelle alles. In echt haben Feuerwehr, Rettung und Polizei eigene Leitstellen, und Decken oder Diesel teilt der Krisenstab ein. Funkamateure helfen beim Weitergeben.', 'Bei echten Einsätzen und Übungen machen das ausgebildete Freiwillige. Diese Geschichte ist erfunden und gehört zu keinem Verein.']],
+  ['Und in echt?', ['In einem echten Notfall wähl den Notruf: 112, Feuerwehr 122, Polizei 133, Rettung 144. Geht kein Telefon: zur Anlaufstelle deiner Gemeinde, zur Feuerwehr oder zur Polizei.', 'Eine echte Anlaufstelle, mancherorts Leuchtturm genannt, ist für Notrufe und Auskunft da. Betten und Essen gibt es dort meistens nicht. Darum daheim vorsorgen: Wasser, Essen, Licht, Radio mit Batterien und die eigenen Medikamente.', 'Im Spiel macht die Leitstelle alles. In echt haben Feuerwehr, Rettung und Polizei eigene Leitstellen, und Decken oder Diesel teilt der Krisenstab ein. Funkamateure helfen beim Weitergeben.', 'Bei echten Einsätzen und Übungen machen das ausgebildete Freiwillige. Diese Geschichte ist erfunden und gehört zu keinem Verein. Auch die Stimmen sind nicht echt, sie kommen aus dem Computer.']],
 ];
 export const ISSUES = 'https://github.com/achildrenmile/cq-blackout/issues';

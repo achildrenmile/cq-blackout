@@ -610,6 +610,76 @@
   },
   "heard": "Ein Wagen kommt? Ach, da fällt mir ein Stein vom Herzen."
  },
+ "oxygen-0": {
+  "text": "Grüß Gott. Sind Sie vom Funk? Ich bin den ganzen Weg gelaufen.",
+  "spoken": "Grüß Gott. Sind Sie vom Funk? Ich bin den ganzen Weg gelaufen.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 127,
+  "low": 0.636,
+  "timbre": {
+   "woman": -0.55,
+   "same": 0.82
+  },
+  "heard": "Grüß Gott. Sind Sie vom Funk? Ich bin den ganzen Weg gelaufen."
+ },
+ "oxygen-1": {
+  "text": "Meine Frau braucht Sauerstoff aus einem Gerät. Und das Gerät braucht Strom.",
+  "spoken": "Meine Frau braucht Sauerstoff aus einem Gerät. Und das Gerät braucht Strom.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 106,
+  "low": 0.921,
+  "timbre": {
+   "woman": -0.55,
+   "same": 0.83
+  },
+  "heard": "Meine Frau braucht Sauerstoff aus einem Gerät. Und das Gerät braucht Strom."
+ },
+ "oxygenMore-0": {
+  "text": "Fragen Sie nur. Ich hab alles im Kopf.",
+  "spoken": "Fragen Sie nur. Ich hab alles im Kopf.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 117,
+  "low": 0.787,
+  "timbre": {
+   "woman": -0.71,
+   "same": 0.73
+  },
+  "heard": "»Fragen Sie nur. Ich habe alles im Kopf.«"
+ },
+ "chatOxygen-0": {
+  "text": "Ich bleib da bei der Tür. Meine Schwägerin sitzt bei ihr.",
+  "spoken": "Ich bleib da bei der Tür. Meine Schwägerin sitzt bei ihr.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 113,
+  "low": 0.907,
+  "timbre": {
+   "woman": -0.56,
+   "same": 0.85
+  },
+  "heard": "Ich bleib da bei der Tür, meine Schwägerin sitzt bei ihr."
+ },
+ "chatOxygenSoon-0": {
+  "text": "Sie kommen wirklich? Dann kann ich wieder durchatmen. Und sie auch.",
+  "spoken": "Sie kommen wirklich? Dann kann ich wieder durchatmen. Und sie auch.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 129,
+  "low": 0.588,
+  "timbre": {
+   "woman": -0.76,
+   "same": 0.77
+  },
+  "heard": "Sie kommen wirklich? Dann kann ich wieder durchatmen. Und Sie auch."
+ },
  "dispatchOxygen-0": {
   "text": "Funkbrücke 7, wir haben entschieden: Ein Rettungswagen fährt und bringt den Sauerstoff mit.",
   "spoken": "Funkbrücke sieben, wir haben entschieden: Ein Rettungswagen fährt und bringt den Sauerstoff mit.",
@@ -635,6 +705,76 @@
    "woman": -1.04
   },
   "heard": "Er holt Herrn Wallner beim Leuchtturm ab und fährt mit ihm nach Hause. Bitte sagen Sie es ihm. Und? Keine Kerzen in der Nähe vom Sauerstoff."
+ },
+ "missing-0": {
+  "text": "Bitte helfen Sie mir! Meine Mutter ist weg.",
+  "spoken": "Bitte helfen Sie mir! Meine Mutter ist weg.",
+  "voice": "kern",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 188,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.7,
+   "same": 0.8
+  },
+  "heard": "Bitte helfen Sie mir. Meine Mutter ist weg."
+ },
+ "missing-1": {
+  "text": "Wie das Licht ausgegangen ist, war sie noch da. Und dann war die Haustür offen.",
+  "spoken": "Wie das Licht ausgegangen ist, war sie noch da. Und dann war die Haustür offen.",
+  "voice": "kern",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 213,
+  "low": 0.007,
+  "timbre": {
+   "woman": 0.62,
+   "same": 0.84
+  },
+  "heard": "Wie das Licht ausgegangen ist, war sie noch da. Und dann war die Haustür offen."
+ },
+ "missingMore-0": {
+  "text": "Was müssen Sie noch wissen? Fragen Sie, bitte.",
+  "spoken": "Was müssen Sie noch wissen? Fragen Sie, bitte.",
+  "voice": "kern",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 216,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.75,
+   "same": 0.77
+  },
+  "heard": "Was müssen Sie noch wissen? Fragen Sie bitte!"
+ },
+ "chatMissing-0": {
+  "text": "Gibt es was Neues? Ich bleib da, falls sie herkommt.",
+  "spoken": "Gibt es was Neues? Ich bleib da, falls sie herkommt.",
+  "voice": "kern",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 193,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.36,
+   "same": 0.69
+  },
+  "heard": "Gibt es was Neues? Ich bleib da, falls sie herkommt."
+ },
+ "chatMissingSoon-0": {
+  "text": "Gefunden? Und es geht ihr gut? Ach, Mama!",
+  "spoken": "Gefunden? Und es geht ihr gut? Ach, Mama!",
+  "voice": "kern",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 239,
+  "low": 0.012,
+  "timbre": {
+   "woman": 0.68,
+   "same": 0.67
+  },
+  "heard": "Gefunden? Und es geht ihr gut? Ach, Mama!"
  },
  "dispatchMissing-0": {
   "text": "Funkbrücke 7, wir haben entschieden: Die Polizei sucht, und die Feuerwehr leuchtet die Wege aus.",
@@ -727,6 +867,62 @@
   },
   "heard": "Ein Wagen holt die Kühlboxen beim Leuchtturm Mitte ab und bringt sie ins Krankenhaus."
  },
+ "bus-0": {
+  "text": "Hallo? Kann mich wer hören? Ein Fahrgast hat so ein Funkgerät mit.",
+  "spoken": "Hallo? Kann mich wer hören? Ein Fahrgast hat so ein Funkgerät mit.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 250,
+  "low": 0.009,
+  "timbre": {
+   "woman": 0.79,
+   "same": 0.78
+  },
+  "heard": "Hallo? Kann mich wer hören? Ein Fahrgast hat so ein Funkgerät mit."
+ },
+ "busMore-0": {
+  "text": "Da sind Sie wieder! Sommer heiß ich, ich fahr den Bus.",
+  "spoken": "Da sind Sie wieder! Sommer heiß ich, ich fahr den Bus.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 225,
+  "low": 0.01,
+  "timbre": {
+   "woman": 0.71,
+   "same": 0.8
+  },
+  "heard": "Da sind sie wieder. Sommer heiß ich. Ich fahr den Bus."
+ },
+ "busMore-1": {
+  "text": "Wir stehen auf der Kogelstraße, nach der zweiten Kehre. Vor uns liegt ein Baum, und hinter uns ist noch einer gefallen.",
+  "spoken": "Wir stehen auf der Kogelstraße, nach der zweiten Kehre. Vor uns liegt ein Baum, und hinter uns ist noch einer gefallen.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 254,
+  "low": 0.005,
+  "timbre": {
+   "woman": 0.92,
+   "same": 0.71
+  },
+  "heard": "Wir stehen auf der Kogelstraße nach der zweiten Kehre. Vor uns liegt ein Baum und hinter uns ist noch einer gefallen."
+ },
+ "busMore-2": {
+  "text": "Verletzt ist niemand. Aber im Finstern lass ich keinen hinaus. Bitte kommen Sie bald.",
+  "spoken": "Verletzt ist niemand. Aber im Finstern lass ich keinen hinaus. Bitte kommen Sie bald.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 242,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.7,
+   "same": 0.81
+  },
+  "heard": "Verletzt ist niemand. Aber im Finstern lasse ich keinen hinaus. Bitte kommen Sie bald."
+ },
  "dispatchBus-0": {
   "text": "Die Feuerwehr fährt mit der Motorsäge zur Kogelstraße und holt die Leute ab.",
   "spoken": "Die Feuerwehr fährt mit der Motorsäge zur Kogelstraße und holt die Leute ab.",
@@ -752,6 +948,62 @@
    "woman": -0.96
   },
   "heard": "Sagen Sie der Fahrerin bitte, alle sollen im Bus bleiben, bis die Feuerwehr da ist."
+ },
+ "farm-0": {
+  "text": "Hallo, ist da wer? Mit dem Gerät reden wir sonst nur beim Heuen.",
+  "spoken": "Hallo, ist da wer? Mit dem Gerät reden wir sonst nur beim Heuen.",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 110,
+  "low": 0.84,
+  "timbre": {
+   "woman": -0.48,
+   "same": 0.8
+  },
+  "heard": "Hallo? Ist da wer? Mit dem Gerät reden wir sonst nur beim Heuen."
+ },
+ "farmMore-0": {
+  "text": "Da sind Sie ja! Lackner heiß ich, vom Kogelhof.",
+  "spoken": "Da sind Sie ja! Lakner heiß ich, vom Kogelhof.",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 94,
+  "low": 0.982,
+  "timbre": {
+   "woman": -0.72,
+   "same": 0.82
+  },
+  "heard": "Da sind sie ja. Lackner heiße ich vom Kogelhof."
+ },
+ "farmMore-1": {
+  "text": "Die Melkmaschine steht, und die Kühe müssen heute noch gemolken werden. Sonst tut ihnen das Euter weh.",
+  "spoken": "Die Melkmaschine steht, und die Kühe müssen heute noch gemolken werden. Sonst tut ihnen das Euter weh.",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 101,
+  "low": 0.892,
+  "timbre": {
+   "woman": -0.55,
+   "same": 0.84
+  },
+  "heard": "Die Melkmaschine steht und die Kühe müssen heute noch gemolken werden. Sonst tut ihnen das Euter weh."
+ },
+ "farmMore-2": {
+  "text": "Einen Traktor hab ich. Ich bräuchte nur ein Aggregat zum Anhängen. Im Lauf der Nacht reicht.",
+  "spoken": "Einen Traktor hab ich. Ich bräuchte nur ein Aggregat zum Anhängen. Im Lauf der Nacht reicht.",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.83,
+  "timbre": {
+   "woman": -0.44,
+   "same": 0.73
+  },
+  "heard": "Einen Traktor habe ich. Ich bräuchte nur ein Aggregat zum Anhängen. Im Lauf der Nacht reicht."
  },
  "dispatchFarm-0": {
   "text": "Ein Nachbarhof borgt sein Aggregat her, und die Feuerwehr bringt es zum Kogelhof. Der Traktor treibt es an, dann läuft die Melkmaschine.",
@@ -957,6 +1209,62 @@
    "same": 0.71
   },
   "heard": "Weißt, heute Abend habe ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir."
+ },
+ "arriveOxygen-0": {
+  "text": "Da sind sie ja! Und die Flaschen haben sie gleich mit.",
+  "spoken": "Da sind sie ja! Und die Flaschen haben sie gleich mit.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 99,
+  "low": 0.944,
+  "timbre": {
+   "woman": -0.73,
+   "same": 0.76
+  },
+  "heard": "Da sind sie ja. Und die Flaschen haben sie gleich mit?«"
+ },
+ "arriveOxygen-1": {
+  "text": "Jetzt fahr ich heim zu meiner Traudl. Danke. Das vergess ich Ihnen nicht.",
+  "spoken": "Jetzt fahr ich heim zu meiner Traudl. Danke. Das vergess ich Ihnen nicht.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 94,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.64,
+   "same": 0.81
+  },
+  "heard": "Jetzt fahr ich heim zu meiner Traudel. Danke, das vergesse ich Ihnen nicht."
+ },
+ "arriveMissing-0": {
+  "text": "Mama! Da bist du ja!",
+  "spoken": "Mama! Da bist du ja!",
+  "voice": "kern",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 258,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.59,
+   "same": 0.71
+  },
+  "heard": "Mama, da bist du ja!"
+ },
+ "arriveMissing-1": {
+  "text": "Sie sagt, sie wollte mich von der Schule abholen. Danke, dass ihr nach ihr gesucht habt.",
+  "spoken": "Sie sagt, sie wollte mich von der Schule abholen. Danke, dass ihr nach ihr gesucht habt.",
+  "voice": "kern",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 239,
+  "low": 0.013,
+  "timbre": {
+   "woman": 0.91,
+   "same": 0.74
+  },
+  "heard": "Sie sagt, sie wollte mich von der Schule abholen. Danke, dass ihr nach ihr gesucht habt."
  },
  "arriveCarehome-0": {
   "text": "Im Lindenhof läuft das Aggregat weiter, der Diesel ist da. Die Pflegerin sagt, jetzt tanzen sie sogar.",
@@ -1679,6 +1987,76 @@
   },
   "heard": "Jetzt stehe ich beim Fenster. Hören Sie mich jetzt?"
  },
+ "oxygen-who-0": {
+  "text": "Für meine Frau. Traudl Wallner, vierundsiebzig ist sie.",
+  "spoken": "Für meine Frau. Traudl Wallner, vierundsiebzig ist sie.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 113,
+  "low": 0.99,
+  "timbre": {
+   "woman": -0.61,
+   "same": 0.79
+  },
+  "heard": "Für meine Frau, Traudl Wallner, 74, ist sie."
+ },
+ "oxygen-what-0": {
+  "text": "Sauerstoff in Flaschen. Eine Reserveflasche haben wir, an der hängt sie jetzt.",
+  "spoken": "Sauerstoff in Flaschen. Eine Reserveflasche haben wir, an der hängt sie jetzt.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 95,
+  "low": 0.972,
+  "timbre": {
+   "woman": -0.8,
+   "same": 0.78
+  },
+  "heard": "Sauerstoff in Flaschen. Eine Reserveflasche haben wir, an der hängt sie jetzt?"
+ },
+ "oxygen-count-0": {
+  "text": "Zwei Flaschen. Die kommen sonst immer vom Lieferanten, aber den erreich ich nicht.",
+  "spoken": "Zwei Flaschen. Die kommen sonst immer vom Lieferanten, aber den erreich ich nicht.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 102,
+  "low": 0.972,
+  "timbre": {
+   "woman": -1.06,
+   "same": 0.68
+  },
+  "heard": "Zwei Flaschen. Die kommen sonst immer vom Lieferanten, aber den erreiche ich nicht."
+ },
+ "oxygen-where-0": {
+  "text": "Ahornweg 6, gleich beim Gartentor.",
+  "spoken": "Ahornweg 6, gleich beim Gartentor.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 106,
+  "low": 0.885,
+  "timbre": {
+   "woman": -0.62,
+   "same": 0.79
+  },
+  "heard": "Ahornweg 6 gleich beim Gartentor."
+ },
+ "oxygen-urgency-0": {
+  "text": "So bald es geht. Bis in der Früh reicht die Flasche nicht.",
+  "spoken": "So bald es geht. Bis in der Früh reicht die Flasche nicht.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.975,
+  "timbre": {
+   "woman": -0.78,
+   "same": 0.81
+  },
+  "heard": "sobald es geht. Bis in der Früh reicht die Flasche nicht,"
+ },
  "meet-oxygen": {
   "text": "Da wartet ein Herr Wallner. Red bitte mit ihm.",
   "spoken": "Da wartet ein Herr Wallner. Red bitte mit ihm.",
@@ -1734,6 +2112,62 @@
    "same": 0.68
   },
   "heard": "Der Wagen ist unterwegs, sag es dem Herrn Wallner, der wartet schon so lang."
+ },
+ "missing-who-0": {
+  "text": "Hermine Kern, einundachtzig. Sie vergisst schon viel, aber auf ihren Namen hört sie.",
+  "spoken": "Hermine Kern, einundachtzig. Sie vergisst schon viel, aber auf ihren Namen hört sie.",
+  "voice": "kern",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 198,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.75,
+   "same": 0.79
+  },
+  "heard": "Hermine Kern, 81. Sie vergisst schon viel, aber auf ihren Namen hört sie."
+ },
+ "missing-look-0": {
+  "text": "Eine blaue Jacke. Und die Hausschuhe, glaub ich. Die Straßenschuhe stehen noch da.",
+  "spoken": "Eine blaue Jacke. Und die Hausschuhe, glaub ich. Die Straßenschuhe stehen noch da.",
+  "voice": "kern",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 203,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.78,
+   "same": 0.85
+  },
+  "heard": "Eine blaue Jacke. Und die Hausschuhe, glaub ich, die Straßenschuhe stehen noch da."
+ },
+ "missing-where-0": {
+  "text": "Daheim bei uns. Birkenweg 9.",
+  "spoken": "Daheim bei uns. Birkenweg 9.",
+  "voice": "kern",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.47,
+   "same": 0.76
+  },
+  "heard": "Daheim bei uns, Birkenweg 9."
+ },
+ "missing-urgency-0": {
+  "text": "Seit gut einer halben Stunde. Im Finstern findet sie nicht mehr heim.",
+  "spoken": "Seit gut einer halben Stunde. Im Finstern findet sie nicht mehr heim.",
+  "voice": "kern",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 219,
+  "low": 0.008,
+  "timbre": {
+   "woman": 0.71,
+   "same": 0.8
+  },
+  "heard": "Seit gut einer halben Stunde. Im Finstern findet sie nicht mehr heim."
  },
  "meet-missing": {
   "text": "Da wartet eine Frau Kern. Red bitte mit ihr.",
@@ -1911,6 +2345,34 @@
   },
   "heard": "14 mit mir. Zwei Kinder sind dabei."
  },
+ "bus-how-0": {
+  "text": "Gut. Die Kinder schlafen schon, und einer verteilt Kekse.",
+  "spoken": "Gut. Die Kinder schlafen schon, und einer verteilt Kekse.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 225,
+  "low": 0.01,
+  "timbre": {
+   "woman": 0.84,
+   "same": 0.77
+  },
+  "heard": "Gut, die Kinder schlafen schon und einer verteilt Kekse."
+ },
+ "wait-bus": {
+  "text": "Wir warten. Ich hab den Kindern gesagt, das ist eine Nachtwanderung im Sitzen.",
+  "spoken": "Wir warten. Ich hab den Kindern gesagt, das ist eine Nachtwanderung im Sitzen.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 235,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.87,
+   "same": 0.8
+  },
+  "heard": "Wir warten. Ich habe den Kindern gesagt, das ist eine Nachtwanderung im Sitzen."
+ },
  "call-bus-0": {
   "text": "Hallo? Da ist der Bus! Hört mich jemand?",
   "spoken": "Hallo? Da ist der Bus! Hört mich jemand?",
@@ -1924,6 +2386,20 @@
    "same": 0.74
   },
   "heard": "Hallo? Da ist der Bus. Hört mich jemand?"
+ },
+ "call-bus-1": {
+  "text": "Wir kommen nicht vor und nicht zurück! Hört mich wer?",
+  "spoken": "Wir kommen nicht vor und nicht zurück! Hört mich wer?",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 13,
+  "pitch": 254,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.82,
+   "same": 0.74
+  },
+  "heard": "Wir kommen nicht vor und nicht zurück. Hört mich wer?"
  },
  "call-bus-2": {
   "text": "Auf der Kogelstraße! Gleich nach der",
@@ -1939,6 +2415,20 @@
   },
   "heard": "Auf der Kogelstraße, gleich nach der"
  },
+ "call-bus-3": {
+  "text": "Sind Sie noch da? Ich halt das Gerät zum Fenster.",
+  "spoken": "Sind Sie noch da? Ich halt das Gerät zum Fenster.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 239,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.65,
+   "same": 0.72
+  },
+  "heard": "\"Sind Sie noch da? Ich halt das Gerät zum Fenster.\""
+ },
  "call-bus-4": {
   "text": "Wir stehen immer noch da. Hallo?",
   "spoken": "Wir stehen immer noch da. Hallo?",
@@ -1952,6 +2442,174 @@
    "same": 0.66
   },
   "heard": "Wir stehen immer noch da. Hallo?"
+ },
+ "call-bus-5": {
+  "text": "Ich geh nach hinten, vielleicht ist es dort besser.",
+  "spoken": "Ich geh nach hinten, vielleicht ist es dort besser.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 229,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.8,
+   "same": 0.63
+  },
+  "heard": "Ich gehe nach hinten, vielleicht ist es dort besser."
+ },
+ "call-bus-6": {
+  "text": "Jetzt steh ich bei der hinteren Tür. Hören Sie mich jetzt?",
+  "spoken": "Jetzt steh ich bei der hinteren Tür. Hören Sie mich jetzt?",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 213,
+  "low": 0.01,
+  "timbre": {
+   "woman": 0.99,
+   "same": 0.75
+  },
+  "heard": "Jetzt stehe ich bei der hinteren Tür. Hören Sie mich jetzt?"
+ },
+ "farm-where-0": {
+  "text": "Der obere Kogelhof! Es gibt nämlich zwei, und jeder verwechselt uns.",
+  "spoken": "Der obere Kogelhof! Es gibt nämlich zwei, und jeder verwechselt uns.",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 150,
+  "low": 0.292,
+  "timbre": {
+   "woman": -0.67,
+   "same": 0.78
+  },
+  "heard": "Der obere Kogelhof. Es gibt nämlich zwei und jeder verwechselt uns."
+ },
+ "farm-cows-0": {
+  "text": "Zweiundvierzig. Ein Aggregat reicht. Aber mit der Hand melk ich da bis übermorgen.",
+  "spoken": "Zweiundvierzig. Ein Aggregat reicht. Aber mit der Hand melk ich da bis übermorgen.",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 106,
+  "low": 0.954,
+  "timbre": {
+   "woman": -0.53,
+   "same": 0.81
+  },
+  "heard": "42. Ein Aggregat reicht, aber mit der Hand melke ich da bis übermorgen."
+ },
+ "wait-farm": {
+  "text": "Passt, ein bissl geht es noch. Ich red den Kühen derweil gut zu.",
+  "spoken": "Passt, ein bissl geht es noch. Ich red den Kühen derweil gut zu.",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 144,
+  "low": 0.377,
+  "timbre": {
+   "woman": -0.63,
+   "same": 0.79
+  },
+  "heard": "Passt, ein bissl geht es noch. Ich red den Kühen derweil gut zu."
+ },
+ "call-farm-0": {
+  "text": "Hallo? Hört mich wer da unten?",
+  "spoken": "Hallo? Hört mich wer da unten?",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 148,
+  "low": 0.255,
+  "timbre": {
+   "woman": -0.62,
+   "same": 0.73
+  },
+  "heard": "Hallo? Hört mich wer da unten?"
+ },
+ "call-farm-1": {
+  "text": "Die schreien schon alle! Hört mich denn keiner?",
+  "spoken": "Die schreien schon alle! Hört mich denn keiner?",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.868,
+  "timbre": {
+   "woman": -0.6,
+   "same": 0.73
+  },
+  "heard": "Die schreien schon alle. Hört mich denn keiner?"
+ },
+ "call-farm-2": {
+  "text": "Heroben am Hang! Bei mir im Stall, da steht die",
+  "spoken": "Heroben am Hang! Bei mir im Stall, da steht die",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 119,
+  "low": 0.848,
+  "timbre": {
+   "woman": -0.55,
+   "same": 0.77
+  },
+  "heard": "Heroben am Hang. Bei mir im Stall, da steht die"
+ },
+ "call-farm-3": {
+  "text": "Sind Sie noch da? Im Stall ist der Empfang schlecht.",
+  "spoken": "Sind Sie noch da? Im Stall ist der Empfang schlecht.",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 114,
+  "low": 0.66,
+  "timbre": {
+   "woman": -0.74,
+   "same": 0.7
+  },
+  "heard": "Sind Sie noch da? Im Stall ist der Empfang schlecht."
+ },
+ "call-farm-4": {
+  "text": "Hallo? Hören Sie mich noch?",
+  "spoken": "Hallo? Hören Sie mich noch?",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 145,
+  "low": 0.342,
+  "timbre": {
+   "woman": -0.48,
+   "same": 0.71
+  },
+  "heard": "Hallo? Hören Sie mich noch?"
+ },
+ "call-farm-5": {
+  "text": "Wart, ich geh vor die Tür.",
+  "spoken": "Wart, ich geh vor die Tür.",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 120,
+  "low": 0.654,
+  "timbre": {
+   "woman": -0.43,
+   "same": 0.62
+  },
+  "heard": "Wart, ich gehe vor die Tür."
+ },
+ "call-farm-6": {
+  "text": "Jetzt steh ich am Misthaufen. Hören Sie mich jetzt?",
+  "spoken": "Jetzt steh ich am Misthaufen. Hören Sie mich jetzt?",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.833,
+  "timbre": {
+   "woman": -0.76,
+   "same": 0.81
+  },
+  "heard": "Jetzt stehe ich am Misthaufen. Hören Sie mich jetzt?"
  },
  "pick-urgent": {
   "text": "Genau. Wer nicht warten kann, kommt zuerst dran. So macht es die Leitstelle auch.",
@@ -2674,18 +3332,18 @@
   "heard": "Danke fürs Nachschauen, wir haben genug Decken."
  },
  "station-relais-1-0": {
-  "text": "OE0XLM von OE0XSW. Servus, du kommst mit fünf neun.",
-  "spoken": "Oscar Echo Null, Ex-Reh, Lima, Maik von Oscar Echo Null, Ex-Reh, Sierra, Whiskey. Servus, du kommst mit fünf neun.",
+  "text": "OE0XLM von OE0XSW. Servus, du kommst klar über das Relais.",
+  "spoken": "Oscar Echo Null, Ex-Reh, Lima, Maik von Oscar Echo Null, Ex-Reh, Sierra, Whiskey. Servus, du kommst klar über das Relais.",
   "voice": "seewalden",
   "engine": "qwen",
   "seed": 1,
-  "pitch": 246,
-  "heard": "Oskar Echo 0, X-Ray, Lima, Mike von Oskar Echo 0, X-Ray, Sierra, Whisky. Servus, du kommst mit 5-9.",
+  "pitch": 234,
+  "low": 0.0,
   "timbre": {
-   "woman": 1.22,
-   "same": 0.78
+   "woman": 1.16,
+   "same": 0.81
   },
-  "low": 0.005
+  "heard": "Oskar Echo 0, Exre, Lima, Mike von Oskar Echo 0, Exre, Sierra, Whisky. Servus, du kommst klar über das Relais."
  },
  "station-relais-1-1": {
   "text": "Bei uns ist alles ruhig, und das Wasser läuft. Wie geht es euch? Kommen.",
@@ -3140,6 +3798,48 @@
   },
   "heard": "Stiege 3. Entschuldigung, ich bin ganz durcheinander."
  },
+ "oxygen-count-0-v1": {
+  "text": "Drei Flaschen. Die kommen sonst immer vom Lieferanten, aber den erreich ich nicht.",
+  "spoken": "Drei Flaschen. Die kommen sonst immer vom Lieferanten, aber den erreich ich nicht.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.908,
+  "timbre": {
+   "woman": -0.74,
+   "same": 0.83
+  },
+  "heard": "Drei Flaschen, die kommen sonst immer vom Lieferanten, aber den erreiche ich nicht."
+ },
+ "oxygen-where-0-v1": {
+  "text": "Ahornweg 9, gleich beim Gartentor.",
+  "spoken": "Ahornweg 9, gleich beim Gartentor.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 88,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.69,
+   "same": 0.75
+  },
+  "heard": "Ahornweg 9, gleich beim Gartentor."
+ },
+ "missing-where-0-v1": {
+  "text": "Daheim bei uns. Birkenweg 6.",
+  "spoken": "Daheim bei uns. Birkenweg 6.",
+  "voice": "kern",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 235,
+  "low": 0.017,
+  "timbre": {
+   "woman": 0.78,
+   "same": 0.79
+  },
+  "heard": "Daheim bei uns. Birkenweg 6."
+ },
  "carehome-count-0-v1": {
   "text": "Ah, die Menge! Zwölf Kanister, sagt sie.",
   "spoken": "Ah, die Menge! Zwölf Kanister, sagt sie.",
@@ -3165,6 +3865,34 @@
    "woman": -0.85
   },
   "heard": "Moment, ich zähle nach. Neun Boxen."
+ },
+ "bus-count-0-v1": {
+  "text": "Siebzehn, mit mir. Zwei Kinder sind dabei.",
+  "spoken": "Siebzehn, mit mir. Zwei Kinder sind dabei.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 246,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.32,
+   "same": 0.75
+  },
+  "heard": "Siebzehn mit mir. Zwei Kinder sind dabei."
+ },
+ "farm-where-0-v1": {
+  "text": "Der untere Kogelhof! Es gibt nämlich zwei, und jeder verwechselt uns.",
+  "spoken": "Der untere Kogelhof! Es gibt nämlich zwei, und jeder verwechselt uns.",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 117,
+  "low": 0.771,
+  "timbre": {
+   "woman": -0.54,
+   "same": 0.8
+  },
+  "heard": "Der untere Kogelhof. Es gibt nämlich zwei und jeder verwechselt uns."
  },
  "jakob-request-0-other": {
   "text": "Du bist vom Funk? Gut. Draußen vor der Tür wartet schon wer auf dich.",

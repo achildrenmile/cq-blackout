@@ -2,6 +2,8 @@
 // German text: English text. How it works: docs/architecture.md, "Two languages".
 export default {
   // src/story/day1-content.js
+  'Packungen': 'packs',
+  'Decken insgesamt': 'blankets in total',
   'Der Bub von der Nachbarin ist grad da gewesen. Der Herr Moser ist müde und hat großen Durst. Das muss die Leitstelle wissen. Sobald der Node läuft, geb ich es weiter.': "The neighbour's boy has just been here. Herr Moser is tired and very thirsty. Dispatch needs to know that. As soon as the node is running, I'll pass it on.",
   'Ich hör dich gut! Die Frau Moser wartet vor dem Leuchtturm. Frag sie in Ruhe, was sie braucht.': 'I can hear you well! Frau Moser is waiting outside the Leuchtturm. Take your time and ask her what she needs.',
   'Der Wagen ist unterwegs. Sag es der Frau Moser, die wartet schon so lang.': "The ambulance is on its way. Tell Frau Moser, she's been waiting so long.",
@@ -221,6 +223,7 @@ export default {
   'Geschrieben kommt alles genau so an. Gesprochenes liest man zurück, dann steht niemand an der falschen Tür.': 'A written message arrives exactly as it was sent. A spoken one is read back, so that nobody ends up at the wrong door.',
   'Der Strom ist noch weg. Aber die Stadt redet wieder miteinander.': 'The power is still out. But the town is talking again.',
   // src/story/day1.js
+  'Hör zu, was sie am Funk sagen': 'Listen to them on the radio',
   'Nimm das Mesh-Gerät und sende': 'Take the mesh device and send',
   'Sende an die Leitstelle': 'Send to dispatch',
   'Hol den Node im Leuchtturm': 'Fetch the node from the Leuchtturm',
@@ -260,7 +263,6 @@ export default {
   '„Leitstelle von Funkbrücke 7{0}, kommen.“': '“Dispatch, this is Radio Bridge 7{0}, over.”',
   ' auf Kanal 8': ' on channel 8',
   ' auf Kanal 9': ' on channel 9',
-  'Hör zu, was Gerti sagt': 'Listen to Gerti',
   'Sprich mit Frau Moser': 'Talk to Frau Moser',
   'Schreib die Meldung': 'Write the message',
   'Bleib am Funk': 'Stay on the radio',
@@ -322,6 +324,7 @@ export default {
   'Der Kontakt ist zu Ende. ': 'The contact has ended. ',
   'Funkkontakt': 'radio contact',
   // src/story/seasons.js
+  'Kisten insgesamt': 'boxes in total',
   'Bei uns im Sonnwendhof steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen.': "The lift is stuck here at the Sonnwendhof. There are three people inside. Nobody's hurt, but they're hot.",
   'Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten Trinkwasser hierher.': 'A few families are staying with us overnight. We could do with some drinking water here.',
   'Wie viele Kisten Wasser braucht ihr?': 'How many crates of water do you need?',
@@ -369,6 +372,12 @@ export default {
   // src/main.js
   'Auffrischender Wind': 'Rising wind',
   // src/story/cases-content.js
+  'Flaschen': 'bottles',
+  'Menschen': 'people',
+  'Kanister': 'cans',
+  'Kühlboxen': 'cool boxes',
+  'Leute': 'people',
+  'Geräte': 'sets',
   'Der Rettungswagen braucht länger. Überall stehen Autos, und keine Ampel geht.': 'The ambulance is taking longer. There are cars everywhere, and not one traffic light is working.',
   'Sauerstoff für Traudl Wallner': 'Oxygen for Traudl Wallner',
   'Herr Wallner': 'Herr Wallner',
@@ -692,4 +701,6 @@ export default {
   'Kein anderer Node in Reichweite. Niemand hat es gelesen.': 'No other node in range. Nobody has read it.',
   'Gerti': 'Gerti',
   'Unbekannt': 'Unknown',
+  // src/story/incidents.js
+  'Gerti: „Wolkenbruch! Bleib am Weg, daneben wird alles rutschig.“': 'Gerti: “Cloudburst! Stay on the path, everything beside it is getting slippery.”',
 };

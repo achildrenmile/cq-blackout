@@ -127,6 +127,12 @@ export default {
   'Zur Leitstelle ist der Berg im Weg.': 'The hill is in the way of dispatch.',
   '{0} an {1}': '{0} to {1}',
   // src/ui/help.js
+  'reden, nehmen. Zum Aufstellen gedrückt halten': 'talk, take. Hold to set something up',
+  'Jeder Abend ist anders': 'Every evening is different',
+  'Beim ersten Mal erklärt dir der Abend alles Schritt für Schritt. Danach warten andere Leute mit anderen Notfällen auf dich, jedes Mal drei von neun.': 'The first time, the evening explains everything step by step. After that, other people with other emergencies are waiting for you, three out of nine each time.',
+  'Zweimal entscheidest du selber, zum Beispiel, welche Meldung zuerst hinausgeht. Falsch ist keine Antwort, geholfen wird allen.': 'Twice you decide for yourself, for example which message goes out first. No answer is wrong, and everybody gets help.',
+  'Vor dem Start wählst du Jahreszeit und Wetter, und ob du mit oder ohne Amateurfunkprüfung spielst.': 'Before you start, you choose the season and the weather, and whether you play with or without an amateur licence.',
+  'Bei echten Einsätzen und Übungen machen das ausgebildete Freiwillige. Diese Geschichte ist erfunden und gehört zu keinem Verein. Auch die Stimmen sind nicht echt, sie kommen aus dem Computer.': 'In real operations and exercises, trained volunteers do this work. This story is invented and does not belong to any club. The voices are not real either, they come from a computer.',
   'Im Amateurfunk nennt jeder sein Rufzeichen, am Anfang, am Ende und zwischendurch. Bei PMR, CB und Mesh gibt es keines. Die Rufzeichen im Spiel sind erfunden.': 'On amateur radio everybody gives their callsign, at the start, at the end and now and then in between. On PMR, CB and mesh there are none. The callsigns in the game are made up.',
   'Karte zum Abend': 'A card of your evening',
   'Am Ende bekommst du eine Karte zum Speichern. Sie entsteht auf deinem Gerät. Das Spiel schickt weder sie noch deinen Namen weg.': 'At the end you get a card to save. It is made on your device. The game sends neither the card nor your name anywhere.',
@@ -153,7 +159,6 @@ export default {
   'Du kannst nichts kaputt machen und nicht verlieren.': "You can't break anything and you can't lose.",
   'Maus': 'Mouse',
   'Umschalt': 'Shift',
-  'reden, nehmen, hinstellen': 'talk, take, put down',
   'Funkgerät nehmen oder einstecken': 'take out the radio or put it away',
   '1 bis 5': '1 to 5',
   'sprechen, gedrückt halten': 'talk, hold down',
@@ -187,7 +192,6 @@ export default {
   'Tipps': 'Tips',
   'In der Pause kannst du sie ausschalten oder noch einmal von vorn zeigen lassen.': 'When paused, you can turn them off or have them shown from the beginning again.',
   'Und in echt?': 'And in real life?',
-  'Bei echten Einsätzen und Übungen machen das ausgebildete Freiwillige. Diese Geschichte ist erfunden und gehört zu keinem Verein.': 'In real operations and exercises, trained volunteers do this work. This story is invented and does not belong to any club.',
   // src/ui/hints.js
   'Halte [E] gedrückt, bis es fertig ist.': "Hold [E] until it's done.",
   'Halte den gelben Knopf gedrückt, bis es fertig ist.': "Hold the yellow button until it's done.",

@@ -31,7 +31,7 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
     come: (s) => yard(mix(2.7, 2.45, s / 5), 1.66, mix(3.9, 4.15, s / 5), mix(-1.2, -2.6, ease(s / 4)), 1.35, 20, 46),
     thanks: (s) => { const k = s / 10; yard(mix(0.95, 1.12, k), 1.58, mix(8.75, 8.35, k), 1.5, 1.36, 6.2, 33); },
     /** The two who found each other. */
-    found: (s) => { const k = s / 10; yard(mix(0.8, 0.95, k), 1.56, mix(9.0, 8.7, k), 1.22, 1.34, 6.2, 33); },
+    found: (s) => { const k = s / 10; yard(mix(0.8, 0.95, k), 1.56, mix(9.0, 8.7, k), 1.22, 1.34, 6.2, innerWidth < innerHeight ? 46 : 33); },
     /** Behind the two on their way to the side door. */
     board: (s) => yard(mix(-1.5, -1.8, s / 3), 1.6, mix(19.2, 19.9, s / 3), -3.9, 1.42, 26, 44),
     leave: (s) => yard(-14.4, 1.4, 29.6, mix(-4.4, -6.2, ease(s / 2.5)), 1.45, mix(25.6, 25.2, ease(s / 2.5)), 46),
