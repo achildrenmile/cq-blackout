@@ -71,6 +71,28 @@ Status: requirements confirmed on 2026-12-24, day-1 prototype built. Lines marke
 
 - **Escalation (2026-12-24):** "ruhig etwas eskalieren lassen" – situations may escalate (crowds at a supermarket, arguments over fuel, break-ins, a Leuchtturm getting overrun). Agreed frame: tension rises over the days and real consequences happen, but no gore, the player stays non-violent, and resolution comes through communication and the emergency services; "es wird geholfen" stays the ending. ANNAHME: aim for an age rating around 12 so it works for young newcomers and courses.
 
+## Tension (plan, 2026-12-26)
+Owner: "super spannend", "ruhig etwas eskalieren lassen", but "es wird geholfen" and "alles realistisch". So: nobody can lose, nobody dies, and still every step has something at stake. Suspense comes from **not knowing yet**: silence before an answer, a voice in the noise, a lamp that does not turn green.
+
+| Step | At stake | Player holds the breath | Relief |
+|---|---|---|---|
+| First call | Karl Moser needs his insulin tonight | key released, two seconds of silence, then only noise | Gerti is there and has a plan |
+| Way up | time: the neighbour's boy brings news of Karl; the wind rises | a stranger calls, in pieces: "... drei ... drin ... kalt ..." | small meetings, Gerti gets clearer with every metre |
+| Summit | without the node nobody in the Leuchtturm reaches help | the bars while searching; then a gust takes the mast before the lamp is green: hold on; silence | green lamp, music, Jakob blinks from below |
+| Insulin by text | is it through? | no confirmation, the device tries a second time | "Zugestellt", the ambulance drives |
+| The stranger | three people in a cold lift, a toy radio with an empty battery | he is there, and gone again in the middle of the address; the player has to walk to win him back | the voice stands clear in the noise |
+| His message | nothing written down, and he forgot the staircase | remember, and ask back | the fire brigade is on its way |
+| Light out | the one light in the valley goes dark: the generator is dry | the way down with a dark Leuchtturm ahead | the motor catches, the yard is lit |
+| Waiting | is the ambulance coming? | quiet yard, a siren very far away | blue light on the snow, closing scene |
+
+Rules
+- **A wave, not a ramp.** After each peak there are at least 20 seconds without pressure. Heartbeat, music and the dark rim of the picture follow one number, `tension()` (0 to 1), and fall at once when something succeeds.
+- **No lose state, no countdown on the screen.** Waiting makes things leaner, never lost: the mast leans but does not fall, the stranger finds a window by himself after a while, helpers repair the generator.
+- **Physics decides.** What is heard comes from the radio model; the stranger's set only has less power. Moving helps because it really would.
+- **Radio is alive.** Press to talk always reaches somebody or tells why not. Gerti answers to the situation, and now and then other people are heard on the channel.
+- **Three messages, three tasks.** One with notes; one text that lacks a number; one only heard, with a gap to ask about.
+- Medical content stays at "tired, thirsty, the neighbour is with him". No advice, no deadline in hours.
+
 ## Users and roles
 - **Devices (2026-12-24):** PC and phone are equal targets. Touch controls and keyboard/mouse/gamepad from the start.
 - Conflict with "everything realistic": resolved by quality levels on the same world and story, not by two games. Phones get fewer people at once, lower-detail models and textures, shorter view distance (darkness and fog help) and simpler shadows; PCs get the full look. Everything is built and tested on a mid-range phone first.
