@@ -24,7 +24,7 @@ const callIn = (text) => /(?:DL\/)?OE0[A-Z]{3}(?:-\d)?/.exec(text)?.[0] ?? null;
 /** Both reports of a contact at the desk, read out of what was said: got from them, given to them. */
 export function deskReports(contact) {
   let got = null, gave = null;
-  for (const t of contact.turns) { for (const l of t.lines) got ??= reportIn(l.text); gave ??= reportIn(t.options?.find((o) => !o.wrong)?.label ?? ''); }
+  for (const t of contact.turns) { for (const l of t.lines) got ??= reportIn(`${l.morse ?? ""} ${l.screen ?? ""} ${l.text}`); gave ??= reportIn(t.options?.find((o) => !o.wrong)?.label ?? ''); }
   return { got, gave };
 }
 /** Great circle in metres. */

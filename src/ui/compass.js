@@ -17,6 +17,7 @@ export function wayWords(player, target, way) {
   const turn = bearing(player, way ?? target), there = (way?.length ?? Math.hypot(target.x - player.x, target.z - player.z)) < 8 && !way?.out;
   if (there) return { turn, there, text: `${target.label}, du bist da`, goal: 'Du bist am Ziel.' };
   const dir = compass(bearing(way?.out ?? player, target)), far = way ? `${formatDistance(way.length)} ` : ''; // without a way no number: the straight line would be a wrong promise
+  if (way?.out && way.length < 15) return { turn, there, text: `Hinaus, ${target.label} ist vor der Tür`, goal: `Ziel: ${target.label}, gleich vor der Tür.` };
   return way?.out ? { turn, there, text: `Hinaus, dann ${far}nach ${dir}en`, goal: `Ziel: ${target.label}, hinaus und dann ${far}nach ${dir}en.` }
     : { turn, there, text: `${far}${dir}, ${target.label}`, goal: `Ziel: ${target.label}, ${far}nach ${dir}en.` };
 }
