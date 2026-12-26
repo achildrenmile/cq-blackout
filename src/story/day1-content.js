@@ -136,6 +136,7 @@ export const OPENING = {
 
 // Gerti on the radio while the player already walks. By voice file.
 export const ASIDES = {
+  'intro-yes': 'Ja! Da ist wer! Ich hab schon geglaubt, mich hört keiner.',
   'introTask-0': 'Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.',
   'intro-exercise': 'Für heut Abend war eine Übung angesetzt, drum ist im Leuchtturm schon alles aufgebaut. Jetzt ist es keine Übung mehr.', // why a whole relief centre stands there this early
   'introTask-1': 'Da wartet eine Frau Moser. Red bitte mit ihr.',
@@ -146,6 +147,14 @@ export const ASIDES = {
   wind: 'Der Wind frischt auf. Schau, dass du das Stativ gut festmachst.',
   dark: 'Was ist das? Der Leuchtturm ist finster! Jakob, was ist los bei euch?',
   'intro-ham': 'Du hast die Lizenz, gell? Dann weißt du ja, wie das geht. Ich bleib am Funk bei dir.',
+};
+
+/** The first contact: Gerti calls, first everybody, then the player, and the talk key is the answer. */
+export const GREETING = {
+  goal: 'Antworte am Funk: Halt die Sprechtaste',
+  call: [OPENING.call[0], 'Funkbrücke 7 von Funkbrücke 1. Servus, hörst mich? Ich bin die Gerti.', OPENING.call[2]],
+  answer: '„Funkbrücke 1 von Funkbrücke 7. Ich hör dich gut!“',
+  nervous: '„Gerti? Ehrlich gesagt bin ich nervös.“',
 };
 
 // What Gerti answers when the player calls her without a message. By situation, see hailKey() in suspense.js.
@@ -189,18 +198,13 @@ export const DIALOGS = {
   intro: {
     speaker: G, role: 'mentor', air: 'gerti', // air: a call over the radio that goes into the log, and from where
     lines: [
-      'Funkbrücke 7 von Funkbrücke 1. Servus, hörst mich? Ich bin die Gerti.',
+      GREETING.call[1],
       'Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.', // left out when the opening has just told it
     ],
-    choices: [
-      { id: 'ready', label: 'Ich hör dich gut. Was soll ich tun?', do: 'introDone' },
-      { id: 'nervous', label: 'Ehrlich gesagt bin ich nervös.', do: 'introNervous' },
-    ],
   },
-  introNervous: {
+  introNervous: { // for whoever calls her a second time before the first message, see answer() in suspense.js
     speaker: G, role: 'mentor',
     lines: ['War ich beim ersten Mal auch. Eins nach dem andern: zuhören, aufschreiben, weitersagen.', 'Mehr ist es nicht. Und keiner macht das allein.'],
-    choices: [{ id: 'ready', label: 'Gut. Wo fang ich an?', do: 'introDone' }],
   },
   moser: {
     speaker: 'Frau Moser', role: 'resident',
@@ -215,10 +219,9 @@ export const DIALOGS = {
       'Erst anrufen, dann auf Antwort warten, dann die Meldung. Sie lesen dir alles zurück, und du passt auf, ob es stimmt.',
       'Und am Funk hört jeder mit. Sag nur, was die Leitstelle wirklich braucht.',
     ],
-    choices: [{ id: 'go', label: 'Ich probier es.', do: 'close' }],
   },
   advice: {
-    speaker: G, role: 'mentor',
+    speaker: G, role: 'mentor', later: [1], // later: lines told on the way up, see beats() in suspense.js
     lines: [
       'Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Föhrenkogel dazwischen.',
       'Die große Funkstation im Leuchtturm darf nur ein Funkamateur bedienen, und unserer ist noch unterwegs. Also helfen wir uns selber und gehen oben drüber.',
@@ -328,7 +331,7 @@ export const DIALOGS = {
 
 // With a licence: nobody has to wait for the radio amateur, and on the air there are two ways to give one's name.
 const swapped = (d, i, text) => ({ ...d, lines: d.lines.map((l, k) => (k === i ? text : l)) });
-DIALOGS.adviceHam = swapped(DIALOGS.advice, 1, 'Durch den Berg kommen wir nicht. Also gehen wir oben drüber.');
+DIALOGS.adviceHam = swapped({ ...DIALOGS.advice, later: undefined }, 1, 'Durch den Berg kommen wir nicht. Also gehen wir oben drüber.');
 DIALOGS.composedHam = swapped(DIALOGS.composed, 1, 'Im Amateurfunk nennst immer dein Rufzeichen, am Anfang und am Schluss. Am PMR bist einfach Funkbrücke 7.');
 
 // The closing scene, see closing.js. The keys are the names of the recordings.

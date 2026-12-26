@@ -53,6 +53,7 @@ function step(g) {
     bus.emit('dialog:choice', { id: (c.find((e) => e.id !== 'write' && e.id.startsWith('ask:')) ?? c[0]).id });
   } else if (g.form) bus.emit('form:submit', { requestId: g.form.requestId, values: right(g.form.requestId) });
   else if (g.radio?.phase === 'readback' && !g.radio.busy) { bus.emit('radio:readback', { ok: !mismatch(g.radio) }); g.wait(2); }
+  else if (was === 'intro') { bus.emit('radio:mode', { mode: 'pmr' }); bus.emit('radio:call', {}); g.wait(2); }
   else if (was === 'request') bus.emit('player:interact', { id: 'moser' });
   else if (was === 'climb') { g.pos = { ...HILL }; g.wait(1); }
   else if (was === 'place') { const at = g.day.snapshot().build?.at ?? HILL; g.pos = { ...g.pos, x: at.x, z: at.z }; bus.emit('player:interact', { id: 'kogel' }); g.wait(3); }
@@ -347,8 +348,8 @@ test('the radio is wanted only while there is something to send', () => {
   g.bus.on('radio:state', (r) => { (wanted[g.day.state] ??= new Set()).add(r.needed); });
   g.day.start();
   finish(g);
-  for (const s of ['intro', 'request', 'compose', 'climb', 'place', 'arrival', 'done']) assert.ok(!wanted[s]?.has(true), s);
-  for (const s of ['send1', 'send2', 'dispatch']) assert.ok(wanted[s].has(true), s);
+  for (const s of ['request', 'compose', 'climb', 'place', 'arrival', 'done']) assert.ok(!wanted[s]?.has(true), s);
+  for (const s of ['intro', 'send1', 'send2', 'dispatch']) assert.ok(wanted[s].has(true), s);
 });
 
 test('objectives: Frau Moser herself is the target, mesh is asked for only until it is on', () => {
@@ -393,7 +394,7 @@ test('content: options contain the answer, choices lead somewhere, targets exist
       else assert.ok(r.options[f.id].some((o) => o.id === r.answer[f.id]));
     }
   }
-  for (const [id, d] of Object.entries(DIALOGS)) assert.ok(d.hub || d.choices?.length, id);
+  for (const [id, d] of Object.entries(DIALOGS)) if (!['intro', 'introNervous', 'composed', 'composedHam'].includes(id)) assert.ok(d.hub || d.choices?.length, id); // those are said without a window
   const g = game();
   g.day.start();
   until(g, () => g.day.state === 'climb');
@@ -424,18 +425,28 @@ test('a contact is logged once and counted at the end', () => {
   assert.equal(g.events.filter((e) => e.type === 'log:add' && e.data.status === 'Funkkontakt').length, 1); finish(g); assert.equal(g.end.stats.contacts, 1);
 });
 
-test('the first steps: two sentences at most, the rest is said while the player walks', () => {
-  for (const [operator, knows, windows] of [['free', false, 2], ['free', true, 1], ['ham', true, 1]]) {
-    const g = game({ operator }), said = []; g.bus.on('aside:say', ({ lines }) => said.push(...lines)); g.day.start({ knows }); let n = 0;
-    while (g.dialog && n < 9) { n += g.dialog.lines.length; const c = g.dialog.choices.find((e) => !e.id.startsWith('ask:')); g.bus.emit('dialog:choice', { id: c.id }); }
-    assert.equal(n, windows); assert.equal(g.day.state, 'request'); const text = said.map((l) => l.text).join(' '); assert.match(text, /Leuchtturm Mitte/); assert.match(text, /Frau Moser/);
-    if (operator === 'ham') { assert.match(text, /Lizenz/); assert.doesNotMatch(text, /zum ersten Mal/); } else assert.match(text, /zum ersten Mal/);
+test('the first thing the player does is to answer Gerti with the talk key, without any window', () => {
+  for (const [operator, knows] of [['free', false], ['free', true], ['ham', true]]) {
+    const g = game({ operator }), said = []; g.bus.on('aside:say', ({ lines }) => said.push(...lines.map((l) => l.text))); g.day.start({ knows });
+    assert.equal(g.dialog, null); assert.ok(g.radio.needed && g.radio.reply && g.radio.callable); assert.equal(said.length, knows ? 0 : 1); g.wait(6); assert.equal(said.length, 1);
+    g.wait(30); assert.ok(said.length > 2, 'she calls again'); assert.equal(g.day.state, 'intro'); said.length = 0;
+    g.bus.emit('radio:call', {}); assert.match(g.radio.text, /Funkbrücke 1 von Funkbrücke 7/); g.wait(2); assert.equal(g.day.state, 'request'); assert.equal(g.dialog, null); g.wait(20);
+    assert.match(said[0], /Da ist wer/); assert.match(said.join(' '), /Frau Moser/); assert.equal(said.some((t) => /halben Stunde/.test(t)), !knows, 'only for whoever has not seen the opening');
   }
+});
+
+test('with a CB set in the hand Gerti is not reached, but the game goes on with the right one', () => {
+  const g = game(); g.day.start(); g.bus.emit('radio:mode', { mode: 'cb' }); g.bus.emit('radio:call', {}); g.wait(2); assert.equal(g.day.state, 'intro'); g.bus.emit('radio:mode', { mode: 'pmr' }); g.bus.emit('radio:call', {}); g.wait(2); assert.equal(g.day.state, 'request');
+});
+
+test('Gerti explains the first call while the key already works, and the talk about the station comes on the way', () => {
+  const g = game(), said = []; g.day.start(); until(g, () => g.day.state === 'compose'); g.bus.on('aside:say', ({ lines }) => said.push(...lines)); until(g, () => g.day.state === 'send1'); assert.equal(g.dialog, null); assert.equal(said.length, 3); assert.ok(said.every((l) => l.when()));
+  g.bus.emit('radio:send', {}); assert.ok(said.every((l) => !l.when()), 'the first call ends the lesson'); until(g, () => g.day.state === 'advice'); assert.ok(!g.dialog.lines.some((l) => /große Funkstation/.test(l)));
 });
 
 test('a save with a window that no longer exists still loads', () => {
   const a = game(); a.day.start(); const s = JSON.parse(JSON.stringify(a.day.snapshot())); s.state = 'intro'; s.modal = { kind: 'dialog', id: 'introTask', line: 0 };
-  const b = game(); assert.ok(b.day.restore(s)); b.wait(1); assert.ok(b.dialog || b.day.state !== 'intro', 'the player can go on');
+  const b = game(); assert.ok(b.day.restore(s)); b.wait(1); assert.equal(b.dialog, null); finish(b);
 });
 
 test('news from Hochau can be passed on once, also after a reload, and only when heard', () => {

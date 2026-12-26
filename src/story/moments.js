@@ -58,6 +58,8 @@ export function createMoments({ world, spots, stage, asides, random = Math.rando
   return {
     /** The moment that is happening, or null. */ get now() { return now; }, get plan() { return plan; }, /** Somebody waits just ahead: no random incident now, and Jakob does not call. */ get soon() { return soon; }, /** What the action button offers: text or null. */ get offer() { return offer; }, /** The child has got an answer. */ get signed() { return signed; },
     answer() { if (offer) { answered = true; offer = null; } },
+    /** The shortcut: what Gerti would have said about the signal between the houses and up here is over. */
+    skipped() { for (const id of ['weak', 'clear']) done.add(id); },
     /** Something bigger begins: the talk is over. */
     stop() { if (now) { asides.clear(); finish(); } },
     reset() { for (const id of shown) stage.hide(id); asides.clear(); shown.clear(); done.clear(); plan = now = offer = null; signed = soon = false; rest = 0; },

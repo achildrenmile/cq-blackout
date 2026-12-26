@@ -28,7 +28,7 @@ function game({ operator, light = false, cases } = {}) {
       const st = day.state;
       if (g.dialog) g.pick(); else if (g.form) bus.emit('form:submit', { requestId: g.form.requestId, values: { ...REQUESTS[g.form.requestId].answer } });
       else if (g.radio?.phase === 'readback' && !g.radio.busy) { bus.emit('radio:readback', { ok: !g.radio.readback.some((r) => r.sent !== r.heard) }); g.wait(1); }
-      else if (st === 'request') bus.emit('player:interact', { id: 'moser' }); else if (st === 'climb') { g.pos = { ...HILL }; g.wait(1); } else if (st === 'place') g.hold(1);
+      else if (st === 'intro') { bus.emit('radio:call', {}); g.wait(2); } else if (st === 'request') bus.emit('player:interact', { id: 'moser' }); else if (st === 'climb') { g.pos = { ...HILL }; g.wait(1); } else if (st === 'place') g.hold(1);
       else if (st === 'arrival') { g.pos = { ...HOME }; if (day.snapshot().dark === 'on') bus.emit('light:on'); else if (!day.told) bus.emit('player:interact', { id: 'moser' }); g.wait(1); if (g.count('closing:start')) bus.emit('closing:done', {}); }
       else { const mode = operator === 'ham' && st === 'send1' ? 'vhf' : 'mesh'; if ((st !== 'send1' || operator === 'ham') && g.radio.mode !== mode) bus.emit('radio:mode', { mode }); bus.emit('radio:send', {}); g.wait(1); }
     }
@@ -39,7 +39,7 @@ function game({ operator, light = false, cases } = {}) {
 const at = (state, o) => { const g = game(o); g.day.start(); g.until(() => g.day.state === state && !g.dialog && !g.form); return g; };
 
 test('the node may only stand where the bars are good, and the game shows a good place after a while', () => {
-  const g = at('place'); g.air.place = 0.3; g.wait(1);
+  const g = at('place'); g.air.place = 0.3; g.wait(5);
   assert.equal(g.day.work, null); assert.equal(g.last('seek').quality, 0.3); g.hold(3); assert.equal(g.count('node:raise'), 0); assert.match(g.last('toast').text, /zu schwach/);
   g.wait(12); assert.deepEqual([g.last('objective').target.x, g.last('objective').target.z], [1, 2]);
   g.air.place = GOOD; g.wait(0.2); assert.equal(g.day.work, WORK.stand.label);
@@ -92,9 +92,9 @@ test('press to talk always gets an answer that fits', () => {
 
 test('on the way up the stakes rise: a call in pieces, news of the father, wind', () => {
   const g = at('climb'); g.said.length = 0; g.air.voice = 0.4;
-  for (let k = 0.05; k < 0.985; k += 0.01) { g.pos = { x: HILL.x * k, z: HILL.z * k }; g.wait(1); } g.wait(12);
-  const text = g.said.map((l) => l.text); assert.match(text[0], /…/); assert.match(text[1], /Da ruft wer/); assert.ok(text.includes(REQUESTS.insulin.news)); assert.equal(g.count('wind'), 1); assert.equal(new Set(text).size, text.length);
-  const h = at('climb'); h.said.length = 0; h.pos = { x: HILL.x * 0.93, z: HILL.z * 0.93 }; h.wait(12); assert.ok(h.said.some((l) => /Da ruft wer/.test(l.text)), 'also with the shortcut');
+  for (let k = 0.05; k < 0.985; k += 0.01) { g.pos = { x: HILL.x * k, z: HILL.z * k }; g.wait(3); } g.wait(12);
+  const text = g.said.map((l) => l.text), cry = text.findIndex((t) => /…/.test(t)); assert.ok(cry >= 3, 'Gerti fills the first streets'); assert.match(text[cry + 1], /Da ruft wer/); assert.ok(text.indexOf(REQUESTS.insulin.news) > cry); assert.equal(g.count('wind'), 1); assert.equal(new Set(text).size, text.length);
+  const h = at('climb'); h.said.length = 0; h.pos = { x: HILL.x * 0.9, z: HILL.z * 0.9 }; h.wait(2); assert.ok(h.said.some((l) => /Da ruft wer/.test(l.text)), 'also with the shortcut'); h.said.length = 0; h.pos = { ...HILL }; h.wait(30); assert.equal(h.said.length, 0, 'nobody talks into the search for the place'); assert.equal(h.count('wind'), 1);
 });
 
 test('the light goes out after the last message, and the end waits for it', () => {

@@ -88,7 +88,7 @@ test('whoever calls over the radio with a new request is in the log', () => {
 test('the story tells the log about its contacts, and a loaded save not a second time', () => {
   const bus = createBus(), book = createLogbook({ bus }), day = createDay1({ bus, route: () => ({ ok: true, path: [], weakest: { quality: 0.8 } }), playerPos: () => ({ x: 0, z: 0 }) }); let dialog = null, form = null;
   bus.on('dialog', (d) => { dialog = d; }); bus.on('dialog:close', () => { dialog = null; }); bus.on('form:open', (f) => { form = f; }); const wait = (t) => { for (let i = 0; i < t * 10; i++) day.update(0.1); };
-  day.start(); bus.emit('dialog:choice', { id: dialog.choices[0].id }); assert.deepEqual(book.rows.map((r) => [r.kind, r.name, r.mode]), [['talk', DIALOGS.intro.speaker, 'pmr']]);
+  day.start(); bus.emit('radio:call', {}); wait(2); assert.deepEqual(book.rows.map((r) => [r.kind, r.name, r.mode]), [['talk', DIALOGS.intro.speaker, 'pmr']]);
   bus.emit('player:interact', { id: 'moser' }); bus.emit('dialog:choice', { id: 'write' }); assert.equal(book.rows.length, 1, 'Frau Moser stands in front of you'); bus.emit('form:submit', { requestId: form.requestId, values: { ...REQUESTS.insulin.answer } }); while (dialog) bus.emit('dialog:choice', { id: dialog.choices[0].id });
   bus.emit('radio:mode', { mode: 'mesh' }); bus.emit('radio:send', { messageId: 'insulin' }); wait(9);
   assert.deepEqual([book.rows.at(-1).kind, book.rows.at(-1).id, book.rows.at(-1).mode], ['call', 'insulin', 'mesh']); assert.ok(HANDHELD.mesh); const before = book.snapshot();
