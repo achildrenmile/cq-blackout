@@ -134,7 +134,7 @@ Way, collision and panels
 - `src/world/yard-talk.js`: people in the yard turn round and say one sentence, only written.
 - **A new case**: an entry in `REQUESTS` (its header explains every field), its dialogs in `DIALOGS` (`hub` points back to the case), a sentence in `CLOSING`, swaps for the seasons in `seasons.js`, and for `how: 'call'` a place in `CALLERS`. `createDay1({cases: () => [ids]})` picks and orders them, `CASES` is the default. The first one has to be `person`, spoken by the woman at the door. New spoken lines go into `PENDING` in `voice-lines.js` until they are recorded. A new kind of `vehicle` needs its picture in `closing.js`. `test/suspense.test.js` checks that a case is complete.
 - `src/story/asides.js`: sentences without a window while the player walks (`aside:say {lines}` in, `aside {speaker, text, signal}` to the UI). They wait for other voices and dialogs; lines with `keep` come again after a dialog. `aside:signal {quality}` moves the bars, and Gerti's noise is the real link to `GERTI` in `places.js`.
-- Strangers use the voices behind the doors (`neighbour1` to `4`), never one of a known person.
+- Strangers on the radio have voices of their own (`air1`, `air2`, `driver1`, `driver2`), never one of a known person. Men get a male voice, women a female one, and the figure fits (`sex` and `figure` in `yard-talk.js`, checked by a test). Two more flags for asides: `now` (an answer comes first), `when` (only while it is true).
 - The top: `node:raise {seconds}` turns the player to the lit yard and lets the node grow, `node:placed` follows, then Jakob blinks with the flood light (`wayside()` in `main.js`) and Gerti speaks.
 
 ## People and town
