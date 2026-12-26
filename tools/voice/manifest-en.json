@@ -233,6 +233,71 @@
   },
   "heard": "It will pick up Herr Walner at the loiterum and take him home. Please let him know. And no candles anywhere near the oxygen."
  },
+ "missing-0": {
+  "text": "Please help me! My mother is gone.",
+  "spoken": "Please help me! My mother is gone.",
+  "voice": "kern",
+  "seed": 1,
+  "pitch": 229,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.67,
+   "same": 0.77
+  },
+  "heard": "Please help me. My mother is gone."
+ },
+ "missing-1": {
+  "text": "When the lights went out, she was still there. And then the front door was open.",
+  "spoken": "When the lights went out, she was still there. And then the front door was open.",
+  "voice": "kern",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.57,
+   "same": 0.82
+  },
+  "heard": "When the lights went out, she was still there, and then the front door was open."
+ },
+ "missingMore-0": {
+  "text": "What else do you need to know? Ask me, please.",
+  "spoken": "What else do you need to know? Ask me, please.",
+  "voice": "kern",
+  "seed": 2,
+  "pitch": 242,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.49,
+   "same": 0.76
+  },
+  "heard": "What else do you need to know? Ask me, please."
+ },
+ "chatMissing-0": {
+  "text": "Is there any news? I'll stay here, in case she turns up.",
+  "spoken": "Is there any news? I'll stay here, in case she turns up.",
+  "voice": "kern",
+  "seed": 1,
+  "pitch": 222,
+  "low": 0.011,
+  "timbre": {
+   "woman": 0.75,
+   "same": 0.86
+  },
+  "heard": "Is there any news? I'll stay here in case she turns up."
+ },
+ "chatMissingSoon-0": {
+  "text": "You've found her? And she's all right? Oh, Mum!",
+  "spoken": "You've found her? And she's all right? Oh, Mum!",
+  "voice": "kern",
+  "seed": 1,
+  "pitch": 276,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.64,
+   "same": 0.59
+  },
+  "heard": "You found her? And she's all right? Oh, Mom."
+ },
  "dispatchMissing-0": {
   "text": "Radio Bridge 7, we have decided: the police are searching, and the fire brigade is lighting up the paths.",
   "spoken": "Radio Bridge 7, we have decided: the police are searching, and the fire brigade is lighting up the paths.",
@@ -284,6 +349,58 @@
    "same": 0.87
   },
   "heard": "A vehicle will collect the cool boxes from Leuchtturm Mitte and take them to the hospital."
+ },
+ "bus-0": {
+  "text": "Hello? Can anyone hear me? One of the passengers has a radio with him.",
+  "spoken": "Hello? Can anyone hear me? One of the passengers has a radio with him.",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.78,
+   "same": 0.78
+  },
+  "heard": "Hello? Can anyone hear me? One of the passengers has a radio with him."
+ },
+ "busMore-0": {
+  "text": "There you are again! My name's Sommer, I'm the bus driver.",
+  "spoken": "There you are again! My name's Sommer, I'm the bus driver.",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 213,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.95,
+   "same": 0.78
+  },
+  "heard": "There you are. Again. My name's Summer. I'm the bus driver."
+ },
+ "busMore-1": {
+  "text": "We're on Kogelstraße, after the second bend. There's a tree across the road in front of us, and another one has come down behind.",
+  "spoken": "We're on Kogelstraße, after the second bend. There's a tree across the road in front of us, and another one has come down behind.",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 281,
+  "low": 0.004,
+  "timbre": {
+   "woman": 0.89,
+   "same": 0.82
+  },
+  "heard": "We're on Kogelstrasse after the second bend. There's a tree across the road in front of us and another one has come down behind."
+ },
+ "busMore-2": {
+  "text": "Nobody's hurt. But I'm not letting anyone out in the dark. Please come soon.",
+  "spoken": "Nobody's hurt. But I'm not letting anyone out in the dark. Please come soon.",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 224,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.84,
+   "same": 0.8
+  },
+  "heard": "Nobody's hurt. But I'm not letting anyone out in the dark. Please come soon."
  },
  "dispatchBus-0": {
   "text": "The fire brigade is going to Kogelstraße with a chainsaw to fetch the people.",
@@ -389,6 +506,32 @@
   },
   "heard": "Now I'm going home to my Troutle, thank you. I won't forget this."
  },
+ "arriveMissing-0": {
+  "text": "Mum! There you are!",
+  "spoken": "Mum! There you are!",
+  "voice": "kern",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.019,
+  "timbre": {
+   "woman": 0.68,
+   "same": 0.68
+  },
+  "heard": "Mom, there you are."
+ },
+ "arriveMissing-1": {
+  "text": "She says she wanted to collect me from school. Thank you for looking for her.",
+  "spoken": "She says she wanted to collect me from school. Thank you for looking for her.",
+  "voice": "kern",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.008,
+  "timbre": {
+   "woman": 0.47,
+   "same": 0.76
+  },
+  "heard": "She says she wanted to collect me from school. Thank you for looking for her."
+ },
  "way-neighbour-0": {
   "text": "Hello? Do you know what's going on? It's pitch dark at our place.",
   "spoken": "Hello? Do you know what's going on? It's pitch dark at our place.",
@@ -440,6 +583,58 @@
    "same": 0.77
   },
   "heard": "Look, somebody answered you. She'll never forget that."
+ },
+ "way-radio-0": {
+  "text": "This is the emergency broadcast. The power is out in large parts of the country. Please look in on your neighbours.",
+  "spoken": "This is the emergency broadcast. The power is out in large parts of the country. Please look in on your neighbours.",
+  "voice": "neighbour2",
+  "seed": 1,
+  "pitch": 109,
+  "low": 0.897,
+  "timbre": {
+   "woman": -1.0,
+   "same": 0.91
+  },
+  "heard": "This is the emergency broadcast. The power is out in large parts of the country. Please look in on your neighbors."
+ },
+ "way-radio-1": {
+  "text": "Did you hear that? Two batteries, and the old radio is still talking. My phone is dead.",
+  "spoken": "Did you hear that? Two batteries, and the old radio is still talking. My phone is dead.",
+  "voice": "neighbour3",
+  "seed": 1,
+  "pitch": 153,
+  "low": 0.349,
+  "timbre": {
+   "woman": -1.2,
+   "same": 0.79
+  },
+  "heard": "Did you hear that? Two batteries, and the old radio is still talking, my phone is dead."
+ },
+ "way-light-0": {
+  "text": "Don't be scared, it's only me! I'm looking for our cat. Have you seen her, by any chance?",
+  "spoken": "Don't be scared, it's only me! I'm looking for our cat. Have you seen her, by any chance?",
+  "voice": "neighbour2",
+  "seed": 1,
+  "pitch": 118,
+  "low": 0.702,
+  "timbre": {
+   "woman": -0.91,
+   "same": 0.85
+  },
+  "heard": "Don't be scared. It's only me. I'm looking for our cat. Have you seen her by any chance?"
+ },
+ "way-light-1": {
+  "text": "There she is! You old rascal, we're going home now.",
+  "spoken": "There she is! You old rascal, we're going home now.",
+  "voice": "neighbour2",
+  "seed": 1,
+  "pitch": 94,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.67,
+   "same": 0.81
+  },
+  "heard": "There she is. You old rascal, we're going home now."
  },
  "insulin-who-0": {
   "text": "It's for my father. Karl Moser, he's seventy-eight.",
@@ -610,6 +805,188 @@
   },
   "heard": "As soon as you can. The bottle won't last until morning."
  },
+ "missing-who-0": {
+  "text": "Hermine Kern, she's eighty-one. She forgets a lot these days, but she answers to her name.",
+  "spoken": "Hermine Kern, she's eighty-one. She forgets a lot these days, but she answers to her name.",
+  "voice": "kern",
+  "seed": 1,
+  "pitch": 246,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.56,
+   "same": 0.79
+  },
+  "heard": "Hermine Kern, she's 81. She forgets a lot these days, but she answers to her name."
+ },
+ "missing-look-0": {
+  "text": "A blue jacket. And her slippers, I think. Her outdoor shoes are still there.",
+  "spoken": "A blue jacket. And her slippers, I think. Her outdoor shoes are still there.",
+  "voice": "kern",
+  "seed": 1,
+  "pitch": 264,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.68,
+   "same": 0.83
+  },
+  "heard": "A blue jacket. And her slippers, I think. Her outdoor shoes are still there."
+ },
+ "missing-where-0": {
+  "text": "At home, with us. Birkenweg 9.",
+  "spoken": "At home, with us. Birkenweg 9.",
+  "voice": "kern",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.55,
+   "same": 0.8
+  },
+  "heard": "At home, with us, Birkenweg 9."
+ },
+ "missing-urgency-0": {
+  "text": "A good half hour. She can't find her way home in the dark any more.",
+  "spoken": "A good half hour. She can't find her way home in the dark any more.",
+  "voice": "kern",
+  "seed": 1,
+  "pitch": 237,
+  "low": 0.007,
+  "timbre": {
+   "woman": 0.62,
+   "same": 0.83
+  },
+  "heard": "A good half hour. She can't find her way home in the dark anymore."
+ },
+ "bus-count-0": {
+  "text": "Fourteen, including me. Two of them are children.",
+  "spoken": "Fourteen, including me. Two of them are children.",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 208,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.84,
+   "same": 0.75
+  },
+  "heard": "14, including me. Two of them are children."
+ },
+ "bus-how-0": {
+  "text": "Fine. The children are asleep already, and somebody's handing out biscuits.",
+  "spoken": "Fine. The children are asleep already, and somebody's handing out biscuits.",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 242,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.83,
+   "same": 0.81
+  },
+  "heard": "Fine. The children are asleep already and somebody's handing out biscuits."
+ },
+ "wait-bus": {
+  "text": "We'll wait. I've told the children it's a night hike, just sitting down.",
+  "spoken": "We'll wait. I've told the children it's a night hike, just sitting down.",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 296,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.07,
+   "same": 0.75
+  },
+  "heard": "We'll wait. I've told the children it's a night hike. Just sitting down."
+ },
+ "call-bus-0": {
+  "text": "Hello? This is the bus! Can anybody hear me?",
+  "spoken": "Hello? This is the bus! Can anybody hear me?",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.88,
+   "same": 0.72
+  },
+  "heard": "Hello? This is the bus. Can anybody hear me?"
+ },
+ "call-bus-1": {
+  "text": "We can't go forwards and we can't go back! Can anyone hear me?",
+  "spoken": "We can't go forwards and we can't go back! Can anyone hear me?",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 276,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.09,
+   "same": 0.77
+  },
+  "heard": "We can't go forwards and we can't go back. Can anyone hear me?"
+ },
+ "call-bus-2": {
+  "text": "On Kogelstraße! Just after the",
+  "spoken": "On Kogelstraße! Just after the",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 286,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.03,
+   "same": 0.73
+  },
+  "heard": "On Kogelstrasse, just after the"
+ },
+ "call-bus-3": {
+  "text": "Are you still there? I'm holding the radio up to the window.",
+  "spoken": "Are you still there? I'm holding the radio up to the window.",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.94,
+   "same": 0.8
+  },
+  "heard": "Are you still there? I'm holding the radio up to the window."
+ },
+ "call-bus-4": {
+  "text": "We're still stuck here. Hello?",
+  "spoken": "We're still stuck here. Hello?",
+  "voice": "sommer",
+  "seed": 2,
+  "pitch": 258,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.86,
+   "same": 0.62
+  },
+  "heard": "We're still stuck here. Hello?"
+ },
+ "call-bus-5": {
+  "text": "I'll go to the back, maybe it's better there.",
+  "spoken": "I'll go to the back, maybe it's better there.",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 242,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.48,
+   "same": 0.67
+  },
+  "heard": "I'll go to the back. Maybe it's better there."
+ },
+ "call-bus-6": {
+  "text": "I'm at the back door now. Can you hear me now?",
+  "spoken": "I'm at the back door now. Can you hear me now?",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 291,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.92,
+   "same": 0.68
+  },
+  "heard": "I'm at the back door now. Can you hear me now?"
+ },
  "air-pmr-1-0": {
   "text": "Have you got any candles left over there?",
   "spoken": "Have you got any candles left over there?",
@@ -674,6 +1051,19 @@
    "same": 0.86
   },
   "heard": "Oscar Echo Zero X-Ray Hotel Alpha, this is Oscar Echo Zero X-Ray Sierra Whiskey. It's dark here too, but everyone's being looked after, over."
+ },
+ "air-ham-0-1": {
+  "text": "OE0XSW, this is OE0XHA. Roger, same here. 73.",
+  "spoken": "Oscar Echo Zero, X-ray, Sierra, Whiskey, this is Oscar Echo Zero, X-ray, Hotel, Alfa. Roger, same here. seventy-three.",
+  "voice": "hochau",
+  "seed": 1,
+  "pitch": 152,
+  "low": 0.248,
+  "timbre": {
+   "woman": -0.98,
+   "same": 0.82
+  },
+  "heard": "- Oscar Echo Zero X-Ray Sierra Whiskey. This is Oscar Echo Zero X-Ray Hotel Alpha. Roger same here, 73."
  },
  "air-trucker": {
   "text": "Hello! I'm parked at the roadside in my lorry. I can't help you from here, but it's good to know somebody's there.",
@@ -922,6 +1312,32 @@
   },
   "heard": "Another one? There's plenty. The pot is on the gas."
  },
+ "reiter-family-0": {
+  "text": "At home it's pitch dark. It's really cosy here.",
+  "spoken": "At home it's pitch dark. It's really cosy here.",
+  "voice": "reiter",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.923,
+  "timbre": {
+   "woman": -0.98,
+   "same": 0.66
+  },
+  "heard": "At home, it's pitch dark. It's really cozy here."
+ },
+ "reiter-family-1": {
+  "text": "Our little one has already asked if we can come back tomorrow.",
+  "spoken": "Our little one has already asked if we can come back tomorrow.",
+  "voice": "reiter",
+  "seed": 1,
+  "pitch": 89,
+  "low": 0.941,
+  "timbre": {
+   "woman": -1.11,
+   "same": 0.8
+  },
+  "heard": "Our little one has already asked if we can come back tomorrow."
+ },
  "door-1": {
   "text": "We're fine, thank you! Try the lady next door instead.",
   "spoken": "We're fine, thank you! Try the lady next door instead.",
@@ -934,6 +1350,32 @@
    "same": 0.81
   },
   "heard": "We're fine, thank you. Try the lady next door instead."
+ },
+ "door-3": {
+  "text": "Who's there? … The radio team? I'm glad we've got you!",
+  "spoken": "Who's there? … The radio team? I'm glad we've got you!",
+  "voice": "neighbour2",
+  "seed": 1,
+  "pitch": 109,
+  "low": 0.859,
+  "timbre": {
+   "woman": -0.8,
+   "same": 0.85
+  },
+  "heard": "Who's there? The radio team. I'm glad we've got you."
+ },
+ "door-5": {
+  "text": "We're all in the kitchen, it's warm in here. Everything's fine!",
+  "spoken": "We're all in the kitchen, it's warm in here. Everything's fine!",
+  "voice": "neighbour3",
+  "seed": 1,
+  "pitch": 148,
+  "low": 0.432,
+  "timbre": {
+   "woman": -1.19,
+   "same": 0.83
+  },
+  "heard": "We're all in the kitchen. It's warm in here. Everything's fine."
  },
  "door-6": {
   "text": "Thanks for looking in! We've got enough blankets.",
@@ -987,6 +1429,175 @@
   },
   "heard": "If you need anything, call us. 73, Oscar Echo Zero, X-Ray, Sierra, Whiskey, out."
  },
+ "station-dmr-1-0": {
+  "text": "OE0XLM, this is OE0XHA. I read you loud and clear.",
+  "spoken": "Oscar Echo Zero, X-ray, Lima, Mike, this is Oscar Echo Zero, X-ray, Hotel, Alfa. I read you loud and clear.",
+  "voice": "hochau",
+  "seed": 1,
+  "pitch": 139,
+  "low": 0.407,
+  "timbre": {
+   "woman": -1.1,
+   "same": 0.87
+  },
+  "heard": "Oscar Echo Zero. X-Ray. Lima. Mike. This is Oscar Echo Zero. X-Ray. Hotel. Alpha. I read you loud and clear."
+ },
+ "station-dmr-1-1": {
+  "text": "We have ten camp beds to spare. Please tell dispatch. Over.",
+  "spoken": "We have ten camp beds to spare. Please tell dispatch. Over.",
+  "voice": "hochau",
+  "seed": 1,
+  "pitch": 160,
+  "low": 0.326,
+  "timbre": {
+   "woman": -0.9,
+   "same": 0.83
+  },
+  "heard": "We have 10 camp beds to spare. Please tell dispatch. Over."
+ },
+ "station-dmr-2-0": {
+  "text": "Correct, ten. 73, OE0XHA, out.",
+  "spoken": "Correct, ten. seventy-three, Oscar Echo Zero, X-ray, Hotel, Alfa, out.",
+  "voice": "hochau",
+  "seed": 1,
+  "pitch": 160,
+  "low": 0.23,
+  "timbre": {
+   "woman": -0.91,
+   "same": 0.8
+  },
+  "heard": "Correct. 1073. Oscar Echo Zero. X-Ray. Hotel. Alpha. Out."
+ },
+ "station-ssb-2-0": {
+  "text": "OE0XLM, this is OE0WMK in Vienna. You're five seven, but there's some fading.",
+  "spoken": "Oscar Echo Zero, X-ray, Lima, Mike, this is Oscar Echo Zero, Whiskey, Mike, Kilo in Vienna. You're five seven, but there's some fading.",
+  "voice": "wien",
+  "seed": 1,
+  "pitch": 96,
+  "low": 1.0,
+  "timbre": {
+   "woman": -1.03,
+   "same": 0.79
+  },
+  "heard": "Oscar Echo Zero, X-Ray, Lima, Mike. This is Oscar Echo Zero, Whiskey, Mike, Kilo in Vienna. You're 5'7\", but there's some fading."
+ },
+ "station-ssb-2-1": {
+  "text": "It's dark here too. The grid is only now being built up again, bit by bit, and that takes time. Over.",
+  "spoken": "It's dark here too. The grid is only now being built up again, bit by bit, and that takes time. Over.",
+  "voice": "wien",
+  "seed": 1,
+  "pitch": 91,
+  "low": 0.983,
+  "timbre": {
+   "woman": -1.08,
+   "same": 0.91
+  },
+  "heard": "It's dark here, too. The grid is only now being built up again, bit by bit, and that takes time. Over."
+ },
+ "station-ssb-3-0": {
+  "text": "73 from Vienna, and hang in there. OE0WMK, out.",
+  "spoken": "seventy-three from Vienna, and hang in there. Oscar Echo Zero, Whiskey, Mike, Kilo, out.",
+  "voice": "wien",
+  "seed": 1,
+  "pitch": 96,
+  "low": 0.931,
+  "timbre": {
+   "woman": -1.08,
+   "same": 0.84
+  },
+  "heard": "73 from Vienna. And hang in there. Oscar Echo Zero. Whiskey. Mike. Kilo out."
+ },
+ "station-qo100-1-0": {
+  "text": "OE0XLM, this is DL/OE0HBK. I'm visiting Hamburg, and the lights are on here.",
+  "spoken": "Oscar Echo Zero, X-ray, Lima, Mike, this is Delta Lima, stroke, Oscar Echo Zero, Hotel, Bravo, Kilo. I'm visiting Hamburg, and the lights are on here.",
+  "voice": "hamburg",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.006,
+  "timbre": {
+   "woman": 0.88,
+   "same": 0.91
+  },
+  "heard": "Oscar Echo Zero X-Ray Lima Mike. This is Delta Lima Stroke. Oscar Echo Zero Hotel Bravo Kilo. I'm visiting Hamburg and the lights are on here."
+ },
+ "station-qo100-1-1": {
+  "text": "You're five nine. Is there anyone I can pass a message to? Over.",
+  "spoken": "You're five nine. Is there anyone I can pass a message to? Over.",
+  "voice": "hamburg",
+  "seed": 1,
+  "pitch": 250,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.71,
+   "same": 0.8
+  },
+  "heard": "You're 5'9\". Is there anyone I can pass a message to? Over."
+ },
+ "station-qo100-2-0": {
+  "text": "I'll gladly pass that on. 73, DL/OE0HBK, out.",
+  "spoken": "I'll gladly pass that on. seventy-three, Delta Lima, stroke, Oscar Echo Zero, Hotel, Bravo, Kilo, out.",
+  "voice": "hamburg",
+  "seed": 1,
+  "pitch": 235,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.82,
+   "same": 0.89
+  },
+  "heard": "I'll gladly pass that on. 73. Delta Lima. Stroke. Oscar Echo Zero. Hotel. Bravo. Kilo out."
+ },
+ "station-ssb-loop-0": {
+  "text": "Roger, you still have running water. This is OE0WMK in Vienna, over.",
+  "spoken": "Roger, you still have running water. This is Oscar Echo Zero, Whiskey, Mike, Kilo in Vienna, over.",
+  "voice": "wien",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.86,
+  "timbre": {
+   "woman": -1.03,
+   "same": 0.83
+  },
+  "heard": "Roger, you still have running water. This is Oscar Echo Zero, whiskey, Mike, Kilo in Vienna, over..."
+ },
+ "station-ssb-loop-1": {
+  "text": "In our building, everyone's sitting together on the stairs with torches. Over.",
+  "spoken": "In our building, everyone's sitting together on the stairs with torches. Over.",
+  "voice": "wien",
+  "seed": 4,
+  "pitch": 119,
+  "low": 0.784,
+  "timbre": {
+   "woman": -0.98,
+   "same": 0.8
+  },
+  "heard": "In our building, everyone's sitting together on the stairs with torches. Over."
+ },
+ "station-qo100-loop-0": {
+  "text": "Thanks, I've written it all down. This is DL/OE0HBK, over.",
+  "spoken": "Thanks, I've written it all down. This is Delta Lima, stroke, Oscar Echo Zero, Hotel, Bravo, Kilo, over.",
+  "voice": "hamburg",
+  "seed": 1,
+  "pitch": 242,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.86,
+   "same": 0.82
+  },
+  "heard": "Thanks. I've written it all down. This is Delta Lima, stroke, Oscar Echo Zero, Hotel Bravo, Kilo, over."
+ },
+ "station-qo100-loop-1": {
+  "text": "I'll gladly pass your best wishes on to your sister. Over.",
+  "spoken": "I'll gladly pass your best wishes on to your sister. Over.",
+  "voice": "hamburg",
+  "seed": 1,
+  "pitch": 286,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.61,
+   "same": 0.8
+  },
+  "heard": "I'll gladly pass your best wishes on to your sister. Over."
+ },
  "dispatchBlankets-0-mild": {
   "text": "The drinking water is sorted. Twenty crates are going to Leuchtturm Mitte with the next vehicle.",
   "spoken": "The drinking water is sorted. Twenty crates are going to Loychtturm Mitte with the next vehicle.",
@@ -1012,6 +1623,19 @@
    "same": 0.77
   },
   "heard": "As soon as possible. It can't wait until tomorrow."
+ },
+ "door-5-mild": {
+  "text": "We're all in the kitchen, playing cards. Everything's fine!",
+  "spoken": "We're all in the kitchen, playing cards. Everything's fine!",
+  "voice": "neighbour3",
+  "seed": 1,
+  "pitch": 150,
+  "low": 0.371,
+  "timbre": {
+   "woman": -1.19,
+   "same": 0.74
+  },
+  "heard": "We're all in the kitchen, playing cards. Everything's fine."
  },
  "door-6-mild": {
   "text": "Thanks for looking in! We've got enough water.",
@@ -1077,5 +1701,31 @@
    "same": 0.74
   },
   "heard": "A Hornweg 9 right by the garden gate."
+ },
+ "missing-where-0-v1": {
+  "text": "At home, with us. Birkenweg 6.",
+  "spoken": "At home, with us. Birkenweg 6.",
+  "voice": "kern",
+  "seed": 1,
+  "pitch": 213,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.58,
+   "same": 0.8
+  },
+  "heard": "At home with us. Birkenweg 6."
+ },
+ "bus-count-0-v1": {
+  "text": "Seventeen, including me. Two of them are children.",
+  "spoken": "Seventeen, including me. Two of them are children.",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 264,
+  "low": 0.01,
+  "timbre": {
+   "woman": 0.85,
+   "same": 0.82
+  },
+  "heard": "17, including me. Two of them are children."
  }
 }
