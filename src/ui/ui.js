@@ -5,6 +5,8 @@ import './ui.css';
 import { h, icon, formatDistance } from './dom.js';
 import { HELP, ISSUES } from './help.js';
 import { endPage } from './end-page.js';
+import { collectionList, contactList, createKeepsake } from './keepsake.js';
+import { TEXT } from './keepsake-texts.js';
 import { createInput } from './input.js';
 import { compass, wayWords } from './compass.js';
 import { createMap } from './map.js';
@@ -248,12 +250,15 @@ export function createUI(bus, options = {}) {
   const form = overlay('form', 'Meldung schreiben');
   const logList = h('ol', { class: 'log' });
   const logEmpty = h('p', { class: 'empty' }, 'Noch keine Einträge. Jeder Funkspruch wird hier festgehalten.');
-  const logPanel = overlay('panel', 'Funktagebuch', h('div', { class: 'box' }, head('Funktagebuch', () => toggle('log')), logEmpty, logList));
+  // Two pages: everything that was said, and the contacts as a radio log.
+  const contacts = h('div', { class: 'scroll', hidden: true }), said = h('div', { class: 'scroll' }, logEmpty, logList), logTabs = h('div', { class: 'segment tabs', role: 'group', 'aria-label': 'Funktagebuch' }, [[TEXT.saidTab, false], [TEXT.contactsTab, true]].map(([text, on]) => btn(text, () => showContacts(on))));
+  function showContacts(on) { contacts.hidden = !on; said.hidden = on; [...logTabs.children].forEach((b, i) => b.setAttribute('aria-pressed', String(!!i === on))); if (on) contacts.replaceChildren(contactList(options.logbook?.() ?? [])); }
+  const logPanel = overlay('panel', 'Funktagebuch', h('div', { class: 'box' }, head('Funktagebuch', () => toggle('log')), logTabs, said, contacts)); showContacts(false);
   const canvas = h('canvas', { role: 'img', 'aria-label': 'Karte mit Standort und Ziel' });
   const mapInfo = h('span', { role: 'status' });
   const mapPanel = overlay('panel map', 'Karte', h('div', { class: 'box' }, h('header', {}, h('h2', {}, 'Karte'), mapInfo, h('button', { type: 'button', class: 'shut', onclick: () => toggle('map') }, 'Schließen ', h('kbd', {}, 'M'))), canvas));
   mapPanel.addEventListener('click', (e) => { if (e.target === mapPanel) toggle('map'); });
-  const map = createMap(canvas);
+  const map = createMap(canvas); let mapData = {};
   const panels = { log: logPanel, map: mapPanel };
 
   const qualityGroup = segmentQuality();
@@ -331,7 +336,8 @@ export function createUI(bus, options = {}) {
     if (st.open) focusFirst(panels[st.open]);
     else if (!st.devTouch) { document.activeElement?.blur?.(); input.lock(); }
     if (st.open === 'map') { hints.did('map'); drawMap(); }
-    if (st.open === 'log') logList.lastElementChild?.scrollIntoView({ block: 'end' });
+    if (st.open === 'log') showContacts(!contacts.hidden);
+    if (st.open === 'log') (contacts.hidden ? logList : contacts.querySelector('.log'))?.lastElementChild?.scrollIntoView({ block: 'end' });
   }
   function setPause(value) {
     if (value === st.pause || st.title || st.cinema || (value && st.end)) return;
@@ -666,11 +672,13 @@ export function createUI(bus, options = {}) {
     prompt.hidden = !p?.text; promptText.textContent = p?.text ?? ''; actionBtn.classList.toggle('ready', !!p?.text); });
   on('node:placed', (n) => { st.node = { x: n.x, z: n.z }; });
   on('end', ({ summary: s }) => {
+    const evening = options.evening?.(s), keepsake = evening && createKeepsake({ evening, map: mapData, name: options.name }); // what the player may keep
     Object.assign(st, { end: true, story: null, open: null });
     endBox.replaceChildren(...endPage(s, options.next?.() ?? { season: 'summer', untried: [] }, {
       season(id) { showPage('setup', false); setSettings({ season: id, weather: weatherChoices(id).some(([w]) => w === settings.weather) ? settings.weather : LIVE }); }, // loads the city anew and comes back on the page to start from
       operator(id) { setSettings({ operator: id }); restart(); },
       again: restart, credits: () => showCredits(endCredits),
+      ways: keepsake?.ways, teaser: keepsake && keepsake.teaser(() => showSheet(endCredits, TEXT.heading, keepsake.sheet)), collection: options.collection && (() => showSheet(endCredits, TEXT.collection, () => collectionList(options.collection()))),
     }));
     sync();
     focusFirst(end);
@@ -688,7 +696,7 @@ export function createUI(bus, options = {}) {
       renderHints();
     },
     /** Ground, streets and houses, see sheet.js; all optional */
-    setMapData(d) { map.setData(d); minimap.setData(d); },
+    setMapData(d) { mapData = d; map.setData(d); minimap.setData(d); },
     get target() { return st.target; },
     cinema: {
       /** kind: 'opening' or 'closing', for the style. */

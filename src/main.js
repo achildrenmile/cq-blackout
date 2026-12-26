@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { createRng } from './core/rng.js';
 import { createBus } from './core/bus.js';
 import { report } from './story/seasons.js';
-import { LIVE, climate, setClimate } from './core/climate.js';
+import { LIVE, SEASONS, climate, clockText, setClimate } from './core/climate.js';
 import { air, createWeather } from './core/weather.js';
 import { dress } from './story/seasons.js';
 import { LEVELS, pickQuality } from './core/quality.js';
@@ -50,6 +50,8 @@ import { createFallen } from './world/fallen.js';
 import { createOpening, titleViews } from './story/opening.js';
 import { createClosing } from './story/closing.js';
 import { createProgress } from './story/progress.js';
+import { createLogbook } from './radio/logbook.js';
+import { CALLS } from './radio/callsigns.js';
 import { createUI } from './ui/ui.js';
 
 const params = new URLSearchParams(location.search);
@@ -66,7 +68,12 @@ dress({ dialogs: day1.DIALOGS, requests: day1.REQUESTS, summary: day1.SUMMARY, c
 const quality = pickQuality(params), bus = createBus(), saved = store.get('save');
 let routeOnMap = () => null, linked = () => false, operator = operatorOf(params.get('operator') ?? prefs.operator);
 const progress = createProgress(bus, store, climate); // hears the end before the end page is drawn
-const ui = createUI(bus, { next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), linked: () => linked(), quality: quality.name, muted: !!prefs.muted, music: prefs.music !== false, minimap: prefs.minimap !== false, hints: prefs.hints !== false, learned: store.get('hints') ?? {}, saveLearned: (l) => store.set('hints', l), season: climate.season, weather: climate.weather, operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: !!saved?.story });
+let logbook = null, weatherNow = () => null;
+const keep = { // for the card at the end; a typed name stays in this browser
+  logbook: () => logbook?.rows ?? [], collection: () => progress.collection(), evening: (summary) => ({ rows: [...(logbook?.rows ?? [])], summary, season: SEASONS[climate.season], from: clockText(climate.start), weather: weatherNow(), places: Object.values(PLACES) }),
+  name: { invented: (who) => (who === 'ham' ? CALLS.player : day1.NAMES.player), get: () => store.get('name'), set: (text) => (text ? store.set('name', text) : store.drop('name')) },
+};
+const ui = createUI(bus, { ...keep, next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), linked: () => linked(), quality: quality.name, muted: !!prefs.muted, music: prefs.music !== false, minimap: prefs.minimap !== false, hints: prefs.hints !== false, learned: store.get('hints') ?? {}, saveLearned: (l) => store.set('hints', l), season: climate.season, weather: climate.weather, operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: !!saved?.story });
 bus.on('settings', (s) => { operator = operatorOf(s.operator); store.set('settings', s); }); // from the start: the menu works while the city loads
 ui.setLoading(0);
 
@@ -119,6 +126,12 @@ async function boot() {
   net.addNode({ id: 'leitstelle', x: PLACES.leitstelle.x, z: PLACES.leitstelle.z, h: city.buildingHeightAt(PLACES.leitstelle.x, PLACES.leitstelle.z) + 8, modes: Object.keys(MODES) });
   net.addNode({ id: 'gerti', ...GERTI, h: 1.6, modes: ['pmr'], relay: false });
   const body = () => { const n = net.getNode('player'), p = site.inside > 0.5 ? site.door : player.pos; if (!n || Math.hypot(n.x - p.x, n.z - p.z) > 1.5) net.addNode({ id: 'player', x: p.x, z: p.z, h: 1.6, modes: Object.keys(MODES) }); };
+  const walks = { gerti: GERTI, leuchtturm: PLACES.leuchtturm, leitstelle: PLACES.leitstelle }; // from where a contact may come; other places are not on the map
+  logbook = createLogbook({ bus, path(place, mode) {
+    const to = walks[place]; if (!to) return null; body(); const me = net.getNode('player'), r = net.getNode(place)?.modes.includes(mode) ? net.route('player', place, mode) : null, spot = ({ x, z }) => [Math.round(x), Math.round(z)];
+    return { m: Math.hypot(me.x - to.x, me.z - to.z), q: r?.ok ? r.weakest?.quality ?? null : null, line: r?.ok ? r.path.map((id) => spot(net.getNode(id))) : [spot(me), spot(to)] };
+  } });
+  weatherNow = () => ({ label: weather.label, temperature: weather.temperature });
   const story = createDay1({ bus, operator: () => operator, places: spots, spot: () => { const m = scenery.moser(); return m && { x: m.x, z: m.z }; }, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: raised?.yaw ?? player.yaw }), hasFocus: () => !!focus(), busy: () => ui.blocked || moving || asides.busy || !!moments.now || moments.soon, route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
   const sound = createRadioSound(bus, audio);
   const voice = createVoice(bus, audio, { lines: LINES });
@@ -145,7 +158,7 @@ async function boot() {
     audio.unlock(); playing = true; reset(); const s = resume && store.get('save');
     scenery.life.resume(s?.taken); if (climate.weather === LIVE && s?.weather) weather.settle(s.weather); if (s?.player) player.place(s.player.x, s.player.z, s.player.yaw); else begin();
     music.reset();
-    if (s && story.restore(s.story)) { station.restore(s.story.contacts ?? []); moments.restore(s.moments); return; }
+    if (s && story.restore(s.story)) { logbook.restore(s.logbook, s.story); station.restore(s.story.contacts ?? []); moments.restore(s.moments); return; }
     playing = false; opening.start().then((seen) => { playing = true; begin(); story.start({ knows: seen }); });
   });
   bus.on('ui:skip', () => { opening.skip(); closing.skip(); });
@@ -157,7 +170,7 @@ async function boot() {
   bus.on('weather:thunder', ({ delay }) => { if (playing || opening.active) audio.thunder(delay); });
   bus.on('weather', (e) => { const text = playing && report(e, climate.season, dist(PLACES.kogel) < 60); if (text) bus.emit('toast', { text }); });
   let shown = null; const showTemp = () => { const text = site.inside > 0.5 ? '' : `${String(weather.temperature).replace('-', '−')} °C`; if (text !== shown) { shown = text; bus.emit('temperature', { text, label: weather.label }); } };
-  save = () => { if (playing && !['intro', 'done'].includes(story.state)) store.set('save', { story: story.snapshot(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, taken: scenery.life.taken, weather: weather.state, moments: moments.snapshot() }); };
+  save = () => { if (playing && !['intro', 'done'].includes(story.state)) store.set('save', { story: story.snapshot(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, taken: scenery.life.taken, weather: weather.state, moments: moments.snapshot(), logbook: logbook.snapshot() }); };
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); save(); });
   canvas.addEventListener('webglcontextrestored', () => location.reload()); // the save brings the player back
   addEventListener('pagehide', () => save()); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
