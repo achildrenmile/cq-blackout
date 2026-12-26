@@ -248,7 +248,8 @@ export function createUI(bus, options = {}) {
     options: h('div', { class: 'page', hidden: true }, h('div', { class: 'setup' }, h('span', {}, 'Grafik'), titleQuality, h('span', {}, 'Ton'), h('div', { class: 'segment' }, titleMute, titleMusic), h('span', {}, 'Karte und Tipps im Bild'), h('div', { class: 'segment' }, titleMap, titleHints)), h('div', { class: 'go' }, back())),
   };
   const title = overlay('title', 'CQ Blackout', h('div', { class: 'title-inner' }, morse, wordmark('h1'), h('p', { class: 'tagline' }, 'Funk, bis die Lichter wieder angehen', h('span', { class: 'beta' }, 'Beta')), loadText,
-    pages.home, pages.sure, pages.setup, pages.options, h('p', { class: 'legal' }, ...legal())), titleCredits);
+    pages.home, pages.sure, pages.setup, pages.options, h('p', { class: 'legal' }, ...legal()), h('p', { class: 'build', translate: 'no' }, __BUILD__)), titleCredits);
+  const soundHint = h('p', { class: 'sound-hint', hidden: true }, icon('sound'), h('span')), putSoundHint = () => { const top = visibleOverlay(); soundHint.lastElementChild.textContent = st.devTouch ? 'Tippen für Ton' : 'Klick für Ton'; if (top === title) title.append(soundHint); else if (top?.querySelector('header')) top.querySelector('header').firstElementChild.after(soundHint); else toasts.prepend(soundHint); }; // where nothing else stands
   let page = 'home';
   function showPage(name, focus = true) { page = name; for (const [k, p] of Object.entries(pages)) p.hidden = k !== name; title.dataset.page = name; try { sessionStorage.setItem('cq-page', name); } catch { /* only for coming back after a change of season */ } if (focus) focusFirst(pages[name]); }
 
