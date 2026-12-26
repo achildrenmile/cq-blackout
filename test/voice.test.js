@@ -24,7 +24,7 @@ test('every spoken line has a voice file made from its present text', () => {
 });
 
 test('no two spoken lines share a file', () => {
-  const ids = voiceLines().map((l) => l.id); assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
+  const ids = lines.map((l) => l.id); assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
 });
 
 test('women sound like women and men like men', () => {
