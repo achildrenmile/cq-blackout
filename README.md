@@ -8,7 +8,7 @@
 
 <h2 align="center"><a href="https://cqblackout.oeradio.at">▶ Play now: cqblackout.oeradio.at</a></h2>
 
-<p align="center">Free. In the browser, on PC and phone. No account, nothing to install. In German.</p>
+<p align="center">Free. In the browser, on PC and phone. No account, nothing to install. In German and English.</p>
 
 ---
 
@@ -134,7 +134,7 @@ A red `test` means nothing was uploaded. A red `deploy` means the upload or the 
 
 The Cloudflare token is a secret of the GitHub environment `production`, which only `main` may use. Pull requests never see it.
 
-**Status: beta.** Day 1 is playable from start to end, in German. The days after it are still to be built. Much of the game was made with the help of AI (Claude, Anthropic); voices are synthetic.
+**Status: beta.** Day 1 is playable from start to end, in German and English (English has no voices yet, only text). The days after it are still to be built. Much of the game was made with the help of AI (Claude, Anthropic); voices are synthetic.
 
 Auenbruck is an invented stand-in: town, hill, streets, people and teams do not exist. Terrain (Copernicus DEM) and buildings (OpenStreetMap) come from real map data.
 

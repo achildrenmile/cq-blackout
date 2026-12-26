@@ -1,6 +1,6 @@
 # Architecture: day-1 prototype
 
-Vite + three.js (WebGLRenderer), plain ES modules, no framework, no server logic. German in-game text, English code.
+Vite + three.js (WebGLRenderer), plain ES modules, no framework, no server logic. German in-game text, translated into English while building; English code.
 
 ## Conventions
 - Metres. `x` east, `y` up (metres above sea level minus `BASE_Y`), `z` **south**. Origin: Hauptplatz, 46.6240 N 14.3076 E. Conversions only in `src/core/geo.js`.
@@ -29,6 +29,18 @@ Vite + three.js (WebGLRenderer), plain ES modules, no framework, no server logic
 
 ## Content rules
 Fictional people, teams, callsigns and buildings. No real clubs, organisations, logos; no red cross emblem. The dispatch centre leads, radio operators only connect. No violence. Medical content stays at "bring the medicine", never treatment advice.
+
+## Two languages
+
+- The source is German. `vite build` makes two pages: `index.html` from the source as it stands, `en.html` with its own script, in which `lang/plugin.mjs` has replaced every German text. Nobody loads a language they do not read. `CQ_LANG=en npm run dev` shows English while working.
+- `lang/en/`: German text to English text, one file per area (`story`, `way`, `radio`, `ui`, `world`). Values in a template are `{0}`, `{1}` in the order of the source; English may turn them round. `files.js` holds words for one source file only: short words that are ids elsewhere (`'dringend'`), or that need another word there. `page.js` holds pieces of `index.html`.
+- Add or change a German line, then run `node lang/check.mjs`: it lists each text without English, with its file, and each English entry whose German text is gone. `npm test` fails until both lists are empty. Single small words look like ids and are not found; enter them in `files.js` by hand. What is no text goes into `lang/no-text.mjs`.
+- Write texts as plain strings or templates. Never search in a shown text with a regular expression (expressions are not translated); compare ids, or use `startsWith('...')` with a string.
+- Saves hold ids and values, no sentences, so a game goes on in the other language. The radio log keeps `{ time, from, to, what, args, status }` and `written()` in `day1.js` makes the line. Entries from old saves hold German sentences: they are shown in German only.
+- Which page: `?lang=de|en`, then the choice in `cq-lang` (`localStorage`), then the browser: `de*` German, everything else English. The first script in `index.html` decides. `src/ui/language.js` is the choice on the title and in the settings.
+- `import('../src/x.js?lang=en')` gives a module in English in tests, after `import '../lang/node.mjs'`.
+- Words on jackets and vehicles, street names and the word Leuchtturm stay German. Emergency numbers and radio rules stay the Austrian ones, and the help says so.
+- English voices belong in `public/voice/en/`. Until they exist the English game is silent where somebody speaks, and the lines stay on screen.
 
 ## Day-1 mission and events
 State ids in order: `intro` (mentor on the radio), `request` (resident Frau Moser needs insulin for her father), `compose` (message form), `send1` (path is blocked by the hill, noise), `advice` (mentor: go up the Föhrenkogel with the mesh node), `climb`, `place` (node placed, link checked), `return` optional, `send2` (delivered, readback, acknowledgement), `dispatch` (dispatch centre decides), `arrival` (tell Frau Moser, then the closing scene), `done` (end page). Two smaller requests (blankets, a lift with people trapped) come in during `climb` and `dispatch`, so there are three messages in total.
