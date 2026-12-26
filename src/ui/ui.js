@@ -504,15 +504,18 @@ export function createUI(bus, options = {}) {
   // ---- toasts, objective, status ------------------------------------------
   // One message at a time. What answers a key comes at once and takes the place of the one before; what can wait (weather, a greeting) comes when nobody speaks and nothing is looked for.
   let later = [];
-  const note = () => aside.nextElementSibling, quietNow = () => aside.hidden && seek.hidden && !note() && !blocked();
+  const note = () => aside.nextElementSibling, quietNow = () => aside.hidden && seek.hidden && !note() && !blocked() && !(st.devTouch && !prompt.hidden);
+  const twice = () => aside.classList.toggle('twice', !seek.hidden && asideName.textContent === seekName.textContent); // the panel already shows what he says
+  /** Something more important begins: what can wait comes back later. */
+  function putOff() { const t = note(); if (t?.dataset.wait) { later.unshift({ text: t.textContent, until: performance.now() + 14000 }); t.remove(); } }
   function toast(text, wait) {
     if (wait && !quietNow()) { later.push({ text, until: performance.now() + 14000 }); return; }
     while (note()) note().remove();
-    const t = h('p', { class: 'toast' }, text);
+    const t = h('p', { class: 'toast', ...(wait ? { 'data-wait': '1' } : {}) }, text);
     toasts.append(t);
     setTimeout(() => t.remove(), 4200);
   }
-  function nextToast() { later = later.filter((l) => l.until > performance.now()); if (later.length && quietNow()) toast(later.shift().text); }
+  function nextToast() { later = later.filter((l) => l.until > performance.now()); if (later.length && quietNow()) toast(later.shift().text, true); }
   function setBattery(v) {
     batteryText.textContent = `${Math.round(v)} %`; battery.title = `Akku ${KIT[device ?? 'pmr'].short}`; battery.setAttribute('aria-label', `${battery.title}: ${Math.round(v)} %`);
     batteryFill.style.width = `${Math.max(0, Math.min(100, v))}%`;
@@ -687,21 +690,21 @@ export function createUI(bus, options = {}) {
     logList.append(h('li', {}, h('time', {}, e.time), h('div', {}, h('b', {}, `${e.from} an ${e.to}`), h('p', {}, e.text)), h('span', { class: 'state' }, e.status)));
   });
   on('toast', (t) => toast(t.text, t.wait));
-  on('aside', (a) => { aside.hidden = !a.text; if (!a.text) return; asideName.textContent = a.speaker ?? ''; asideText.textContent = a.text; aside.classList.toggle('told', !a.speaker); heard.hidden = !a.signal; });
+  on('aside', (a) => { aside.hidden = !a.text; if (!a.text) return; asideName.textContent = a.speaker ?? ''; asideText.textContent = a.text; aside.classList.toggle('told', !a.speaker); heard.hidden = !a.signal; twice(); putOff(); });
   on('aside:signal', ({ quality }) => { [...heard.children].forEach((b, i) => b.classList.toggle('on', i < Math.max(1, Math.round(quality * 5)))); });
   on('seek', (d) => {
     if (d && seek.hidden && d.kind === 'voice' && st.radioOpen && !canSend() && !st.radio?.busy) toggleRadio(false); // hands free and off you go
     if (seek.hidden !== !d) seek.hidden = !d; if (!d) return; seek.dataset.kind = d.kind; root.classList.toggle('seeking', true);
-    if (seekName.textContent !== d.title) seekName.textContent = d.title; if (seekText.textContent !== d.text) seekText.textContent = d.text; seekBars.forEach((b, i) => b.classList.toggle('on', i < Math.round(d.quality * 10))); seek.classList.toggle('good', d.quality >= 0.7);
+    if (seekName.textContent !== d.title) seekName.textContent = d.title; if (seekText.textContent !== d.text) seekText.textContent = d.text; seekBars.forEach((b, i) => b.classList.toggle('on', i < Math.round(d.quality * 10))); twice(); putOff(); seek.classList.toggle('good', d.quality >= 0.7);
   });
-  on('seek', (d) => { if (!d) root.classList.remove('seeking'); });
+  on('seek', (d) => { if (!d) { root.classList.remove('seeking'); twice(); } });
   on('work', (d) => {
     if (!d && !st.work) return; if (!!d !== !!st.work) { prompt.classList.toggle('work', !!d); promptHold.hidden = !d; actionBtn.firstElementChild.textContent = d ? 'Halten' : 'Aktion'; if (!d) prompt.classList.remove('urgent', 'held'); } st.work = d;
     if (d) { root.style.setProperty('--work', d.k.toFixed(3)); prompt.classList.toggle('urgent', d.urgent); prompt.classList.toggle('held', d.held); }
   });
   on('clock', (c) => { clock.textContent = c.text; });
   on('temperature', (t) => { temp.textContent = t.text; temp.title = t.label; temp.setAttribute('aria-label', `${t.label}, ${t.text}`); });
-  on('prompt', (p) => { if (p?.id === 'kogel' && st.devTouch && st.radioOpen) toggleRadio(false); // the button lies under the radio
+  on('prompt', (p) => { if (p?.text && st.devTouch) putOff(); if (p?.id === 'kogel' && st.devTouch && st.radioOpen) toggleRadio(false); // the button lies under the radio
     prompt.hidden = !p?.text; promptText.textContent = p?.text ?? ''; actionBtn.classList.toggle('ready', !!p?.text); });
   on('node:placed', (n) => { st.node = { x: n.x, z: n.z }; });
   on('end', ({ summary: s }) => {

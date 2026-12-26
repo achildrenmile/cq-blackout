@@ -128,7 +128,7 @@ export function createSuspense(host) {
     if (stranger && hill < 190 && !done.includes('cry2')) { const l = cry(1); tell('cry2', l); if (!done.includes('cry')) done.push('cry'); return; }
     if (stranger && gone > 130 && hill > 260 && !done.includes('cry')) { const l = cry(0); tell('cry', l); return; }
     if (gone > 270 && hill > 70 && !done.includes('news')) { const sent = s.req[host.first()].status === 'done', text = sent ? first.slow : first.news; if (text) { tell('news', [{ speaker: GERTI, text, signal: true }]); return; } }
-    if (hill < 110 && !done.includes('wind')) { tell('wind', [{ speaker: GERTI, text: ASIDES.wind, signal: true }]); bus.emit('wind', { rising: true }); }
+    if (hill < 110 && !done.includes('wind')) { if (api.stormy?.()) done.push('wind'); /* she has just told of the storm */ else tell('wind', [{ speaker: GERTI, text: ASIDES.wind, signal: true }]); bus.emit('wind', { rising: true }); }
   }
 
   // ---- the light --------------------------------------------------------
