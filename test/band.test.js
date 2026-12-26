@@ -32,6 +32,7 @@ test('slowly the dial is fine, quickly it crosses the band', () => {
 
 test('the voice has to stay clear for a moment, sweeping across it is not enough', () => {
   const t = createTuning(BANDS.shortwave); assert.equal(run(t, 3), false); t.turn(3643060 - t.dial); assert.equal(run(t, 0.5), false); assert.equal(run(t, 1), true); run(t, 2); assert.ok(Math.abs(t.off) < 1, 'it clicks into place');
+  const p = createTuning(BANDS.shortwave, { dial: 3643000 }); for (let i = 0; i < 200; i++) assert.equal(p.update(1 / 60, false), null, 'nobody speaks'); assert.equal(run(p, 1), true);
   const q = createTuning(BANDS.shortwave, { dial: 3640000 }); let hit = false; for (let i = 0; i < 400; i++) { q.turn(15); hit ||= !!q.update(1 / 60); } assert.equal(hit, false);
 });
 
@@ -45,7 +46,7 @@ test('help gets plainer, and in the end somebody turns the dial for you', () => 
   const u = createTuning(BANDS.satellite, { dial: station(BANDS.satellite, 'hamburg').hz - 700 }); run(u, 8); assert.deepEqual(u.hint, ['high', 1]);
 });
 
-test('a tap brings a trace into the bracket, but not onto the right frequency by itself', () => { for (const b of Object.values(BANDS)) { const t = createTuning(b), v = station(b, b.target).hz; t.jump(v + b.side * 1200); assert.ok(Math.abs(t.off) < 500); assert.equal(heardAt(b, t.dial).id, b.target); } });
+test('a tap brings a trace into the bracket, but not onto the right frequency by itself', () => { for (const b of Object.values(BANDS)) { const t = createTuning(b), v = station(b, b.target).hz; t.jump(v + b.side * 1200); assert.ok(Math.abs(t.off) < 800 && Math.abs(t.off) > CLEAR); t.jump(v + b.side * 1500); assert.equal(Math.abs(t.off), 250); assert.equal(heardAt(b, t.dial).id, b.target); } });
 
 test('words beside the frequency lose letters', () => { const s = 'Bei uns ist es auch finster.', n = (o) => [...garble(s, o)].filter((c) => c === '·').length; assert.equal(garble(s, 40), s); assert.ok(n(200) > 0 && n(200) < n(400)); assert.equal(n(600), 22); });
 

@@ -16,7 +16,7 @@ export function createReceiver(bus) {
   const help = h('button', { type: 'button', class: 'assist', hidden: true, onclick: () => { tuning?.assist(); knob.focus({ preventScroll: true }); } }, DESK.assist);
   const el = h('div', { class: 'set', hidden: true }, canvas, h('div', { class: 'face' }, h('div', { class: 'readout' }, mode, freq, h('span', { class: 'level', 'aria-hidden': 'true' }, bars), air), h('div', { class: 'ear' }, heard, quote), hint, help), h('div', { class: 'dial' }, nudge(DESK.down, '−', -1), knob, nudge(DESK.up, '+', 1)));
   const pen = canvas.getContext('2d'), sheet = document.createElement('canvas'); sheet.width = WIDE; sheet.height = ROWS; const paper = sheet.getContext('2d'), row = paper.createImageData(WIDE, 1), ink = new Uint32Array(row.data.buffer), value = new Float32Array(WIDE);
-  let tuning = null, band = null, traces = {}, head = 0, raf = 0, last = 0, due = 0, held = null, coast = 0, turned = 0, paused = false, sending = false, shown = 0, level = 0, begun = 0, keys = {}, words = { heard: '', at: 0 }, touch = false;
+  let tuning = null, band = null, traces = {}, head = 0, raf = 0, last = 0, due = 0, held = null, coast = 0, turned = 0, paused = false, sending = false, shown = 0, level = 0, begun = 0, keys = {}, words = { heard: '', at: 0 }, touch = matchMedia('(pointer: coarse)').matches;
   const cell = () => (band.to - band.from) / WIDE;
 
   const step = (hz) => { if (sending || paused) return; tuning?.turn(hz); };
@@ -60,7 +60,7 @@ export function createReceiver(bus) {
 
   // ---- words ----
   function speakUp(now, dt) {
-    const target = playing(traces[band.target], now), what = sending ? null : describe(band, tuning.dial, !!target), h0 = heardAt(band, tuning.dial), near = h0?.id === band.target && target;
+    const target = playing(traces[band.target], now), gap = describe(band, tuning.dial, !!target), what = sending ? null : gap === 'gap' && tuning.clear ? 'none' : gap, h0 = heardAt(band, tuning.dial), near = h0?.id === band.target && target;
     const text = sending ? '' : DESK.heard[what]; if (text !== words.heard && now - words.at > 260) { words = { heard: text, at: now }; heard.textContent = text; heard.dataset.what = what ?? ''; knob.setAttribute('aria-valuetext', DESK.value(tuning.dial, text)); }
     let line = ''; if (near && !sending && traces[band.target].loop && target.part.text) { const k = Math.min(1, (target.t - target.part.at) / target.part.seconds / 0.92), all = target.part.text, cut = all.slice(0, Math.ceil(all.length * k)); line = `„${garble(cut, h0.off)}`; if (k === 1) line += '“'; } if (quote.textContent !== line) quote.textContent = line;
     const h1 = tuning.clear || !tuning ? null : tuning.hint, H = DESK.hints, own = H[band === BANDS.satellite ? 'satellite' : 'shortwave']; let tip = tuning.clear ? '' : tuning.helping ? DESK.assisting : ''; if (h1) { const v = own[h1[0]] ?? H[h1[0]]; tip = typeof v === 'string' ? v : v[h1[1]]; if (h1[0] === 'begin' && tuning.seconds < 5) tip = touch ? DESK.touch : DESK.keys; }
@@ -72,7 +72,7 @@ export function createReceiver(bus) {
     raf = requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000 || 0.016); last = now; if (paused || !tuning) return;
     if (held) { held.t += dt; step(held.dir * holdHz(held.t) * dt); }
     if (coast) { step(knobHz(coast * dt, coast)); coast *= Math.exp(-dt * 4.5); if (Math.abs(coast) < 0.5) coast = 0; }
-    const found = tuning.update(dt); if (tuning.dial !== shown) { turned += (tuning.dial - shown) / 2400 / (1 + Math.abs(tuning.dial - shown) / 400); shown = tuning.dial; cap.style.transform = `rotate(${(turned * 360).toFixed(1)}deg)`; freq.textContent = digits(shown); knob.setAttribute('aria-valuenow', Math.round(shown)); bus.emit('receiver:dial', { hz: shown }); }
+    const found = tuning.update(dt, !!playing(traces[band.target], now)); if (tuning.dial !== shown) { turned += (tuning.dial - shown) / 2400 / (1 + Math.abs(tuning.dial - shown) / 400); shown = tuning.dial; cap.style.transform = `rotate(${(turned * 360).toFixed(1)}deg)`; freq.textContent = digits(shown); knob.setAttribute('aria-valuenow', Math.round(shown)); bus.emit('receiver:dial', { hz: shown }); }
     if ((due -= dt * 1000) <= 0) { due = Math.max(due + LINE, 0); line(now); } speakUp(now, dt); paint();
     if (found) { el.classList.add('clear'); coast = 0; held = null; bus.emit('receiver:clear', {}); }
   }

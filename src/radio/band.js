@@ -73,17 +73,17 @@ export function createTuning(band, { dial = band.start } = {}) {
   const t = {
     band, dial, seconds: 0, get clear() { return clear; }, get off() { return offset(band, t.dial, want); }, get helping() { return !!helper; }, get touched() { return touched; },
     turn(hz) { if (!hz) return; touched = true; helper = null; const was = t.dial; t.dial = clamp(t.dial + hz, band.from, band.to); moved += Math.abs(t.dial - was); },
-    /** Brings a frequency into the passband, on the nearest 100 Hz: the last bit stays for the ear. */
-    jump(hz) { const mid = (PASS[0] + PASS[1]) / 2; t.turn(Math.round((hz - band.side * mid) / 100) * 100 - t.dial); },
+    /** Brings a frequency into the passband, in steps of 500 Hz between the round numbers: the last bit always stays for the ear. */
+    jump(hz) { const mid = (PASS[0] + PASS[1]) / 2; t.turn(Math.floor((hz - band.side * mid) / 500) * 500 + 250 - t.dial); },
     /** Somebody turns for the player. */
     assist() { helper = { from: t.dial, k: 0, seconds: clamp(3 + Math.abs(want - t.dial) / 25000, 3, 6) }; },
-    /** -> 'clear' once, when the voice has been natural for a moment */
-    update(dt) {
+    /** -> 'clear' once, when the voice has been natural for a moment. talking: a pause between two sentences does not count */
+    update(dt, talking = true) {
       if (clear) { t.dial += (want - t.dial) * (moved ? 0 : Math.min(1, dt * 5)); moved = 0; return null; } // clicks into place, but may be turned away again
       t.seconds += dt; const speed = moved / Math.max(dt, 1e-3); moved = 0;
       if (helper) { helper.k = Math.min(1, helper.k + dt / helper.seconds); t.dial = helper.from + (want - helper.from) * (1 - (1 - helper.k) ** 4); if (helper.k === 1) helper = null; }
       near = Math.abs(t.off) < 1600 ? near + dt : Math.max(0, near - dt * 2);
-      calm = Math.abs(t.off) <= CLEAR && speed < 500 ? calm + dt : 0;
+      calm = Math.abs(t.off) <= CLEAR && speed < 500 ? calm + (talking ? dt : 0) : 0;
       if (calm > 0.9) { clear = true; helper = null; return 'clear'; } return null;
     },
     /** Which hint to show: [name, variant?]. It gets plainer the longer it takes. */

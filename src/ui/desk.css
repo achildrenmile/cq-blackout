@@ -36,7 +36,7 @@
   .cq-ui .dialog[data-desk=receiver] .box { grid-template: 'head' auto 'fall' 150px 'face' auto 'line' auto 'dial' auto 'pick' auto / minmax(0, 1fr); padding: 10px 12px 12px; }
   .cq-ui [data-desk=receiver] .line { font-size: 16px; margin: 10px 0; } .cq-ui .freq { font-size: 36px; } .cq-ui .level i { width: 5px; } .cq-ui .level { gap: 2px; }
   .cq-ui .dial { grid-template: 'a k b' auto / 1fr 190px 1fr; align-items: center; margin-bottom: 12px; } .cq-ui .dial .nudge { height: 64px; }
-  .cq-ui .set.clear .vfo { width: 120px; } .cq-ui .set.clear + *, .cq-ui .choices { gap: 7px; } .cq-ui .tape { height: 150px; font-size: 16px; } .cq-ui .screen { padding: 8px 10px 10px; }
+  .cq-ui .tx .level { display: none; } .cq-ui .tx .on-air { margin-left: auto; } .cq-ui .set.clear .vfo { width: 120px; } .cq-ui .tape { height: 150px; font-size: 16px; } .cq-ui .screen { padding: 8px 10px 10px; }
 }
 @media (max-height: 480px) and (min-width: 641px) { /* a phone held sideways */
   .cq-ui .dialog[data-desk] .box { margin-bottom: 0; padding: 8px 14px 10px; }
