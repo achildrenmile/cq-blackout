@@ -37,8 +37,9 @@
   "made": "Männliche Stimme. Ein alter Mann um die 76, deutscher Muttersprachler, tiefe, warme, ruhige Altmännerstimme, ein wenig außer Atem. Akzentfreies Hochdeutsch, höflich, müde, klar gesprochen."
  },
  "lackner": {
-  "text": "Ja, hallo! Ich bin der Lackner, vom Kogelhof. Die Melkmaschine steht, und die Kühe müssen heute noch gemolken werden.",
-  "made": "Männliche Stimme. Ein Mann, ein Bauer um die 58, deutscher Muttersprachler. Tiefe, brummige, kräftige Männerstimme in Basslage, eindeutig männlich. Akzentfreies Hochdeutsch, langsam, ruhig, freundlich."
+  "text": "Grüß Gott. Ich bin der Lackner, vom Kogelhof. Die Melkmaschine steht, und die Kühe müssen heute noch gemolken werden.",
+  "made": "Männliche Stimme. Ein älterer Mann um die 65, deutscher Muttersprachler, tiefe, warme, ruhige Altmännerstimme, kräftig und fest. Akzentfreies Hochdeutsch, gelassen, klar gesprochen.",
+  "seed": 21
  },
  "kern": {
   "text": "Bitte helfen Sie mir! Meine Mutter ist weg. Wie das Licht ausgegangen ist, war sie noch da.",

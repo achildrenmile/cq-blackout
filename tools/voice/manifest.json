@@ -949,6 +949,62 @@
   },
   "heard": "Sagen Sie der Fahrerin bitte, alle sollen im Bus bleiben, bis die Feuerwehr da ist."
  },
+ "farm-0": {
+  "text": "Hallo, ist da wer? Mit dem Gerät reden wir sonst nur beim Heuen.",
+  "spoken": "Hallo, ist da wer? Mit dem Gerät reden wir sonst nur beim Heuen.",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 110,
+  "low": 0.84,
+  "timbre": {
+   "woman": -0.48,
+   "same": 0.8
+  },
+  "heard": "Hallo? Ist da wer? Mit dem Gerät reden wir sonst nur beim Heuen."
+ },
+ "farmMore-0": {
+  "text": "Da sind Sie ja! Lackner heiß ich, vom Kogelhof.",
+  "spoken": "Da sind Sie ja! Lakner heiß ich, vom Kogelhof.",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 94,
+  "low": 0.982,
+  "timbre": {
+   "woman": -0.72,
+   "same": 0.82
+  },
+  "heard": "Da sind sie ja. Lackner heiße ich vom Kogelhof."
+ },
+ "farmMore-1": {
+  "text": "Die Melkmaschine steht, und die Kühe müssen heute noch gemolken werden. Sonst tut ihnen das Euter weh.",
+  "spoken": "Die Melkmaschine steht, und die Kühe müssen heute noch gemolken werden. Sonst tut ihnen das Euter weh.",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 101,
+  "low": 0.892,
+  "timbre": {
+   "woman": -0.55,
+   "same": 0.84
+  },
+  "heard": "Die Melkmaschine steht und die Kühe müssen heute noch gemolken werden. Sonst tut ihnen das Euter weh."
+ },
+ "farmMore-2": {
+  "text": "Einen Traktor hab ich. Ich bräuchte nur ein Aggregat zum Anhängen. Im Lauf der Nacht reicht.",
+  "spoken": "Einen Traktor hab ich. Ich bräuchte nur ein Aggregat zum Anhängen. Im Lauf der Nacht reicht.",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.83,
+  "timbre": {
+   "woman": -0.44,
+   "same": 0.73
+  },
+  "heard": "Einen Traktor habe ich. Ich bräuchte nur ein Aggregat zum Anhängen. Im Lauf der Nacht reicht."
+ },
  "dispatchFarm-0": {
   "text": "Ein Nachbarhof borgt sein Aggregat her, und die Feuerwehr bringt es zum Kogelhof. Der Traktor treibt es an, dann läuft die Melkmaschine.",
   "spoken": "Ein Nachbarhof borgt sein Aggregat her, und die Feuerwehr bringt es zum Kogelhof. Der Traktor treibt es an, dann läuft die Melkmaschine.",
@@ -2415,6 +2471,146 @@
   },
   "heard": "Jetzt stehe ich bei der hinteren Tür. Hören Sie mich jetzt?"
  },
+ "farm-where-0": {
+  "text": "Der obere Kogelhof! Es gibt nämlich zwei, und jeder verwechselt uns.",
+  "spoken": "Der obere Kogelhof! Es gibt nämlich zwei, und jeder verwechselt uns.",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 150,
+  "low": 0.292,
+  "timbre": {
+   "woman": -0.67,
+   "same": 0.78
+  },
+  "heard": "Der obere Kogelhof. Es gibt nämlich zwei und jeder verwechselt uns."
+ },
+ "farm-cows-0": {
+  "text": "Zweiundvierzig. Ein Aggregat reicht. Aber mit der Hand melk ich da bis übermorgen.",
+  "spoken": "Zweiundvierzig. Ein Aggregat reicht. Aber mit der Hand melk ich da bis übermorgen.",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 106,
+  "low": 0.954,
+  "timbre": {
+   "woman": -0.53,
+   "same": 0.81
+  },
+  "heard": "42. Ein Aggregat reicht, aber mit der Hand melke ich da bis übermorgen."
+ },
+ "wait-farm": {
+  "text": "Passt, ein bissl geht es noch. Ich red den Kühen derweil gut zu.",
+  "spoken": "Passt, ein bissl geht es noch. Ich red den Kühen derweil gut zu.",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 144,
+  "low": 0.377,
+  "timbre": {
+   "woman": -0.63,
+   "same": 0.79
+  },
+  "heard": "Passt, ein bissl geht es noch. Ich red den Kühen derweil gut zu."
+ },
+ "call-farm-0": {
+  "text": "Hallo? Hört mich wer da unten?",
+  "spoken": "Hallo? Hört mich wer da unten?",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 148,
+  "low": 0.255,
+  "timbre": {
+   "woman": -0.62,
+   "same": 0.73
+  },
+  "heard": "Hallo? Hört mich wer da unten?"
+ },
+ "call-farm-1": {
+  "text": "Die schreien schon alle! Hört mich denn keiner?",
+  "spoken": "Die schreien schon alle! Hört mich denn keiner?",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.868,
+  "timbre": {
+   "woman": -0.6,
+   "same": 0.73
+  },
+  "heard": "Die schreien schon alle. Hört mich denn keiner?"
+ },
+ "call-farm-2": {
+  "text": "Heroben am Hang! Bei mir im Stall, da steht die",
+  "spoken": "Heroben am Hang! Bei mir im Stall, da steht die",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 119,
+  "low": 0.848,
+  "timbre": {
+   "woman": -0.55,
+   "same": 0.77
+  },
+  "heard": "Heroben am Hang. Bei mir im Stall, da steht die"
+ },
+ "call-farm-3": {
+  "text": "Sind Sie noch da? Im Stall ist der Empfang schlecht.",
+  "spoken": "Sind Sie noch da? Im Stall ist der Empfang schlecht.",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 114,
+  "low": 0.66,
+  "timbre": {
+   "woman": -0.74,
+   "same": 0.7
+  },
+  "heard": "Sind Sie noch da? Im Stall ist der Empfang schlecht."
+ },
+ "call-farm-4": {
+  "text": "Hallo? Hören Sie mich noch?",
+  "spoken": "Hallo? Hören Sie mich noch?",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 145,
+  "low": 0.342,
+  "timbre": {
+   "woman": -0.48,
+   "same": 0.71
+  },
+  "heard": "Hallo? Hören Sie mich noch?"
+ },
+ "call-farm-5": {
+  "text": "Wart, ich geh vor die Tür.",
+  "spoken": "Wart, ich geh vor die Tür.",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 120,
+  "low": 0.654,
+  "timbre": {
+   "woman": -0.43,
+   "same": 0.62
+  },
+  "heard": "Wart, ich gehe vor die Tür."
+ },
+ "call-farm-6": {
+  "text": "Jetzt steh ich am Misthaufen. Hören Sie mich jetzt?",
+  "spoken": "Jetzt steh ich am Misthaufen. Hören Sie mich jetzt?",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.833,
+  "timbre": {
+   "woman": -0.76,
+   "same": 0.81
+  },
+  "heard": "Jetzt stehe ich am Misthaufen. Hören Sie mich jetzt?"
+ },
  "pick-urgent": {
   "text": "Genau. Wer nicht warten kann, kommt zuerst dran. So macht es die Leitstelle auch.",
   "spoken": "Genau. Wer nicht warten kann, kommt zuerst dran. So macht es die Leitstelle auch.",
@@ -3683,6 +3879,20 @@
    "same": 0.75
   },
   "heard": "Siebzehn mit mir. Zwei Kinder sind dabei."
+ },
+ "farm-where-0-v1": {
+  "text": "Der untere Kogelhof! Es gibt nämlich zwei, und jeder verwechselt uns.",
+  "spoken": "Der untere Kogelhof! Es gibt nämlich zwei, und jeder verwechselt uns.",
+  "voice": "lackner",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 117,
+  "low": 0.771,
+  "timbre": {
+   "woman": -0.54,
+   "same": 0.8
+  },
+  "heard": "Der untere Kogelhof. Es gibt nämlich zwei und jeder verwechselt uns."
  },
  "jakob-request-0-other": {
   "text": "Du bist vom Funk? Gut. Draußen vor der Tür wartet schon wer auf dich.",
