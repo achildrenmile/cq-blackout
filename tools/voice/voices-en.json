@@ -2,7 +2,9 @@
  "gerti": {
   "sex": "f",
   "seen": "never seen, radio only",
-  "made": "Female voice. A lively, warm woman in her early forties, bright, clear, feminine soprano speaking voice, smooth and clean, no rasp, no huskiness, no vocal fry. Friendly, energetic, encouraging. Native speaker, standard southern British English, clear pronunciation."
+  "made": "Female voice. A young-sounding British newsreader, a woman, bright, clear and gentle feminine voice, relaxed and reassuring, never shouting, never husky. Standard southern British English.",
+  "text": "Radio Bridge seven, this is Radio Bridge one. Hello, can you hear me? I'm Gerti. The power is out, all over town. I'll stay on the radio with you.",
+  "seed": 2
  },
  "moser": {
   "sex": "f",

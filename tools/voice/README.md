@@ -15,3 +15,5 @@ uv pip install -p ~/.cache/cq-voice/small/bin/python --torch-backend cpu pocket-
 - `spoken.json`: how a word is written for the model when it would mispronounce it. The text on screen stays as it is.
 - `manifest.json`: text, spoken form, take and what Whisper understood, per line.
 - Faster check with whisper.cpp: set `WHISPER_CLI`, `WHISPER_MODEL` and, if needed, `WHISPER_ARGS="-dev 1"` (graphics card).
+
+English: nothing is recorded yet. `voices-en.json` has sex, figure and description for every speaker, `voices-en/gerti.wav` is the invented voice of the English Gerti (Qwen3-TTS VoiceDesign, `language='English'`, the seed in the file). The recordings will go to `public/voice/en/`, their list to `manifest-en.json`; `test/language.test.js` checks them from then on. The English Pocket TTS model is not on the PC, so all English voices need Qwen.
