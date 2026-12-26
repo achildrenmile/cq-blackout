@@ -317,18 +317,18 @@
   "heard": "Schau hinunter, der Jakob blinkt dir mit dem Licht. Vorher war da ein Berg. Jetzt ist da eine Brücke und die hast du gebaut."
  },
  "placed-2": {
-  "text": "Nimm das Mesh-Gerät und schick das Insulin zuerst, Dringendes geht vor. Mich hörst weiter am PMR.",
-  "spoken": "Nimm das Mesch-Gerät und schick das Insulin zuerst, Dringendes geht vor. Mich hörst weiter am PMR.",
+  "text": "Und von da oben hört dich die Leitstelle auch am PMR. Ruf sie gleich und gib deine Meldung durch.",
+  "spoken": "Und von da oben hört dich die Leitstelle auch am PMR. Ruf sie gleich und gib deine Meldung durch.",
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "pitch": 235,
-  "low": 0.005,
+  "pitch": 213,
+  "low": 0.0,
   "timbre": {
-   "woman": 0.87,
-   "same": 0.73
+   "woman": 0.82,
+   "same": 0.75
   },
-  "heard": "Nimm das Mesh-Gerät und schick das Insulin zuerst. Dringendes geht vor. Mich hörst weiter am PMR."
+  "heard": "Und von da oben hört dich die Leitstelle auch am PMR. Ruf sie gleich und gib deine Meldung durch."
  },
  "nodeForAll-0": {
   "text": "Siehst, mit fünf Watt auf zwei Metern kommst grad noch über den Berg. Dafür hast du die Lizenz gemacht.",
@@ -779,6 +779,34 @@
   },
   "heard": "Sagen Sie Herrn Lackner bitte, zuerst den Notstromumschalter umlegen, dann erst anstecken. Hat er keinen, wartet er auf den Elektriker."
  },
+ "pick-0": {
+  "text": "Jetzt hast du zwei Meldungen, und auf dem Kanal ist viel los. Eine geht gleich hinaus, die andere muss ein paar Minuten warten.",
+  "spoken": "Jetzt hast du zwei Meldungen, und auf dem Kanal ist viel los. Eine geht gleich hinaus, die andere muss ein paar Minuten warten.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 203,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.86,
+   "same": 0.73
+  },
+  "heard": "Jetzt hast du zwei Meldungen und auf dem Kanal ist viel los. Eine geht gleich hinaus, die andere muss ein paar Minuten warten."
+ },
+ "pick-1": {
+  "text": "Welche zuerst? Und wer soll warten?",
+  "spoken": "Welche zuerst? Und wer soll warten?",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 213,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.0,
+   "same": 0.71
+  },
+  "heard": "Welche zuerst? Und wer soll warten?"
+ },
  "power-0": {
   "text": "Einen vollen Akku hab ich noch, bis das Aggregat wieder läuft. Häng ich ihn an den Funktisch oder an die Lampe im Saal?",
   "spoken": "Einen vollen Akku hab ich noch, bis das Aggregat wieder läuft. Häng ich ihn an den Funktisch oder an die Lampe im Saal?",
@@ -956,6 +984,34 @@
   },
   "heard": "Die Kühlboxen gehen jetzt ins Krankenhaus. Und die Apothekerin bleibt da und hilft uns bei der Anmeldung."
  },
+ "arriveBus-0": {
+  "text": "Funkbrücke 7, noch was Schönes: Die Straße ist frei, und alle aus dem Bus sind heil im Leuchtturm.",
+  "spoken": "Funkbrücke sieben, noch was Schönes: Die Straße ist frei, und alle aus dem Bus sind heil im Leuchtturm.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 206,
+  "low": 0.006,
+  "timbre": {
+   "woman": 1.02,
+   "same": 0.76
+  },
+  "heard": "Funkbrücke 7. Noch was Schönes. Die Straße ist frei. Und alle aus dem Bus sind heil im Leuchtturm."
+ },
+ "arriveFarm-0": {
+  "text": "Funkbrücke 7, noch was Schönes: Am Kogelhof läuft die Melkmaschine. Morgen in der Früh schickt er uns Milch herunter.",
+  "spoken": "Funkbrücke sieben, noch was Schönes: Am Kogelhof läuft die Melkmaschine. Morgen in der Früh schickt er uns Milch herunter.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 200,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.82,
+   "same": 0.8
+  },
+  "heard": "Funkbrücke 7, noch was Schönes. Am Kogelhof läuft die Melkmaschine. Morgen in der Früh schickt er uns Milch herunter."
+ },
  "intro-yes": {
   "text": "Ja! Da ist wer! Ich hab schon geglaubt, mich hört keiner.",
   "spoken": "Ja! Da ist wer! Ich hab schon geglaubt, mich hört keiner.",
@@ -1068,6 +1124,34 @@
   },
   "heard": "Da ist er wieder, der Mann. Bei mir kracht es nur. Du stehst besser, such dir die Stelle, wo er klar wird."
  },
+ "cry-heard-she": {
+  "text": "Hast das gehört? Da ruft eine Frau! Ich versteh kein Wort. Vielleicht hörst sie von oben besser.",
+  "spoken": "Hast das gehört? Da ruft eine Frau! Ich versteh kein Wort. Vielleicht hörst sie von oben besser.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.91,
+   "same": 0.73
+  },
+  "heard": "»Hast das gehört? Da ruft eine Frau. Ich verstehe kein Wort. Vielleicht hörst sie von oben besser.«"
+ },
+ "cry-again-she": {
+  "text": "Da ist sie wieder, die Frau! Bei mir kracht es nur. Du stehst besser, such dir die Stelle, wo sie klar wird.",
+  "spoken": "Da ist sie wieder, die Frau! Bei mir kracht es nur. Du stehst besser, such dir die Stelle, wo sie klar wird.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 225,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.74,
+   "same": 0.67
+  },
+  "heard": "Da ist sie wieder, die Frau. Bei mir kracht es nur. Du stehst besser, such dir die Stelle, wo sie klar wird."
+ },
  "wind": {
   "text": "Der Wind frischt auf. Schau, dass du das Stativ gut festmachst.",
   "spoken": "Der Wind frischt auf. Schau, dass du das Stativ gut festmachst.",
@@ -1109,6 +1193,20 @@
    "same": 0.77
   },
   "heard": "Du hast die Lizenz, gell? Dann weißt du ja, wie das geht. Ich bleib am Funk bei dir."
+ },
+ "relay-ham": {
+  "text": "Das Relais steht auf einem anderen Berg, zur Leitstelle kommt es nicht durch. Dein Node schon, und den darf jeder benutzen.",
+  "spoken": "Das Relais steht auf einem anderen Berg, zur Leitstelle kommt es nicht durch. Dein Nowd schon, und den darf jeder benutzen.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 225,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.84,
+   "same": 0.75
+  },
+  "heard": "Das Relais steht auf einem anderen Berg. Zur Leitstelle kommt es nicht durch. Dein Naut schon und den darf jeder benutzen."
  },
  "way-weak-0": {
   "text": "Funkprobe! Du rauschst ganz schön. Zwischen uns stehen lauter Häuser. Geh nur weiter hinauf.",
@@ -1581,6 +1679,146 @@
   },
   "heard": "Jetzt stehe ich beim Fenster. Hören Sie mich jetzt?"
  },
+ "meet-oxygen": {
+  "text": "Da wartet ein Herr Wallner. Red bitte mit ihm.",
+  "spoken": "Da wartet ein Herr Wallner. Red bitte mit ihm.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 198,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.9,
+   "same": 0.68
+  },
+  "heard": "Da wartet ein Herr Wallner. Red bitte mit ihm."
+ },
+ "news-oxygen": {
+  "text": "Ein Bub ist grad von den Wallners gekommen. Sie sitzt ruhig im Sessel. Kerzen brennen dort keine, neben Sauerstoff darf das nicht sein.",
+  "spoken": "Ein Bub ist grad von den Wallners gekommen. Sie sitzt ruhig im Sessel. Kerzen brennen dort keine, neben Sauerstoff darf das nicht sein.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 225,
+  "low": 0.004,
+  "timbre": {
+   "woman": 0.65,
+   "same": 0.79
+  },
+  "heard": "Ein Bub ist gerade von den Walners gekommen. Sie sitzt ruhig im Sessel. Kerzen brennen dort keine. Neben Sauerstoff darf das nicht sein."
+ },
+ "hail-oxygen-talk": {
+  "text": "Ich hör dich gut! Der Herr Wallner wartet vor dem Leuchtturm. Frag ihn in Ruhe, was er braucht.",
+  "spoken": "Ich hör dich gut! Der Herr Wallner wartet vor dem Leuchtturm. Frag ihn in Ruhe, was er braucht.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 216,
+  "low": 0.006,
+  "timbre": {
+   "woman": 0.83,
+   "same": 0.71
+  },
+  "heard": "Ich hör dich gut. Der Herr Wallner wartet vor dem Leuchtturm. Frag ihn in Ruhe, was er braucht."
+ },
+ "hail-oxygen-tell": {
+  "text": "Der Wagen ist unterwegs. Sag es dem Herrn Wallner, der wartet schon so lang.",
+  "spoken": "Der Wagen ist unterwegs. Sag es dem Herrn Wallner, der wartet schon so lang.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 198,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.68,
+   "same": 0.68
+  },
+  "heard": "Der Wagen ist unterwegs, sag es dem Herrn Wallner, der wartet schon so lang."
+ },
+ "meet-missing": {
+  "text": "Da wartet eine Frau Kern. Red bitte mit ihr.",
+  "spoken": "Da wartet eine Frau Kern. Red bitte mit ihr.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 219,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.73,
+   "same": 0.63
+  },
+  "heard": "Da wartet eine Frau Kern. Red bitte mit ihr."
+ },
+ "news-missing": {
+  "text": "Drei Nachbarn gehen mit Taschenlampen durch die Gassen und rufen nach der alten Frau Kern. Allein sucht da keiner.",
+  "spoken": "Drei Nachbarn gehen mit Taschenlampen durch die Gassen und rufen nach der alten Frau Kern. Allein sucht da keiner.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 246,
+  "low": 0.004,
+  "timbre": {
+   "woman": 0.57,
+   "same": 0.66
+  },
+  "heard": "Drei Nachbarn gehen mit Taschenlampen durch die Gassen und rufen nach der alten Frau Kern. Allein sucht da keiner."
+ },
+ "slow-missing": {
+  "text": "Eine Streife sucht schon, und die Feuerwehr leuchtet die Wege aus. Noch haben sie die Frau Kern nicht.",
+  "spoken": "Eine Streife sucht schon, und die Feuerwehr leuchtet die Wege aus. Noch haben sie die Frau Kern nicht.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 198,
+  "low": 0.005,
+  "timbre": {
+   "woman": 0.9,
+   "same": 0.68
+  },
+  "heard": "Eine Streife sucht schon und die Feuerwehr leuchtet die Wege aus. Noch haben sie die Frau Kern nicht."
+ },
+ "later-missing": {
+  "text": "Sie haben sie gefunden! Vor der Volksschule ist sie gesessen und hat auf ihre Tochter gewartet. Sag es gleich der Frau Kern!",
+  "spoken": "Sie haben sie gefunden! Vor der Volksschule ist sie gesessen und hat auf ihre Tochter gewartet. Sag es gleich der Frau Kern!",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 229,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.06,
+   "same": 0.71
+  },
+  "heard": "Sie haben sie gefunden. Vor der Volksschule ist sie gesessen und hat auf ihre Tochter gewartet. Sag es gleich der Frau Kern."
+ },
+ "hail-missing-talk": {
+  "text": "Ich hör dich gut! Die Frau Kern wartet vor dem Leuchtturm. Frag sie in Ruhe, was passiert ist.",
+  "spoken": "Ich hör dich gut! Die Frau Kern wartet vor dem Leuchtturm. Frag sie in Ruhe, was passiert ist.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 246,
+  "low": 0.013,
+  "timbre": {
+   "woman": 1.14,
+   "same": 0.67
+  },
+  "heard": "Ich hör dich gut. Die Frau Kern wartet vor dem Leuchtturm. Frag sie in Ruhe, was passiert ist."
+ },
+ "hail-missing-tell": {
+  "text": "Sag es gleich der Frau Kern: Ihre Mutter ist gefunden!",
+  "spoken": "Sag es gleich der Frau Kern: Ihre Mutter ist gefunden!",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 248,
+  "low": 0.01,
+  "timbre": {
+   "woman": 0.66,
+   "same": 0.65
+  },
+  "heard": "Sag es gleich der Frau Kern, ihre Mutter ist gefunden."
+ },
  "carehome-count-0": {
   "text": "Ah, die Menge! Acht Kanister, sagt sie.",
   "spoken": "Ah, die Menge! Acht Kanister, sagt sie.",
@@ -1659,6 +1897,104 @@
   },
   "heard": "Kein Problem. Die Boxen bleiben zu, dann bleibt es drinnen auch kalt."
  },
+ "bus-count-0": {
+  "text": "Vierzehn, mit mir. Zwei Kinder sind dabei.",
+  "spoken": "Vierzehn, mit mir. Zwei Kinder sind dabei.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 232,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.59,
+   "same": 0.69
+  },
+  "heard": "14 mit mir. Zwei Kinder sind dabei."
+ },
+ "call-bus-0": {
+  "text": "Hallo? Da ist der Bus! Hört mich jemand?",
+  "spoken": "Hallo? Da ist der Bus! Hört mich jemand?",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.62,
+   "same": 0.74
+  },
+  "heard": "Hallo? Da ist der Bus. Hört mich jemand?"
+ },
+ "call-bus-2": {
+  "text": "Auf der Kogelstraße! Gleich nach der",
+  "spoken": "Auf der Kogelstraße! Gleich nach der",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 258,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.79,
+   "same": 0.77
+  },
+  "heard": "Auf der Kogelstraße, gleich nach der"
+ },
+ "call-bus-4": {
+  "text": "Wir stehen immer noch da. Hallo?",
+  "spoken": "Wir stehen immer noch da. Hallo?",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 219,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.69,
+   "same": 0.66
+  },
+  "heard": "Wir stehen immer noch da. Hallo?"
+ },
+ "pick-urgent": {
+  "text": "Genau. Wer nicht warten kann, kommt zuerst dran. So macht es die Leitstelle auch.",
+  "spoken": "Genau. Wer nicht warten kann, kommt zuerst dran. So macht es die Leitstelle auch.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 229,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.82,
+   "same": 0.69
+  },
+  "heard": "Genau. Wer nicht warten kann, kommt zuerst dran. So macht es die Leitstelle auch."
+ },
+ "pick-later": {
+  "text": "Geht auch, vergessen wird keiner. Aber merk dir: Was dringend ist, geht am Funk immer vor.",
+  "spoken": "Geht auch, vergessen wird keiner. Aber merk dir: Was dringend ist, geht am Funk immer vor.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 216,
+  "low": 0.006,
+  "timbre": {
+   "woman": 0.85,
+   "same": 0.75
+  },
+  "heard": "Geht auch, vergessen wird keiner. Aber merk dir, was dringend ist, geht am Funk immer vor."
+ },
+ "pick-equal": {
+  "text": "Da gibt es kein Richtig und kein Falsch. Einer muss halt den Anfang machen.",
+  "spoken": "Da gibt es kein Richtig und kein Falsch. Einer muss halt den Anfang machen.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 216,
+  "low": 0.015,
+  "timbre": {
+   "woman": 0.79,
+   "same": 0.72
+  },
+  "heard": "Da gibt es kein richtig und kein falsch. Einer muss halt den Anfang machen."
+ },
  "power-radio": {
   "text": "Der Funktisch läuft! Grad ist wieder eine Nachricht hereingekommen, und eine Mama weint vor Freude.",
   "spoken": "Der Funktisch läuft! Grad ist wieder eine Nachricht hereingekommen, und eine Mama weint vor Freude.",
@@ -1712,6 +2048,20 @@
    "same": 0.7
   },
   "heard": "Den Mann habe ich auch gehört, aber ganz zerhackt. Oben am Föhrenkogel verstehst ihn sicher besser."
+ },
+ "hail-cry-she": {
+  "text": "Die Frau hab ich auch gehört, aber ganz zerhackt. Oben am Föhrenkogel verstehst sie sicher besser.",
+  "spoken": "Die Frau hab ich auch gehört, aber ganz zerhackt. Oben am Föhrenkogel verstehst sie sicher besser.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 229,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.87,
+   "same": 0.72
+  },
+  "heard": "Die Frau habe ich auch gehört. Aber ganz zerhackt. Oben am Föhrenkogel verstehst sie sicher besser."
  },
  "hail-place": {
   "text": "Such dir eine Stelle, wo es auf beide Seiten gut geht. Und mach alles ordentlich fest, da oben geht ein Wind.",
@@ -2003,6 +2353,32 @@
    "woman": -0.94
   },
   "low": 0.679
+ },
+ "leitstelle-3": {
+  "text": "Wir hören Sie gut, kommen.",
+  "spoken": "Wir hören Sie gut, kommen.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 127,
+  "low": 0.75,
+  "timbre": {
+   "woman": -0.65
+  },
+  "heard": "Wir hören Sie gut. Kommen."
+ },
+ "leitstelle-4": {
+  "text": "Wir hören Sie nur schwach, kommen.",
+  "spoken": "Wir hören Sie nur schwach, kommen.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 126,
+  "low": 0.784,
+  "timbre": {
+   "woman": -0.88
+  },
+  "heard": "Wir hören sie nur schwach kommen."
  },
  "leitstelle-who": {
   "text": "Wer braucht die Hilfe?",
@@ -2459,6 +2835,60 @@
   },
   "low": 0.0
  },
+ "station-ssb-loop-0": {
+  "text": "Verstanden, bei euch läuft das Wasser noch. Hier ist OE0WMK in Wien, kommen.",
+  "spoken": "Verstanden, bei euch läuft das Wasser noch. Hier ist Oscar Echo Null, Whiskey, Maik, Kilo in Wien, kommen.",
+  "voice": "wien",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 122,
+  "low": 0.697,
+  "timbre": {
+   "woman": -1.03
+  },
+  "heard": "Verstanden? Bei euch läuft das Wasser noch. Hier ist Oskar Echo Null, Whisky, Mike, Kilo in Wien kommen."
+ },
+ "station-ssb-loop-1": {
+  "text": "Bei uns sitzt das ganze Haus mit Taschenlampen im Stiegenhaus beisammen. Kommen.",
+  "spoken": "Bei uns sitzt das ganze Haus mit Taschenlampen im Stiegenhaus beisammen. Kommen.",
+  "voice": "wien",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 129,
+  "low": 0.562,
+  "timbre": {
+   "woman": -1.07
+  },
+  "heard": "Bei uns sitzt das ganze Haus mit Taschenlampen im Stiegenhaus beisammen. Kommen!"
+ },
+ "station-qo100-loop-0": {
+  "text": "Danke, ich hab alles aufgeschrieben. Hier ist DL/OE0HBK, kommen.",
+  "spoken": "Danke, ich hab alles aufgeschrieben. Hier ist Delta Lima, Schrägstrich, Oscar Echo Null, Hotel, Bravo, Kilo, kommen.",
+  "voice": "hamburg",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.009,
+  "timbre": {
+   "woman": 0.88,
+   "same": 0.86
+  },
+  "heard": "Danke, ich habe alles aufgeschrieben. Hier ist Delta Lima, Schrägstrich, Oskar Echo 0, Hotel, Bravo, Kilo. Kommen!"
+ },
+ "station-qo100-loop-1": {
+  "text": "Die Grüße an deine Schwester geb ich gern weiter. Kommen.",
+  "spoken": "Die Grüße an deine Schwester geb ich gern weiter. Kommen.",
+  "voice": "hamburg",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 246,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.98,
+   "same": 0.83
+  },
+  "heard": "Die Grüße an deine Schwester gebe ich gern weiter. Kommen!"
+ },
  "adviceWhy-1-mild": {
   "text": "Frau Moser bleibt inzwischen im Leuchtturm. Der Jakob macht ihr einen Tee.",
   "spoken": "Frau Moser bleibt inzwischen im Leuchtturm. Der Jakob macht ihr einen Tee.",
@@ -2616,6 +3046,20 @@
    "woman": 0.52
   },
   "heard": "Danke fürs Nachschauen. Wir haben genug Wasser."
+ },
+ "adviceWhy-1-other": {
+  "text": "Der Jakob schaut inzwischen auf alle, die da warten.",
+  "spoken": "Der Jakob schaut inzwischen auf alle, die da warten.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 215,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.86,
+   "same": 0.65
+  },
+  "heard": "Der Jakob schaut inzwischen auf alle, die da warten."
  },
  "blankets-2-other": {
   "text": "Pressiert nicht. Im Lauf der Nacht reicht.",

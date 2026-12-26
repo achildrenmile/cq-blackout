@@ -27,5 +27,22 @@
  "air2": {
   "text": "Kerzen? Da hab ich noch eine ganze Schachtel daheim. Wartet kurz, ich komm gleich zu euch hinüber.",
   "made": "Männliche Stimme. Ein Mann um die 50, deutscher Muttersprachler, kräftige, volle, warme Baritonstimme, eindeutig männlich. Akzentfreies Hochdeutsch, gut gelaunt, hilfsbereit, klar gesprochen."
+ },
+ "sommer": {
+  "text": "Da sind Sie wieder! Sommer heiß ich, ich fahr den Bus. Verletzt ist niemand, aber bitte kommen Sie bald.",
+  "made": "Weibliche Stimme. Eine Frau um die 38, deutsche Muttersprachlerin, kräftige, helle, klare Frauenstimme, reiner Klang, ohne Rauheit, ohne Knarren. Akzentfreies Hochdeutsch, forsch, trocken, humorvoll, zupackend. Klare Aussprache."
+ },
+ "wallner": {
+  "text": "Meine Frau braucht Sauerstoff aus einem Gerät. Und das Gerät braucht Strom. Ich bin den ganzen Weg gelaufen.",
+  "made": "Männliche Stimme. Ein alter Mann um die 76, deutscher Muttersprachler, tiefe, warme, ruhige Altmännerstimme, ein wenig außer Atem. Akzentfreies Hochdeutsch, höflich, müde, klar gesprochen."
+ },
+ "lackner": {
+  "text": "Ja, hallo! Ich bin der Lackner, vom Kogelhof. Die Melkmaschine steht, und die Kühe müssen heute noch gemolken werden.",
+  "made": "Männliche Stimme. Ein Mann, ein Bauer um die 58, deutscher Muttersprachler. Tiefe, brummige, kräftige Männerstimme in Basslage, eindeutig männlich. Akzentfreies Hochdeutsch, langsam, ruhig, freundlich."
+ },
+ "kern": {
+  "text": "Bitte helfen Sie mir! Meine Mutter ist weg. Wie das Licht ausgegangen ist, war sie noch da.",
+  "made": "Weibliche Stimme. Eine Frau um die 40, deutsche Muttersprachlerin, helle, klare, weiche Frauenstimme in hoher Stimmlage, reiner Klang, ohne Rauheit, ohne Hauch, ohne Knarren. Akzentfreies Hochdeutsch, aufgeregt, erschrocken, schnell, bittend. Klare Aussprache.",
+  "seed": 4
  }
 }
