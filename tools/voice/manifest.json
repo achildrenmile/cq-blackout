@@ -2336,12 +2336,12 @@
   "spoken": "Wir kommen nicht vor und nicht zurück! Hört mich wer?",
   "voice": "sommer",
   "engine": "qwen",
-  "seed": 1,
-  "pitch": 271,
-  "low": 0.011,
+  "seed": 13,
+  "pitch": 254,
+  "low": 0.0,
   "timbre": {
-   "woman": 0.84,
-   "same": 0.59
+   "woman": 0.82,
+   "same": 0.74
   },
   "heard": "Wir kommen nicht vor und nicht zurück. Hört mich wer?"
  },
