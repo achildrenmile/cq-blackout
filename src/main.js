@@ -84,17 +84,20 @@ ui.setLoading(0);
 
 const mark = (n) => performance.mark(n), test = params.has('test');
 const breathe = () => new Promise((go) => setTimeout(go)); // lets the menu react between two pieces of work
-const audio = createAudio(), music = createMusic(bus, audio); audio.setMuted(!!prefs.muted); music.set(prefs.music !== false);
+const audio = createAudio({ onState: () => soundWaits() }), music = createMusic(bus, audio); audio.setMuted(!!prefs.muted); music.set(prefs.music !== false);
 let playing = false, opening = null, save = () => {};
-bus.on('ui:awake', () => { audio.unlock(); if (!playing && !opening?.active) music.bed('dark', 0.34, 4); }); // the first touch on the title: browsers allow sound from here on
+const wakeUp = () => { audio.unlock(); if (!playing && !opening?.active) music.bed('dark', 0.34, 1.5); };
+let sayWaits = 0; const waits = () => audio.waiting && !audio.muted, soundWaits = () => { clearTimeout(sayWaits); if (waits()) sayWaits = setTimeout(() => ui.soundWaits(waits()), 700); else ui.soundWaits(false); }; // often it comes by itself
+bus.on('ui:awake', wakeUp); // the first touch on the title: browsers allow sound from here on
 bus.on('settings', (s) => {
-  audio.setMuted(s.muted); music.set(s.music !== false);
+  audio.setMuted(s.muted); music.set(s.music !== false); soundWaits();
   if (s.quality !== quality.name || s.season !== climate.season || s.weather !== climate.weather) { save(); for (const k of ['q', 'season', 'weather', 'operator']) params.delete(k); location.href = location.pathname + (params.size ? '?' + params : ''); }
 });
 async function boot() {
   startCrew(quality.name); preloadPeople(quality.name); // ground, town and rooms, files and clothes of the people: all in workers
   loadLook(quality); lookReady('twigs').then(() => createFoliage(quality.name === 'low')); // painting the trees takes a worker longest of all, so it begins first
   await new Promise((go) => { requestAnimationFrame(() => setTimeout(go)); setTimeout(go, 120); }); // the menu is on the screen first
+  if (!prefs.muted) { audio.unlock(); soundWaits(); } // where the browser allows it the title sounds by itself, elsewhere it waits for the first touch
   const canvas = document.getElementById('view');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   useHdr(quality.name !== 'low'); const post = createPost(renderer, quality);
@@ -109,7 +112,7 @@ async function boot() {
   const weather = createWeather({ onChange: (e) => bus.emit('weather', e) }), sky = createSky(ctx), terrain = await loadTerrain(ctx); ctx.heightAt = terrain.heightAt; ui.setLoading(0.15); await breathe();
   mark('terrain');
   const rooms = prepareInterior(quality.name), city = await loadCity(ctx, terrain); await rooms; ui.setLoading(0.35); await breathe();
-  mark('city');
+  mark('city'); if (!prefs.muted && prefs.music !== false) wakeUp(); // the music of the title, once the town has been loaded: ready for the first touch
   const site = createSite(ctx, terrain, city); await breathe();
   const scenery = await createScene(ctx, { terrain, city, site }); ui.setLoading(0.5);
   mark('scene'); const tunes = music.preload(); // the world's files are here: now the music, so that an early start does not begin silent

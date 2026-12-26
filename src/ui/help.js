@@ -24,7 +24,7 @@ export const HELP = [
     ['W A S D', 'gehen'], ['Maus', 'umsehen'], ['Umschalt', 'laufen'], ['E', 'reden, nehmen. Zum Aufstellen gedrückt halten'], ['R', 'Funkgerät nehmen oder einstecken'], ['1 bis 5', 'Gerät wählen'], ['T', 'sprechen, gedrückt halten'], ['J / N', 'Rücklesen stimmt / stimmt nicht'], ['G', 'Weg abkürzen'], ['L', 'Tagebuch'], ['M', 'Karte'], ['Esc', 'Funkgerät einstecken oder Pause'],
   ]],
   ['Funken und gehen', ['Mit dem Funkgerät in der Hand kannst du weitergehen und dich umsehen. „Weitergehen“ oder noch einmal R steckt es ein, nach einem Gespräch macht es das von selbst. Das PMR-Gerät bleibt immer eingeschaltet. Darüber hörst du Gerti. Willst du am PC auf einen Knopf klicken, klick einmal: Dann kommt der Mauszeiger. Ein Klick ins Bild oder eine Gehtaste bringt dich zurück.']],
-  ['Steuerung am Handy', ['Halte das Handy quer. Der linke Daumen geht, der rechte schaut sich um. Schiebst du links weiter hinaus, läufst du. Alles andere sind Knöpfe am Bildschirm. „Weitergehen“ steckt das Funkgerät ein.']],
+  ['Steuerung am Handy', ['Halte das Handy quer. Der linke Daumen geht, der rechte schaut sich um: Wisch mit ihm über die rechte Hälfte. „Umdrehen“ dreht dich auf einmal nach hinten. Schiebst du links weiter hinaus, läufst du. Alles andere sind Knöpfe am Bildschirm. „Weitergehen“ steckt das Funkgerät ein.']],
   ['So geht eine Meldung hinaus', [
     '1. Zuhören: Frag nach, bis du weißt, wer was braucht, wo, wie viel und wie dringend.',
     '2. Aufschreiben: Deine Notizen stehen neben dem Zettel.',

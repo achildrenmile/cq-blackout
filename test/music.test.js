@@ -38,3 +38,14 @@ test('music off means silence, and it comes back', async () => {
   music.set(true); await flush();
   assert.ok(log.at(-1)[2] > 0);
 });
+
+test('the title music is loaded once, and the switch on the title works', async () => {
+  const log = [], asked = [], audio = { async play(data, o) { await data; log.push(o.level); return { level: (v) => log.push(v), stop() {} }; } };
+  const music = createMusic({ on() {} }, audio, { load: async (n) => { asked.push(n); return n; } });
+  music.bed('dark', 0.34, 1.5); music.bed('dark', 0.34, 1.5); music.preload(); await flush(); assert.equal(asked.filter((n) => n === 'dark').length, 1);
+  music.set(false); await flush(); assert.equal(log.at(-1), 0); music.set(true); await flush(); assert.equal(log.at(-1), 0.34);
+});
+test('music that could not be loaded is asked for again', async () => {
+  let tries = 0; const audio = { play: async (data) => ((await data) ? { level() {}, stop() {} } : null) }, music = createMusic({ on() {} }, audio, { load: async () => (++tries > 1 ? 'x' : null) });
+  music.bed('dark', 0.3); await flush(); music.bed('dark', 0.3); await flush(); assert.equal(tries, 2);
+});

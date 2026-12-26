@@ -4,13 +4,14 @@ const SCORE = { intro: ['dark', 0.30], request: ['dark', 0.26], compose: ['dark'
 
 export function createMusic(bus, audio, { load = fetchPiece } = {}) {
   const files = new Map();
-  let on = true, now = null, playing = null, turn = 0, siren = 50;
+  let on = true, now = null, playing = null, turn = 0, siren = 50, loud = 0;
   const file = (n) => { if (!files.has(n)) files.set(n, load(n).catch(() => null).then((b) => { if (!b) files.delete(n); return b; })); return files.get(n); };
   /** Crossfades to a loop, or only changes its level. */
   function bed(name, level = 0, fade = 5) {
+    loud = level;
     if (now === name) { playing?.then((p) => p?.level(on ? level : 0, fade)); return; }
     playing?.then((p) => p?.stop(fade)); now = name; const mine = ++turn;
-    playing = name ? audio.play(file(name), { level: on ? level : 0, fade, loop: LOOP[name] }).then((p) => { if (mine !== turn) p?.stop(0.3); return p; }) : null;
+    playing = name ? audio.play(file(name), { level: on ? level : 0, fade, loop: LOOP[name] }).then((p) => { if (mine !== turn) p?.stop(0.3); else if (!p) now = null; /* not loaded: the next call tries again */ return p; }) : null;
   }
   let state = null, singles = [], tight = false, still = false; // tight: it gets dark although the scene is hopeful; still: the music holds its breath
   const follow = (fade) => { const [name, level] = SCORE[state] ?? []; if (still) bed(now, 0.015, 1.2); else if (tight && name) bed('dark', Math.min(0.62, level + 0.18), 2.5); else bed(name ?? null, level, fade); };
@@ -21,7 +22,7 @@ export function createMusic(bus, audio, { load = fetchPiece } = {}) {
     once(name, opts) { const p = on ? audio.play(file(name), opts) : Promise.resolve(null); singles.push(p); return p; },
     /** Ends everything that is not the bed. */
     hush() { for (const p of singles) p.then((s) => s?.stop(0.6)); singles = []; },
-    set(value) { if (on === value) return; on = value; if (state) follow(1); },
+    set(value) { if (on === value) return; on = value; if (state) follow(1); else playing?.then((p) => p?.level(on ? loud : 0, 1)); },
     /** Every frame in the game: music for the state of the mission, now and then a siren far away. */
     update(dt, s, { outdoors = true, quiet = true, tension = 0, hold = false } = {}) {
       const t = tight ? tension > 0.4 : tension > 0.6; if (s === state && (t !== tight || hold !== still)) { tight = t; still = hold; follow(still ? 1 : 3); }
@@ -35,6 +36,6 @@ export function createMusic(bus, audio, { load = fetchPiece } = {}) {
 }
 
 async function fetchPiece(name) {
-  const r = await fetch(`music/${name}.mp3`);
+  const r = await fetch(`music/${name}.mp3`, { priority: name === 'dark' ? 'low' : 'auto' }); // asked for behind the title, where the world comes first
   return r.ok ? r.arrayBuffer() : null;
 }

@@ -44,6 +44,8 @@ const visit = async ([name, screen]) => {
     await page.goto(`${base}/?test&q=low`, { timeout: 60000 });
     await page.waitForFunction(() => window.__cq?.ready, null, { timeout: 60000 });
     console.log(`${name}: title after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    const build = await page.locator('.cq-ui .build').textContent();
+    if (!/^Beta \d+\.\d+ · (\d\d\.\d\d\.\d{4} · [0-9a-f]{7}|lokal)$/.test(build)) bad(`no build version on the title: ${build}`);
     await press('Neues Spiel');
     await press('Spiel starten');
     await press('Überspringen'); // the opening
