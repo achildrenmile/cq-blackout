@@ -102,7 +102,7 @@ export function understand(text, request, id, { asked = null, streets = [] } = {
   const open = words.map((w, i) => (used.has(i) ? null : nums[i] ?? null));
   for (let i = 0; i < words.length && !out.count; i++) {
     const n = open[i] ?? (used.has(i) ? null : ARTICLES[words[i]]) ?? (/^einmal$/.test(words[i]) ? 1 : null); if (n == null) continue;
-    if (words[i] === 'einmal' || [1, 2].some((k) => UNITS.some((u) => words[i + k] === u || u.length > 5 && alike(words[i + k] ?? '', u) >= 0.8) && !(k === 2 && nums[i + 1] != null))) out.count = { id: n };
+    if (words[i] === 'einmal' || /^(wieviele?|viele|anzahl)$/.test(words[i - 1] ?? '') || [1, 2].some((k) => UNITS.some((u) => words[i + k] === u || u.length > 5 && ((words[i + k] ?? '').startsWith(u) || alike(words[i + k] ?? '', u) >= 0.8)) && !(k === 2 && nums[i + 1] != null))) out.count = { id: n };
   }
   if (!out.count) { const left = open.filter((n) => n != null); if (left.length === 1) out.count = { id: left[0] }; }
   if (!out.count && asked?.includes('count') && words.length <= 3) { const a = words.map((w) => ARTICLES[w]).find(Boolean); if (a) out.count = { id: a }; }

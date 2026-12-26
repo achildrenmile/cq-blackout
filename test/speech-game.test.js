@@ -42,6 +42,7 @@ test('after two tries the key sends the sheet as before', () => {
   const g = due(); g.say(null); assert.equal(g.radio.speak, true); g.say({ ...ALL, who: null }); assert.ok(!g.radio.speak); assert.equal(g.radio.busy, false);
   g.bus.emit('radio:send', {}); g.wait(4); assert.equal(g.radio.phase, 'readback'); assert.equal(row(g, 'who').heard, 'Karl Moser, 78');
 });
+test('one word out of the noise is no message', () => { const g = due(); g.say({ who: null, what: null, where: null, count: null, urgency: { id: 'dringend' } }); assert.match(g.radio.text, /noch nicht klar/); assert.ok(g.radio.crib.every((c) => !c.open)); });
 test('no answer, a reload in the middle, and the key instead: never stuck', () => {
   let g = due(); g.bus.emit('speech:on', { on: true }); assert.equal(g.radio.busy, true); g.wait(50); assert.equal(g.radio.busy, false);
   g = due(); g.bus.emit('speech:on', { on: true }); const save = JSON.parse(JSON.stringify(g.day.snapshot())); g.api.speaks = () => false; g.day.restore(save); g.wait(50); assert.equal(g.radio.busy, false); assert.ok(!g.radio.speak); g.bus.emit('radio:send', {}); g.wait(4); assert.equal(g.radio.phase, 'readback');

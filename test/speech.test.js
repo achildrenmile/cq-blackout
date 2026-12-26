@@ -16,6 +16,7 @@ test('one message in many wordings, spellings and numbers', () => {
     'Insulin für Karl Moser, 1 Packung, sofort. Adresse Nebelgasse eins vier',
     'Der Mooser Karl in der Nebengasse 14 hat kein Insulien mehr. Eine Schachtel bitte, und es eilt.',
     'der herr moser braucht gschwind a packerl in sulin nebelgasse nummer vier zehn',
+    'Hier vom Präk 7. Wer Karl Moser, was Insulin, wo Nebelgasse 14, wie viele eins, wie dringend, dringend.', 'Der Moser Karl, Nebelgasse 14, hat kein Insulin mehr, eine Schachtelbitte, und es eilt.',
     'Für den Vater von der Frau Moser, 1x Insulin, dringend, Nebel-Gasse 14',
   ]) assert.deepEqual(hear(text), all, text);
 });

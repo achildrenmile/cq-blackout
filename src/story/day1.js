@@ -467,7 +467,7 @@ export function createDay1(api) {
     tx.speaking = false; s.timers = s.timers.filter((t) => t.action !== 'unheard'); if (short) { tx.busy = tx.recording = false; radio(speakable() ? 'Halt die Taste gedrückt, solange du sprichst.' : goAhead()); return; } if (!check()) return;
     const { values } = s.req[tx.id], given = { ...tx.given };
     for (const { id: f } of FIELDS) { let g = heard?.[f]; if (g?.vague) g = values[f] ? { id: values[f] } : null; if (!g) continue; given[f] = g.label ? { label: g.label } : { id: String(g.id) }; if (!values[f] && !g.label) values[f] = String(g.id); }
-    const open = FIELDS.map((f) => f.id).filter((f) => !given[f]); tx.given = given;
+    const open = FIELDS.map((f) => f.id).filter((f) => !given[f]); tx.given = tx.given || open.length < 4 ? given : null; // a single word out of the noise is no message
     if (!open.length) { tx.tries = 0; readBack(); return; }
     tx.tries = (tx.tries ?? 0) + 1; s.stats.questions += 1;
     const say = centre(open.length > 3 ? 'Das ist uns noch nicht klar, bitte prüfen Sie es.' : questionText('missing', open)); // five questions at once help nobody
