@@ -13,7 +13,7 @@ export const CALLERS = { sonnwendhof: { x: -1447, z: 58, loss: 42 }, kogelstrass
  * The first is so far away that a runner has heard the radio check before; the second stands where the two ways to the hill part. */
 export const WAYSIDE = {
   street: [{ x: -1397, z: -269.5, yaw: -.14, away: { x: -.14, z: .99 } }, { x: -1432.5, z: -330, yaw: .6, away: { x: .5, z: .86 } }],
-  home: { x: -1387.8, z: -136.3, yaw: -2.96, away: { x: .18, z: .98 } }, // on the way back: after the talk about the failed generator, and looking towards the hill
+  home: { x: -1394.7, z: -135, yaw: -2.96, away: { x: .18, z: .98 } }, // on the way back: after the talk about the failed generator, and looking towards the hill
 };
 // No trees here: the yard, the lookout on the hill and the last bend before it, where the shortcut ends.
 export const CLEARINGS = [[-1355, -37, 27], [-1430, -600, 19], [-1424, -572, 12], [-1418, -550, 10], [-1408, -520, 7], [-1485, -559, 9]];
