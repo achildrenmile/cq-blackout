@@ -56,7 +56,7 @@ That is the heart of the game. With PMR, mesh, CB, 2 m and 70 cm the game does n
 <table>
   <tr>
     <td width="50%"><img src="docs/img/leuchtturm.jpg" alt="The Leuchtturm, a lit contact point with a tent and helpers"><br><sub>The Leuchtturm: warmth, light, information, and somebody with a radio.</sub></td>
-    <td width="50%"><img src="docs/img/radio.jpg" alt="Radio panel with PMR, mesh and CB"><br><sub>Hold to talk. But who can hear you from here?</sub></td>
+    <td width="50%"><img src="docs/img/radio.jpg" alt="A gloved hand with the PMR handheld, beside it the radio panel with licence-free and amateur radio"><br><sub>Hold to talk. But who can hear you from here?</sub></td>
   </tr>
   <tr>
     <td><img src="docs/img/snow.jpg" alt="Walking through heavy snow at night"><br><sub>Weather does not wait for you.</sub></td>
@@ -66,12 +66,21 @@ That is the heart of the game. With PMR, mesh, CB, 2 m and 70 cm the game does n
 
 ## What is in your radio bag
 
-| Without a licence | With an amateur radio licence, also |
+At the start you choose who you are. The rules shown are the Austrian ones.
+
+| Radio for everybody, no exam | Amateur radio: exam, licence, callsign |
 |---|---|
-| **PMR:** talk to the next street | **2 m and 70 cm** handheld |
-| **LoRa mesh:** short texts, passed on from node to node | **Repeater** on the mountain and **DMR** |
-| **CB:** voice, good with an antenna on a car or roof | **Shortwave** by voice and Morse, **QO-100** by satellite |
-| | **JS8, Winlink, APRS, RTTY, SSTV** |
+| **PMR handheld:** talk to the next street | **Handheld for 2 m and 70 cm:** five watts, a little further |
+| **Mesh device with a keyboard:** short texts over LoRa, passed on from node to node | At the radio desk of the Leuchtturm: **repeater** and **DMR**, **shortwave** by voice and Morse, **QO-100** by satellite |
+| **CB handheld:** voice, good with an antenna on a car or roof | **JS8, Winlink, APRS, RTTY, SSTV** |
+
+- **Every kind of radio is a device of its own**, with its own battery. In the cold you hold it with gloves, in summer without.
+- **Contacts run as they do on the air:** both callsigns, a report, the message, the readback, 73. All callsigns are invented, OE0 and three letters. PMR, CB and mesh have none.
+- **Spoken is not written.** The dispatch centre reads a spoken message back, and it may have heard wrong. A mesh text arrives exactly as you typed it.
+
+## You will not get lost
+
+A small town map shows where you are and where to go. The big one (key M) also shows why you cannot reach the dispatch centre from the valley, and what changes once your node is up. Hints appear when you need them, one at a time, and can be switched off.
 
 Four seasons, each with its own weather. Snow storms, hail, fog, a branch on the path or a generator that gives up: no two evenings are the same.
 
@@ -102,7 +111,11 @@ npm run build    # static files in dist/
 | | PC | Phone |
 |---|---|---|
 | Walk, look | WASD, mouse (Shift runs) | left thumb, right thumb |
-| Act, radio, talk | E, R, hold T | buttons |
+| Act | E | button |
+| Radio out, back to walking | R | buttons, *Weitergehen* |
+| Choose the device, talk | 1 to 5, hold T | buttons |
+| Readback right or wrong | J, N | buttons |
+| Shorten the way | G | button |
 | Log, map, menu | L, M, Esc | buttons |
 
 Needs a browser with WebGL 2. `?q=low`, `medium` or `high` sets the graphics.
