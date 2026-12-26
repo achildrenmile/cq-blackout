@@ -38,6 +38,45 @@
   },
   "heard": "What else do you need to know?"
  },
+ "blankets-0": {
+  "text": "Radio Bridge 7, this is Jakob at the Leuchtturm. I've got something for dispatch as well.",
+  "spoken": "Radio Bridge 7, this is Yakob at the Loychtturm. I've got something for dispatch as well.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 123,
+  "low": 0.855,
+  "timbre": {
+   "woman": -1.01,
+   "same": 0.85
+  },
+  "heard": "Radio Bridge 7, this is Jakob at the Leuchtturm. I've got something for dispatch as well."
+ },
+ "blankets-1": {
+  "text": "A few families are staying with us overnight. We could do with some blankets here.",
+  "spoken": "A few families are staying with us overnight. We could do with some blankets here.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 144,
+  "low": 0.425,
+  "timbre": {
+   "woman": -1.18,
+   "same": 0.88
+  },
+  "heard": "A few families are staying with us overnight. We could do with some blankets here."
+ },
+ "blankets-2": {
+  "text": "It's not as urgent as the insulin. Some time tonight is fine.",
+  "spoken": "It's not as urgent as the insulin. Some time tonight is fine.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 109,
+  "low": 0.703,
+  "timbre": {
+   "woman": -0.94,
+   "same": 0.86
+  },
+  "heard": "It's not as urgent as the insulin. Sometime tonight is fine."
+ },
  "dispatchInsulin-0": {
   "text": "Radio Bridge 7, we have decided: an ambulance is going out, and the crew will get the insulin.",
   "spoken": "Radio Bridge 7, we have decided: an ambulance is going out, and the crew will get the insulin.",
@@ -115,6 +154,58 @@
    "same": 0.84
   },
   "heard": "Ten camp beds in Hochao, I've noted that. We can use those tonight. Thank you."
+ },
+ "lift-0": {
+  "text": "Hello? Can anyone hear me? This is my granddaughter's radio.",
+  "spoken": "Hello? Can anyone hear me? This is my granddaughter's radio.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 114,
+  "low": 0.826,
+  "timbre": {
+   "woman": -0.72,
+   "same": 0.83
+  },
+  "heard": "Hello? Can anyone hear me? This is my granddaughter's radio."
+ },
+ "liftMore-0": {
+  "text": "Thank goodness, you're still there! My name is Petek.",
+  "spoken": "Thank goodness, you're still there! My name is Petek.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 84,
+  "low": 0.98,
+  "timbre": {
+   "woman": -0.66,
+   "same": 0.8
+  },
+  "heard": "Thank goodness. You're still there. My name is Petek."
+ },
+ "liftMore-1": {
+  "text": "The lift is stuck here at the Sonnwendhof. There are three people inside. Nobody's hurt, but they're cold.",
+  "spoken": "The lift is stuck here at the Sonnwendhof. There are three people inside. Nobody's hurt, but they're cold.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 101,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.92,
+   "same": 0.87
+  },
+  "heard": "The lift is stuck here at the Sunwindhof. There are three people inside. Nobody's hurt, but they're cold."
+ },
+ "liftMore-2": {
+  "text": "The sooner they're out, the better. I'm standing at the door, talking to them.",
+  "spoken": "The sooner they're out, the better. I'm standing at the door, talking to them.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 92,
+  "low": 0.954,
+  "timbre": {
+   "woman": -0.98,
+   "same": 0.85
+  },
+  "heard": "The sooner they're out, the better. I'm standing at the door talking to them."
  },
  "chatMoser-0": {
   "text": "Have you heard anything yet? I'll wait here, I'm not going anywhere.",
@@ -337,6 +428,19 @@
   },
   "heard": "The diesel is sorted. The fire brigade is taking the cans to the Lindenhof."
  },
+ "medicine-2": {
+  "text": "They should get to the hospital tonight. There's a working fridge there.",
+  "spoken": "They should get to the hospital tonight. There's a working fridge there.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 124,
+  "low": 0.646,
+  "timbre": {
+   "woman": -1.01,
+   "same": 0.85
+  },
+  "heard": "They should get to the hospital tonight. There's a working fridge there."
+ },
  "dispatchMedicine-0": {
   "text": "A vehicle will collect the cool boxes from Leuchtturm Mitte and take them to the hospital.",
   "spoken": "A vehicle will collect the cool boxes from Loychtturm Mitte and take them to the hospital.",
@@ -428,6 +532,58 @@
   },
   "heard": "Please tell the driver, everyone should stay in the bus until the fire brigade gets there."
  },
+ "farm-0": {
+  "text": "Hello, is anyone there? We normally only use this radio for the haymaking.",
+  "spoken": "Hello, is anyone there? We normally only use this radio for the haymaking.",
+  "voice": "lackner",
+  "seed": 1,
+  "pitch": 114,
+  "low": 0.64,
+  "timbre": {
+   "woman": -0.78,
+   "same": 0.74
+  },
+  "heard": "Hello, is anyone there? We normally only use this radio for the haymaking."
+ },
+ "farmMore-0": {
+  "text": "There you are! Lackner's the name, from the Kogelhof.",
+  "spoken": "There you are! Lackner's the name, from the Kogelhof.",
+  "voice": "lackner",
+  "seed": 1,
+  "pitch": 101,
+  "low": 0.961,
+  "timbre": {
+   "woman": -0.67,
+   "same": 0.78
+  },
+  "heard": "There you are, Lackner's the name from the Kogelhoff."
+ },
+ "farmMore-1": {
+  "text": "The milking machine has stopped, and the cows need milking today. Otherwise their udders will hurt.",
+  "spoken": "The milking machine has stopped, and the cows need milking today. Otherwise their udders will hurt.",
+  "voice": "lackner",
+  "seed": 1,
+  "pitch": 103,
+  "low": 0.989,
+  "timbre": {
+   "woman": -0.78,
+   "same": 0.91
+  },
+  "heard": "The milking machine has stopped and the cows need milking today, otherwise their udders will hurt."
+ },
+ "farmMore-2": {
+  "text": "I've got a tractor. I'd only need a generator to run off it. Some time tonight is fine.",
+  "spoken": "I've got a tractor. I'd only need a generator to run off it. Some time tonight is fine.",
+  "voice": "lackner",
+  "seed": 1,
+  "pitch": 104,
+  "low": 0.859,
+  "timbre": {
+   "woman": -0.81,
+   "same": 0.83
+  },
+  "heard": "I've got a tractor. I'd only need a generator to run off it. Sometime tonight is fine."
+ },
  "dispatchFarm-0": {
   "text": "A neighbouring farm is lending its generator, and the fire brigade is taking it to the Kogelhof. The tractor drives it, then the milking machine will run.",
   "spoken": "A neighbouring farm is lending its generator, and the fire brigade is taking it to the Kogelhof. The tractor drives it, then the milking machine will run.",
@@ -479,6 +635,19 @@
    "same": 0.73
   },
   "heard": "Dad will be so surprised. Thank you. Really."
+ },
+ "arriveBlankets-0": {
+  "text": "Twenty blankets, I counted them. The little ones have already built a den.",
+  "spoken": "Twenty blankets, I counted them. The little ones have already built a den.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 108,
+  "low": 0.847,
+  "timbre": {
+   "woman": -1.19,
+   "same": 0.82
+  },
+  "heard": "20 blankets, I counted them. The little ones have already built a den."
  },
  "arriveOxygen-0": {
   "text": "Here they are! And they've got the bottles with them.",
@@ -740,6 +909,175 @@
   },
   "heard": "He says he's fine. He always says that, even when he isn't."
  },
+ "blankets-count-0": {
+  "text": "Oh, I forgot to say! Twenty blankets.",
+  "spoken": "Oh, I forgot to say! Twenty blankets.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 102,
+  "low": 0.838,
+  "timbre": {
+   "woman": -1.08,
+   "same": 0.78
+  },
+  "heard": "Oh, I forgot to say, 20 blankets."
+ },
+ "blankets-why-0": {
+  "text": "The last six have just gone, and more people are coming.",
+  "spoken": "The last six have just gone, and more people are coming.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 144,
+  "low": 0.372,
+  "timbre": {
+   "woman": -1.22,
+   "same": 0.81
+  },
+  "heard": "The last six have just gone and more people are coming."
+ },
+ "wait-blankets": {
+  "text": "That's fine. Until then we'll just huddle up a bit.",
+  "spoken": "That's fine. Until then we'll just huddle up a bit.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 129,
+  "low": 0.576,
+  "timbre": {
+   "woman": -1.11,
+   "same": 0.82
+  },
+  "heard": "That's fine. Until then, we'll just huddle up a bit."
+ },
+ "lift-where-0": {
+  "text": "Staircase 2! Sorry, I'm all in a muddle.",
+  "spoken": "Staircase 2! Sorry, I'm all in a muddle.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 88,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.76,
+   "same": 0.71
+  },
+  "heard": "Staircase 2. Sorry, I'm all in a muddle."
+ },
+ "lift-how-0": {
+  "text": "They're singing, would you believe it! It passes the time.",
+  "spoken": "They're singing, would you believe it! It passes the time.",
+  "voice": "petek",
+  "seed": 2,
+  "pitch": 90,
+  "low": 0.797,
+  "timbre": {
+   "woman": -0.78,
+   "same": 0.79
+  },
+  "heard": "They're singing. Would you believe it? It passes the time."
+ },
+ "wait-lift": {
+  "text": "All right, we'll wait. They're just starting another song.",
+  "spoken": "All right, we'll wait. They're just starting another song.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 92,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.89,
+   "same": 0.76
+  },
+  "heard": "Alright, we'll wait. They're just starting another song."
+ },
+ "call-lift-0": {
+  "text": "Hello? Is anyone there? Please, can anybody hear me?",
+  "spoken": "Hello? Is anyone there? Please, can anybody hear me?",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 121,
+  "low": 0.809,
+  "timbre": {
+   "woman": -0.63,
+   "same": 0.66
+  },
+  "heard": "Hello? Is anyone there? Please, can anybody hear me?"
+ },
+ "call-lift-1": {
+  "text": "There are people in there! Three people! Can't anybody hear me?",
+  "spoken": "There are people in there! Three people! Can't anybody hear me?",
+  "voice": "petek",
+  "seed": 3,
+  "pitch": 98,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.67,
+   "same": 0.82
+  },
+  "heard": "There are people in there. Three people. Can't anybody hear me?"
+ },
+ "call-lift-2": {
+  "text": "At the Sonnwendhof! Here in our stairwell, the",
+  "spoken": "At the Sonnwendhof! Here in our stairwell, the",
+  "voice": "petek",
+  "seed": 2,
+  "pitch": 103,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.92,
+   "same": 0.85
+  },
+  "heard": "At the Sunlandhof, here in our stairwell, the"
+ },
+ "call-lift-3": {
+  "text": "Can you still hear me? The radio has started beeping.",
+  "spoken": "Can you still hear me? The radio has started beeping.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 98,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.79,
+   "same": 0.85
+  },
+  "heard": "Can you still hear me? The radio has started beeping."
+ },
+ "call-lift-4": {
+  "text": "There are three people inside! Hello? Are you still there?",
+  "spoken": "There are three people inside! Hello? Are you still there?",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 123,
+  "low": 0.78,
+  "timbre": {
+   "woman": -0.86,
+   "same": 0.85
+  },
+  "heard": "There are three people inside. Hello? Are you still there?"
+ },
+ "call-lift-5": {
+  "text": "I'll walk on a bit, maybe it'll get better.",
+  "spoken": "I'll walk on a bit, maybe it'll get better.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 77,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.63,
+   "same": 0.73
+  },
+  "heard": "I'll walk on a bit. Maybe it'll get better."
+ },
+ "call-lift-6": {
+  "text": "I'm by the window now. Can you hear me now?",
+  "spoken": "I'm by the window now. Can you hear me now?",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 107,
+  "low": 0.966,
+  "timbre": {
+   "woman": -0.88,
+   "same": 0.72
+  },
+  "heard": "I'm by the window now. Can you hear me now?"
+ },
  "oxygen-who-0": {
   "text": "It's for my wife. Traudl Wallner, she's seventy-four.",
   "spoken": "It's for my wife. Trowdle Wallner, she's seventy-four.",
@@ -856,6 +1194,58 @@
    "same": 0.83
   },
   "heard": "A good half hour. She can't find her way home in the dark anymore."
+ },
+ "carehome-count-0": {
+  "text": "Oh, the amount! Eight cans, she says.",
+  "spoken": "Oh, the amount! Eight cans, she says.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 132,
+  "low": 0.582,
+  "timbre": {
+   "woman": -1.11,
+   "same": 0.76
+  },
+  "heard": "\"Oh, the amount? Eight cans?\" she says."
+ },
+ "medicine-count-0": {
+  "text": "Hang on, let me count. Six boxes.",
+  "spoken": "Hang on, let me count. Six boxes.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 103,
+  "low": 0.633,
+  "timbre": {
+   "woman": -1.12,
+   "same": 0.73
+  },
+  "heard": "Hang on, let me count. Six boxes."
+ },
+ "medicine-why-0": {
+  "text": "Her garage door only opens with electricity. She's laughing about it herself by now.",
+  "spoken": "Her garage door only opens with electricity. She's laughing about it herself by now.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 128,
+  "low": 0.565,
+  "timbre": {
+   "woman": -1.2,
+   "same": 0.77
+  },
+  "heard": "Her garage door only opens with electricity. She's laughing about it herself by now."
+ },
+ "wait-medicine": {
+  "text": "No problem. The boxes stay shut, so it stays cold inside.",
+  "spoken": "No problem. The boxes stay shut, so it stays cold inside.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.587,
+  "timbre": {
+   "woman": -1.02,
+   "same": 0.79
+  },
+  "heard": "No problem. The boxes stay shut so it stays cold inside."
  },
  "bus-count-0": {
   "text": "Fourteen, including me. Two of them are children.",
@@ -986,6 +1376,175 @@
    "same": 0.68
   },
   "heard": "I'm at the back door now. Can you hear me now?"
+ },
+ "farm-where-0": {
+  "text": "The Upper Kogelhof! There are two of us, you see, and everybody mixes us up.",
+  "spoken": "The Upper Kogelhof! There are two of us, you see, and everybody mixes us up.",
+  "voice": "lackner",
+  "seed": 1,
+  "pitch": 87,
+  "low": 0.938,
+  "timbre": {
+   "woman": -0.9,
+   "same": 0.81
+  },
+  "heard": "The Upper Kogelhof. There are two of us, you see, and everybody mixes us up."
+ },
+ "farm-cows-0": {
+  "text": "Forty-two. One generator is enough. But by hand I'd still be milking the day after tomorrow.",
+  "spoken": "Forty-two. One generator is enough. But by hand I'd still be milking the day after tomorrow.",
+  "voice": "lackner",
+  "seed": 1,
+  "pitch": 109,
+  "low": 0.994,
+  "timbre": {
+   "woman": -0.91,
+   "same": 0.86
+  },
+  "heard": "Forty-two, one generator is enough, but by hand I'd still be milking the day after tomorrow."
+ },
+ "wait-farm": {
+  "text": "All right, we'll manage a bit longer. I'll have a quiet word with the cows.",
+  "spoken": "All right, we'll manage a bit longer. I'll have a quiet word with the cows.",
+  "voice": "lackner",
+  "seed": 1,
+  "pitch": 113,
+  "low": 0.923,
+  "timbre": {
+   "woman": -0.83,
+   "same": 0.81
+  },
+  "heard": "Alright, we'll manage a bit longer. I'll have a quiet word with the cows."
+ },
+ "call-farm-0": {
+  "text": "Hello? Anybody hear me down there?",
+  "spoken": "Hello? Anybody hear me down there?",
+  "voice": "lackner",
+  "seed": 2,
+  "pitch": 133,
+  "low": 0.539,
+  "timbre": {
+   "woman": -0.61,
+   "same": 0.65
+  },
+  "heard": "Hello? Anybody hear me down there?"
+ },
+ "call-farm-1": {
+  "text": "They're all bellowing already! Can't anybody hear me?",
+  "spoken": "They're all bellowing already! Can't anybody hear me?",
+  "voice": "lackner",
+  "seed": 1,
+  "pitch": 133,
+  "low": 0.605,
+  "timbre": {
+   "woman": -0.64,
+   "same": 0.66
+  },
+  "heard": "They're all bellowing already. Can't anybody hear me?"
+ },
+ "call-farm-2": {
+  "text": "Up here on the hillside! In my cowshed, the",
+  "spoken": "Up here on the hillside! In my cowshed, the",
+  "voice": "lackner",
+  "seed": 1,
+  "pitch": 132,
+  "low": 0.62,
+  "timbre": {
+   "woman": -0.94,
+   "same": 0.77
+  },
+  "heard": "Up here on the hillside, in my cowshed, the"
+ },
+ "call-farm-3": {
+  "text": "Are you still there? The signal's bad in the cowshed.",
+  "spoken": "Are you still there? The signal's bad in the cowshed.",
+  "voice": "lackner",
+  "seed": 1,
+  "pitch": 94,
+  "low": 0.907,
+  "timbre": {
+   "woman": -0.78,
+   "same": 0.78
+  },
+  "heard": "Are you still there? The signal's bad in the cow shed?"
+ },
+ "call-farm-4": {
+  "text": "Hello? Can you still hear me?",
+  "spoken": "Hello? Can you still hear me?",
+  "voice": "lackner",
+  "seed": 2,
+  "pitch": 106,
+  "low": 0.75,
+  "timbre": {
+   "woman": -0.83,
+   "same": 0.73
+  },
+  "heard": "Hello? Can you still hear me?"
+ },
+ "call-farm-5": {
+  "text": "Wait, I'll go outside.",
+  "spoken": "Wait, I'll go outside.",
+  "voice": "lackner",
+  "seed": 1,
+  "pitch": 94,
+  "low": 0.969,
+  "timbre": {
+   "woman": -0.86,
+   "same": 0.7
+  },
+  "heard": "Wait, I'll go outside."
+ },
+ "call-farm-6": {
+  "text": "I'm standing on the dung heap now. Can you hear me now?",
+  "spoken": "I'm standing on the dung heap now. Can you hear me now?",
+  "voice": "lackner",
+  "seed": 1,
+  "pitch": 128,
+  "low": 0.673,
+  "timbre": {
+   "woman": -0.65,
+   "same": 0.74
+  },
+  "heard": "I'm standing on the dung heap now. Can you hear me now?"
+ },
+ "power-lamp": {
+  "text": "The lamp is on! Vera is reading to the children now.",
+  "spoken": "The lamp is on! Vera is reading to the children now.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 132,
+  "low": 0.517,
+  "timbre": {
+   "woman": -1.08,
+   "same": 0.84
+  },
+  "heard": "The lamp is on. Vera is reading to the children now."
+ },
+ "night-dark": {
+  "text": "The generator has stopped! We've got torches, nobody's scared. But we need you here.",
+  "spoken": "The generator has stopped! We've got torches, nobody's scared. But we need you here.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.665,
+  "timbre": {
+   "woman": -1.12,
+   "same": 0.8
+  },
+  "heard": "The generator has stopped. We've got torches. Nobody's scared. But we need you here."
+ },
+ "night-light": {
+  "text": "Light! Can you hear them clapping?",
+  "spoken": "Light! Can you hear them clapping?",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 117,
+  "low": 0.77,
+  "timbre": {
+   "woman": -0.98,
+   "same": 0.8
+  },
+  "heard": "Light, can you hear them clapping?"
  },
  "air-pmr-1-0": {
   "text": "Have you got any candles left over there?",
@@ -1272,6 +1831,110 @@
    "same": 0.7
   },
   "heard": "How urgent is it?"
+ },
+ "jakob-intro-0": {
+  "text": "Hello! I'm Jakob. Everyone who comes in checks in with me.",
+  "spoken": "Hello! I'm Yakob. Everyone who comes in checks in with me.",
+  "voice": "jakob",
+  "seed": 2,
+  "pitch": 130,
+  "low": 0.536,
+  "timbre": {
+   "woman": -0.93,
+   "same": 0.78
+  },
+  "heard": "Hello, I'm Jakob. Everyone who comes in checks in with me."
+ },
+ "jakob-nodeHere-0": {
+  "text": "The node is over there on the radio desk. Go ahead and take it.",
+  "spoken": "The node is over there on the radio desk. Go ahead and take it.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 154,
+  "low": 0.268,
+  "timbre": {
+   "woman": -0.97,
+   "same": 0.77
+  },
+  "heard": "The note is over there on the radio desk. Go ahead and take it."
+ },
+ "jakob-nodeTaken-0": {
+  "text": "Got the node? Then take care, it's icy up there.",
+  "spoken": "Got the node? Then take care, it's icy up there.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 139,
+  "low": 0.479,
+  "timbre": {
+   "woman": -1.1,
+   "same": 0.73
+  },
+  "heard": "Got the node? Then take care. It's icy up there."
+ },
+ "jakob-climb-0": {
+  "text": "I'll keep an eye on Frau Moser in the meantime.",
+  "spoken": "I'll keep an eye on Frau Moser in the meantime.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.96,
+  "timbre": {
+   "woman": -0.92,
+   "same": 0.79
+  },
+  "heard": "I'll keep an eye on Frau Moser in the meantime."
+ },
+ "jakob-dispatch-0": {
+  "text": "I've already heard. Dispatch is sending someone, that's a great help.",
+  "spoken": "I've already heard. Dispatch is sending someone, that's a great help.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 126,
+  "low": 0.648,
+  "timbre": {
+   "woman": -1.1,
+   "same": 0.85
+  },
+  "heard": "I've already heard. Dispatch is sending someone that's a great help."
+ },
+ "jakob-arrival-0": {
+  "text": "Something's happening outside. Look, the ambulance is coming.",
+  "spoken": "Something's happening outside. Look, the ambulance is coming.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.866,
+  "timbre": {
+   "woman": -1.05,
+   "same": 0.79
+  },
+  "heard": "Something's happening outside. Look, the ambulance is coming."
+ },
+ "jakob-other-0": {
+  "text": "I've written down twelve people so far. And there are more to come.",
+  "spoken": "I've written down twelve people so far. And there are more to come.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 108,
+  "low": 0.851,
+  "timbre": {
+   "woman": -0.82,
+   "same": 0.77
+  },
+  "heard": "I've written down 12 people so far, and there are more to come."
+ },
+ "jakob-other-1": {
+  "text": "Tea on the left, beds on the right. And if you hear any news, come and tell me.",
+  "spoken": "Tea on the left, beds on the right. And if you hear any news, come and tell me.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 112,
+  "low": 0.711,
+  "timbre": {
+   "woman": -1.1,
+   "same": 0.86
+  },
+  "heard": "Tea on the left, beds on the right. And if you hear any news, come and tell me."
  },
  "mitzi-tea-0": {
   "text": "Here you are. Careful, it's hot.",
@@ -1598,6 +2261,19 @@
   },
   "heard": "I'll gladly pass your best wishes on to your sister. Over."
  },
+ "blankets-1-mild": {
+  "text": "A few families are staying with us overnight. We could do with some drinking water here.",
+  "spoken": "A few families are staying with us overnight. We could do with some drinking water here.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 130,
+  "low": 0.532,
+  "timbre": {
+   "woman": -1.23,
+   "same": 0.87
+  },
+  "heard": "A few families are staying with us overnight. We could do with some drinking water here."
+ },
  "dispatchBlankets-0-mild": {
   "text": "The drinking water is sorted. Twenty crates are going to Leuchtturm Mitte with the next vehicle.",
   "spoken": "The drinking water is sorted. Twenty crates are going to Loychtturm Mitte with the next vehicle.",
@@ -1611,6 +2287,32 @@
   },
   "heard": "The drinking water is sorted. Twenty crates are going to Leuchtturm Mieti with the next vehicle."
  },
+ "liftMore-1-mild": {
+  "text": "The lift is stuck here at the Sonnwendhof. There are three people inside. Nobody's hurt, but they're hot.",
+  "spoken": "The lift is stuck here at the Sonnwendhof. There are three people inside. Nobody's hurt, but they're hot.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 90,
+  "low": 0.993,
+  "timbre": {
+   "woman": -0.92,
+   "same": 0.89
+  },
+  "heard": "The lift is stuck here at the Sunwenhof. There are three people inside. Nobody's hurt, but they're hot."
+ },
+ "arriveBlankets-0-mild": {
+  "text": "Twenty crates, I counted them. The little ones helped carry them in.",
+  "spoken": "Twenty crates, I counted them. The little ones helped carry them in.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 133,
+  "low": 0.562,
+  "timbre": {
+   "woman": -1.14,
+   "same": 0.84
+  },
+  "heard": "Twenty crates I counted them. The little ones helped carry them in."
+ },
  "insulin-urgency-0-mild": {
   "text": "As soon as possible. It can't wait until tomorrow.",
   "spoken": "As soon as possible. It can't wait until tomorrow.",
@@ -1623,6 +2325,58 @@
    "same": 0.77
   },
   "heard": "As soon as possible. It can't wait until tomorrow."
+ },
+ "blankets-count-0-mild": {
+  "text": "Oh, I forgot to say! Twenty crates.",
+  "spoken": "Oh, I forgot to say! Twenty crates.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 124,
+  "low": 0.597,
+  "timbre": {
+   "woman": -1.02,
+   "same": 0.71
+  },
+  "heard": "Oh, I forgot to say, 20 crates."
+ },
+ "blankets-why-0-mild": {
+  "text": "The last six crates have just gone, and more people are coming.",
+  "spoken": "The last six crates have just gone, and more people are coming.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 118,
+  "low": 0.84,
+  "timbre": {
+   "woman": -1.08,
+   "same": 0.87
+  },
+  "heard": "The last six crates have just gone, and more people are coming."
+ },
+ "wait-blankets-mild": {
+  "text": "That's fine. Until then we'll just share a bit.",
+  "spoken": "That's fine. Until then we'll just share a bit.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 113,
+  "low": 0.817,
+  "timbre": {
+   "woman": -1.06,
+   "same": 0.81
+  },
+  "heard": "That's fine. Until then, we'll just share a bit."
+ },
+ "jakob-nodeTaken-0-mild": {
+  "text": "Got the node? Then take care, it's pitch dark up there.",
+  "spoken": "Got the node? Then take care, it's pitch dark up there.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 131,
+  "low": 0.568,
+  "timbre": {
+   "woman": -1.12,
+   "same": 0.78
+  },
+  "heard": "Got the node? Then take care it's pitch dark up there."
  },
  "door-5-mild": {
   "text": "We're all in the kitchen, playing cards. Everything's fine!",
@@ -1650,6 +2404,19 @@
   },
   "heard": "Thanks for looking in. We've got enough water."
  },
+ "blankets-2-other": {
+  "text": "It's not urgent. Some time tonight is fine.",
+  "spoken": "It's not urgent. Some time tonight is fine.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 96,
+  "low": 0.853,
+  "timbre": {
+   "woman": -0.99,
+   "same": 0.77
+  },
+  "heard": "It's not urgent. Sometime tonight is fine."
+ },
  "dispatchBlankets-0-v1": {
   "text": "The blankets are sorted. Fifteen are going to Leuchtturm Mitte with the next vehicle.",
   "spoken": "The blankets are sorted. Fifteen are going to Loychtturm Mitte with the next vehicle.",
@@ -1663,6 +2430,19 @@
   },
   "heard": "The blankets are sorted. Fifteen are going to Leuchtturm Mitty with the next vehicle."
  },
+ "arriveBlankets-0-v1": {
+  "text": "Fifteen blankets, I counted them. The little ones have already built a den.",
+  "spoken": "Fifteen blankets, I counted them. The little ones have already built a den.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 121,
+  "low": 0.691,
+  "timbre": {
+   "woman": -1.07,
+   "same": 0.86
+  },
+  "heard": "Fifteen blankets, I counted them. The little ones have already built a den."
+ },
  "insulin-where-0-v1": {
   "text": "Nebelgasse 41, on the ground floor.",
   "spoken": "Nebel Gassa 41, on the ground floor.",
@@ -1675,6 +2455,32 @@
    "same": 0.67
   },
   "heard": "Nebel Gasa 41 on the ground floor."
+ },
+ "blankets-count-0-v1": {
+  "text": "Oh, I forgot to say! Fifteen blankets.",
+  "spoken": "Oh, I forgot to say! Fifteen blankets.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 103,
+  "low": 0.634,
+  "timbre": {
+   "woman": -1.11,
+   "same": 0.84
+  },
+  "heard": "Oh, I forgot to say, 15 blankets."
+ },
+ "lift-where-0-v1": {
+  "text": "Staircase 3! Sorry, I'm all in a muddle.",
+  "spoken": "Staircase 3! Sorry, I'm all in a muddle.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 84,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.97,
+   "same": 0.82
+  },
+  "heard": "Staircase 3. Sorry, I'm all in a muddle."
  },
  "oxygen-count-0-v1": {
   "text": "Three bottles. The supplier always brings them, but I can't get hold of him.",
@@ -1715,6 +2521,32 @@
   },
   "heard": "At home with us. Birkenweg 6."
  },
+ "carehome-count-0-v1": {
+  "text": "Oh, the amount! Twelve cans, she says.",
+  "spoken": "Oh, the amount! Twelve cans, she says.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.781,
+  "timbre": {
+   "woman": -1.12,
+   "same": 0.83
+  },
+  "heard": "Oh, the amount? Twelve cans, she says."
+ },
+ "medicine-count-0-v1": {
+  "text": "Hang on, let me count. Nine boxes.",
+  "spoken": "Hang on, let me count. Nine boxes.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 105,
+  "low": 0.773,
+  "timbre": {
+   "woman": -1.21,
+   "same": 0.77
+  },
+  "heard": "Hang on, let me count. Nine boxes."
+ },
  "bus-count-0-v1": {
   "text": "Seventeen, including me. Two of them are children.",
   "spoken": "Seventeen, including me. Two of them are children.",
@@ -1727,5 +2559,44 @@
    "same": 0.82
   },
   "heard": "17, including me. Two of them are children."
+ },
+ "farm-where-0-v1": {
+  "text": "The Lower Kogelhof! There are two of us, you see, and everybody mixes us up.",
+  "spoken": "The Lower Kogelhof! There are two of us, you see, and everybody mixes us up.",
+  "voice": "lackner",
+  "seed": 1,
+  "pitch": 106,
+  "low": 0.919,
+  "timbre": {
+   "woman": -0.82,
+   "same": 0.81
+  },
+  "heard": "The lower Kogelhof, there are two of us, you see, and everybody mixes us up."
+ },
+ "jakob-request-0-other": {
+  "text": "You're from the radio team? Good. There's somebody waiting for you outside the door.",
+  "spoken": "You're from the radio team? Good. There's somebody waiting for you outside the door.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 113,
+  "low": 0.693,
+  "timbre": {
+   "woman": -0.94,
+   "same": 0.8
+  },
+  "heard": "You're from the radio team? Good. There's somebody waiting for you outside the door."
+ },
+ "jakob-climb-0-other": {
+  "text": "I'll look after everyone who's waiting here.",
+  "spoken": "I'll look after everyone who's waiting here.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 124,
+  "low": 0.765,
+  "timbre": {
+   "woman": -1.03,
+   "same": 0.8
+  },
+  "heard": "I'll look after everyone who's waiting here."
  }
 }
