@@ -199,7 +199,7 @@
 .cq-ui .readback :is(th, td) { text-align: left; vertical-align: top; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .cq-ui .readback th { font-weight: 500; color: var(--muted); font-size: 14px; }
 .cq-ui .readback thead th:first-child { width: 24%; }
-.cq-ui .readback .hint td { color: var(--accent); font-weight: 650; }
+.cq-ui .readback .differs td { color: var(--accent); font-weight: 650; }
 .cq-ui .radio.reading :is(.modes, .ears) { display: none; } .cq-ui .reading .radio-text { min-height: 0; }
 .cq-ui .reading .answer { position: sticky; bottom: 0; padding: 6px 0 2px; margin-top: 4px; background: var(--panel); }
 .cq-ui .answer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
