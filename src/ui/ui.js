@@ -126,7 +126,7 @@ export function createUI(bus, options = {}) {
     messages.hidden = !!reading || !open.length;
     if (reading) {
       readback.replaceChildren(
-        h('table', {}, h('thead', {}, h('tr', {}, h('th', {}), h('th', { scope: 'col' }, 'Dein Zettel'), h('th', { scope: 'col' }, r.mode === 'mesh' ? 'Leitstelle schreibt' : 'Leitstelle liest'))),
+        h('table', {}, h('thead', {}, h('tr', {}, h('th', {}), h('th', { scope: 'col' }, 'Dein Zettel'), h('th', { scope: 'col' }, 'Leitstelle liest'))),
           h('tbody', {}, r.readback.map((row) => h('tr', { class: row.hint ? 'hint' : undefined }, h('th', { scope: 'row' }, row.label), h('td', {}, row.sent), h('td', {}, row.heard))))),
         h('div', { class: 'answer' },
           h('button', { type: 'button', disabled: !!r.busy, onclick: () => bus.emit('radio:readback', { ok: false }) }, 'Nein, berichtigen ', h('kbd', {}, 'N')),
@@ -136,7 +136,7 @@ export function createUI(bus, options = {}) {
     const ok = canSend();
     ptt.setAttribute('aria-disabled', String(!ok));
     pttLabel.textContent = r.busy ? (mesh ? 'Wird gesendet …' : 'Auf Sendung …') : !ok ? 'Keine Meldung bereit'
-      : r.phase === 'message' ? (mesh ? 'Meldung senden' : 'Halten: Meldung durchgeben') : mesh ? 'Leitstelle anschreiben' : 'Halten: Leitstelle rufen';
+      : r.phase === 'message' ? (mesh ? 'Meldung senden' : 'Halten: Meldung durchgeben') : mesh ? 'Text an die Leitstelle' : 'Halten: Leitstelle rufen';
     radioTool.classList.toggle('badge', open.length > 0 && !st.radioOpen);
     if (Number.isFinite(r.battery)) setBattery(r.battery);
   }

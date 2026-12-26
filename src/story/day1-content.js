@@ -21,7 +21,7 @@ const URGENCY = [
   { id: 'dringend', label: 'Dringend, so schnell wie möglich' },
 ];
 
-// `slip` is the mistake the dispatch centre makes in its first readback.
+// `slip` is the mistake the dispatch centre makes in its first readback. Only on voice radio: a text arrives as it was sent, or not at all.
 export const REQUESTS = {
   insulin: {
     title: 'Insulin für Karl Moser',
@@ -84,6 +84,7 @@ export const ASIDES = {
   'introTask-0': 'Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.',
   'introTask-1': 'Da wartet eine Frau Moser. Red bitte mit ihr.',
   'intro-2': 'Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.',
+  'mesh-exact': 'Siehst, geschrieben kommt alles genau so an, wie du es schickst. Gesagt wird aus vierzehn schnell einundvierzig.',
   'intro-ham': 'Du hast die Lizenz, gell? Dann weißt du ja, wie das geht. Ich bleib am Funk bei dir.',
 };
 
@@ -246,7 +247,7 @@ export const SUMMARY = {
   learned: [
     'Hügel und Häuser halten Funk auf. Ein Gerät am richtigen Platz verbindet beide Seiten.',
     'Wer, was, wo, wie viele, wie dringend: Damit kann die Leitstelle entscheiden.',
-    'Zurücklesen findet Fehler, bevor jemand an der falschen Tür steht.',
+    'Geschrieben kommt alles genau so an. Gesprochenes liest man zurück, dann steht niemand an der falschen Tür.',
   ],
   closing: 'Der Strom ist noch weg. Aber die Stadt redet wieder miteinander.',
 };

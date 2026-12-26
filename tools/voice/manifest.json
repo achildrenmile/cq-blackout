@@ -503,6 +503,15 @@
   "heard": "Du bist heut zum ersten Mal dabei, gell? Passt schon! Ich bleib am Funk bei dir!",
   "pitch": 235
  },
+ "mesh-exact": {
+  "text": "Siehst, geschrieben kommt alles genau so an, wie du es schickst. Gesagt wird aus vierzehn schnell einundvierzig.",
+  "spoken": "Siehst, geschrieben kommt alles genau so an, wie du es schickst. Gesagt wird aus vierzehn schnell einundvierzig.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 262,
+  "heard": "Siehst, geschrieben kommt alles genau so an, wie du es schickst. Gesagt wird aus 14 schnell 41."
+ },
  "intro-ham": {
   "text": "Du hast die Lizenz, gell? Dann weißt du ja, wie das geht. Ich bleib am Funk bei dir.",
   "spoken": "Du hast die Lizenz, gell? Dann weißt du ja, wie das geht. Ich bleib am Funk bei dir.",
@@ -1024,12 +1033,12 @@
  },
  "station-qo100-1-0": {
   "text": "OE0XLM von DL/OE0HBK. Ich bin auf Besuch in Hamburg, und hier brennt Licht.",
-  "spoken": "Oscar Echo Null, Ex-Reh, Lima, Maik von Delta Lima Strich Oscar Echo Null, Hotel, Bravo, Kilo. Ich bin auf Besuch in Hamburg, und hier brennt Licht.",
+  "spoken": "Oscar Echo Null, Ex-Reh, Lima, Maik von Delta Lima, Schrägstrich, Oscar Echo Null, Hotel, Bravo, Kilo. Ich bin auf Besuch in Hamburg, und hier brennt Licht.",
   "voice": "hamburg",
   "engine": "qwen",
-  "seed": 2,
-  "pitch": 258,
-  "heard": "Oskar Echo Null, X-Ray, Lima, Mike von Delta Lima, Oskar Echo Null, Hotel Bravo Kilo. Ich bin auf Besuch in Hamburg und hier brennt Licht."
+  "seed": 1,
+  "pitch": 276,
+  "heard": "Oskar Echo Null, X-Ray, Lima, Mike von Delta Lima, Schrägstrich, Oskar Echo Null, Hotel Bravo Kilo. Ich bin auf Besuch in Hamburg und hier brennt Licht."
  },
  "station-qo100-1-1": {
   "text": "Du kommst mit fünf neun. Soll ich wem was ausrichten? Kommen.",
@@ -1042,12 +1051,12 @@
  },
  "station-qo100-2-0": {
   "text": "Das richte ich gern aus. 73, DL/OE0HBK, Ende.",
-  "spoken": "Das richte ich gern aus. dreiundsiebzig, Delta Lima Strich Oscar Echo Null, Hotel, Bravo, Kilo, Ende.",
+  "spoken": "Das richte ich gern aus. dreiundsiebzig, Delta Lima, Schrägstrich, Oscar Echo Null, Hotel, Bravo, Kilo, Ende.",
   "voice": "hamburg",
   "engine": "qwen",
   "seed": 2,
-  "pitch": 254,
-  "heard": "Das richte ich gern aus. 73 Delta Lima Strich Oscar Echo 0 Hotel Bravo Kilo Ende."
+  "pitch": 281,
+  "heard": "Das richte ich gern aus. 73 Delta Lima Schrägstrich Oscar Echo 0 Hotel Bravo Kilo Ende."
  },
  "adviceWhy-1-mild": {
   "text": "Frau Moser bleibt inzwischen im Leuchtturm. Der Jakob macht ihr einen Tee.",
