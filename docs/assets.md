@@ -62,7 +62,7 @@ All built in code: vests, caps, glasses, beards and winter jackets (`src/people/
 
 ## Voices: Kyutai Pocket TTS and Qwen3-TTS
 
-Generated offline on 2026-12-24 and 25 with `tools/voice/generate.py`; the game ships only the finished audio files `public/voice/*.mp3`, no model.
+All voices are made on a computer. Generated offline since 2026-12-24 with `tools/voice/generate.py`; the game ships only the finished audio files `public/voice/*.mp3`, no model.
 
 | | |
 |---|---|
@@ -79,9 +79,17 @@ Generated offline on 2026-12-24 and 25 with `tools/voice/generate.py`; the game 
 | Herr Petek | `bill_boerst` | Voice-Zero, from LibriVox, CC0 |
 | Herr Reiter | `paul` | VCTK corpus, speaker p259, CC BY 4.0 |
 | Station in Wien | `stuart_bell` | Voice-Zero, from LibriVox, CC0 |
-| Leuchtturm St. Veit | `michael` | VCTK corpus, speaker p360, CC BY 4.0 |
+| Leuchtturm Hochau | `michael` | VCTK corpus, speaker p360, CC BY 4.0 |
+| Man with a lantern, radio announcer | `juergen` | sample `de-DE-juergen.mp3` that comes with Pocket TTS; **the publisher states no licence of its own for it**, open |
+| Neighbour with the old radio | `charles` | VCTK corpus, speaker p254, CC BY 4.0 |
+| Mother with the child | `jane` | VCTK corpus, speaker p339, CC BY 4.0 |
+| Woman on PMR | `anna` | VCTK corpus, speaker p228, CC BY 4.0 |
+| Lorry driver on CB | `javert` | Unmute Voice Donation Project (`voice-donations/Butter.wav`), CC0 |
+| Second lorry driver on CB | `marius` | Unmute Voice Donation Project (`voice-donations/Selfie.wav`), CC0 |
 
-Gerti, Frau Moser, Mitzi and the stations in Seewalden and Hamburg speak with Qwen3-TTS (Alibaba, Apache 2.0, `Qwen3-TTS-12Hz-0.6B-Base`), since the library voices had a foreign accent in German. Their voices belong to nobody: `tools/voice/design.py` invented them from the descriptions in `tools/voice/voices.json` (`Qwen3-TTS-12Hz-1.7B-VoiceDesign`).
+The list in the program is `VOICES` in `tools/voice/generate.py`; the source of each voice stands in `pocket_tts/utils/utils.py`, the licences in the README of kyutai/tts-voices (read on 2026-12-26).
+
+Gerti, Frau Moser, Mitzi, Frau Sommer, Herr Wallner, Frau Kern, Herr Lackner, a woman in the street, a man on PMR and the stations in Seewalden and Hamburg speak with Qwen3-TTS (Alibaba, Apache 2.0, `Qwen3-TTS-12Hz-0.6B-Base`), since the library voices had a foreign accent in German. Their voices belong to nobody: `tools/voice/design.py` invented them from the descriptions in `tools/voice/voices.json` (`Qwen3-TTS-12Hz-1.7B-VoiceDesign`).
 
 Compared and not used: Piper `thorsten-high` and `kerstin-medium` (CC0, clearly more misheard words).
 
