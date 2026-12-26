@@ -6,6 +6,7 @@ import { HANDHELD, OPERATORS } from '../radio/operators.js';
 // What somebody has already seen of the game, over all rounds. Stays in this browser, no account. The end page makes a short list of the rest.
 const KINDS = { seasons: Object.keys(SEASONS), operators: ['free', 'ham'], contacts: Object.keys(CONTACTS), incidents: Object.keys(INCIDENTS), radios: Object.keys(HANDHELD), missions: Object.keys(REQUESTS) };
 const NAMES = { branch: 'ein Ast am Weg', outage: 'das Aggregat fällt aus', blizzard: 'Schneesturm', hail: 'Hagel', cloudburst: 'Wolkenbruch', gale: 'Sturmböen', fogbank: 'eine Nebelbank' };
+const NUMBER = ['', 'einer', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht'];
 const RADIO = { qo100: 'Satellit', cw: 'Morsen', sstv: 'Bilder über Funk', ssb: 'Kurzwelle' };
 const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} und ${a.at(-1)}`);
 
@@ -32,7 +33,8 @@ export function createProgress(bus, store, climate) {
     },
     /** -> [[name, text]], at most three, nothing that has been done. */
     untried() {
-      const rows = [], seasons = open('seasons'), radios = open('radios'), contacts = open('contacts'), troubles = open('incidents');
+      const rows = [], seasons = open('seasons'), radios = open('radios'), contacts = open('contacts'), troubles = open('incidents'), missions = open('missions');
+      if (missions.length) rows.push([missions.length > 1 ? 'Notfälle' : 'Notfall', missions.length > 1 ? `${NUMBER[missions.length] ?? missions.length}, die noch niemand gemeldet hat` : 'einer, den noch niemand gemeldet hat']);
       if (seasons.length) rows.push([seasons.length > 1 ? 'Jahreszeiten' : 'Jahreszeit', list(seasons.map((s) => SEASONS[s].label))]);
       if (radios.length) rows.push([radios.length > 1 ? 'Funkgeräte' : 'Funkgerät', list(radios.map((id) => HANDHELD[id].name))]);
       if (contacts.length) { const best = [...Object.keys(RADIO), ...contacts].filter((id, i, a) => contacts.includes(id) && a.indexOf(id) === i).slice(0, 2).map((id) => RADIO[id] ?? CONTACTS[id].label), rest = contacts.length - best.length; rows.push(['Funkstation', list(rest ? [...best, `${rest} weitere`] : best)]); }

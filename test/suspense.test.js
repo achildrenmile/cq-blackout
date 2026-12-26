@@ -10,12 +10,12 @@ import { GOOD, WORK } from '../src/story/suspense.js';
 
 const HILL = { x: -1500, z: -900 }, HOME = { x: 0, z: 0 };
 /** The world in small: `air` holds what the player hears where he stands. */
-function game({ operator, light = false, cases } = {}) {
+function game({ operator, light = false, cases, vary } = {}) {
   const bus = createBus(), g = { bus, pos: { ...HOME }, air: { gerti: 1, place: 1, voice: 1, late: 1 }, log: [], said: [], peak: 0, tense: [] };
   for (const t of ['toast', 'seek', 'work', 'node:step', 'node:raise', 'node:build', 'node:placed', 'light:out', 'closing:start', 'end', 'objective', 'mesh:retry', 'wind', 'help:dispatched']) bus.on(t, (d) => g.log.push([t, d]));
   bus.on('aside:say', ({ lines }) => g.said.push(...lines));
   bus.on('dialog', (d) => { g.dialog = d; }); bus.on('dialog:close', () => { g.dialog = null; }); bus.on('form:open', (f) => { g.form = f; }); bus.on('form:submit', () => { g.form = null; }); bus.on('radio:state', (r) => { g.radio = r; }); bus.on('node:placed', (n) => { g.node = n; });
-  const day = g.day = createDay1({ bus, operator: () => operator, playerPos: () => g.pos, places: { leuchtturm: HOME, kogel: HILL }, light: () => light, ...(cases ? { cases: () => cases } : {}),
+  const day = g.day = createDay1({ bus, operator: () => operator, playerPos: () => g.pos, places: { leuchtturm: HOME, kogel: HILL }, light: () => light, ...(cases ? { draw: () => ({ cases, vary }) } : {}),
     route: (mode) => { const ok = (mode === 'mesh' && !!g.node) || (operator === 'ham' && mode === 'vhf'); return { ok, weakest: { quality: ok ? 0.8 : 0 } }; },
     survey: () => g.air.place, bestSpot: () => ({ x: 1, z: 2 }), signal: (id, late) => (id === 'gerti' ? g.air.gerti : late ? g.air.late : g.air.voice), clearer: () => ({ x: 5, z: 6 }) });
   g.wait = (t) => { for (let i = 0; i < t * 10; i++) { day.update(0.1); g.tense.push(day.tension); } };
@@ -26,9 +26,9 @@ function game({ operator, light = false, cases } = {}) {
   g.until = (pred) => {
     for (let i = 0; i < 400 && !pred(); i++) {
       const st = day.state;
-      if (g.dialog) g.pick(); else if (g.form) bus.emit('form:submit', { requestId: g.form.requestId, values: { ...REQUESTS[g.form.requestId].answer } });
+      if (g.dialog) g.pick(); else if (g.form) bus.emit('form:submit', { requestId: g.form.requestId, values: { ...day.script.REQUESTS[g.form.requestId].answer } });
       else if (g.radio?.phase === 'readback' && !g.radio.busy) { bus.emit('radio:readback', { ok: !g.radio.readback.some((r) => r.sent !== r.heard) }); g.wait(1); }
-      else if (st === 'request') bus.emit('player:interact', { id: 'moser' }); else if (st === 'climb') { g.pos = { ...HILL }; g.wait(1); } else if (st === 'place') g.hold(1);
+      else if (st === 'intro') { bus.emit('radio:call', {}); g.wait(2); } else if (st === 'request') bus.emit('player:interact', { id: 'moser' }); else if (st === 'climb') { g.pos = { ...HILL }; g.wait(1); } else if (st === 'place') g.hold(1);
       else if (st === 'arrival') { g.pos = { ...HOME }; if (day.snapshot().dark === 'on') bus.emit('light:on'); else if (!day.told) bus.emit('player:interact', { id: 'moser' }); g.wait(1); if (g.count('closing:start')) bus.emit('closing:done', {}); }
       else { const mode = operator === 'ham' && st === 'send1' ? 'vhf' : 'mesh'; if ((st !== 'send1' || operator === 'ham') && g.radio.mode !== mode) bus.emit('radio:mode', { mode }); bus.emit('radio:send', {}); g.wait(1); }
     }
@@ -39,7 +39,7 @@ function game({ operator, light = false, cases } = {}) {
 const at = (state, o) => { const g = game(o); g.day.start(); g.until(() => g.day.state === state && !g.dialog && !g.form); return g; };
 
 test('the node may only stand where the bars are good, and the game shows a good place after a while', () => {
-  const g = at('place'); g.air.place = 0.3; g.wait(1);
+  const g = at('place'); g.air.place = 0.3; g.wait(5);
   assert.equal(g.day.work, null); assert.equal(g.last('seek').quality, 0.3); g.hold(3); assert.equal(g.count('node:raise'), 0); assert.match(g.last('toast').text, /zu schwach/);
   g.wait(12); assert.deepEqual([g.last('objective').target.x, g.last('objective').target.z], [1, 2]);
   g.air.place = GOOD; g.wait(0.2); assert.equal(g.day.work, WORK.stand.label);
@@ -72,8 +72,8 @@ test('three messages, three tasks: notes, a gap in a text, and only listening', 
   const forms = {}, g = game(); g.bus.on('form:open', (f) => { if (!f.question) forms[f.requestId] = f; }); g.day.start();
   g.until(() => g.dialog?.speaker.startsWith('Jakob')); assert.ok(!g.dialog.lines.join().includes('zwanzig'), 'the number is missing'); g.pick('write');
   assert.equal(forms.blankets.values.count, undefined); assert.equal(forms.blankets.values.where, 'leuchtturm', 'the rest of the text is there'); g.bus.emit('form:submit', { requestId: 'blankets', values: { ...forms.blankets.values } });
-  g.bus.emit('radio:mode', { mode: 'mesh' }); g.until(() => g.form?.question || g.day.snapshot().req.blankets.status === 'done'); assert.match(g.form.question, /Wie viele/); assert.ok(g.form.facts.includes('20 Decken'), 'help after all');
   g.until(() => g.form?.requestId === 'lift'); assert.deepEqual(forms.lift.facts, []); assert.ok(forms.lift.empty); assert.equal(forms.insulin.facts.length, 4);
+  g.until(() => g.form?.question || g.day.snapshot().req.blankets.status === 'done'); assert.match(g.form.question, /Wie viele/); assert.ok(g.form.facts.includes('20 Decken'), 'help after all');
   assert.ok(!DIALOGS.liftMore.lines.join().includes('Stiege'), 'he forgets the staircase');
 });
 
@@ -92,16 +92,16 @@ test('press to talk always gets an answer that fits', () => {
 
 test('on the way up the stakes rise: a call in pieces, news of the father, wind', () => {
   const g = at('climb'); g.said.length = 0; g.air.voice = 0.4;
-  for (let k = 0.05; k < 0.985; k += 0.01) { g.pos = { x: HILL.x * k, z: HILL.z * k }; g.wait(1); } g.wait(12);
-  const text = g.said.map((l) => l.text); assert.match(text[0], /…/); assert.match(text[1], /Da ruft wer/); assert.ok(text.includes(REQUESTS.insulin.news)); assert.equal(g.count('wind'), 1); assert.equal(new Set(text).size, text.length);
-  const h = at('climb'); h.said.length = 0; h.pos = { x: HILL.x * 0.93, z: HILL.z * 0.93 }; h.wait(12); assert.ok(h.said.some((l) => /Da ruft wer/.test(l.text)), 'also with the shortcut');
+  for (let k = 0.05; k < 0.985; k += 0.01) { g.pos = { x: HILL.x * k, z: HILL.z * k }; g.wait(3); } g.wait(12);
+  const text = g.said.map((l) => l.text), cry = text.findIndex((t) => /…/.test(t)); assert.ok(cry >= 3, 'Gerti fills the first streets'); assert.match(text[cry + 1], /Da ruft wer/); assert.ok(text.indexOf(REQUESTS.insulin.news) > cry); assert.equal(g.count('wind'), 1); assert.equal(new Set(text).size, text.length);
+  const h = at('climb'); h.said.length = 0; h.pos = { x: HILL.x * 0.9, z: HILL.z * 0.9 }; h.wait(2); assert.ok(h.said.some((l) => /Da ruft wer/.test(l.text)), 'also with the shortcut'); h.said.length = 0; h.pos = { ...HILL }; h.wait(30); assert.equal(h.said.length, 0, 'nobody talks into the search for the place'); assert.equal(h.count('wind'), 1);
 });
 
 test('the light goes out after the last message, and the end waits for it', () => {
   const g = at('arrival', { light: true }); g.wait(8); assert.equal(g.count('light:out'), 1); assert.match(g.last('objective').text, /Licht aus/); assert.ok(g.day.tension > 0.5);
-  g.pos = { ...HOME }; g.bus.emit('player:interact', { id: 'moser' }); g.pick(); g.wait(30); assert.equal(g.count('closing:start'), 0);
+  g.pos = { ...HOME }; g.bus.emit('player:interact', { id: 'moser' }); g.pick(); g.wait(12); g.pick('lamp'); g.wait(30); assert.equal(g.count('closing:start'), 0);
   const h = game({ light: true }); h.pos = { ...HOME }; assert.ok(h.day.restore(JSON.parse(JSON.stringify(g.day.snapshot())))); assert.equal(h.last('light:out').restored, true);
-  g.bus.emit('light:on'); assert.ok(g.day.tension < 0.2); g.wait(6); assert.equal(g.count('closing:start'), 1); assert.deepEqual(g.last('closing:start').cases, CASES);
+  g.bus.emit('light:on'); assert.ok(g.day.tension < 0.2); g.wait(6); assert.equal(g.count('closing:start'), 1); assert.deepEqual([...g.last('closing:start').cases].sort(), [...CASES].sort()); assert.equal(g.last('closing:start').power, 'lamp');
 });
 
 test('the tension comes in waves: peaks, and rest after each of them', () => {
@@ -122,7 +122,7 @@ test('saves from the version before still load and lead to the end', () => {
 
 test('the engine knows no case: another order and another first case work, and every case is complete', () => {
   for (const [id, r] of Object.entries(REQUESTS)) {
-    assert.ok(['person', 'text', 'call'].includes(r.arrives.how), id); for (const d of Object.values(r.dialogs)) assert.ok(DIALOGS[d], `${id}: ${d}`); assert.equal(DIALOGS[r.dialogs.ask].hub, id); assert.ok(r.write.length === 2 && r.result && r.arrive && r.vehicle && Number.isInteger(r.helped), id);
+    assert.ok(['person', 'text', 'call'].includes(r.arrives.how), id); for (const d of Object.values(r.dialogs)) assert.ok(DIALOGS[d], `${id}: ${d}`); assert.equal(DIALOGS[r.dialogs.ask].hub, id); assert.ok(r.write.length === 2 && r.result && r.arrive && r.vehicle && Number.isInteger(r.helped), id); if (r.arrives.how !== 'person') assert.ok(r.order && r.hold && r.patience, id);
     if (r.arrives.how === 'call') assert.ok(r.arrives.from && r.call.cry.length === 2 && r.call.cut && r.call.pleas.length && r.call.window && r.dialogs.first, id); if (r.arrives.how === 'person') assert.ok(r.goal.who && r.hail.talk && r.hail.tell && r.dialogs.again && r.dialogs.wait && r.dialogs.soon, id);
     for (const f of FIELDS) if (r.prefilled) assert.notEqual(r.answer[f.id], undefined);
   }

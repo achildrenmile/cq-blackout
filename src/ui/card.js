@@ -86,7 +86,7 @@ export async function drawCard(canvas, d, rows, map, shape = 'wide') {
     const X = x + size[0] + 34, R = W - 56, most = 9, shown = d.rows.length > most ? d.rows.slice(0, most - 1) : d.rows, room = shown.reduce((n, r) => n + (r.about ? 94 : 68), 0) <= size[1]; let y = 536; // a short evening has room for what it was about
     for (const r of shown) { const right = r.far ? line(g, r.far, R, y, 27, { align: 'right', max: 130 }) : 0; line(g, r.name, X, y, 29, { weight: 700, max: R - X - right - 14, least: 0.8 }); line(g, `${r.time}  ${r.way}`, X, y + 28, 24, { max: R - X, color: SOFT }); if (room && r.about) { line(g, r.about, X, y + 55, 24, { max: R - X, least: 0.8 }); y += 26; } g.fillStyle = `${INK.ink}40`; g.fillRect(X, y + 39, R - X, 1); y += 68; }
     if (shown.length < d.rows.length) line(g, TEXT.more(d.rows.length - shown.length), X, y, 27, { color: SOFT });
-    lines(g, d.sentence, x, 1166, 38, { max: w, most: 2 });
+    { const y = lines(g, d.sentence, x, 1160, 38, { max: w, most: 2 }); if (d.choice) line(g, d.choice, x, y + 34, 25, { max: w, color: SOFT }); }
     line(g, d.address ?? TEXT.address, x, 1282, 44, { weight: 700, color: INK.way }); line(g, TEXT.game, R, 1282, 25, { align: 'right', max: 500, color: SOFT });
     TEXT.sources.forEach((s, i) => line(g, s, x, 1306 + i * 15, 14, { max: w, color: SOFT, least: 0.5 }));
     return canvas;
@@ -94,7 +94,7 @@ export async function drawCard(canvas, d, rows, map, shape = 'wide') {
   const x = 48, w = W - 48 - size[0] - 48 - 30; framed(g, picture, W - 48 - size[0], 44);
   morse(g, x, 46, 8); line(g, d.title, x - 3, 146, 106, { weight: 700, max: w }); line(g, d.who, x, 188, 36, { max: w }); line(g, d.when, x, 219, 26, { max: w, color: SOFT }); line(g, d.sky, x, 249, 26, { max: w, color: SOFT });
   figures(g, d, x, 330, w, 70); line(g, d.ways.join(' · '), x, 412, 26, { max: w, weight: 700 });
-  lines(g, d.sentence, x, 454, 31, { max: w, most: 2 });
+  { const y = lines(g, d.sentence, x, 444, 30, { max: w, most: 2 }); if (d.choice) line(g, d.choice, x, y + 26, 20, { max: w, color: SOFT }); }
   line(g, TEXT.address, x, 545, 38, { weight: 700, color: INK.way, max: w }); line(g, TEXT.game, x, 570, 21, { max: w, color: SOFT });
   TEXT.sources.forEach((s, i) => line(g, s, x, 590 + i * 14, 13, { max: W - 96, color: SOFT, least: 0.5 }));
   return canvas;

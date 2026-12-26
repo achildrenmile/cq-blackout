@@ -13,13 +13,13 @@ const BROWN = 0x4a2e1c, DARK = 0x231a14, GREY = 0x857f78, WHITE = 0xaaa59c, SAND
 const GREEN = [0.35, 0.95, 0.45], BLUE = [0.35, 0.65, 1.35], OCHRE = [1.25, 0.85, 0.3]; // other colours of the red checked shirt
 // Beard: how full, moustache only, colour. Hair: colour, how much of it. Beards only for men; the women keep their faces and get other hair.
 const VARIANTS = {
-  man1: [{}, { beard: 0.95, beardCol: WHITE }, { tache: 1, beardCol: GREY, glasses: true }, { glasses: true }],
+  man1: [{}, { beard: 0.95, beardCol: WHITE }, { tache: 1, beardCol: GREY, glasses: true }, { glasses: true }, { tache: 1, beardCol: WHITE }],
   man2: [{}, { hair: GREY, beard: 0.5, beardCol: GREY }, { hair: SAND, glasses: true }, { beard: 0.9, beardCol: DARK }],
   man3: [{}, { hair: SAND, beard: 0.9, beardCol: SAND, dye: GREEN }, { hair: GREY, beard: 0.9, beardCol: GREY, glasses: true, dye: BLUE }, { hair: BROWN, glasses: true, dye: OCHRE }, { hair: GREY, beard: 0.9, beardCol: GREY }],
   man4: [{}, { beard: 1, beardCol: BROWN }, { tache: 1, beardCol: DARK }, { hair: GREY, beard: 0.55, beardCol: GREY, glasses: true }, { hair: SAND, beard: 0.45, beardCol: SAND }],
   helper: [{}, { beard: 0.9, beardCol: DARK }],
-  woman1: [{}, { hair: GREY, glasses: true }, { hair: SAND }, { hair: DARK }],
-  woman2: [{}, { hair: DARK, glasses: true }, { hair: GREY }, { hair: SAND, glasses: true }, { hair: BROWN }],
+  woman1: [{}, { hair: GREY, glasses: true }, { hair: SAND }, { hair: DARK }, { hair: BROWN, glasses: true }],
+  woman2: [{}, { hair: DARK, glasses: true }, { hair: GREY }, { hair: SAND, glasses: true }, { hair: BROWN }, { hair: WHITE, glasses: true }],
 };
 /** The n-th face of a model, always the same for the same number. */
 export const variant = (model, n) => { const v = VARIANTS[model]; return v ? v[n % v.length] : {}; };
@@ -85,7 +85,7 @@ const f = (v) => v.toFixed(4), vec = (a) => `vec3(${a.map(f).join(', ')})`;
 export function lookUniforms(look, { tint, room, head, joint, shoulder, retroCloth, lamps }) {
   const rgb = (h) => new THREE.Color(h ?? 0);
   return {
-    uShow: { value: 1 }, uTint: { value: new THREE.Vector3(...(tint ?? [1, 1, 1])) }, uDye: { value: new THREE.Vector3(...(look.dye ?? [0, 0, 0])) }, uRoom: { value: new THREE.Vector3(...(room ?? [0, 0, 0])) }, uJoint: { value: new THREE.Vector3(...joint) }, uBody: { value: new THREE.Vector2(head.pelvisY, shoulder) },
+    uShow: { value: 1 }, uMood: { value: 0 }, uTint: { value: new THREE.Vector3(...(tint ?? [1, 1, 1])) }, uDye: { value: new THREE.Vector3(...(look.dye ?? [0, 0, 0])) }, uRoom: { value: new THREE.Vector3(...(room ?? [0, 0, 0])) }, uJoint: { value: new THREE.Vector3(...joint) }, uBody: { value: new THREE.Vector2(head.pelvisY, shoulder) },
     uVest: { value: rgb(look.vest) }, uKind: { value: new THREE.Vector4(look.vest ? 1 : 0, look.word === 'FUNK' ? 1 : 0, look.cap !== undefined ? 1 : look.kerchief ? 2 : 0, retroCloth ? 1 : 0) }, uBeard: { value: new THREE.Vector2(look.beard ?? 0, look.tache ?? 0) }, uBeardCol: { value: rgb(look.beardCol) }, uCoat: { value: new THREE.Vector4(...rgb(look.coat).toArray(), look.coat === undefined ? 0 : look.quilt) }, uHair: { value: new THREE.Vector4(...rgb(look.hair).toArray(), look.hair === undefined ? 0 : 1) },
     uBeardMap: { value: look.beard || look.tache ? beardMap() : lettering() }, uWords: { value: lettering() }, uLamps: lamps?.lampLight ?? { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, -999, 0, 0)) }, uLampCol: lamps?.lampColor ?? { value: Array.from({ length: 5 }, () => new THREE.Color(0)) },
   };
@@ -93,12 +93,16 @@ export function lookUniforms(look, { tint, room, head, joint, shoulder, retroClo
 export function dressShader(s, uniforms) {
   Object.assign(s.uniforms, uniforms);
   s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-attribute vec2 aArm; uniform vec4 uCoat; uniform vec4 uKind; uniform vec3 uJoint; uniform vec2 uBeard, uBody; varying vec3 vBind, vSpot; varying vec2 vSleeve;`)
+attribute vec2 aArm; uniform vec4 uCoat; uniform vec4 uKind; uniform vec3 uJoint; uniform vec2 uBeard, uBody; uniform float uMood; varying vec3 vBind, vSpot; varying vec2 vSleeve;`)
     .replace('#include <begin_vertex>', `#include <begin_vertex>
  vBind = position; vSleeve = aArm;
  if (uCoat.a > 0.1 && uv.y > 0.5) { float up = position.y - uBody.x; transformed += normal * mix(0.004, 0.012, smoothstep(0.6, 1.0, uCoat.a)) * smoothstep(-0.16, -0.10, up) * (1.0 - aArm.y); }
  if (uKind.x > 0.5) { float up = position.y - uBody.x; transformed.xz += normalize(vec2(position.x * 0.8, position.z + 0.02) + 1e-4) * 0.013 * smoothstep(-0.115, -0.095, up) * smoothstep(0.62, 0.5, up) * smoothstep(0.85, 0.7, aArm.x) * smoothstep(0.045, 0.0, abs(position.x) - uBody.y); }
  vec3 onHead = position - uJoint;
+ if (uMood > 0.0 && uv.y < 0.3 && uv.x < 0.5 && onHead.z > 0.05) { // a small smile: the corners of the mouth go up and out, the cheeks follow. All heads share one layout
+  float side = abs(onHead.x), mouth = smoothstep(0.004, 0.027, side) * exp(-dot(vec2(side - 0.029, onHead.y - 0.024) / vec2(0.016, 0.011), vec2(side - 0.029, onHead.y - 0.024) / vec2(0.016, 0.011))), cheek = exp(-dot(vec2(side - 0.040, onHead.y - 0.052) / vec2(0.018, 0.015), vec2(side - 0.040, onHead.y - 0.052) / vec2(0.018, 0.015)));
+  transformed += uMood * (mouth * vec3(sign(onHead.x) * 0.0040, 0.0062, -0.0016) + cheek * vec3(0.0, 0.0022, 0.0026));
+ }
  if (uKind.z > 1.5 && uv.y < 0.5) { vec3 e = (onHead - ${vec(HOOD.c)}) / ${vec(HOOD.r)}; float l = length(e); if (l > 0.90 && onHead.y > -0.06 && (onHead.z < 0.075 || onHead.y > 0.165)) transformed = uJoint + ${vec(HOOD.c)} + e / l * 0.90 * ${vec(HOOD.r)}; }
  else if (uKind.z > 0.5 && onHead.y > 0.05 && uv.y < 0.5) { vec3 e = (onHead - ${vec(CAP.c)}) / ${vec(CAP.r)}; float rim = mix(${f(CAP.back)}, ${f(CAP.front)}, clamp(e.z * 0.5 + 0.5, 0.0, 1.0)); float l = length(e); if (l > 0.93 && onHead.y > rim - 0.004) transformed = uJoint + ${vec(CAP.c)} + e / l * 0.93 * ${vec(CAP.r)}; }
  if (uBeard.x > 0.6 && uv.y < 0.5) { vec3 c = onHead - vec3(0.0, -0.012, 0.02); transformed += normalize(c) * 0.011 * uBeard.x * smoothstep(0.045, -0.02, c.y) * smoothstep(-0.075, -0.04, c.y) * smoothstep(0.0, 0.05, c.z); }`)

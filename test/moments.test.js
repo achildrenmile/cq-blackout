@@ -113,3 +113,10 @@ test('an answer to the player comes before the lines that wait', async () => {
   const bus = createBus(), shown = []; bus.on('aside', (a) => a.text && shown.push(a.text)); const a = createAsides({ bus, say: async () => false }), run = async (s) => { for (let i = 0; i < s * 10; i++) { a.update(0.1); await null; } };
   bus.emit('aside:say', { lines: [{ text: 'eins' }, { text: 'zwei' }] }); await run(0.3); bus.emit('aside:say', { lines: [{ text: 'Antwort', quiet: true, now: true }] }); await run(9); assert.deepEqual(shown, ['eins', 'Antwort', 'eins', 'zwei']);
 });
+
+test('an answer in the yard cuts off a running voice, and what was cut off is told again', async () => {
+  const bus = createBus(), shown = []; let stops = 0, sounds = false; bus.on('aside', (a) => a.text && shown.push(a.text));
+  const a = createAsides({ bus, speaking: () => sounds, stop: () => { stops++; sounds = false; }, say: () => { sounds = true; return new Promise((r) => setTimeout(() => { sounds = false; r(true); }, 30)); } }), run = async (n) => { for (let i = 0; i < n; i++) { a.update(0.1); await null; } };
+  bus.emit('aside:say', { lines: [{ text: 'Ein langer Satz von Gerti über den ganzen langen Abend.' }] }); await run(5); bus.emit('aside:say', { lines: [{ text: 'Servus!', now: true }] }); await run(1);
+  assert.equal(stops, 1); assert.equal(shown.at(-1), 'Servus!'); await new Promise((r) => setTimeout(r, 40)); await run(60); await new Promise((r) => setTimeout(r, 40)); await run(20); assert.match(shown.at(-1), /langer Satz/); assert.equal(shown.length, 3);
+});

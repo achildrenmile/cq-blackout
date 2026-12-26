@@ -160,7 +160,7 @@ function facadeMaterial(uni, low) {
 // rd: metres from the centre line, metres along, width, class (0 street, 1 footway, 2 path, 5 strip along a house wall: metres from it, window cell, seed)
 // re: metres to the next carriageway, 1 with pavements, one number per street
 function roadMaterial(uni, low) {
-  const m = new THREE.MeshStandardMaterial({ roughness: 0.95, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, side: THREE.DoubleSide });
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.95, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, side: THREE.DoubleSide, forceSinglePass: true /* flat on the ground: two passes would only build the shader anew twice per block and picture */ });
   m.onBeforeCompile = (s) => {
     groundUniforms(s); Object.assign(s.uniforms, uni);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 rd; attribute vec3 re; varying vec4 vR; varying vec3 vP, vE;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = rd; vE = re; vP = position;');

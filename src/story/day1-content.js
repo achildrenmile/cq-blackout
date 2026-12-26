@@ -1,4 +1,5 @@
 import { CALLS } from '../radio/callsigns.js';
+import * as more from './cases-content.js';
 // All day-1 texts and facts. Pure data, no logic. In-game language is German.
 // People, teams, callsigns, streets and buildings are invented.
 
@@ -37,9 +38,16 @@ const URGENCY = [
  * news, slow           what Gerti hears while the player climbs: before and after the message is out
  * hail                 what Gerti answers in this case when she is called: talk (before), tell (the good news is out)
  * vehicle              what drives: 'ambulance' (only the first case, it belongs to the closing scene), 'car' (comes to the Leuchtturm), 'fire' (drives off)
+ * picture              what the closing scene shows, a key of TELL in closing.js; default: the vehicle
  * arrive, result, helped  sentence of the closing scene (CLOSING), line on the end page, number of people
+ * learned              what this case teaches, for the end page
+ * meet, yard           for the first case: how Gerti announces the person, what the neighbour in the yard says
+ * arrives.figure       for the first case: how the person looks; default: Frau Moser. arrives.brings: who sits in the ambulance at the end
+ * later                for the first case: the good news comes only when all messages are out
+ * order, hold, patience  for the others: words for the choice which message goes first, and what the one says who has to wait
+ * seasons              only in these; default: all
  */
-/** The cases of a game, in this order. The first one is always somebody in front of the Leuchtturm. */
+/** The cases of the first game on a device, in this order. Later ones are drawn, see draw.js: a person in front of the Leuchtturm, a text, a call. */
 export const CASES = ['insulin', 'blankets', 'lift'];
 export const REQUESTS = {
   insulin: {
@@ -47,7 +55,7 @@ export const REQUESTS = {
     priority: 2,
     arrives: { how: 'person', person: 'moser' },
     dialogs: { ask: 'moser', again: 'moserMore', wait: 'chatMoser', soon: 'chatMoserSoon', sent: 'dispatchInsulin' },
-    goal: { who: 'Frau Moser', talk: 'Sprich mit Frau Moser', tell: 'Sag es Frau Moser: Der Rettungswagen kommt', comes: 'Der Rettungswagen kommt' },
+    goal: { who: 'Frau Moser', talk: 'Sprich mit Frau Moser', tell: 'Sag es Frau Moser: Der Rettungswagen kommt', comes: 'Der Rettungswagen kommt', prompts: ['Mit Frau Moser sprechen', 'Frau Moser Bescheid geben'] },
     write: ['Ich schreib gleich die Meldung.', 'Danke. Ich schreib die Meldung.'],
     news: 'Der Bub von der Nachbarin ist grad da gewesen. Der Herr Moser ist müde und hat großen Durst. Sie bleibt bei ihm.',
     hail: { talk: 'Ich hör dich gut! Die Frau Moser wartet vor dem Leuchtturm. Frag sie in Ruhe, was sie braucht.', tell: 'Der Wagen ist unterwegs. Sag es der Frau Moser, die wartet schon so lang.' },
@@ -76,6 +84,8 @@ export const REQUESTS = {
     dialogs: { ask: 'blankets', sent: 'dispatchBlankets' },
     prefilled: true,
     vehicle: 'car',
+    order: 'die Decken', hold: 'Jakob soll kurz warten.',
+    patience: 'Passt schon. Bis dahin rücken wir halt ein bissl zusammen.',
     write: ['Ich schick es so weiter.', 'Gut, ich schick es weiter.'],
     arrive: 'arriveBlankets', result: 'Im Leuchtturm Mitte schlafen heute alle unter warmen Decken.', helped: 0,
     answer: { who: 'gaeste', what: 'decken', where: 'leuchtturm', count: 20, urgency: 'normal' },
@@ -98,6 +108,8 @@ export const REQUESTS = {
     dialogs: { first: 'lift', ask: 'liftMore', sent: 'dispatchLift' },
     heardOnly: true,
     vehicle: 'fire',
+    order: 'der Lift', hold: 'Herr Petek soll kurz warten.',
+    patience: 'Ist gut, wir warten. Sie fangen grad noch ein Lied an.',
     write: ['Ich geb es weiter, Herr Petek.', 'Danke, Herr Petek. Ich geb es weiter.'],
     call: {
       stranger: 'Unbekannte Stimme',
@@ -121,7 +133,10 @@ export const REQUESTS = {
       { id: 'how', label: 'Wie geht es den dreien?', lines: ['Sie singen, stellen Sie sich vor! Damit die Zeit vergeht.'] },
     ],
   },
+  ...more.REQUESTS,
 };
+/** The same case a second time with other numbers; what is said when the evening begins with somebody else; the decisions. */
+export const { VARIANTS, OTHER_FIRST, CHOICES } = more;
 
 const G = NAMES.mentor;
 const PROUD = 'Schau hinunter, der Jakob blinkt dir mit dem Licht! Vorher war da ein Berg. Jetzt ist da eine Brücke, und die hast du gebaut.';
@@ -136,6 +151,7 @@ export const OPENING = {
 
 // Gerti on the radio while the player already walks. By voice file.
 export const ASIDES = {
+  'intro-yes': 'Ja! Da ist wer! Ich hab schon geglaubt, mich hört keiner.',
   'introTask-0': 'Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.',
   'intro-exercise': 'Für heut Abend war eine Übung angesetzt, drum ist im Leuchtturm schon alles aufgebaut. Jetzt ist es keine Übung mehr.', // why a whole relief centre stands there this early
   'introTask-1': 'Da wartet eine Frau Moser. Red bitte mit ihr.',
@@ -143,15 +159,26 @@ export const ASIDES = {
   'mesh-exact': 'Siehst, geschrieben kommt alles genau so an, wie du es schickst. Gesagt wird aus vierzehn schnell einundvierzig.',
   'cry-heard': 'Hast das gehört? Da ruft wer! Ich versteh kein Wort. Vielleicht hörst ihn von oben besser.',
   'cry-again': 'Da ist er wieder, der Mann! Bei mir kracht es nur. Du stehst besser, such dir die Stelle, wo er klar wird.',
+  'cry-heard-she': 'Hast das gehört? Da ruft eine Frau! Ich versteh kein Wort. Vielleicht hörst sie von oben besser.',
+  'cry-again-she': 'Da ist sie wieder, die Frau! Bei mir kracht es nur. Du stehst besser, such dir die Stelle, wo sie klar wird.',
   wind: 'Der Wind frischt auf. Schau, dass du das Stativ gut festmachst.',
   dark: 'Was ist das? Der Leuchtturm ist finster! Jakob, was ist los bei euch?',
   'intro-ham': 'Du hast die Lizenz, gell? Dann weißt du ja, wie das geht. Ich bleib am Funk bei dir.',
+};
+
+/** The first contact: Gerti calls, first everybody, then the player, and the talk key is the answer. */
+export const GREETING = {
+  goal: 'Antworte am Funk: Halt die Sprechtaste',
+  call: [OPENING.call[0], 'Funkbrücke 7 von Funkbrücke 1. Servus, hörst mich? Ich bin die Gerti.', OPENING.call[2]],
+  answer: '„Funkbrücke 1 von Funkbrücke 7. Ich hör dich gut!“',
+  nervous: '„Gerti? Ehrlich gesagt bin ich nervös.“',
 };
 
 // What Gerti answers when the player calls her without a message. By situation, see hailKey() in suspense.js.
 export const HAIL = {
   climb: 'Ich bin da. Geh nur weiter hinauf, mit jedem Meter wirst du klarer.',
   cry: 'Den Mann hab ich auch gehört, aber ganz zerhackt. Oben am Föhrenkogel verstehst ihn sicher besser.',
+  'cry-she': 'Die Frau hab ich auch gehört, aber ganz zerhackt. Oben am Föhrenkogel verstehst sie sicher besser.',
   place: 'Such dir eine Stelle, wo es auf beide Seiten gut geht. Und mach alles ordentlich fest, da oben geht ein Wind.',
   lost: 'Geh ein paar Schritte, dorthin, wo weniger im Weg steht. Am Funk machen ein paar Meter viel aus.',
   wait: 'Bleib dran. Auch wenn du nichts hörst: In der Leitstelle arbeiten sie gerade für dich.',
@@ -189,18 +216,13 @@ export const DIALOGS = {
   intro: {
     speaker: G, role: 'mentor', air: 'gerti', // air: a call over the radio that goes into the log, and from where
     lines: [
-      'Funkbrücke 7 von Funkbrücke 1. Servus, hörst mich? Ich bin die Gerti.',
+      GREETING.call[1],
       'Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.', // left out when the opening has just told it
     ],
-    choices: [
-      { id: 'ready', label: 'Ich hör dich gut. Was soll ich tun?', do: 'introDone' },
-      { id: 'nervous', label: 'Ehrlich gesagt bin ich nervös.', do: 'introNervous' },
-    ],
   },
-  introNervous: {
+  introNervous: { // for whoever calls her a second time before the first message, see answer() in suspense.js
     speaker: G, role: 'mentor',
     lines: ['War ich beim ersten Mal auch. Eins nach dem andern: zuhören, aufschreiben, weitersagen.', 'Mehr ist es nicht. Und keiner macht das allein.'],
-    choices: [{ id: 'ready', label: 'Gut. Wo fang ich an?', do: 'introDone' }],
   },
   moser: {
     speaker: 'Frau Moser', role: 'resident',
@@ -215,10 +237,9 @@ export const DIALOGS = {
       'Erst anrufen, dann auf Antwort warten, dann die Meldung. Sie lesen dir alles zurück, und du passt auf, ob es stimmt.',
       'Und am Funk hört jeder mit. Sag nur, was die Leitstelle wirklich braucht.',
     ],
-    choices: [{ id: 'go', label: 'Ich probier es.', do: 'close' }],
   },
   advice: {
-    speaker: G, role: 'mentor',
+    speaker: G, role: 'mentor', later: [1], // later: lines told on the way up, see beats() in suspense.js
     lines: [
       'Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Föhrenkogel dazwischen.',
       'Die große Funkstation im Leuchtturm darf nur ein Funkamateur bedienen, und unserer ist noch unterwegs. Also helfen wir uns selber und gehen oben drüber.',
@@ -324,18 +345,20 @@ export const DIALOGS = {
   },
   chatMoser: { speaker: 'Frau Moser', role: 'resident', lines: ['Haben Sie schon was gehört? Ich wart da, ich geh nirgends hin.'], choices: [{ id: 'ok', label: 'Ich bin dran.', do: 'close' }] },
   chatMoserSoon: { speaker: 'Frau Moser', role: 'resident', lines: ['Ein Wagen kommt? Ach, da fällt mir ein Stein vom Herzen.'], choices: [{ id: 'ok', label: 'Die Mannschaft besorgt das Insulin und nimmt Sie gleich mit.', do: 'told' }] },
+  ...more.DIALOGS,
 };
 
 // With a licence: nobody has to wait for the radio amateur, and on the air there are two ways to give one's name.
 const swapped = (d, i, text) => ({ ...d, lines: d.lines.map((l, k) => (k === i ? text : l)) });
-DIALOGS.adviceHam = swapped(DIALOGS.advice, 1, 'Durch den Berg kommen wir nicht. Also gehen wir oben drüber.');
+DIALOGS.adviceHam = swapped({ ...DIALOGS.advice, later: undefined }, 1, 'Durch den Berg kommen wir nicht. Also gehen wir oben drüber.');
 DIALOGS.composedHam = swapped(DIALOGS.composed, 1, 'Im Amateurfunk nennst immer dein Rufzeichen, am Anfang und am Schluss. Am PMR bist einfach Funkbrücke 7.');
 
 // The closing scene, see closing.js. The keys are the names of the recordings.
 export const CLOSING = {
   arriveInsulin: { speaker: 'Frau Moser', role: 'resident', lines: ['Der Wagen ist da! Um das Insulin kümmern sie sich, und ich darf gleich mitfahren.', 'Der Papa wird schauen. Danke Ihnen. Wirklich.'] },
   arriveBlankets: { speaker: NAMES.desk, role: 'helper', lines: ['Zwanzig Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut.'] },
-  arriveLift: { speaker: G, role: 'mentor', lines: ['Funkbrücke 7, noch was Schönes: Im Sonnwendhof sind alle drei aus dem Lift heraußen.', 'Weißt, heut Abend hab ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir.'] },
+  arriveLift: { speaker: G, role: 'mentor', lines: ['Funkbrücke 7, noch was Schönes: Im Sonnwendhof sind alle drei aus dem Lift heraußen.', 'Weißt, heut Abend hab ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir.'] }, // the second sentence ends every game
+  ...more.CLOSING,
 };
 
 export const SUMMARY = {

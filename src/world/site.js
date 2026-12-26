@@ -135,11 +135,12 @@ export function createSite(ctx, terrain, city) {
     const { props } = city; if (!on) props.flush(p); else for (const o of props.all) { let k = 0; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, mat4); if (!ahead(mat4.elements[12], mat4.elements[14], 3, 130)) continue; if (k !== i) { o.setMatrixAt(k, mat4); if (o.instanceColor) { o.getColorAt(i, tint); o.setColorAt(k, tint); } } k++; } o.count = k; o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; }
     if (quality.shadows) { ctx.renderer.shadowMap.autoUpdate = !on; ctx.renderer.shadowMap.needsUpdate = true; }
   }
-  const wired = [[flood, flood.intensity], [door, door.intensity], [tent, tent.intensity]], full = [...glows, power.gauges].map((m) => [m, m.color.clone()]); let live = 1;
+  const wired = [[flood, flood.intensity], [door, door.intensity], [tent, tent.intensity]], full = [...glows, power.gauges].map((m) => [m, m.color.clone()]); let live = 1, lamp = 0;
   return {
     group: g, world, generator: world(ex - .5, ez + .9), get live() { return live; },
     /** Light in the yard and in the house, 0..1. The lamps stay in the scene, only dark. */
-    setPower(k) { if (k === live) return; live = k; for (const [l, i] of wired) l.intensity = i * k; for (const [m, c] of full) m.color.copy(c).multiplyScalar(.015 + .985 * k); interior.dim(k); power.run(k); }, front: world(0, 9), door: world(0, 2.6), yaw, node: nodeG, base: b.base, power,
+    /** k: the generator, 1 full light; hall: at least so much in the rooms, from a battery. */
+    setPower(k, hall = 0) { if (k === live && hall === lamp) return; live = k; lamp = hall; for (const [l, i] of wired) l.intensity = i * k; for (const [m, c] of full) m.color.copy(c).multiplyScalar(.015 + .985 * k); interior.dim(Math.max(k, hall)); power.run(k); }, front: world(0, 9), door: world(0, 2.6), yaw, node: nodeG, base: b.base, power,
     /** yaw: the lamp and the box look back at the one who stands there. */
     placeNode(x, z, yaw = 0) { nodeG.position.set(x, terrain.heightAt(x, z), z); nodeG.visible = true; nodeG.rotation.set(0, yaw, 0, 'YXZ'); this.growNode(1); awake = true; seeks = false; led.material.color.copy(GREEN); },
     /** While it is being built: the lamp ('off', 'seek' yellow) and how far the wind bends it, in radians. */

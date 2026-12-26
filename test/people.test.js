@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { WEAR, comb } from '../src/people/wardrobe.js';
+import { comb } from '../src/people/wardrobe.js';
 
 const read = (f) => fs.readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
 test('nobody is there twice: model and face are unique in the rooms, in the yard and on the rounds', () => {
@@ -16,5 +16,5 @@ test('nobody is there twice: model and face are unique in the rooms, in the yard
 
 test('strands that look like splinters are left out, everything else stays', () => {
   const at = (u, v) => [u * 65535, v * 65535], uv = Uint16Array.from([...at(.7, .1), ...at(.8, .1), ...at(.7, .2), ...at(.2, .1), ...at(.3, .1), ...at(.2, .2)]), ix = Uint16Array.of(0, 1, 2, 3, 4, 5);
-  assert.deepEqual([...comb('man1', ix, uv, WEAR.summer)], [3, 4, 5]); assert.deepEqual([...comb('resident', ix, uv, WEAR.winter)], [3, 4, 5]); assert.equal(comb('resident', ix, uv, WEAR.summer), ix); assert.equal(comb('woman1', ix, uv, WEAR.winter), ix);
+  assert.deepEqual([...comb('man1', ix, uv)], [3, 4, 5]); assert.deepEqual([...comb('resident', ix, uv)], [3, 4, 5]); assert.equal(comb('woman1', ix, uv), ix);
 });
