@@ -29,9 +29,10 @@ export function createReceiverSound(bus, audio, voice) {
   bus.on('receiver:dial', ({ hz }) => { dial = hz; set?.tune(hz); });
   bus.on('receiver:clear', () => { clear = true; search?.finish(); });
   bus.on('receiver:tx', ({ on }) => set?.mute(on));
-  bus.on('ui:pause', ({ on }) => { if (on === paused) return; paused = on; if (!desk) return; if (on) stop(); else start(); });
-  bus.on('dialog:line', ({ text }) => { // the answers of the station: the voice comes from voice.js, here only its trace
+  bus.on('ui:pause', ({ on }) => { if (on === paused) return; paused = on; if (!desk) return; if (on) stop(); else { start(); answer(last); } }); // voice.js says the sentence once more
+  let last = null; bus.on('dialog:line', ({ text }) => { last = text; answer(text); });
+  function answer(text) { // the answers of the station: the voice comes from voice.js, here only its trace
     if (!desk || !desk.says.includes(text)) return; const mine = turn, id = BANDS[desk.band].target;
     recording(text).then((r) => { if (mine === turn) trace(id, { at: performance.now() + 30, loop: false, seconds: r?.b.duration ?? estimate(text), parts: [{ at: 0, seconds: r?.b.duration ?? estimate(text), text, rows: r?.rows }] }); });
-  });
+  }
 }
