@@ -1,4 +1,4 @@
-// The line on the title that says which build is running: "Version 2.2.0 Beta · 26.12.2026 · 6e8e550", in English "Version 2.2.0 Beta · 26 Dec 2026 · 6e8e550".
+// The line on the title that says which build is running: "Version 0.3.0 Beta · 26.12.2026 · 6e8e550", in English "Version 0.3.0 Beta · 26 Dec 2026 · 6e8e550".
 // The number comes from package.json, see CONTRIBUTING.md. The date is the one of the commit, so the same commit always gives the same files.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';

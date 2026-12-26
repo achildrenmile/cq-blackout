@@ -34,7 +34,7 @@ Du bist bei einer Einsatzorganisation oder in einer Leitstelle? Dann hilft dein 
 5. Einen neuen Notfall baust du aus Text: Wie das geht, steht in [docs/architecture.md](docs/architecture.md) unter „A new case“. `npm test` spielt danach jeden Abend durch, der daraus werden kann.
 6. Alle Stimmen kommen aus dem Computer. Neue oder geänderte gesprochene Sätze brauchen eine neue Aufnahme. Die musst du nicht selber machen: Trag den Satz in `PENDING` in `src/audio/voice-lines.js` ein und schreib es in den Pull Request. Der Test bleibt rot, bis die Aufnahme da ist.
 7. Jeder Pull Request wird automatisch getestet. Sobald er in `main` übernommen ist, geht die neue Version von selbst live.
-8. Versionsnummer in `package.json`: letzte Zahl für Korrekturen, mittlere für Neues, erste für große Umbauten.
+8. Versionsnummer in `package.json`: 0.x, solange das Spiel eine Beta ist, 1.0.0, wenn sie endet; letzte Zahl für Korrekturen, mittlere für Neues.
 
 ### Schritt für Schritt zum Pull Request
 
@@ -84,7 +84,7 @@ The game wants to get people excited about radio and show what radio can do, for
 - **New emergencies** are mostly text, see "A new case" in [docs/architecture.md](docs/architecture.md). All voices are made on a computer: put new or changed spoken lines into `PENDING` in `src/audio/voice-lines.js` and say so in the pull request. The test stays red until they are recorded.
 - **Pull request, step by step:** fork the repo, clone your fork, `git switch -c my-change`, `npm install`, `npm run dev`. Change and play it, run `npm test`, commit, push the branch to your fork and open a pull request to `main`. Say what changes and why, with a picture if it can be seen. GitHub tests it (the first time, the maintainer may have to start the test). If `test` is red, fix it and push again. The maintainer reviews and merges.
 - **Going live:** every pull request is tested automatically. Once it is merged into `main`, the new version goes live by itself.
-- **Version number** in `package.json`: last number for corrections, middle for new features, first for big rebuilds.
+- **Version number** in `package.json`: 0.x while in beta, 1.0.0 when the beta ends; last number for corrections, middle for new features.
 - **Rules of the game world:** everything is invented (no real people, clubs, callsigns or logos), help arrives, no gore, suitable from about age 12, facts must be right.
 
 Issues are public, so please leave out personal data. Contributions are licensed under the [MIT License](LICENSE).
