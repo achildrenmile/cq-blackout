@@ -35,6 +35,25 @@ test('women sound like women and men like men', () => {
   }
 });
 
+// Frau Moser is a known case: high voice, dark throat. Take her out of here once she has a new voice.
+const DARK = ['moser'];
+test('women also sound like women over the radio, not only by their pitch', () => {
+  const manifest = JSON.parse(readFileSync(new URL('tools/voice/manifest.json', root)));
+  for (const l of lines.filter((e) => !e.pending)) {
+    const { timbre, low, pitch } = manifest[l.id], woman = GENDER[l.voice] === 'f'; assert.ok(timbre, `${l.id} is not measured: run tools/voice/timbre.py`);
+    if (!DARK.includes(l.voice)) assert.ok((woman ? timbre.woman : -timbre.woman) >= 0.3, `${l.id}: ${l.voice} (${GENDER[l.voice]}) has a timbre of ${timbre.woman}, -1 is like the men, 1 like the women`);
+    if (woman) assert.ok(low <= 0.08, `${l.id}: ${Math.round(low * 100)} % of it is creaky or low, median ${pitch} Hz`);
+    if ('same' in timbre) assert.ok(timbre.same >= 0.6, `${l.id} does not sound like ${l.voice} any more (${timbre.same})`);
+  }
+});
+
+test('the radio filter that timbre.py measures with is the one in the game', () => {
+  const audio = readFileSync(new URL('src/audio/audio.js', root), 'utf8'), py = readFileSync(new URL('tools/voice/timbre.py', root), 'utf8');
+  const [, f, q, end, q2] = audio.match(/const presence = filter\('peaking', (\d+), ([\d.]+), filter\('lowpass', (\d+), ([\d.]+), master\)\)/), [, gain] = audio.match(/presence\.gain\.value = (\d+)/), [, start, q1] = audio.match(/const speaker = filter\('highpass', (\d+), ([\d.]+), presence\)/);
+  const stages = [...py.match(/^RADIO = (.*)$/m)[1].matchAll(/\('(\w+)', (\d+), ([\d.]+), (\d+)\)/g)].map(([, kind, ...n]) => [kind, ...n.map(Number)]);
+  assert.deepEqual(stages, [['highpass', +start, +q1, 0], ['peaking', +f, +q, +gain], ['lowpass', +end, +q2, 0]]);
+});
+
 test('behind strange doors speaks nobody the player knows from somewhere else', () => {
   const known = new Set(lines.filter((l) => !l.door && !l.stranger).map((l) => l.voice)), doors = lines.filter((l) => l.door || l.stranger);
   assert.ok(doors.length >= 4); for (const l of doors) assert.ok(!known.has(l.voice), `${l.id}: ${l.voice} is also heard elsewhere`);

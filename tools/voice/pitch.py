@@ -1,4 +1,4 @@
-"""Voice pitch, so that women sound like women and men like men. `python tools/voice/pitch.py` measures every recording into manifest.json."""
+"""Voice pitch. It says nothing about the timbre, that is timbre.py. `python tools/voice/pitch.py` measures every recording into manifest.json."""
 import json, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -6,8 +6,8 @@ import numpy as np
 
 HERE = Path(__file__).parent; OUT = HERE / '../../public/voice'; N = 1024
 
-def pitch(x, rate=16000):
-    """Median pitch of the voiced parts in Hz, 0 if there are none."""
+def track(x, rate=16000):
+    """Pitch of every voiced frame in Hz."""
     found = []
     for k in range(0, len(x) - N, 320):
         w = x[k:k + N] * np.hanning(N)
@@ -15,15 +15,24 @@ def pitch(x, rate=16000):
         a = np.fft.irfft(np.abs(np.fft.rfft(w, 4096)) ** 2)[:N]; a = a / a[0] / (1 - np.arange(N) / N * .9); low = rate // 350
         p = low + a[low:rate // 65].argmax()
         if a[p] > .5: found.append(rate / p)
-    return round(float(np.median(found))) if found else 0
+    return np.array(found)
+
+def pitch(x, rate=16000):
+    """Median pitch of the voiced parts in Hz, 0 if there are none."""
+    f = track(x, rate); return round(float(np.median(f))) if len(f) else 0
+
+def low(x, rate=16000):
+    """Share of voiced frames under 150 Hz: in a woman's line these are creaky or dropped parts."""
+    f = track(x, rate); return float((f < 150).mean()) if len(f) else 1.
 
 def of(file):
+    """Median pitch and share of low frames of a finished recording."""
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(file), '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True, check=True).stdout
-    return pitch(np.frombuffer(raw, np.float32))
+    x = np.frombuffer(raw, np.float32); return {'pitch': pitch(x), 'low': round(low(x), 3)}
 
 if __name__ == '__main__':
     path = HERE / 'manifest.json'; m = json.loads(path.read_text())
     with ThreadPoolExecutor(6) as pool:
-        for k, hz in zip(m, pool.map(lambda k: of(OUT / f'{k}.mp3'), m)): m[k]['pitch'] = hz
+        for k, e in zip(m, pool.map(lambda k: of(OUT / f'{k}.mp3'), m)): m[k].update(e)
     path.write_text(json.dumps(m, ensure_ascii=False, indent=1) + '\n')
     for v in sorted({e['voice'] for e in m.values()}): hz = [e['pitch'] for e in m.values() if e['voice'] == v]; print(v, min(hz), '-', max(hz), 'Hz')

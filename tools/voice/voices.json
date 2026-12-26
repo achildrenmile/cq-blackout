@@ -1,11 +1,11 @@
 {
  "gerti": {
   "text": "Funkbrücke sieben von Funkbrücke eins. Servus, hörst mich? Ich bin die Gerti. Der Strom ist weg, in der ganzen Stadt. Ich bleib am Funk bei dir.",
-  "made": "Eine deutsche Schauspielerin um die 55. Akzentfreies Bühnendeutsch, leicht rauchige warme Stimme, eindringlich, ruhig in der Krise."
+  "made": "Weibliche Stimme. Eine Frau um die 42, deutsche Muttersprachlerin, helle, klare, weiche Frauenstimme in hoher Stimmlage, ohne Rauheit. Akzentfreies Hochdeutsch, herzlich, lebhaft und aufmunternd. Klare Aussprache."
  },
  "moser": {
   "text": "Sind Sie vom Funk? Gott sei Dank. Mein Vater braucht sein Insulin, und ich erreiche niemanden.",
-  "made": "Eine deutsche Muttersprachlerin um die 50. Reines, akzentfreies Hochdeutsch, besorgt, angespannt, den Tränen nahe, höflich. Klare Aussprache."
+  "made": "Weibliche Stimme. Eine zarte Frau um die 52, deutsche Muttersprachlerin, sehr helle, dünne, weibliche Stimme in hoher Stimmlage. Akzentfreies Hochdeutsch, aufgeregt, voller Sorge, bittend."
  },
  "mitzi": {
   "text": "Da, nimm. Vorsicht, der ist heiß. Suppe gibt es auch. Ist genug da, der Kessel steht am Gas.",
@@ -18,5 +18,13 @@
  "hamburg": {
   "text": "Hier ist Hamburg. Bei uns brennt Licht. Wir hören euch und geben eure Nachrichten weiter.",
   "made": "Weibliche Stimme. Eine junge Frau um die 28, deutsche Muttersprachlerin, helle, freundliche Frauenstimme in hoher Lage. Akzentfreies Hochdeutsch, zuversichtlich, flott."
+ },
+ "neighbour1": {
+  "text": "Funkbrücke sieben von Funkbrücke eins. Servus, hörst mich? Ich bin die Gerti. Der Strom ist weg, in der ganzen Stadt. Ich bleib am Funk bei dir.",
+  "made": "Weibliche Stimme. Eine Frau um die 45, deutsche Muttersprachlerin, strahlende, klare Frauenstimme in hoher Lage, jugendlich geblieben, mit hörbarem Lächeln. Akzentfreies Hochdeutsch, energisch, warm und zuversichtlich, flott."
+ },
+ "air2": {
+  "text": "Kerzen? Da hab ich noch eine ganze Schachtel daheim. Wartet kurz, ich komm gleich zu euch hinüber.",
+  "made": "Männliche Stimme. Ein Mann um die 50, deutscher Muttersprachler, kräftige, volle, warme Baritonstimme, eindeutig männlich. Akzentfreies Hochdeutsch, gut gelaunt, hilfsbereit, klar gesprochen."
  }
 }
