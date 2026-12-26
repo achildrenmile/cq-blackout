@@ -10,7 +10,7 @@ uv pip install -p ~/.cache/cq-voice/small/bin/python --torch-backend cpu pocket-
 ~/.cache/cq-voice/small/bin/python tools/voice/check.py public/voice       # word error rate per speaker
 ```
 
-- Gerti, Frau Moser and Mitzi: `generate.py --engine qwen` in an environment with `qwen-tts` (about 90 seconds per line on the processor). `voices/*.wav` are the invented voices they copy, made by `design.py` from `voices.json`.
+- The voices in `voices.json` (Gerti, Frau Moser and others): `generate.py --engine qwen` in an environment with `qwen-tts` (four lines at once, 60 to 100 seconds per line on the processor). `voices/*.wav` are the invented voices they copy, made by `design.py` from `voices.json`, with `seed` where it is not 2. A description is only a wish: one farmer with a "very deep bass" came out as a woman. Measure every new reference with `timbre.py` and take another seed if needed. The library voices are listed in `generate.py`.
 - `pitch.py`: median pitch and share of low or creaky frames. Every voice has a gender in `src/audio/voice-lines.js`; takes in the wrong pitch are thrown away and `npm test` fails on them.
 - `timbre.py`: pitch is not enough. The first Gerti spoke at 250 Hz and was still heard as a man, because the radio takes the fundamental away and her throat was a dark one. This one measures the recording through the radio filter of the game and compares the speaker with the men and women of the game (`woman` from -1 to 1, women need 0.3, men -0.3), and with `voices/<name>.wav` (`same`, at least 0.6). `timbre.py a.wav b.wav` compares candidates for a new voice, with pitch, formants and the nearest known voices. A number is no ear: let a person listen before a new voice goes out.
 - `spoken.json`: how a word is written for the model when it would mispronounce it. The text on screen stays as it is.
@@ -28,4 +28,4 @@ nice ~/.cache/cq-voice/qwen/bin/python tools/voice/generate.py --engine qwen --o
 npm test
 ```
 
-It copies `voices/gerti.wav`, so she stays the same person. After the take the script prints `side` (sounds like a man), `stranger` (not like her) or `low` (creaky) if even the best take has that fault; then try other seeds. Run it only on a branch that has all texts: files without a line are removed. Never record her with another reference, and make `voices/gerti.wav` anew only together with all her lines.
+It copies `voices/gerti.wav`, so she stays the same person. After the take the script prints `side` (sounds like a man), `stranger` (not like her) or `low` (creaky) if even the best take has that fault; then try other seeds. Run it only on a branch that has all texts: files without a line are removed. A line in `PENDING` (`src/audio/voice-lines.js`) is taken out of that list once it is recorded. Never record her with another reference, and make `voices/gerti.wav` anew only together with all her lines.
