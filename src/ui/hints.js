@@ -7,11 +7,13 @@ import { LICENCE } from './help.js';
  * The situation c, filled in by ui.js:
  * touch, quiet (dialog, map, pause, film: no hints), moving, running, looked (pixels since the last call), idle (seconds without walking and looking),
  * locked, free (the player asked for the mouse pointer), pointer (there is a mouse), prompt, target, way (metres), skip,
- * radio (open), needed, canSend, reply (Gerti waits for an answer), busy, phase, mode, modes, quality, licensed, minimap (the small map is on the screen), fumble (keys without effect in the last seconds), covered (something lies over the hint)
+ * radio (open), needed, canSend, reply (Gerti waits for an answer), busy, phase, mode, modes, quality, licensed, minimap (the small map is on the screen), fumble (keys without effect in the last seconds), covered (something lies over the hint),
+ * back (walks backwards), stuck (wants to walk but does not get on)
  */
 const reading = (c) => c.phase === 'readback' && !c.busy;
 const free = (c) => !c.radio && !c.prompt;
 
+// walk and look are drawn on glass, not written, see marks(): their touch texts are for screen readers.
 // In order of importance. after: seconds the situation must last first. info: read once is enough, seconds. again: comes back every time, at most three times a visit.
 export const HINTS = [
   { id: 'cursor', after: 1.2, again: true, when: (c) => !c.touch && c.pointer && !c.locked && !c.free && c.idle > 1 && !c.reply, pc: 'Klick ins Bild, dann schaust du dich mit der Maus um.' },
@@ -24,8 +26,8 @@ export const HINTS = [
   { id: 'hold', after: 1.2, when: (c) => c.prompt && c.hold, pc: 'Halte [E] gedrückt, bis es fertig ist.', touch: 'Halte den gelben Knopf gedrückt, bis es fertig ist.' },
   { id: 'act', after: 3, when: (c) => c.prompt && !c.hold, pc: 'Drück [E], dann machst du, was da steht.', touch: 'Tipp auf den gelben Knopf, dann machst du, was da steht.' },
   { id: 'radio', after: 5, when: (c) => c.needed && !c.radio, pc: 'Zum Senden brauchst du dein Funkgerät: [R].', touch: 'Zum Senden tipp oben auf das Funkgerät.' },
-  { id: 'walk', after: 2, when: (c) => free(c) && c.target, pc: 'Mit [W] [A] [S] [D] gehst du.', touch: 'Schieb den linken Daumen über das Bild, dann gehst du.' },
-  { id: 'look', after: 1.5, when: (c) => free(c) && (c.touch || c.locked), pc: 'Mit der Maus schaust du dich um.', touch: 'Wisch mit dem rechten Daumen, dann schaust du dich um.' },
+  { id: 'walk', after: 2, when: (c) => free(c) && c.target && !c.touch, pc: 'Mit [W] [A] [S] [D] gehst du.', touch: 'Schieb den linken Daumen über das Bild, dann gehst du.' },
+  { id: 'look', after: 1.5, when: (c) => free(c) && c.locked && !c.touch, pc: 'Mit der Maus schaust du dich um.', touch: 'Wisch mit dem rechten Daumen, dann schaust du dich um.' },
   { id: 'fumble', after: 0, again: true, when: (c) => !c.touch && c.fumble >= 3, hold: 8, pc: (c) => (c.radio ? '[T] sprechen, [R] Funkgerät einstecken, [Esc] Pause mit Hilfe' : '[W] [A] [S] [D] gehen, [E] reden und nehmen, [R] Funkgerät, [Esc] Pause mit Hilfe') },
   { id: 'lost', after: 15, again: true, when: (c) => free(c) && c.target && c.way > 8 && c.idle > 1, pc: 'Der gelbe Pfeil oben links zeigt dir den Weg. [M] öffnet die Karte.', touch: 'Der gelbe Pfeil oben links zeigt dir den Weg. Die Karte ist oben rechts.' },
   { id: 'run', after: 5, when: (c) => free(c) && c.moving && c.way > 40, pc: 'Halte [Umschalt], dann läufst du.', touch: 'Schieb den linken Daumen weiter hinaus, dann läufst du.' },
@@ -33,12 +35,13 @@ export const HINTS = [
   { id: 'map', after: 25, when: (c) => free(c) && c.moving && c.way > 60, pc: (c) => (c.minimap ? 'Die kleine Karte zeigt dir, wo du bist. [M] macht sie groß.' : '[M] zeigt dir auf der Karte, wo du bist.'), touch: (c) => (c.minimap ? 'Tipp auf die kleine Karte, dann wird sie groß.' : 'Die Karte oben rechts zeigt dir, wo du bist.') },
 ];
 const BY_ID = Object.fromEntries(HINTS.map((e) => [e.id, e]));
-const HOLD = 14, REST = 45, TIMES = 3, GAP = 1; // seconds on screen, seconds until the same one may come again, times a visit, seconds between two
+const HOLD = 14, REST = 45, TIMES = 3, GAP = 1, SWIPE = 300, AGAIN = 2; // seconds on screen, seconds until the same one may come again, times a visit, seconds between two, how far a finger has to look around (pixels of the mouse), reminders in a game
 
 /** save(learned) is called with a plain object whenever something was learned. */
 export function createHints({ learned = {}, save = () => {} } = {}) {
   let known = learned && typeof learned === 'object' ? { ...learned } : {};
   let wait = {}, rest = {}, times = {}, cur = null, shown = 0, gap = 0, called = null, enabled = true;
+  let ready = 0, seen = 0, far = 0, bad = 0, left = AGAIN, remind = 0; // for the marks
   const does = { walk: 0, look: 0, run: 0, onward: 0 };
   const drop = () => { if (cur) { rest[cur] = REST; cur = null; shown = 0; gap = GAP; } };
   function did(id) {
@@ -48,7 +51,7 @@ export function createHints({ learned = {}, save = () => {} } = {}) {
   /** What the player does counts as learned, with or without a hint. */
   function watch(dt, c) {
     const count = (id, on, much, need) => { if (on && !known[id] && (does[id] += much) >= need) did(id); };
-    count('walk', c.moving, dt, 0.8); count('run', c.running && c.moving, dt, 0.8); count('look', !c.quiet, c.looked ?? 0, 150);
+    count('walk', c.moving, dt, 0.8); count('run', c.running && c.moving, dt, 0.8); count('look', !c.quiet, c.looked ?? 0, c.touch ? SWIPE : 150);
     count('onward', c.radio && c.moving && !c.busy, dt, 1.5);
   }
   return {
@@ -58,6 +61,20 @@ export function createHints({ learned = {}, save = () => {} } = {}) {
     get enabled() { return enabled; }, set enabled(v) { enabled = !!v; if (!v) { cur = called = null; } },
     /** Everything is new again. */
     reset() { known = {}; wait = {}; rest = {}; times = {}; for (const k in does) does[k] = 0; cur = called = null; gap = 0; save({}); },
+    /** A new game: the reminders may come again. */
+    begin() { ready = seen = far = bad = remind = 0; left = AGAIN; },
+    /**
+     * Glass: which half of the picture shows what the thumb does there. -> { walk, look }
+     * Each stays until the player has done it. Later look comes back for somebody who has never looked around, runs into a wall or walks backwards.
+     */
+    marks(dt, c) {
+      if (!enabled || !c.touch || c.quiet || c.radio) { ready = bad = 0; return { walk: false, look: false }; }
+      ready += dt; seen += c.looked ?? 0; if (c.moving) far += dt;
+      if (c.looked) bad = 0; else if (c.moving && (c.back || c.stuck)) bad += dt; else bad = Math.max(0, bad - dt);
+      if (remind > 0) { remind = seen >= SWIPE ? 0 : remind - dt; if (remind <= 0) seen = far = bad = 0; }
+      else if (known.look && left && (bad > 3 || (far > 20 && seen < SWIPE && left === AGAIN))) { left--; remind = HOLD; seen = 0; }
+      const on = ready > 0.6; return { walk: on && !known.walk, look: on && (!known.look || remind > 0) };
+    },
     get learned() { return { ...known }; },
     /** Returns the id of the hint to show, or null. */
     update(dt, c) {

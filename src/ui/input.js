@@ -2,9 +2,14 @@
 // While `blocked()` is true nothing moves, and typing in a field never reaches the game.
 const KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 const STICK = 52;
+/** How much a finger turns the view, compared with the mouse. Slow: always the same, for looking closely. Fast: one swipe of a thumb is half a turn, also on a small screen. speed: px per ms */
+export function fingerGain(speed, width) {
+  const k = Math.min(1, Math.max(0, (speed - 0.1) / 0.5));
+  return 2.2 + (6 * Math.min(1.5, Math.max(0.8, 844 / width)) - 2.2) * k * k * (3 - 2 * k);
+}
 const isField = (el) => !!el?.closest?.('input, textarea, select, [contenteditable]');
 
-export function createInput({ bus, layer, stick, knob, blocked, command, onDevice, wanted = () => true }) {
+export function createInput({ bus, layer, map, stick, knob, blocked, command, onDevice, wanted = () => true, middle = () => layer.getBoundingClientRect().width / 2 }) {
   const down = new Set();
   const off = [];
   const listen = (el, type, fn, opt) => { el.addEventListener(type, fn, opt); off.push(() => el.removeEventListener(type, fn, opt)); };
@@ -86,17 +91,18 @@ export function createInput({ bus, layer, stick, knob, blocked, command, onDevic
     if (e.pointerType === 'mouse') { onDevice('keys'); if (locked()) { if (!e.button) command('pointer'); return; } steer(); } else { onDevice('touch'); command('touchView'); }
     e.preventDefault();
     try { layer.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
-    const r = layer.getBoundingClientRect();
-    const point = { id: e.pointerId, x: e.clientX, y: e.clientY, gain: e.pointerType === 'mouse' ? 1 : 2.2 };
-    if (e.pointerType !== 'mouse' && e.clientX < r.width / 2) {
+    const point = { id: e.pointerId, x: e.clientX, y: e.clientY, finger: e.pointerType !== 'mouse', at: e.timeStamp, speed: 0 };
+    if (point.finger && e.clientX < middle()) {
       if (stickPointer) return;
       stickPointer = point;
       stick.style.left = `${e.clientX}px`;
       stick.style.top = `${e.clientY}px`;
       stick.classList.add('active');
-    } else if (!lookPointer) lookPointer = point;
+    } else if (!lookPointer || point.finger) lookPointer = point; // the newest finger counts: one whose end got lost must not block the view
   });
-  listen(layer, 'pointermove', (e) => {
+  // A swipe may begin on the small map as well, a tap there still opens it.
+  if (map) listen(map, 'pointerdown', (e) => { if (!blocked() && e.pointerType !== 'mouse') lookPointer = { id: e.pointerId, x: e.clientX, y: e.clientY, finger: true, at: e.timeStamp, speed: 0 }; });
+  const drag = (e) => {
     if (stickPointer?.id === e.pointerId) {
       let x = (e.clientX - stickPointer.x) / STICK;
       let y = (e.clientY - stickPointer.y) / STICK;
@@ -107,17 +113,18 @@ export function createInput({ bus, layer, stick, knob, blocked, command, onDevic
       knob.style.transform = `translate(${x * STICK}px, ${y * STICK}px)`;
       flush();
     } else if (lookPointer?.id === e.pointerId && !locked() && !blocked()) {
-      const { gain } = lookPointer;
-      bus.emit('input:look', { dx: (e.clientX - lookPointer.x) * gain, dy: (e.clientY - lookPointer.y) * gain });
+      const p = lookPointer, dx = e.clientX - p.x, dy = e.clientY - p.y, ms = Math.max(4, e.timeStamp - p.at);
+      p.speed += (Math.abs(dx) / ms - p.speed) * (1 - Math.exp(-ms / 40)); p.at = e.timeStamp;
+      bus.emit('input:look', p.finger ? { dx: dx * fingerGain(p.speed, innerWidth), dy: dy * 2.2 } : { dx, dy });
       lookPointer.x = e.clientX;
       lookPointer.y = e.clientY;
     }
-  });
+  };
   const release = (e) => {
     if (stickPointer?.id === e.pointerId) { resetStick(); flush(); }
     if (lookPointer?.id === e.pointerId) lookPointer = null;
   };
-  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) listen(layer, t, release);
+  for (const el of map ? [layer, map] : [layer]) { listen(el, 'pointermove', drag); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) listen(el, t, release); }
   listen(layer, 'contextmenu', (e) => e.preventDefault());
 
   // ---- gamepad (standard mapping), polled only while one is connected ----
@@ -158,5 +165,5 @@ export function createInput({ bus, layer, stick, knob, blocked, command, onDevic
   listen(window, 'gamepadconnected', wake);
   if ([...(navigator.getGamepads?.() ?? [])].some(Boolean)) wake();
 
-  return { get moving() { return sent !== '0,0' && sent !== '0.000,0.000'; }, get running() { return run; }, get locked() { return locked(); }, reset, lock: () => lock(), unlock, flush, dispose() { cancelAnimationFrame(raf); unlock(); off.forEach((f) => f()); } };
+  return { get moving() { return sent !== '0,0' && sent !== '0.000,0.000'; }, get backwards() { return +sent.split(',')[1] < -0.3; }, get running() { return run; }, get locked() { return locked(); }, reset, lock: () => lock(), unlock, flush, dispose() { cancelAnimationFrame(raf); unlock(); off.forEach((f) => f()); } };
 }

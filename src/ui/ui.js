@@ -63,6 +63,14 @@ export function createUI(bus, options = {}) {
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) actionBtn.addEventListener(t, () => act(false));
   actionBtn.addEventListener('contextmenu', (e) => e.preventDefault());
   actionBtn.addEventListener('click', (e) => { if (e.detail === 0) bus.emit('input:action'); });
+  // Half a turn at once, for fingers only. Like the action button it answers to the press: a second finger makes no click.
+  const turnBtn = h('button', { class: 'turn', type: 'button', 'aria-label': 'Umdrehen' }, icon('back'), h('span', {}, 'Umdrehen')), turnRound = () => bus.emit('input:turn', { time: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.35 });
+  turnBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!e.button) turnRound(); });
+  turnBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+  turnBtn.addEventListener('click', (e) => { if (e.detail === 0) turnRound(); });
+  // Shown until it is done once: left the thumb walks, right it looks around.
+  const mark = (id, word, a, b) => h('div', { class: `mark mark-${id}`, role: 'status', hidden: true }, h('span', { class: 'sr' }, hintText(id, { touch: true })), h('b', { 'aria-hidden': 'true' }, word), h('div', { 'aria-hidden': 'true' }, icon(a), h('i', {}, icon('finger')), icon(b)));
+  const marks = { walk: mark('walk', 'Gehen', 'up', 'down'), look: mark('look', 'Umschauen', 'left', 'right') };
   const layer = h('div', { class: 'look-layer' });
   const minimap = createMinimap({ open: () => toggle('map'), path: options.path });
 
@@ -89,7 +97,7 @@ export function createUI(bus, options = {}) {
     h('div', { class: 'radio-body' }, h('div', { class: 'display' }, devLine, meter, earsBox, radioText), modes, messages, readback), ptt, now);
   const hint = h('p', { class: 'hint', role: 'status', hidden: true });
   const hud = h('div', { class: 'hud' }, layer, marker, h('i', { class: 'dot', 'aria-hidden': 'true' }), objective,
-    h('div', { class: 'status' }, h('div', { class: 'plate gauges' }, clock, temp, battery), tools), minimap.el, stick, actionBtn, prompt, seek, radio, hint);
+    h('div', { class: 'status' }, h('div', { class: 'plate gauges' }, clock, temp, battery), tools), minimap.el, stick, marks.walk, marks.look, turnBtn, actionBtn, prompt, seek, radio, hint);
 
   let chosen = null;
   let held = null; // running press of the talk key
@@ -337,6 +345,7 @@ export function createUI(bus, options = {}) {
     hud.inert = b;
     const top = visibleOverlay();
     for (const o of [title, pause, end, form, dialog, logPanel, mapPanel]) o.inert = o !== top;
+    putSoundHint();
     root.classList.toggle('blocked', b);
     root.classList.toggle('on-title', st.title || !!st.cinema || st.end);
     stayAwake(st.started && !st.title && !st.pause && !st.end);
@@ -377,7 +386,7 @@ export function createUI(bus, options = {}) {
   function clearGame() {
     if (st.cinema) showCinema(false);
     Object.assign(st, { story: null, open: null, end: false, pause: false, target: null, way: null, node: null, needed: false, radio: null });
-    later = []; toasts.replaceChildren(aside); aside.hidden = seek.hidden = true; root.classList.remove('seeking');
+    later = []; toasts.replaceChildren(soundHint, aside); aside.hidden = seek.hidden = true; root.classList.remove('seeking');
     logList.replaceChildren();
     logEmpty.hidden = false;
     objective.hidden = true;
@@ -617,7 +626,7 @@ export function createUI(bus, options = {}) {
   // ---- hints ------------------------------------------------------------
   const hints = createHints({ learned: options.learned, save: options.saveLearned });
   hints.enabled = settings.hints;
-  let looked = 0, idle = 0, walked = 0, fumbles = [], hintAt = performance.now(), hintKey = '', escAt = -1e9, lostAt = -1e9;
+  let looked = 0, was = null, idle = 0, walked = 0, fumbles = [], hintAt = performance.now(), hintKey = '', escAt = -1e9, lostAt = -1e9;
   const coarse = matchMedia('(pointer: coarse)');
   const licensed = () => (st.radio?.modes ?? []).some((m) => m === 'vhf' || m === 'uhf');
   const fumbled = () => { fumbles.push(performance.now()); };
@@ -630,11 +639,11 @@ export function createUI(bus, options = {}) {
   const withKeys = (text) => pieces(text).map((t, i) => (i % 2 ? h('kbd', {}, t) : t)).filter((t) => t !== '');
   function showNow() { now.replaceChildren(...nowLine(situation()).map((t) => h('span', {}, ...withKeys(t)))); }
   /** A hint gives way to everything else on the screen. */
-  function covered() {
-    if (st.devTouch && (note() || !aside.hidden || !seek.hidden)) return true; // a phone has room for one message
-    const a = hint.getBoundingClientRect();
+  const covered = () => (st.devTouch && (note() || !aside.hidden || !seek.hidden)) || under(hint); // a phone has room for one message
+  function under(el) {
+    const a = el.getBoundingClientRect();
     return [...hud.children, ...toasts.children, radio.querySelector('.onward')].some((e) => {
-      if (e === hint || e === layer || e === marker || e.hidden || getComputedStyle(e).visibility === 'hidden') return false;
+      if (e === el || e === layer || e === marker || (el !== hint && (e === stick || e === hint)) || e.hidden || getComputedStyle(e).visibility === 'hidden') return false;
       const b = e.getBoundingClientRect();
       return b.width > 8 && b.height > 8 && b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top;
     });
@@ -645,15 +654,18 @@ export function createUI(bus, options = {}) {
     hintAt = t; nextToast();
     fumbles = fumbles.filter((f) => t - f < 5000);
     idle = input.moving || looked ? 0 : idle + Math.min(dt, 1);
-    const c = situation();
+    const c = situation(), p = st.player;
+    c.back = input.backwards; c.stuck = !!p && !!was && Math.hypot(p.x - was.x, p.z - was.z) < 0.5 * Math.min(dt, 1); was = p && { x: p.x, z: p.z };
     looked = 0;
     // Nothing to send and off you go: the radio puts itself away.
     walked = st.radioOpen && c.moving && !c.quiet && !c.canSend && !c.busy && c.phase === 'idle' ? walked + Math.min(dt, 1) : 0;
     const id = hints.update(Math.min(dt, 1), c), text = id ? hintText(id, c) : '';
+    for (const [k, on] of Object.entries(hints.marks(Math.min(dt, 1), c))) { marks[k].hidden = !on; if (on) marks[k].classList.toggle('covered', under(marks[k])); }
     if (walked > 4) toggleRadio(false);
     if (text !== hintKey) { hintKey = text; hint.hidden = !text; hint.dataset.id = id ?? ''; if (text) hint.replaceChildren(...withKeys(text)); }
     if (text) hint.classList.toggle('covered', covered());
   }
+  for (const t of ['ui:start', 'ui:restart']) on(t, () => hints.begin());
   on('input:look', ({ dx, dy }) => { looked += Math.abs(dx) + Math.abs(dy); });
   on('input:action', () => { if (!prompt.hidden) hints.did('act'); else fumbled(); });
   on('radio:mode', () => hints.did('device'));
@@ -664,7 +676,8 @@ export function createUI(bus, options = {}) {
   on('radio:denied', () => hints.call('licence')); // somebody without a licence reaches for an amateur set
 
   const input = createInput({
-    bus, layer, stick, knob, blocked, command, wanted: () => !st.free,
+    bus, layer, map: minimap.el, stick, knob, blocked, command, wanted: () => !st.free,
+    middle() { const r = st.radioOpen ? radio.getBoundingClientRect().left : 0; return (r > 0 ? r : innerWidth) / 2; }, // beside the radio both thumbs still find their half
     onDevice(kind) { st.devTouch = kind === 'touch'; root.classList.toggle('touch', st.devTouch); },
   });
   root.classList.toggle('touch', st.devTouch);
@@ -759,6 +772,8 @@ export function createUI(bus, options = {}) {
       loading = { on: progress < 1, done: progress }; startBtn.disabled = continueBtn.disabled = !!text; if (text) early = null;
       showLoading(text); if (!loading.on && early !== null && st.title) { const resume = early; early = null; begin(resume); }
     },
+    /** The sound is asleep until the next touch: say so. */
+    soundWaits(on) { putSoundHint(); soundHint.hidden = !on; },
     setCanContinue(v) { continueBtn.hidden = !v; newBtn.classList.toggle('primary', !v); },
     showTitle() { clearGame(); st.title = true; st.started = false; sync(); showPage('home'); },
     get titlePage() { return page; },

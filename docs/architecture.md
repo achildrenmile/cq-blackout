@@ -37,7 +37,7 @@ State ids in order: `intro` (Gerti calls every 11 s until the player answers wit
 
 Bus events
 - game -> UI: `objective {text, target?:{x,z,label}}`, `dialog {speaker, role, lines:[], choices?:[{id,label}]}`, `dialog:close`, `form:open {requestId, fields, facts}`, `radio:state {mode, quality, busy, text}`, `log:add {time, from, to, text, status}`, `toast {text, wait?}` (`wait`: it may come when nobody speaks and nothing is looked for), `end {summary}`
-- UI -> game: `dialog:choice {id}`, `form:submit {requestId, values}`, `radio:mode {mode:'pmr'|'mesh'|'cb'|'vhf'|'uhf'}`, `radio:send {messageId}`, `radio:readback {ok}`, `input:move {x,y}`, `input:look {dx,dy}`, `input:action`, `input:run {on}`, `ui:pause {on}`, `settings {quality, muted}`
+- UI -> game: `dialog:choice {id}`, `form:submit {requestId, values}`, `radio:mode {mode:'pmr'|'mesh'|'cb'|'vhf'|'uhf'}`, `radio:send {messageId}`, `radio:readback {ok}`, `input:move {x,y}`, `input:look {dx,dy}`, `input:turn {time}` (half a turn, in seconds), `input:action`, `input:run {on}`, `ui:pause {on}`, `settings {quality, muted}`
 - game -> world: `help:dispatched {requestId}`, `help:arrived {requestId}`, `node:placed {x,z}`
 - world -> game: `player:near {id}`, `player:interact {id}`
 Node ids in the network: `leuchtturm`, `leitstelle`, `player`, `kogel` (after placing).
