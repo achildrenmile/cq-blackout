@@ -39,7 +39,7 @@ const visit = async ([name, screen, lang]) => {
   const bad = (m) => errors.push(`${name}: ${m}`), t0 = Date.now();
   const ctx = await browser.newContext(screen), page = await ctx.newPage();
   page.on('pageerror', (e) => bad(`script error: ${e.message}`));
-  page.on('response', (r) => { if (r.status() >= 400 && !r.url().endsWith('/favicon.ico')) !/voice-en-/.test(r.url()) && bad(`${r.status()} for ${r.url().replace(base, '')}`); });
+  page.on('response', (r) => { if (r.status() >= 400 && !r.url().endsWith('/favicon.ico')) bad(`${r.status()} for ${r.url().replace(base, '')}`); });
   await ctx.route((u) => u.origin !== base && u.protocol.startsWith('http'), (r) => { bad(`asks another server: ${r.request().url()}`); return r.abort(); });
   const press = (text) => page.locator('.cq-ui button:visible', { hasText: text }).first()[screen.hasTouch ? 'tap' : 'click']({ timeout: 60000 });
   try {
@@ -47,6 +47,8 @@ const visit = async ([name, screen, lang]) => {
     await page.waitForFunction(() => window.__cq?.ready, null, { timeout: 60000 });
     console.log(`${name}: title after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
     if (path.basename(new URL(page.url()).pathname) !== file) bad(`wrong page: ${page.url()}`);
+    const build = await page.locator('.cq-ui .build').textContent();
+    if (!{ de: /^Beta \d+(\.\d+)? · (\d\d\.\d\d\.\d{4} · [0-9a-f]{7}|lokal)$/, en: /^Beta \d+(\.\d+)? · (\d{1,2} [A-Z][a-z]{2} \d{4} · [0-9a-f]{7}|local)$/ }[lang].test(build)) bad(`no build version on the title: ${build}`);
     await press(fresh);
     await press(start);
     await press(skip); // the opening

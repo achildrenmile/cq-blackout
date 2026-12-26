@@ -1,6 +1,6 @@
 // Every sound except speech is synthesised with Web Audio. Speech comes as audio files through say().
 //
-// createAudio() may be called before any user gesture: it creates no AudioContext. Noise,
+// createAudio() creates no AudioContext, unlock() does, also before any user gesture. Noise,
 // ambience and mute are remembered and start with unlock(); one-shot sounds before that are
 // dropped. Without Web Audio (Node, old browsers) every call is a no-op.
 //
@@ -18,7 +18,7 @@ export function morseUnits(text) {
   const u = []; for (const word of text.split(' ')) { for (const c of word) { for (const e of MORSE[c]) u.push(e === '-' ? 3 : 1, -1); u[u.length - 1] = -3; } u[u.length - 1] = -7; } return u;
 }
 
-/** opts.context: use an existing (e.g. offline) AudioContext, for tests. */
+/** opts.context: use an existing (e.g. offline) AudioContext, for tests. opts.onState: called whenever `waiting` may have changed. */
 export function createAudio(opts = {}) {
   let ctx = null;
   let out = null; // nodes of the running graph
@@ -31,7 +31,29 @@ export function createAudio(opts = {}) {
   let set = null; // the tuned receiver of the radio desk, { voice, stop, … }
   const calm = () => (set ? 0.25 : 1); // the room steps back while somebody listens into the band
   let heard = false; // sound has really run once
+  let still = 0, clock = -1, watch = 0, nudge = 0; // looks in a row at which the clock of the context stood
   const hidden = () => !opts.context && !!globalThis.document?.hidden;
+
+  // ---- awake or asleep ----
+
+  const quietly = (promise) => promise?.catch?.(() => {});
+  const stalled = () => still > 1; // iOS: the context may say that it runs while nothing is heard and its clock stands
+  function look() {
+    const was = stalled(); still = ctx.state === 'running' && !hidden() && ctx.currentTime === clock ? still + 1 : 0; clock = ctx.currentTime;
+    if (stalled() !== was) opts.onState?.();
+  }
+  /** iOS stops the context when the page is left, in a call or behind the lock screen. Coming back and every touch bring it back. If its clock still stands after that, putting it to sleep and waking it once helps (WebKit bugs 263627, 276016, 202846). */
+  function wake() {
+    if (hidden() || ctx.state === 'closed') return;
+    if (ctx.state !== 'running') quietly(ctx.resume());
+    opts.onState?.();
+    if (nudge) return; const at = ctx.currentTime;
+    nudge = setTimeout(() => {
+      nudge = 0; if (!heard || hidden() || ctx.state === 'closed' || ctx.currentTime !== at) return;
+      quietly(ctx.suspend()); nudge = setTimeout(() => { nudge = 0; if (!hidden() && ctx.state !== 'closed') quietly(ctx.resume()); }, 250);
+    }, 600);
+    nudge?.unref?.();
+  }
 
   // ---- graph ----
 
@@ -335,13 +357,17 @@ export function createAudio(opts = {}) {
     },
     /** Sound has run before and stands still now: the page was away, and iOS waits for a touch. Speech and opening wait with it. */
     get asleep() {
-      return heard && ctx.state !== 'running';
+      return heard && (ctx.state !== 'running' || stalled());
+    },
+    /** Asleep, or not yet let out by the browser: it waits for a touch. */
+    get waiting() {
+      return running() && !hidden() && (ctx.state !== 'running' || stalled());
     },
     get muted() {
       return muted;
     },
 
-    /** Call from a user gesture (click, key, touchend); safe to call again. -> Promise<boolean> */
+    /** Before a user gesture (click, key, touchend) most browsers only prepare the sound, the first gesture lets it run. Safe to call again. -> Promise<boolean> */
     async unlock() {
       try {
         if (!ctx) {
@@ -350,13 +376,12 @@ export function createAudio(opts = {}) {
           // iOS: play like a video, not like a ringtone, so the silent switch does not mute the game.
           try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* old browser */ }
           ctx = opts.context ?? new Context({ latencyHint: 'interactive' });
-          // iOS stops the context after a call or a lock screen; the next touch brings it back.
-          const wake = () => { if (!hidden() && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume()?.catch?.(() => {}); };
-          if (!opts.context) for (const type of ['pointerup', 'touchend', 'keydown']) globalThis.addEventListener?.(type, wake, { passive: true });
+          if (!opts.context) for (const type of ['pointerup', 'touchend', 'click', 'keydown', 'pageshow', 'focus']) globalThis.addEventListener?.(type, wake, { passive: true, capture: true });
+          if (!opts.context) { watch = setInterval(look, 500); watch?.unref?.(); }
           // Nobody wants to hear a page that is not on the screen. The clock of the context stops too, so a sentence goes on where it was.
           if (!opts.context) {
-            globalThis.document?.addEventListener('visibilitychange', () => { if (!hidden()) wake(); else if (ctx.state !== 'closed') ctx.suspend()?.catch?.(() => {}); });
-            ctx.addEventListener?.('statechange', () => { heard ||= ctx.state === 'running'; });
+            globalThis.document?.addEventListener('visibilitychange', () => { if (!hidden()) wake(); else if (ctx.state !== 'closed') quietly(ctx.suspend()); });
+            ctx.addEventListener?.('statechange', () => { heard ||= ctx.state === 'running'; opts.onState?.(); });
           }
           build();
           applyNoise();
@@ -597,6 +622,7 @@ export function createAudio(opts = {}) {
     dispose() {
       speechId++;
       endSpeech(false);
+      clearInterval(watch); clearTimeout(nudge);
       if (ctx && ctx.state !== 'closed') ctx.close?.();
       out = null;
     },

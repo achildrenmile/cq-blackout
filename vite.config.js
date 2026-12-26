@@ -1,13 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { build, defineConfig } from 'vite';
+import { build as bundle, defineConfig } from 'vite';
 import { pages, speak } from './lang/plugin.mjs';
 import { pack } from './tools/pack.mjs';
+import { build as version } from './tools/version.mjs';
 // The .bin files go out smaller than they lie in public/data; src/core/files.js opens both kinds.
 let out; const packBins = { name: 'pack-bins', apply: 'build', configResolved(c) { out = path.resolve(c.root, c.build.outDir, 'data'); }, closeBundle() { if (fs.existsSync(out)) for (const f of fs.readdirSync(out)) if (f.endsWith('.bin')) { const p = path.join(out, f); fs.writeFileSync(p, pack(f, fs.readFileSync(p))); } } };
 // CQ_SINGLE: one script without lazy chunks, for tools/build-site.sh
 const config = (lang) => ({
-  plugins: [speak(lang), ...(lang ? [] : [packBins]), pages(lang, (other, c) => build({ ...config(other), configFile: false, root: c.root, base: c.base, logLevel: c.logLevel, build: { ...config(other).build, outDir: c.build.outDir, assetsDir: c.build.assetsDir, emptyOutDir: false, copyPublicDir: false } }))],
+  define: { __BUILD__: JSON.stringify(version(lang)) },
+  plugins: [speak(lang), ...(lang ? [] : [packBins]), pages(lang, (other, c) => bundle({ ...config(other), configFile: false, root: c.root, base: c.base, logLevel: c.logLevel, build: { ...config(other).build, outDir: c.build.outDir, assetsDir: c.build.assetsDir, emptyOutDir: false, copyPublicDir: false } }))],
   worker: { plugins: () => [speak(lang)] },
   build: { chunkSizeWarningLimit: 900, ...(process.env.CQ_SINGLE ? { rolldownOptions: { output: { codeSplitting: false } } } : {}) },
 });

@@ -19,6 +19,10 @@ const PATHS = {
   map: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',
   menu: 'M4 7h16M4 12h16M4 17h16',
   arrow: 'M12 3l7 17-7-4-7 4z',
+  back: 'M8 5L3.5 9.5 8 14M4 9.5h10a5.5 5.5 0 0 1 0 11H9', // turn around
+  finger: 'M9 13V4.6a1.6 1.6 0 0 1 3.2 0V10l5 1.1a2.2 2.2 0 0 1 1.7 2.5l-.7 4.6a3.3 3.3 0 0 1-3.3 2.8h-3.2a3.3 3.3 0 0 1-2.7-1.4L5.3 15a1.5 1.5 0 0 1 2.2-2z',
+  left: 'M10 5l-7 7 7 7', right: 'M14 5l7 7-7 7', up: 'M5 10l7-7 7 7', down: 'M5 14l7 7 7-7',
+  sound: 'M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11',
   lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
   send: 'M3 11.5L21 4l-6 17-3.5-7.5zM11.5 13.5L21 4',
   // The devices, all to the same scale: PMR small with a stub, mesh with screen and keys, CB big with a whip, the amateur set with a keypad

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://cqblackout.oeradio.at"><img src="docs/img/title.jpg" alt="CQ Blackout: a snowy town without power, one building still lit" width="100%"></a>
+  <a href="https://cqblackout.oeradio.at"><img src="docs/img/title.jpg" alt="Title screen of CQ Blackout: a snowy town at night without power, only the Leuchtturm is lit, with a tent, people and a fire in the yard" width="100%"></a>
 </p>
 
 <h1 align="center">CQ Blackout</h1>
@@ -61,12 +61,20 @@ That is the heart of the game. With PMR, mesh, CB, 2 m and 70 cm the game does n
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/img/leuchtturm.jpg" alt="The Leuchtturm, a lit contact point with a tent and helpers"><br><sub>The Leuchtturm: warmth, light, information, and somebody with a radio.</sub></td>
-    <td width="50%"><img src="docs/img/radio.jpg" alt="A gloved hand with the PMR handheld, beside it the radio panel with licence-free and amateur radio"><br><sub>Hold to talk. But who can hear you from here?</sub></td>
+    <td width="50%"><img src="docs/img/leuchtturm.jpg" alt="The yard of the Leuchtturm at night in the snow: a tent with hot tea and blankets, helpers, a policewoman, a generator, in front a hand with the PMR handheld and a small town map"><br><sub>The Leuchtturm: warmth, light, information, and somebody with a radio.<br><em lang="de">Der Leuchtturm: Wärme, Licht, Auskunft und jemand mit Funkgerät.</em></sub></td>
+    <td width="50%"><img src="docs/img/radio.jpg" alt="Frau Moser in front of the Leuchtturm, beside her a gloved hand with the PMR handheld and the radio panel: PMR, mesh and CB for everybody, 2 m and 70 cm for radio amateurs, no way to the dispatch centre"><br><sub>Radio for everybody on the left, amateur radio on the right. But who can hear you from here?<br><em lang="de">Links Jedermannfunk, rechts Amateurfunk. Aber wer hört dich von hier?</em></sub></td>
   </tr>
   <tr>
-    <td><img src="docs/img/snow.jpg" alt="Walking through heavy snow at night"><br><sub>Weather does not wait for you.</sub></td>
-    <td><img src="docs/img/readback.jpg" alt="Table comparing your note with the readback"><br><sub>14 or 41? One wrong digit and help stands at the wrong door.</sub></td>
+    <td><img src="docs/img/snow.jpg" alt="Walking through heavy snow at night, bottom left the small town map with the way to the hill as a red line"><br><sub>Weather does not wait for you. The small map knows the way.<br><em lang="de">Das Wetter wartet nicht auf dich. Die kleine Karte kennt den Weg.</em></sub></td>
+    <td><img src="docs/img/node.jpg" alt="On the hill a gust tips the mast of the mesh node, its lamp is yellow, on the screen: Mast festhalten! Far below the lights of the Leuchtturm"><br><sub>Up on the hill you set up the mesh node. Then the gust comes.<br><em lang="de">Oben am Berg stellst du den Mesh-Node auf. Dann kommt die Böe.</em></sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/readback.jpg" alt="On the hill beside the mesh node, the radio panel compares your note with what the dispatch centre reads back: Nebelgasse 14 became Nebelgasse 41"><br><sub>14 or 41? One wrong digit and help stands at the wrong door.<br><em lang="de">14 oder 41? Eine falsche Ziffer, und die Hilfe steht vor der falschen Tür.</em></sub></td>
+    <td><img src="docs/img/tuning.jpg" alt="The receiver at the radio desk: waterfall, frequency 3.642.60, a big tuning knob and a voice that is still far too low"><br><sub>At the radio desk you tune on 80 metres until the noise becomes a voice.<br><em lang="de">Am Funktisch drehst du auf 80 Metern, bis aus dem Rauschen eine Stimme wird.</em></sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/summer.jpg" alt="The yard of the Leuchtturm on a warm summer night, neighbours stand around a table with a lantern, the hand with the radio wears no glove"><br><sub>The same yard in July. Every season has its own weather.<br><em lang="de">Derselbe Hof im Juli. Jede Jahreszeit hat ihr eigenes Wetter.</em></sub></td>
+    <td><img src="docs/img/farm.jpg" alt="A farm at night with cows behind the open gate, the fire brigade has brought a generator, Gerti says on the radio that the milking machine is running"><br><sub>Help has arrived: at the Kogelhof the milking machine is running again.<br><em lang="de">Die Hilfe ist da: Am Kogelhof läuft die Melkmaschine wieder.</em></sub></td>
   </tr>
 </table>
 

@@ -96,3 +96,24 @@ test('help tells licence-free radio and amateur radio apart', () => {
   assert.match(LICENCE.ham.more.join(' '), /nennt jeder sein Rufzeichen, am Anfang, am Ende und zwischendurch/); // mandatory on the air, so the game names them too
   assert.ok(!LICENCE.free.devices.flat().join().includes('70 cm'));
 });
+
+const glass = (h, seconds, c) => { let m; for (let t = 0; t < seconds; t += 0.2) { const k = { ...base, touch: true, ...c }; h.update(0.2, k); m = h.marks(0.2, k); } return m; };
+test('on glass the thumbs are shown, not written, each until it is done once, and remembered', () => {
+  let saved = {}; const h = createHints({ save: (l) => { saved = l; } });
+  assert.deepEqual(glass(h, 5, { radio: true }), { walk: false, look: false }, 'not over the first call');
+  assert.deepEqual(glass(h, 30), { walk: true, look: true }); assert.ok(!run(h, 5, { touch: true }).some((id) => id === 'walk' || id === 'look'));
+  assert.deepEqual(glass(h, 1, { moving: true }), { walk: false, look: true });
+  assert.deepEqual(glass(h, 0.2, { looked: 40 }), { walk: false, look: true }, 'a twitch is not looking around');
+  assert.deepEqual(glass(h, 1, { looked: 90 }), { walk: false, look: false });
+  assert.deepEqual(glass(createHints({ learned: saved }), 5), { walk: false, look: false });
+  assert.deepEqual(glass(createHints(), 5, { touch: false }), { walk: false, look: false }); const off = createHints(); off.enabled = false; assert.deepEqual(glass(off, 5), { walk: false, look: false });
+});
+test('whoever runs into a wall, walks backwards or never looks around sees it again, at most twice in a game', () => {
+  const learned = { walk: 1, look: 1 };
+  for (const c of [{ stuck: true }, { back: true }]) {
+    const h = createHints({ learned }); assert.ok(!glass(h, 2, { moving: true, ...c }).look); assert.ok(glass(h, 2.4, { moving: true, ...c }).look);
+    assert.ok(!glass(h, 1, { looked: 90 }).look, 'gone when done'); assert.ok(glass(h, 5, { moving: true, ...c }).look); glass(h, 1, { looked: 90 });
+    assert.ok(!glass(h, 9, { moving: true, ...c }).look, 'twice is enough'); h.begin(); assert.ok(glass(h, 5, { moving: true, ...c }).look);
+  }
+  const h = createHints({ learned }); assert.ok(!glass(h, 15, { moving: true }).look); assert.ok(glass(h, 7, { moving: true }).look); assert.ok(!glass(h, 15, { moving: true }).look, 'and goes by itself');
+});
