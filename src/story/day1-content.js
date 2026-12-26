@@ -164,14 +164,14 @@ export const NIGHT = {
   light: 'Licht! Hörst du, wie sie klatschen?',
 };
 // Other people on the air. Heard now and then on the device in the hand, each once a game. voice: who will speak it; without one it is only read.
-// On PMR, CB and mesh nobody has a callsign. high: only from the hill.
+// Strangers have voices of their own (air1, air2, driver1, driver2), a woman a woman's and a man a man's. On PMR, CB and mesh nobody has a callsign. high: only from the hill.
 export const TRAFFIC = {
   pmr: [
     [{ speaker: 'Zwei Kinder, über PMR', text: '„Adler, hier Fuchs! Siehst du meine Taschenlampe?“ „Ja! Blink noch einmal!“' }],
-    [{ speaker: 'Nachbarin, über PMR', text: 'Habt ihr noch Kerzen da drüben?', voice: 'neighbour1' }, { speaker: 'Nachbar, über PMR', text: 'Eine ganze Schachtel! Ich bring dir welche hinüber.', voice: 'neighbour2' }],
+    [{ speaker: 'Nachbarin, über PMR', text: 'Habt ihr noch Kerzen da drüben?', voice: 'air1' }, { speaker: 'Nachbar, über PMR', text: 'Eine ganze Schachtel! Ich bring dir welche hinüber.', voice: 'air2' }],
   ],
   cb: [
-    [{ speaker: 'Fernfahrer, über CB', text: 'An alle auf der Straße: In der Raststation gibt es noch heißen Kaffee. Die kochen auf Gas.', voice: 'neighbour3' }, { speaker: 'Noch einer, über CB', text: 'Gut zu wissen! Ich steh vor dem Tunnel und schlaf heut im Laster.', voice: 'neighbour2' }],
+    [{ speaker: 'Fernfahrer, über CB', text: 'An alle auf der Straße: In der Raststation gibt es noch heißen Kaffee. Die kochen auf Gas.', voice: 'driver1' }, { speaker: 'Zweiter Fernfahrer, über CB', text: 'Gut zu wissen! Ich steh vor dem Tunnel und schlaf heut im Laster.', voice: 'driver2' }],
   ],
   mesh: [
     [{ speaker: 'An alle, über Mesh', text: '„Sind bei der Oma. Allen geht es gut. Lukas“' }],
@@ -182,7 +182,7 @@ export const TRAFFIC = {
   ],
 };
 /** Somebody answers once when the player calls into the CB channel. */
-export const TRUCKER = { speaker: 'Fernfahrer, über CB', text: 'Servus! Ich steh mit dem Laster am Straßenrand. Helfen kann ich dir da nicht, aber gut, dass wer da ist.', voice: 'neighbour3' };
+export const TRUCKER = { speaker: 'Fernfahrer, über CB', text: 'Servus! Ich steh mit dem Laster am Straßenrand. Helfen kann ich dir da nicht, aber gut, dass wer da ist.', voice: 'driver1' };
 
 // choice: { id, label, do }  `do` names an action in day1.js
 export const DIALOGS = {

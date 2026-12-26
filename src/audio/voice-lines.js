@@ -6,9 +6,10 @@ import { ANSWER, phonetic } from '../radio/callsigns.js';
 
 const VOICES = { mentor: 'gerti', dispatch: 'leitstelle' };
 /** Women speak with a woman's voice, men with a man's: the test checks the pitch of every recording. */
-export const GENDER = { gerti: 'f', moser: 'f', mitzi: 'f', jakob: 'm', petek: 'm', reiter: 'm', leitstelle: 'm', seewalden: 'f', hamburg: 'f', hochau: 'm', wien: 'm', neighbour1: 'f', neighbour2: 'm', neighbour3: 'm', neighbour4: 'f' };
+export const GENDER = { gerti: 'f', moser: 'f', mitzi: 'f', jakob: 'm', petek: 'm', reiter: 'm', leitstelle: 'm', seewalden: 'f', hamburg: 'f', hochau: 'm', wien: 'm', neighbour1: 'f', neighbour2: 'm', neighbour3: 'm', neighbour4: 'f', air1: 'f', air2: 'm', driver1: 'm', driver2: 'm' };
 export const PITCH = { f: [170, 320], m: [70, 165] }; // Hz, median
 const BY_NAME = [['Moser', 'moser'], ['Jakob', 'jakob'], ['Petek', 'petek']];
+const KNOWN_AIR = { seewalden: 1, hochau: 1 }; // the player can meet them at the station too
 /** Written, but not yet recorded: the game shows these sentences and stays silent. Take an id out as soon as its file is there; the test watches both. */
 export const PENDING = [
   'blankets-1', 'liftMore-0', 'liftMore-1', 'cry-heard', 'cry-again', 'wind', 'dark', 'news-insulin', 'slow-insulin', 'hail-insulin-talk',
@@ -41,7 +42,7 @@ export function voiceLines({ DIALOGS, REQUESTS, FIELDS, TALK = {}, DOORS = [], O
   }
   for (const [id, text] of Object.entries(HAIL)) add(`hail-${id}`, text, 'gerti', true);
   for (const [id, text] of Object.entries(NIGHT)) add(`night-${id}`, text, 'jakob', true);
-  for (const [mode, all] of Object.entries(TRAFFIC)) all.forEach((talk, k) => talk.forEach((l, i) => { if (l.voice) add(`air-${mode}-${k}-${i}`, l.text, l.voice, true, false, l.voice.startsWith('neighbour')); })); // strangers share the voices behind the doors
+  for (const [mode, all] of Object.entries(TRAFFIC)) all.forEach((talk, k) => talk.forEach((l, i) => { if (l.voice) add(`air-${mode}-${k}-${i}`, l.text, l.voice, true, false, !(l.voice in KNOWN_AIR)); })); // strangers share the voices behind the doors
   if (TRUCKER) add('air-trucker', TRUCKER.text, TRUCKER.voice, true, false, true);
   // The dispatch centre on voice radio. day1.js puts its questions together from these sentences.
   [ANSWER.call, ...ANSWER.reports, ANSWER.bye].forEach((text, i) => add(`leitstelle-ham-${i}`, text, 'leitstelle', true));
