@@ -78,7 +78,18 @@ Way, collision and panels
 - Bus: `travel:skip` ("Weg abkürzen", key G); `radio:state.needed` opens and closes the radio panel; `prompt` also carries `id`; `node:placed` also carries `yaw`.
 - Keys: E or F act, R radio out and away, T hold to send (opens the radio first; held on it already talks, a mesh text is only shown), 1 to 5 device, J and N answer a readback, L logbook, M map, G shortcut, Esc puts the radio away, otherwise pause.
 - The save also holds `taken` (node picked up from the radio desk).
-- `tools/dev/mission.mjs` plays the whole mission with real key, mouse and touch events. Copy `tools/dev` to a scratch folder, serve a build with `serve.mjs`, then `node mission.mjs <tag> <w>x<h> <pc|mobile>`; `CQ_WALK=1` walks the whole way, `CQ_RELOAD=1` reloads in every state, `CQ_IN=1` visits the rooms, `CQ_Q=high` sets the quality.
+- `tools/dev/mission.mjs` plays the whole mission with real key, mouse and touch events. Copy `tools/dev` to a scratch folder, serve a build with `serve.mjs`, then `node mission.mjs <tag> <w>x<h> <pc|mobile>`; `CQ_WALK=1` walks the whole way, `CQ_RELOAD=1` reloads in every state, `CQ_IN=1` visits the rooms, `CQ_Q=high` sets the quality. It ends with 1 and a plain message when nothing new comes for three minutes, at a script error, or when a text is in the wrong language (`watch.mjs`).
+
+## An evening on GitHub
+
+`.github/workflows/evening.yml` plays the built game from the title to the card at the end, with `tools/evening.mjs`, which starts `tools/dev/mission.mjs`: buttons, talk key, stick and form, with real touch, key and mouse events.
+- Every pull request: the first evening of a new player on a phone screen, German for even pull request numbers, English for odd ones.
+- Every night, or by hand for a chosen date: three evenings. The date alone decides cases, season, licence, language and device (`forNight()`); within four weeks everything gets its turn (`test/evening.test.js`).
+- The log begins and ends with the command that plays the same evening again: `CI=1 node tools/evening.mjs site …`. Troubles on the way, the weather and the best place on the hill are still drawn at random, so two runs are never quite the same.
+- When it fails, the message says at which step, what was expected and what the screen shows. Pictures of all steps, the log and the state (with the console errors) are kept for 14 days as an artifact of the run. If a new step is added to the mission, `mission.mjs` has to learn it, and `EXPECTED` in `watch.mjs` gets its line.
+- **What is shortened**: the opening is skipped, and the long ways use the shortcut of the game ("Weg abkürzen"); only their ends are walked. Without a graphics card a picture takes about half a second, so only one in two seconds is drawn (`SELDOM` in `human.mjs`); the game itself runs in every frame at its normal speed.
+- **What it does not see**: frame rate, medium and high quality, whether sound can be heard, upright phones, wrong answers, saving and going on, map and logbook. For those: `CQ_WALK`, `CQ_OPENING`, `CQ_WRONG`, `CQ_RELOAD` of `mission.mjs`, on a computer with a graphics card.
+- An evening takes about six minutes in software, four with a graphics card. The check is not required, and deploying does not wait for it.
 
 ## Radio, walking and the mouse
 
