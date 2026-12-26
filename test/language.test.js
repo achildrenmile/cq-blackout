@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import '../lang/node.mjs';
 import { LANGUAGES } from '../lang/languages.mjs';
 import { check, read, report, sources } from '../lang/check.mjs';
@@ -164,9 +164,19 @@ test('the radio log, the card and the radio desk in English', () => {
   assert.equal(en.words.far(3400), '3.4 km'); assert.equal(de.words.far(3400), '3,4 km'); assert.equal(en.words.far(230000), 'about 230 km');
 });
 
-test('English recordings, as soon as there are any, belong to the present lines', { skip: !existsSync(new URL('../public/voice/en/', import.meta.url)) && 'not recorded yet' }, () => {
+const recordings = new URL('../public/voice/en/', import.meta.url), silent = { skip: !existsSync(recordings) && 'not recorded yet' };
+test('English recordings, as soon as there are any, belong to the present lines', silent, () => {
   const manifest = JSON.parse(readFileSync(new URL('../tools/voice/manifest-en.json', import.meta.url)));
-  for (const l of all(en)) { assert.ok(existsSync(new URL(`../public/voice/en/${l.id}.mp3`, import.meta.url)), `no recording of ${l.id}`); assert.equal(manifest[l.id]?.text, l.text, `the text of ${l.id} has changed`); }
+  for (const l of all(en)) { assert.ok(existsSync(new URL(`${l.id}.mp3`, recordings)), `no recording of ${l.id}`); assert.equal(manifest[l.id]?.text, l.text, `the text of ${l.id} has changed`); assert.equal(manifest[l.id].voice, l.voice, l.id); }
+  const ids = new Set(all(en).map((l) => `${l.id}.mp3`)); assert.deepEqual(readdirSync(recordings).filter((f) => !ids.has(f)), [], 'a file without a line');
+});
+
+test('English men sound like men and women like women, also over the radio', silent, () => {
+  const manifest = JSON.parse(readFileSync(new URL('../tools/voice/manifest-en.json', import.meta.url))), { GENDER, PITCH } = en.lines;
+  for (const l of all(en)) {
+    const { pitch, low, timbre } = manifest[l.id], woman = GENDER[l.voice] === 'f', [from, to] = PITCH[GENDER[l.voice]];
+    assert.ok(pitch >= from && pitch <= to, `${l.id}: ${l.voice} at ${pitch} Hz`); assert.ok((woman ? timbre.woman : -timbre.woman) >= 0.3, `${l.id}: ${l.voice} has a timbre of ${timbre.woman}`); assert.ok(timbre.same >= 0.6, `${l.id} does not sound like ${l.voice} (${timbre.same})`); if (woman) assert.ok(low <= 0.06, `${l.id}: ${low} of it is low`);
+  }
 });
 
 test('every English speaker has a planned voice of the right sex', async () => {

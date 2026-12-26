@@ -125,7 +125,7 @@ def scale():
 def check():
     m = json.loads(MANIFEST.read_text()); all_ = lines(); heard = transcribe([OUT / f"{l['id']}.mp3" for l in all_]); rows = {}
     for l, h in zip(all_, heard):
-        a = timbre.load(OUT / f"{l['id']}.mp3"); score, pace, wrong = judge(l, a, 16000, h); x = m[l['id']]; rows.setdefault(l['voice'], []).append((x['hz'], x['timbre']['woman'], x['timbre']['same'], len(wrong) > 0))
+        a = timbre.load(OUT / f"{l['id']}.mp3"); score, pace, wrong = judge(l, a, 16000, h); x = m[l['id']]; rows.setdefault(l['voice'], []).append((x['pitch'], x['timbre']['woman'], x['timbre']['same'], len(wrong) > 0))
         if wrong: print(l['id'], wrong, '|', l['text'], '|', h)
     for v, r in rows.items(): r = np.array(r, float); print(f"{v:11}{VOICES[v]['sex']} lines {len(r):3}  pitch {np.median(r[:, 0]):4.0f} ({r[:, 0].min():.0f} to {r[:, 0].max():.0f})  woman {np.median(r[:, 1]):5.2f} ({r[:, 1].min():.2f} to {r[:, 1].max():.2f})  same {np.median(r[:, 2]):.2f} (least {r[:, 2].min():.2f})  to look at {int(r[:, 3].sum())}")
 

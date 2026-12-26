@@ -32,4 +32,18 @@ It copies `voices/gerti.wav`, so she stays the same person. After the take the s
 
 ## English
 
-English: nothing is recorded yet. `voices-en.json` has sex, figure and description for every speaker, `voices-en/gerti.wav` is the invented voice of the English Gerti (Qwen3-TTS VoiceDesign, `language='English'`, the seed in the file). The recordings will go to `public/voice/en/`, their list to `manifest-en.json`; `test/language.test.js` checks them from then on. The English Pocket TTS model is not on the PC, so all English voices need Qwen.
+The English lines are in `public/voice/en/`, their list in `manifest-en.json`. The English Pocket TTS model is not on the PC, so everybody is made with Qwen3-TTS, and everything runs on the graphics card: `english.py` stops without one.
+
+```sh
+source ~/.cache/cq-voice/env.sh; export HF_HUB_OFFLINE=1 HIP_VISIBLE_DEVICES=0; PY=~/.cache/cq-voice/gpu/bin/python
+nice $PY tools/voice/english.py speak                               # new and changed lines
+nice $PY tools/voice/english.py speak --only advice-0 --force --seed 11 --takes 6
+nice $PY tools/voice/english.py check                               # hears and measures every file again, one row per person
+nice $PY tools/voice/english.py design jakob 1 2 3 --out /tmp/x     # candidates for a voice, with their measures
+```
+
+- `voices-en.json`: sex, figure, description, seed and text of every voice; `voices-en/<name>.wav`: the invented voice the lines copy. Gerti's is approved, never make it anew.
+- `scale-en.json`: the line between men and women in English (`english.py scale`). The German one is too narrow here: an English man gets -0.1 on it.
+- `spoken-en.json`: spoken forms, German names (Whisper may hear them as anything), and words with two spellings.
+- `speaker.py`: the speaker network of `timbre.py` run with torch on the card. onnxruntime on this PC knows only the processor. Both give the same vector.
+- Two of these models do not fit on the card together: look at `pgrep -af tools/voice` first.
