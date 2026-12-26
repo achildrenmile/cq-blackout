@@ -2,6 +2,14 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
+## 0.3.1
+
+**Deutsch**
+- Rücklesen: Hast du einen Fehler zweimal übersehen, hebt das Spiel die falsche Zeile hervor. Sie steht jetzt an ihrem Platz in der Tabelle und liegt nicht mehr über dem Funkgerät.
+
+**English**
+- Readback: if you miss a mistake twice, the game highlights the wrong line. It now stays in its place in the table and no longer lies across the radio.
+
 ## 0.3.0
 
 **Deutsch**
