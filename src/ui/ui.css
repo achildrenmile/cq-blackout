@@ -74,6 +74,8 @@
 .cq-ui .seek .bars i:nth-child(8) { height: 20px; }
 .cq-ui .seek .bars i:nth-child(9) { height: 22px; }
 .cq-ui .seek .bars i:nth-child(10) { height: 24px; }
+@media (max-height: 480px) { .cq-ui .seek { bottom: auto; top: calc(var(--t) + 62px); width: min(360px, calc(100% - 420px)); min-width: 250px; padding: 7px 12px 8px; } .cq-ui .seek p { min-height: 0; margin-top: 2px; font-size: 15px; } .cq-ui .seek .bars { height: 18px; align-items: flex-end; } .cq-ui .seek .bars i { width: 6px; max-height: 18px; } .cq-ui.seeking .toasts { top: calc(var(--t) + 142px); } }
+.cq-ui.radio-open .seek { left: 34%; }
 .cq-ui.blocked .seek, .cq-ui.on-title .strain { visibility: hidden; }
 .cq-ui .strain { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 52%, #000000a8 100%); }
 .cq-ui .strain[hidden] { display: none; }
