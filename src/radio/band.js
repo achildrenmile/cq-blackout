@@ -111,7 +111,7 @@ export function traceOf(data, rate) {
     for (let i = 1; i < n / 2; i++) { const c = Math.floor(i * rate / n / CELL); if (c >= CELLS) break; const p = Math.sqrt(re[i] * re[i] + im[i] * im[i]) * (1 + c / 14); if (p > sum[l * CELLS + c]) sum[l * CELLS + c] = p; } // the upper part of a voice is weaker, but on the screen it counts as well
   }
   for (const v of sum) if (v > top) top = v;
-  return Uint8Array.from(sum, (v) => 255 * clamp(1 + Math.log10(v / top + 1e-9) / 1.7, 0, 1));
+  return Uint8Array.from(sum, (v) => 255 * clamp(1 + Math.log10(v / top + 1e-9) / 2.1, 0, 1));
 }
 /** A voice without a recording: syllables and three formants that wander. */
 export const madeUp = (t, f) => { const beat = Math.max(0, Math.sin(t * 19) * 0.6 + Math.sin(t * 7.3) * 0.5 + 0.25); let v = 0; for (const [m, w, r] of [[480, 160, 2.1], [1350, 330, 1.3], [2350, 260, 1.7]]) v += Math.exp(-(((f - m - Math.sin(t * r) * w) / 190) ** 2)); return Math.min(1, v * beat); };

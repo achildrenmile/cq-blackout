@@ -20,6 +20,8 @@
 .cq-ui .cap { position: absolute; inset: 7%; border-radius: 50%; background: linear-gradient(150deg, #48545a, #262e31 45%, #1b2124); will-change: transform; } .cq-ui .dimple { position: absolute; left: 37%; top: 7%; width: 26%; height: 26%; border-radius: 50%; background: linear-gradient(200deg, #12171a, #3b464b); }
 .cq-ui .dialog.tx .choices { visibility: hidden; } .cq-ui .dialog.tx .waterfall { opacity: .35; }
 
+.cq-ui .dialog[data-desk=receiver]:has(.set:not(.clear)) .choices button { justify-self: end; min-width: 180px; }
+
 .cq-ui .dialog[data-desk=screen] .box { max-width: 860px; }
 .cq-ui .screen { flex: none; display: grid; gap: 8px; margin-top: 10px; background: #0a1210; border: 1px solid #2b4640; border-radius: 6px; padding: 9px 14px 12px; } .cq-ui .screen-title { font-size: 14px; color: #93b3aa; }
 .cq-ui .tape { height: 168px; overflow-y: auto; font: 600 19px/1.45 ui-monospace, 'DejaVu Sans Mono', monospace; color: #d5f2e4; overflow-wrap: anywhere; } .cq-ui .tape p + p { margin-top: 5px; } .cq-ui .tape small { margin-right: 10px; font: 600 13px system-ui, sans-serif; color: var(--accent); } .cq-ui .tape .own { color: #ffd9a0; }

@@ -417,7 +417,7 @@ export function createUI(bus, options = {}) {
     dlgChoices.replaceChildren(...(last
       ? talk.choices.map((c, i) => h('button', { type: 'button', onclick: () => choose(c.id) }, h('kbd', {}, i + 1), h('span', {}, c.label)))
       : [h('button', { type: 'button', class: 'next', onclick: advance }, h('span', {}, 'Weiter'))]));
-    if (!st.pause) requestAnimationFrame(() => { if (talk && !dialog.hidden && !dialog.inert) dlgChoices.firstElementChild?.focus({ preventScroll: true }); });
+    if (!st.pause) requestAnimationFrame(() => { if (talk && !dialog.hidden && !dialog.inert) (desk.handle ?? dlgChoices.firstElementChild)?.focus({ preventScroll: true }); });
   }
   const quick = () => performance.now() - shownAt < guard; // a key meant for walking must not answer
   function advance() { if (quick()) return; guard = 150; if (talk.i < talk.lines.length - 1) { talk.i += 1; renderLine(); } }

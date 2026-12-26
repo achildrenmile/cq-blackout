@@ -71,5 +71,5 @@ export function createDesk(bus) {
     receiver.close(); cancelAnimationFrame(raf); now = map = null; mode = d.mode ?? null; open = d.kind; place(open); screen.hidden = open !== 'screen'; tape.replaceChildren(); codes = []; picture.hidden = true;
     if (open === 'receiver') receiver.open(d.band); if (open === 'screen') { screen.dataset.mode = mode; title.textContent = DESK.screens[mode]; last = performance.now(); raf = requestAnimationFrame(frame); }
   });
-  return { el, wheel: (e) => receiver.wheel(e), key: (e) => receiver.key(e), setData(d) { data = { ...data, ...d }; road = null; }, get tuning() { return receiver.tuning; }, get mode() { return open && (mode ?? open); }, dispose() { cancelAnimationFrame(raf); receiver.dispose(); } };
+  return { el, get handle() { return receiver.handle; }, wheel: (e) => receiver.wheel(e), key: (e) => receiver.key(e), setData(d) { data = { ...data, ...d }; road = null; }, get tuning() { return receiver.tuning; }, get mode() { return open && (mode ?? open); }, dispose() { cancelAnimationFrame(raf); receiver.dispose(); } };
 }

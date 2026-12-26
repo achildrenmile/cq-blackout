@@ -32,7 +32,7 @@ export function createReceiver(bus) {
       if (s.kind === 'voice') {
         const on = playing(traces[s.id], now); if (!on) continue; const { part } = on, inside = on.t - part.at, rows = part.rows, n = rows ? rows.length / CELLS : 0, r = rows && Math.min(n - 1, Math.floor((part.foreign ? part.seconds - inside : inside) / HOP));
         for (let x = Math.ceil(PASS[0] / cell()); x * cell() < 2900; x++) { const f = x * cell(), c = Math.min(CELLS - 1, Math.floor(f / CELL)), v = rows ? rows[r * CELLS + c] / 255 : madeUp(inside, f), i = Math.round(at(s.hz + band.side * f)); if (v > 0.12 && i >= 0 && i < WIDE) value[i] = Math.max(value[i], k * v); }
-      } else if (s.kind === 'cw') { const c = keys[s.id] ??= { ...morseTimes(s.text, s.dit), marks: null }; c.marks ??= marksOf(s); const u = t % c.marks.seconds; if (c.marks.on.some(([a, b]) => u >= a && u < b)) dab(s.hz, k); }
+      } else if (s.kind === 'cw') { const c = keys[s.id] ??= { ...morseTimes(s.text, s.dit), marks: null }; c.marks ??= marksOf(s); const u = ((t % c.marks.seconds) + c.marks.seconds) % c.marks.seconds; if (c.marks.on.some(([a, b]) => u >= a && u < b)) dab(s.hz, k); }
       else if (s.kind === 'carrier') dab(s.hz, k); else if (s.kind === 'psk') for (let f = -s.wide; f <= s.wide; f += cell()) dab(s.hz + f, k * (0.55 + 0.4 * Math.random()) * (1 - 0.55 * Math.abs(f) / s.wide)); else dab(s.hz + (Math.floor(Math.random() * s.tones) / (s.tones - 1) - 0.5) * s.wide, k);
     }
     for (let i = 0; i < WIDE; i++) ink[i] = SHADES[Math.min(255, value[i] * 255 | 0)]; head = (head + ROWS - 1) % ROWS; paper.putImageData(row, 0, head);
@@ -62,7 +62,7 @@ export function createReceiver(bus) {
   function speakUp(now, dt) {
     const target = playing(traces[band.target], now), what = sending ? null : describe(band, tuning.dial, !!target), h0 = heardAt(band, tuning.dial), near = h0?.id === band.target && target;
     const text = sending ? '' : DESK.heard[what]; if (text !== words.heard && now - words.at > 260) { words = { heard: text, at: now }; heard.textContent = text; heard.dataset.what = what ?? ''; knob.setAttribute('aria-valuetext', DESK.value(tuning.dial, text)); }
-    let line = ''; if (near && !sending && target.part.text) { const k = Math.min(1, (target.t - target.part.at) / target.part.seconds / 0.92), all = target.part.text, cut = all.slice(0, Math.ceil(all.length * k)); line = `„${garble(cut, h0.off)}`; if (k === 1) line += '“'; } if (quote.textContent !== line) quote.textContent = line;
+    let line = ''; if (near && !sending && traces[band.target].loop && target.part.text) { const k = Math.min(1, (target.t - target.part.at) / target.part.seconds / 0.92), all = target.part.text, cut = all.slice(0, Math.ceil(all.length * k)); line = `„${garble(cut, h0.off)}`; if (k === 1) line += '“'; } if (quote.textContent !== line) quote.textContent = line;
     const h1 = tuning.clear || !tuning ? null : tuning.hint, H = DESK.hints, own = H[band === BANDS.satellite ? 'satellite' : 'shortwave']; let tip = tuning.clear ? '' : tuning.helping ? DESK.assisting : ''; if (h1) { const v = own[h1[0]] ?? H[h1[0]]; tip = typeof v === 'string' ? v : v[h1[1]]; if (h1[0] === 'begin' && tuning.seconds < 5) tip = touch ? DESK.touch : DESK.keys; }
     if (hint.textContent !== tip) hint.textContent = tip; help.hidden = !tuning.offer;
     const strong = sending ? 1 : h0 && (h0.kind !== 'voice' || playing(traces[h0.id], now)) ? station(band, h0.id).level * (0.8 + 0.25 * Math.random()) : 0.12 + 0.08 * Math.random(); level += (strong - level) * Math.min(1, dt * (strong > level ? 14 : 4)); const lit = Math.round(level * bars.length); bars.forEach((b, i) => b.classList.toggle('on', i < lit));
@@ -101,13 +101,15 @@ export function createReceiver(bus) {
 
   bus.on('receiver:trace', (t) => { traces[t.id] = t; });
   bus.on('receiver:tx', ({ on }) => { sending = on; el.classList.toggle('tx', on); el.closest('.dialog')?.classList.toggle('tx', on); });
-  bus.on('ui:pause', ({ on }) => { paused = on; held = null; coast = 0; if (on) traces = {}; });
+  bus.on('ui:pause', ({ on }) => { paused = on; held = null; coast = 0; if (on) traces = {}; else begun = performance.now(); }); // the sound begins anew as well
   return {
     el, wheel,
     open(name) { band = BANDS[name]; tuning = createTuning(band); traces = {}; sending = false; el.classList.remove('clear', 'tx'); shown = 0; turned = 0; begun = performance.now(); level = 0; keys = {}; words = { heard: '', at: 0 }; const [a, b] = DESK.receiver[name]; mode.replaceChildren(h('b', {}, b), ` ${a}`); knob.setAttribute('aria-valuemin', band.from); knob.setAttribute('aria-valuemax', band.to); for (let i = 0; i < ROWS; i++) line(begun - i * LINE); shown = tuning.dial; freq.textContent = digits(shown); el.hidden = false; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); },
     close() { el.hidden = true; cancelAnimationFrame(raf); tuning = null; held = grip = pull = null; coast = 0; el.closest('.dialog')?.classList.remove('tx'); },
+    /** What gets the focus while the station is still to be found: never the button that gives up. */
+    get handle() { return !el.hidden && !tuning?.clear ? knob : null; },
     /** Arrow keys turn the dial, wherever the focus is. -> true if the key was used */
-    key(e) { if (el.hidden || !['ArrowLeft', 'ArrowRight'].includes(e.code)) return false; touch = false; if (!e.repeat) hold(e.code === 'ArrowLeft' ? -1 : 1, e.code); return true; },
+    key(e) { if (!el.hidden && !tuning.clear && ['KeyE', 'Space', 'Enter'].includes(e.code) && document.activeElement?.tagName !== 'BUTTON') return true; if (el.hidden || !['ArrowLeft', 'ArrowRight'].includes(e.code)) return false; touch = false; if (!e.repeat) hold(e.code === 'ArrowLeft' ? -1 : 1, e.code); return true; },
     get tuning() { return tuning; },
     dispose() { cancelAnimationFrame(raf); window.removeEventListener('keyup', keyup); window.removeEventListener('blur', drop); },
   };
