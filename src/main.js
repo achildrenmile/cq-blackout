@@ -137,7 +137,7 @@ async function boot() {
   const body = () => { const n = net.getNode('player'), p = site.inside > 0.5 ? site.door : player.pos; if (!n || Math.hypot(n.x - p.x, n.z - p.z) > 1.5) net.addNode({ id: 'player', x: p.x, z: p.z, h: 1.6, modes: Object.keys(MODES) }); };
   const walks = { gerti: GERTI, leuchtturm: PLACES.leuchtturm, leitstelle: PLACES.leitstelle }; // from where a contact may come; other places are not on the map
   logbook = createLogbook({ bus, path(place, mode) {
-    const to = walks[place]; if (!to) return null; body(); const me = net.getNode('player'), r = net.getNode(place)?.modes.includes(mode) ? net.route('player', place, mode) : null, spot = ({ x, z }) => [Math.round(x), Math.round(z)];
+    const to = walks[place] ?? CALLERS[place]; if (!to) return null; body(); const me = net.getNode('player'), r = net.getNode(place)?.modes.includes(mode) ? net.route('player', place, mode) : null, spot = ({ x, z }) => [Math.round(x), Math.round(z)];
     return { m: Math.hypot(me.x - to.x, me.z - to.z), q: r?.ok ? r.weakest?.quality ?? null : null, line: r?.ok ? r.path.map((id) => spot(net.getNode(id))) : [spot(me), spot(to)] };
   } });
   weatherNow = () => ({ label: weather.label, temperature: weather.temperature });

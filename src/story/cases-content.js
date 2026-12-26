@@ -46,7 +46,7 @@ export const REQUESTS = {
   missing: {
     title: 'Suche nach Hermine Kern',
     priority: 2,
-    arrives: { how: 'person', person: 'moser', figure: { role: 'patrol', model: 'woman1', look: { face: 4 } }, brings: { role: 'patrol', model: 'woman2', look: { face: 5, kerchief: true } } },
+    arrives: { how: 'person', person: 'moser', figure: { role: 'patrol', model: 'woman1', look: { face: 4 } }, brings: { role: 'patrol', model: 'woman2', look: { face: 5, coat: 0x23457c, quilt: 0.5 } } },
     dialogs: { ask: 'missing', again: 'missingMore', wait: 'chatMissing', soon: 'chatMissingSoon', sent: 'dispatchMissing' },
     goal: { who: 'Frau Kern', talk: 'Sprich mit Frau Kern', tell: 'Sag es Frau Kern: Ihre Mutter ist gefunden', comes: 'Der Rettungswagen bringt die Mutter', prompts: ['Mit Frau Kern sprechen', 'Frau Kern Bescheid geben'] },
     meet: 'Da wartet eine Frau Kern. Red bitte mit ihr.',
@@ -69,7 +69,7 @@ export const REQUESTS = {
     slip: { field: 'where', label: 'Birkenweg 6' },
     questions: [
       { id: 'who', label: 'Wie heißt Ihre Mutter?', fact: 'Hermine Kern, 81. Sie vergisst viel, hört aber auf ihren Namen', lines: ['Hermine Kern, einundachtzig. Sie vergisst schon viel, aber auf ihren Namen hört sie.'] },
-      { id: 'look', label: 'Was hat sie an?', fact: 'Blaue Jacke, rote Handtasche', lines: ['Eine blaue Jacke. Und die rote Handtasche, ohne die geht sie nirgends hin.'] },
+      { id: 'look', label: 'Was hat sie an?', fact: 'Blaue Jacke, Hausschuhe', lines: ['Eine blaue Jacke. Und die Hausschuhe, glaub ich. Die Straßenschuhe stehen noch da.'] },
       { id: 'where', label: 'Wo war sie zuletzt?', fact: 'Zuletzt daheim, Birkenweg 9', lines: ['Daheim bei uns. Birkenweg 9.'] },
       { id: 'urgency', label: 'Seit wann ist sie weg?', fact: 'Seit gut einer halben Stunde. Im Dunkeln findet sie nicht heim', lines: ['Seit gut einer halben Stunde. Im Finstern findet sie nicht mehr heim.'] },
     ],

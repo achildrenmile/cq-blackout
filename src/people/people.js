@@ -88,7 +88,7 @@ export function createPeople(ctx, terrain) {
       root: new THREE.Group(), room, sit: 0, hidden: false,
     };
     p.look0 = look ? { ...(look.face === undefined ? {} : variant(model, look.face)), ...look } : role === 'crowd' && !scale ? variant(model, room ? ROOM_FACES[id] ?? n : Math.floor(n / list.length) + n) : {};
-    if (!room && (role === 'crowd' || role === 'patrol')) p.look0 = { ...p.look0, ...coat(model, climate.season, [...id].reduce((a, c) => a * 3 + c.charCodeAt(0), 0)) };
+    if (!room && (role === 'crowd' || role === 'patrol')) p.look0 = { ...coat(model, climate.season, [...id].reduce((a, c) => a * 3 + c.charCodeAt(0), 0)), ...p.look0 }; // a jacket of one's own comes first
     if (climate.snow && p.look0.cap !== undefined && WOOL.has(model)) p.look0 = { ...p.look0, cap: undefined }; // woolly hats in winter
     if (role === 'resident' && climate.season !== 'summer') p.look0 = { ...p.look0, kerchief: true };
     if (scale) { p.scale = scale; p.child = scale < 0.85; p.girth = 1; }

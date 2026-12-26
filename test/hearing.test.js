@@ -15,6 +15,10 @@ test('whoever is lost comes back within a short walk, on every kind of ground', 
     assert.ok(last > 0.7, `clear there: ${last}`); assert.ok(up >= 8, 'and every step that way helps');
   }
 });
+test('one step beside the good place he is still understood, also behind a sharp edge', () => {
+  const { me, ear } = setup((id, x, z) => (Math.abs(x - Math.round(x / 7) * 7) < 0.6 ? 40 : 5)); ear.quality('flat', true); const to = ear.clearer('flat', true);
+  for (const [a, b] of [[1.5, 0], [-1.5, 0], [0, 1.5], [1, -1]]) { me.x = to.x + a; me.z = to.z + b; ear.update(1); assert.ok(ear.quality('flat', true) > 0.6); }
+});
 test('the better place is one where a person can stand', () => { const { ear } = setup(() => 40, (x) => x > 5); assert.ok(ear.clearer('flat', true).x > 5); const shut = setup(() => 40, () => false).ear; assert.ok(shut.clearer('flat', true)); });
 test('Gerti is heard as the radio model says, a caller in the first moment always a little', () => { const { ear } = setup(() => 9); assert.equal(ear.quality('gerti'), 0.5); assert.ok(ear.quality('flat') > 0.3); });
 

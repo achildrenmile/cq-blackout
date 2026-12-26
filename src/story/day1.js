@@ -109,7 +109,7 @@ export function createDay1(api) {
   /** In the order they go out: the person in front of you first, then as the player has decided. */
   const ready = () => s.cases.filter((id) => s.req[id].status === 'ready');
   /** While a stranger calls, whoever sends does not hear him; and after a message somebody else has the channel for a moment. */
-  const occupied = () => (s.state !== 'dispatch' || s.tx.phase !== 'idle' ? null : s.call && ['first', 'lost'].includes(s.call.phase) ? 'call' : s.hold === 'wait' ? 'hold' : null);
+  const occupied = () => (s.tx.phase !== 'idle' ? null : s.state !== 'dispatch' ? (['send2', 'return'].includes(s.state) && s.req[first()].status === 'checking' && route().ok ? 'check' : null) : s.call && ['first', 'lost'].includes(s.call.phase) ? 'call' : s.hold === 'wait' ? 'hold' : null);
   const labelOf = (id, field, value) => {
     if (value === undefined || value === null || value === '') return 'fehlt';
     return script.REQUESTS[id].options[field]?.find((o) => o.id === value)?.label ?? String(value);
@@ -138,7 +138,7 @@ export function createDay1(api) {
       climb: () => ({ text: 'Bring den Node auf den Föhrenkogel', target: target('kogel', 'Föhrenkogel') }),
       place: () => (s.build ? { text: 'Stell den Node auf', ...(s.build.at ? { target: { ...s.build.at, label: 'Node' } } : {}) } : { text: 'Such den besten Platz für den Node', target: suspense.spot ? { ...suspense.spot, label: 'Guter Platz' } : target('kogel', 'Föhrenkogel') }),
       return: () => ({ text: 'Geh zurück zum Leuchtturm oder sende von unterwegs', target: target('leuchtturm', 'Leuchtturm Mitte') }),
-      send2: () => ({ text: !next && s.req[first()].status === 'checking' ? 'Bleib am Funk' : s.mode === 'mesh' || s.relay || s.operator === 'ham' ? `Sende an die Leitstelle: ${script.REQUESTS[first()].title}` : `Nimm das Mesh-Gerät und sende: ${script.REQUESTS[first()].title}` }),
+      send2: () => ({ text: s.req[first()].status === 'checking' ? 'Bleib am Funk' : s.mode === 'mesh' || s.relay || s.operator === 'ham' ? `Sende an die Leitstelle: ${script.REQUESTS[first()].title}` : `Nimm das Mesh-Gerät und sende: ${script.REQUESTS[first()].title}` }),
       dispatch: () => {
         if (s.call && ['first', 'lost'].includes(s.call.phase)) { const [he, him] = script.REQUESTS[s.call.id].call.she ? ['Sie', 'sie'] : ['Er', 'ihn']; return { text: s.call.phase === 'lost' ? `${he} ist weg! Such die Stelle, wo du ${him} wieder hörst` : `Da ruft jemand. Such die Stelle, wo du ${him} verstehst`, ...(suspense.spot ? { target: { ...suspense.spot, label: `Hier hörst du ${him} besser` } } : {}) }; }
         if (s.hold === 'wait') return { text: CHOICES.wait };
@@ -249,14 +249,14 @@ export function createDay1(api) {
     const open = s.cases.find((id) => s.req[id].status !== 'done'), waiting = ready(), caller = s.cases.find((id) => s.req[id].status === 'new' && script.REQUESTS[id].arrives.how === 'call');
     if (!open) enter('arrival');
     // The second message is written, and somebody calls: now there are two, and the player says which goes first.
-    else if (!s.pick && caller && waiting.length === 1 && waiting[0] === open && s.tx.phase === 'idle' && !s.tx.busy) { if (!s.call) suspense.startCall(caller); else objective(); }
+    else if (!s.pick && caller && waiting.length === 1 && waiting[0] === open && s.tx.phase === 'idle' && !s.tx.busy) { if (!s.call) { suspense.startCall(caller); radio(); } else objective(); }
     else if (!s.pick && waiting.length === 2 && s.tx.phase === 'idle' && !s.tx.busy) say('pick');
     else if (s.pick && !s.hold && s.req[s.pick.first].status === 'done' && s.req[s.pick.second].status === 'ready') {
       const { patience, dialogs } = script.REQUESTS[s.pick.second], { speaker } = script.DIALOGS[dialogs.ask]; s.hold = 'wait'; after(T.free, 'free');
       bus.emit('aside:say', { lines: [{ speaker: `${speaker.split(',')[0]}, über Funk`, text: patience, states: ['dispatch'], keep: true }] }); objective(); radio();
     }
     else if (s.req[open].status !== 'new') objective();
-    else if (script.REQUESTS[open].arrives.how === 'call') { if (!s.call || s.call.id !== open) suspense.startCall(open); }
+    else if (script.REQUESTS[open].arrives.how === 'call') { if (!s.call || s.call.id !== open) { suspense.startCall(open); radio(); } }
     else if (!s.timers.some((t) => t.action === 'text') || s.cases.indexOf(open) > 1) say(script.REQUESTS[open].dialogs.ask);
   }
 
@@ -274,7 +274,7 @@ export function createDay1(api) {
     goReturn() { enter('return'); },
     goDispatch() { enter('dispatch'); },
     /** The stranger says where he is, and is gone. */
-    loseCall() { suspense.lose(); },
+    loseCall() { suspense.lose(); radio(); },
     darken() { if (s.state !== 'arrival') return; if (api.sees && !api.sees() && (s.waited = (s.waited ?? 0) + 1) < 25) { after(1, 'darken'); return; } suspense.darken(); if (s.dark === 'on') after(T.power, 'power'); },
     /** While it is dark: one battery, two places for it. Not if the generator runs again already. */
     power() { if (s.state !== 'arrival' || s.dark !== 'on' || s.power) return; if (s.modal || api.busy?.()) after(2, 'power'); else say('power'); },
@@ -418,7 +418,7 @@ export function createDay1(api) {
     log(NAMES.player, NAMES.leitstelle, messageText(id), 'bestätigt');
     bus.emit('radio:contact', { time, place: 'leitstelle', name: NAMES.leitstelle, mode: s.mode, id, relay: heardBy() === 'relay' }); // for the radio log
     radio(heardBy() === 'ham' ? `Leitstelle: „Meldung angenommen, ${time}.“` : centre(`Meldung angenommen, ${time}.`) + (written ? ' Zugestellt, genau wie geschrieben.' : ''));
-    if (back) { after(s.cases.every((k) => ['done', 'checking'].includes(s.req[k].status)) ? 5 : T.back, 'comeBack'); objective(); return; }
+    if (back) { after(id === first() || s.cases.every((k) => ['done', 'checking'].includes(s.req[k].status)) ? 5 : T.back, 'comeBack'); objective(); return; }
     if (written && !s.exact) { s.exact = true; bus.emit('aside:say', { lines: [{ speaker: 'Gerti, über Funk', text: script.ASIDES['mesh-exact'], states: ['dispatch', 'arrival'], keep: true }] }); }
     suspense.relief(); bus.emit('help:dispatched', { requestId: id, vehicle: script.REQUESTS[id].vehicle });
     // Got through without the hill: the node still goes up, for everybody else.
@@ -438,7 +438,7 @@ export function createDay1(api) {
     const typed = heardBy() === 'mesh', tell = () => transmit('txMessage', typed ? 'Du gibst den Text ein und sendest ihn …' : 'Du gibst die Meldung durch …');
     if (tx.phase === 'message') { tell(); return; }
     const id = list.includes(messageId) ? messageId : list[0];
-    const taken = occupied(); if (taken) { toast(taken === 'hold' ? CHOICES.wait : 'Wenn du jetzt sendest, hörst du den Ruf nicht. Horch zuerst.'); return; }
+    const taken = occupied(); if (taken) { toast({ hold: CHOICES.wait, check: 'Bleib am Funk. Die Leitstelle schaut noch etwas nach.', call: 'Wenn du jetzt sendest, hörst du den Ruf nicht. Horch zuerst.' }[taken]); return; }
     if (id !== list[0]) { toast(`${s.pick ? 'So hast du entschieden' : 'Dringendes geht vor'}: zuerst ${script.REQUESTS[list[0]].title}.`); return; }
     tx.id = id;
     tx.phase = typed ? 'message' : 'call';

@@ -12,7 +12,7 @@ const COME = [[17.9, 52.2], [13.9, 48.9], [5.3, 41.2], [-0.6, 33.6]], STOP = [-4
 const SONN = { cam: [-1454.4, 51.6], look: [-1446.6, 56.4], truck: [-1441.2, 51.7], heading: -1.39, folk: [[-1449.6, 57.6, 'woman1', 0], [-1448.5, 57.0, 'man2', 3], [-1450.6, 57.0, 'man1', 0]], petek: [-1446.7, 57.6], fire: [-1445.6, 55.6] };
 
 // The farm on the slope of the Föhrenkogel, also in metres of the world
-const HOF = { cam: [-1287.6, -558.6], look: [-1281.2, -567.4], truck: [-1277.2, -559.5], heading: 2.95, farmer: [-1282.4, -567.2], wife: [-1284.0, -567.8], fire: [-1280.9, -566.2] };
+const HOF = { cam: [-1287.2, -557.4], look: [-1279.6, -565.6], truck: [-1276.6, -563.2], heading: 2.75, farmer: [-1282.4, -567.2], wife: [-1284.0, -567.8], fire: [-1280.9, -566.2] };
 
 export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, music, voice, ui, compile = () => {} }) {
   const { scene, camera, bus } = ctx, { people, cars, life, stage } = scenery, W = site.world, ground = (x, z) => terrain.heightAt(x, z);
@@ -57,7 +57,7 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
   bus.on('help:dispatched', ({ vehicle }) => { if (vehicle !== 'ambulance' || !people || cast.size) return; const p = W(0, 3); for (const [id, role] of [['medic', 'medic'], ['fire', 'firefighter']]) { act(id, { role }, [p.x, p.z], [p.x, p.z + 1]); people.setHidden(`end:${id}`, true); }
     STOCK.forEach((kind, i) => cars?.spawn({ id: `stock:${kind}`, kind, ...W(i * 12, 700) })); compile(); });
 
-  const cut = (name) => { shot = name; shotAt = t; sky.dim.fog = name === 'rise' ? 0.12 : 0.5; light(name === 'lift' ? 1.45 : 1); };
+  const cut = (name) => { shot = name; shotAt = t; sky.dim.fog = name === 'rise' ? 0.12 : 0.5; light(name === 'lift' ? 1.45 : name === 'farm' ? 1.9 : 1); };
   const at = (when) => new Promise((go) => waiting.push({ when, go })), pause = (s) => at(t + s);
   /** One recorded sentence with its caption; without sound it stays long enough to be read. */
   async function say(who, i, cls = '') {
@@ -92,7 +92,7 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
     },
     async farm(on, line) { // up at the farm: the fire brigade has brought the generator
       ui.cinema.caption(); near(); drop('jakob'); stage.at = { x: HOF.look[0], z: HOF.look[1] }; hum.generator = 0.3; hum.wind = 0.35; cut('farm');
-      cars?.spawn({ id: 'end:fire', kind: 'fire', x: HOF.truck[0], z: HOF.truck[1], heading: HOF.heading }); cars?.lights('end:fire', true); cars?.headlights('end:fire', false);
+      cars?.spawn({ id: 'end:fire', kind: 'fire', x: HOF.truck[0], z: HOF.truck[1], heading: HOF.heading }); cars?.lights('end:fire', true); 
       act('petek', { role: 'patrol', model: 'man3', look: { face: 4 } }, HOF.farmer, HOF.fire, { action: 'talk' }); act('wife', { role: 'patrol', model: 'woman2', look: { face: 0 } }, HOF.wife, HOF.cam, { pose: 'greet' }); act('fire', { role: 'firefighter' }, HOF.fire, HOF.farmer, {}); gear();
       await pause(0.2); if (!on()) return; audio.squelch(); await say(line, 0); if (!on()) return; await pause(0.1);
     },
