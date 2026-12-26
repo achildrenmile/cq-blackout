@@ -155,7 +155,7 @@ async function boot() {
   const voice = createVoice(bus, audio, { lines: LINES }); createReceiverSound(bus, audio, voice);
   const asides = createAsides({ bus, hold: () => seek?.kind === 'voice', say: (text, quality) => voice.line(text, { quality }), stop: () => voice.stop(), speaking: () => audio.speaking, blocked: () => ui.blocked || moving, state: () => story.state });
   const stage = createStage(ctx, { terrain, people: scenery.people, sound: audio, torch: player.torch });
-  const moments = createMoments({ spots: { street: WAYSIDE.street, get wood() { return wood(); } }, stage, asides, last: () => store.get('way'), remember: (p) => store.set('way', p), world: () => ({ pos: player.pos, height: player.pos.y, gone: dist(site.front), signal: gerti, sees: (p) => (p.x - player.pos.x) * -Math.sin(player.yaw) + (p.z - player.pos.z) * -Math.cos(player.yaw) > 0.5 * dist(p), busy: ui.blocked || moving }) }); scenery.setQuiet(() => !!moments.now);
+  const moments = createMoments({ spots: { street: WAYSIDE.street, home: WAYSIDE.home, get wood() { return wood(); } }, stage, asides, last: () => store.get('way'), remember: (p) => store.set('way', p), world: () => ({ pos: player.pos, height: player.pos.y, gone: dist(site.front), signal: gerti, sees: (p) => (p.x - player.pos.x) * -Math.sin(player.yaw) + (p.z - player.pos.z) * -Math.cos(player.yaw) > 0.5 * dist(p), busy: ui.blocked || moving }) }); scenery.setQuiet(() => !!moments.now);
   const station = createStation({ bus, story, weather, air }); scenery.life.useStation(station);
   const outage = createOutage({ bus, sound: (what) => { if (dist(site.front) < 60) audio.genset(what); } });
   let beyond = 0; // metres left to the target once the fallen branch lies behind the player

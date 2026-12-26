@@ -43,7 +43,7 @@ export function choose(random, last) {
  */
 export function createMoments({ world, spots, stage, asides, random = Math.random, last = () => null, remember = () => {} }) {
   let plan = null, done = new Set(), shown = new Set(), now = null, step = 0, clock = 0, offer = null, answered = false, signed = false, rest = 0, quiet = -1, soon = false;
-  const spotOf = (id) => (plan.wood === id ? spots.wood : plan.home === id ? spots.street[0] : spots.street[plan.street.indexOf(id)]), ids = () => ['weak', ...plan.street, plan.wood, 'clear'], far = (w, p) => Math.hypot(w.pos.x - p.x, w.pos.z - p.z);
+  const spotOf = (id) => (plan.wood === id ? spots.wood : plan.home === id ? spots.home : spots.street[plan.street.indexOf(id)]), ids = () => ['weak', ...plan.street, plan.wood, 'clear'], far = (w, p) => Math.hypot(w.pos.x - p.x, w.pos.z - p.z);
   function finish() { if (now) done.add(now); now = null; offer = null; rest = 2.5; }
   function advance() { step++; clock = 0; offer = null; answered = false; quiet = -1; if (step >= MOMENTS[now].steps.length) finish(); else enter(); }
   function enter() {
