@@ -5,7 +5,7 @@ const LIGHT = { hall: [1.0, 0.87, 0.69], warm: [0.95, 0.68, 0.43], canteen: [0.9
 // id, role, room, x, z, facing (0 looks at the door side), seat height, action, wishes; the first ones also exist on phones
 const PEOPLE = [
   ['jakob', 'helper', 'hall', 2.2, -4.28, 0, 0, 'idle'], ['vera', 'dispatcher', 'hall', -2.95, -4.95, P, SEAT, 'idle'], ['hall1', 'crowd', 'hall', 3.2, -0.76, P, SEAT, 'idle', { model: 'woman2' }], ['mitzi', 'crowd', 'canteen', -6.55, -5.2, 0, 0, 'idle', { model: 'woman1' }],
-  ['warm1', 'crowd', 'warm', 8.95, -0.78, P, SEAT, 'talk', { model: 'man3' }], ['kid', 'crowd', 'warm', 9.72, -0.78, P + 0.25, SEAT, 'idle', { model: 'woman2', scale: 0.74 }], ['eat1', 'crowd', 'canteen', -6.75, -0.86, P, SEAT, 'idle', { model: 'man1' }],
+  ['warm1', 'crowd', 'warm', 8.95, -0.78, P, SEAT, 'talk', { model: 'man3' }], ['kid', 'crowd', 'warm', 10.45, -1.2, P, 0, 'idle', { scale: 0.74 }], ['eat1', 'crowd', 'canteen', -6.75, -0.86, P, SEAT, 'idle', { model: 'man1' }],
   ['bed1', 'crowd', 'warm', 6.35, -4.02, 0, 0.42, 'idle', { model: 'man2' }], ['eat2', 'crowd', 'canteen', -6.1, -2.22, 0, SEAT, 'talk', { model: 'man4' }], ['load', 'crowd', 'canteen', -9.75, -3.6, -P / 2, 0, 'idle', { model: 'man3' }], ['read', 'crowd', 'corridor', -0.75, -7.35, P, 0, 'idle', { model: 'man4' }],
   ['warm2', 'crowd', 'warm', 5.8, -0.78, P, SEAT, 'idle', { model: 'woman1' }], ['eat3', 'crowd', 'canteen', -9.0, -0.86, P, SEAT, 'idle', { model: 'woman2' }], ['wait', 'crowd', 'corridor', -5.9, -7.95, 0, SEAT, 'idle', { model: 'man2' }],
 ];

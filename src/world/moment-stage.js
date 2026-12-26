@@ -55,7 +55,7 @@ export function createStage(ctx, { terrain, people, sound, torch }) {
         if (p) {
           const y = terrain.heightAt(p.x, p.z), a = Math.sin(p.facing), c = Math.cos(p.facing), hand = (f, r, h) => [p.x + a * f - c * r, y + h, p.z + c * f + a * r], flick = .86 + .14 * Math.sin(s.t * 11) * Math.sin(s.t * 6.3); // r: to the right of the person
           if (m === 'neighbour' || m === 'light') { const q = hand(.40, .10, m === 'light' ? 1.16 : 1.26); put(i++, ...q, 1.5, WARM, flick); lamp = [p, q[1], WARM, flick, q]; }
-          else if (m === 'child') { const k = s.does === 'flash' ? 0 : s.does === 'joy' ? morse(s.since % LOOP) : morse(s.t % LOOP), q = hand(.34, .14, .82); put(i++, ...q, 2.6, WHITE, k * 1.5 + .02); lamp = [{ x: q[0], z: q[2] }, q[1] - .15, WHITE, k * .9 + .04, q]; }
+          else if (m === 'child') { const k = s.does === 'flash' ? 0 : s.does === 'joy' ? morse(s.since % LOOP) : morse(s.t % LOOP), q = hand(.62, .02, .34); put(i++, ...q, 2.6, WHITE, k * 1.5 + .02); lamp = [{ x: q[0], z: q[2] }, q[1] - .15, WHITE, k * .9 + .04, q]; }
           else if (m === 'radio') { const q = hand(.34, .04, 1.26); put(i++, ...q, .05, WARM, .8); lamp = [p, q[1], WARM, .18, q]; }
         }
         if (s.eyes) { // two points that throw the light of the player's lamp back; closed now and then
