@@ -29,7 +29,7 @@ export const HELP = [
     '1. Zuhören: Frag nach, bis du weißt, wer was braucht, wo, wie viel und wie dringend.',
     '2. Aufschreiben: Deine Notizen stehen neben dem Zettel.',
     '3. Senden: Drück die Sprechtaste und halte sie. Am Mesh-Gerät tippst du statt zu sprechen. Hörst du nur Rauschen, ist etwas im Weg.',
-    '4. Vergleichen: Die Leitstelle liest dir die Meldung vor. Stimmt etwas nicht, sag nein.',
+    '4. Vergleichen: Gesprochenes liest dir die Leitstelle zurück. Stimmt etwas nicht, sag nein. Ein Text kommt genau so an, wie du ihn schreibst.',
   ]],
   ['Welcher Funk kann was?', [LICENCE.intro]],
   [LICENCE.free.name, [LICENCE.free.about], LICENCE.free.devices],

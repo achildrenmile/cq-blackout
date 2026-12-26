@@ -17,6 +17,15 @@
   "pitch": 267,
   "heard": "Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch."
  },
+ "intro-2": {
+  "text": "Für heut Abend war eine Übung angesetzt, drum ist im Leuchtturm schon alles aufgebaut. Jetzt ist es keine Übung mehr.",
+  "spoken": "Für heut Abend war eine Übung angesetzt, drum ist im Leuchtturm schon alles aufgebaut. Jetzt ist es keine Übung mehr.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 262,
+  "heard": "Für heute Abend war eine Übung angesetzt. Drum ist im Leuchtturm schon alles aufgebaut. Jetzt ist es keine Übung mehr."
+ },
  "introNervous-0": {
   "text": "War ich beim ersten Mal auch. Eins nach dem andern: zuhören, aufschreiben, weitersagen.",
   "spoken": "War ich beim ersten Mal auch. Eins nach dem andern: zuhören, aufschreiben, weitersagen.",
@@ -493,15 +502,6 @@
   "seed": 1,
   "heard": "Da wartet eine Frau Moser. Red bitte mit ihr!",
   "pitch": 267
- },
- "intro-2": {
-  "text": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
-  "spoken": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
-  "voice": "gerti",
-  "engine": "qwen",
-  "seed": 1,
-  "heard": "Du bist heut zum ersten Mal dabei, gell? Passt schon! Ich bleib am Funk bei dir!",
-  "pitch": 235
  },
  "mesh-exact": {
   "text": "Siehst, geschrieben kommt alles genau so an, wie du es schickst. Gesagt wird aus vierzehn schnell einundvierzig.",
@@ -1138,5 +1138,14 @@
   "seed": 1,
   "pitch": 205,
   "heard": "Danke fürs Nachschauen. Wir haben genug Wasser."
+ },
+ "intro-new": {
+  "text": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
+  "spoken": "Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "heard": "Du bist heut zum ersten Mal dabei, gell? Passt schon! Ich bleib am Funk bei dir!",
+  "pitch": 235
  }
 }

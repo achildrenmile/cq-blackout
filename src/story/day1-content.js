@@ -83,7 +83,7 @@ export const OPENING = {
 export const ASIDES = {
   'introTask-0': 'Vor dir ist der Leuchtturm Mitte. Dort können die Leute hin, wenn sie was brauchen.',
   'introTask-1': 'Da wartet eine Frau Moser. Red bitte mit ihr.',
-  'intro-2': 'Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.',
+  'intro-new': 'Du bist heut zum ersten Mal dabei, gell? Passt schon. Ich bleib am Funk bei dir.',
   'mesh-exact': 'Siehst, geschrieben kommt alles genau so an, wie du es schickst. Gesagt wird aus vierzehn schnell einundvierzig.',
   'intro-ham': 'Du hast die Lizenz, gell? Dann weißt du ja, wie das geht. Ich bleib am Funk bei dir.',
 };
@@ -95,6 +95,7 @@ export const DIALOGS = {
     lines: [
       'Funkbrücke 7 von Funkbrücke 1. Servus, hörst mich? Ich bin die Gerti.',
       'Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Telefon und Internet auch.', // left out when the opening has just told it
+      'Für heut Abend war eine Übung angesetzt, drum ist im Leuchtturm schon alles aufgebaut. Jetzt ist es keine Übung mehr.', // why a whole relief centre stands there this early
     ],
     choices: [
       { id: 'ready', label: 'Ich hör dich gut. Was soll ich tun?', do: 'introDone' },

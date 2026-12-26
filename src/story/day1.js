@@ -163,7 +163,7 @@ export function createDay1(api) {
       choices.push({ id: 'write', label: asked.length ? 'Danke. Ich schreib die Meldung.' : 'Ich schreib gleich die Meldung.' });
     }
     if (hasNews(id)) choices = [...choices, { id: 'beds', label: 'Verstanden. Und Hochau hat zehn Feldbetten frei.' }];
-    if (id === 'intro' && s.knows) lines = lines.slice(0, 1);
+    if (id === 'intro' && s.knows) lines = lines.filter((_, i) => i !== 1);
     const via = d.role === 'dispatch' ? s.modal?.via ?? heardBy() : null;
     if (via === 'ham') lines = [...lines, ANSWER.bye];
     if (via === 'ham') choices = choices.map((c, i) => (i ? c : { ...c, label: `${c.label} 73, ${CALLS.player}.` }));
@@ -226,7 +226,7 @@ export function createDay1(api) {
     introNervous() { say('introNervous', true); },
     introDone() {
       enter('request');
-      const lines = [['introTask-0', ['request']], ['introTask-1', ['request']], [s.operator === 'ham' ? 'intro-ham' : 'intro-2', ['request', 'climb']]];
+      const lines = [['introTask-0', ['request']], ['introTask-1', ['request']], [s.operator === 'ham' ? 'intro-ham' : 'intro-new', ['request', 'climb']]];
       bus.emit('aside:say', { lines: lines.map(([id, states]) => ({ speaker: 'Gerti, über Funk', text: ASIDES[id], states, keep: true })) });
     },
     adviceWhy() { say('adviceWhy', true); },

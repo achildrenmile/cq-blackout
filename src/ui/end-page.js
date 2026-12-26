@@ -32,7 +32,7 @@ export function endPage(summary, next, act) {
       h('div', { class: 'ways' },
         h('h3', {}, 'Und noch einmal, aber anders'),
         way('Andere Jahreszeit', `Weiter im ${SEASONS[next.season].label}`, () => act.season(next.season), 'primary'),
-        ham ? way('Ohne Funklizenz spielen', 'Über den Berg geht es nur mit dem Node', () => act.operator('free')) : way('Mit Funklizenz spielen', 'Kurzwelle, Satellit und Morsen', () => act.operator('ham')),
+        ham ? way('Ohne Prüfung spielen', 'Über den Berg geht es nur mit dem Node', () => act.operator('free')) : way('Mit Amateurfunkprüfung spielen', 'Kurzwelle, Satellit und Morsen', () => act.operator('ham')),
         next.untried.length > 0 && h('div', { class: 'untried' }, h('h3', {}, 'Das kennst du noch nicht'), h('dl', {}, next.untried.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]))),
         h('div', { class: 'untried' }, h('h3', {}, 'Selber funken'), h('ul', { class: 'learned' }, HOBBY.map((l) => h('li', {}, l)))),
         h('p', { class: 'small' }, h('button', { type: 'button', class: 'link', onclick: act.again }, 'Genauso noch einmal'), h('button', { type: 'button', class: 'link', onclick: act.credits }, 'Quellen und Hinweise')))),
