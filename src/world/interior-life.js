@@ -35,7 +35,7 @@ export function createLife(ctx, { site, people, moserAt }) {
   const near = (e) => e && Math.hypot(e.x - me.x, e.z - me.z) < 6;
   function meet(id) { if (partner === id) return; if (partner) { people.attend(partner, false); if (standing(partner)) { people.setAction(partner, 'idle'); if (partner === 'moser') people.face('moser', out); } } partner = id; if (id) people.attend(id, true); }
   const standing = (id) => id === 'moser' && moser === 'yard';
-  bus.on('dialog', ({ speaker }) => { const id = people && SPEAKS.find(([n]) => speaker?.includes(n) && !/Funk/.test(speaker))?.[1]; meet(id && near(people.eyes(id)) ? id : null); });
+  bus.on('dialog', ({ speaker }) => { const id = people && SPEAKS.find(([n]) => speaker?.includes(n) && !speaker.includes('Funk'))?.[1]; meet(id && near(people.eyes(id)) ? id : null); });
   for (const t of ['dialog:close', 'form:open', 'end', 'closing:start']) bus.on(t, () => meet(null));
 
   // ---- things to do ----------------------------------------------------------

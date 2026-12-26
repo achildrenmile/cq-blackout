@@ -1,7 +1,8 @@
+import { LANG } from '../core/lang.js';
 // Every word of the radio log, the card and the collection. The rest of them is data. Names of stations, messages and seasons come from the story.
 export const WAYS = { pmr: 'PMR', mesh: 'Mesh', cb: 'CB', vhf: '2 Meter', uhf: '70 Zentimeter', relay: 'Relais', dmr: 'DMR', hf: 'Kurzwelle', sat: 'Satellit', cw: 'Morsen', js8: 'JS8', winlink: 'Winlink', aprs: 'APRS', rtty: 'RTTY', sstv: 'SSTV' };
 export const BANDS = { pmr: '446 MHz', mesh: '868 MHz', cb: '27 MHz, 11 Meter', vhf: '145 MHz', uhf: '433 MHz', vhfuhf: 'UKW', m80: '80-Meter-Band', hf: 'Kurzwelle', sat: 'QO-100, 2,4 und 10 GHz' };
-const number = (n) => String(n).replace('.', ',');
+const number = (n) => String(n).replace('.', LANG === 'de' ? ',' : '.');
 /** 340 m, 3,4 km, rund 230 km */
 export const far = (m) => (m < 1000 ? `${Math.max(10, Math.round(m / 10) * 10)} m` : m < 20000 ? `${number((m / 1000).toFixed(1))} km` : `rund ${Math.round(m / 1e4) * 10} km`);
 const signal = (q) => (q < 0.45 ? 'schwach' : q < 0.7 ? 'brauchbar' : 'gut'); // the same limits as on the radio

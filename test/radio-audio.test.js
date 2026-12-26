@@ -14,7 +14,7 @@ function useAll(audio) {
   audio.step('snow');
   audio.step('asphalt');
   audio.squelch();
-  audio.setMuted(true);
+  audio.setVolume(0, 0);
 }
 
 // Accepts every call and property a Web Audio graph needs, and counts created nodes.

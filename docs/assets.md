@@ -93,6 +93,8 @@ The list in the program is `VOICES` in `tools/voice/generate.py`; the source of 
 
 Gerti, Frau Moser, Mitzi, Frau Sommer, Herr Wallner, Frau Kern, Herr Lackner, a woman in the street, a man on PMR and the stations in Seewalden and Hamburg speak with Qwen3-TTS (Alibaba, Apache 2.0, `Qwen3-TTS-12Hz-0.6B-Base`), since the library voices had a foreign accent in German. Their voices belong to nobody: `tools/voice/design.py` invented them from the descriptions in `tools/voice/voices.json` (`Qwen3-TTS-12Hz-1.7B-VoiceDesign`).
 
+In English everybody speaks with Qwen3-TTS. Those voices were invented too (`Qwen3-TTS-12Hz-1.7B-VoiceDesign`), from the descriptions in `tools/voice/voices-en.json`; made with `tools/voice/english.py`, files in `public/voice/en/`.
+
 Compared and not used: Piper `thorsten-high` and `kerstin-medium` (CC0, clearly more misheard words).
 
 ## Music and far sounds

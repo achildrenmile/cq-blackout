@@ -8,7 +8,7 @@
 
 <h2 align="center"><a href="https://cqblackout.oeradio.at">▶ Play now: cqblackout.oeradio.at</a></h2>
 
-<p align="center">Free. In the browser, on PC and phone. No account, nothing to install. In German.</p>
+<p align="center">Free. In the browser, on PC and phone. No account, nothing to install. In German and English.</p>
 
 ---
 
@@ -175,7 +175,7 @@ A red `test` means nothing was uploaded. A red `deploy` means the upload or the 
 
 The Cloudflare token is a secret of the GitHub environment `production`, which only `main` may use. Pull requests never see it.
 
-**Status: beta.** Day 1 is playable from start to end, in German. An English version comes as the first update, the days after day 1 are still to be built.
+**Status: beta.** Day 1 is playable from start to end, in German and English. The days after day 1 are still to be built.
 
 What we do not know yet: how it runs on a real phone, on an iPhone, in Safari and in Firefox. So far it has only been played in Chromium, the phone as an emulation on a PC. If you try one of them, tell us, good or bad.
 

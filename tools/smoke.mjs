@@ -1,4 +1,4 @@
-// Opens the built site in a real browser, on a PC and on a phone screen, starts a game and answers Gerti with the talk key.
+// Opens the built site in a real browser, on a PC and on a phone screen, in both languages, starts a game and answers Gerti with the talk key.
 //   npm install --no-save playwright-core && node tools/smoke.mjs <build dir>
 // Uses the installed Chrome or Chromium; set CHROME=/path/to/chrome if it is not found.
 import fs from 'node:fs';
@@ -33,7 +33,9 @@ async function hold(page, button, touch) {
   return () => cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 
-const visit = async ([name, screen]) => {
+const languages = { de: ['Neues Spiel', 'Spiel starten', 'Überspringen', 'Funkbrücke', 'Gerti antworten', 'Auf Sendung', 'Da ist wer!', ''], en: ['New game', 'Start game', 'Skip', 'Radio Bridge', 'answer Gerti', 'On the air', 'There is somebody!', 'en.html'] };
+const visit = async ([name, screen, lang]) => {
+  const [fresh, start, skip, word, answer, onAir, heard, file] = languages[lang];
   const bad = (m) => errors.push(`${name}: ${m}`), t0 = Date.now();
   const ctx = await browser.newContext(screen), page = await ctx.newPage();
   page.on('pageerror', (e) => bad(`script error: ${e.message}`));
@@ -41,33 +43,34 @@ const visit = async ([name, screen]) => {
   await ctx.route((u) => u.origin !== base && u.protocol.startsWith('http'), (r) => { bad(`asks another server: ${r.request().url()}`); return r.abort(); });
   const press = (text) => page.locator('.cq-ui button:visible', { hasText: text }).first()[screen.hasTouch ? 'tap' : 'click']({ timeout: 60000 });
   try {
-    await page.goto(`${base}/?test&q=low`, { timeout: 60000 });
+    await page.goto(`${base}/?test&q=low&lang=${lang}`, { timeout: 60000 });
     await page.waitForFunction(() => window.__cq?.ready, null, { timeout: 60000 });
     console.log(`${name}: title after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    if (path.basename(new URL(page.url()).pathname) !== file) bad(`wrong page: ${page.url()}`);
     const build = await page.locator('.cq-ui .build').textContent();
-    if (!/^Beta \d+\.\d+ · (\d\d\.\d\d\.\d{4} · [0-9a-f]{7}|lokal)$/.test(build)) bad(`no build version on the title: ${build}`);
-    await press('Neues Spiel');
-    await press('Spiel starten');
-    await press('Überspringen'); // the opening
+    if (!{ de: /^Version \d+\.\d+\.\d+ Beta · (\d\d\.\d\d\.\d{4} · [0-9a-f]{7}|lokal)$/, en: /^Version \d+\.\d+\.\d+ Beta · (\d{1,2} [A-Z][a-z]{2} \d{4} · [0-9a-f]{7}|local)$/ }[lang].test(build)) bad(`no build version on the title: ${build}`);
+    await press(fresh);
+    await press(start);
+    await press(skip); // the opening
     const says = (words) => page.waitForFunction((w) => { const a = document.querySelector('.cq-ui .aside'); return a && !a.hidden && a.textContent.includes(w) && a.textContent; }, words, { timeout: patience, polling: 100 }).then((h) => h.jsonValue());
-    const line = await says('Funkbrücke'); // Gerti calls into the dark, again and again
+    const line = await says(word); // Gerti calls into the dark, again and again
     if (!line.startsWith('Gerti')) bad(`somebody else calls first: ${line}`);
     if ((await page.screenshot({ timeout: 60000, path: process.env.SHOTS && path.join(process.env.SHOTS, `${name}.png`) })).length < 20000) bad('the picture stays blank');
     console.log(`${name}: Gerti calls after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
     const talk = page.locator('.cq-ui button.ptt');
     await talk.waitFor({ timeout: patience });
-    await page.waitForFunction(() => document.querySelector('.cq-ui .ptt').textContent.includes('Gerti antworten'), null, { timeout: patience, polling: 100 });
+    await page.waitForFunction((w) => document.querySelector('.cq-ui .ptt').textContent.includes(w), answer, { timeout: patience, polling: 100 });
     if (await page.evaluate(() => window.__cq.story.state) !== 'intro') bad('the story goes on before anybody has answered');
     const letGo = await hold(page, talk, screen.hasTouch);
-    try { await page.waitForFunction(() => document.querySelector('.cq-ui .ptt').textContent.includes('Auf Sendung'), null, { timeout: patience, polling: 50 }); } finally { await letGo(); }
-    await says('Da ist wer!');
+    try { await page.waitForFunction((w) => document.querySelector('.cq-ui .ptt').textContent.includes(w), onAir, { timeout: patience, polling: 50 }); } finally { await letGo(); }
+    await says(heard);
     const state = await page.evaluate(() => window.__cq.story.state);
     if (state !== 'request') bad(`Gerti has answered, but the story is at: ${state}`);
     console.log(`${name}: Gerti has heard the player after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   } catch (e) { bad(e.message.split('\n').slice(0, 3).join(' ')); }
   await ctx.close();
 };
-if (process.env.CI) for (const s of Object.entries(screens)) await visit(s); else await Promise.all(Object.entries(screens).map(visit));
+for (const lang of Object.keys(languages)) { const all = Object.entries(screens).map(([n, s]) => [`${n}-${lang}`, s, lang]); if (process.env.CI) for (const s of all) await visit(s); else await Promise.all(all.map(visit)); }
 await browser.close(); server.close();
 if (errors.length) { console.error(errors.map((e) => `FAIL ${e}`).join('\n')); process.exit(1); }
-console.log('ok, the game starts on PC and phone and Gerti hears the player');
+console.log('ok, the game starts on PC and phone in both languages and Gerti hears the player');

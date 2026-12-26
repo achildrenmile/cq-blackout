@@ -1,5 +1,6 @@
 // Which sentences are spoken, by whom, and in which file. Used by the game, by tools/voice and by the test.
 
+import { LANG } from '../core/lang.js';
 import { CHOICES, OTHER_FIRST, VARIANTS } from '../story/day1-content.js';
 import { SWAPS } from '../story/seasons.js';
 import { spoken } from '../story/moments.js';
@@ -11,7 +12,7 @@ export const GENDER = { wallner: 'm', kern: 'f', sommer: 'f', lackner: 'm', gert
 export const PITCH = { f: [170, 320], m: [70, 165] }; // Hz, median
 const BY_NAME = [['Moser', 'moser'], ['Jakob', 'jakob'], ['Petek', 'petek'], ['Wallner', 'wallner'], ['Kern', 'kern'], ['Sommer', 'sommer'], ['Lackner', 'lackner']];
 const KNOWN_AIR = { seewalden: 1, hochau: 1 }; // the player can meet them at the station too
-/** Written, but not yet recorded: the game shows these sentences and stays silent. Take an id out as soon as its file is there; the test watches both. */
+/** Written, but not yet recorded: the game shows these sentences and stays silent. Take an id out as soon as its file is there; the test watches both. German only: the English recordings are made all at once. */
 export const PENDING = [];
 
 /** -> [{ id, text, voice, radio }], file: voice/<id>.mp3 */
@@ -56,7 +57,7 @@ export function voiceLines({ DIALOGS, REQUESTS, FIELDS, TALK = {}, DOORS = [], O
   // The same case with other numbers, and an evening that begins with somebody else (story/draw.js).
   const more = (id, l, text) => { if (!list.some((e) => e.text === text && e.voice === l.voice && e.radio === l.radio)) list.push({ ...l, id, text }); };
   for (const l of [...list]) { for (const all of Object.values(VARIANTS)) all.forEach((v, i) => { if (Object.hasOwn(v.swap, l.text)) more(`${l.id}-v${i + 1}`, l, v.swap[l.text]); }); if (Object.hasOwn(OTHER_FIRST, l.text)) more(`${l.id}-other`, l, OTHER_FIRST[l.text]); }
-  for (const l of list) if (PENDING.includes(l.id)) l.pending = true;
+  if (LANG === 'de') for (const l of list) if (PENDING.includes(l.id)) l.pending = true;
   for (const l of list) { const say = phonetic(l.text); if (say !== l.text) l.say = say; } // callsigns are spelled
   return list;
 }

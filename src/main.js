@@ -46,6 +46,7 @@ import { createDay1 } from './story/day1.js';
 import { draw as drawCases, versions } from './story/draw.js';
 import { CONTACTS } from './story/station.js';
 import { createMusic } from './audio/music.js';
+import { volumesOf } from './audio/volume.js';
 import { createIncidents } from './story/incidents.js';
 import { createOutage } from './story/outage.js';
 import { createAsides } from './story/asides.js';
@@ -65,7 +66,7 @@ const store = { // private mode or blocked storage must not break the game
   set(k, v) { try { localStorage.setItem('cq-' + k, JSON.stringify(v)); } catch { /* not saved */ } },
   drop(k) { try { localStorage.removeItem('cq-' + k); } catch { /* nothing to do */ } },
 };
-const prefs = store.get('settings') ?? {};
+const prefs = store.get('settings') ?? {}, loud = volumesOf(prefs);
 if (!params.has('q') && LEVELS[prefs.quality]) params.set('q', prefs.quality);
 setClimate(params.get('season') ?? prefs.season, params.get('weather') ?? prefs.weather);
 const LINES = voiceLines({ ...day1, TALK, DOORS, CONTACTS }); // all sentences, before the ones for the season are picked
@@ -78,26 +79,26 @@ const keep = { // for the card at the end; a typed name stays in this browser
   logbook: () => logbook?.rows ?? [], collection: () => progress.collection(), evening: (summary) => ({ rows: [...(logbook?.rows ?? [])], summary, season: SEASONS[climate.season], from: clockText(climate.start), weather: weatherNow(), places: Object.values(PLACES) }),
   name: { invented: (who) => (who === 'ham' ? CALLS.player : day1.NAMES.player), get: () => store.get('name'), set: (text) => (text ? store.set('name', text) : store.drop('name')) },
 };
-const ui = createUI(bus, { ...keep, next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), linked: () => linked(), quality: quality.name, muted: !!prefs.muted, music: prefs.music !== false, minimap: prefs.minimap !== false, hints: prefs.hints !== false, learned: store.get('hints') ?? {}, saveLearned: (l) => store.set('hints', l), season: climate.season, weather: climate.weather, operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: !!saved?.story });
+const ui = createUI(bus, { ...keep, next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), linked: () => linked(), quality: quality.name, ...loud, minimap: prefs.minimap !== false, hints: prefs.hints !== false, learned: store.get('hints') ?? {}, saveLearned: (l) => store.set('hints', l), season: climate.season, weather: climate.weather, operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: !!saved?.story });
 bus.on('settings', (s) => { operator = operatorOf(s.operator); store.set('settings', s); }); // from the start: the menu works while the city loads
 ui.setLoading(0);
 
 const mark = (n) => performance.mark(n), test = params.has('test');
 const breathe = () => new Promise((go) => setTimeout(go)); // lets the menu react between two pieces of work
-const audio = createAudio({ onState: () => soundWaits() }), music = createMusic(bus, audio); audio.setMuted(!!prefs.muted); music.set(prefs.music !== false);
+const audio = createAudio({ onState: () => soundWaits() }), music = createMusic(bus, audio); audio.setVolume(loud.volume, loud.musicVolume); music.set(loud.musicVolume > 0);
 let playing = false, opening = null, save = () => {};
 const wakeUp = () => { audio.unlock(); if (!playing && !opening?.active) music.bed('dark', 0.34, 1.5); };
 let sayWaits = 0; const waits = () => audio.waiting && !audio.muted, soundWaits = () => { clearTimeout(sayWaits); if (waits()) sayWaits = setTimeout(() => ui.soundWaits(waits()), 700); else ui.soundWaits(false); }; // often it comes by itself
 bus.on('ui:awake', wakeUp); // the first touch on the title: browsers allow sound from here on
 bus.on('settings', (s) => {
-  audio.setMuted(s.muted); music.set(s.music !== false); soundWaits();
+  audio.setVolume(s.volume, s.musicVolume); music.set(s.musicVolume > 0); soundWaits();
   if (s.quality !== quality.name || s.season !== climate.season || s.weather !== climate.weather) { save(); for (const k of ['q', 'season', 'weather', 'operator']) params.delete(k); location.href = location.pathname + (params.size ? '?' + params : ''); }
 });
 async function boot() {
   startCrew(quality.name); preloadPeople(quality.name); // ground, town and rooms, files and clothes of the people: all in workers
   loadLook(quality); lookReady('twigs').then(() => createFoliage(quality.name === 'low')); // painting the trees takes a worker longest of all, so it begins first
   await new Promise((go) => { requestAnimationFrame(() => setTimeout(go)); setTimeout(go, 120); }); // the menu is on the screen first
-  if (!prefs.muted) { audio.unlock(); soundWaits(); } // where the browser allows it the title sounds by itself, elsewhere it waits for the first touch
+  if (loud.volume) { audio.unlock(); soundWaits(); } // where the browser allows it the title sounds by itself, elsewhere it waits for the first touch
   const canvas = document.getElementById('view');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   useHdr(quality.name !== 'low'); const post = createPost(renderer, quality);
@@ -112,7 +113,7 @@ async function boot() {
   const weather = createWeather({ onChange: (e) => bus.emit('weather', e) }), sky = createSky(ctx), terrain = await loadTerrain(ctx); ctx.heightAt = terrain.heightAt; ui.setLoading(0.15); await breathe();
   mark('terrain');
   const rooms = prepareInterior(quality.name), city = await loadCity(ctx, terrain); await rooms; ui.setLoading(0.35); await breathe();
-  mark('city'); if (!prefs.muted && prefs.music !== false) wakeUp(); // the music of the title, once the town has been loaded: ready for the first touch
+  mark('city'); if (loud.volume && loud.musicVolume) wakeUp(); // the music of the title, once the town has been loaded: ready for the first touch
   const site = createSite(ctx, terrain, city); await breathe();
   const scenery = await createScene(ctx, { terrain, city, site }); ui.setLoading(0.5);
   mark('scene'); const tunes = music.preload(); // the world's files are here: now the music, so that an early start does not begin silent
@@ -191,7 +192,7 @@ async function boot() {
     audio.unlock(); playing = true; reset(); const s = resume && store.get('save');
     scenery.life.resume(s?.taken); if (climate.weather === LIVE && s?.weather) weather.settle(s.weather); if (s?.player) player.place(s.player.x, s.player.z, s.player.yaw); else begin();
     music.reset();
-    if (s && story.restore(s.story)) { logbook.restore(s.logbook, s.story); station.restore(s.story.contacts ?? []); moments.restore(s.moments); return; }
+    if (s && story.restore(s.story)) { logbook.restore(s.logbook, s.story, story.nameFor); station.restore(s.story.contacts ?? []); moments.restore(s.moments); return; }
     playing = false; opening.start().then((seen) => { playing = true; begin(); story.start({ knows: seen }); });
   });
   bus.on('ui:skip', () => { opening.skip(); closing.skip(); });

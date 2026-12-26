@@ -2,9 +2,18 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<script>
+{ // Every language has its own page. ?lang= wins, then what was chosen here before, then the language of the browser. Runs first, so that nothing is loaded twice.
+const here = 'de'; let want = new URLSearchParams(location.search).get('lang'); const known = ['de', 'en'];
+if (!known.includes(want)) { try { want = localStorage.getItem('cq-lang'); } catch { /* private window */ } }
+if (!known.includes(want)) want = location.pathname.endsWith('/') || /index(\.html)?$/.test(location.pathname) ? /^de\b/i.test(navigator.language) ? 'de' : 'en' : here; // who opens the page of one language gets it
+if (want !== here) { location.replace((want === 'de' ? './' : `${want}.html`) + location.search + location.hash); document.write('<plaintext style="display:none">'); } // the rest of this page is not run any more
+}
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1118">
 <title>CQ Blackout</title>
+<link vite-ignore rel="alternate" hreflang="de" href="./?lang=de"><link vite-ignore rel="alternate" hreflang="en" href="./en.html?lang=en"><link vite-ignore rel="alternate" hreflang="x-default" href="./">
 <link rel="manifest" href="/data/app.json"><link rel="icon" type="image/png" href="/data/icon_192.png"><link rel="apple-touch-icon" href="/data/icon_192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CQ Blackout"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Auenbruck ohne Strom, ohne Handy, ohne Internet. Ein 3D-Funkabenteuer im Browser.">
