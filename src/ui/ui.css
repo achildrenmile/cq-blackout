@@ -385,7 +385,7 @@
   .cq-ui .onward { min-height: 52px; background: #2a3236f2; }
   .cq-ui .radio-text[data-from=me], .cq-ui .radio-text[data-from=them] { padding: 3px 9px; max-width: 100%; }
   .cq-ui .radio header :is(.dev, .dev-icon) { display: none; } .cq-ui .dev-line { display: block; font-size: 13px; line-height: 16px; margin: 0 0 2px; color: var(--dev); }
-  .cq-ui .modes .group p { margin-bottom: 4px; line-height: 14px; } .cq-ui .modes button { min-height: 44px; padding: 3px 2px; line-height: 1.15; } .cq-ui .radio-text { font-size: 15px; line-height: 1.3; } .cq-ui .messages button { min-height: 44px; padding: 5px 12px; } .cq-ui .radio .display { padding: 7px 11px; } .cq-ui .meter { line-height: 16px; }
+  .cq-ui .modes .group p { margin-bottom: 4px; line-height: 14px; } .cq-ui .modes button { min-height: 44px; padding: 3px 2px; line-height: 1.15; } .cq-ui .radio-text { font-size: 15px; line-height: 1.3; } .cq-ui .messages button { min-height: 40px; padding: 4px 12px; } .cq-ui .messages span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cq-ui .radio .display { padding: 7px 11px; } .cq-ui .meter { line-height: 16px; }
   .cq-ui .bars { gap: 2px; height: 14px; } .cq-ui .bars i { width: 5px; }
   .cq-ui .radio-text { min-height: 0; margin-top: 4px; }
   .cq-ui .ptt { min-height: 50px !important; }
