@@ -6,6 +6,9 @@ export default {
   'src/core/lang.js': {
     'de': 'en',
   },
+  'src/people/looks.js': {
+    'FUNK': 'FUNK', // on a jacket, see world.js
+  },
   'src/story/day1-content.js': {
     'Wer': 'Who',
     'Was': 'What',

@@ -2,11 +2,12 @@
 // German text: English text. How it works: docs/architecture.md, "Two languages".
 export default {
   // src/people/looks.js
-  'HELFER': 'HELPER',
+  // Words on clothes and vehicles stay as they are in Austria, like the street names: some are part of the pictures in public/models.
+  'HELFER': 'HELFER',
   'FUNK': 'RADIO',
   // src/people/vehicle-models.js
-  'RETTUNG': 'AMBULANCE',
-  'FEUERWEHR': 'FIRE',
+  'RETTUNG': 'RETTUNG',
+  'FEUERWEHR': 'FEUERWEHR',
   // src/people/vehicles.js
   'Der Wagen will vorbei. Geh einen Schritt zur Seite.': 'The vehicle needs to get past. Take a step to the side.',
   // src/world/devices.js
