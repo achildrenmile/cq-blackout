@@ -384,9 +384,10 @@ export function createAudio(opts = {}) {
 
     /**
      * Speaks one line and stops the previous one. data: ArrayBuffer (or a promise of it) of an audio file.
+     * quality below 0.9: a weak signal, the voice tears off again and again.
      * -> Promise<boolean>, true when the line was heard to its end. Never rejects: no file, no voice.
      */
-    async say(data, { radio = false, door = false } = {}) {
+    async say(data, { radio = false, door = false, quality = 1 } = {}) {
       this.hush();
       const id = speechId;
       let buffer;
@@ -405,9 +406,10 @@ export function createAudio(opts = {}) {
       const source = ctx.createBufferSource();
       source.buffer = buffer;
       source.connect(level);
+      if (radio && quality < 0.9) for (let at = 0; at < buffer.duration + 0.2; at += 0.16) level.gain.setTargetAtTime(Math.random() < (1 - quality) * 0.8 ? 0.04 : 0.45 + 0.5 * quality, t + at, 0.012);
       glide(out.bed.gain, 0.22, 0.08);
       glide(out.score.gain, 0.4, 0.25);
-      if (radio) { click(t, true); glide(out.carrier.gain, 0.006, 0.01); }
+      if (radio) { click(t, true); glide(out.carrier.gain, 0.006 + 0.03 * (1 - quality), 0.01); }
       return new Promise((done) => {
         speech = { source, level, radio, done };
         source.onended = () => endSpeech(true);
@@ -521,12 +523,19 @@ export function createAudio(opts = {}) {
     /** A branch dragged over the ground. */
     rustle() { if (!running()) return; for (let i = 0; i < 6; i++) burst(ctx.currentTime + i * 0.2 + rand(0, 0.06), { type: 'highpass', frequency: rand(1500, 2800), Q: 0.5, level: 0.14, attack: 0.05, decay: 0.2 }); },
 
-    /** The node goes up: three legs snap open, the mast slides out and locks. */
-    mast() {
+    /** Work on the node. 'stand': three legs snap open; 'mast': the tube slides, called again and again while it goes up; 'lock': it catches; 'on': the switch; 'creak': the wind bends it. */
+    node(what, k = 0) {
       if (!running()) return; const t = ctx.currentTime, clack = (at, f, l) => { burst(t + at, { frequency: f, Q: 5, level: l, attack: 0.001, decay: 0.05 }); burst(t + at, { type: 'lowpass', frequency: 300, Q: 1, level: l * 0.6, attack: 0.002, decay: 0.07 }); };
-      for (const [at, f, l] of [[0.25, 1900, 0.4], [0.5, 2200, 0.35], [0.78, 1700, 0.45], [2.62, 1300, 0.6], [2.7, 2500, 0.3]]) clack(at, f, l);
-      for (let i = 0; i < 9; i++) burst(t + 0.95 + i * 0.18, { frequency: 900 + i * 130, Q: 3, level: 0.07, attack: 0.05, decay: 0.16 });
+      if (what === 'stand') clack(0, 1700 + 500 * k, 0.42); else if (what === 'mast') burst(t, { frequency: 850 + 1200 * k, Q: 3, level: 0.09, attack: 0.05, decay: 0.16 });
+      else if (what === 'lock') { clack(0, 1300, 0.6); clack(0.08, 2500, 0.3); } else if (what === 'on') { clack(0, 3000, 0.25); tone(t + 0.12, 660, 0.09, { level: 0.1 }); tone(t + 0.3, 660, 0.09, { level: 0.1 }); }
+      else if (what === 'creak') { burst(t, { frequency: rand(260, 420), Q: 14, level: 0.5, attack: 0.05, decay: 0.22 }); burst(t + 0.05, { type: 'lowpass', frequency: 160, Q: 1, level: 0.35, attack: 0.03, decay: 0.2 }); }
     },
+    /** The search for a good place: short ticks, higher the better it is. */
+    tick(quality) { if (running()) tone(ctx.currentTime, 420 + 700 * clamp01(quality), 0.028, { level: 0.05 + 0.04 * clamp01(quality) }); },
+    /** One heartbeat, two dull beats. level 0..1 */
+    heart(level) { if (!running()) return; const t = ctx.currentTime, l = clamp01(level); for (const [at, f, v] of [[0, 62, 1], [0.17, 52, 0.7]]) { const g = envelope(t + at, 0.5 * l * v, 0.012, 0.16, out.master), o = ctx.createOscillator(); o.frequency.setValueAtTime(f * 1.5, t + at); o.frequency.exponentialRampToValueAtTime(f, t + at + 0.08); o.connect(g); o.start(t + at); o.stop(t + at + 0.22); freeAfter(o, g); } },
+    /** A squall runs over the hill. */
+    gust(seconds = 3) { if (!running()) return; const t = ctx.currentTime; for (const [type, f, l] of [['lowpass', 420, 0.9], ['bandpass', 900, 0.4]]) { const g = gain(0, out.master); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(l, t + 0.5); g.gain.setValueAtTime(l, t + Math.max(0.6, seconds - 1.5)); g.gain.linearRampToValueAtTime(0, t + seconds); const w = filter(type, f, 1.1, g), s = ctx.createBufferSource(); s.buffer = out.white; s.loop = true; s.connect(w); s.start(t); s.stop(t + seconds + 0.1); freeAfter(s, w, g); } },
 
     /** Knuckles on a wooden front door. */
     knock() {

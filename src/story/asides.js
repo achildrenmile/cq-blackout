@@ -1,7 +1,9 @@
 // Sentences that are spoken while the player goes on: no window, no key. One after the other, never over a dialog or another voice.
 // `aside:say` puts lines on the list, `aside` tells the UI what to show (text null: nothing).
 
-/** say(text) -> Promise, true when the recording was heard to its end; speaking(), blocked(), state() of the game. */
+// A line can carry: states (only then), keep (said again after a dialog), quiet (only read), signal (true: Gerti, or the id of a caller: her bars and noise), noise (0..1, a signal that does not change),
+// full and q (the text on screen has gaps, the recording is the whole sentence with gaps of its own), tone (a text comes in).
+/** say(text, quality) -> Promise, true when the recording was heard to its end; speaking(), blocked(), state() of the game. */
 export function createAsides({ bus, say, speaking = () => false, blocked = () => false, state = () => null }) {
   let list = [], cur = null, gap = 0;
   const hide = () => { if (cur) { cur = null; bus.emit('aside', { text: null }); } };
@@ -10,8 +12,8 @@ export function createAsides({ bus, say, speaking = () => false, blocked = () =>
   function clear() { list = []; hide(); }
   function begin(l) {
     const mine = { l, t: 0, heard: null, least: 1.4 + l.text.length * 0.055 }; cur = mine; // time to read it when there is no sound
-    bus.emit('aside', { speaker: l.speaker, text: l.text, signal: !!l.signal });
-    if (l.quiet) mine.heard = false; else say(l.text).then((ok) => { mine.heard = !!ok; }, () => { mine.heard = false; });
+    bus.emit('aside', { speaker: l.speaker, text: l.text, signal: !!l.signal, tone: l.tone });
+    if (l.quiet) mine.heard = false; else say(l.full ?? l.text, l.q).then((ok) => { mine.heard = !!ok; }, () => { mine.heard = false; });
   }
   bus.on('aside:say', ({ lines }) => add(lines));
   for (const type of ['log:reset', 'ui:restart', 'ui:start', 'end']) bus.on(type, clear);

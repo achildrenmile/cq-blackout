@@ -45,14 +45,20 @@ export function createUI(bus, options = {}) {
   const tools = h('nav', { class: 'tools', 'aria-label': 'Werkzeuge' }, radioTool,
     tool('log', 'Funktagebuch', 'L', () => toggle('log')), tool('map', 'Karte', 'M', () => toggle('map')), tool('menu', 'Menü', 'Esc', () => setPause(true)));
   const promptText = h('span');
-  const prompt = h('p', { class: 'prompt', hidden: true }, h('kbd', {}, 'E'), promptText);
+  const promptHold = h('small', { hidden: true }, 'halten'), prompt = h('p', { class: 'prompt', hidden: true }, h('i', { class: 'fill', 'aria-hidden': 'true' }), h('kbd', {}, 'E'), promptText, promptHold);
+  // Looking for a good place, or for somebody in the noise: ten bars that grow while the player moves.
+  const seekName = h('b'), seekText = h('p'), seekBars = Array.from({ length: 10 }, () => h('i')), seek = h('div', { class: 'seek', hidden: true }, h('header', {}, seekName, h('span', { class: 'bars', 'aria-hidden': 'true' }, seekBars)), seekText);
+  const strain = h('i', { class: 'strain', hidden: true, 'aria-hidden': 'true' });
   // What somebody says while the player walks on; stays as long as the voice speaks. Bars: how well Gerti is heard.
   const asideName = h('span'), asideText = h('span'), heard = h('i', { class: 'heard', 'aria-hidden': 'true' }, ...Array.from({ length: 5 }, () => h('i'))), aside = h('p', { class: 'toast aside', hidden: true }, h('small', {}, asideName, heard), asideText);
   const toasts = h('div', { class: 'toasts', role: 'status' }, aside);
   const knob = h('i');
   const stick = h('div', { class: 'stick', 'aria-hidden': 'true' }, knob);
   const actionBtn = h('button', { class: 'action', type: 'button', 'aria-label': 'Aktion' }, h('span', {}, 'Aktion'));
-  actionBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); bus.emit('input:action'); });
+  let acting = false; const act = (down) => { if (down) { acting = true; bus.emit('input:action'); } else if (acting) { acting = false; bus.emit('input:release'); } }; // some actions want to be held
+  actionBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); try { actionBtn.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } act(true); });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) actionBtn.addEventListener(t, () => act(false));
+  actionBtn.addEventListener('contextmenu', (e) => e.preventDefault());
   actionBtn.addEventListener('click', (e) => { if (e.detail === 0) bus.emit('input:action'); });
   const layer = h('div', { class: 'look-layer' });
   const minimap = createMinimap({ open: () => toggle('map'), path: options.path });
@@ -68,7 +74,7 @@ export function createUI(bus, options = {}) {
   const bars = Array.from({ length: 10 }, () => h('i'));
   const meterText = h('span', { class: 'meter-text' });
   const meter = h('div', { class: 'meter' }, h('span', { class: 'bars', 'aria-hidden': 'true' }, bars), meterText);
-  const radioText = h('p', { class: 'radio-text', 'aria-live': 'polite' });
+  const radioText = h('p', { class: 'radio-text', 'aria-live': 'polite' }), earsBox = h('div', { class: 'ears', hidden: true });
   const messages = h('div', { class: 'messages', role: 'radiogroup', 'aria-label': 'Meldung wählen' });
   const readback = h('div', { class: 'readback' });
   const pttLabel = h('span');
@@ -77,15 +83,18 @@ export function createUI(bus, options = {}) {
   const radio = h('section', { class: 'radio', 'aria-label': 'Funkgerät', hidden: true },
     h('i', { class: 'antenna', 'aria-hidden': 'true' }),
     h('header', {}, devIcon, h('div', { class: 'dev' }, devName, devNote), h('button', { type: 'button', class: 'onward', title: 'Funkgerät einstecken und weitergehen', onclick: (e) => { e.currentTarget.blur(); toggleRadio(false); } }, 'Weitergehen', h('kbd', {}, 'R'))),
-    h('div', { class: 'radio-body' }, h('div', { class: 'display' }, devLine, meter, radioText), modes, messages, readback), ptt, now);
+    h('div', { class: 'radio-body' }, h('div', { class: 'display' }, devLine, meter, earsBox, radioText), modes, messages, readback), ptt, now);
   const hint = h('p', { class: 'hint', role: 'status', hidden: true });
   const hud = h('div', { class: 'hud' }, layer, marker, h('i', { class: 'dot', 'aria-hidden': 'true' }), objective,
-    h('div', { class: 'status' }, h('div', { class: 'plate gauges' }, clock, temp, battery), tools), minimap.el, stick, actionBtn, prompt, radio, hint);
+    h('div', { class: 'status' }, h('div', { class: 'plate gauges' }, clock, temp, battery), tools), minimap.el, stick, actionBtn, prompt, seek, radio, hint);
 
   let chosen = null;
   let held = null; // running press of the talk key
   const canSend = () => { const r = st.radio; return !!r && !r.busy && ['idle', 'message'].includes(r.phase ?? 'idle') && (r.messages ?? [{ status: 'ready' }]).some((m) => m.status === 'ready'); };
-  const send = () => bus.emit('radio:send', { messageId: chosen ?? st.radio?.current ?? null });
+  /** Nothing to send, but the key is alive: somebody may be listening. */
+  const canCall = () => { const r = st.radio; return !!r && !r.busy && !!r.callable; };
+  const send = () => (canCall() && (st.radio.callFirst || !canSend()) ? bus.emit('radio:call', {}) : sendMessage());
+  const sendMessage = () => bus.emit('radio:send', { messageId: chosen ?? st.radio?.current ?? null });
   function press(down) {
     if (!down) {
       if (!held) return;
@@ -98,7 +107,7 @@ export function createUI(bus, options = {}) {
       return;
     }
     if (held || !st.radioOpen || blocked()) return;
-    if (!canSend()) { if (!st.radio?.busy) fumbled(); return; }
+    if (!canSend() && !canCall()) { if (!st.radio?.busy) fumbled(); return; }
     if (st.radio.mode === 'mesh') { send(); return; }
     ptt.classList.add('down');
     held = { sent: false, timer: setTimeout(() => { if (held) { held.sent = true; send(); } }, HOLD_MS) };
@@ -106,7 +115,7 @@ export function createUI(bus, options = {}) {
   }
   ptt.addEventListener('pointerdown', (e) => { e.preventDefault(); if (e.button) return; press(true); });
   ptt.addEventListener('contextmenu', (e) => e.preventDefault());
-  ptt.addEventListener('click', (e) => { if (e.detail === 0 && canSend()) send(); }); // keyboard and screen reader
+  ptt.addEventListener('click', (e) => { if (e.detail === 0 && (canSend() || canCall())) send(); }); // keyboard and screen reader
   const lift = () => press(false);
   window.addEventListener('pointerup', lift);
   window.addEventListener('pointercancel', lift);
@@ -129,7 +138,7 @@ export function createUI(bus, options = {}) {
     const q = Math.max(0, Math.min(1, r.quality ?? 0));
     const lit = Math.round(q * 10);
     bars.forEach((b, i) => b.classList.toggle('on', i < lit));
-    meterText.textContent = q < 0.2 ? 'kein Weg zur Leitstelle' : q < 0.45 ? 'schwach' : q < 0.7 ? 'brauchbar' : 'gut';
+    meterText.textContent = q < 0.2 ? 'kein Weg zur Leitstelle' : `Leitstelle: ${q < 0.45 ? 'schwach' : q < 0.7 ? 'brauchbar' : 'gut'}`;
     radioText.textContent = r.text || 'Bereit.'; radioText.dataset.from = r.mode !== 'mesh' || !r.text ? '' : /^Leitstelle:/.test(r.text) ? 'them' : /^(An Leitstelle|Du )/.test(r.text) ? 'me' : '';
     radio.classList.toggle('busy', !!r.busy);
 
@@ -155,9 +164,10 @@ export function createUI(bus, options = {}) {
           h('button', { type: 'button', disabled: !!r.busy, onclick: () => bus.emit('radio:readback', { ok: true }) }, 'Stimmt alles ', h('kbd', {}, 'J'))));
     }
     const mesh = r.mode === 'mesh';
-    const ok = canSend();
-    ptt.setAttribute('aria-disabled', String(!ok));
-    pttLabel.textContent = r.busy ? (mesh ? 'Wird gesendet …' : 'Auf Sendung …') : !ok ? 'Keine Meldung bereit'
+    const ok = canSend(), call = canCall();
+    earsBox.hidden = !r.ears?.length; earsBox.replaceChildren(...(r.ears ?? []).map((e) => h('span', { class: e.quality < 0.1 ? 'gone' : undefined }, e.name, h('i', { class: 'heard', 'aria-hidden': 'true' }, Array.from({ length: 5 }, (_, i) => h('i', { class: i < Math.round(e.quality * 5) ? 'on' : undefined }))), h('em', {}, e.quality < 0.1 ? 'nicht zu hören' : e.quality < 0.45 ? 'schwach' : 'gut'))));
+    ptt.setAttribute('aria-disabled', String(!ok && !call));
+    pttLabel.textContent = r.busy ? (r.listening ? (mesh ? 'Warten …' : 'Horchen …') : mesh ? 'Wird gesendet …' : 'Auf Sendung …') : call && (r.callFirst || !ok) ? { pmr: 'Halten: Gerti rufen', cb: 'Halten: in den Kanal rufen', mesh: 'An alle: Ist da wer?' }[r.mode] ?? 'Halten: Leitstelle rufen' : !ok ? 'Keine Meldung bereit'
       : r.phase === 'message' ? (mesh ? 'Meldung senden' : 'Halten: Meldung durchgeben') : mesh ? 'Text an die Leitstelle' : 'Halten: Leitstelle rufen';
     showNow();
     radioTool.classList.toggle('badge', open.length > 0 && !st.radioOpen);
@@ -280,7 +290,7 @@ export function createUI(bus, options = {}) {
   const cinema = h('div', { class: 'cinema', hidden: true }, h('i', { class: 'blackness' }), caption, bigTitle, holdText, btn([ 'Überspringen ', h('kbd', {}, 'Leertaste') ], () => bus.emit('ui:skip', {}), 'skip-cinema'));
   const showCinema = (on) => { st.cinema = on; cinema.hidden = !on; sync(); };
   const veil = h('div', { class: 'veil', role: 'status' });
-  const root = h('div', { class: 'cq-ui' }, veil, cinema, hud, dialog, form, logPanel, mapPanel, end, pause, title, toasts);
+  const root = h('div', { class: 'cq-ui' }, strain, veil, cinema, hud, dialog, form, logPanel, mapPanel, end, pause, title, toasts);
   parent.append(root);
 
   function head(text, close) { return h('header', {}, h('h2', {}, text), h('button', { type: 'button', class: 'close', 'aria-label': 'Schließen', onclick: close }, '×')); }
@@ -358,7 +368,7 @@ export function createUI(bus, options = {}) {
   function clearGame() {
     if (st.cinema) showCinema(false);
     Object.assign(st, { story: null, open: null, end: false, pause: false, target: null, way: null, node: null, needed: false, radio: null });
-    toasts.replaceChildren(aside); aside.hidden = true;
+    toasts.replaceChildren(aside); aside.hidden = seek.hidden = true; root.classList.remove('seeking');
     logList.replaceChildren();
     logEmpty.hidden = false;
     objective.hidden = true;
@@ -473,7 +483,7 @@ export function createUI(bus, options = {}) {
       h('div', { class: 'scroll' },
         f.question && h('p', { class: 'question', role: 'alert' }, h('b', {}, 'Leitstelle fragt nach: '), f.question),
         h('div', { class: 'cols' },
-          h('aside', {}, h('h3', {}, 'Deine Notizen'), f.facts?.length ? h('ul', {}, f.facts.map((t) => h('li', {}, t))) : h('p', {}, 'Du hast noch nichts notiert.')),
+          h('aside', {}, h('h3', {}, 'Deine Notizen'), f.facts?.length ? h('ul', {}, f.facts.map((t) => h('li', {}, t))) : h('p', {}, f.empty ?? 'Du hast noch nichts notiert.')),
           h('div', { class: 'fields' }, f.fields.map(field)))),
       h('footer', {}, h('p', {}, 'Was fehlt, fragt die Leitstelle nach.'), h('button', { type: 'submit', class: 'primary' }, 'Meldung fertig')));
     form.replaceChildren(el);
@@ -517,10 +527,11 @@ export function createUI(bus, options = {}) {
   // ---- commands from keyboard and gamepad -----------------------------------
   function command(name, arg) {
     switch (name) {
-      case 'action': bus.emit('input:action'); break;
+      case 'action': act(true); break;
+      case 'release': act(false); break;
       case 'radio': if (!st.radioOpen) hints.did('radio'); toggleRadio(); break;
       case 'log': case 'map': toggle(name); break;
-      case 'ptt': { const closed = arg && !st.radioOpen && !blocked(); if (closed) toggleRadio(true); if (!closed || (canSend() && st.radio.mode !== 'mesh')) press(arg); break; } // held on, the first press already talks; a text is read first
+      case 'ptt': { const closed = arg && !st.radioOpen && !blocked(); if (closed) toggleRadio(true); if (!closed || ((canSend() || canCall()) && st.radio.mode !== 'mesh')) press(arg); break; } // held on, the first press already talks; a text is read first
       case 'yes': case 'no': if (st.radioOpen && st.radio?.phase === 'readback' && !st.radio.busy) bus.emit('radio:readback', { ok: name === 'yes' }); else fumbled(); break;
       case 'skip': if (!blocked() && st.way?.skip) bus.emit('travel:skip', {}); else fumbled(); break;
       case 'modeStep': { const m = st.radio?.modes ?? [], mode = m[m.indexOf(st.radio?.mode) + arg]; if (st.radioOpen && mode) bus.emit('radio:mode', { mode }); break; }
@@ -592,7 +603,7 @@ export function createUI(bus, options = {}) {
   const situation = () => {
     const r = st.radio;
     return { touch: st.devTouch, quiet: blocked() || !st.started || veil.classList.contains('on'), moving: input.moving, running: input.running, looked, idle, fumble: fumbles.length,
-      locked: input.locked, free: st.free, pointer: !coarse.matches, prompt: !prompt.hidden && prompt.offsetParent !== null, target: !!st.target, way: st.target ? st.way?.length ?? 0 : 0, skip: !!st.way?.skip,
+      locked: input.locked, free: st.free, pointer: !coarse.matches, prompt: !prompt.hidden && prompt.offsetParent !== null, hold: !!st.work, canCall: canCall(), target: !!st.target, way: st.target ? st.way?.length ?? 0 : 0, skip: !!st.way?.skip,
       radio: st.radioOpen, needed: !!r?.needed, canSend: canSend(), busy: !!r?.busy, phase: r?.phase ?? 'idle', mode: r?.mode, modes: r?.modes?.length ?? 0, quality: r?.quality ?? 0, licensed: licensed(), minimap: minimap.el.classList.contains('on'), covered: hint.classList.contains('covered') };
   };
   const withKeys = (text) => pieces(text).map((t, i) => (i % 2 ? h('kbd', {}, t) : t)).filter((t) => t !== '');
@@ -660,6 +671,16 @@ export function createUI(bus, options = {}) {
   on('toast', (t) => toast(t.text));
   on('aside', (a) => { aside.hidden = !a.text; if (!a.text) return; asideName.textContent = a.speaker ?? ''; asideText.textContent = a.text; aside.classList.toggle('told', !a.speaker); heard.hidden = !a.signal; });
   on('aside:signal', ({ quality }) => { [...heard.children].forEach((b, i) => b.classList.toggle('on', i < Math.max(1, Math.round(quality * 5)))); });
+  on('seek', (d) => {
+    if (d && seek.hidden && d.kind === 'voice' && st.radioOpen && !canSend() && !st.radio?.busy) toggleRadio(false); // hands free and off you go
+    if (seek.hidden !== !d) seek.hidden = !d; if (!d) return; seek.dataset.kind = d.kind; root.classList.toggle('seeking', true);
+    if (seekName.textContent !== d.title) seekName.textContent = d.title; if (seekText.textContent !== d.text) seekText.textContent = d.text; seekBars.forEach((b, i) => b.classList.toggle('on', i < Math.round(d.quality * 10))); seek.classList.toggle('good', d.quality >= 0.7);
+  });
+  on('seek', (d) => { if (!d) root.classList.remove('seeking'); });
+  on('work', (d) => {
+    if (!d && !st.work) return; if (!!d !== !!st.work) { prompt.classList.toggle('work', !!d); promptHold.hidden = !d; actionBtn.firstElementChild.textContent = d ? 'Halten' : 'Aktion'; } st.work = d;
+    if (d) { root.style.setProperty('--work', d.k.toFixed(3)); prompt.classList.toggle('urgent', d.urgent); prompt.classList.toggle('held', d.held); }
+  });
   on('clock', (c) => { clock.textContent = c.text; });
   on('temperature', (t) => { temp.textContent = t.text; temp.title = t.label; temp.setAttribute('aria-label', `${t.label}, ${t.text}`); });
   on('prompt', (p) => { if (p?.id === 'kogel' && st.devTouch && st.radioOpen) toggleRadio(false); // the button lies under the radio
@@ -699,6 +720,9 @@ export function createUI(bus, options = {}) {
       hold(on) { if (holdText.hidden === on) holdText.hidden = !on; },
       end() { showCinema(false); },
     },
+    /** 0..1: the edge of the picture gets dark when it is tight. */
+    tense(v) { const k = Math.max(0, v - 0.5) * 2; if (strain.hidden !== k < 0.02) strain.hidden = k < 0.02; if (k >= 0.02) strain.style.opacity = (k * 0.85).toFixed(2); },
+    beat() { strain.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' }); },
     /** Black screen with a line of text while the player is moved; `change` runs in the dark. */
     fade(text, change) {
       veil.textContent = text; veil.classList.add('on'); input.reset();

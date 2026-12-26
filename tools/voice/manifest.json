@@ -361,15 +361,7 @@
   "seed": 1,
   "pitch": 117
  },
- "lift-1": {
-  "text": "Bei uns im Sonnwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen.",
-  "spoken": "Bei uns im Sonnwend-Hof, Stiege zwei, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber kalt ist ihnen.",
-  "voice": "petek",
-  "engine": "pocket",
-  "seed": 1,
-  "pitch": 117
- },
- "lift-2": {
+ "liftMore-2": {
   "text": "Je schneller sie heraus sind, desto besser. Ich steh vor der Tür und red mit ihnen.",
   "spoken": "Je schneller sie heraus sind, desto besser. Ich steh vor der Tür und red mit ihnen.",
   "voice": "petek",
@@ -1084,15 +1076,6 @@
   "seed": 1,
   "pitch": 95,
   "heard": "Das Trinkwasser ist eingeteilt. 20 Kisten gehen mit dem nächsten Fahrzeug zum Leuchtturm Mitte."
- },
- "lift-1-mild": {
-  "text": "Bei uns im Sonnwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen.",
-  "spoken": "Bei uns im Sonnwend-Hof, Stiege zwei, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen.",
-  "voice": "petek",
-  "engine": "pocket",
-  "seed": 2,
-  "pitch": 120,
-  "heard": "Bei uns im Sonnenwendhof, Stiege 2, steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen."
  },
  "arriveBlankets-0-mild": {
   "text": "Zwanzig Kisten, ich hab nachgezählt. Die Kleinen haben gleich beim Tragen geholfen.",

@@ -12,8 +12,8 @@ export function createMusic(bus, audio, { load = fetchPiece } = {}) {
     playing?.then((p) => p?.stop(fade)); now = name; const mine = ++turn;
     playing = name ? audio.play(file(name), { level: on ? level : 0, fade, loop: LOOP[name] }).then((p) => { if (mine !== turn) p?.stop(0.3); return p; }) : null;
   }
-  let state = null, singles = [];
-  const follow = (fade) => { const [name, level] = SCORE[state] ?? []; bed(name ?? null, level, fade); };
+  let state = null, singles = [], tight = false, still = false; // tight: it gets dark although the scene is hopeful; still: the music holds its breath
+  const follow = (fade) => { const [name, level] = SCORE[state] ?? []; if (still) bed(now, 0.015, 1.2); else if (tight && name) bed('dark', Math.min(0.62, level + 0.18), 2.5); else bed(name ?? null, level, fade); };
   return {
     preload: () => Promise.all(['before', 'hit', 'siren', 'title', 'dark'].map(file)).then(() => file('hope')),
     bed,
@@ -23,11 +23,12 @@ export function createMusic(bus, audio, { load = fetchPiece } = {}) {
     hush() { for (const p of singles) p.then((s) => s?.stop(0.6)); singles = []; },
     set(value) { if (on === value) return; on = value; if (state) follow(1); },
     /** Every frame in the game: music for the state of the mission, now and then a siren far away. */
-    update(dt, s, { outdoors = true, quiet = true } = {}) {
+    update(dt, s, { outdoors = true, quiet = true, tension = 0, hold = false } = {}) {
+      const t = tight ? tension > 0.4 : tension > 0.6; if (s === state && (t !== tight || hold !== still)) { tight = t; still = hold; follow(still ? 1 : 3); }
       if (s !== state) { state = s; follow(s === 'done' ? 3 : 7); }
       if ((siren -= dt) < 0) { siren = quiet && outdoors ? 80 + Math.random() * 90 : 8; if (quiet && outdoors && s !== 'done') audio.play(file('siren'), { level: 0.35, duck: false }); }
     },
-    reset() { state = null; siren = 50; },
+    reset() { state = null; siren = 50; tight = still = false; },
   };
 }
 
