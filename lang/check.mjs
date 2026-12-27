@@ -6,7 +6,7 @@ import { NO_TEXT, NO_TEXT_FILES } from './no-text.mjs';
 import { entry, texts, translate } from './texts.mjs';
 
 const root = new URL('../', import.meta.url);
-export const sources = readdirSync(new URL('src/', root), { recursive: true }).map((f) => `src/${f.replaceAll('\\', '/')}`).filter((f) => f.endsWith('.js') && !f.includes('/tools/')).sort();
+export const sources = readdirSync(new URL('src/', root), { recursive: true }).map((f) => `src/${f.replaceAll('\\', '/')}`).filter((f) => /\.[jt]s$/.test(f) && !f.includes('/tools/')).sort();
 export const read = (file) => readFileSync(new URL(file, root), 'utf8');
 
 const LOOKS_LIKE_CODE = /gl_|vec[234][( ]|^uniform |(?:roughness|metalness)Factor|paveAt|vTone|diffuseColor|reflectedLight|#ifdef|OffscreenCanvas|sans-serif|cursive|^#|rgba?\(|translate\(|px |^M\d|smoothstep|^[a-z-]+:(?:[a-z-]+|\{0\})?$|^--|^data\/|^https?:|^[LR]_|^\.|^\(|vnoise|\) \{|\.(?:html|bin)$/;

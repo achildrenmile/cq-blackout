@@ -43,7 +43,7 @@ Rules:
 - `import type` for types (`verbatimModuleSyntax`), otherwise Node looks for them while running.
 - A type stands beside the code it describes. `events.ts` holds only what goes over the bus.
 - Saves come from older versions and are read as `unknown` or with optional fields. A type is no promise about them.
-- `lang/` reads only .js files so far. Before the first file with German text becomes .ts, `check.mjs`, `plugin.mjs` and `texts.mjs` have to learn the ending, and the entry of the file in `lang/en/files.js` or `lang/no-text.mjs` gets the new name. Until then `test/language.test.js` fails on a text in a .ts file.
+- `lang/` reads both endings. It finds texts in values, also behind `as` and `satisfies`, never in types: a word that is translated must not be a type (`'Karte' | 'Liste'`), use ids. When a file changes its ending, its entry in `lang/en/files.js` or `lang/no-text.mjs` gets the new name.
 
 Order, one pull request each: the rest of `src/core` and `src/radio`; `src/speech`; `src/audio`; `src/story`; `src/people`; `src/world` in two or three parts; `src/ui` and `src/main.js`; `test`, `tools` and `lang`, and then no JavaScript is allowed any more. First what others import, because a file is easier when what it uses already has types.
 
