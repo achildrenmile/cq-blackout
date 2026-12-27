@@ -16,6 +16,9 @@ const SONN = { cam: [-1454.4, 51.6], look: [-1446.6, 56.4], truck: [-1441.2, 51.
 // The Kogelhof (world/farm.js), in metres of the farm: fire engine, farmer, his wife, fire fighter
 const HOF = { cam: [-1.6, 15.6], look: [-.7, 0], truck: [-9.6, 5.4], to: [0, 4.0], farmer: [1.5, 4.0], wife: [-1.3, 2.6], fire: [.35, 4.7], crew: [[7.35, 1.35], [-3.6, 3.4]] };
 
+// Who is seen in which picture of TELL. On phones hardly anybody of them has been in the yard before.
+const FACES = { car: ['man3', 'woman2'], nurse: ['woman2'], boxes: ['woman1', 'man2', 'man3'], guests: ['man1', 'man2', 'man4', 'woman1', 'woman2'], farm: ['man3', 'woman2'], fire: ['man1', 'man2', 'man3', 'woman1'] };
+
 export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, music, voice, ui, compile = () => {} }) {
   const { scene, camera, bus } = ctx, { people, cars, life, stage } = scenery, W = site.world, ground = (x, z) => terrain.heightAt(x, z);
   const eye = new THREE.Vector3(), aim = new THREE.Vector3(), quat = new THREE.Quaternion(), m4 = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
@@ -57,11 +60,12 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
   function clear() { farm.hide(); for (const id of cast) people?.remove(id); cast.clear(); for (const id of ['end:ambulance', 'end:fire', 'end:car']) cars?.remove(id); }
   // What is not in the town yet is fetched as soon as the ambulance is on its way. One of each vehicle stands far outside until a new game begins:
   // so the shaders are there before the scene, and stay when a vehicle of the scene goes.
-  const STOCK = ['ambulance', 'fire']; bus.on('story:cast', ({ cases }) => { atFarm = cases.some((id) => script.REQUESTS[id]?.picture === 'farm'); });
-  bus.on('help:dispatched', ({ vehicle }) => { if (vehicle !== 'ambulance' || !people || cast.size) return; const p = W(0, 3); for (const [id, role] of [['medic', 'medic'], ['fire', 'firefighter']]) { act(id, { role }, [p.x, p.z], [p.x, p.z + 1]); people.setHidden(`end:${id}`, true); }
+  const STOCK = ['ambulance', 'fire']; bus.on('story:cast', ({ cases }) => { tonight = cases; atFarm = cases.some((id) => script.REQUESTS[id]?.picture === 'farm'); });
+  const faces = (cases) => { for (const id of cases) { const r = script.REQUESTS[id]; if (r) people?.prepare([...(FACES[r.picture ?? r.vehicle] ?? []), ...(r.arrives.brings?.model ? [r.arrives.brings.model] : [])]); } }; let tonight = [];
+  bus.on('help:dispatched', ({ vehicle }) => { if (vehicle !== 'ambulance' || !people || cast.size) return; faces(tonight); const p = W(0, 3); for (const [id, role] of [['medic', 'medic'], ['fire', 'firefighter']]) { act(id, { role }, [p.x, p.z], [p.x, p.z + 1]); people.setHidden(`end:${id}`, true); }
     STOCK.forEach((kind, i) => cars?.spawn({ id: `stock:${kind}`, kind, ...W(i * 12, 700) })); if (atFarm) farm.prepare(); compile(); });
 
-  const cut = (name) => { shot = name; shotAt = t; sky.dim.fog = name === 'rise' ? 0.12 : 0.5; light(name === 'lift' ? 1.45 : name === 'farm' ? 1.35 : 1); };
+  const cut = (name) => { shot = name; shotAt = t; city.setRoads(name !== 'farm'); /* paths draw lines on the empty slope behind it */ sky.dim.fog = name === 'rise' ? 0.12 : 0.5; light(name === 'lift' ? 1.45 : name === 'farm' ? 1.35 : 1); };
   const at = (when) => new Promise((go) => waiting.push({ when, go })), pause = (s) => at(t + s);
   /** One recorded sentence with its caption; without sound it stays long enough to be read. */
   async function say(who, i, cls = '') {
@@ -151,12 +155,12 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
     get active() { return active; }, get playing() { return !!done; }, get ambience() { return hum; }, get time() { return t; }, get shot() { return shot; },
     /** -> Promise, resolved when the scene is over or skipped. The player has to stand in the yard. */
     start({ time, cases = CASES, vary = {}, power = null }) {
-      script = tell(cases, vary); t = 0; waiting = []; active = true; camera.zoom = 1; stage.on = true; hum = { generator: 0.35, wind: 0.2, inside: 0 }; life.wait(); clear(); ui.cinema.begin('closing');
+      script = tell(cases, vary); t = 0; waiting = []; active = true; camera.zoom = 1; stage.on = true; hum = { generator: 0.35, wind: 0.2, inside: 0 }; life.wait(); clear(); faces(cases); ui.cinema.begin('closing');
       return new Promise((go) => { done = go; play(++run, time, cases, power); });
     },
     /** Not in the first moment: the key that answered Frau Moser must not skip her thanks. */
     skip() { if (done && t > 1.2) finish(); },
-    reset() { if (done) { done = null; ui.cinema.end(); } clear(); for (const kind of STOCK) cars?.remove(`stock:${kind}`); if (!active) return; run++; waiting = []; active = false; shot = null; stage.on = false; stage.at = null; city.setCandles(0); Object.assign(sky.dim, { hemi: 1, moon: 1, fog: 1 }); camera.fov = innerWidth < innerHeight ? 78 : 68; camera.updateProjectionMatrix(); },
+    reset() { if (done) { done = null; ui.cinema.end(); } clear(); for (const kind of STOCK) cars?.remove(`stock:${kind}`); if (!active) return; run++; waiting = []; active = false; shot = null; stage.on = false; stage.at = null; city.setCandles(0); city.setRoads(true); Object.assign(sky.dim, { hemi: 1, moon: 1, fog: 1 }); camera.fov = innerWidth < innerHeight ? 78 : 68; camera.updateProjectionMatrix(); },
     /** After the player has set the camera. */
     update(dt) {
       if (!active) return; t += dt;

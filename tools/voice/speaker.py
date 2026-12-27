@@ -1,6 +1,6 @@
 """The WeSpeaker network of timbre.py on the graphics card: onnxruntime here knows only the processor, so the file is read and run with torch.
 
-`embed(x)` gives the same vector as timbre.embed(x) (python tools/voice/speaker.py a.wav compares both, that one time on the processor)."""
+`embed(x)` gives the same vector as timbre.embed_cpu(x) (python tools/voice/speaker.py a.wav compares both, that one time on the processor)."""
 import struct, sys
 from pathlib import Path
 import numpy as np
@@ -49,7 +49,7 @@ def _attr(b):
 
 class Net:
     def __init__(self, file=timbre.MODEL):
-        if not torch.cuda.is_available(): raise SystemExit('No graphics card in this environment.')
+        if not torch.cuda.is_available(): raise SystemExit('No graphics card in this environment: use ~/.cache/cq-voice/gpu/bin/python with HIP_VISIBLE_DEVICES=0, see tools/voice/README.md.')
         torch.backends.cudnn.enabled = False
         graph = _msg(next(v for k, v in _msg(Path(file).read_bytes()) if k == 7)); self.w = {}
         for k, v in graph:
@@ -89,4 +89,4 @@ def embed(x):
     return timbre.unit(_net(torch.from_numpy(timbre.fbank(x)[None])))
 
 if __name__ == '__main__':
-    for f in sys.argv[1:]: x = timbre.radio(timbre.load(f)); a, b = timbre.embed(x), embed(x); print(f, 'likeness of both ways', round(float(a @ b), 5))
+    for f in sys.argv[1:]: x = timbre.radio(timbre.load(f)); a, b = timbre.embed_cpu(x), embed(x); print(f, 'likeness of both ways', round(float(a @ b), 5))

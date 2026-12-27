@@ -271,6 +271,6 @@ export async function loadCity(ctx, terrain) {
     collide: (pos, radius) => props.collide(collideCity(data, pos, radius), radius),
     buildingHeightAt: data.heightAt,
     /** Mains power, only seen in the opening. dark: radius around x, z in which it is already gone. */
-    setPower(on, x = 0, z = 0, dark = 0) { uni.grid.value.set(x, z, dark, on ? 1 : 0); }, grid: uni.grid.value, /** Closing scene: 0..1, more and more windows get a candle. */ setCandles(k) { uni.tapers.value = k; }, // x, z, radius that is already dark, power on
+    setPower(on, x = 0, z = 0, dark = 0) { uni.grid.value.set(x, z, dark, on ? 1 : 0); }, grid: uni.grid.value, /** Streets and paths, also far away. */ setRoads(on) { roadMat.visible = on; }, /** Closing scene: 0..1, more and more windows get a candle. */ setCandles(k) { uni.tapers.value = k; }, // x, z, radius that is already dark, power on
   };
 }
