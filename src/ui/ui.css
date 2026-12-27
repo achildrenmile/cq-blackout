@@ -208,6 +208,7 @@
 .cq-ui .radio.reading :is(.modes, .ears) { display: none; } .cq-ui .reading .radio-text { min-height: 0; }
 .cq-ui .reading .answer { position: sticky; bottom: 0; padding: 6px 0 2px; margin-top: 4px; background: var(--panel); }
 @media (max-height: 640px) { /* the whole table without a scroll bar */
+ .cq-ui:not(.touch) .radio { gap: 8px; }
  .cq-ui:not(.touch) .radio.reading { max-height: calc(100% - var(--t) - var(--b) - 100px); gap: 6px; padding-bottom: 8px; } .cq-ui:not(.touch) .reading .radio-body { gap: 4px; } .cq-ui:not(.touch) .reading .display { padding: 6px 12px; } .cq-ui:not(.touch) .reading .radio-text { margin-top: 2px; }
  .cq-ui:not(.touch) .readback table { font-size: 14px; line-height: 1.25; } .cq-ui:not(.touch) .readback :is(th, td) { padding: 3px 8px 3px 0; } .cq-ui:not(.touch) .reading .answer { margin-top: 0; padding: 4px 0 0; } }
 .cq-ui .answer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
