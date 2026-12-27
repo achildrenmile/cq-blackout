@@ -5,10 +5,11 @@
 // Whatever fails ends in the state 'failed': speaks() is false, and the story offers its buttons as always.
 import { unpacked } from './files.js';
 import { openMic } from './mic.js';
-import { grammar, understand } from './understand.js';
+import { understanding } from './understand.js';
 import { createVosk } from './vosk.js';
-import { SAID } from './words.js';
+import * as WORDS from './words.js'; // in the English game words-en.js, tools/speech.mjs sees to it
 
+const { SAID } = WORDS, { grammar, understand } = understanding(WORDS);
 const LONGEST = 30000; // one message, then the key is taken as released
 const SAY = {
   ready: 'Bereit. Halte beim Durchgeben der Meldung die Sprechtaste und sprich.',

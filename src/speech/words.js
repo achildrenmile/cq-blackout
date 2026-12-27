@@ -1,4 +1,4 @@
-// German words around the first messages of all nine cases. Only for recognising, nobody reads them. No English: speaking oneself is German only.
+// German words around the first messages of all nine cases. Only for recognising, nobody reads them. The English ones: words-en.js, with the same names.
 // The keys of who and what are the ids of the form (REQUESTS in src/story). When a message names several, the first one in the list counts: "das Aggregat braucht Diesel" asks for Diesel.
 
 /** How people say the choices of the form: SAID[case][field][option]. */
@@ -139,3 +139,26 @@ export const CHAT = `ich du er sie es wir ihr mich dich sich uns mir dir ihm ihn
   ja nein doch also na äh ähm hallo danke gut besser schön groß klein neu alt lang kurz viel viele mehr wenig weniger alles nichts etwas jemand niemand man alle andere anderen ganz sehr so nur auch noch schon wieder immer nie oft jetzt dann heute morgen gestern abend früh spät später bald vorher nachher hier da dort oben unten draußen drinnen hinein hinaus herein heim zurück weg los
   nicht kein keine aber oder weil wenn als ob wie was wer wo warum wann wohin damit davon dazu darum mit ohne bei von zu zum zur nach vor über unter an auf aus durch gegen um bis seit während zwischen neben
   zeit tag nacht woche jahr stunde minute uhr leben welt land stadt haus wohnung zimmer tür fenster tisch auto straße weg hund katze kind kinder mama papa oma opa freund name hand kopf wasser brot kaffee bier geld arbeit schule buch musik telefon spiel ding sache frage problem ende anfang wetter regen sonne schnee wind berg wald garten farbe rot blau grün schwarz weiß erste letzte nächste halb`.split(/\s+/);
+
+/** A word roughly as it sounds, so that spelling does not matter: Mooser, Mosa, Moser; Insulien, Insulin. An r behind a vowel and the e of a last syllable are hardly spoken in German. */
+export function sound(word) {
+  return word.toLowerCase().replace(/[^a-zäöüß]/g, '')
+    .replace(/ph|v|w/g, 'f').replace(/sch/g, 'S').replace(/c[hk]|q|c/g, 'k').replace(/tz|z/g, 's').replace(/ß/g, 's').replace(/ä/g, 'e').replace(/ö/g, 'e').replace(/ü|y/g, 'i').replace(/ie/g, 'i').replace(/ai|ei/g, 'A')
+    .replace(/([aeiouA])h/g, '$1').replace(/er$/, 'a').replace(/([aeiouA])r(?=[^aeiouA]|$)/g, '$1').replace(/e(?=[lnm]$)/, '').replace(/dt/g, 't').replace(/d/g, 't').replace(/b/g, 'p').replace(/g/g, 'k').replace(/(.)\1+/g, '$1');
+}
+/** What a street ends with, and what is no name in front of it. */
+export const STREET = /^(.*?)-?(gasse|gassen|kasse|gase|straße|strasse|weg|platz|steig|steg)$/, EMPTY = new Set(['der', 'die', 'das', 'den', 'dem', 'in', 'einer', 'eine', 'diese', 'dieser', 'und']);
+/** Puts names together that the recogniser writes in other words. German needs none. */
+export const names = (words) => words;
+/** ein und vierzig -> einundvierzig */
+export function compose(words, nums) {
+  for (let i = 0; i + 2 < words.length; i++) if (words[i + 1] === 'und' && nums[i + 2] >= 20 && nums[i + 2] % 10 === 0) { const one = ARTICLES[words[i]] ?? nums[i]; if (one > 0 && one < 10) { nums[i] = nums[i + 2] + one; nums[i + 1] = nums[i + 2] = undefined; words[i + 1] = words[i + 2] = '·'; } }
+}
+/** Behind a number these say that it is no house number. */
+export const MEASURES = ['packung', 'packungen', 'packerl', 'schachtel', 'schachteln', 'flasche', 'flaschen', 'kanister', 'kühlboxen', 'decken', 'personen'];
+export const LETTER = /^(oe|[b-zäöü])$/, OWN_CALL = 'funkbrücke', CHANNEL = 'kanal', NUMBER_WORD = 'nummer', NUMBER_FIRST = false, HOW = 'wie', ONCE = 'einmal', MANY = /^(wieviele?|viele|anzahl)$/, SOON = [], TONIGHT = /\b(heute nacht|noch heute nacht)\b/, TODAY = /\b(heute noch|noch heute)\b/;
+/** Numbers that count nothing: ages, times, prices. */
+export const NO_COUNT = { after: /^(jahre?|uhr|euro|grad|prozent|stunden?|minuten?|meter|kilometer|liter)$/, before: /^(um|halb|viertel)$/ };
+export const PRONOUN = () => false;
+/** For the list of words that Vosk expects: numbers, a street in parts, the radio alphabet. */
+export const SPOKEN = [...NUMBERS.keys()].filter((w) => !/^(fünnef|fuchz|fuffz|zwound)/.test(w)), saidStreet = (s) => [s.toLowerCase().replace(/(gasse|straße|weg|platz|steig|steg)$/, ' $1')], SPELL = SPELT.filter((w) => !/^(alfa|foxtrot|oskar|viktor|whisky)$/.test(w));

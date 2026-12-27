@@ -3,8 +3,10 @@ import test from 'node:test';
 import { REQUESTS } from '../src/story/day1-content.js';
 import { NAMES } from '../src/world/street-names.js';
 import { tell, versions } from '../src/story/draw.js';
-import { alike, grammar, numberOf, understand } from '../src/speech/understand.js';
-import { FAMILY, PLACES, SAID, SEVERAL } from '../src/speech/words.js';
+import { understanding } from '../src/speech/understand.js';
+import * as WORDS from '../src/speech/words.js';
+
+const { FAMILY, PLACES, SAID, SEVERAL } = WORDS, { alike, grammar, numberOf, understand } = understanding(WORDS);
 
 const hear = (text, asked) => { const u = understand(text, REQUESTS.insulin, 'insulin', { streets: NAMES, asked }); return Object.fromEntries(Object.entries(u).map(([k, v]) => [k, v && (v.id ?? v.label ?? (v.vague ? 'vague' : null))])); };
 const all = { who: 'karl', what: 'insulin', where: 'nebelgasse', count: 1, urgency: 'dringend' }, none = { who: null, what: null, where: null, count: null, urgency: null };
@@ -34,7 +36,7 @@ test('another answer comes out as another answer', () => {
   assert.equal(hear('Nebelgasse 41').where, 'Nebelgasse 41');
   assert.equal(hear('nebel gasse ein und vierzig').where, 'Nebelgasse 41');
   assert.equal(hear('Nebelgasse vier eins').where, 'Nebelgasse 41');
-  assert.equal(hear('Nebelgasse vier').where, 'nebelgasse4');
+  assert.equal(hear('Nebelgasse vier').where, 'nebelgasse4'); assert.deepEqual([hear('Nebelgasse zwei Packungen').where, hear('Nebelgasse zwei Packungen').count], [null, 2]);
   assert.equal(hear('in der Finkengasse 14').where, 'Finkengasse 14');
   assert.equal(hear('in der Nadelgasse 14').where, 'Nadelgasse 14');
   assert.equal(hear('Frau Moser braucht Insulin').who, 'moser');

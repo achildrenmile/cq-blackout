@@ -9,10 +9,12 @@ import { GENDER, voiceLines } from '../src/audio/voice-lines.js';
 import * as day1 from '../src/story/day1-content.js';
 import { createDay1 } from '../src/story/day1.js';
 import { SLOTS, draw, pool, tell, versions } from '../src/story/draw.js';
-import { understand } from '../src/speech/understand.js';
+import { understanding } from '../src/speech/understand.js';
+import * as WORDS from '../src/speech/words.js';
 import { SWAPS, dress } from '../src/story/seasons.js';
 import { cardData } from '../src/ui/card-data.js';
 import { DOORS, TALK } from '../src/world/talk.js';
+const { understand } = understanding(WORDS);
 
 const { CASES, CHOICES, FIELDS, OTHER_FIRST, REQUESTS, VARIANTS } = day1, seasons = Object.keys(SEASONS), HOME = { x: 0, z: 0 }, HILL = { x: -1500, z: -900 };
 const texts = (o) => (typeof o === 'string' ? [o] : o && typeof o === 'object' ? Object.values(o).flatMap(texts) : []);
