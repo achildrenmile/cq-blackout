@@ -113,7 +113,7 @@
 .cq-ui .toast.aside.twice { display: none !important; }
 .cq-ui .aside small { display: flex; align-items: flex-end; gap: 9px; color: var(--accent); font-size: 14px; margin-bottom: 2px; }
 .cq-ui .aside.told small { display: none; }
-@media (max-height: 480px) { .cq-ui.touch:not(.radio-open) .toasts:has(.aside:not([hidden])) { display: flex; flex-direction: column; align-items: center; bottom: calc(var(--b) + 8px); left: calc(50% - 48px); width: min(420px, calc(100% - 420px)); min-width: 250px; } .cq-ui.touch:not(.radio-open) .toast.aside { order: 9; margin-top: auto; } } /* a short picture: between the thumbs, not over faces */
+@media (max-height: 480px) { .cq-ui.touch:not(.radio-open) .toasts:has(.aside:not([hidden])) { display: flex; flex-direction: column; align-items: center; bottom: calc(var(--b) + 8px); --from: calc(var(--l) + 144px); --to: calc(var(--r) + 282px); /* stick; button to turn round and the hand beside it */ left: calc((100% + var(--from) - var(--to)) / 2); width: min(420px, calc(100% - var(--from) - var(--to))); min-width: 250px; } .cq-ui.touch:not(.radio-open) .toast.aside { order: 9; margin-top: auto; } } /* a short picture: between the thumbs, not over faces */
 @media (min-height: 481px) and (max-width: 640px) { .cq-ui.touch .toasts:has(.aside:not([hidden])) { top: calc(var(--t) + 184px); } } /* under the way */
 .cq-ui .heard { display: flex; align-items: flex-end; gap: 2px; height: 13px; }
 .cq-ui .heard[hidden] { display: none; }

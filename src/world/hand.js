@@ -8,6 +8,7 @@ import { drawPrint, drawScreen, noteChat, printScale, SHEET } from './hand-scree
 const DOWN = .13, UP = .20; // seconds to put a device away and to take out the next one
 // Where a device is held: parts of half the picture, distance, tilt. Voice radios low at the side; the text device higher and turned to the eyes.
 const HOLD = { voice: { x: .66, y: -.70, z: -.40, rx: -.20, ry: -.30, rz: .13 }, cb: { x: .67, y: -.80, z: -.43, rx: -.20, ry: -.30, rz: .10 }, mesh: { x: .62, y: -.58, z: -.36, rx: -.24, ry: -.20, rz: .06 } };
+const REACH = .145; // from the middle of the held device to the right end of the hand and its sway, in heights of the picture
 export function createHand(ctx, { player, site }) {
   const { camera, bus, quality } = ctx, root = new THREE.Group(), low = quality.name === 'low', inside = { value: 0 }; camera.add(root); root.visible = false; let gl = null;
   // Received light is compressed: the head torch is only half a metre away.
@@ -39,6 +40,8 @@ export function createHand(ctx, { player, site }) {
   }
   bus.on('radio:state', (s) => { if (s.busy && !radio.busy) typing = 0; radio = { ...radio, ...s }; want = deviceOf(s.mode); if (s.mode === 'mesh') noteChat(chat, s); }); bus.on('log:reset', () => { chat.length = 0; }); bus.on('radio:ptt', ({ on }) => { ptt = on; }); bus.on('prompt', ({ text }) => { hint = !!text; });
   const pose = { ...HOLD.voice };
+  let edge = 0, seen = ''; /** Left edge of the button to turn round, in pixels: the hand stays beside it. Measured once for every window size. */
+  function besideTurn(W, H) { const size = `${W} ${H}`; if (seen !== size) { const x = document.querySelector('.cq-ui .turn')?.getBoundingClientRect(); if (x?.width) { edge = x.left; seen = size; } else edge = W; } return (edge - H * REACH) * 2 / W - 1; }
   return { root, ready, get held() { return held; }, get wear() { return wear; }, update(dt, { active, blocked }) {
     if (!held) return; const W = innerWidth, H = innerHeight, small = H < 480 || W < 640, touch = !!el()?.classList.contains('touch'), open = !!el()?.classList.contains('radio-open'), on = active && !blocked && W >= H && !(open && small) && !(touch && hint); // on a phone it makes room for the prompt
     up += ((on ? 1 : 0) - up) * (1 - Math.exp(-dt * (on ? 6 : 14))); root.visible = up > .02 && W >= H;
@@ -49,7 +52,7 @@ export function createHand(ctx, { player, site }) {
     let dy = player.yaw - lastYaw; dy -= Math.PI * 2 * Math.round(dy / (Math.PI * 2)); const dp = player.pitch - lastPitch; lastYaw = player.yaw; lastPitch = player.pitch; const k = 1 - Math.exp(-dt * 9), cl = (v) => Math.max(-.035, Math.min(.035, v)); sx += (cl(dy * .35) - sx) * k; sy += (cl(-dp * .3) - sy) * k;
     Object.assign(pose, HOLD[held] ?? HOLD.voice);
     const s = Math.min(1, player.speed / 3), w = walk * Math.PI * 2, z = pose.z, half = Math.tan(camera.fov * Math.PI / 360) * -z, asp = camera.aspect, bag = out * out * (3 - 2 * out); // place it in parts of the picture, so every window size shows the same
-    const px = touch ? .46 : pose.x - side * (text ? .50 : .36), py = pose.y - (touch ? .10 : 0); // of half the width and height
+    const px = touch ? Math.min(.46, besideTurn(W, H)) : pose.x - side * (text ? .50 : .36), py = pose.y - (touch ? .10 : 0); // of half the width and height
     root.position.set(px * half * asp + sx + Math.sin(w * .5) * .006 * s - lift * .012 + (1 - bag) * .05, py * half + sy + (Math.abs(Math.sin(w * .5)) - .5) * .009 * s + Math.sin(performance.now() * .0011) * .0012 + lift * (text ? .050 : .040) - (1 - up) * .26 - (1 - bag) * .30, z + lift * (text ? .05 : .03));
     root.rotation.set(pose.rx + lift * .10 + sy * 1.5 - (1 - bag) * .5, pose.ry - sx * 2 + side * .16, pose.rz + Math.sin(w * .5) * .012 * s + (text ? 0 : lift * .10) - (1 - bag) * .25); root.scale.setScalar(touch ? .86 : 1);
     if (text) { const tap = radio.busy ? Math.max(0, Math.sin(typing * 26)) : 0; thumb.position.set(radio.busy ? Math.sin(typing * 7.3) * .004 : 0, radio.busy ? Math.sin(typing * 11) * .002 : 0, -.0035 * tap); }
