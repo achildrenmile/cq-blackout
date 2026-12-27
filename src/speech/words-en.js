@@ -26,7 +26,7 @@ export const SAID = {
     what: { diesel: ['diesel', 'fuel', 'cans of diesel', 'diesel cans', 'canisters'], aggregat: ['new generator', ...GENERATOR], decken: BLANKETS },
   },
   medicine: {
-    who: { apotheke: ['pharmacy', 'pharmacist', 'chemist', 'the chemist'], krankenhaus: ['for the hospital', 'the hospital needs', 'hospital needs'], gaeste: PEOPLE },
+    who: { apotheke: ['pharmacy', 'pharmacist', 'chemist', 'the chemist'], krankenhaus: ['who the hospital', 'for the hospital', 'the hospital needs', 'hospital needs'], gaeste: PEOPLE },
     what: {
       kuehlschrank: ['repair a fridge', 'repair the fridge', 'fix the fridge', 'fridge', 'refrigerator'],
       transport: ['to the hospital', 'transport', 'collect', 'collected', 'pick up', 'picked up', 'pick them up', 'drive them', 'take them'],
@@ -84,7 +84,9 @@ export function compose(words, nums) { for (let i = 0; i + 1 < words.length; i++
 
 /** What the recogniser writes for the German names: { name: [words that sound like it] }. Found with invented voices, see docs/architecture.md. */
 export const HEARD = {
-  nebelgasse: ['nebula gas', 'noble gas'], ahornweg: ['a horn vague'], birkenweg: ['birch vague'], lindengasse: ['linden gas'], kogelstraße: ['vogel strasse'], leuchtturm: ['lighthouse'], föhrenkogel: ['fur vogel'], sonnwendhof: ['son wend hof'], kogelhof: ['vogel hof'], lindenhof: ['linden hof'], stadtplatz: ['stat platz'], karl: ['carl'], traudl: ['trowel'], hermine: ['hermione'], petek: ['pet tech'],
+  nebelgasse: ['noble gas', 'nebula gas', 'nibble gas', 'neville gas', 'nebo gas'], ahornweg: ['a horn vague', 'a horn wig', 'a horn weg'], birkenweg: ['birch vague', 'birkin wig', 'birkin weg', 'burke weg'], lindengasse: ['linden gas'], kogelstraße: ['vogel strasse', 'cocoa strasse'],
+  leuchtturm: ['lighthouse', 'load term', 'lloyds term', 'loiter'], mitte: ['mitte', 'mitty'], föhrenkogel: ['fur vogel', 'fern vogel'], sonnwendhof: ['son wend hof', 'sun wend hof', 'sun went half'], kogelhof: ['vogel hof', 'cocoa hof'], lindenhof: ['linden hof', 'linden half'], stadtplatz: ['stat platz', 'state platz'],
+  karl: ['carl', 'karl'], traudl: ['trowel', 'trotta'], hermine: ['hermione', 'her mean'], petek: ['pet tech', 'patek'],
 };
 const BACK = Object.entries(HEARD).flatMap(([name, list]) => list.map((s) => [s.split(' '), name])).sort((a, b) => b[0].length - a[0].length);
 /** Puts the names back together. */

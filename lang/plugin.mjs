@@ -13,7 +13,7 @@ export function speak(lang) {
       const file = path.relative(root, id.split('?')[0]).split(path.sep).join('/'); if (!words || !/^src\/.*\.js$/.test(file)) return null;
       return { code: translate(code, file, words), map: null };
     },
-    transformIndexHtml: { order: 'pre', handler: (html, { server }) => page(server ? html.replace('if (want !== here)', 'if (false)') : html, words) } // the dev server knows only one language,
+    transformIndexHtml: { order: 'pre', handler: (html, { server, path: at }) => (at.endsWith('/index.html') ? page(server ? html.replace('if (want !== here)', 'if (false)') : html, words) : html) } // the dev server knows only one language,
   };
 }
 export function page(html, words) {

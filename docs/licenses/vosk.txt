@@ -1,6 +1,6 @@
 Speech recognition of CQ Blackout ("Selbst sprechen"). These files are loaded only when the player turns it on.
 
-speech-model-*.bin: vosk-model-small-de-0.15, https://alphacephei.com/vosk/models, Copyright 2020 Alpha Cephei Inc, Apache License 2.0. Unchanged files, packed as .tar.gz and cut into parts.
+speech-model-de-*.bin: vosk-model-small-de-0.15, speech-model-en-*.bin: vosk-model-small-en-us-0.15, both https://alphacephei.com/vosk/models, Copyright 2020 Alpha Cephei Inc, Apache License 2.0. Unchanged files, packed as .tar.gz and cut into parts.
 speech-vosk-*.mjs: vosk-browser 0.0.8, https://github.com/ccoreilly/vosk-browser, Copyright 2020-2022 Ciaran O'Reilly, Apache License 2.0. Unchanged.
 What vosk-browser is made of (its NOTICE):
 
