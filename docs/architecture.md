@@ -213,16 +213,20 @@ Way, collision and panels
 - `look-ground.js`: `setLand()` tells the shader where the wood is; there the ground is litter, needles and moss instead of grass.
 
 ## Speaking oneself (a test)
-German only, one message only (`insulin`), off by default ("Selbst sprechen (Test)" in the settings). The recogniser runs on the player's device; the recording is never kept or sent.
+Off by default, "Selbst sprechen (Test)" in the settings, German game only. The player says the first message of a case in his own words; works for all nine cases and every way to send that uses the voice. Mesh stays written. The recogniser is Vosk (WebAssembly) and runs on the player's device.
 
 | File in `src/speech/` | What it does |
 |---|---|
-| `speech.js` | the switch: says how much is loaded, loads, asks for the microphone; opens it only while a message is due. `speaks(id)` is false whenever something fails, and the story offers its buttons |
-| `understand.js`, `words.js` | text to the five answers of the form, pure. What was not said is `null`, something else comes out as `{ label }`. `grammar()` lists the phrases for Vosk |
-| `vosk.js`, `whisper.js`, `whisper-worker.js`, `engines.js` | the engines that are compared, all with `start(rate)`, `feed(samples)`, `stop() -> text` |
-| `mic.js`, `files.js` | microphone as samples, big files with progress and cache |
-| `demo.html` | try-out page with every engine and audio files, not part of the build |
+| `switch.js` | the only part inside the page: the switch, the notice, fetching `speech.js` after "Jetzt laden", deleting |
+| `speech.js` | loads, asks for the microphone, opens it only while a message is due. `speaks(id)` is false whenever something fails, and the story offers its buttons |
+| `understand.js`, `words.js` | text to the five answers of the form, pure. What was not said is `null`, something else comes out as `{ label }`. `grammar()` lists the phrases of a case for Vosk. Digits in callsigns and ages never count as "how many" or a house number |
+| `vosk.js`, `mic.js`, `files.js` | recogniser; microphone as samples; files with progress, hash check and cache |
+| `demo.html` | try-out page with every case and audio files, dev server only |
 
-Events: `speech:want`, `speech:key` from the UI, `speech:state` to it; `speech:on`, `speech:heard` to the story (`speaking()`, `spoken()` in `day1.js`). With a spoken message the readback shows what was really heard, and the slip written in the story stays out. After two tries without a whole message the key sends the sheet as always.
+Events: `speech:want`, `speech:key` from the UI, `speech:state` and `speech:files` to it; `speech:on`, `speech:heard` to the story (`speaking()`, `spoken()` in `day1.js`). With a spoken message the readback shows what was really heard, and the slip written in the story stays out. The centre asks once for what is missing. After two tries without a whole message the key sends the sheet as always.
 
-The models are not in the repo and not online yet. For the dev server: `CQ_SPEECH=<folder with vosk/model.tar.gz and whisper/whisper-base/> npm run dev`, then `/src/speech/demo.html`. In the game `?speech=vosk-free` or `whisper` takes another engine, `CQ_THREADS=1` isolates the page so that Whisper may use more cores.
+**Files.** `node tools/speech.mjs` gets the model once from its fixed address, checks its hash and keeps it in `~/.cache/cq-speech` (or the folder `CQ_SPEECH`). The build repacks it, cuts it into parts below Cloudflare's 25 MiB and puts `speech-*` beside the page. Without the model, or with `CQ_SPEECH=off`, the site is built without the switch. The page asks for none of these files before "Jetzt laden". They are kept in the cache `cq-speech` until unpacked; the unpacked model stays in the IndexedDB `/vosk`. Both go with "Sprachdateien löschen". Licences: `docs/licenses/vosk.txt`, shipped as `speech-licenses.txt` and linked in the credits.
+
+**Privacy, tested in `test/speech-private.test.js`.** No audio and no recognised text leaves the device, is stored or is written to the console. Samples are taken only while the key is held; the microphone is open while a message is due and free otherwise. Only the five answers go on to the story and its save, as with the buttons. Nothing recognises who speaks or how he feels. The library contains Vosk's code for comparing speakers; it needs a model of its own, which is not shipped, and the game never calls it.
+
+**Why Vosk with a word list** (computer voices, right answers of all asked): clean 266 of 266, with all words of the language 260, Whisper base 261. With noise 83, 35 and 59 of 96; quiet 95, 83 and 93 of 96. Result after the key: about 0.1 s, Whisper 3 to 6 s. A second pass with all words was tried against false hits: it helps little and loses "Insulin" and the street in a real recording. Talk that is no message still gives an accidental answer in about four of ten clips, mostly one, seldom two or three, so the readback has to stay.

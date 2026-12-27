@@ -11,7 +11,6 @@ import { fileURLToPath } from 'node:url';
 export const MODEL = {
   name: 'vosk-model-small-de-0.15', url: 'https://alphacephei.com/vosk/models/vosk-model-small-de-0.15.zip',
   zip: 'b7e53c90b1f0a38456f4cd62b366ecd58803cd97cd42b06438e2c131713d5e43', // as published
-  archive: '0ee3ea4771ab7e61a334cc9afc3353f616d13f3011bd6928c430517a27ce6424', // the same files as .tar.gz, which is what Vosk opens in a browser
 };
 const CODE = '29504515526e974f4cb053cf08811c4de5fb2a74007c0a5a957db50eaa8d5d0c'; // vosk-browser 0.0.8, dist/vosk.js
 export const PART = 24e6; // Cloudflare takes files up to 25 MiB
@@ -39,9 +38,9 @@ export function tarGz(files) {
 }
 /** The model as Vosk wants it, from the folder; null when it is not there. A file with another content than expected is an error, not a "not there". */
 export function localModel(dir = folder()) {
-  const ready = path.join(dir, 'model.tar.gz'), zip = path.join(dir, `${MODEL.name}.zip`), check = (b, want, file) => { if (sha(b) !== want) throw new Error(`${file} is not the expected file, delete it and run node tools/speech.mjs`); return b; };
-  if (fs.existsSync(ready)) return check(fs.readFileSync(ready), MODEL.archive, ready);
-  return fs.existsSync(zip) ? tarGz(unzip(check(fs.readFileSync(zip), MODEL.zip, zip)).map((f) => ({ ...f, name: f.name.replace(/^[^/]+/, 'model') }))) : null;
+  const zip = path.join(dir, `${MODEL.name}.zip`); if (!fs.existsSync(zip)) return null;
+  const b = fs.readFileSync(zip); if (sha(b) !== MODEL.zip) throw new Error(`${zip} is not the expected file, delete it and run node tools/speech.mjs`);
+  return tarGz(unzip(b).map((f) => ({ ...f, name: f.name.replace(/^[^/]+/, 'model') })));
 }
 async function get() {
   if (localModel()) { console.log(`the model is there: ${folder()}`); return; }

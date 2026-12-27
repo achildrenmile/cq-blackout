@@ -60,6 +60,10 @@ All built in code: vests, caps, glasses, beards and winter jackets (`src/people/
 - Beer table 220 x 50 cm, bench 220 x 25 cm: https://www.kaufland.at/product/502417861/, https://www.bauhaus.at/bierzeltgarnituren/bierbank/p/21789373. The tables in the tent are shortened to 180 cm to fit.
 - Clothing per season follows the climate: December about -4 to 4 degrees, https://www.wohin-und-wann.de/when/europa/-sterreich/klagenfurt/dezember/; July about 25 degrees by day, https://www.wetter.de/klima/europa/oesterreich/klagenfurt-s112310/juli.html
 
+## Speech recognition: Vosk
+
+Only for "Selbst sprechen", loaded when the player turns it on. Model `vosk-model-small-de-0.15`, https://alphacephei.com/vosk/models, Copyright 2020 Alpha Cephei Inc, Apache 2.0, unchanged files in another archive. Program `vosk-browser` 0.0.8 by Ciaran O'Reilly, https://github.com/ccoreilly/vosk-browser, Apache 2.0, with Kaldi, OpenFst, CLAPACK and others. All notices: [licenses/vosk.txt](licenses/vosk.txt).
+
 ## Voices: Kyutai Pocket TTS and Qwen3-TTS
 
 All voices are made on a computer. Generated offline since 2026-12-24 with `tools/voice/generate.py`; the game ships only the finished audio files `public/voice/*.mp3`, no model.
