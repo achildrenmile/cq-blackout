@@ -472,10 +472,10 @@ export function createDay1(api) {
     const { tx } = s; if (!tx.speaking) return;
     tx.speaking = false; s.timers = s.timers.filter((t) => t.action !== 'unheard'); if (short) { tx.busy = tx.recording = false; radio(speakable() ? 'Halt die Taste gedrückt, solange du sprichst.' : tx.phase === 'idle' ? lastWords() : goAhead()); return; }
     if (s.state === 'intro') { tx.recording = false; after(0.6, 'hailed'); radio('Gerti hört dir zu …'); return; }
-    if (tx.phase === 'idle') { tx.recording = tx.busy = false; if (!hailing()) { radio(lastWords()); return; } tx.id = ready()[0]; tx.phase = 'call'; tx.busy = true; if (s.state === 'return') enter('send2'); after(0.6, 'txCall'); radio('Du lässt die Taste los und horchst …'); return; }
+    if (tx.phase === 'idle') { tx.recording = tx.busy = false; if (!hailing()) { radio(lastWords()); return; } tx.id = ready()[0]; sameMessage(); tx.phase = 'call'; tx.busy = true; if (s.state === 'return') enter('send2'); after(0.6, 'txCall'); radio('Du lässt die Taste los und horchst …'); return; }
     if (!check()) return;
-    const { values } = s.req[tx.id], given = { ...tx.given };
-    for (const { id: f } of FIELDS) { let g = heard?.[f]; if (g?.vague) g = values[f] ? { id: values[f] } : null; if (!g) continue; given[f] = g.label ? { label: g.label } : { id: String(g.id) }; if (!values[f] && !g.label) values[f] = String(g.id); }
+    const { values } = s.req[tx.id], given = { ...tx.given }; tx.givenFor = tx.id;
+    for (const { id: f } of FIELDS) { let g = heard?.[f]; if (g?.vague) g = values[f] ? { id: values[f] } : null; if (!g) continue; given[f] = g.label ? { label: g.label } : { id: String(g.id) }; if (!g.label && (!values[f] || String(g.id) === String(script.REQUESTS[tx.id].answer[f]))) values[f] = String(g.id); } // said right, written down wrong: the sheet is put right, or the message would come back for ever
     const left = () => FIELDS.map((f) => f.id).filter((f) => !given[f]), got = FIELDS.filter((f) => given[f.id]); tx.given = given; // whatever was understood stays, however little it was
     tx.tries = (tx.tries ?? 0) + 1; if (tx.tries >= SPOKEN_TRIES) for (const f of left()) if (values[f]) given[f] = { id: values[f] }; // one question is enough, the rest comes from the sheet
     if (!left().length) { tx.tries = 0; readBack(); return; }
@@ -483,6 +483,8 @@ export function createDay1(api) {
     if (!speakable()) { tx.given = null; radio(`${centre(questionText('missing', left()))} Halt die Taste, dann geht die Meldung so durch, wie sie auf dem Zettel steht.`); return; } // left empty on the sheet too
     const ask = askFor([ASK_FIRST.find((f) => !given[f])]); radio(centre(got.length ? `Verstanden: ${got.map((f) => (f.id === 'count' ? `Anzahl ${givenLabel(f.id)}` : givenLabel(f.id))).join(', ')}. ${ask}` : `Das haben wir nicht verstanden. ${ask}`));
   }
+  /** What was understood belongs to one message: another one starts empty. */
+  function sameMessage() { const { tx } = s; if (tx.given && tx.givenFor !== tx.id) { tx.given = null; tx.tries = 0; } }
   function readBack() {
     const { tx } = s;
     tx.heard = understood();
@@ -522,7 +524,7 @@ export function createDay1(api) {
     const id = list.includes(messageId) ? messageId : list[0];
     const taken = occupied(); if (taken) { toast({ hold: CHOICES.wait, check: 'Bleib am Funk. Die Leitstelle schaut noch etwas nach.', call: 'Wenn du jetzt sendest, hörst du den Ruf nicht. Horch zuerst.' }[taken]); return; }
     if (id !== list[0]) { toast(`${s.pick ? 'So hast du entschieden' : 'Dringendes geht vor'}: zuerst ${script.REQUESTS[list[0]].title}.`); return; }
-    tx.id = id;
+    tx.id = id; sameMessage();
     tx.phase = typed ? 'message' : 'call';
     if (s.state === 'return') enter('send2');
     if (typed) { tell(); return; } // a text needs no call first
@@ -623,7 +625,8 @@ export function createDay1(api) {
     r.status = 'ready';
     closeModal();
     if (s.tx.phase === 'question' && s.tx.id === requestId) {
-      s.tx.phase = 'message';
+      s.tx.phase = 'message'; s.tx.given = null; s.tx.tries = 0;
+      if (talking() && api.speaks?.(requestId) && !missing(requestId).length) { s.tx.given = Object.fromEntries(FIELDS.map((f) => [f.id, { id: r.values[f.id] }])); s.tx.givenFor = requestId; transmit('txReadback', 'Du gibst die Berichtigung durch …'); return; } // who speaks himself does not have to say it all again
       radio('Meldung ergänzt. Sende sie noch einmal.');
     } else if (s.state === 'compose') { enter('send1'); radio('Meldung ist bereit.'); // Gerti explains while the key already works; the first call ends the lesson
       bus.emit('aside:say', { lines: told(script.DIALOGS[s.operator === 'ham' ? 'composedHam' : 'composed']).map((text) => ({ speaker: GERTI, text, states: ['send1'], keep: true, signal: true, when: () => s.tx.phase === 'idle' && !s.tx.busy && !s.timers.some((t) => t.action === 'advice') })) }); }
@@ -638,7 +641,7 @@ export function createDay1(api) {
       case 'radio:mode':
         if (modes().includes(event.mode) && !s.tx.busy && event.mode !== s.mode) {
           s.mode = event.mode; drain(HANDHELD[s.mode].device, 0);
-          const cut = ['message', 'readback'].includes(s.tx.phase); if (cut) s.tx = { id: null, phase: 'idle', busy: false, heard: null, hint: null };
+          const cut = ['message', 'readback'].includes(s.tx.phase); if (cut) s.tx = { ...(s.tx.phase === 'message' && s.tx.given ? { given: s.tx.given, givenFor: s.tx.givenFor, tries: s.tx.tries } : {}), id: null, phase: 'idle', busy: false, heard: null, hint: null }; // what was understood stays, however he calls again
           quality = route().quality;
           if (['intro', 'send2', 'dispatch'].includes(s.state)) objective();
           radio(s.state === 'intro' ? lastWords() : (cut ? 'Der Kontakt ist zu Ende. ' : '') + HANDHELD[event.mode].about); // another radio, another contact
