@@ -1,4 +1,4 @@
-import { climate } from '../core/climate.js';
+import { climate } from '../core/climate.ts';
 import { PAVE } from './streets.js';
 // A street without snow, from its own coordinates: x across, y along (metres), hw half width, ed metres to the next carriageway, pav 1 with pavements, h one number per street.
 // s is the distance to the kerb with rounded corners: below 0 carriageway, above it kerb stone, pavement and gravel edge.

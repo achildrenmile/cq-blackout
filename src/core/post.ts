@@ -1,16 +1,18 @@
 import * as THREE from 'three';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
+import type { Quality } from './quality.ts';
 // Medium and high draw the night into one HDR target: bright lamps glow, a light grade, a soft vignette and dither.
 let hdr = false;
-export const useHdr = (on) => { hdr = on; };
+export const useHdr = (on: boolean) => { hdr = on; };
 // Shaders that write screen colours themselves end with this: inside the HDR target colours are linear.
 export const raw = () => (hdr ? 'gl_FragColor.rgb = pow(max(gl_FragColor.rgb, vec3(0.0)), vec3(2.2)) * 1.25;' : '');
 // The look of the night, part of the tone mapping and so without a pass of its own: dark darks, cool shadows, warm lights.
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `vec3 CustomToneMapping( vec3 color ) {
   float l = dot(color, vec3(0.2126, 0.7152, 0.0722)); color = mix(vec3(l), color, 1.0 + 0.10 * smoothstep(0.0, 0.2, l)); color *= mix(vec3(0.90, 0.99, 1.14), vec3(1.06, 1.0, 0.92), smoothstep(0.01, 0.40, l));
   color *= mix(0.70, 1.0, smoothstep(0.0, 0.10, l)); return ACESFilmicToneMapping(color); }`);
-export function createPost(renderer, quality) {
+export type Post = NonNullable<ReturnType<typeof createPost>>;
+export function createPost(renderer: THREE.WebGLRenderer, quality: Quality) {
   if (quality.name === 'low') return null;
   const size = new THREE.Vector2(4, 4), rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
   const bloom = new UnrealBloomPass(size.clone(), quality.name === 'high' ? 0.32 : 0.26, 0.55, 0.9);
@@ -36,6 +38,6 @@ export function createPost(renderer, quality) {
     },
     resize() { renderer.getDrawingBufferSize(size); if (rt.width !== size.x || rt.height !== size.y) { rt.setSize(size.x, size.y); bloom.setSize(size.x, size.y); } },
     begin() { renderer.setRenderTarget(rt); },
-    end() { bloom.render(renderer, null, rt); renderer.setRenderTarget(null); quad.render(renderer); },
+    end() { bloom.render(renderer, null!, rt, 0, false); renderer.setRenderTarget(null); quad.render(renderer); },
   };
 }

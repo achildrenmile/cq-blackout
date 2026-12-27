@@ -1,6 +1,6 @@
 // The card of the evening: a page of the paper map, drawn on a canvas on the player's own device. What stands on it: card-data.js.
-import { bearing, explain } from '../radio/logbook.js';
-import { toLatLon } from '../core/geo.js';
+import { bearing, explain } from '../radio/logbook.ts';
+import { toLatLon } from '../core/geo.ts';
 import { INK, atRim, drawBeyond, drawLink, drawPlace, frame, print, settle } from './sheet.js';
 import { nameOf } from './card-data.js';
 import { TEXT, far } from './keepsake-texts.js';

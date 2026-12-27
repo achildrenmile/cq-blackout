@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { climate } from '../core/climate.js';
-import { raw } from '../core/post.js';
+import { climate } from '../core/climate.ts';
+import { raw } from '../core/post.ts';
 import { lampColor, lampLight } from './look-air.js';
 import { surface } from './look-materials.js';
 import { box, tinted, tube } from './site.js';

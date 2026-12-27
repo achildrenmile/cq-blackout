@@ -1,4 +1,4 @@
-import { SEASONS } from '../core/climate.js';
+import { SEASONS } from '../core/climate.ts';
 import { h } from './dom.js';
 import { ISSUES } from './help.js';
 import { TEXT } from './keepsake-texts.js';

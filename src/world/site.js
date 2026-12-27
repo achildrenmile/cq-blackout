@@ -1,6 +1,6 @@
-import { raw } from '../core/post.js';
-import { climate } from '../core/climate.js';
-import { air } from '../core/weather.js';
+import { raw } from '../core/post.ts';
+import { climate } from '../core/climate.ts';
+import { air } from '../core/weather.ts';
 import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';

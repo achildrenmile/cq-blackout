@@ -1,5 +1,5 @@
 // What stands on the card, from the log and the summary of the story. No DOM, so it can be tested; card.js draws it.
-import { explain, farthest, waysOf } from '../radio/logbook.js';
+import { explain, farthest, waysOf } from '../radio/logbook.ts';
 import { CONTACTS } from '../story/station.js';
 import { REQUESTS } from '../story/day1-content.js';
 import { TEXT, WAYS, far, list } from './keepsake-texts.js';

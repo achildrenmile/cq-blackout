@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createYardGuide } from '../src/world/obstacles.js';
-import { pushBox } from '../src/core/push.js';
+import { pushBox } from '../src/core/push.ts';
 
 test('the arrow in the yard leads around a table to somebody behind it, and leaves the rest to the streets', () => {
   const site = { world: (x, z) => ({ x, z }), local: (x, z) => ({ x, z }) }, solid = (p, r) => pushBox(p, r, { x: 4, z: 9 }, 1, 0, 3, 0.5), way = createYardGuide(site, solid), goal = { x: 4, z: 5 };

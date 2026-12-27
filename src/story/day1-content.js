@@ -1,4 +1,4 @@
-import { CALLS } from '../radio/callsigns.js';
+import { CALLS } from '../radio/callsigns.ts';
 import * as more from './cases-content.js';
 // All day-1 texts and facts. Pure data, no logic. In-game language is German.
 // People, teams, callsigns, streets and buildings are invented.

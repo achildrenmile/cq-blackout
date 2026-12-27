@@ -1,10 +1,10 @@
-import { CALLS as C, phonetic } from '../radio/callsigns.js';
+import { CALLS as C, phonetic } from '../radio/callsigns.ts';
 // The amateur radio station on the radio desk in the Leuchtturm, for players with a licence. Pure data.
 // Every contact shows one way to get a message through without mobile network and internet. Places are real, people and callsigns are not.
 // A contact is a short exchange as it is usual for its mode: turns with lines from the air (voice: who speaks, without: only read; signal: what the receiver
 // plays; morse: exactly what is keyed) and with what the player may answer. An option with `wrong` gets this friendly correction, the other one goes on. quiet: nobody has answered yet.
 // screen: what appears letter by letter on the screen of the desk (Morse shows `morse`; veiled: only dots and dashes). image: a picture that builds up line by line.
-// tune: first the station has to be found on the band (src/radio/band.js); loop: what it says meanwhile to somebody else, by the voice of its answers.
+// tune: first the station has to be found on the band (src/radio/band.ts); loop: what it says meanwhile to somebody else, by the voice of its answers.
 // The desk belongs to the Leuchtturm, so here the callsign of the Leuchtturm is used, on the handheld the player's own.
 const yes = (label) => ({ id: 'yes', label }), no = (label, wrong) => ({ id: 'no', label, wrong });
 export const GROUPS = [
@@ -126,7 +126,7 @@ export const CONTACTS = {
 const UMLAUT = { Ä: 'AE', Ö: 'OE', Ü: 'UE', ß: 'SS' };
 /** Capitals as a teleprinter writes them: its five-bit code has no umlauts. */
 export const teleprint = (text) => text.toUpperCase().replace(/[ÄÖÜß]/g, (c) => UMLAUT[c]);
-/** Weather report in the style of a teleprinter. next: what may follow, as in climate.js. */
+/** Weather report in the style of a teleprinter. next: what may follow, as in climate.ts. */
 export function forecast({ label, temperature, next }) {
   const soon = next.length ? ` Später ${next.join(' oder ')} möglich.` : '';
   return `„${teleprint(`Auenbruck: ${label}, ${temperature} Grad.${soon}`)}“`;

@@ -1,6 +1,6 @@
 // All DOM of the game. Talks to the rest only through the bus.
-import { GROUPS, HANDHELD, KIT, OPERATORS, OWN_CALL } from '../radio/operators.js';
-import { LIVE, SEASONS, weatherChoices } from '../core/climate.js';
+import { GROUPS, HANDHELD, KIT, OPERATORS, OWN_CALL } from '../radio/operators.ts';
+import { LIVE, SEASONS, weatherChoices } from '../core/climate.ts';
 import './ui.css';
 import { h, icon, formatDistance } from './dom.js';
 import { HELP, ISSUES } from './help.js';

@@ -275,7 +275,7 @@ export function createAudio(opts = {}) {
     const at = (freq, d) => { f.setValueAtTime(freq, t); t += d; }, key = (on, d) => { g.gain.setTargetAtTime(on ? 0.13 : 0, t, 0.004); t += d; };
     if (kind === 'cw') { f.value = 640; for (const l of morseUnits(morse)) key(l > 0, Math.abs(l) * 0.07); } else {
       g.gain.setTargetAtTime(kind === 'voice' ? 0 : 0.07, t0, 0.01);
-      if (tones) for (const [f, d] of tones) at(f, d); // a real text or picture, see src/radio/modes.js
+      if (tones) for (const [f, d] of tones) at(f, d); // a real text or picture, see src/radio/modes.ts
       else if (kind === 'rtty') while (t < t0 + 3.2) at(Math.random() < 0.5 ? 1275 : 1445, 0.022);
       else if (kind === 'js8') while (t < t0 + 4) at(1200 + 6.25 * (Math.random() * 8 | 0), 0.16);
       else if (kind === 'aprs') while (t < t0 + 0.9) at(Math.random() < 0.5 ? 1200 : 2200, 0.004);

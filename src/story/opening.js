@@ -1,6 +1,6 @@
-import { raw } from '../core/post.js';
-import { SEASONS, blackoutTime, climate } from '../core/climate.js';
-import { air } from '../core/weather.js';
+import { raw } from '../core/post.ts';
+import { SEASONS, blackoutTime, climate } from '../core/climate.ts';
+import { air } from '../core/weather.ts';
 import * as THREE from 'three';
 import { OPENING } from './day1-content.js';
 // The opening, three quarters of a minute: the last evening with light, the moment it goes, and Gerti calling into the dark.

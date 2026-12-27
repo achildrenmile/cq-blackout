@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { air } from '../core/weather.js';
-import { climate } from '../core/climate.js';
+import { air } from '../core/weather.ts';
+import { climate } from '../core/climate.ts';
 import { createRng } from '../core/rng.ts';
 import { GRASS } from './look-ground.js';
 // Real blades around the player. Every tuft has a fixed place in the world and wraps to the far side of the ring when it falls behind;

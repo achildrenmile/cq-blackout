@@ -13,11 +13,11 @@
 //   speaks(id),               optional: the player can say the message of this case himself, see src/speech
 //   signal, clearer, survey, bestSpot, light, blocked: see suspense.js
 // }
-import { climate } from '../core/climate.js';
-import { HANDHELD, KIT, OPERATORS, operatorOf } from '../radio/operators.js';
-import { ANSWER, CALLS } from '../radio/callsigns.js';
-import { toLocal } from '../core/geo.js';
-import { LANG } from '../core/lang.js';
+import { climate } from '../core/climate.ts';
+import { HANDHELD, KIT, OPERATORS, operatorOf } from '../radio/operators.ts';
+import { ANSWER, CALLS } from '../radio/callsigns.ts';
+import { toLocal } from '../core/geo.ts';
+import { LANG } from '../core/lang.ts';
 import { CONTACTS } from './station.js';
 import { CASES, CHOICES, FIELDS, GREETING, NAMES, REQUESTS, SUMMARY } from './day1-content.js';
 import { tell } from './draw.js';

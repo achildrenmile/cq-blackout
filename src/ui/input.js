@@ -1,6 +1,6 @@
 // Touch, mouse, keyboard and gamepad -> input events on the bus.
 // While `blocked()` is true nothing moves, and typing in a field never reaches the game.
-import { LANG } from '../core/lang.js';
+import { LANG } from '../core/lang.ts';
 const KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 const STICK = 52, YES = 'y'; // J for ja; in the other languages the key with the Y on it, wherever it is
 /** How much a finger turns the view, compared with the mouse. Slow: always the same, for looking closely. Fast: one swipe of a thumb is half a turn, also on a small screen. speed: px per ms */

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPace } from '../src/core/pace.js';
+import { createPace } from '../src/core/pace.ts';
 
 /** Runs a screen of `hz` for some seconds. cost(ratio) = ms a picture takes. -> times of the pictures */
 function run(pace, clock, { hz, seconds, cost = () => 2, still = false }) {

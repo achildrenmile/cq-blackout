@@ -9,7 +9,7 @@ import { MOMENTS, choose, createMoments, woodSpot } from '../src/story/moments.j
 import { GERTI, PLACES, WAYSIDE } from '../src/world/places.js';
 import { parseCity, collideCity, inside } from '../src/world/city-data.js';
 import { parseTerrain } from '../src/world/terrain-data.js';
-import { createGuide, cityEnv } from '../src/core/guide.js';
+import { createGuide, cityEnv } from '../src/core/guide.ts';
 import { createNetwork } from '../src/radio/network.ts';
 const load = (f) => { const b = fs.readFileSync(new URL('../public/data/' + f, import.meta.url)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 const city = parseCity(load('city.bin')), terrain = parseTerrain(load('terrain.bin')), HOME = { x: -1351, z: -43 }, K = PLACES.kogel;

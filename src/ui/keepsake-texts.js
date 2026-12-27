@@ -1,4 +1,4 @@
-import { LANG } from '../core/lang.js';
+import { LANG } from '../core/lang.ts';
 // Every word of the radio log, the card and the collection. The rest of them is data. Names of stations, messages and seasons come from the story.
 export const WAYS = { pmr: 'PMR', mesh: 'Mesh', cb: 'CB', vhf: '2 Meter', uhf: '70 Zentimeter', relay: 'Relais', dmr: 'DMR', hf: 'Kurzwelle', sat: 'Satellit', cw: 'Morsen', js8: 'JS8', winlink: 'Winlink', aprs: 'APRS', rtty: 'RTTY', sstv: 'SSTV' };
 export const BANDS = { pmr: '446 MHz', mesh: '868 MHz', cb: '27 MHz, 11 Meter', vhf: '145 MHz', uhf: '433 MHz', vhfuhf: 'UKW', m80: '80-Meter-Band', hf: 'Kurzwelle', sat: 'QO-100, 2,4 und 10 GHz' };

@@ -5,7 +5,7 @@ import { pages, speak } from './lang/plugin.mjs';
 import { pack } from './tools/pack.mjs';
 import { speechPlugin } from './tools/speech.mjs';
 import { build as version } from './tools/version.mjs';
-// The .bin files go out smaller than they lie in public/data; src/core/files.js opens both kinds.
+// The .bin files go out smaller than they lie in public/data; src/core/files.ts opens both kinds.
 let out; const packBins = { name: 'pack-bins', apply: 'build', configResolved(c) { out = path.resolve(c.root, c.build.outDir, 'data'); }, closeBundle() { if (fs.existsSync(out)) for (const f of fs.readdirSync(out)) if (f.endsWith('.bin')) { const p = path.join(out, f); fs.writeFileSync(p, pack(f, fs.readFileSync(p))); } } };
 // CQ_SINGLE: one script without lazy chunks, for tools/build-site.sh
 const config = (lang) => ({

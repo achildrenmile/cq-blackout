@@ -3,18 +3,18 @@ const STILL = 200; // ms between two pictures behind the pause menu and the map
 const DOWN = 0.85, MIN = 0.7;
 
 /** max: finest pixel ratio, the one to start with. */
-export function createPace(max) {
-  const gaps = []; let tick = null, last = -1e9, step = 16.7, force = true, wasStill = false;
-  let ratio = max, since = null, frames = 0, fps = 0, slow = 0, good = 0, quiet = 0, wait = 8, raises = 4, raisedAt = -1e9;
-  const restart = (now, rest) => { since = null; frames = slow = good = 0; quiet = Math.max(quiet, now + rest); };
+export function createPace(max: number) {
+  const gaps: number[] = []; let tick: number | null = null, last = -1e9, step = 16.7, force = true, wasStill = false;
+  let ratio = max, since: number | null = null, frames = 0, fps = 0, slow = 0, good = 0, quiet = 0, wait = 8, raises = 4, raisedAt = -1e9;
+  const restart = (now: number, rest: number) => { since = null; frames = slow = good = 0; quiet = Math.max(quiet, now + rest); };
   return {
     get ratio() { return ratio; }, get fps() { return fps; },
     /** The next picture comes at once, for example because the canvas was emptied. */
     redraw() { force = true; },
     /** What comes now says nothing about the speed of the device: loading, a jump. */
-    skip(now, ms = 3000) { restart(now, ms); },
+    skip(now: number, ms = 3000) { restart(now, ms); },
     /** Asked at every tick of the screen: is it time for a picture? */
-    due(now, still = false) {
+    due(now: number, still = false) {
       if (tick !== null) {
         const d = now - tick; if (d > 1000) restart(now, 2000); // the page was in the background
         else if (d > 2) { gaps.push(d); if (gaps.length > 40) gaps.shift(); step = [...gaps].sort((a, b) => a - b)[gaps.length >> 2]; } // a lower value: long gaps come from slow pictures, not from the screen
@@ -26,7 +26,7 @@ export function createPace(max) {
       force = false; last = now; return true;
     },
     /** After due(): -> the new pixel ratio when it has to change, else null. */
-    judge(now, still = false) {
+    judge(now: number, still = false): number | null {
       if (still || now < quiet) { since = null; return null; }
       if (since === null) { since = now; frames = 0; return null; }
       frames++; if (now - since < 1000) return null;

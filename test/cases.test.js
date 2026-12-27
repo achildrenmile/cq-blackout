@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createBus } from '../src/core/bus.ts';
-import { SEASONS } from '../src/core/climate.js';
+import { SEASONS } from '../src/core/climate.ts';
 import { createRng } from '../src/core/rng.ts';
 import { GENDER, voiceLines } from '../src/audio/voice-lines.js';
 import * as day1 from '../src/story/day1-content.js';

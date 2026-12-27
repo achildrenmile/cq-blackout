@@ -1,7 +1,7 @@
 import { PAPERS } from './interior-geo.js';
 import { createRng } from '../core/rng.ts';
-import { climate } from '../core/climate.js';
-import { CALLS } from '../radio/callsigns.js';
+import { climate } from '../core/climate.ts';
+import { CALLS } from '../radio/callsigns.ts';
 import { canvas } from './canvas.js';
 // Signs, notices, forms, the hand-drawn map and children's drawings on one canvas sheet. All names are invented.
 const HAND = '"Segoe Print","Bradley Hand","Chalkboard SE","Comic Neue","Patrick Hand",cursive', SANS = 'system-ui,"Segoe UI",Roboto,sans-serif';

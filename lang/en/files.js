@@ -6,7 +6,7 @@ export default {
   'src/audio/voice.js': {
     'voice/{0}.mp3': 'voice/en/{0}.mp3',
   },
-  'src/core/lang.js': {
+  'src/core/lang.ts': {
     'de': 'en',
   },
   'src/people/looks.js': {

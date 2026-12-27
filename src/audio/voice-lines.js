@@ -1,10 +1,10 @@
 // Which sentences are spoken, by whom, and in which file. Used by the game, by tools/voice and by the test.
 
-import { LANG } from '../core/lang.js';
+import { LANG } from '../core/lang.ts';
 import { CHOICES, OTHER_FIRST, VARIANTS } from '../story/day1-content.js';
 import { SWAPS } from '../story/seasons.js';
 import { spoken } from '../story/moments.js';
-import { ANSWER, phonetic } from '../radio/callsigns.js';
+import { ANSWER, phonetic } from '../radio/callsigns.ts';
 
 const VOICES = { mentor: 'gerti', dispatch: 'leitstelle' };
 /** Women speak with a woman's voice, men with a man's: the test checks the pitch of every recording. */

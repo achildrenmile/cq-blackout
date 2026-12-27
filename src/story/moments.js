@@ -93,7 +93,7 @@ export function createMoments({ world, spots, stage, asides, random = Math.rando
 }
 /**
  * The place in the wood, beside the way about 55 m before the top, where most room is between the trees.
- * field: the guide to the hill (src/core/guide.js); room(x, z): metres to the next tree, 0 in a house.
+ * field: the guide to the hill (src/core/guide.ts); room(x, z): metres to the next tree, 0 in a house.
  */
 export function woodSpot(field, pos, room) {
   let best = null, most = -1;

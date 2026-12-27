@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { climate } from '../core/climate.js';
+import { climate } from '../core/climate.ts';
 import { CASES, CHOICES } from './day1-content.js';
 import { tell } from './draw.js';
 import { createFarm, farmAt } from '../world/farm.js';

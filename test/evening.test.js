@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TURNS, forNight, forPull } from '../tools/evening.mjs';
-import { SEASONS } from '../src/core/climate.js';
+import { SEASONS } from '../src/core/climate.ts';
 import { REQUESTS } from '../src/story/day1-content.js';
 
 const night = (i) => { const day = new Date(Date.UTC(2026, 11, 26) + i * 864e5).toISOString().slice(0, 10); return Array.from({ length: TURNS }, (_, n) => forNight(day, n + 1)); };

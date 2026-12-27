@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { raw } from '../core/post.js';
-import { climate } from '../core/climate.js';
+import { raw } from '../core/post.ts';
+import { climate } from '../core/climate.ts';
 import { lampColor, lampLight } from './look-air.js';
 import { BLINK, DIT } from '../story/moments.js';
 // The people, lights and eyes of the meetings on the way up (src/story/moments.js). Lights are drawn, not lit: a real lamp more would make every shader new.

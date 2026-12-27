@@ -1,4 +1,4 @@
-import { BASE_Y } from '../core/geo.js';
+import { BASE_Y } from '../core/geo.ts';
 export function parseTerrain(buffer) {
   const v = new DataView(buffer), nx = v.getUint16(4, true), nz = v.getUint16(6, true), x0 = v.getInt32(8, true), z0 = v.getInt32(12, true), cell = v.getUint16(16, true), scale = v.getUint16(18, true);
   const raw = new Uint16Array(buffer.slice(20)), h = new Float32Array(raw.length);

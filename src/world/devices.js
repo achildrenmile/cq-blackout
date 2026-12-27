@@ -1,6 +1,6 @@
 // The four devices the player carries: sizes in metres, where screen, print and lamp sit. Shared by the worker (hand-mesh.js) and the page (hand.js). Pure.
 // x to the right, y up, z towards the player; 0, 0 is where the middle of the palm lies. Sizes come from real devices, see docs/assets.md. No brand is copied.
-import { HANDHELD } from '../radio/operators.js';
+import { HANDHELD } from '../radio/operators.ts';
 const row = (text, x, y, step) => [...text].map((t, i) => [t, x + i * step, y]);
 export const KEYBOARD = { step: .0064, w: .0056, h: .0056, rows: [...row('QWERTZUIOP', -.0288, -.0135, .0064), ...row('ASDFGHJKL', -.0288, -.0207, .0064), ['←', .0288, -.0207], ['alt', -.0288, -.0279], ...row('YXCVBNM', -.0224, -.0279, .0064), ['?', .0224, -.0279], ['↵', .0288, -.0279]] };
 export const KEYPAD = [['1', '2', '3', 'A'], ['4', '5', '6', 'B'], ['7', '8', '9', 'C'], ['*', '0', '#', 'D']].flatMap((r, j) => r.map((t, i) => [t, -.0156 + i * .0104, +.0010 - j * .0077]));

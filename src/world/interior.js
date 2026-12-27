@@ -1,6 +1,6 @@
-import { climate } from '../core/climate.js';
+import { climate } from '../core/climate.ts';
 import * as THREE from 'three';
-import { loadBin } from '../core/files.js';
+import { loadBin } from '../core/files.ts';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { NOISE_GLSL } from './glsl.js';
 import { WINDOWS, SILL, HEAD, DOOR, FLOOR, OUT, LAMPS, ROOMS } from './interior-geo.js';

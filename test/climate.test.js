@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LIVE, SEASONS, STATES, WEATHER, blackoutTime, climate, setClimate, weatherChoices } from '../src/core/climate.js';
-import { air, createWeather, wetness } from '../src/core/weather.js';
+import { LIVE, SEASONS, STATES, WEATHER, blackoutTime, climate, setClimate, weatherChoices } from '../src/core/climate.ts';
+import { air, createWeather, wetness } from '../src/core/weather.ts';
 import { SWAPS, dress, report } from '../src/story/seasons.js';
 import * as day1 from '../src/story/day1-content.js';
 import { DOORS, TALK } from '../src/world/talk.js';

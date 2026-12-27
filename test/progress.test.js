@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBus } from '../src/core/bus.ts';
-import { SEASONS } from '../src/core/climate.js';
+import { SEASONS } from '../src/core/climate.ts';
 import { CONTACTS } from '../src/story/station.js';
-import { HANDHELD } from '../src/radio/operators.js';
+import { HANDHELD } from '../src/radio/operators.ts';
 import { REQUESTS } from '../src/story/day1-content.js';
 import { INCIDENTS } from '../src/story/incidents.js';
 import { createProgress } from '../src/story/progress.js';

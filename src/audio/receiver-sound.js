@@ -1,6 +1,6 @@
 // Runs the receiver of the radio desk: who speaks when, on which place of the band. Without sound the same timetable goes on, so that the waterfall and the words still work.
 // Hears `desk` (open and close), `receiver:dial {hz}`, `receiver:clear`, `receiver:tx {on}`; says `receiver:trace` to the picture: what a station sends from `at` on.
-import { BANDS, HOP, traceOf } from '../radio/band.js';
+import { BANDS, HOP, traceOf } from '../radio/band.ts';
 const GAP = 2.2, estimate = (text) => 1.2 + text.length / 14; // seconds
 export function createReceiverSound(bus, audio, voice) {
   let desk = null, set = null, dial = 0, turn = 0, clear = false, paused = false, search = null; const files = new Map();

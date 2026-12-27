@@ -97,7 +97,7 @@ export type Trace = {
   parts: { at: number; seconds: number; text?: string; rows?: Uint8Array; foreign?: boolean }[];
 };
 
-/** A row of the radio log, see radio/logbook.js. */
+/** A row of the radio log, see radio/logbook.ts. */
 export type LogbookRow = {
   time: string; kind: 'call' | 'talk' | 'desk'; mode: string | null; name: string | null; id: string | null; m: number | null; q: number | null; via: string | null;
   line: [number, number][] | null; who?: string | null; report?: string | null;

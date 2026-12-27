@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loadBody, loadClips, preloadPeople } from './early.js';
-import { climate } from '../core/climate.js';
+import { climate } from '../core/climate.ts';
 import { ROOM_FACES, dressShader, headgear, coat, lookUniforms, softLight, variant } from './looks.js';
 import { den } from './den.js';
 

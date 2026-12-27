@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { ANSWER, CALLS, phonetic } from '../src/radio/callsigns.js';
+import { ANSWER, CALLS, phonetic } from '../src/radio/callsigns.ts';
 import { CONTACTS } from '../src/story/station.js';
 import * as day1 from '../src/story/day1-content.js';
 import { TALK } from '../src/world/talk.js';

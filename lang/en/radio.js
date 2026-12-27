@@ -1,7 +1,7 @@
 // Radio: devices, procedure, the amateur radio station, season and weather.
 // German text: English text. How it works: docs/architecture.md, "Two languages".
 export default {
-  // src/radio/callsigns.js
+  // src/radio/callsigns.ts
   'Sie kommen mit fünf neun.': "You're five nine.",
   'Sie kommen mit fünf sieben.': "You're five seven.",
   'Sie kommen nur mit vier drei.': "You're only four three.",
@@ -10,7 +10,7 @@ export default {
   'Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-Ray Yankee Zulu': 'Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-ray Yankee Zulu',
   '{0}Oscar Echo Null, {1}': '{0}Oscar Echo Zero, {1}',
   'Delta Lima, Schrägstrich, ': 'Delta Lima, stroke, ',
-  // src/radio/operators.js
+  // src/radio/operators.ts
   'Jedermannfunk': 'Licence-free radio',
   'ohne Prüfung': 'no exam',
   'darf jeder, ohne Prüfung': 'for everyone, no exam',
@@ -202,7 +202,7 @@ export default {
   '{0}: Wen rufst du?': '{0}: who are you calling?',
   'Weiter': 'Continue',
   'Amateurfunkstation benutzen': 'Use the amateur radio station',
-  // src/core/climate.js
+  // src/core/climate.ts
   'Winter': 'Winter',
   'im Dezember': 'December',
   'Frühling': 'Spring',
@@ -226,7 +226,7 @@ export default {
   'Hier Leitstelle. Senden Sie Ihre Meldung, kommen.': 'This is dispatch. Go ahead with your message, over.',
   'Da fehlt uns noch etwas.': "We're still missing something.",
   'Das ist uns noch nicht klar, bitte prüfen Sie es.': "That isn't clear to us yet, please check it.",
-  // src/radio/logbook.js
+  // src/radio/logbook.ts
   'Wien': 'Vienna',
   'Hamburg': 'Hamburg',
   'Lienz': 'Lienz',

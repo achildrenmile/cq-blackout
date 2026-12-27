@@ -1,5 +1,5 @@
-import { pushBox, pushRound } from '../core/push.js';
-import { createRoomGuide } from '../core/guide.js';
+import { pushBox, pushRound } from '../core/push.ts';
+import { createRoomGuide } from '../core/guide.ts';
 // Solid things in the yard that site.js only draws: barriers, tent, canopy, light mast, the placed node. Local metres of the Leuchtturm.
 const POSTS = [[-11.5, 4.5], [-11.5, 8.5], [-6.5, 4.5], [-6.5, 8.5], [-1.35, 1.75], [1.35, 1.75], [11.1, 5]];
 const BOXES = [[-4.5, 13, 1.0, 0.15], [-2.1, 13, 1.0, 0.15], [2.5, 13, 1.0, 0.15], [4.9, 13, 1.0, 0.15], [-9, 6.9, 1.8, 0.4], [-9.3, 5.3, 1.9, 0.25], [9.5, 5, 1.1, 0.65]];

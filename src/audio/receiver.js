@@ -1,7 +1,7 @@
 // The receiver as a chain of Web Audio nodes, built like a real one: every station is mixed to its place beside an intermediate frequency, one filter lets a
 // single sideband through, and a second mixer brings that back to sound. So being off frequency moves the whole spectrum by a fixed number of Hz (voices like
 // Donald Duck), stations fade in and out at the edge of the filter, and steady tones whistle, without any special case.
-import { PASS, offset } from '../radio/band.js';
+import { PASS, offset } from '../radio/band.ts';
 import { morseUnits } from './audio.js';
 export const IF = 9000; // Hz; voices shifted by up to 3 kHz stay between zero and half the sample rate
 const REACH = [-3100, 2850]; // beyond this nothing gets through the filter, so the station is taken off the graph

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { climate } from '../core/climate.js';
+import { climate } from '../core/climate.ts';
 import { NOISE_GLSL } from './glsl.js';
 // Towers and fountain of Auenbruck: how they look. Their shapes: landmarks-mesh.js. One mesh, also seen from far beyond the houses.
 /** a: arrays from landmarks-mesh.js */

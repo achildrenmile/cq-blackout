@@ -1,4 +1,4 @@
-import { LIVE, climate } from '../core/climate.js';
+import { LIVE, climate } from '../core/climate.ts';
 // What goes wrong on top of the mission: at random, and only what fits the season in Auenbruck. Nothing here can stop the mission.
 // `air` replaces the weather for `time` seconds; `lead` comes before it with the words `warn`: the wind rises; `fixed` names the chosen weather in which it may still happen; `when(world)` limits the place; `story`: not by chance, the story brings it (suspense.js).
 export const INCIDENTS = {

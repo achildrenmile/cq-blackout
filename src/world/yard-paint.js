@@ -1,5 +1,5 @@
 import { createRng } from '../core/rng.ts';
-import { climate } from '../core/climate.js';
+import { climate } from '../core/climate.ts';
 import { canvas } from './canvas.js';
 import { fireAt } from './places.js';
 export const SIZE = 58; // metres that the picture covers

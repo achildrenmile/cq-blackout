@@ -1,16 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBus } from '../src/core/bus.ts';
-import { SEASONS } from '../src/core/climate.js';
-import { CALLS } from '../src/radio/callsigns.js';
-import { bearing, between, createLogbook, deskReports, explain, farthest, reportIn, waysOf } from '../src/radio/logbook.js';
-import { HANDHELD } from '../src/radio/operators.js';
+import { SEASONS } from '../src/core/climate.ts';
+import { CALLS } from '../src/radio/callsigns.ts';
+import { bearing, between, createLogbook, deskReports, explain, farthest, reportIn, waysOf } from '../src/radio/logbook.ts';
+import { HANDHELD } from '../src/radio/operators.ts';
 import { createDay1 } from '../src/story/day1.js';
 import { DIALOGS, REQUESTS, SUMMARY } from '../src/story/day1-content.js';
 import { CONTACTS } from '../src/story/station.js';
 import { aboutOf, cardData, cleanName, nameOf, wayName } from '../src/ui/card-data.js';
 import { BANDS, TEXT, WAYS, far } from '../src/ui/keepsake-texts.js';
-import { ORIGIN } from '../src/core/geo.js';
+import { ORIGIN } from '../src/core/geo.ts';
 
 const setup = (path) => { const bus = createBus(), book = createLogbook({ bus, path }); bus.emit('clock', { text: '18:00' }); return { bus, book }; };
 const evening = (rows, change = {}) => ({ rows, summary: { ...SUMMARY, time: '18:47', stats: { corrections: 0, noPath: 0 }, ...change }, season: SEASONS.winter, from: '17:20', weather: { label: 'Klar', temperature: -7 }, places: [{ id: 'kogel', name: 'Föhrenkogel' }] });

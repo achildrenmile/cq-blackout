@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SEASONS, setClimate } from '../src/core/climate.js';
-import { air, createWeather } from '../src/core/weather.js';
+import { SEASONS, setClimate } from '../src/core/climate.ts';
+import { air, createWeather } from '../src/core/weather.ts';
 import { createRng } from '../src/core/rng.ts';
 import { INCIDENTS, createIncidents } from '../src/story/incidents.js';
 

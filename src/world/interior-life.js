@@ -1,4 +1,4 @@
-import { climate } from '../core/climate.js';
+import { climate } from '../core/climate.ts';
 import { TALK } from './talk.js';
 import { OTHER_FIRST } from '../story/day1-content.js';
 // People in the Leuchtturm and the small things to do there. Coordinates are site coordinates, see interior-geo.js.

@@ -1,8 +1,8 @@
-import { SEASONS } from '../core/climate.js';
+import { SEASONS } from '../core/climate.ts';
 import { INCIDENTS } from './incidents.js';
 import { CONTACTS } from './station.js';
 import { REQUESTS } from './day1-content.js';
-import { HANDHELD, OPERATORS } from '../radio/operators.js';
+import { HANDHELD, OPERATORS } from '../radio/operators.ts';
 // What somebody has already seen of the game, over all rounds. Stays in this browser, no account. The end page makes a short list of the rest.
 const KINDS = { seasons: Object.keys(SEASONS), operators: ['free', 'ham'], contacts: Object.keys(CONTACTS), incidents: Object.keys(INCIDENTS), radios: Object.keys(HANDHELD), missions: Object.keys(REQUESTS) };
 const NAMES = { branch: 'ein Ast am Weg', outage: 'das Aggregat fällt aus', blizzard: 'Schneesturm', hail: 'Hagel', cloudburst: 'Wolkenbruch', gale: 'Sturmböen', fogbank: 'eine Nebelbank' };

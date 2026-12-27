@@ -1,9 +1,9 @@
-// The receiver panel: waterfall, frequency, signal bars and the big knob. What it shows comes from src/radio/band.js; the sound listens to `receiver:dial`.
-import { LANG } from '../core/lang.js';
+// The receiver panel: waterfall, frequency, signal bars and the big knob. What it shows comes from src/radio/band.ts; the sound listens to `receiver:dial`.
+import { LANG } from '../core/lang.ts';
 import { h } from './dom.js';
 import { DESK } from '../story/desk-text.js';
-import { BANDS, CELL, CELLS, HOP, PASS, createTuning, describe, digits, garble, heardAt, holdHz, knobHz, madeUp, playing, station, wheelHz } from '../radio/band.js';
-import { morseTimes } from '../radio/modes.js';
+import { BANDS, CELL, CELLS, HOP, PASS, createTuning, describe, digits, garble, heardAt, holdHz, knobHz, madeUp, playing, station, wheelHz } from '../radio/band.ts';
+import { morseTimes } from '../radio/modes.ts';
 const WIDE = 4000, ROWS = 96, LINE = 70; // columns for the whole band, lines kept, ms per line
 // Brightness alone carries the picture, the hue only goes along with it.
 const SHADES = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 1; const g = c.getContext('2d'), f = g.createLinearGradient(0, 0, 256, 0); [[0, '#071016'], [0.22, '#0c2733'], [0.5, '#1f6a7a'], [0.76, '#8fd0c8'], [1, '#fffbe6']].forEach((s) => f.addColorStop(...s)); g.fillStyle = f; g.fillRect(0, 0, 256, 1); return new Uint32Array(g.getImageData(0, 0, 256, 1).data.buffer); })();

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBus } from '../src/core/bus.ts';
 import { createInput, fingerGain } from '../src/ui/input.js';
-import { createPlayer } from '../src/core/player.js';
+import { createPlayer } from '../src/core/player.ts';
 import * as THREE from 'three';
 
 // Just enough of a page to press keys and catch the mouse.

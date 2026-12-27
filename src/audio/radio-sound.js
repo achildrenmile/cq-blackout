@@ -1,4 +1,4 @@
-import { js8, rtty } from '../radio/modes.js';
+import { js8, rtty } from '../radio/modes.ts';
 // Maps story events to sounds, so neither the story nor the UI knows about audio.
 export function createRadioSound(bus, audio) {
   let busy = false, listening = false, mode = 'pmr', timer = 0, acked = -1e9;

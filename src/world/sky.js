@@ -1,8 +1,8 @@
-import { raw } from '../core/post.js';
-import { climate } from '../core/climate.js';
-import { air } from '../core/weather.js';
+import { raw } from '../core/post.ts';
+import { climate } from '../core/climate.ts';
+import { air } from '../core/weather.ts';
 import * as THREE from 'three';
-import { BASE_Y } from '../core/geo.js';
+import { BASE_Y } from '../core/geo.ts';
 import { PLACES } from './places.js';
 import { NOISE_GLSL } from './glsl.js';
 import { loadFar } from './crew.js';
@@ -55,7 +55,7 @@ export function createSky(ctx) {
   const stars = new THREE.Points(sg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { px: { value: 1 }, cover, veil: { value: 0 } },
     vertexShader: `attribute vec3 tone; uniform float px, veil; varying vec3 c; ${CLOUDS} void main(){ vec3 n = normalize(position); c = tone * (1.0 - veil) * (1.0 - cloudAt(n)) * smoothstep(0.03, 0.30, n.y); gl_PointSize = px * (1.0 + 0.9 * tone.g); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: 'varying vec3 c; void main(){ gl_FragColor = vec4(c * 1.15, 1.0); ' + raw() + ' }' })); back.add(stars);
-  // Hands shaders of the backdrop to the driver as soon as they are known, set up as the game draws them (see core/post.js): it links them beside the loading, not in the first picture.
+  // Hands shaders of the backdrop to the driver as soon as they are known, set up as the game draws them (see core/post.ts): it links them beside the loading, not in the first picture.
   const warm = () => { const r = ctx.renderer, old = r.getRenderTarget(), rt = quality.name === 'low' ? null : new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }); r.setRenderTarget(rt); r.compile(back, cam); r.setRenderTarget(old); rt?.dispose(); };
   let base = 1; // light of the open sky, before the weather
   { // The clouds are painted twice into cube maps, broken and closed; the dome then only blends them. On high the sky also lights and mirrors.
