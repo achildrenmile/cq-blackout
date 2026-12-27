@@ -211,7 +211,9 @@
 .cq-ui .radio.reading :is(.modes, .ears) { display: none; } .cq-ui .reading .radio-text { min-height: 0; }
 .cq-ui .reading .answer { position: sticky; bottom: 0; padding: 6px 0 2px; margin-top: 4px; background: var(--panel); }
 @media (max-height: 640px) { /* the whole table without a scroll bar */
- .cq-ui:not(.touch) .radio { gap: 8px; }
+ .cq-ui:not(.touch) .radio { gap: 6px; padding-bottom: 8px; max-height: calc(100% - var(--t) - var(--b) - 100px); } .cq-ui:not(.touch) .radio-body { gap: 6px; } .cq-ui:not(.touch) .ptt { min-height: 52px !important; }
+ .cq-ui:not(.touch) .radio .display { padding: 6px 12px; } .cq-ui:not(.touch) .radio-text { margin-top: 4px; min-height: 0; font-size: 15px; line-height: 1.3; } .cq-ui:not(.touch) .messages { gap: 4px; } .cq-ui:not(.touch) .messages button { min-height: 38px; padding: 4px 12px; } .cq-ui:not(.touch) .onward { padding: 8px; }
+ .cq-ui:not(.touch) .now { font-size: 13px; gap: 0 10px; }
  .cq-ui:not(.touch) .radio.reading { max-height: calc(100% - var(--t) - var(--b) - 100px); gap: 6px; padding-bottom: 8px; } .cq-ui:not(.touch) .reading .radio-body { gap: 4px; } .cq-ui:not(.touch) .reading .display { padding: 6px 12px; } .cq-ui:not(.touch) .reading .radio-text { margin-top: 2px; }
  .cq-ui:not(.touch) .readback table { font-size: 14px; line-height: 1.25; } .cq-ui:not(.touch) .readback :is(th, td) { padding: 3px 8px 3px 0; } .cq-ui:not(.touch) .reading .answer { margin-top: 0; padding: 4px 0 0; } }
 .cq-ui .answer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
@@ -444,6 +446,11 @@
   .cq-ui .pause .box { max-width: 640px; }
   .cq-ui .pause .stack > p:first-child { grid-column: 1 / -1; }
   .cq-ui .keys { align-self: center; }
+}
+/* Little height: the finished message needs the line under the names of the groups, and two of them stand side by side */
+@media (max-height: 640px) {
+  .cq-ui .radio:has(.messages:not([hidden])) .group p span { display: none; }
+  .cq-ui .messages:has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cq-ui .messages:has(> :nth-child(2)) button { flex-direction: column; justify-content: center; align-items: flex-start; gap: 0; padding: 3px 8px; font-size: 14px; line-height: 1.15; } .cq-ui .messages:has(> :nth-child(2)) span { white-space: normal; } .cq-ui .messages:has(> :nth-child(2)) em { font-size: 12px; }
 }
 @media (min-width: 641px) { .cq-ui .dialog .choices:has(button:nth-child(3)) { grid-template-columns: 1fr 1fr; } }
 @media (max-height: 480px) and (min-width: 641px) {
