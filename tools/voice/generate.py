@@ -5,7 +5,7 @@ python tools/voice/generate.py [--engine pocket|qwen] [--only id,id] [--voice ge
 Only new or changed lines are generated. Each take is transcribed with Whisper; the first take without
 a word error, in the right pitch, on the right side of timbre.py and without low or creaky parts wins, otherwise the best one. tools/voice/README.md explains the setup.
 """
-import argparse, json, re, subprocess, sys, tempfile, time
+import argparse, json, os, re, subprocess, sys, tempfile, time
 from pathlib import Path
 import numpy as np
 import soundfile as sf
@@ -20,17 +20,19 @@ def spoken(text):
     return text
 
 class Pocket:
-    """Kyutai Pocket TTS, library voices only."""
+    """Kyutai Pocket TTS, library voices only. On the graphics card like Qwen; POCKET names the folder with the package if this environment lacks it."""
     VOICES = dict(jakob='george', leitstelle='peter_yearsley', petek='bill_boerst', reiter='paul', wien='stuart_bell', hochau='michael',
                   neighbour2='juergen', neighbour3='charles', neighbour4='jane', air1='anna', driver1='javert', driver2='marius')
     def __init__(self):
+        if os.environ.get('POCKET'): sys.path.append(os.environ['POCKET'])  # at the end, so that torch stays the one for the card
+        where = hear.device()['device_map']
         from pocket_tts import TTSModel
-        self.model = TTSModel.load_model(language='german_24l'); self.rate = self.model.sample_rate; self.states = {}
+        self.model = TTSModel.load_model(language='german_24l').to(where); self.rate = self.model.sample_rate; self.states = {}
     def speak(self, voice, text, seed):
         import torch
         torch.manual_seed(seed)
         if voice not in self.states: self.states[voice] = self.model.get_state_for_audio_prompt(self.VOICES[voice])
-        return self.model.generate_audio(self.states[voice], text).numpy()
+        return self.model.generate_audio(self.states[voice], text).cpu().numpy()
 
 class Qwen:
     """Qwen3-TTS. voices/<name>.wav is a synthetic voice made by design.py; it keeps the speaker the same in all lines."""
