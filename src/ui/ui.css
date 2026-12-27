@@ -196,7 +196,7 @@
 .cq-ui .modes button { padding: 6px 2px; line-height: 1.2; }
 .cq-ui .modes small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
 .cq-ui [aria-pressed='true'], .cq-ui [aria-checked='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.cq-ui .messages { display: grid; gap: 6px; }
+.cq-ui .messages { display: grid; gap: 6px; position: sticky; bottom: -2px; background: var(--panel); } /* whatever has to scroll, the message stays above the talk key */
 .cq-ui .messages button { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; line-height: 1.25; padding: 8px 12px; }
 .cq-ui .messages button:disabled { opacity: 1; }
 .cq-ui .messages em { font-style: normal; font-size: 14px; color: var(--accent); }
@@ -448,10 +448,15 @@
   .cq-ui .keys { align-self: center; }
 }
 /* Little height: the finished message needs the line under the names of the groups, and two of them stand side by side */
-@media (max-height: 640px) {
+@media (max-height: 640px), (max-width: 640px) and (max-height: 760px) {
   .cq-ui .radio:has(.messages:not([hidden])) .group p span { display: none; }
   .cq-ui .messages:has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cq-ui .messages:has(> :nth-child(2)) button { flex-direction: column; justify-content: center; align-items: flex-start; gap: 0; padding: 3px 8px; font-size: 14px; line-height: 1.15; } .cq-ui .messages:has(> :nth-child(2)) span { white-space: normal; } .cq-ui .messages:has(> :nth-child(2)) em { font-size: 12px; }
 }
+@media (max-height: 480px) {
+  .cq-ui .radio:not(.reading) .display { display: flex; flex-wrap: wrap; column-gap: 10px; padding: 5px 11px; } .cq-ui .display > :is(.meter, .radio-text) { flex: 1 0 100%; } .cq-ui .display > .dev-line { flex: 1 0 auto; } .cq-ui .display > .meter { order: 1; } .cq-ui .display > .radio-text { order: 2; } /* who is heard stands beside the device */
+  .cq-ui .display > .ears { font-size: 13px; line-height: 16px; } .cq-ui .display > .radio-text[data-from=me], .cq-ui .display > .radio-text[data-from=them] { flex: 0 1 auto; }
+}
+@media (max-width: 640px) and (max-height: 760px) { .cq-ui .radio { gap: 8px; } .cq-ui .radio-body { gap: 8px; } .cq-ui .radio-text { min-height: 0; } .cq-ui .ptt { min-height: 56px !important; } }
 @media (min-width: 641px) { .cq-ui .dialog .choices:has(button:nth-child(3)) { grid-template-columns: 1fr 1fr; } }
 @media (max-height: 480px) and (min-width: 641px) {
   .cq-ui .dialog .box { max-width: 760px; }
