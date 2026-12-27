@@ -1,6 +1,6 @@
 # Promo films
 
-Makes the two films about the game from the game itself: `quer` (1920x1080) and `hoch` (1080x1920, for phones and messengers), 70 s each with the same cuts and the same sound; and `story` (1080x1920, 56 s) for Instagram, Facebook and WhatsApp, shorter and with everything important between the lines 270 and 1540, because the apps cover the rest. No film is kept in git.
+Makes the two films about the game from the game itself: `quer` (1920x1080) and `hoch` (1080x1920, for phones and messengers), 70 s each with the same cuts and the same sound; and `story` (1080x1920, 56 s) for Instagram, Facebook and WhatsApp, shorter and with everything important between the lines 270 and 1540, because the apps cover the rest. No film is kept in git. The closing card says that the voices are made with AI; keep that line in every film.
 
 Every picture comes from the running game. The page gets a clock that only moves when it is told to, so each frame takes as long as it needs and the motion is still perfectly even. Music, noises and Morse are computed; voices and the pieces of the opening come from `public/`.
 
@@ -36,5 +36,7 @@ A smaller copy for a website (constant quality: with a fixed bit rate the fallin
 ffmpeg -vaapi_device /dev/dri/renderD128 -i out/cq-blackout-promo.mp4 -vf scale=1280:720:flags=lanczos,format=nv12,hwupload \
   -c:v h264_vaapi -qp 28 -g 60 -c:a copy -movflags +faststart out/cq-blackout-promo-720p.mp4
 ```
+
+The four short pictures of help (`birth`, `farm`, `cellar`, `interpreter`) are shots of the closing scene, see `src/story/closing.js`. If the number of emergencies changes, change the line over them in `LINES` and in the story too.
 
 If a text or voice line of the game changes, check `SPOKEN` and the lines in `films.mjs` and the subtitles.

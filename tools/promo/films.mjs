@@ -6,7 +6,7 @@ const CUTS = [
   { scene: 'answer', len: 5.4 }, { scene: 'title', len: 1.8 }, { scene: 'moser', take: 2, len: 3.6 }, { scene: 'map', take: 2, len: 3.6 }, { scene: 'climb', len: 1.8 },
   { scene: 'raise', len: 1.8 }, { scene: 'gust', len: 2.4 }, { scene: 'green', len: 2.4 }, { scene: 'readback', take: 2, len: 4.2 }, { scene: 'stranger', take: 2, len: 4.2 },
   { scene: 'pmr', len: 1.2 }, { scene: 'cb', len: 1.2 }, { scene: 'mesh', len: 1.2 }, { scene: 'ham', len: 1.2 }, { scene: 'tuning', take: 2, len: 3.6 },
-  { scene: 'found', take: 2, len: 1.2 }, { scene: 'farm', len: 1.2 }, { scene: 'bus', len: 1.2 }, { scene: 'lift', len: 1.2 }, { scene: 'ambulance', len: 2.4 }, { scene: 'rise', len: 4.8 }, { scene: 'closing', len: 5.4 },
+  { scene: 'birth', len: 1.2 }, { scene: 'farm', len: 1.2 }, { scene: 'cellar', len: 1.2 }, { scene: 'interpreter', len: 1.2 }, { scene: 'ambulance', len: 2.4 }, { scene: 'rise', len: 4.8 }, { scene: 'closing', len: 5.4 },
 ];
 /** Second at which a scene begins. */
 export const at = (name, cuts = CUTS) => { let t = 0; for (const c of cuts) { if (c.scene === name) return +t.toFixed(3); t += c.len; } throw new Error(name); };
@@ -17,7 +17,7 @@ const STORY = [
   { scene: 'map', len: 3.6, more: inner(27) + ' .cq-ui .map .box > header{display:none!important} .cq-ui .overlay.map{padding-top:0!important;padding-bottom:0!important}' }, { scene: 'raise', len: 1.8 }, { scene: 'green', len: 2.4 },
   { scene: 'readback', len: 4.2, page: [476, 846], more: inner(23.5) + ' .cq-ui .objective{display:none!important} .cq-ui .radio{border-radius:16px!important;border-width:1px!important;padding-bottom:14px!important}' }, { scene: 'stranger', len: 4.2, more: inner(14.2) + ' .cq-ui .objective{top:var(--t)!important}' },
   { scene: 'pmr', len: 1.2 }, { scene: 'cb', len: 1.2 }, { scene: 'mesh', len: 1.2, set: { lift: 0.1 } }, { scene: 'ham', len: 1.2 },
-  { scene: 'farm', len: 1.2 }, { scene: 'bus', len: 1.2 }, { scene: 'lift', len: 1.2 }, { scene: 'ambulance', len: 2.4 }, { scene: 'rise', len: 4.8 }, { scene: 'closing', len: 5.4 },
+  { scene: 'birth', len: 1.2 }, { scene: 'cellar', len: 1.2 }, { scene: 'interpreter', len: 1.2 }, { scene: 'ambulance', len: 2.4 }, { scene: 'rise', len: 4.8 }, { scene: 'closing', len: 5.4 },
 ];
 export const FILMS = {
   quer: { w: 1920, h: 1080, css: [1280, 720], over: 4 / 3, cuts: CUTS },
@@ -39,7 +39,7 @@ const LINES = [
   span('gust', 0.2, 2.2, 'line', 'Mast festhalten!'),
   span('pmr', 0, 1.2, 'line top plate', 'PMR', FREE), span('cb', 0, 1.2, 'line top plate', 'CB', FREE), span('mesh', 0, 1.2, 'line top plate', 'Mesh', FREE), span('ham', 0, 1.2, 'line top plate', '2 Meter, 70 Zentimeter', HAM),
   span('tuning', 0.1, 3.6, 'line top', 'Kurzwelle', HAM),
-  span('found', 0.1, 2.4, 'line', 'Neun Notfälle, vier Jahreszeiten.'),
+  span('birth', 0.1, 2.4, 'line', 'Zwölf Notfälle. Jedes Spiel anders.'),
   span('ambulance', 0.1, 2.4, 'line', 'Hilfe kommt.'),
   span('closing', 0, 5.4, 'end'),
 ];
@@ -53,7 +53,7 @@ export const SPOKEN = [
   ['readback', 0.35, 'mesh-exact', 'Gerti, über Funk', 'r', [3.75, 6.5], 'Gesagt wird aus vierzehn schnell einundvierzig.'],
   ['stranger', 0, 'call-lift-1', 'Unbekannte Stimme', 'w', null, 'Da sind Leute drin! Drei Leute! Hört mich denn keiner?'],
   ['tuning', 0.1, 'station-ssb-loop-1', 'Station in Wien, Kurzwelle', 't', [0, 4.35], 'Bei uns sitzt das ganze Haus mit Taschenlampen im Stiegenhaus beisammen.'],
-  ['bus', 0.3, 'dispatchLift-0', 'Leitstelle, über Funk', 'r', null, 'Die Feuerwehr ist zum Sonnwendhof unterwegs.'],
+  ['cellar', 0.1, 'dispatchLift-0', 'Leitstelle, über Funk', 'r', null, 'Die Feuerwehr ist zum Sonnwendhof unterwegs.'],
   ['ambulance', 0.7, 'arriveInsulin-0', 'Frau Moser', 'n', [0, 1.4], 'Der Wagen ist da!'],
   ['rise', 0.1, 'arriveLift-1', 'Gerti, über Funk', 'r', null, 'Weißt, heut Abend hab ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir.'],
 ];
@@ -77,8 +77,8 @@ FILMS.story.text = [
   told('green', 1.3, 2.4, 'call', 'Da ist er!', 'Gerti, über Funk'),
   told('readback', 0.1, 4.2, 'call head', 'Gesagt wird aus vierzehn schnell einundvierzig.', 'Gerti, über Funk'),
   told('pmr', 0, 1.2, 'line top plate', 'PMR', FREE), told('cb', 0, 1.2, 'line top plate', 'CB', FREE), told('mesh', 0, 1.2, 'line top plate', 'Mesh', FREE), told('ham', 0, 1.2, 'line top plate', '2 Meter, 70 Zentimeter', HAM),
-  told('farm', 0.05, 2.4, 'line top', 'Neun Notfälle, vier Jahreszeiten.'),
-  told('bus', 0.4, 2.4, 'call', 'Die Feuerwehr ist zum Sonnwendhof unterwegs.', 'Leitstelle, über Funk'),
+  told('birth', 0.05, 2.4, 'line top', 'Zwölf Notfälle. Jedes Spiel anders.'),
+  told('cellar', 0.2, 2.4, 'call', 'Die Feuerwehr ist zum Sonnwendhof unterwegs.', 'Leitstelle, über Funk'),
   told('ambulance', 0.1, 2.4, 'line', 'Hilfe kommt.'),
   told('rise', 0.2, 4.0, 'call', 'Heut Abend hab ich ins Finstere gerufen, ob mich jemand hört.', 'Gerti, über Funk'), told('rise', 4.0, 4.8, 'call', 'Und dann warst du da.', 'Gerti, über Funk'),
   told('closing', 0, 5.4, 'end'),

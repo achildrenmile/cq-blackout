@@ -55,10 +55,12 @@ export const SCENES = {
     frame: (t) => F.dial(F.mix(3633800, 3643000, 1 - (1 - F.clamp(t / 1.4)) ** 2.2)) },
 
   // ---- help: the pictures of the closing scene ----------------------------------------------------------------------------
-  found: { ...help('found', 'season=spring&weather=clear&cases=missing,carehome,farm', 0.3), frame: (t) => { const k = t / 1.2; F.look(F.yard(F.mix(0.78, 0.9, k), F.mix(9.0, 8.8, k), F.tall ? 1.95 : 1.5), F.yard(F.tall ? 1.08 : 1.2, 6.2, F.tall ? 1.05 : 1.2), F.tall ? 44 : 31); } }, // lower than in the game: the sign above the door stays out
+  /** Herr Berger and the crew at the ambulance that takes him to his daughter. */
+  birth: help('board', 'season=spring&weather=clear&cases=birth,interpreter,farm', 0.9),
   farm: help('farm', 'season=summer&weather=clear&cases=oxygen,medicine,farm', 1.4),
-  bus: help('guests', 'season=autumn&weather=wet&cases=oxygen,carehome,bus', 1.6),
-  lift: help('lift', 'season=winter&weather=clear&cases=insulin,blankets,lift', 1.4),
+  /** Frau Fink and her neighbours with the fire brigade; upright the camera stands further back, or the fire engine is out of the picture. World metres, see SONN in closing.js. */
+  cellar: { ...help('lift', 'season=autumn&weather=wet&cases=oxygen,carehome,cellar', 1.4), frame: (t) => { if (F.tall) F.look(F.ground(-1457.5 + 0.3 * t, 53.6, 1.6), F.ground(-1445.8, 54.8, 1.7), 60); } },
+  interpreter: help('blankets', 'season=winter&weather=clear&cases=insulin,interpreter,lift', 1.2),
   /** The same arrival, from the yard beside the road. */
   ambulance: { ...help('come', 'season=winter&weather=clear&cases=insulin,blankets,lift', 2.2), frame: (t) => { const c = g.scenery.cars.position('end:ambulance'), k = t / 2.4; if (!c) return; F.aim ??= [c.x, c.z]; F.aim[0] += (c.x - F.aim[0]) * 0.3; F.aim[1] += (c.z - F.aim[1]) * 0.3; F.look(F.yard(F.mix(0.8, 0.2, k), F.mix(19.6, 19.2, k), 1.35), F.ground(F.aim[0], F.aim[1], 1.35), F.tall ? 60 : 46); } },
   rise: help('rise', 'season=winter&weather=clear&cases=insulin,blankets,lift', 0.3),

@@ -83,9 +83,9 @@ at, TOTAL = CUTS['at'], CUTS['total']; G, END, HOPE = at['title'], at['closing']
 q = lambda name, beats=0: round(at[name] + beats * BEAT, 3)
 # The score is silent while the wind has the mast and until the lamp is green; at the end the game's own piece takes over.
 PARTS = [('moser', 3.6, BB, .28), ('map', 3.6, GM, .5), ('climb', 1.8, DM, .85), ('raise', 1.8, A7, .95), (LAMP, 1.2, F, .5), ('readback', 4.2, DM, .48), ('stranger', 4.2, A7, .22),
-         ('pmr', 1.2, DM, .95), ('cb', 1.2, BB, .95), ('mesh', 1.2, F, .95), ('ham', 1.2, C, .95), ('tuning', 3.6, GM, .12), ('found', 1.2, DM, .9), ('farm', 1.2, BB, .9), ('bus', 1.2, F, .85), ('lift', 1.2, C, .85), ('ambulance', 2.4, A7, .8)]
+         ('pmr', 1.2, DM, .95), ('cb', 1.2, BB, .95), ('mesh', 1.2, F, .95), ('ham', 1.2, C, .95), ('tuning', 3.6, GM, .12), ('birth', 1.2, DM, .9), ('farm', 1.2, BB, .9), ('cellar', 1.2, F, .85), ('interpreter', 1.2, C, .85), ('ambulance', 2.4, A7, .8)]
 PARTS = [(q(p[0]) if isinstance(p[0], str) else p[0], *p[1:]) for p in PARTS if not isinstance(p[0], str) or p[0] in at]  # a film that leaves out a scene leaves out its bars
-MELODY = [('moser', 0, 69), ('moser', 3, 65), ('map', 0, 70), ('map', 2, 67), ('climb', 0, 74), ('raise', 0, 73), ('green', 2, 81), ('green', 3, 84), ('readback', 0, 69), ('readback', 3.5, 74), ('pmr', 0, 74), ('cb', 0, 77), ('mesh', 0, 81), ('ham', 0, 79), ('found', 0, 74), ('farm', 0, 77), ('bus', 0, 81), ('lift', 0, 79), ('ambulance', 0, 81), ('ambulance', 2, 76)]
+MELODY = [('moser', 0, 69), ('moser', 3, 65), ('map', 0, 70), ('map', 2, 67), ('climb', 0, 74), ('raise', 0, 73), ('green', 2, 81), ('green', 3, 84), ('readback', 0, 69), ('readback', 3.5, 74), ('pmr', 0, 74), ('cb', 0, 77), ('mesh', 0, 81), ('ham', 0, 79), ('birth', 0, 74), ('farm', 0, 77), ('cellar', 0, 81), ('interpreter', 0, 79), ('ambulance', 0, 81), ('ambulance', 2, 76)]
 MELODY = [(q(n, b), m) for n, b, m in MELODY if n in at]
 
 if __name__ == '__main__':
@@ -117,7 +117,7 @@ if __name__ == '__main__':
     quiet = at['green'] if g_ is None else g_
     s *= shape(TOTAL, (0, 1), (quiet - .15, 1), (quiet + .25, 0), (LAMP - .02, 0), (LAMP, 1), (HOPE - .1, 1), (HOPE + 1.2, 0), (TOTAL, 0))[:len(s)]; music.put(s, 0, 1)
     p = load('music/hope.mp3')[int((.5 + 5 * 4.8) * SR):int((.5 + 5 * 4.8 + TOTAL - HOPE) * SR)]; n = int(.25 * SR); p[:n] *= fade(n, 0, 1); music.put(p * np.interp(np.arange(len(p)) / SR, [0, END - HOPE], [1.5, 1.7])[:, None], HOPE, 1)  # the same tempo as the film: bar 6 is the light, bar 7 the closing card
-    for a, v in ((at['pmr'], .24), (at.get('found', at['farm']), .20)): music.put(riser(1.2), a - 1.2, v)
+    for a, v in ((at['pmr'], .24), (at['birth'], .20)): music.put(riser(1.2), a - 1.2, v)
     music.put(load('music/title.mp3')[int(2.2 * SR):int(5 * SR)] * fade(int(5 * SR) - int(2.2 * SR), 1, 0), LAMP, .30)
     # ---- what is seen is heard
     def beep(a, f=(880, 1320), v=.12): [fx.put(np.sin(TAU * k * time(.07)) * np.hanning(len(time(.07))), a + i * .085, v, .3) for i, k in enumerate(f)]
@@ -140,7 +140,7 @@ if __name__ == '__main__':
     # the band while the knob turns: noise, Morse further down, a carrier that whistles past; clear noise stays under the voice
     if 'tuning' in at: a = at['tuning']; k = np.interp(np.arange(int(3.7 * SR)) / SR, [0, .15, 1.3, 1.9, 3.3, 3.7], [0, .10, .09, .035, .03, 0]); fx.put(static(3.71, k), a, 1); u = time(1.0); fx.put(np.sin(TAU * np.cumsum(2300 * np.exp(-u * 1.9) + 240) / SR) * np.sin(np.pi * u) ** 2, a + .05, .05, .2); fx.put(morse(79, .055)[:int(1.2 * SR)] * np.interp(np.arange(int(1.2 * SR)) / SR, [0, .5, 1.2], [1, .8, 0]), a, .035, -.3)
     siren = load('music/siren.mp3')[int(4.6 * SR):int(8.4 * SR)]; e = np.clip(np.minimum(np.arange(len(siren)) / (.5 * SR), (len(siren) - np.arange(len(siren))) / (1.4 * SR)), 0, 1)[:, None]; fx.put(siren * e, at['ambulance'] - .3, .85)
-    rain = noise(1.2, 1000, 9000); fx.put(rain * np.sin(np.pi * np.arange(len(rain)) / len(rain)) ** .3, at['bus'], .08)
+    rain = noise(1.2, 1000, 9000); fx.put(rain * np.sin(np.pi * np.arange(len(rain)) / len(rain)) ** .3, at['cellar'], .08)
     fx.put(morse(), END + .1, .035, .15)
     duck = np.ones(len(music.x))
     for scene, a, name, _, kind, cut, _ in CUTS['spoken']:
