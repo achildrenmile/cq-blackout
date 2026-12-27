@@ -2,6 +2,14 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
+## 0.4.6
+
+**Deutsch**
+- Selbst sprechen am quer gehaltenen Handy: Der Knopf „Lieber mit der Taste senden“ ist jetzt immer zu sehen, auch wenn die Leitstelle nachfragt.
+
+**English**
+- Speaking yourself with the phone held sideways: the button “Send it with the key instead” is now always in view, also when dispatch asks again.
+
 ## 0.4.5
 
 **Deutsch**
