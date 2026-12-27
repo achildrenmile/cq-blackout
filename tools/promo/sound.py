@@ -1,9 +1,9 @@
-"""Music, noises and voices of the two films: python sound.py quer|hoch   (in the work folder; writes snd/<film>.wav)
+"""Music, noises and voices of the film, the same for both shapes: python sound.py   (in the work folder; writes snd/film.wav); python sound.py story makes snd/story.wav for the story
 The score uses the instruments of tools/music/make.py. Voices and the pieces of the opening come from public/. Nothing else."""
-import hashlib, inspect, os, subprocess, sys, types
+import hashlib, inspect, json, os, subprocess, sys, types
 from pathlib import Path
 import numpy as np, soundfile as sf
-os.nice(15); ROOT = Path(__file__).resolve().parents[2]; FILM = sys.argv[1]
+os.nice(15); ROOT = Path(__file__).resolve().parents[2]; FILM = 'story' if 'story' in sys.argv else 'film'
 src = (ROOT / 'tools/music/make.py').read_text().split('PIECES = dict')[0]  # the instruments, without rendering the game music
 mk = types.ModuleType('mk'); mk.__file__ = str(ROOT / 'tools/music/make.py'); exec(compile(src, 'make.py', 'exec'), mk.__dict__)
 SR, TAU, Mix, band, time, hz = mk.SR, mk.TAU, mk.Mix, mk.band, mk.time, mk.hz; rng = np.random.default_rng(11); BEAT = 0.6
@@ -22,6 +22,19 @@ def part(v, cut): return v if cut is None else v[int(cut[0] * SR):int(cut[1] * S
 def radio(name, cut=None):
     v = part(load(f'voice/{name}.mp3', RADIO).mean(1), cut); v = level(v, .20); lead, tail = int(.16 * SR), int(.22 * SR)
     x = np.concatenate([np.zeros(lead), v, np.zeros(tail)]); x += noise(len(x) / SR + .01, 500, 3400)[:len(x)] * .016; c = click(); x[:len(c)] += c * .55; c = click(False); x[-len(c):] += c * .7; return x
+def static(d, k):
+    """Noise of a weak channel, k: how much of it, second by second."""
+    return noise(d, 400, 3600)[:len(k)] * k
+def weak(name, clear):
+    """A voice that comes out of the noise; clear: 0..1 over time, as (second, value). Below it breaks up into pieces, as on screen."""
+    v = level(load(f'voice/{name}.mp3', RADIO).mean(1), .20); t = np.arange(len(v)) / SR; q = np.interp(t, *zip(*clear))
+    hold = np.repeat(rng.random(int(len(v) / SR / .09) + 2), int(.09 * SR))[:len(v)]; gate = (hold < .18 + 1.05 * q).astype(float); k = int(.006 * SR); gate = np.convolve(gate, np.ones(k) / k, 'same')
+    return v * gate * (.35 + .75 * q) + static(len(v) / SR + .01, .11 * (1 - q) + .012)
+def tuned(name, cut, glide):
+    """Single sideband: off frequency everything is shifted by the same number of Hz. glide: seconds until the dial is right, as F.dial() in scenes.mjs turns it."""
+    v = part(load(f'voice/{name}.mp3', RADIO).mean(1), cut); v = level(v, .20); t = np.arange(len(v)) / SR + .1; off = -9200 * (1 - np.clip(t / glide, 0, 1)) ** 2.2
+    X = np.fft.fft(v); n = len(v); h = np.zeros(n); h[0] = 1; h[1:(n + 1) // 2] = 2; z = np.fft.ifft(X * h) * np.exp(1j * TAU * np.cumsum(off) / SR); y = band(z.real, 300, 2700) * (off > -2600)
+    fade = .8 + .2 * np.sin(TAU * .5 * t); m = int(.35 * SR); y[-m:] *= np.linspace(1, 0, m); return y * fade
 def near(name, cut=None):
     v = part(level(load(f'voice/{name}.mp3', NEAR).mean(1), .20), cut).copy(); n = int(.03 * SR); v[-n:] *= np.linspace(1, 0, n); return v
 
@@ -62,72 +75,84 @@ def score(total, title, parts, end, stop):
                 for q in range(4): m.add(pluck(c[0] + 12 + (12 if q == 2 else 7 if (q == 3 and e > .7) else 0)), t0 + q * BEAT / 4, (.34 if q == 0 else .22) * (.5 + .6 * e), (-.25, .25)[q % 2], .18); m.add(tick(), t0 + q * BEAT / 4, (.14, .07, .26, .08)[q] * e, .35, .15)
             b += 1
         m.add(mk.drum(44, 2.4, 1.3), at, .42 * (.4 + .6 * e), 0, .35); m.add(mk.crack(2), at, .07 * e, 0, .5)
-    for i, (at, n) in enumerate(MELODY[FILM]): m.add(mk.piano(n, 1, 5), at, .34, (-.2, .2)[i % 2], .6); m.add(mk.piano(n + 12, .7, 4), at, .12, .3, .7)
+    for i, (at, n) in enumerate(MELODY): m.add(mk.piano(n, 1, 5), at, .34, (-.2, .2)[i % 2], .6); m.add(mk.piano(n + 12, .7, 4), at, .12, .3, .7)
     return m.render(3.2, 5200)[:int(total * SR)]
 
-G = {'quer': 18.6, 'hoch': 11.4}[FILM]; b = lambda n: G + n * BEAT
-if FILM == 'quer':
-    TOTAL, END = 58.2, 51.0
-    MELODY = {'quer': [(21.0, 69), (22.2, 65), (23.4, 62), (28.2, 69), (29.4, 74), (30.6, 73), (35.4, 77), (36.6, 76), (37.8, 72), (39.0, 69), (41.4, 70), (43.8, 74), (45.0, 77), (46.2, 81), (47.4, 82), (48.6, 81), (49.8, 76), (51.0, 74), (52.2, 77), (53.4, 81), (55.2, 74)]}
-    PARTS = [(21.0, 2.4, DM, .55), (23.4, 3.6, BB, .35), (27.0, 2.4, GM, .85), (29.4, 2.4, A7, .8), (31.8, 3.6, DM, .5), (35.4, 3.6, BB, .9), (39.0, 2.4, F, .7), (41.4, 2.4, C, .95), (43.8, 1.2, DM, 1), (45.0, 1.2, BB, 1), (46.2, 1.2, F, 1), (47.4, 1.2, C, 1), (48.6, 2.4, A7, .75)]
-    HITS = [6.4, 7.6, 8.8]; OUT = 5.6; SAY = [('r', 'opening-0', 12.0, None, -.5), ('n', 'moser-1', 23.5, None, 0), ('r', 'advice-1', 27.1, None, 0), ('r', 'dispatchInsulin-0', 33.45, (2.28, 4.37), 0), ('n', 'arriveInsulin-0', 36.3, (0, 1.4), 0), ('r', 'opening-2', 49.3, None, 0)]
-else:
-    TOTAL, END = 29.4, 24.0
-    MELODY = {'hoch': [(13.8, 69), (15.6, 74), (17.4, 76), (18.6, 73), (19.8, 77), (21.6, 81), (22.8, 82), (24.0, 74), (25.2, 77), (26.4, 81)]}
-    PARTS = [(13.8, 1.8, DM, .7), (15.6, 1.8, GM, .9), (17.4, 2.4, A7, .7), (19.8, 1.8, BB, .95), (21.6, 1.2, F, 1), (22.8, 1.2, C, 1)]
-    HITS = [.9, 2.1, 3.3]; OUT = None; SAY = [('r', 'opening-0', 4.9, None, 0), ('n', 'arriveInsulin-0', 20.0, (0, 1.4), 0), ('r', 'opening-2', 22.9, None, 0)]
-PARTS.append((END, TOTAL - END - 1.2, DM, .28))
+CUTS = json.loads(subprocess.run(['node', str(Path(__file__).with_name('films.mjs')), 'story' if FILM == 'story' else 'quer'], capture_output=True, text=True, check=True).stdout)
+at, TOTAL = CUTS['at'], CUTS['total']; G, END, HOPE = at['title'], at['closing'], at['rise']; HITS = [at['outage'] + x for x in CUTS['hits']]; OUT = at['street'] + 1.5 if 'street' in at else HITS[0]; LAMP = at['green'] + 1.2
+q = lambda name, beats=0: round(at[name] + beats * BEAT, 3)
+# The score is silent while the wind has the mast and until the lamp is green; at the end the game's own piece takes over.
+PARTS = [('moser', 3.6, BB, .28), ('map', 3.6, GM, .5), ('climb', 1.8, DM, .85), ('raise', 1.8, A7, .95), (LAMP, 1.2, F, .5), ('readback', 4.2, DM, .48), ('stranger', 4.2, A7, .22),
+         ('pmr', 1.2, DM, .95), ('cb', 1.2, BB, .95), ('mesh', 1.2, F, .95), ('ham', 1.2, C, .95), ('tuning', 3.6, GM, .12), ('found', 1.2, DM, .9), ('farm', 1.2, BB, .9), ('bus', 1.2, F, .85), ('lift', 1.2, C, .85), ('ambulance', 2.4, A7, .8)]
+PARTS = [(q(p[0]) if isinstance(p[0], str) else p[0], *p[1:]) for p in PARTS if not isinstance(p[0], str) or p[0] in at]  # a film that leaves out a scene leaves out its bars
+MELODY = [('moser', 0, 69), ('moser', 3, 65), ('map', 0, 70), ('map', 2, 67), ('climb', 0, 74), ('raise', 0, 73), ('green', 2, 81), ('green', 3, 84), ('readback', 0, 69), ('readback', 3.5, 74), ('pmr', 0, 74), ('cb', 0, 77), ('mesh', 0, 81), ('ham', 0, 79), ('found', 0, 74), ('farm', 0, 77), ('bus', 0, 81), ('lift', 0, 79), ('ambulance', 0, 81), ('ambulance', 2, 76)]
+MELODY = [(q(n, b), m) for n, b, m in MELODY if n in at]
 
 if __name__ == '__main__':
-    music, fx, voice = Bus(TOTAL), Bus(TOTAL), Bus(TOTAL)
+    music, fx, voice = Bus(TOTAL), Bus(TOTAL), Bus(TOTAL); fade = lambda n, a, b: np.linspace(a, b, n)[:, None]
     # ---- the last evening: the piece of the game, moved so that its tape stops when the lamps go
-    if OUT:
-        x = load('music/before.mp3')[int((11.3 - OUT) * SR):]; n = int(.5 * SR); x[:n] *= np.linspace(0, 1, n)[:, None]; music.put(x, 0, .95)
-        t = time(OUT + .3); hum = sum(np.sin(TAU * 50 * k * t) / k for k in (2, 3, 4, 6)) * .5; flick = np.interp(t, [0, 3.6, 3.62, 4.65, 4.66, 4.8, 4.82, 5.2, 5.21, 5.4, 5.41, OUT + .3], [0, 0, 1, 1, .2, .2, 1, 1, .1, .1, .8, 0]); fx.put(band(hum, 90, 900) * flick, 0, .035)
-        for at in (4.65, 4.8, 5.2, 5.4, 5.75): t = time(.12); fx.put(noise(.12, 900, 7000) * np.exp(-t * 60), at, .35)  # contactors
-    for i, at in enumerate(HITS):
-        music.put(load('music/hit.mp3'), at, (.62, .7, .85)[i]); t = time(1.4); k = np.sin(TAU * np.cumsum(120 * np.exp(-t * 1.8) + 30) / SR) * np.exp(-t * 2.2); fx.put(k, at, .28); t = time(.2); fx.put(noise(.2, 1200, 6000) * np.exp(-t * 45), at, .30, (-.5, .5, 0)[i])
-    # ---- silence: wind and a little of the dark bed
+    x = load('music/before.mp3')[int((11.3 - OUT) * SR):]; n = int(.5 * SR); x[:n] *= fade(n, 0, 1); music.put(x, 0, .95)
+    S = OUT - 13.4; t = time(OUT + .3); hum = sum(np.sin(TAU * 50 * k * t) / k for k in (2, 3, 4, 6)) * .5; pts = [(-99, 0), (S + 12.3, 0), (S + 12.31, .3), (S + 12.45, .3), (S + 12.46, 1), (S + 12.85, 1), (S + 12.86, .1), (S + 13.05, .1), (S + 13.06, .8), (S + 13.4, .8), (S + 13.41, 0), (OUT + .3, 0)]
+    fx.put(band(hum, 90, 900) * np.interp(t, *zip(*pts)), 0, .035)
+    for a in (12.3, 12.45, 12.85, 13.05, 13.4):
+        if S + a < 0: continue
+        t = time(.12); fx.put(noise(.12, 900, 7000) * np.exp(-t * 60), S + a, .35)  # contactors
+    for i, a in enumerate(HITS):
+        music.put(load('music/hit.mp3'), a, (.62, .7, .85)[i]); t = time(1.4); k = np.sin(TAU * np.cumsum(120 * np.exp(-t * 1.8) + 30) / SR) * np.exp(-t * 2.2); fx.put(k, a, .28); t = time(.2); fx.put(noise(.2, 1200, 6000) * np.exp(-t * 45), a, .30, (-.5, .5, 0)[i])
+    # ---- wind, wherever it blows
     t = time(TOTAL); gust = .55 + .25 * np.sin(TAU * .11 * t) + .2 * np.sin(TAU * .23 * t + 1); wind = (band(rng.standard_normal(len(t)), 60, 420) * 1.2 + band(rng.standard_normal(len(t)), 620, 900) * .28 * gust) * gust
-    q = HITS[-1]; w = [(0, .02), (q, .02), (q + 1.5, .13), (G - .4, .10), (G, .02), (TOTAL, .02)]
-    if FILM == 'quer': w = w[:-1] + [(26.9, .02), (27.1, .22), (29.3, .22), (29.5, .08), (31.7, .08), (31.9, .03), (43.7, .03), (43.8, .16), (45, .16), (45.1, .02), (END, .02), (END + 1, .07), (TOTAL, .05)]
-    else: w = w[:-1] + [(15.5, .02), (15.6, .2), (17.3, .2), (17.4, .03), (END, .02), (END + 1, .06), (TOTAL, .05)]
-    fx.put(wind[:, None] * shape(TOTAL, *w)[:, 0][:len(wind), None] * [1, 1], 0, 1)
-    d = load('music/dark.mp3')[int(8 * SR):int((8 + G - q + 1) * SR)]; music.put(d * np.interp(np.arange(len(d)) / SR, [0, 2, G - q - .6, G - q + .2], [0, .55, .55, 0])[:, None], q + .4, 1)
+    h, r, c, g_ = HITS[-1], at['raise'], at.get('climb'), at.get('gust')
+    if c is not None:
+        w = [(0, .02), (h, .02), (h + 1.5, .13), (G - .4, .08), (G, .02), (c - .1, .02), (c + .1, .22), (r, .20), (r + .3, .12), (g_ - .1, .14), (g_ + .3, .40), (g_ + 1.5, .36), (g_ + 2.3, .10), (LAMP - .8, .045), (LAMP, .03), (at['stranger'], .05), (at['pmr'], .02), (HOPE, .02), (HOPE + 1, .05), (TOTAL, .04)]
+    else: w = [(0, .02), (h, .02), (h + 1.5, .13), (G - .4, .08), (G, .02), (r - .1, .02), (r + .2, .30), (r + 1.5, .26), (LAMP - .8, .05), (LAMP, .03), (at['stranger'], .05), (at['pmr'], .02), (HOPE, .02), (HOPE + 1, .05), (TOTAL, .04)]
+    fx.put(wind[:, None] * shape(TOTAL, *w)[:len(wind)] * [1, 1], 0, 1)
+    if g_ is not None: howl = time(2.6); f = 360 + 130 * np.sin(np.pi * np.clip(howl / 2.2, 0, 1)) + 14 * np.sin(TAU * 3.1 * howl); fx.put(band(np.sin(TAU * np.cumsum(f) / SR) * .5 + noise(2.61, 300, 700)[:len(howl)], 200, 1500) * np.sin(np.pi * howl / 2.6) ** 1.5, g_, .10, -.3)
+    d = load('music/dark.mp3')[int(8 * SR):int((8 + G - h + 1) * SR)]; music.put(d * np.interp(np.arange(len(d)) / SR, [0, 2, G - h - .6, G - h + .2], [0, .55, .55, 0])[:, None], h + .4, 1)
+    d = load('music/dark.mp3')[int(34 * SR):int((34 + at['pmr'] - at['stranger'] + .6) * SR)]; music.put(d * np.interp(np.arange(len(d)) / SR, [0, .5, 3.8, 4.7], [0, .5, .5, 0])[:, None], at['stranger'], 1)
     # ---- the title, then the score
-    T = load('music/title.mp3'); T = T * np.interp(np.arange(len(T)) / SR, [0, 2.2, 5.5, 8], [.8, 1, .8, 0])[:, None]; music.put(T, G - 2.2, .82)
-    keep = Path(f'snd/{FILM}-score-{hashlib.md5((repr(PARTS) + repr(MELODY) + inspect.getsource(score) + inspect.getsource(pluck) + inspect.getsource(tick)).encode()).hexdigest()[:8]}.npy'); keep.parent.mkdir(exist_ok=True)  # takes a minute, so it is kept
+    T = load('music/title.mp3'); music.put(T * np.interp(np.arange(len(T)) / SR, [0, 2.2, 4, 5.6], [.8, 1, .75, 0])[:, None], G - 2.2, .82)
+    keep = Path(f'snd/score-{hashlib.md5((repr(PARTS) + repr(MELODY) + inspect.getsource(score) + inspect.getsource(pluck) + inspect.getsource(tick)).encode()).hexdigest()[:8]}.npy'); keep.parent.mkdir(exist_ok=True)  # takes a minute, so it is kept
     if not keep.exists(): np.save(keep, score(TOTAL, G, PARTS, END, TOTAL))
-    s = np.load(keep); s /= np.sort(np.abs(s[::50]).ravel())[int(len(s) / 50 * 2 * .985)]; s = np.tanh(s * .95) * .78; music.put(s, 0, 1)
-    for at in ([G + 2.4 - .0] if FILM == 'quer' else []): music.put(riser(1.2), at - 1.2, .22)
-    music.put(riser(1.2), PARTS[8][0] - 1.2 if FILM == 'quer' else 20.4, .20)
-    music.put(load('music/hit.mp3'), END, .55)
-    for at, v in ([(G + .1, .05), (END + .1, .045), (END + 2.5, .045), (END + 4.9, .05)] if FILM == 'quer' else [(G + .05, .05), (END + .05, .04), (END + 2.45, .05)]): fx.put(morse(), at, v, .15)
+    s = np.load(keep); s /= np.sort(np.abs(s[::50]).ravel())[int(len(s) / 50 * 2 * .985)]; s = np.tanh(s * .95) * .78
+    quiet = at['green'] if g_ is None else g_
+    s *= shape(TOTAL, (0, 1), (quiet - .15, 1), (quiet + .25, 0), (LAMP - .02, 0), (LAMP, 1), (HOPE - .1, 1), (HOPE + 1.2, 0), (TOTAL, 0))[:len(s)]; music.put(s, 0, 1)
+    p = load('music/hope.mp3')[int((.5 + 5 * 4.8) * SR):int((.5 + 5 * 4.8 + TOTAL - HOPE) * SR)]; n = int(.25 * SR); p[:n] *= fade(n, 0, 1); music.put(p * np.interp(np.arange(len(p)) / SR, [0, END - HOPE], [1.5, 1.7])[:, None], HOPE, 1)  # the same tempo as the film: bar 6 is the light, bar 7 the closing card
+    for a, v in ((at['pmr'], .24), (at.get('found', at['farm']), .20)): music.put(riser(1.2), a - 1.2, v)
+    music.put(load('music/title.mp3')[int(2.2 * SR):int(5 * SR)] * fade(int(5 * SR) - int(2.2 * SR), 1, 0), LAMP, .30)
     # ---- what is seen is heard
+    def beep(a, f=(880, 1320), v=.12): [fx.put(np.sin(TAU * k * time(.07)) * np.hanning(len(time(.07))), a + i * .085, v, .3) for i, k in enumerate(f)]
     def steps(a, z, gap=.36):
         while a < z: t = time(.28); fx.put(noise(.28, 350, 3800) * np.minimum(1, t / .03) * np.exp(-t * 14) * (1 + .5 * np.sin(TAU * 38 * t)), a, .26, rng.uniform(-.2, .2)); a += gap * rng.uniform(.95, 1.05)
-    def beep(at, f=(880, 1320)): [fx.put(np.sin(TAU * k * time(.07)) * np.hanning(len(time(.07))), at + i * .085, .12, .3) for i, k in enumerate(f)]
-    def rain(a, d): x = noise(d, 1000, 9000); e = np.clip(np.minimum(np.arange(len(x)), len(x) - np.arange(len(x))) / (.05 * SR), 0, 1); fx.put(x * e, a, .10)
-    def thunder(a): t = time(3.2); x = noise(3.2, 300, 5000) * np.exp(-t * 9) * .9 + noise(3.2, 30, 260) * np.exp(-t * 1.1) * (1 + .6 * np.sin(TAU * 3.1 * t)) * 1.6; fx.put(x * np.minimum(1, t / .008), a, .42)
-    def fire(a, d):
-        x = noise(d, 80, 500) * .05
-        for _ in range(int(d * 16)): i = rng.integers(0, len(x) - 400); x[i:i + 400] += noise(400 / SR, 1200, 7000)[:400] * np.exp(-np.arange(400) / 60) * rng.uniform(.1, .5)
-        fx.put(x, a, .5)
-    def siren(a, d, vol): x = load('music/siren.mp3')[int(4.6 * SR):int((4.6 + d) * SR)]; e = np.clip(np.minimum(np.arange(len(x)) / (.5 * SR), (len(x) - np.arange(len(x))) / (1.2 * SR)), 0, 1)[:, None]; fx.put(x * e, a, vol)
-    if FILM == 'quer':
-        fire(21, 2.4); steps(27.05, 29.3); beep(31.9); beep(33.35, (1320, 1760)); siren(34.9, 5.2, .9); rain(41.4, 2.4); thunder(THUNDER := 42.0); rain(46.2, 1.2); thunder(46.35); fire(43.8, 4.8)
-    else:
-        fire(13.8, 1.8); steps(15.6, 17.3); beep(17.5); beep(18.95, (1320, 1760)); siren(19.4, 3, .9); thunder(22.85); rain(22.8, .6); fire(21.6, 2.4)
+    def clack(a, v=.4): t = time(.18); fx.put(noise(.18, 500, 5200) * np.exp(-t * 55) + np.sin(TAU * 1240 * t) * np.exp(-t * 40) * .35, a, v)
+    def heart(a, v=.5):
+        for d, k in ((0, 1), (.19, .7)): t = time(.22); fx.put((np.sin(TAU * np.cumsum(62 * np.exp(-t * 6) + 40) / SR) + noise(.23, 120, 420)[:len(t)] * .35) * np.exp(-t * 17) * np.minimum(1, t / .006), a + d, v * k)
+    a = at['answer']; fx.put(click(), a + .1, .5); fx.put(static(.7, np.full(int(.7 * SR), .03)), a + .1, 1); fx.put(click(False), a + .8, .6)  # the talk key
+    if c is not None: steps(c + .02, r - .1)
+    [clack(r + x, v) for x, v in ((.1, .4), (.65, .3), (1.5, .55))]
+    slide = time(.8); fx.put(noise(.81, 700, 2600)[:len(slide)] * np.sin(np.pi * slide / .8) * (1 + .6 * np.sign(np.sin(TAU * 17 * slide))), r + .7, .09)
+    for x in (.35, .95, 1.6) if g_ is not None else ():
+        t = time(.5); fx.put(band(np.sign(np.sin(TAU * np.cumsum(70 + 40 * t) / SR)) * (rng.random(len(t)) > .3), 250, 1800) * np.sin(np.pi * t / .5) ** 2, g_ + x, .10, .2)  # the mast creaks
+    for x in np.arange(0, 2.1, .52) if g_ is not None else (): heart(g_ + .1 + x, .42)
+    heart(at['green'] + .1, .34); heart(at['green'] + .72, .26)
+    beep(LAMP, (1320, 1760), .15); beep(at['readback'] + 1.9, (880, 660), .10); beep(at['readback'] + 3.5, (1320, 1760), .12)
+    for x in np.arange(0, 4.1, .82): heart(at['stranger'] + .1 + x, .30)
+    [fx.put(tick(), at['mesh'] + i * .09, .30) for i in range(12)]; [fx.put(click(), at[k], .35) for k in ('pmr', 'cb', 'ham')]
+    # the band while the knob turns: noise, Morse further down, a carrier that whistles past; clear noise stays under the voice
+    if 'tuning' in at: a = at['tuning']; k = np.interp(np.arange(int(3.7 * SR)) / SR, [0, .15, 1.3, 1.9, 3.3, 3.7], [0, .10, .09, .035, .03, 0]); fx.put(static(3.71, k), a, 1); u = time(1.0); fx.put(np.sin(TAU * np.cumsum(2300 * np.exp(-u * 1.9) + 240) / SR) * np.sin(np.pi * u) ** 2, a + .05, .05, .2); fx.put(morse(79, .055)[:int(1.2 * SR)] * np.interp(np.arange(int(1.2 * SR)) / SR, [0, .5, 1.2], [1, .8, 0]), a, .035, -.3)
+    siren = load('music/siren.mp3')[int(4.6 * SR):int(8.4 * SR)]; e = np.clip(np.minimum(np.arange(len(siren)) / (.5 * SR), (len(siren) - np.arange(len(siren))) / (1.4 * SR)), 0, 1)[:, None]; fx.put(siren * e, at['ambulance'] - .3, .85)
+    rain = noise(1.2, 1000, 9000); fx.put(rain * np.sin(np.pi * np.arange(len(rain)) / len(rain)) ** .3, at['bus'], .08)
+    fx.put(morse(), END + .1, .035, .15)
     duck = np.ones(len(music.x))
-    for kind, name, at, cut, pan in SAY:
-        v = radio(name, cut) if kind == 'r' else near(name, cut); voice.put(v, at, 1.0, 0); a, z = int((at + .05) * SR), int((at + len(v) / SR - .15) * SR); g = np.ones(len(duck)); g[a:z] = .42; duck = np.minimum(duck, g)
+    for scene, a, name, _, kind, cut, _ in CUTS['spoken']:
+        a += at[scene]; v = {'r': lambda: radio(name, cut), 'n': lambda: near(name, cut), 'w': lambda: weak(name, [(0, .22), (.9, .3), (2.4, .85), (6, 1)]), 't': lambda: tuned(name, cut, CUTS['tuned'])}[kind](); voice.put(v, a, 1.0, 0)
+        i, z = int((a + .05) * SR), int((a + len(v) / SR - .15) * SR); g = np.ones(len(duck)); g[i:z] = .38; duck = np.minimum(duck, g)
     k = int(.2 * SR); w = np.concatenate([np.full(k, duck[0]), duck, np.full(k, duck[-1])]); c = np.cumsum(np.insert(w, 0, 0)); duck = ((c[2 * k:] - c[:-2 * k]) / (2 * k))[:len(duck)]  # soft edges
     x = music.x * duck[:, None] * .60 + fx.x * (.35 + .65 * duck[:, None]) + voice.x * 1.0
     f = int(1.1 * SR); x[-f:] *= np.linspace(1, 0, f)[:, None] ** 1.5
-    Path('snd').mkdir(exist_ok=True); sf.write(f'snd/{FILM}-raw.wav', x / max(1, np.abs(x).max()) * .95, SR, subtype='FLOAT')
+    sf.write(f'snd/{FILM}-raw.wav', x / max(1, np.abs(x).max()) * .95, SR, subtype='FLOAT')
     for n, y in (('voice', voice.x), ('music', music.x * duck[:, None] * .6), ('fx', fx.x)): sf.write(f'snd/{FILM}-{n}.wav', y, SR, subtype='FLOAT')
-    # two passes to -14 LUFS, true peak under -1.2 dB
-    M = 'alimiter=limit=0.7:attack=3:release=60:level=0,loudnorm=I=-14:TP=-1.3:LRA=14'
-    log = subprocess.run(['ffmpeg', '-hide_banner', '-i', f'snd/{FILM}-raw.wav', '-af', M + ':print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr; import json; j = json.loads(log[log.rindex('{'):log.rindex('}') + 1])
+    # two passes to -16 LUFS, true peak under -1.5 dB
+    M = 'alimiter=limit=0.7:attack=3:release=60:level=0,loudnorm=I=-16:TP=-1.5:LRA=14'
+    log = subprocess.run(['ffmpeg', '-hide_banner', '-i', f'snd/{FILM}-raw.wav', '-af', M + ':print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr; j = json.loads(log[log.rindex('{'):log.rindex('}') + 1])
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'snd/{FILM}-raw.wav', '-af', f"{M}:linear=false:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}", '-ar', '48000', f'snd/{FILM}.wav'], check=True)
-    print(FILM, TOTAL, 's', {k: j[k] for k in ('input_i', 'input_tp', 'input_lra', 'output_i')})
+    print(TOTAL, 's', {k: j[k] for k in ('input_i', 'input_tp', 'input_lra', 'output_i')})
