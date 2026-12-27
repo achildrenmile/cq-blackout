@@ -35,6 +35,7 @@ jobs:
           key: speech-${{ hashFiles('tools/speech.mjs') }}
       - name: Get the models for speaking oneself, checked against their hashes
         run: node tools/speech.mjs
+      - run: npm run typecheck
       - run: npm test
       - name: Build the site
         run: bash tools/build-site.sh site
