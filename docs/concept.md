@@ -14,7 +14,7 @@ What changed against the plan below. How it works: [architecture.md](architectur
 - Fire service, police and ambulance appear, but the player only passes messages on; the dispatch centre decides. Their point of view was reviewed in a simulation by an AI. No member of these services has checked it.
 - All voices are made on a computer.
 - Not built: walkable dispatch centre, days 2 and 3, English (comes as the first update).
-- Not tested: a real phone, iPhone, Safari, Firefox. The test with five people and the one at a radio event are still to come.
+- Tried briefly on an iPhone (controls, sound, speaking a message). Not tested: Android phones, Safari on a Mac, Firefox. The test with five people and the one at a radio event are still to come.
 
 ## Goal
 - A 3D adventure/RPG in a realistic world, built around a **blackout**: power, mobile network and internet are down, and radio operators help (2026-12-24).

@@ -108,6 +108,7 @@ At the start you choose who you are. The rules shown are the Austrian ones.
 - **Contacts run as they do on the air:** both callsigns, a report, the message, the readback, 73. All callsigns are invented, OE0 and three letters. PMR, CB and mesh have none.
 - **At the desk you really tune.** On 80 metres and over the satellite you turn the dial until the noise becomes a voice.
 - **Spoken is not written.** The dispatch centre reads a spoken message back, and it may have heard wrong. You compare. A mesh text arrives exactly as you typed it.
+- **You can say it yourself.** With “Speak yourself (test)” in the settings you call dispatch and pass on the message with your own voice, in your own words. Dispatch says what it has understood and asks once if something is missing. The game loads about 50 MB for it once. Your voice is turned into text on your own device; nothing is stored or sent.
 
 ## Who does what
 
@@ -177,7 +178,7 @@ The Cloudflare token is a secret of the GitHub environment `production`, which o
 
 **Status: beta.** Day 1 is playable from start to end, in German and English. The days after day 1 are still to be built.
 
-What we do not know yet: how it runs on a real phone, on an iPhone, in Safari and in Firefox. So far it has only been played in Chromium, the phone as an emulation on a PC. If you try one of them, tell us, good or bad.
+What we do not know yet: how it runs on Android phones, in Safari on a Mac and in Firefox. So far it has mostly been played in Chromium, the phone as an emulation on a PC. On an iPhone the controls, the sound and speaking a message have been tried briefly. If you try one of them, tell us, good or bad.
 
 Much of the game was made with the help of AI (Claude, Anthropic). **All voices are AI-generated**, nobody stood at a microphone for this game. The title screen says so before the first voice is heard, and every sound file with a voice carries a mark that programs can read (IPTC `trainedAlgorithmicMedia`, set by `tools/voice/mark.mjs`).
 
