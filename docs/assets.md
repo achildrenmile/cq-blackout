@@ -30,7 +30,7 @@ The README asks researchers to cite: M. Gonzalez-Franco et al., "The Rocketbox l
 | `dispatcher` | Female_Adult_09 | neckline closed, socks |
 | `firefighter` | Fire_Male_01 | badges and name removed, "FEUERWEHR" |
 | `police` | Security_Female_01 | English text and pistol removed, dark blue, "POLIZEI", gloves |
-| `man1` to `man4` | Male_Adult_03, Male_Adult_04, Delivery_Male_01, Male_Adult_02 | winter clothing, recoloured; changed for the other seasons in `src/people/wardrobe.js` |
+| `man1` to `man4` | Male_Adult_03, Male_Adult_04, Delivery_Male_01, Male_Adult_02 | winter clothing, recoloured; changed for the other seasons in `src/people/wardrobe.ts` |
 | `woman1`, `woman2` | Female_Adult_07, Female_Adult_14 | winter clothing |
 
 Animations (`anims.bin`), each as `m_` and `f_`: `walk_neutral`, `idle_neutral_01`, `idle_look_around_01`, `gestic_talk_neutral_01`. The carry pose is our own (inverse kinematics), as are beanies, scarves, box and all lettering.
@@ -43,7 +43,7 @@ Per model: one mesh with three levels of detail (about 4200 to 5000, 1400 and 60
 
 ## Vehicles
 
-Ambulance, fire engine and passenger car are built in code (`src/people/vehicle-models.js`), MIT like the rest of the code. Markings and lettering are invented; no real organisation, manufacturer logo or protected emblem is shown. Mirrored "RETTUNG" and "FEUERWEHR" on the front are meant to be read in a mirror.
+Ambulance, fire engine and passenger car are built in code (`src/people/vehicle-models.ts`), MIT like the rest of the code. Markings and lettering are invented; no real organisation, manufacturer logo or protected emblem is shown. Mirrored "RETTUNG" and "FEUERWEHR" on the front are meant to be read in a mirror.
 
 - Plates follow the Austrian layout: white, red lines at the top and bottom, blue strip with "A"; all vehicles carry "AB" for the invented town Auenbruck. No coat of arms. The letter Q is never issued, so `AB 144 CQ`, `AB 122 CQ` and `AB 410 CQ` cannot belong to anybody. Sources: https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Austria, https://autorevue.at/ratgeber/kennzeichen-tafeln-oesterreich, https://www.oesterreich.gv.at/themen/mobilitaet/kfz/5/1/Seite.061403.html
 - Fire engine: RAL 3000 and red and yellow stripes at 45 degrees on the rear, https://www.ooelfv.at/downloadcenter/01_Technik_und_Ausruestung/1.1_Fahrzeug_und_Geraete/Baurichtlinien/1.1.022_BRL_KDOF.pdf
@@ -51,7 +51,7 @@ Ambulance, fire engine and passenger car are built in code (`src/people/vehicle-
 
 ## Clothing, helpers and yard
 
-All built in code: vests, caps, glasses, beards and winter jackets (`src/people/looks.js`), rounds (`src/people/patrol.js`), tent, benches, leads and signs (`src/world/site.js`, `src/world/gensets.js`), the radio in the hand (`src/world/hand.js`). "HELFER", "FUNK" and "ERSTE HILFE" name no organisation, and nobody wears an emblem. The farm, its tractor and the painted cows (`src/world/farm.js`) are built in code too. The beard texture is derived at run time from the `man3` avatar.
+All built in code: vests, caps, glasses, beards and winter jackets (`src/people/looks.ts`), rounds (`src/people/patrol.ts`), tent, benches, leads and signs (`src/world/site.js`, `src/world/gensets.js`), the radio in the hand (`src/world/hand.js`). "HELFER", "FUNK" and "ERSTE HILFE" name no organisation, and nobody wears an emblem. The farm, its tractor and the painted cows (`src/world/farm.js`) are built in code too. The beard texture is derived at run time from the `man3` avatar.
 
 - Klagenfurt has "Leuchttürme" at fire stations for emergency calls in a blackout: https://www.klagenfurt.at/fileadmin/user_upload/Stadt_Klagenfurt/01-StadtSERVICE/Sicherheit/Zivil-___Katastrophenschutz/2026-Infoblatt_Blackout_Barrierefrei.pdf. "Leuchtturm Mitte" and its building are invented.
 - Callsigns: the digit after OE stands for the state, 1 to 9 (Amateurfunkverordnung, https://gesetzefinden.at/bundesrecht/verordnungen/afv); OE0 has only been used for special events (https://www.qsl.net/oe4whg). The X after the digit for relays, beacons and club stations: BGBl. II 390/2008, https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2008_II_390/BGBLA_2008_II_390.pdf. None of the callsigns in the game was found in a web search on 2026-12-25.
@@ -173,7 +173,7 @@ House types (`src/world/stock.js`) are a rule, not a survey: footprint, height a
 
 ## Radio devices
 
-Built in code (`src/world/devices.js`, `src/world/hand-mesh.js`, props in `src/world/interior-geo.js` and `src/people/people.js`). They are no copies of a product and carry no names or logos. Only sizes and the usual layout come from real devices; no picture or model was taken over.
+Built in code (`src/world/devices.js`, `src/world/hand-mesh.js`, props in `src/world/interior-geo.js` and `src/people/people.ts`). They are no copies of a product and carry no names or logos. Only sizes and the usual layout come from real devices; no picture or model was taken over.
 
 | Device | Size in the game (mm) | Orientation for the size |
 |---|---|---|

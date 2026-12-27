@@ -16,7 +16,7 @@ const REACH = 2.3, HOLD = 7; // metres, seconds until they turn back
 
 export function phaseOf(state, dark) { return dark ? 'dark' : state === 'arrival' ? 'end' : ['intro', 'request', 'compose', 'send1', 'advice'].includes(state) ? 'first' : 'way'; }
 
-/** crowd: { id: facing at rest }, people from people.js */
+/** crowd: { id: facing at rest }, people from people.ts */
 export function createYardTalk({ bus, people, crowd }) {
   const turned = new Map(), said = new Set(); let own = {}; bus.on('story:cast', ({ first }) => { own = first.yard ?? {}; }); // f2 talks about whoever waits today
   let dark = false, state = 'intro', me = null;

@@ -150,8 +150,8 @@ test('everything that is said has a line with the right voice, and strangers hav
 });
 
 test('nobody who waits or comes along looks like somebody else in the yard or the rooms', () => {
-  const read = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8'), faces = Object.fromEntries([...read('people/looks.js').match(/ROOM_FACES = \{(.*?)\}/)[1].matchAll(/(\w+): (\d)/g)].map((m) => [m[1], +m[2]])), used = new Set();
-  for (const [, id, model] of read('world/interior-life.js').matchAll(/\['(\w+)', 'crowd', '\w+',[^\]]*?\{ model: '(\w+)' \}\]/g)) used.add(`${model}/${faces[id]}`); for (const f of ['world/scene.js', 'people/patrol.js']) for (const [, model, face] of read(f).matchAll(/model: '(\w+)', look: \{[^}]*?face: (\d)/g)) used.add(`${model}/${face}`);
+  const read = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8'), faces = Object.fromEntries([...read('people/looks.ts').match(/ROOM_FACES = \{(.*?)\}/)[1].matchAll(/(\w+): (\d)/g)].map((m) => [m[1], +m[2]])), used = new Set();
+  for (const [, id, model] of read('world/interior-life.js').matchAll(/\['(\w+)', 'crowd', '\w+',[^\]]*?\{ model: '(\w+)' \}\]/g)) used.add(`${model}/${faces[id]}`); for (const f of ['world/scene.js', 'people/patrol.ts']) for (const [, model, face] of read(f).matchAll(/model: '(\w+)', look: \{[^}]*?face: (\d)/g)) used.add(`${model}/${face}`);
   for (const [id, r] of Object.entries(REQUESTS)) for (const p of [r.arrives.figure, r.arrives.brings]) if (p) { const k = `${p.model}/${p.look.face}`; assert.ok(!used.has(k), `${id}: ${k}`); used.add(k); }
 });
 

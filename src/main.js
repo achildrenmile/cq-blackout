@@ -1,4 +1,4 @@
-import { preloadPeople } from './people/early.js';
+import { preloadPeople } from './people/early.ts';
 import { prepareInterior } from './world/interior.js';
 import { createPace } from './core/pace.ts';
 import { createPost, useHdr } from './core/post.ts';

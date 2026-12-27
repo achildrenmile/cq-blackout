@@ -1,18 +1,26 @@
 // How people differ: high-vis vests, caps, glasses, beards and hair colour. All of it is drawn in the shader or built from a few triangles; no extra files.
 import * as THREE from 'three';
+import type { Lamps } from '../core/context.ts';
+import type { Season } from '../core/events.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { loadBeard } from './early.js';
+import type { BodyHead } from './pack.ts';
+import { loadBeard } from './early.ts';
+
+/** What one person looks like on top of the model. Colours as numbers; dye: other colours of the checked shirt; beard, tache: how full; face: number of a variant. */
+export type Look = { vest?: number; cap?: number; word?: string; face?: number; kerchief?: boolean; glasses?: boolean; beard?: number; tache?: number; beardCol?: number; hair?: number; dye?: number[]; coat?: number; quilt?: number };
+/** Colour of the light in a room, red, green, blue. */
+export type Rgb = [number, number, number];
 
 // Everyday jackets by season: k 1 a quilted down jacket, 0.5 a smooth softshell or parka, 0.3 loden. Numbers pick one, so everybody keeps theirs.
-const COATS = { winter: [[0x1b2740, 1], [0x39422b, 0.5], [0x6d1f22, 1], [0x24262a, 1], [0x2f4a4d, 0.5], [0x5b5148, 1], [0x2e3a2c, 0.3]], autumn: [[0x24384f, 0.5], [0x39422b, 0.5], [0x4d3b2c, 0.5], [0x2c2e33, 0.5]] };
+const COATS: Partial<Record<Season, number[][]>> = { winter: [[0x1b2740, 1], [0x39422b, 0.5], [0x6d1f22, 1], [0x24262a, 1], [0x2f4a4d, 0.5], [0x5b5148, 1], [0x2e3a2c, 0.3]], autumn: [[0x24384f, 0.5], [0x39422b, 0.5], [0x4d3b2c, 0.5], [0x2c2e33, 0.5]] };
 const JACKETLESS = new Set(['man3', 'man4', 'woman2']); // jumper, shirt, cardigan: too thin for a winter evening
-export const coat = (model, season, n) => { const l = COATS[season]; if (!l || !JACKETLESS.has(model)) return {}; const [coat, quilt] = l[n % l.length]; return { coat, quilt }; };
+export const coat = (model: string, season: Season, n: number): Look => { const l = COATS[season]; if (!l || !JACKETLESS.has(model)) return {}; const [coat, quilt] = l[n % l.length]; return { coat, quilt }; };
 
 export const YELLOW = 0xd2f000, ORANGE = 0xff5a0a;
 const BROWN = 0x4a2e1c, DARK = 0x231a14, GREY = 0x857f78, WHITE = 0xaaa59c, SAND = 0x6e4a28;
 const GREEN = [0.35, 0.95, 0.45], BLUE = [0.35, 0.65, 1.35], OCHRE = [1.25, 0.85, 0.3]; // other colours of the red checked shirt
 // Beard: how full, moustache only, colour. Hair: colour, how much of it. Beards only for men; the women keep their faces and get other hair.
-const VARIANTS = {
+const VARIANTS: Partial<Record<string, Look[]>> = {
   man1: [{}, { beard: 0.95, beardCol: WHITE }, { tache: 1, beardCol: GREY, glasses: true }, { glasses: true }, { tache: 1, beardCol: WHITE }, { beard: 0.45, beardCol: GREY, glasses: true }],
   man2: [{}, { hair: GREY, beard: 0.5, beardCol: GREY }, { hair: SAND, glasses: true }, { beard: 0.9, beardCol: DARK }],
   man3: [{}, { hair: SAND, beard: 0.9, beardCol: SAND, dye: GREEN }, { hair: GREY, beard: 0.9, beardCol: GREY, glasses: true, dye: BLUE }, { hair: BROWN, glasses: true, dye: OCHRE }, { hair: GREY, beard: 0.9, beardCol: GREY }],
@@ -22,23 +30,24 @@ const VARIANTS = {
   woman2: [{}, { hair: DARK, glasses: true }, { hair: GREY }, { hair: SAND, glasses: true }, { hair: BROWN }, { hair: WHITE, glasses: true }],
 };
 /** The n-th face of a model, always the same for the same number. */
-export const variant = (model, n) => { const v = VARIANTS[model]; return v ? v[n % v.length] : {}; };
+export const variant = (model: string, n: number): Look => { const v = VARIANTS[model]; return v ? v[n % v.length] : {}; };
 
-/** Who has which face in the rooms. Together with scene.js and patrol.js nobody is there twice, also not through a window (test/people.test.js). */
-export const ROOM_FACES = { hall1: 3, mitzi: 3, warm1: 2, eat1: 1, bed1: 2, eat2: 2, load: 3, read: 3, warm2: 2, eat3: 4, wait: 3 };
+/** Who has which face in the rooms. Together with scene.js and patrol.ts nobody is there twice, also not through a window (test/people.test.js). */
+export const ROOM_FACES = { hall1: 3, mitzi: 3, warm1: 2, eat1: 1, bed1: 2, eat2: 2, load: 3, read: 3, warm2: 2, eat3: 4, wait: 3 } as Partial<Record<string, number>>;
 
 // ---- things on the head, in metres from the head joint of the rest pose ----
 const CAP = { c: [0, 0.112, 0.006], r: [0.099, 0.092, 0.119], front: 0.131, back: 0.070 }; // the hair is drawn in under this shell
-function cap(hex) {
-  const c = new THREE.Color(hex), dark = c.clone().multiplyScalar(0.55), P = [], C = [], tri = (a, b, d, k) => { for (const v of [a, b, d]) { P.push(...v.p); const e = k ?? v.k; C.push(e.r, e.g, e.b); } };
-  const full = (e) => Math.max(0, Math.cos(e)) ** 0.72, N = 24, R = 7, at = (i, j) => { // j: 0 rim, R top
+type Corner = { p: number[]; k: THREE.Color };
+function cap(hex: THREE.ColorRepresentation) {
+  const c = new THREE.Color(hex), dark = c.clone().multiplyScalar(0.55), P: number[] = [], C: number[] = [], tri = (a: Corner, b: Corner, d: Corner, k?: THREE.Color) => { for (const v of [a, b, d]) { P.push(...v.p); const e = k ?? v.k; C.push(e.r, e.g, e.b); } };
+  const full = (e: number) => Math.max(0, Math.cos(e)) ** 0.72, N = 24, R = 7, at = (i: number, j: number) => { // j: 0 rim, R top
     const a = i / N * Math.PI * 2, x = Math.sin(a), z = Math.cos(a), low = CAP.back + (CAP.front - CAP.back) * (z * 0.5 + 0.5) - CAP.c[1], e0 = Math.asin(Math.max(-1, Math.min(1, low / CAP.r[1]))), e = e0 + (Math.PI / 2 - e0) * j / R, seam = i % 4 === 0 && j < R ? 0.985 : 1;
     return { p: [CAP.c[0] + x * full(e) * CAP.r[0] * seam, CAP.c[1] + Math.sin(e) * CAP.r[1], CAP.c[2] + z * full(e) * CAP.r[2] * seam], k: seam < 1 || j === 0 ? dark : c };
   };
   for (let i = 0; i < N; i++) for (let j = 0; j < R; j++) { const a = at(i, j), b = at(i + 1, j), d = at(i + 1, j + 1), e = at(i, j + 1); tri(a, b, d); if (j < R - 1) tri(a, d, e); }
   // Peak: bent across, a little down at the front
-  const M = 12, peak = (i, k) => { const t = i / M * 2 - 1, a = t * 0.92, rx = Math.sin(a) * CAP.r[0], rz = CAP.c[2] + Math.cos(a) * CAP.r[2], out = 0.088 * Math.max(0, 1 - Math.abs(t) ** 2.4) ** 0.6 * k, z0 = CAP.back + (CAP.front - CAP.back) * (Math.cos(a) * 0.5 + 0.5); return { p: [rx * (1 + 0.06 * k * (1 - t * t)), z0 + 0.003 - 0.010 * k * k - 0.024 * t * t * k, rz + out], k: k > 0.95 ? dark : c }; };
-  const under = c.clone().multiplyScalar(0.3), low = (v) => ({ ...v, p: [v.p[0], v.p[1] - 0.004, v.p[2]] });
+  const M = 12, peak = (i: number, k: number) => { const t = i / M * 2 - 1, a = t * 0.92, rx = Math.sin(a) * CAP.r[0], rz = CAP.c[2] + Math.cos(a) * CAP.r[2], out = 0.088 * Math.max(0, 1 - Math.abs(t) ** 2.4) ** 0.6 * k, z0 = CAP.back + (CAP.front - CAP.back) * (Math.cos(a) * 0.5 + 0.5); return { p: [rx * (1 + 0.06 * k * (1 - t * t)), z0 + 0.003 - 0.010 * k * k - 0.024 * t * t * k, rz + out], k: k > 0.95 ? dark : c }; };
+  const under = c.clone().multiplyScalar(0.3), low = (v: Corner): Corner => ({ ...v, p: [v.p[0], v.p[1] - 0.004, v.p[2]] });
   for (let i = 0; i < M; i++) for (let k = 0; k < 3; k++) { const a = peak(i, k / 3), b = peak(i + 1, k / 3), d = peak(i + 1, (k + 1) / 3), e = peak(i, (k + 1) / 3); tri(a, e, d); tri(a, d, b); tri(low(a), low(d), low(e), under); tri(low(a), low(b), low(d), under); if (k === 2) { tri(e, low(e), low(d), dark); tri(e, low(d), d, dark); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals();
   P.length = 0; const n = g.attributes.normal, q = g.attributes.position; for (let i = 0; i < N * (R * 6 - 3); i++) { const v = new THREE.Vector3((q.getX(i) - CAP.c[0]) / CAP.r[0] ** 2, (q.getY(i) - CAP.c[1]) / CAP.r[1] ** 2, (q.getZ(i) - CAP.c[2]) / CAP.r[2] ** 2).normalize(); n.setXYZ(i, v.x, v.y, v.z); } // smooth crown
@@ -46,7 +55,7 @@ function cap(hex) {
 }
 /** A headscarf: a hood around the face, close over the forehead. The hair and the back of the head are pulled in under it, to 0.90 of the same ellipsoid, so the hood must nowhere be flatter than that. */
 const HOOD = { c: [0, 0.070, 0.002], r: [0.100, 0.128, 0.128] };
-function kerchief(hex) {
+function kerchief(hex: THREE.ColorRepresentation) {
   const N = 40, R = 12, SIDE = 0.3, P = [], C = [], I = [], a = new THREE.Color(hex), k = new THREE.Color();
   for (let j = 0; j <= R; j++) for (let i = 0; i <= N; i++) { // j: 0 the edge around the face, R the back of the head
     const p = i / N * Math.PI * 2, t = j / R, x = Math.sin(p), y = Math.cos(p), open = 0.74 - 0.13 * Math.max(0, y), fold = 1 + 0.016 * Math.sin(p * 7 + t * 5) * Math.sin(Math.min(1, t * 2) * Math.PI / 2) * (1 - t);
@@ -60,43 +69,43 @@ function kerchief(hex) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); return g.toNonIndexed();
 }
 /** slim: a woman's face is narrower and flatter, so the frame is smaller and sits closer. */
-function glasses(slim) {
-  const parts = [], put = (g, x, y, z) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const k = new THREE.Color(0x14110f), a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i += 3) a.set([k.r, k.g, k.b], i); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); parts.push(g.translate(x, y, z)); };
+function glasses(slim: boolean) {
+  const parts: THREE.BufferGeometry[] = [], put = (g: THREE.BufferGeometry, x: number, y: number, z: number) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const k = new THREE.Color(0x14110f), a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i += 3) a.set([k.r, k.g, k.b], i); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); parts.push(g.translate(x, y, z)); };
   for (const s of [-1, 1]) { put(new THREE.TorusGeometry(0.021, 0.0018, 4, 16).scale(1.12, 0.86, 1).rotateY(s * 0.16), s * 0.032, 0.082, 0.127); put(new THREE.BoxGeometry(0.0025, 0.004, 0.125).rotateY(s * -0.09), s * 0.066, 0.085, 0.060); }
   put(new THREE.BoxGeometry(0.018, 0.003, 0.003), 0, 0.086, 0.130); const g = mergeGeometries(parts); return slim ? g.translate(0, -.083, 0).scale(.93, .92, .965).translate(0, .080, 0) : g;
 }
-export function headgear(look, slim) {
-  const parts = []; if (look.cap !== undefined) parts.push(cap(look.cap)); if (look.kerchief) parts.push(kerchief(0x34544c)); if (look.glasses) parts.push(glasses(slim)); return parts.length ? (parts.length > 1 ? mergeGeometries(parts) : parts[0]) : null;
+export function headgear(look: Look, slim: boolean) {
+  const parts: THREE.BufferGeometry[] = []; if (look.cap !== undefined) parts.push(cap(look.cap)); if (look.kerchief) parts.push(kerchief(0x34544c)); if (look.glasses) parts.push(glasses(slim)); return parts.length ? (parts.length > 1 ? mergeGeometries(parts) : parts[0]) : null;
 }
 
 // ---- textures ------------------------------------------------------------------
-let beard = null;
-export function beardMap() { // drawn in body.js
+let beard: THREE.Texture | null = null;
+export function beardMap() { // drawn in body.ts
   if (beard) return beard; beard = new THREE.Texture(); beard.flipY = false; beard.anisotropy = 4;
-  loadBeard().then(({ image }) => { beard.image = image; beard.needsUpdate = true; }).catch(() => {});
+  loadBeard().then(({ image }) => { beard!.image = image; beard!.needsUpdate = true; }).catch(() => {});
   return beard;
 }
-let words = null;
+let words: THREE.CanvasTexture<HTMLCanvasElement> | null = null;
 const lettering = () => { // neutral words for the back of the vest
-  if (words) return words; const cv = document.createElement('canvas'); cv.width = 256; cv.height = 192; const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 256, 192); g.fillStyle = '#fff'; g.font = '800 56px Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HELFER', 128, 34, 240); g.fillText('FUNK', 128, 98, 240); g.font = '800 40px Arial,sans-serif'; g.fillText('ERSTE HILFE', 128, 162, 188);
+  if (words) return words; const cv = document.createElement('canvas'); cv.width = 256; cv.height = 192; const g = cv.getContext('2d')!; g.fillStyle = '#000'; g.fillRect(0, 0, 256, 192); g.fillStyle = '#fff'; g.font = '800 56px Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HELFER', 128, 34, 240); g.fillText('FUNK', 128, 98, 240); g.font = '800 40px Arial,sans-serif'; g.fillText('ERSTE HILFE', 128, 162, 188);
   words = new THREE.CanvasTexture(cv); words.anisotropy = 4; return words;
 };
 
 // ---- shader --------------------------------------------------------------------
-const f = (v) => v.toFixed(4), vec = (a) => `vec3(${a.map(f).join(', ')})`;
+const f = (v: number) => v.toFixed(4), vec = (a: number[]) => `vec3(${a.map(f).join(', ')})`;
 /** Uniforms of one person. head: header of the model, joint: rest position of the head joint. */
-export function lookUniforms(look, { tint, room, head, joint, shoulder, retroCloth, lamps }) {
-  const rgb = (h) => new THREE.Color(h ?? 0);
+export function lookUniforms(look: Look, { tint, room, head, joint, shoulder, retroCloth, lamps }: { tint?: number[] | null; room?: Rgb | null; head: BodyHead; joint: number[]; shoulder: number; retroCloth: boolean; lamps?: Lamps }) {
+  const rgb = (h?: number) => new THREE.Color(h ?? 0);
   return {
     uShow: { value: 1 }, uMood: { value: 0 }, uTint: { value: new THREE.Vector3(...(tint ?? [1, 1, 1])) }, uDye: { value: new THREE.Vector3(...(look.dye ?? [0, 0, 0])) }, uRoom: { value: new THREE.Vector3(...(room ?? [0, 0, 0])) }, uJoint: { value: new THREE.Vector3(...joint) }, uBody: { value: new THREE.Vector2(head.pelvisY, shoulder) },
-    uVest: { value: rgb(look.vest) }, uKind: { value: new THREE.Vector4(look.vest ? 1 : 0, Math.max(0, ['HELFER', 'FUNK', 'ERSTE HILFE'].indexOf(look.word)), look.cap !== undefined ? 1 : look.kerchief ? 2 : 0, retroCloth ? 1 : 0) }, uBeard: { value: new THREE.Vector2(look.beard ?? 0, look.tache ?? 0) }, uBeardCol: { value: rgb(look.beardCol) }, uCoat: { value: new THREE.Vector4(...rgb(look.coat).toArray(), look.coat === undefined ? 0 : look.quilt) }, uHair: { value: new THREE.Vector4(...rgb(look.hair).toArray(), look.hair === undefined ? 0 : 1) },
+    uVest: { value: rgb(look.vest) }, uKind: { value: new THREE.Vector4(look.vest ? 1 : 0, Math.max(0, ['HELFER', 'FUNK', 'ERSTE HILFE'].indexOf(look.word!)), look.cap !== undefined ? 1 : look.kerchief ? 2 : 0, retroCloth ? 1 : 0) }, uBeard: { value: new THREE.Vector2(look.beard ?? 0, look.tache ?? 0) }, uBeardCol: { value: rgb(look.beardCol) }, uCoat: { value: new THREE.Vector4(...rgb(look.coat).toArray(), look.coat === undefined ? 0 : look.quilt) }, uHair: { value: new THREE.Vector4(...rgb(look.hair).toArray(), look.hair === undefined ? 0 : 1) },
     uBeardMap: { value: look.beard || look.tache ? beardMap() : lettering() }, uWords: { value: lettering() }, uLamps: lamps?.lampLight ?? { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, -999, 0, 0)) }, uLampCol: lamps?.lampColor ?? { value: Array.from({ length: 5 }, () => new THREE.Color(0)) },
   };
 }
 const SOFT = 'float lit = max(1e-4, dot(outgoingLight, LW) / max(0.02, dot(diffuseColor.rgb, LW))); float over = max(0.0, lit - 0.4); outgoingLight *= (min(lit, 0.4) + over / (1.0 + over * 1.6)) / lit;';
 /** The same soft light for what people wear on the head and hold, or a headscarf glows in the light of the head torch. */
-export const softLight = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `const vec3 LW = vec3(0.3, 0.59, 0.11); ${SOFT}\n#include <opaque_fragment>`); };
-export function dressShader(s, uniforms) {
+export const softLight = (s: THREE.WebGLProgramParametersWithUniforms) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `const vec3 LW = vec3(0.3, 0.59, 0.11); ${SOFT}\n#include <opaque_fragment>`); };
+export function dressShader(s: THREE.WebGLProgramParametersWithUniforms, uniforms: ReturnType<typeof lookUniforms>) {
   Object.assign(s.uniforms, uniforms);
   s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
 attribute vec2 aArm; uniform vec4 uCoat; uniform vec4 uKind; uniform vec3 uJoint; uniform vec2 uBeard, uBody; uniform float uMood; varying vec3 vBind, vSpot; varying vec2 vSleeve;`)

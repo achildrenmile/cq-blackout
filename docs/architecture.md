@@ -23,9 +23,9 @@ Vite + three.js (WebGLRenderer), plain ES modules, moving from JavaScript to Typ
 | `audio/voice.ts` | `createVoice(bus, audio, {lines})` | plays the recorded line for what is on screen; `voice-lines.ts` lists every line with id, speaker and radio or face to face |
 | `story/day1.ts` | `createDay1(api)` | data-driven state machine, no DOM, no three.js; testable in Node |
 | `ui/ui.js` | `createUI(bus)` | all DOM: HUD, dialogs, message form, radio panel, logbook, map, touch controls, pause, credits |
-| `people/people.js` | `createPeople(ctx, terrain)` | `spawn({id,role,x,z,facing})`, `setAction(id, 'idle'|'walk'|'talk'|'carry')`, `walkTo(id,x,z)`, `update` |
+| `people/people.ts` | `createPeople(ctx, terrain)` | `spawn({id,role,x,z,facing})`, `setAction(id, 'idle'|'walk'|'talk'|'carry')`, `walkTo(id,x,z)`, `update` |
 | `core/talk.ts` | `createTalk({player, camera, bus, speaker})` | turns the eyes softly to whoever speaks, so that head and upper body are above the dialog box; ends as soon as the player looks around |
-| `people/vehicles.js` | `createVehicles(ctx, terrain)` | `spawn({id,kind,x,z,heading})`, `drive(id, path, onDone)`, `lights(id,on)`, `update` |
+| `people/vehicles.ts` | `createVehicles(ctx, terrain)` | `spawn({id,kind,x,z,heading})`, `drive(id, path, onDone)`, `lights(id,on)`, `update` |
 
 ## TypeScript
 
@@ -93,7 +93,7 @@ Rooms of the Leuchtturm
 
 Way, collision and panels
 - `core/guide.ts`: `createGuide(env, from, to)` is a cost field over streets, paths and open ground around houses. `next(pos)` gives the point to walk to and the length of the way, `before(pos, metres)` a point shortly before the goal. `cityEnv()` builds `env` from the city data. `main.js` feeds the arrow, the marker and the dashed line on the map with it; indoors the arrow points to the door first.
-- `core/push.ts` pushes a circle out of a box or a round post. `world/obstacles.js` uses it for barriers, posts, tables and the generator in the yard, `props.js` for parked cars and lamp posts, `vehicles.js` for vehicles. Order in `main.js`: yard, people and vehicles, then `site.collide` with the houses, so nothing pushes a player through a wall. Vehicles brake for the player, harder the closer, and never drive the last 0.1 m (`gapTo` in `vehicles.js`).
+- `core/push.ts` pushes a circle out of a box or a round post. `world/obstacles.js` uses it for barriers, posts, tables and the generator in the yard, `props.js` for parked cars and lamp posts, `vehicles.ts` for vehicles. Order in `main.js`: yard, people and vehicles, then `site.collide` with the houses, so nothing pushes a player through a wall. Vehicles brake for the player, harder the closer, and never drive the last 0.1 m (`gapTo` in `vehicles.ts`).
 - `createDay1(api)` also takes `spot()` (where the waiting person is) and `hasFocus()`; it has `pass(minutes)`, which moves the clock when the player takes the shortcut. The closing scene starts 2 to 5 seconds after the waiting person is told, as soon as the player is near; a running voice may finish its sentence.
 - Bus: `travel:skip` ("Weg abkürzen", key G); `radio:state.needed` opens and closes the radio panel; `prompt` also carries `id`; `node:placed` also carries `yaw`.
 - Keys: E or F act, R radio out and away, T hold to send (opens the radio first; held on it already talks, a mesh text is only shown), 1 to 5 device, J and N answer a readback, L logbook, M map, G shortcut, Esc puts the radio away, otherwise pause.
@@ -162,7 +162,7 @@ Way, collision and panels
 - `src/core/weather.ts`: the weather is alive. "Wechselhaft" (`live`) moves from state to state along the `next` weights of the season; a fixed choice stays. The shared values `air` (cloud, fall, fog, wind, thunder) and the uniform `wetness` drive sky, ground, sound and the temperature next to the clock. Gerti reports a change (`report()` in `story/seasons.ts`).
 - The clock starts after dark in every season. `src/story/seasons.ts` replaces the sentences that only fit winter; the replacements have their own recordings (`…-mild.mp3`).
 - Without snow `look-ground.js` brings its own `snowAt()` with grass, earth and leaves; `surface({ snow })` ignores snow; broadleaf trees get crowns, in spring some with blossom.
-- `src/people/wardrobe.js` dresses the people: hat, scarf and gloves in winter, a scarf in autumn, short sleeves in summer.
+- `src/people/wardrobe.ts` dresses the people: hat, scarf and gloves in winter, a scarf in autumn, short sleeves in summer.
 
 ## Incidents
 
@@ -190,7 +190,7 @@ Way, collision and panels
 
 ## People and town
 
-- `src/people/looks.js`, `patrol.js`: clothes by season, beards, glasses, caps, high-vis vests, and the helpers who walk their rounds.
+- `src/people/looks.ts`, `patrol.ts`: clothes by season, beards, glasses, caps, high-vis vests, and the helpers who walk their rounds.
 - `src/world/landmarks.js`, `stock.js`, `streets.js`, `street-names.js`, `plots.js`, `roof.js`: landmarks at their real places, house types by size and distance to the centre, pavements and markings, invented street names, hedges and fences, hipped roofs. What is fact and what is estimated: `docs/assets.md`.
 
 ## Emergency power

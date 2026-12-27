@@ -9,7 +9,7 @@ export default {
   'src/core/lang.ts': {
     'de': 'en',
   },
-  'src/people/looks.js': {
+  'src/people/looks.ts': {
     'FUNK': 'FUNK', // on a jacket, see world.js
   },
   'src/story/day1-content.ts': {

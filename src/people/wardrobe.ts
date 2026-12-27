@@ -1,34 +1,36 @@
+import type { Season } from '../core/events.ts';
 // Clothes for the season. The models are dressed for winter; outside winter the wool, the gloves and the padding come off again.
 // Everything happens once per model while it loads, on the packed data: no second set of files.
-export const WEAR = {
+export type Wear = { beanie: boolean; scarf: boolean; gloves: boolean; puff: number; short: boolean };
+export const WEAR: Record<Season, Wear> = {
   winter: { beanie: true, scarf: true, gloves: true, puff: 1, short: false },
   autumn: { beanie: false, scarf: true, gloves: false, puff: 0.6, short: false },
   spring: { beanie: false, scarf: false, gloves: false, puff: 0.4, short: false },
   summer: { beanie: false, scarf: false, gloves: false, puff: 0, short: true },
 };
 // Glove colour and padding as in tools/models.mjs. short: the sleeves end above the elbow in summer; blazers and uniforms stay long.
-const MODEL = {
+const MODEL: Partial<Record<string, { gloves: number; puff: number; short?: boolean }>> = {
   resident: { gloves: 0x3a2a2e, puff: 0.014 }, helper: { gloves: 0x26282c, puff: 0.012, short: true }, police: { gloves: 0x1c1e22, puff: 0.010 },
   man1: { gloves: 0x1f1f22, puff: 0.014 }, man2: { gloves: 0x24262a, puff: 0.016 }, man3: { gloves: 0x2b2622, puff: 0.016, short: true }, man4: { gloves: 0x2a3038, puff: 0.018, short: true },
   woman1: { gloves: 0x3b3030, puff: 0.014 }, woman2: { gloves: 0x33363e, puff: 0.012, short: true },
 };
 const SIZE = 1024, KNIT = [512, 448, 512, 64]; // the wool strip in the atlas: left half beanie, right half scarf
 const TORSO = ['Spine', 'Spine1', 'Spine2', 'L_Clavicle', 'R_Clavicle', 'L_UpperArm', 'R_UpperArm', 'L_Forearm', 'R_Forearm'];
-const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** Which piece of wool a texture position belongs to, or null. u, v in 0..1 from the top left. */
-export function wool(u, v) {
+export function wool(u: number, v: number) {
   const x = u * SIZE - KNIT[0], y = v * SIZE - KNIT[1];
   return x < 0 || y < 0 || y > KNIT[3] || x > KNIT[2] ? null : x < KNIT[2] / 2 ? 'beanie' : 'scarf';
 }
 
-const flags = (bones, names) => { const f = new Uint8Array(256); for (const n of names) f[bones.indexOf(n)] = 1; return f; }; // by bone number
-const share = (set, si, sw, i) => { let t = 0; for (let k = i * 4; k < i * 4 + 4; k++) if (set[si[k]]) t += sw[k] / 255; return t; }; // of a vertex, 0..1
+const flags = (bones: string[], names: string[]) => { const f = new Uint8Array(256); for (const n of names) f[bones.indexOf(n)] = 1; return f; }; // by bone number
+const share = (set: Uint8Array, si: Uint8Array, sw: Uint8Array, i: number) => { let t = 0; for (let k = i * 4; k < i * 4 + 4; k++) if (set[si[k]]) t += sw[k] / 255; return t; }; // of a vertex, 0..1
 /** A canvas for reading pixels, also in a worker. */
-export const canvas = (w, h) => (typeof OffscreenCanvas === 'undefined' ? Object.assign(document.createElement('canvas'), { width: w, height: h }) : new OffscreenCanvas(w, h));
+export const canvas = (w: number, h: number) => (typeof OffscreenCanvas === 'undefined' ? Object.assign(document.createElement('canvas'), { width: w, height: h }) : new OffscreenCanvas(w, h));
 
 /** Index list without the wool that is not worn. uv: Uint16, normalised. */
-export function undress(index, uv, wear) {
+export function undress(index: Uint16Array, uv: Uint16Array, wear: Wear) {
   const out = new Uint16Array(index.length); let n = 0;
   for (let i = 0; i < index.length; i += 3) {
     let u = 0, v = 0; for (let k = 0; k < 3; k++) { u += uv[index[i + k] * 2]; v += uv[index[i + k] * 2 + 1]; }
@@ -38,20 +40,22 @@ export function undress(index, uv, wear) {
 }
 
 // Loose strands of hair: transparent cards in the upper right of the atlas. On the bald head of man1 they are black splinters, around the smooth hair of Frau Moser a ragged fringe; under a headscarf nobody sees them.
-const strands = (name, u, v) => u > 0.5 && v < (name === 'man1' ? 0.437 : 0.312);
+const strands = (name: string, u: number, v: number) => u > 0.5 && v < (name === 'man1' ? 0.437 : 0.312);
 /** Index list without strands that only do harm. */
-export function comb(name, index, uv) {
+export function comb(name: string, index: Uint16Array, uv: Uint16Array) {
   if (name !== 'man1' && name !== 'resident') return index;
   const keep = []; for (let i = 0; i < index.length; i += 3) if (![0, 1, 2].every((k) => strands(name, uv[index[i + k] * 2] / 65535, uv[index[i + k] * 2 + 1] / 65535))) keep.push(index[i], index[i + 1], index[i + 2]);
   return Uint16Array.from(keep);
 }
 
+/** The packed data of one body, a row per vertex. bindP: the bones in the rest pose, x, y, z. */
+type Parts = { pos: Float32Array; nor: Int8Array; si: Uint8Array; sw: Uint8Array; uv: Uint16Array; bones: string[]; pelvisY: number; bindP: number[] };
 /** Takes the padding of the winter jackets away again. Vertices at the same place move together, so seams stay closed. */
-export function slim(name, wear, { pos, nor, si, sw, uv, bones, pelvisY, bindP }) {
+export function slim(name: string, wear: Wear, { pos, nor, si, sw, uv, bones, pelvisY, bindP }: Parts) {
   if (wear.short && MODEL[name]?.short) bareArms({ pos, si, sw, bones, bindP });
   if (wear.short && name === 'man3') bareHead({ pos, uv, bones, bindP });
   const puff = (MODEL[name]?.puff ?? 0) * (1 - wear.puff); if (!puff) return;
-  const n = pos.length / 3, torso = flags(bones, TORSO), nearest = (v) => Math.round(v * 5e3) + 32768, first = new Map(), at = new Uint32Array(n), sum = new Float64Array(n * 3);
+  const n = pos.length / 3, torso = flags(bones, TORSO), nearest = (v: number) => Math.round(v * 5e3) + 32768, first = new Map<number, number>(), at = new Uint32Array(n), sum = new Float64Array(n * 3);
   for (let i = 0; i < n; i++) {
     const key = (nearest(pos[i * 3]) * 65536 + nearest(pos[i * 3 + 1])) * 65536 + nearest(pos[i * 3 + 2]); let f = first.get(key); if (f === undefined) first.set(key, f = i);
     at[i] = f; for (let k = 0; k < 3; k++) sum[f * 3 + k] += nor[i * 3 + k];
@@ -64,7 +68,7 @@ export function slim(name, wear, { pos, nor, si, sw, uv, bones, pelvisY, bindP }
 }
 
 // The painted hat is wider than hair: drawn in to the shape of a head.
-function bareHead({ pos, uv, bones, bindP }) {
+function bareHead({ pos, uv, bones, bindP }: Pick<Parts, 'pos' | 'uv' | 'bones' | 'bindP'>) {
   const h = bones.indexOf('Head') * 3, c = [bindP[h], bindP[h + 1] + 0.092, bindP[h + 2] + 0.006], r = [0.083, 0.104, 0.106];
   for (let i = 0; i < pos.length / 3; i++) {
     const x = uv[i * 2] / 32767.5, y = uv[i * 2 + 1] / 32767.5; if (x > 1 || y > edge(x) + 0.004) continue;
@@ -73,7 +77,7 @@ function bareHead({ pos, uv, bones, bindP }) {
 }
 
 // A sleeve that turns into an arm in summer is drawn in to the width of an arm.
-function bareArms({ pos, si, sw, bones, bindP }) {
+function bareArms({ pos, si, sw, bones, bindP }: Pick<Parts, 'pos' | 'si' | 'sw' | 'bones' | 'bindP'>) {
   for (const s of ['L', 'R']) {
     const [f, h] = [`${s}_Forearm`, `${s}_Hand`].map((n) => bones.indexOf(n)), a = [0, 1, 2].map((k) => bindP[f * 3 + k]), d = a.map((v, k) => bindP[h * 3 + k] - v), len = Math.hypot(...d);
     for (let i = 0; i < pos.length / 3; i++) {
@@ -85,10 +89,10 @@ function bareArms({ pos, si, sw, bones, bindP }) {
 }
 
 /** Texture with clean cuffs, bare hands unless gloves are worn, and bare forearms in summer. Skin gets alpha 0.8 so the shader leaves it out when it tints clothes. */
-export async function repaint(name, wear, image, { uv, si, sw, index, bones }) {
+export async function repaint(name: string, wear: Wear, image: ImageBitmap, { uv, si, sw, index, bones }: Pick<Parts, 'uv' | 'si' | 'sw' | 'bones'> & { index: Uint16Array }) {
   const cfg = MODEL[name]; if (!cfg) return image;
   const W = image.width, H = image.height, cv = canvas(W, H);
-  const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(image, 0, 0); const data = g.getImageData(0, 0, W, H), px = data.data;
+  const g = cv.getContext('2d', { willReadFrequently: true })!; g.drawImage(image, 0, 0); const data = g.getImageData(0, 0, W, H), px = data.data;
   // The canvas forgets the colour under transparent texels: give the hair cards their mean colour again.
   const mean = [0, 0, 0]; let count = 0;
   for (let y = 0; y < H * 0.43; y++) for (let x = W / 2; x < W; x++) { const i = (y * W + x) * 4; if (px[i + 3] > 200) { for (let k = 0; k < 3; k++) mean[k] += px[i + k]; count++; } }
@@ -99,8 +103,8 @@ export async function repaint(name, wear, image, { uv, si, sw, index, bones }) {
   if (name === 'man3') tidyFace(px, W, H, wear.short); if (name === 'resident') tidyNeck(px, W, H, tone);
   const arm = armMask(uv, si, sw, index, bones, W, H), gl = [cfg.gloves >> 16, (cfg.gloves >> 8) & 255, cfg.gloves & 255], bare = wear.short && cfg.short;
   // Sleeve colour: the mean of the forearm. Cuffs were speckled with glove colour when the models were made, so they are woven again.
-  const cloth = [0, 0, 0]; let n = 0; for (let i = arm.from; i < arm.to; i++) if (arm.fore[i] > 0.6 && arm.hand[i] < 0.25 && !arm.bare[i]) { for (let k = 0; k < 3; k++) cloth[k] += px[i * 4 + k]; n++; } for (let k = 0; k < 3; k++) cloth[k] /= Math.max(1, n);
-  const L = (r, g1, b) => r * 0.3 + g1 * 0.59 + b * 0.11, lum = Math.max(8, L(...cloth));
+  const cloth: [number, number, number] = [0, 0, 0]; let n = 0; for (let i = arm.from; i < arm.to; i++) if (arm.fore[i] > 0.6 && arm.hand[i] < 0.25 && !arm.bare[i]) { for (let k = 0; k < 3; k++) cloth[k] += px[i * 4 + k]; n++; } for (let k = 0; k < 3; k++) cloth[k] /= Math.max(1, n);
+  const L = (r: number, g1: number, b: number) => r * 0.3 + g1 * 0.59 + b * 0.11, lum = Math.max(8, L(...cloth));
   for (let i = arm.from; i < arm.to; i++) {
     const d = i * 4, hand = arm.hand[i], fore = arm.fore[i]; if (hand + fore < 0.3) continue; let k = 0;
     if (arm.bare[i]) { // the hand itself, a separate piece of the atlas: the wrist line is where the sleeve ends
@@ -117,7 +121,7 @@ export async function repaint(name, wear, image, { uv, si, sw, index, bones }) {
 }
 
 // Behind the ears of Frau Moser the atlas is unpainted: a white patch between hair and neck. It becomes skin in the shade of the hair.
-function tidyNeck(px, W, H, tone) {
+function tidyNeck(px: Uint8ClampedArray, W: number, H: number, tone: number[]) {
   for (let y = 0.17 * H | 0; y < 0.266 * H; y++) for (let x = 0.085 * W | 0; x < 0.425 * W; x++) {
     const u = x / W, k = (y / H - 0.17) / 0.092, i = (y * W + x) * 4, hi = Math.max(px[i], px[i + 1], px[i + 2]), lo = Math.min(px[i], px[i + 1], px[i + 2]);
     if (!((u > 0.106 - 0.014 * k && u < 0.16) || (u > 0.34 && u < 0.404 + 0.012 * k)) || lo < 105) continue;
@@ -127,9 +131,9 @@ function tidyNeck(px, W, H, tone) {
 
 // The courier came with soot on his face and a woolly hat that is painted on his head. The soot goes; in summer the hat becomes short hair.
 const HAT = [[0, .370], [.19, .370], [.235, .335], [.285, .312], [.325, .285], [.34, .245], [.39, .212], [.5, .180], [.61, .208], [.665, .245], [.695, .295], [.73, .320], [.78, .355], [.83, .372], [1, .372]]; // its lower edge, in halves of the atlas
-const edge = (x) => { let i = 1; while (i < HAT.length - 1 && HAT[i][0] < x) i++; const [a, b] = [HAT[i - 1], HAT[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
-function tidyFace(px, W, H, summer) {
-  const S = W / 2, T = H / 2, box = (x, y, [a, b, c, d], e = .02) => smooth(a - e, a + e, x) * smooth(c + e, c - e, x) * smooth(b - e, b + e, y) * smooth(d + e, d - e, y), skin = [170, 116, 92];
+const edge = (x: number) => { let i = 1; while (i < HAT.length - 1 && HAT[i][0] < x) i++; const [a, b] = [HAT[i - 1], HAT[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
+function tidyFace(px: Uint8ClampedArray, W: number, H: number, summer: boolean) {
+  const S = W / 2, T = H / 2, box = (x: number, y: number, [a, b, c, d]: [number, number, number, number], e = .02) => smooth(a - e, a + e, x) * smooth(c + e, c - e, x) * smooth(b - e, b + e, y) * smooth(d + e, d - e, y), skin = [170, 116, 92];
   for (let v = 0; v < T * .4; v++) for (let u = 0; u < S; u++) {
     const x = (u + .5) / S, y = (v + .5) / T, d = (v * W + u) * 4, rim = edge(x), l = px[d] * .3 + px[d + 1] * .59 + px[d + 2] * .11;
     if (y > rim && y < .37 && x > .33 && x < .69) { // forehead, temples and cheeks, but not brows, eyes and nose
@@ -144,10 +148,10 @@ function tidyFace(px, W, H, summer) {
 }
 
 // Weight of hand and forearm for every texel, drawn triangle by triangle. bare: texel of a piece that is only hand. Nothing lies before texel `from` or after `to`.
-function armMask(uv, si, sw, index, bones, W, H) {
+function armMask(uv: Uint16Array, si: Uint8Array, sw: Uint8Array, index: Uint16Array, bones: string[], W: number, H: number) {
   const hand = new Float32Array(W * H), fore = new Float32Array(W * H), bare = new Uint8Array(W * H), n = si.length / 4, hands = flags(bones, ['L_Hand', 'R_Hand']), fores = flags(bones, ['L_Forearm', 'R_Forearm']);
   const wh = new Float64Array(n), wf = new Float64Array(n), sum = new Float64Array(n), count = new Uint32Array(n); for (let i = 0; i < n; i++) { wh[i] = share(hands, si, sw, i); wf[i] = share(fores, si, sw, i); }
-  const piece = Uint16Array.from({ length: n }, (_, i) => i), root = (i) => { while (piece[i] !== i) i = piece[i] = piece[piece[i]]; return i; };
+  const piece = Uint16Array.from({ length: n }, (_, i) => i), root = (i: number) => { while (piece[i] !== i) i = piece[i] = piece[piece[i]]; return i; };
   for (let i = 0; i < index.length; i += 3) { piece[root(index[i])] = root(index[i + 1]); piece[root(index[i + 1])] = root(index[i + 2]); }
   for (let i = 0; i < n; i++) { const r = root(i); sum[r] += wh[i]; count[r]++; }
   let top = H, end = 0;

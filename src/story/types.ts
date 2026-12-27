@@ -12,7 +12,7 @@ import type { AsideLine, BatteryUse, FieldId, FormField, Point, Season, Signal, 
 export type Option = { id: string; label: string; why?: string };
 /** Without `fact` it is only a kind word. */
 export type Question = { id: string; label: string; fact?: string; lines: string[] };
-/** How somebody looks, for people.spawn(). look: see people/looks.js. */
+/** How somebody looks, for people.spawn(). look: see people/looks.ts. */
 export type Figure = { role: string; model: string; look: Record<string, number> };
 export type Urgency = 'normal' | 'dringend';
 /** The right message. The ids are those of `options`. */
