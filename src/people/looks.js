@@ -93,6 +93,9 @@ export function lookUniforms(look, { tint, room, head, joint, shoulder, retroClo
     uBeardMap: { value: look.beard || look.tache ? beardMap() : lettering() }, uWords: { value: lettering() }, uLamps: lamps?.lampLight ?? { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, -999, 0, 0)) }, uLampCol: lamps?.lampColor ?? { value: Array.from({ length: 5 }, () => new THREE.Color(0)) },
   };
 }
+const SOFT = 'float lit = max(1e-4, dot(outgoingLight, LW) / max(0.02, dot(diffuseColor.rgb, LW))); float over = max(0.0, lit - 0.4); outgoingLight *= (min(lit, 0.4) + over / (1.0 + over * 1.6)) / lit;';
+/** The same soft light for what people wear on the head and hold, or a headscarf glows in the light of the head torch. */
+export const softLight = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `const vec3 LW = vec3(0.3, 0.59, 0.11); ${SOFT}\n#include <opaque_fragment>`); };
 export function dressShader(s, uniforms) {
   Object.assign(s.uniforms, uniforms);
   s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -144,7 +147,7 @@ vec3 bumped(vec3 n, vec3 p, float h) { vec3 a = dFdx(p), b = dFdy(p), r1 = cross
  }`)
     .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n if (quilt > 0.0 && shine == 0.0) normal = bumped(normal, -vViewPosition, quilt * 0.010);')
     // Head torch and flood light sit close to people: compress the received light (not the colour) so faces keep their detail.
-    .replace('#include <opaque_fragment>', `float lit = max(1e-4, dot(outgoingLight, LW) / max(0.02, dot(diffuseColor.rgb, LW))); float over = max(0.0, lit - 0.4); outgoingLight *= (min(lit, 0.4) + over / (1.0 + over * 1.6)) / lit;
+    .replace('#include <opaque_fragment>', `${SOFT}
  if (uRoom.x > 0.0) { vec3 up = viewMatrix[1].xyz, N = normalize(normal); outgoingLight = diffuseColor.rgb * uRoom * (0.62 + 0.42 * dot(N, up) + 0.18 * max(N.z, 0.0)); }
  else {
   outgoingLight *= mix(0.55, 1.0, smoothstep(0.0, 0.42, vBind.y)); // little light reaches the ground between the legs
