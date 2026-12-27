@@ -9,12 +9,16 @@ Newest first, in German and English. The section of a version becomes its [relea
 - Die Leitstelle ist nicht mehr so streng: Sie sagt, was sie verstanden hat, fragt höchstens einmal nach, und den Rest nimmt sie vom Zettel.
 - Beim Formular steht, dass es dein Zettel für den Funk ist.
 - Kann die Spracherkennung nicht geladen werden, sagt das Spiel, dass Neuladen hilft.
+- Das Funkgerät passt in kleine Fenster und auf Handys, ohne dass man scrollen muss. „Umdrehen“ liegt nicht mehr über dem Gerät in der Hand.
+- Ist im Leuchtturm das Licht aus, wird Frau Moser nicht mehr zum Reden angeboten. Hinter dem Kogelhof steht jetzt Wald.
 
 **English**
 - With “Speak yourself (test)” you also call dispatch yourself before you pass on the message.
 - Dispatch is no longer so strict: it says what it has understood, asks one question at most, and takes the rest from your sheet.
 - The form now says that it is your sheet for the radio call.
 - If the speech recognition cannot be loaded, the game says that reloading helps.
+- The radio fits into small windows and on phones without scrolling. The button to turn round no longer covers the radio in your hand.
+- While the light in the Leuchtturm is out, you are no longer asked to talk to Frau Moser. There is a wood behind the Kogelhof now.
 
 ## 0.4.1
 
