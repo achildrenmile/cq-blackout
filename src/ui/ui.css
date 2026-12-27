@@ -77,6 +77,11 @@
 @media (max-height: 480px) { .cq-ui.touch .toasts:has(.toast:not(.aside)) .aside { display: none; }
  .cq-ui .seek { bottom: auto; top: calc(var(--t) + 58px); left: calc(50% + var(--obj) / 2 - 58px); width: min(360px, calc(100% - var(--obj) - var(--l) - var(--r) - 148px)); min-width: 240px; padding: 7px 12px 8px; } .cq-ui .seek p { min-height: 0; margin-top: 2px; font-size: 15px; } .cq-ui .seek .bars { height: 18px; align-items: flex-end; } .cq-ui .seek .bars i { width: 6px; max-height: 18px; } .cq-ui.seeking .toasts { top: calc(var(--t) + 142px); } }
 .cq-ui.radio-open .seek { left: 34%; }
+/* PC: what is in the middle makes room for the radio, between it and the small map, as soon as the window is small */
+.cq-ui { --free: calc(100% - var(--r) - 376px); } /* left edge of the radio, with a gap */
+.cq-ui.radio-open:not(.touch) .toasts { left: min(50%, calc(var(--free) - 210px)); width: min(420px, calc(var(--free) - var(--l))); }
+.cq-ui.radio-open:not(.touch) .prompt { left: min(50%, calc((var(--map) + var(--free)) / 2)); max-width: calc(var(--free) - var(--map)); width: max-content; }
+.cq-ui.radio-open:not(.touch) .seek { left: min(50%, calc((var(--map) + var(--free)) / 2)); width: min(400px, calc(var(--free) - var(--map))); }
 .cq-ui.blocked .seek, .cq-ui.on-title .strain { visibility: hidden; }
 .cq-ui .strain { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 52%, #000000a8 100%); }
 .cq-ui .strain[hidden] { display: none; }
@@ -199,9 +204,13 @@
 .cq-ui .readback :is(th, td) { text-align: left; vertical-align: top; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .cq-ui .readback th { font-weight: 500; color: var(--muted); font-size: 14px; }
 .cq-ui .readback thead th:first-child { width: 24%; }
-.cq-ui .readback .hint td { color: var(--accent); font-weight: 650; }
+.cq-ui .readback .differs td { color: var(--accent); font-weight: 650; }
 .cq-ui .radio.reading :is(.modes, .ears) { display: none; } .cq-ui .reading .radio-text { min-height: 0; }
 .cq-ui .reading .answer { position: sticky; bottom: 0; padding: 6px 0 2px; margin-top: 4px; background: var(--panel); }
+@media (max-height: 640px) { /* the whole table without a scroll bar */
+ .cq-ui:not(.touch) .radio { gap: 8px; }
+ .cq-ui:not(.touch) .radio.reading { max-height: calc(100% - var(--t) - var(--b) - 100px); gap: 6px; padding-bottom: 8px; } .cq-ui:not(.touch) .reading .radio-body { gap: 4px; } .cq-ui:not(.touch) .reading .display { padding: 6px 12px; } .cq-ui:not(.touch) .reading .radio-text { margin-top: 2px; }
+ .cq-ui:not(.touch) .readback table { font-size: 14px; line-height: 1.25; } .cq-ui:not(.touch) .readback :is(th, td) { padding: 3px 8px 3px 0; } .cq-ui:not(.touch) .reading .answer { margin-top: 0; padding: 4px 0 0; } }
 .cq-ui .answer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .cq-ui .answer button { padding: 8px; line-height: 1.2; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .cq-ui .ptt { flex: none; min-height: 68px !important; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--accent) !important; border-color: var(--accent) !important; color: var(--on-accent) !important; touch-action: none !important; }
@@ -490,7 +499,8 @@
 .cq-ui .caption.big { bottom: auto; top: 50%; transform: translateY(-50%); text-align: center; transition-duration: .08s; }
 .cq-ui .caption.big p { font: 700 clamp(56px, 11vw, 170px)/1 'CQ Schild', system-ui, sans-serif; letter-spacing: -.01em; }
 .cq-ui .caption:is(.call, .talk) { text-align: center; } .cq-ui .caption.talk small { color: #ffcf8a; }
-.cq-ui .closing .caption { bottom: 13.5%; } .cq-ui .closing .caption p { font-size: clamp(18px, 2.2vw, 30px); } .cq-ui .closing .big-title { background: linear-gradient(#000a, #0000 48%); align-content: start; padding-top: calc(11vh + 2.5vh); gap: 2px; } .cq-ui .closing .wordmark.huge { font-size: clamp(56px, min(9.5vw, 17vh), 170px); }
+.cq-ui .closing .caption { bottom: 13.5%; } .cq-ui .closing .caption:not(.on) { transition: none; } /* the cut comes in the same frame: a fade would lie over the next picture */ .cq-ui .closing .caption p { font-size: clamp(18px, 2.2vw, 30px); } .cq-ui .closing .big-title { background: linear-gradient(#000a, #0000 48%); align-content: start; padding-top: calc(11vh + 2.5vh); gap: 2px; } .cq-ui .closing .wordmark.huge { font-size: clamp(56px, min(9.5vw, 17vh), 170px); }
+@media (max-height: 480px) { .cq-ui .closing .caption { bottom: 17%; } } /* above the button to skip */
 .cq-ui .caption.call small { color: var(--accent); }
 .cq-ui .big-title { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; background: #000a; opacity: 0; transition: opacity 1s; }
 .cq-ui .big-title.on { opacity: 1; transition-duration: .06s; }

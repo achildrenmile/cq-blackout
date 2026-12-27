@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { HINTS, createHints, hintText, nowLine, pieces } from '../src/ui/hints.js';
 import { HELP, LICENCE } from '../src/ui/help.js';
 
@@ -116,4 +117,12 @@ test('whoever runs into a wall, walks backwards or never looks around sees it ag
     assert.ok(!glass(h, 9, { moving: true, ...c }).look, 'twice is enough'); h.begin(); assert.ok(glass(h, 5, { moving: true, ...c }).look);
   }
   const h = createHints({ learned }); assert.ok(!glass(h, 15, { moving: true }).look); assert.ok(glass(h, 7, { moving: true }).look); assert.ok(!glass(h, 15, { moving: true }).look, 'and goes by itself');
+});
+
+test('the class of the hint box belongs to it alone: it is laid over the picture, and so would be everything else of that name', () => {
+  const dir = new URL('../src/ui/', import.meta.url), read = (f) => readFileSync(new URL(f, dir), 'utf8'), files = readdirSync(dir).filter((f) => f.endsWith('.js'));
+  assert.match(read('ui.css'), /\.cq-ui \.hint \{ position: absolute;/);
+  const named = files.flatMap((f) => [...read(f).matchAll(/class: ([^,}]+)/g)].map((m) => m[1]).filter((c) => /(^|[\s'"`])hint($|[\s'"`])/.test(c)));
+  assert.deepEqual(named, ["'hint'"]);
+  const row = read('ui.js').match(/row\.hint \? '(\w+)'/)[1]; assert.ok(read('ui.css').includes(`.cq-ui .readback .${row} td {`), 'the marked row of the readback stands out');
 });

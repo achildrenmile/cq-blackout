@@ -171,7 +171,7 @@ export function createUI(bus, options = {}) {
     if (reading) {
       readback.replaceChildren(
         h('table', {}, h('thead', {}, h('tr', {}, h('th', {}), h('th', { scope: 'col' }, 'Dein Zettel'), h('th', { scope: 'col' }, 'Leitstelle liest'))),
-          h('tbody', {}, r.readback.map((row) => h('tr', { class: row.hint ? 'hint' : undefined }, h('th', { scope: 'row' }, row.label), h('td', {}, row.sent), h('td', {}, row.heard))))),
+          h('tbody', {}, r.readback.map((row) => h('tr', { class: row.hint ? 'differs' : undefined }, h('th', { scope: 'row' }, row.label), h('td', {}, row.sent), h('td', {}, row.heard))))),
         h('div', { class: 'answer' },
           h('button', { type: 'button', disabled: !!r.busy, onclick: () => bus.emit('radio:readback', { ok: false }) }, 'Nein, berichtigen ', h('kbd', {}, 'N')),
           h('button', { type: 'button', disabled: !!r.busy, onclick: () => bus.emit('radio:readback', { ok: true }) }, 'Stimmt alles ', h('kbd', {}, 'J'))));

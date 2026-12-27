@@ -126,7 +126,7 @@ export function createSite(ctx, terrain, city) {
   const glowFar = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), color: new THREE.Color(2.9, 1.7, .78), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); glowFar.position.set(0, 15, 8); glowFar.scale.set(66, 46, 1); glowFar.visible = false; g.add(glowFar);
   // Mesh node, placed by the player on the hill
   const nodeG = new THREE.Group(), np = [tube(.018, [0, .95, 0], [0, 2.6, 0], '#8f959b'), box(.17, .24, .09, 0, 1.55, .07, '#3c4a3d'), box(.36, .02, .26, 0, 1.98, .10, '#10151f'), tube(.009, [0, 2.6, 0], [0, 3.1, 0], '#1a1c1f')]; const tripod = [tube(.024, [0, 0, 0], [0, 1.22, 0], '#7d848a')]; for (const a of [0, 2.1, 4.2]) tripod.push(tube(.014, [0, 1.0, 0], [Math.cos(a) * .7, 0, Math.sin(a) * .7], '#6d7277'));
-  const mast = new THREE.Group(), stand = new THREE.Mesh(mergeGeometries(tripod), solid); mast.add(new THREE.Mesh(mergeGeometries(np), solid)); nodeG.add(mast, stand); stand.castShadow = mast.children[0].castShadow = true; const led = new THREE.Mesh(new THREE.SphereGeometry(.026, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(.1, 2.6, .35) })); led.position.set(.04, 1.62, .125); mast.add(led); const GREEN = led.material.color.clone(), AMBER = new THREE.Color(2.4, .85, .03); let awake = true, seeks = false; nodeG.visible = false; scene.add(nodeG);
+  const mast = new THREE.Group(), stand = new THREE.Mesh(mergeGeometries(tripod), solid); mast.add(new THREE.Mesh(mergeGeometries(np), solid)); nodeG.add(mast, stand); stand.castShadow = mast.children[0].castShadow = true; const led = new THREE.Mesh(new THREE.SphereGeometry(.026, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(.1, 2.6, .35) })); led.position.set(.04, 1.62, .125); mast.add(led); const GREEN = led.material.color.clone(), AMBER = new THREE.Color(2.4, .85, .03); let awake = true, seeks = false, lit = 0; nodeG.visible = false; scene.add(nodeG);
   // Indoors only the strip in front of the windows is kept, and its shadows stand still. Everything comes back at the door.
   let indoors = false; const ball = new THREE.Sphere(), mat4 = new THREE.Matrix4(), tint = new THREE.Color();
   const ahead = (x, z, r, far) => { const l = local(x, z); return l.z + r > 0 && Math.hypot(l.x, l.z) - r < far && l.z + r > (Math.abs(l.x) - r - 12) * 0.35; };
@@ -142,7 +142,7 @@ export function createSite(ctx, terrain, city) {
     /** k: the generator, 1 full light; hall: at least so much in the rooms, from a battery. */
     setPower(k, hall = 0) { if (k === live && hall === lamp) return; live = k; lamp = hall; for (const [l, i] of wired) l.intensity = i * k; for (const [m, c] of full) m.color.copy(c).multiplyScalar(.015 + .985 * k); interior.dim(Math.max(k, hall)); power.run(k); }, front: world(0, 9), door: world(0, 2.6), yaw, node: nodeG, base: b.base, power,
     /** yaw: the lamp and the box look back at the one who stands there. */
-    placeNode(x, z, yaw = 0) { nodeG.position.set(x, terrain.heightAt(x, z), z); nodeG.visible = true; nodeG.rotation.set(0, yaw, 0, 'YXZ'); this.growNode(1); awake = true; seeks = false; led.material.color.copy(GREEN); },
+    placeNode(x, z, yaw = 0) { nodeG.position.set(x, terrain.heightAt(x, z), z); nodeG.visible = true; nodeG.rotation.set(0, yaw, 0, 'YXZ'); this.growNode(1); awake = true; seeks = false; lit = 0; led.material.color.copy(GREEN); },
     /** While it is being built: the lamp ('off', 'seek' yellow) and how far the wind bends it, in radians. */
     nodeState(lamp, lean = 0) { seeks = lamp === 'seek'; if (seeks) led.material.color.copy(AMBER); nodeG.rotation.x = -lean * .3; nodeG.rotation.z = -lean; },
     /** The node goes up: first the legs, then the mast, k from 0 to 1. The lamp stays dark until placeNode(). */
@@ -156,7 +156,7 @@ export function createSite(ctx, terrain, city) {
       const l = local(p.x, p.z), s = Math.abs(l.x) < OUT.x && l.z > OUT.back ? Math.min(1, Math.max(0, (0.5 - l.z) / 2)) : 0; this.inside = s * s * (3 - 2 * s);
       this.view = interior.view(); const out = this.view.outdoors; interior.update(t); for (const o of [city.group, terrain.group, merged, stone, ...cloths, ...city.props.all]) o.visible = out; power.update(dt, out); if (this.view.indoor !== indoors) trim(indoors = this.view.indoor, p);
       const hot = THREE.MathUtils.smoothstep(Math.hypot(l.x, l.z), 140, 320) * live * (1 - .9 * Math.min(1, air.fog)); glowFar.visible = hot > .01; glowFar.material.opacity = hot;
-      flame.material.uniforms.t.value = t; fire.intensity = burning ? 13 + 3.5 * Math.sin(t * 9.1) * Math.sin(t * 5.3) + 2 * Math.sin(t * 17) : 3.2; beacon.visible = t % 2 < 1.1; led.visible = awake ? t % 1.6 < .25 : seeks && t % .5 < .25;
+      flame.material.uniforms.t.value = t; fire.intensity = burning ? 13 + 3.5 * Math.sin(t * 9.1) * Math.sin(t * 5.3) + 2 * Math.sin(t * 17) : 3.2; beacon.visible = t % 2 < 1.1; lit += dt; led.visible = awake ? lit < 12 || t % 1.6 < 1.3 : seeks && t % .5 < .25; // green stays on at first, then it only winks
     },
   };
 }

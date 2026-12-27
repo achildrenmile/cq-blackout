@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loadBody, loadClips, preloadPeople } from './early.js';
 import { climate } from '../core/climate.js';
-import { ROOM_FACES, dressShader, headgear, coat, lookUniforms, variant } from './looks.js';
+import { ROOM_FACES, dressShader, headgear, coat, lookUniforms, softLight, variant } from './looks.js';
 import { den } from './den.js';
 
 const ROLES = {
@@ -57,6 +57,9 @@ export function createPeople(ctx, terrain) {
     return p;
   }
 
+  /** Makes these bodies ready before anybody needs them, so that nobody has to fade in. */
+  const prepare = (names) => { for (const n of names) loadModel(n).catch(() => {}); };
+
   const RETRO = new Set(['helper', 'medic', 'firefighter']); // reflective tape is part of their texture
   function makeMaterial(m, look, tint, room) {
     const Mat = q().name === 'low' ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
@@ -67,7 +70,7 @@ export function createPeople(ctx, terrain) {
     mat.onBeforeCompile = (s) => dressShader(s, u); mat.customProgramCacheKey = () => 'cq-person'; mat.userData.show = u.uShow; mat.userData.mood = u.uMood;
     return mat;
   }
-  const gearMat = new (q().name === 'low' ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial)({ vertexColors: true, side: THREE.DoubleSide, ...(q().name === 'low' ? {} : { roughness: 0.9 }) });
+  const gearMat = new (q().name === 'low' ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial)({ vertexColors: true, side: THREE.DoubleSide, ...(q().name === 'low' ? {} : { roughness: 0.9 }) }); gearMat.onBeforeCompile = softLight; gearMat.customProgramCacheKey = () => 'cq-gear';
 
   // Soft contact shadow under every person, one draw call for all.
   const blobs = blobShadows(192); blobs.material.opacity = q().shadows ? 0.42 : 0.58; group.add(blobs);
@@ -338,7 +341,7 @@ export function createPeople(ctx, terrain) {
   // The first scene needs these two; everybody else is on the way as well (or long here, if preloadPeople() ran early).
   preloadPeople(q().name); const ready = Promise.all(['resident', 'helper'].map(loadModel)).then(() => {});
   return {
-    ready, group, spawn, setAction, setPose, hold, walkTo, face, lookAt, attend, mood, sit, setHidden, remove, update,
+    ready, group, spawn, prepare, setAction, setPose, hold, walkTo, face, lookAt, attend, mood, sit, setHidden, remove, update,
     position: (id) => { const p = people.get(id); return p && { x: p.x, y: p.y, z: p.z, facing: p.facing, walking: !!p.target }; },
     /** Where the eyes are, also of somebody who sits. */
     eyes(id) { const p = people.get(id); if (!p) return null; const b = p.ready && p.bones[anims.index.Head]; if (!b) return { x: p.x, y: p.y + (p.sit ? 1.2 : 1.6) * p.scale, z: p.z }; p.root.updateMatrixWorld(true); va.setFromMatrixPosition(b.matrixWorld); return { x: va.x, y: va.y + 0.08, z: va.z }; },

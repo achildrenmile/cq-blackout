@@ -44,15 +44,17 @@ function cap(hex) {
   P.length = 0; const n = g.attributes.normal, q = g.attributes.position; for (let i = 0; i < N * (R * 6 - 3); i++) { const v = new THREE.Vector3((q.getX(i) - CAP.c[0]) / CAP.r[0] ** 2, (q.getY(i) - CAP.c[1]) / CAP.r[1] ** 2, (q.getZ(i) - CAP.c[2]) / CAP.r[2] ** 2).normalize(); n.setXYZ(i, v.x, v.y, v.z); } // smooth crown
   return g;
 }
-/** A headscarf: a hood that is open around the face, with a border. The hair is pulled in under it. */
+/** A headscarf: a hood around the face, close over the forehead. The hair and the back of the head are pulled in under it, to 0.90 of the same ellipsoid, so the hood must nowhere be flatter than that. */
 const HOOD = { c: [0, 0.070, 0.002], r: [0.100, 0.128, 0.128] };
-function kerchief(hex, border) {
-  const N = 40, R = 12, P = [], C = [], I = [], a = new THREE.Color(hex), b = new THREE.Color(border), k = new THREE.Color();
+function kerchief(hex) {
+  const N = 40, R = 12, SIDE = 0.3, P = [], C = [], I = [], a = new THREE.Color(hex), k = new THREE.Color();
   for (let j = 0; j <= R; j++) for (let i = 0; i <= N; i++) { // j: 0 the edge around the face, R the back of the head
-    const p = i / N * Math.PI * 2, t = j / R, x = Math.sin(p), y = Math.cos(p), wide = t < 0.3 ? 0.76 + 0.24 * Math.sin(t / 0.3 * Math.PI / 2) : Math.max(0, Math.cos((t - 0.3) / 0.7 * Math.PI / 2)) ** 0.62, fold = 1 + 0.016 * Math.sin(p * 7 + t * 5) * Math.sin(Math.min(1, t * 2) * Math.PI / 2) * (1 - t);
-    const z0 = 0.082 + 0.030 * Math.max(0, y) + 0.016 * Math.max(0, -y) - 0.014 * Math.abs(x);
-    P.push(HOOD.c[0] + x * HOOD.r[0] * wide * fold, HOOD.c[1] + y * HOOD.r[1] * wide * fold, z0 + (HOOD.c[2] - HOOD.r[2] - z0) * t ** 1.15);
-    k.copy(j === 2 ? b : a).multiplyScalar(j === 0 ? 0.6 : 0.9 + 0.1 * Math.sin(p * 7 + t * 5)); C.push(k.r, k.g, k.b);
+    const p = i / N * Math.PI * 2, t = j / R, x = Math.sin(p), y = Math.cos(p), open = 0.74 - 0.13 * Math.max(0, y), fold = 1 + 0.016 * Math.sin(p * 7 + t * 5) * Math.sin(Math.min(1, t * 2) * Math.PI / 2) * (1 - t);
+    const z0 = 0.082 + 0.038 * Math.max(0, y) + 0.016 * Math.max(0, -y) - 0.014 * Math.abs(x), back = HOOD.c[2] - HOOD.r[2], z3 = z0 + (back - z0) * SIDE ** 1.15;
+    const s = Math.max(0, t - SIDE) / (1 - SIDE) * Math.PI / 2, z = t < SIDE ? z0 + (back - z0) * t ** 1.15 : z3 + (back - z3) * Math.sin(s), u = Math.min(0, (z - HOOD.c[2]) / HOOD.r[2]);
+    const wide = t < SIDE ? open + (1 - open) * Math.sin(t / SIDE * Math.PI / 2) : Math.sqrt(Math.max(0, 1 - u * u));
+    P.push(HOOD.c[0] + x * HOOD.r[0] * wide * fold, HOOD.c[1] + y * HOOD.r[1] * wide * fold, z);
+    k.copy(a).multiplyScalar(j === 0 ? 0.7 : 0.86 + 0.14 * Math.sin(p * 7 + t * 5)); C.push(k.r, k.g, k.b);
   }
   for (let j = 0; j < R; j++) for (let i = 0; i < N; i++) { const q = j * (N + 1) + i; I.push(q, q + 1, q + N + 2, q, q + N + 2, q + N + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); return g.toNonIndexed();
@@ -64,7 +66,7 @@ function glasses(slim) {
   put(new THREE.BoxGeometry(0.018, 0.003, 0.003), 0, 0.086, 0.130); const g = mergeGeometries(parts); return slim ? g.translate(0, -.083, 0).scale(.93, .92, .965).translate(0, .080, 0) : g;
 }
 export function headgear(look, slim) {
-  const parts = []; if (look.cap !== undefined) parts.push(cap(look.cap)); if (look.kerchief) parts.push(kerchief(0x3a5f55, 0x8f7f5c)); if (look.glasses) parts.push(glasses(slim)); return parts.length ? (parts.length > 1 ? mergeGeometries(parts) : parts[0]) : null;
+  const parts = []; if (look.cap !== undefined) parts.push(cap(look.cap)); if (look.kerchief) parts.push(kerchief(0x34544c)); if (look.glasses) parts.push(glasses(slim)); return parts.length ? (parts.length > 1 ? mergeGeometries(parts) : parts[0]) : null;
 }
 
 // ---- textures ------------------------------------------------------------------
@@ -91,6 +93,9 @@ export function lookUniforms(look, { tint, room, head, joint, shoulder, retroClo
     uBeardMap: { value: look.beard || look.tache ? beardMap() : lettering() }, uWords: { value: lettering() }, uLamps: lamps?.lampLight ?? { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, -999, 0, 0)) }, uLampCol: lamps?.lampColor ?? { value: Array.from({ length: 5 }, () => new THREE.Color(0)) },
   };
 }
+const SOFT = 'float lit = max(1e-4, dot(outgoingLight, LW) / max(0.02, dot(diffuseColor.rgb, LW))); float over = max(0.0, lit - 0.4); outgoingLight *= (min(lit, 0.4) + over / (1.0 + over * 1.6)) / lit;';
+/** The same soft light for what people wear on the head and hold, or a headscarf glows in the light of the head torch. */
+export const softLight = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `const vec3 LW = vec3(0.3, 0.59, 0.11); ${SOFT}\n#include <opaque_fragment>`); };
 export function dressShader(s, uniforms) {
   Object.assign(s.uniforms, uniforms);
   s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -142,7 +147,7 @@ vec3 bumped(vec3 n, vec3 p, float h) { vec3 a = dFdx(p), b = dFdy(p), r1 = cross
  }`)
     .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n if (quilt > 0.0 && shine == 0.0) normal = bumped(normal, -vViewPosition, quilt * 0.010);')
     // Head torch and flood light sit close to people: compress the received light (not the colour) so faces keep their detail.
-    .replace('#include <opaque_fragment>', `float lit = max(1e-4, dot(outgoingLight, LW) / max(0.02, dot(diffuseColor.rgb, LW))); float over = max(0.0, lit - 0.4); outgoingLight *= (min(lit, 0.4) + over / (1.0 + over * 1.6)) / lit;
+    .replace('#include <opaque_fragment>', `${SOFT}
  if (uRoom.x > 0.0) { vec3 up = viewMatrix[1].xyz, N = normalize(normal); outgoingLight = diffuseColor.rgb * uRoom * (0.62 + 0.42 * dot(N, up) + 0.18 * max(N.z, 0.0)); }
  else {
   outgoingLight *= mix(0.55, 1.0, smoothstep(0.0, 0.42, vBind.y)); // little light reaches the ground between the legs
