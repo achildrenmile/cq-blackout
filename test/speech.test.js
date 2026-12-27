@@ -40,6 +40,7 @@ test('another answer comes out as another answer', () => {
   assert.equal(hear('Frau Moser braucht Insulin').who, 'moser');
   assert.equal(hear('Karl Huber braucht Insulin').who, null);
   assert.equal(hear('Es ist nicht dringend').urgency, 'normal');
+  assert.equal(hear('nicht so dringend').urgency, 'normal'); assert.equal(hear('er kommt nicht weiter schnell bitte').urgency, 'dringend');
   assert.equal(hear('Im Lauf der Nacht reicht').urgency, 'normal');
   assert.equal(hear('zwei Packungen Insulin').count, 2);
 });

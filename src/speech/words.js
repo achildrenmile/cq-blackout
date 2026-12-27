@@ -101,6 +101,8 @@ export const SEVERAL = [
 export const URGENT = ['dringend', 'dringende', 'dringender', 'dringendst', 'dringlich', 'eilig', 'eilt', 'sofort', 'schnell', 'schnellstens', 'rasch', 'pressiert', 'gschwind', 'notfall', 'ehestens'];
 export const CALM = ['normal', 'im lauf der nacht', 'im laufe der nacht', 'hat zeit', 'keine eile', 'nicht so schnell', 'morgen reicht'];
 export const NOT = ['nicht', 'net', 'ned', 'kein', 'keine', 'weniger'];
+/** Between "nicht" and "dringend". With any other word "nicht" belongs to something else: der Bus kommt nicht weiter, schnell! */
+export const VERY = ['so', 'sehr', 'ganz', 'besonders', 'unbedingt', 'allzu', 'mehr'];
 /** What is counted: a number in front of one of these is the answer to "Wie viele?". */
 export const UNITS = ['packung', 'packungen', 'packerl', 'schachtel', 'schachteln', 'stück', 'person', 'personen', 'mann', 'mal', 'dose', 'dosen', 'ampulle', 'ampullen', 'decke', 'decken', 'betten', 'leute', 'leuten', 'insulin',
   'flasche', 'flaschen', 'sauerstoffflaschen', 'kanister', 'kanistern', 'boxen', 'kühlboxen', 'kühlbox', 'bewohner', 'bewohnern', 'fahrgäste', 'fahrgästen', 'passagiere', 'menschen', 'aggregat', 'aggregate', 'generator'];

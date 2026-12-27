@@ -1,6 +1,6 @@
 // What a spoken message says, in the five answers of the form. Pure: text in, answers out. It never asks for a certain wording and never guesses:
 // an answer that was not said stays empty, and a wrong one comes out as the wrong one.
-import { ARTICLES, CALM, CHAT, FAMILY, NOT, NUMBERS, ONE_OF, PHRASES, PLACES, SAID, SEVERAL, SPELT, UNITS, URGENT } from './words.js';
+import { ARTICLES, CALM, CHAT, FAMILY, NOT, NUMBERS, ONE_OF, PHRASES, PLACES, SAID, SEVERAL, SPELT, UNITS, URGENT, VERY } from './words.js';
 
 const EMPTY = new Set(['der', 'die', 'das', 'den', 'dem', 'in', 'einer', 'eine', 'diese', 'dieser', 'und']);
 const STREET = /^(.*?)-?(gasse|gassen|kasse|gase|straße|strasse|weg|platz|steig|steg)$/;
@@ -119,7 +119,7 @@ export function understand(text, request, id, { asked = null, streets = [] } = {
   // How urgent
   const calm = find(words, CALM), hot = words.findIndex((w, i) => words[i - 1] !== 'wie' && URGENT.some((u) => alike(w, u) >= Math.max(0.8, bar(u))));
   if (calm) out.urgency = { id: 'normal' };
-  else if (hot >= 0) out.urgency = { id: [words[hot - 1], words[hot - 2]].some((w) => NOT.includes(w)) ? 'normal' : 'dringend' };
+  else if (hot >= 0) out.urgency = { id: NOT.includes(words[hot - 1]) || NOT.includes(words[hot - 2]) && VERY.includes(words[hot - 1]) ? 'normal' : 'dringend' };
   else if (/\b(heute nacht|noch heute nacht)\b/.test(words.join(' '))) out.urgency = { id: 'normal' };
   else if (/\b(heute noch|noch heute)\b/.test(words.join(' '))) out.urgency = { id: 'dringend' };
 
