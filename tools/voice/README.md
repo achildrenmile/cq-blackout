@@ -1,6 +1,6 @@
 # Voices
 
-`public/voice/<id>.mp3` holds one file per spoken line. The lines come from `src/audio/voice-lines.ts`, which reads `src/story/day1-content.js`. After changing a text, run the generator again; it only makes new or changed lines and removes files without a line. `npm test` fails until that is done.
+`public/voice/<id>.mp3` holds one file per spoken line. The lines come from `src/audio/voice-lines.ts`, which reads `src/story/day1-content.ts`. After changing a text, run the generator again; it only makes new or changed lines and removes files without a line. `npm test` fails until that is done.
 
 ```sh
 uv venv -p 3.12 ~/.cache/cq-voice/small

@@ -1,6 +1,7 @@
 // Sentences that only fit winter, and what is said instead. `except` lists the seasons in which the original stays.
 // The replacements have their own recordings: voice/<id>-mild.mp3.
-export const SWAPS = [
+import type { Events, Season } from '../core/events.ts';
+export const SWAPS: { except: Season[]; from: string; to: string }[] = [
   { except: ['winter'], from: 'Frau Moser bleibt inzwischen im Warmen. Der Jakob macht ihr einen Tee.', to: 'Frau Moser bleibt inzwischen im Leuchtturm. Der Jakob macht ihr einen Tee.' },
   { except: ['winter'], from: 'Hast den Node? Dann pass auf dich auf, oben ist es glatt.', to: 'Hast den Node? Dann pass auf dich auf, oben ist es stockfinster.' },
   { except: ['winter'], from: 'Wir sitzen alle in der Küche, da ist es warm. Alles in Ordnung!', to: 'Wir sitzen alle in der Küche und spielen Karten. Alles in Ordnung!' },
@@ -29,7 +30,7 @@ export const SWAPS = [
 ];
 
 /** What Gerti says on the radio when the weather turns. `hill`: the player stands on the Föhrenkogel. */
-export function report({ from, to }, season, hill) {
+export function report({ from, to }: Pick<Events['weather'], 'from' | 'to'>, season: Season, hill: boolean) {
   if (to === 'storm') return hill ? 'Gerti: „Gewitter! Weg vom Gipfel und von hohen Bäumen, gleich hinunter. Der Node kann warten.“' : 'Gerti: „Im Westen blitzt es. Das Gewitter kommt zu uns herein.“';
   if (from === 'storm') return 'Gerti: „Das Ärgste vom Gewitter ist durch.“';
   if (to === 'heavy') return 'Gerti: „Jetzt schneit es richtig. Pass auf Äste auf, der Schnee ist schwer.“';
@@ -39,8 +40,8 @@ export function report({ from, to }, season, hill) {
 }
 
 /** Replaces the winter sentences inside plain data (objects and lists), in place. */
-export function dress(data, season) {
+export function dress(data: object, season: Season) {
   const swap = new Map(SWAPS.filter((s) => !s.except.includes(season)).map((s) => [s.from, s.to]));
-  const walk = (o) => { for (const [k, v] of Object.entries(o)) { if (typeof v === 'string') { if (swap.has(v)) o[k] = swap.get(v); } else if (v && typeof v === 'object') walk(v); } };
-  walk(data);
+  const walk = (o: Record<string, unknown>) => { for (const [k, v] of Object.entries(o)) { if (typeof v === 'string') { if (swap.has(v)) o[k] = swap.get(v); } else if (v && typeof v === 'object') walk(v as Record<string, unknown>); } };
+  walk(data as Record<string, unknown>);
 }

@@ -1,12 +1,11 @@
 // Which sentences are spoken, by whom, and in which file. Used by the game, by tools/voice and by the test.
 
 import { LANG } from '../core/lang.ts';
-import { CHOICES, OTHER_FIRST, VARIANTS } from '../story/day1-content.js';
-import { SWAPS } from '../story/seasons.js';
-import { spoken } from '../story/moments.js';
+import { CHOICES, OTHER_FIRST, VARIANTS } from '../story/day1-content.ts';
+import { SWAPS } from '../story/seasons.ts';
+import { spoken } from '../story/moments.ts';
 import { ANSWER, phonetic } from '../radio/callsigns.ts';
-import type { Case, Contact, Snatch, Spoken, Talk, Variant } from '../story/types.ts';
-import type { FormField } from '../core/events.ts';
+import type { Case, Contact, Field, Snatch, Spoken, Talk } from '../story/types.ts';
 
 const VOICES: Record<string, string> = { mentor: 'gerti', dispatch: 'leitstelle' };
 /** Women speak with a woman's voice, men with a man's: the test checks the pitch of every recording. */
@@ -19,9 +18,9 @@ export const PENDING: string[] = [];
 
 /** pending: not recorded yet. stranger: may share a voice with somebody else. say: how it is spelled for the recording. door: heard through wood. */
 export type VoiceLine = { id: string; text: string; voice: string; radio: boolean; door?: boolean; stranger?: boolean; pending?: boolean; say?: string };
-/** What day1-content.js offers, and what people say in the street (world/talk.js). */
+/** What day1-content.ts offers, and what people say in the street (world/talk.js). */
 export type Script = {
-  DIALOGS: Record<string, Talk>; REQUESTS: Record<string, Case>; FIELDS: (FormField & { ask: string })[];
+  DIALOGS: Record<string, Talk>; REQUESTS: Record<string, Case>; FIELDS: Field[];
   OPENING?: { call: string[] }; CLOSING?: Record<string, Spoken>; ASIDES?: Record<string, string>; HAIL?: Record<string, string>; NIGHT?: Record<string, string>;
   TRAFFIC?: Record<string, Snatch[][]>; TRUCKER?: { text: string; voice: string } | null; CONTACTS?: Record<string, Contact>;
   TALK?: Record<string, Record<string, string[]>>; DOORS?: { text: string; voice?: string }[];
@@ -55,7 +54,7 @@ export function voiceLines({ DIALOGS, REQUESTS, FIELDS, TALK = {}, DOORS = [], O
   for (const [id, text] of Object.entries(NIGHT)) add(`night-${id}`, text, 'jakob', true);
   for (const [mode, all] of Object.entries(TRAFFIC)) all.forEach((talk, k) => talk.forEach((l, i) => { if (l.voice) add(`air-${mode}-${k}-${i}`, l.text, l.voice, true, false, !(l.voice in KNOWN_AIR)); })); // strangers share the voices behind the doors
   if (TRUCKER) add('air-trucker', TRUCKER.text, TRUCKER.voice, true, false, true);
-  // The dispatch centre on voice radio. day1.js puts its questions together from these sentences.
+  // The dispatch centre on voice radio. day1.ts puts its questions together from these sentences.
   [ANSWER.call, ...ANSWER.reports, ANSWER.bye].forEach((text, i) => add(`leitstelle-ham-${i}`, text, 'leitstelle', true));
   PHRASES.forEach((text, i) => add(`leitstelle-${i}`, text, 'leitstelle', true));
   for (const f of FIELDS) add(`leitstelle-${f.id}`, f.ask, 'leitstelle', true);
@@ -66,15 +65,15 @@ export function voiceLines({ DIALOGS, REQUESTS, FIELDS, TALK = {}, DOORS = [], O
   for (const [id, c] of Object.entries(CONTACTS)) c.turns.forEach((t, k) => t.lines.forEach((l, i) => { if (l.voice) add(`station-${id}-${k}-${i}`, l.text, l.voice, true); }));
   for (const [id, c] of Object.entries(CONTACTS)) c.tune?.loop.forEach((text, i) => add(`station-${id}-loop-${i}`, text, c.turns.flatMap((t) => t.lines).find((l) => l.voice)!.voice!, true));
   for (const l of [...list]) { const s = SWAPS.find((e) => e.from === l.text); if (s) list.push({ ...l, id: `${l.id}-mild`, text: s.to }); } // outside winter
-  // The same case with other numbers, and an evening that begins with somebody else (story/draw.js).
+  // The same case with other numbers, and an evening that begins with somebody else (story/draw.ts).
   const more = (id: string, l: VoiceLine, text: string) => { if (!list.some((e) => e.text === text && e.voice === l.voice && e.radio === l.radio)) list.push({ ...l, id, text }); };
-  for (const l of [...list]) { for (const all of Object.values(VARIANTS as Record<string, Variant[]>)) all.forEach((v, i) => { if (Object.hasOwn(v.swap, l.text)) more(`${l.id}-v${i + 1}`, l, v.swap[l.text]); }); if (Object.hasOwn(OTHER_FIRST, l.text)) more(`${l.id}-other`, l, (OTHER_FIRST as Record<string, string>)[l.text]); }
+  for (const l of [...list]) { for (const all of Object.values(VARIANTS)) all.forEach((v, i) => { if (Object.hasOwn(v.swap, l.text)) more(`${l.id}-v${i + 1}`, l, v.swap[l.text]); }); if (Object.hasOwn(OTHER_FIRST, l.text)) more(`${l.id}-other`, l, OTHER_FIRST[l.text]); }
   if (LANG === 'de') for (const l of list) if (PENDING.includes(l.id)) l.pending = true;
   for (const l of list) { const say = phonetic(l.text); if (say !== l.text) l.say = say; } // callsigns are spelled
   return list;
 }
 
-/** Fixed sentences of the dispatch centre in src/story/day1.js; the test checks that they are still there. */
+/** Fixed sentences of the dispatch centre in src/story/day1.ts; the test checks that they are still there. */
 export const PHRASES = [
   'Hier Leitstelle. Senden Sie Ihre Meldung, kommen.',
   'Da fehlt uns noch etwas.',

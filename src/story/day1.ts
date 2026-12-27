@@ -1,4 +1,4 @@
-// Day-1 mission: state machine without DOM and three.js. Texts live in day1-content.js.
+// Day-1 mission: state machine without DOM and three.js. Texts live in day1-content.ts.
 //
 // api = {
 //   bus,                      story subscribes itself on creation; do not forward bus events to handle()
@@ -9,37 +9,97 @@
 //   sees(),                   optional: the player looks at the lit house, a good moment for the light to go out
 //   busy(),                   optional: true while something else is open on screen
 //   places,                   optional: [{ id, name, x, z }] for objective targets
-//   draw(),                   optional: { cases: ids of the emergencies of a new game in order, vary: { id: version }, again: not the first evening, Gerti explains less }, see draw.js (default: CASES as written)
+//   draw(),                   optional: { cases: ids of the emergencies of a new game in order, vary: { id: version }, again: not the first evening, Gerti explains less }, see draw.ts (default: CASES as written)
 //   speaks(id),               optional: the player can say the message of this case himself, see src/speech
-//   signal, clearer, survey, bestSpot, light, blocked: see suspense.js
+//   signal, clearer, survey, bestSpot, light, blocked: see suspense.ts
 // }
 import { climate } from '../core/climate.ts';
 import { HANDHELD, KIT, OPERATORS, operatorOf } from '../radio/operators.ts';
 import { ANSWER, CALLS } from '../radio/callsigns.ts';
 import { toLocal } from '../core/geo.ts';
 import { LANG } from '../core/lang.ts';
-import { CONTACTS } from './station.js';
-import { CASES, CHOICES, FIELDS, GREETING, NAMES, REQUESTS, SUMMARY } from './day1-content.js';
-import { tell } from './draw.js';
-import { createSuspense } from './suspense.js';
+import { CONTACTS } from './station.ts';
+import { CASES, CHOICES, FIELDS, GREETING, NAMES, REQUESTS, SUMMARY } from './day1-content.ts';
+import { tell } from './draw.ts';
+import { createSuspense } from './suspense.ts';
+import type { Bus } from '../core/bus.ts';
+import type { BatteryUse, BuildStep, EventName, Events, FieldId, FormValues, Heard, OperatorId, Point, RadioState, Stand, StoryState } from '../core/events.ts';
+import type { ModeId } from '../radio/propagation.ts';
+import type { DeviceId } from '../radio/operators.ts';
+import type { Draw } from './draw.ts';
+import type { PersonCase, PickKind, Talk } from './types.ts';
 
-export const STATES = ['intro', 'request', 'compose', 'send1', 'advice', 'climb', 'place', 'return', 'send2', 'dispatch', 'arrival', 'done'];
-export const HANDLED = ['dialog:choice', 'form:submit', 'radio:mode', 'radio:send', 'radio:readback', 'player:near', 'player:interact', 'input:action', 'closing:done', 'input:release', 'radio:call', 'light:on', 'node:taken', 'speech:on', 'speech:heard', 'speech:state'];
+/** What the story asks of the world. The header says what each one is for. */
+export type DayApi = {
+  bus: Bus;
+  route(mode: ModeId, between: [from: string, to: string]): { ok?: boolean; weakest?: number | { quality?: number } | null } | null | undefined;
+  playerPos?(): Stand | null; now?(): string | number; spot?(id: 'moser' | 'generator' | 'node'): Point; sees?(): boolean; busy?(): boolean; blocked?(): boolean; hasFocus?(): boolean;
+  places?: (Point & { id: string })[] | Record<string, Point>; draw?(): { cases: string[]; vary?: Draw['vary']; again?: boolean }; speaks?(id: string | null): boolean; operator?(): string | null;
+  signal?(id: string, late: boolean): number; clearer?(id: string, late: boolean): Point | null; survey?(): number; bestSpot?(): Point | null; light?(): boolean; stormy?(): boolean;
+};
 
-const FALLBACK_PLACES = { leuchtturm: { x: 0, z: 0 }, kogel: toLocal(46.631, 14.291) };
+/** Everything that a choice (`do` in DIALOGS) or a timer can set off. Timers stand in saves: a name that goes away is dropped by restore(). */
+export type ActionName = 'close' | 'introDone' | 'greet' | 'adviceWhy' | 'goClimb' | 'goCall' | 'goReturn' | 'goDispatch' | 'loseCall' | 'darken' | 'power' | 'powerRadio' | 'powerLamp' | 'free' | 'found' | 'hailed' | 'relayOn' | 'dispatchNext' | 'told' | 'closing'
+  | 'advice' | 'text' | 'placeCheck' | 'placed' | 'txCall' | 'txMessage' | 'comeBack' | 'unheard' | 'txReadback' | 'txAck';
+/** Who asks for the form again: the dispatch centre, or the player himself. */
+type Ask = 'missing' | 'unclear' | 'own';
+/** How the dispatch centre reaches the player. */
+type Via = 'relay' | 'mesh' | 'ham' | 'voice';
+/** A window: a dialog (answer: the question that was asked last) or the form. question: once the sentence itself was saved. */
+type Modal = { kind: 'dialog'; id: string; via?: Via; answer?: string; ask?: undefined; problems?: undefined; question?: undefined } | { kind: 'form'; id: string; via?: undefined; answer?: undefined; ask?: Ask; problems?: FieldId[]; question?: string };
+/** One answer as it was heard: an option, or other words. */
+type Given = { id?: string | number; label?: string };
+/** A transmission. id: which message, null only in the phase 'idle'. heard: what is read back, only `true` in a save. given: what the player has said himself, for the message givenFor; tries, doubt: how often, and what was asked again. */
+type Tx = {
+  id: string | null; phase: RadioState['phase']; busy: boolean; heard: Record<FieldId, string> | true | null; hint: FieldId | null; listening?: boolean; waiting?: boolean;
+  speaking?: boolean; recording?: boolean; given?: Partial<Record<FieldId, Given>> | null; givenFor?: string | null; tries?: number; doubt?: FieldId[] | null;
+};
+/** A case on its way: 'checking' means that the dispatch centre looks into it and will come back. asked: ids of questions; slipped, missed: the mistake in the readback was put right, or not noticed. */
+export type CaseState = { status: 'new' | 'compose' | 'ready' | 'checking' | 'done' | 'arrived'; values: FormValues; asked: string[]; slipped: boolean; missed?: boolean };
+/** What can stand in the log, and what belongs to it. */
+type Entries = { node: []; missing: [FieldId[]]; unclear: [FieldId[]]; call: [ModeId]; message: [id: string, values: FormValues]; title: [id: string]; beds: []; contact: [id: string] };
+/** text: only in old saves, which kept the sentence itself. */
+export type LogEntry = { time: string; from: string; to: string; what?: keyof Entries; args?: Entries[keyof Entries]; status: string; text?: string };
+/** Work on the node. k: how far this step is, 0..1. at: where it stands, null when the place is not known. */
+export type Build = { step: BuildStep; k: number; at: Stand | null };
+/** The stranger on the radio: heard in pieces, met, lost again, found; over once his message is written. t: seconds, good: seconds in which he was clear enough. */
+export type Calling = { id: string; phase: 'first' | 'met' | 'lost' | 'talk' | 'over'; t: number; good: number };
+
+/** One evening. This is also what is saved, see snapshot() and restore(): plain JSON, so ids and numbers, no sentences. */
+export type State = {
+  v: 1; state: StoryState; operator: OperatorId; forAll: boolean; contacts: string[]; beds: boolean; started: boolean; elapsed: number; mode: ModeId; text: string; battery: number; cells: Partial<Record<DeviceId, number>>;
+  modal: Modal | null; queue: Modal[]; timers: { t: number; action: ActionName }[];
+  cases: string[]; vary: Record<string, number>; pick: { first: string; second: string; kind: PickKind } | null; hold: 'wait' | 'over' | null; found: boolean; power: BatteryUse | null; beats: string[]; heard: string[]; build: Build | null; call: Calling | null; dark: 'none' | 'on' | 'done' | null;
+  req: Record<string, CaseState>; tx: Tx;
+  node: Stand | null; raise: Stand | null; box: boolean; missed: boolean; again: boolean; knows: boolean; linked: boolean; relay: boolean; fails: number; placeFails: number; at: string | null;
+  told: boolean; used: ModeId[]; log: LogEntry[]; stats: { questions: number; corrections: number; missed: number; returned: number; noPath: number };
+  /** Only there once it has happened. */
+  exact?: boolean; retried?: boolean; waited?: number; siren?: boolean; placing?: boolean;
+};
+/** A save, perhaps of an older version: anything can be missing, so restore() looks before it takes something. */
+export type SavedState = Partial<State>;
+export type Day = ReturnType<typeof createDay1>;
+
+export const STATES: StoryState[] = ['intro', 'request', 'compose', 'send1', 'advice', 'climb', 'place', 'return', 'send2', 'dispatch', 'arrival', 'done'];
+export const HANDLED = ['dialog:choice', 'form:submit', 'radio:mode', 'radio:send', 'radio:readback', 'player:near', 'player:interact', 'input:action', 'closing:done', 'input:release', 'radio:call', 'light:on', 'node:taken', 'speech:on', 'speech:heard', 'speech:state'] as const satisfies EventName[];
+type Handled = (typeof HANDLED)[number];
+/** An event of the bus with its name inside. */
+type Incoming = { [K in Handled]: { type: K } & (Events[K] extends void | Record<string, never> ? unknown : Events[K]) }[Handled];
+
+const FALLBACK_PLACES: Record<string, Point> = { leuchtturm: { x: 0, z: 0 }, kogel: toLocal(46.631, 14.291) };
 const CLOCK_SPEED = 6; // game seconds per real second
 const NEAR = 35;
 const NEAR_HILL = 10; // the lookout; the node closes the gap up to 30 m around it (test/world.test.js)
 const T = { transmit: 1.6, noise: 2.2, listen: 1.9, retry: 3.6, dark: 7, proud: 2.6, text: 14, back: 15, comes: 2.2, patience: 5, again: 11, closing: 90, free: 10, found: 3, power: 12, speech: 45, think: 25 };
 const FAILS_UNTIL_RELAY = 3;
 const SPOKEN_TRIES = 2; // the message and the answer to one question, then the sheet fills in what is missing
-const ASK_FIRST = ['what', 'where', 'count', 'who', 'urgency']; // what the dispatch centre asks for when several are missing
+const ASK_FIRST: FieldId[] = ['what', 'where', 'count', 'who', 'urgency']; // what the dispatch centre asks for when several are missing
 const LEFT = [28, 50]; // metres from the Leuchtturm without the node: Gerti's box is missed, Jakob brings it
 
 const GERTI = 'Gerti, über Funk';
-const clone = (v) => JSON.parse(JSON.stringify(v));
+const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 
-function fresh(cases = CASES, vary = {}) {
+function fresh(cases = CASES, vary: Draw['vary'] = {}): State {
   return {
     v: 1, state: 'intro', operator: 'free', forAll: false, contacts: [], beds: false, started: false, elapsed: 0, mode: 'pmr', text: '', battery: 100, cells: {},
     modal: null, queue: [], timers: [],
@@ -51,11 +111,11 @@ function fresh(cases = CASES, vary = {}) {
   };
 }
 
-export function createDay1(api) {
+export function createDay1(api: DayApi) {
   const { bus } = api;
   let s = fresh();
   let script = tell(); // the texts of this game, with its names and numbers
-  let quality = 0, ears = [], called = 0;
+  let quality = 0, ears: RadioState['ears'] = [], called = 0;
   let poll = 0;
   let lastClock = '';
   let goal = '';
@@ -65,61 +125,62 @@ export function createDay1(api) {
   // ---- helpers ----------------------------------------------------------
   /** The case of the person in front of the Leuchtturm: it is the first, and what the way up the hill is for. */
   const first = () => s.cases[0];
-  const place = (id) => {
+  const place = (id: string) => {
     const list = api.places;
     const p = Array.isArray(list) ? list.find((e) => e.id === id) : list?.[id];
     return p ?? FALLBACK_PLACES[id];
   };
-  const distanceTo = (id) => {
+  const distanceTo = (id: string) => {
     const p = api.playerPos?.();
     if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.z)) return null;
     const q = place(id);
     return Math.hypot(p.x - q.x, p.z - q.z);
   };
-  const isNear = (id, radius = id === 'kogel' ? NEAR_HILL : NEAR) => {
+  const isNear = (id: string, radius = id === 'kogel' ? NEAR_HILL : NEAR) => {
     const d = distanceTo(id);
     return d === null ? s.at === id : d <= radius;
   };
-  const after = (t, action) => { if (!s.timers.some((e) => e.action === action)) s.timers.push({ t, action }); };
+  const after = (t: number, action: ActionName) => { if (!s.timers.some((e) => e.action === action)) s.timers.push({ t, action }); };
   const clock = () => {
     const n = api.now?.();
     if (typeof n === 'string') return n;
-    const min = Number.isFinite(n) ? n : climate.start + (s.elapsed * CLOCK_SPEED) / 60;
+    const min = Number.isFinite(n) ? n! : climate.start + (s.elapsed * CLOCK_SPEED) / 60;
     const m = ((Math.floor(min) % 1440) + 1440) % 1440;
     return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   };
-  const toast = (text) => bus.emit('toast', { text });
-  const goal1 = () => script.REQUESTS[first()].goal;
+  const toast = (text: string) => bus.emit('toast', { text });
+  const goal1 = () => (script.REQUESTS[first()] as PersonCase).goal;
   /** With a case whose good news comes later: it has come. */
   const known = () => !script.REQUESTS[first()].later || s.found;
   const modes = () => OPERATORS[s.operator].modes;
   const talking = () => s.mode !== 'mesh'; // voice radio, not text
   /** How the dispatch centre reaches the player: over mesh it writes, when Gerti has to pass it on it is not heard itself, and in amateur radio both sides give their callsigns. */
   const heardBy = () => (s.relay && (talking() || !s.linked) ? 'relay' : !talking() ? 'mesh' : ['vhf', 'uhf'].includes(s.mode) ? 'ham' : 'voice');
-  const centre = (text) => ({ relay: `Gerti gibt weiter: „${text}“`, ham: `Leitstelle: „${ANSWER.call} ${text}“` })[heardBy()] ?? `Leitstelle: „${text}“`;
+  const centre = (text: string) => ({ relay: `Gerti gibt weiter: „${text}“`, ham: `Leitstelle: „${ANSWER.call} ${text}“` } as Partial<Record<Via, string>>)[heardBy()] ?? `Leitstelle: „${text}“`;
   /** What the player says to call the centre, as it is usual on each kind of radio. */
-  const calling = () => (['vhf', 'uhf'].includes(s.mode) ? `„${CALLS.leitstelle} von ${CALLS.player}, Funkbrücke 7, kommen.“` : `„Leitstelle von Funkbrücke 7${{ pmr: ' auf Kanal 8', cb: ' auf Kanal 9' }[s.mode] ?? ''}, kommen.“`);
+  const calling = () => (['vhf', 'uhf'].includes(s.mode) ? `„${CALLS.leitstelle} von ${CALLS.player}, Funkbrücke 7, kommen.“` : `„Leitstelle von Funkbrücke 7${({ pmr: ' auf Kanal 8', cb: ' auf Kanal 9' } as Partial<Record<ModeId, string>>)[s.mode] ?? ''}, kommen.“`);
   // The log keeps ids and no texts, so that a save goes on in another language. from, to: keys of NAMES; what: key of ENTRY; status: key of STATUS.
-  const ENTRY = {
+  const ENTRY: { [W in keyof Entries]: (...args: Entries[W]) => string } = {
     node: () => 'Node am Föhrenkogel läuft', missing: (bad) => questionText('missing', bad), unclear: (bad) => questionText('unclear', bad), call: (mode) => `Ruf über ${HANDHELD[mode].name}`,
     message: (id, values) => messageText(id, values), title: (id) => script.REQUESTS[id].title, beds: () => 'Hochau hat zehn Feldbetten frei', contact: (id) => CONTACTS[id].note,
   };
   const STATUS = { linked: 'verbunden', question: 'Rückfrage', silence: 'keine Antwort', confirmed: 'bestätigt', here: 'Hilfe ist da', contact: 'Funkkontakt' };
-  function written({ time, from, to, what, args, status, text }) {
+  type LogStatus = keyof typeof STATUS;
+  function written({ time, from, to, what, args, status, text }: LogEntry) {
     if (!what) return LANG === 'de' && text ? { time, from, to, text, status } : null; // a save from before: its texts are German
-    return ENTRY[what] ? { time, from: NAMES[from] ?? CONTACTS[from]?.speaker ?? '', to: NAMES[to] ?? CALLS[to], text: ENTRY[what](...args), status: STATUS[status] } : null;
+    return ENTRY[what] ? { time, from: (NAMES as Record<string, string | undefined>)[from] ?? CONTACTS[from]?.speaker ?? '', to: (NAMES as Record<string, string | undefined>)[to] ?? (CALLS as Record<string, string>)[to], text: (ENTRY[what] as (...args: unknown[]) => string)(...args!), status: STATUS[status as LogStatus] } : null;
   }
-  function log(from, to, what, args, status) {
+  function log<W extends keyof Entries>(from: string, to: string, what: W, args: Entries[W], status: LogStatus) {
     const entry = { time: clock(), from, to, what, args, status };
     s.log.push(entry);
-    bus.emit('log:add', written(entry));
+    bus.emit('log:add', written(entry)!); // only an old save has entries without `what`
   }
   function route(mode = s.mode) {
     if (s.relay) return { ok: true, relay: true, quality: 0.6 };
     let r = null;
     try { r = api.route(mode, ['player', 'leitstelle']); } catch { /* unknown node: no path */ }
     const w = typeof r?.weakest === 'number' ? r.weakest : r?.weakest?.quality;
-    const q = Number.isFinite(w) ? Math.max(0, Math.min(1, w)) : r?.ok ? 0.7 : 0.05;
+    const q = Number.isFinite(w) ? Math.max(0, Math.min(1, w!)) : r?.ok ? 0.7 : 0.05;
     return { ok: !!r?.ok, quality: r?.ok ? Math.max(q, 0.2) : Math.min(q, 0.15) };
   }
 
@@ -128,44 +189,44 @@ export function createDay1(api) {
   const ready = () => s.cases.filter((id) => s.req[id].status === 'ready');
   /** While a stranger calls, whoever sends does not hear him; and after a message somebody else has the channel for a moment. */
   const occupied = () => (s.tx.phase !== 'idle' ? null : s.state !== 'dispatch' ? (['send2', 'return'].includes(s.state) && s.req[first()].status === 'checking' && route().ok ? 'check' : null) : s.call && ['first', 'lost'].includes(s.call.phase) ? 'call' : s.hold === 'wait' ? 'hold' : null);
-  const labelOf = (id, field, value) => {
+  const labelOf = (id: string, field: FieldId, value?: string | number | null) => {
     if (value === undefined || value === null || value === '') return 'fehlt';
     return script.REQUESTS[id].options[field]?.find((o) => o.id === value)?.label ?? String(value);
   };
-  const missing = (id) => FIELDS.map((f) => f.id).filter((f) => ['', null, undefined].includes(s.req[id].values[f]));
+  const missing = (id: string) => FIELDS.map((f) => f.id).filter((f) => ['', null, undefined].includes(s.req[id].values[f] as string | undefined));
   /** Fields that differ from what the people have said. The dispatch centre cannot know that at once, it only finds out later. */
-  const wrong = (id) => FIELDS.map((f) => f.id).filter((f) => String(s.req[id].values[f] ?? '') !== String(script.REQUESTS[id].answer[f]));
-  const askFor = (fields) => fields.map((f) => FIELDS.find((e) => e.id === f).ask).join(' ');
-  const messageText = (id, values) => FIELDS.map((f) => `${f.label}: ${labelOf(id, f.id, values[f.id])}`).join('. ');
+  const wrong = (id: string) => FIELDS.map((f) => f.id).filter((f) => String(s.req[id].values[f] ?? '') !== String(script.REQUESTS[id].answer[f]));
+  const askFor = (fields: FieldId[]) => fields.map((f) => FIELDS.find((e) => e.id === f)!.ask).join(' ');
+  const messageText = (id: string, values: FormValues) => FIELDS.map((f) => `${f.label}: ${labelOf(id, f.id, values[f.id])}`).join('. ');
   /** What the form asks for: 'missing', 'unclear' (both from the dispatch centre) or 'own'. */
-  const reported = (id, bad) => `Sie haben gemeldet: ${bad.map((f) => (f === 'count' ? `Anzahl ${labelOf(id, f, s.req[id].values[f])}` : labelOf(id, f, s.req[id].values[f]))).join(', ')}.`;
-  const questionText = (ask, bad, id) => ({ missing: `Da fehlt uns noch etwas. ${askFor(bad)}`, unclear: id ? `Das ist uns noch nicht klar, bitte prüfen Sie es. ${reported(id, bad)} ${askFor(bad)}` : `Das ist uns noch nicht klar, bitte prüfen Sie es. ${askFor(bad)}` })[ask] ?? 'Was soll anders heißen? Schau in deine Notizen.';
-  const facts = (id) => {
+  const reported = (id: string, bad: FieldId[]) => `Sie haben gemeldet: ${bad.map((f) => (f === 'count' ? `Anzahl ${labelOf(id, f, s.req[id].values[f])}` : labelOf(id, f, s.req[id].values[f]))).join(', ')}.`;
+  const questionText = (ask: Ask, bad: FieldId[], id?: string) => (({ missing: `Da fehlt uns noch etwas. ${askFor(bad)}`, unclear: id ? `Das ist uns noch nicht klar, bitte prüfen Sie es. ${reported(id, bad)} ${askFor(bad)}` : `Das ist uns noch nicht klar, bitte prüfen Sie es. ${askFor(bad)}` }) as Partial<Record<Ask, string>>)[ask] ?? 'Was soll anders heißen? Schau in deine Notizen.';
+  const facts = (id: string) => {
     const { facts: base = [], questions = [] } = script.REQUESTS[id];
-    return [...base, ...questions.filter((e) => e.fact && s.req[id].asked.includes(e.id)).map((e) => e.fact)];
+    return [...base, ...questions.filter((e) => e.fact && s.req[id].asked.includes(e.id)).map((e) => e.fact!)];
   };
 
   // ---- output -----------------------------------------------------------
-  function target(id, label) { const p = place(id); return { id, x: p.x, z: p.z, label }; }
+  function target(id: string, label: string) { const p = place(id); return { id, x: p.x, z: p.z, label }; }
   /** Speaking does not get through here, but the node stands. */
   const onlyMesh = () => s.linked && !s.relay && talking() && !route().ok;
   let muted = false;
   function objective() {
     muted = onlyMesh();
-    const send = (id) => ({ text: `${muted || s.linked && talking() && id === s.cases[1] /* came as a text, and this is what the node is for */ ? 'Nimm das Mesh-Gerät und sende' : talking() ? 'Ruf die Leitstelle' : 'Sende an die Leitstelle'}: ${script.REQUESTS[id].title}` });
+    const send = (id: string) => ({ text: `${muted || s.linked && talking() && id === s.cases[1] /* came as a text, and this is what the node is for */ ? 'Nimm das Mesh-Gerät und sende' : talking() ? 'Ruf die Leitstelle' : 'Sende an die Leitstelle'}: ${script.REQUESTS[id].title}` });
     const next = ready()[0];
-    const table = {
+    const table: Record<StoryState, () => Events['objective']> = {
       intro: () => ({ text: s.mode === 'pmr' ? GREETING.goal : GREETING.tune }),
       request: () => ({ text: goal1().talk, target: { ...target('leuchtturm', goal1().who), ...api.spot?.('moser') } }),
       compose: () => ({ text: 'Schreib die Meldung' }),
       send1: () => ({ text: !next && s.req[first()].status === 'checking' ? 'Bleib am Funk' : s.forAll ? 'Hör zu, was sie am Funk sagen' : 'Ruf die Leitstelle' }),
       advice: () => ({ text: 'Hör zu, was Gerti rät' }),
-      climb: () => (s.box ? { text: 'Bring den Node auf den Föhrenkogel', target: target('kogel', 'Föhrenkogel') } : { text: 'Hol den Node im Leuchtturm', target: { ...target('leuchtturm', 'Node beim Funktisch'), ...api.spot('node') } }),
+      climb: () => (s.box ? { text: 'Bring den Node auf den Föhrenkogel', target: target('kogel', 'Föhrenkogel') } : { text: 'Hol den Node im Leuchtturm', target: { ...target('leuchtturm', 'Node beim Funktisch'), ...api.spot!('node') } }),
       place: () => (s.build ? { text: 'Stell den Node auf', ...(s.build.at ? { target: { ...s.build.at, label: 'Node' } } : {}) } : { text: 'Such den besten Platz für den Node', target: suspense.spot ? { ...suspense.spot, label: 'Guter Platz' } : target('kogel', 'Föhrenkogel') }),
       return: () => ({ text: 'Geh zurück zum Leuchtturm oder sende von unterwegs', target: target('leuchtturm', 'Leuchtturm Mitte') }),
       send2: () => (s.req[first()].status === 'checking' ? { text: 'Bleib am Funk' } : send(first())),
       dispatch: () => {
-        if (s.call && ['first', 'lost'].includes(s.call.phase)) { const [he, him] = script.REQUESTS[s.call.id].call.she ? ['Sie', 'sie'] : ['Er', 'ihn']; return { text: s.call.phase === 'lost' ? `${he} ist weg! Such die Stelle, wo du ${him} wieder hörst` : `Da ruft jemand. Such die Stelle, wo du ${him} verstehst`, ...(suspense.spot ? { target: { ...suspense.spot, label: `Hier hörst du ${him} besser` } } : {}) }; }
+        if (s.call && ['first', 'lost'].includes(s.call.phase)) { const [he, him] = script.REQUESTS[s.call.id].call!.she ? ['Sie', 'sie'] : ['Er', 'ihn']; return { text: s.call.phase === 'lost' ? `${he} ist weg! Such die Stelle, wo du ${him} wieder hörst` : `Da ruft jemand. Such die Stelle, wo du ${him} verstehst`, ...(suspense.spot ? { target: { ...suspense.spot, label: `Hier hörst du ${him} besser` } } : {}) }; }
         if (s.hold === 'wait') return { text: CHOICES.wait };
         if (!next) return { text: 'Bleib am Funk' };
         return s.fails && !s.linked && !s.relay ? { ...send(next), target: target('kogel', 'Föhrenkogel') } : send(next);
@@ -175,18 +236,18 @@ export function createDay1(api) {
     };
     bus.emit('objective', table[s.state]());
   }
-  function radio(text) {
+  function radio(text?: string) {
     if (text !== undefined) s.text = text;
     const { tx } = s;
     const rows = tx.phase === 'readback' && tx.heard && FIELDS.map((f) => ({
-      id: f.id, label: f.label, sent: labelOf(tx.id, f.id, s.req[tx.id].values[f.id]), heard: tx.heard[f.id], hint: tx.hint === f.id,
+      id: f.id, label: f.label, sent: labelOf(tx.id!, f.id, s.req[tx.id!].values[f.id]), heard: (tx.heard as Record<FieldId, string>)[f.id], hint: tx.hint === f.id,
     }));
     ears = suspense.ears();
     bus.emit('radio:state', {
       ears, listening: !!(tx.listening || tx.waiting), reply: s.state === 'intro', callable: callable(), callFirst: !!ready().length,
       mode: s.mode, relay: heardBy() === 'relay', modes: modes(), quality, busy: tx.busy, text: s.text === 'Meldung ist bereit.' && hailing() && !tx.busy ? `Ruf die Leitstelle, zum Beispiel: ${calling()}` : s.text,
       needed: s.state === 'intro' || ['send1', 'send2', 'dispatch'].includes(s.state) && (tx.phase !== 'idle' || ready().length > 0) && !occupied() && !(s.state === 'send1' && s.timers.some((t) => t.action === 'advice')),
-      speaking: !!tx.speaking && !!tx.recording, ...(greeting() || hailing() ? { speak: true, free: true } : speakable() ? { speak: true, crib: FIELDS.map((f) => ({ id: f.id, label: f.label, text: labelOf(tx.id, f.id, (tx.doubt?.includes(f.id) ? script.REQUESTS[tx.id].answer : s.req[tx.id].values)[f.id]) /* asked again: what the people said, not the slip */, open: !!tx.given && !tx.given[f.id], got: !!tx.given?.[f.id] })) } : {}),
+      speaking: !!tx.speaking && !!tx.recording, ...(greeting() || hailing() ? { speak: true, free: true } : speakable() ? { speak: true, crib: FIELDS.map((f) => ({ id: f.id, label: f.label, text: labelOf(tx.id!, f.id, (tx.doubt?.includes(f.id) ? script.REQUESTS[tx.id!].answer : s.req[tx.id!].values)[f.id]) /* asked again: what the people said, not the slip */, open: !!tx.given && !tx.given[f.id], got: !!tx.given?.[f.id] })) } : {}),
       phase: tx.phase, battery: Math.round(s.battery), current: tx.id ?? ready()[0] ?? null, readback: rows || null,
       messages: s.cases.filter((id) => !['new', 'compose'].includes(s.req[id].status))
         .map((id) => ({ id, title: script.REQUESTS[id].title, urgent: s.req[id].values.urgency === 'dringend', status: s.req[id].status === 'ready' ? 'ready' : 'sent' })),
@@ -194,24 +255,24 @@ export function createDay1(api) {
   }
 
   // ---- modals: one at a time, the rest waits ------------------------------
-  const hasNews = (id) => s.cases.some((k) => script.REQUESTS[k].dialogs.sent === id) && s.contacts.includes('dmr') && !s.beds;
+  const hasNews = (id: string) => s.cases.some((k) => script.REQUESTS[k].dialogs.sent === id) && s.contacts.includes('dmr') && !s.beds;
   /** Which of the two messages first: one choice for each, in the order they came in. */
-  const pickChoices = () => { const [a, b] = ready(), one = (x, y) => ({ id: `pick:${x}`, label: fill(CHOICES.first, { first: script.REQUESTS[x].order, hold: script.REQUESTS[y].hold }) }); return [one(a, b), one(b, a)]; };
-  const fill = (text, words) => text.replace(/\{(\w+)\}/g, (_, k) => words[k]);
-  function dialogData(id) {
+  const pickChoices = () => { const [a, b] = ready(), one = (x: string, y: string) => ({ id: `pick:${x}`, label: fill(CHOICES.first, { first: script.REQUESTS[x].order!, hold: script.REQUESTS[y].hold! }) }); return [one(a, b), one(b, a)]; };
+  const fill = (text: string, words: Record<string, string>) => text.replace(/\{(\w+)\}/g, (_, k) => words[k]);
+  function dialogData(id: string): Events['dialog'] {
     const d = script.DIALOGS[id];
     let { lines } = d;
-    let choices = d.pick ? pickChoices() : d.choices ?? [];
+    let choices: { id: string; label: string }[] = d.pick ? pickChoices() : d.choices ?? [];
     if (d.hub) {
       const { asked } = s.req[d.hub];
-      const last = s.modal?.answer && script.REQUESTS[d.hub].questions.find((q) => q.id === s.modal.answer);
+      const last = s.modal?.answer && script.REQUESTS[d.hub].questions.find((q) => q.id === s.modal!.answer);
       if (last) lines = last.lines;
       choices = script.REQUESTS[d.hub].questions.filter((q) => !asked.includes(q.id)).map((q) => ({ id: `ask:${q.id}`, label: q.label }));
       choices.push({ id: 'write', label: script.REQUESTS[d.hub].write[asked.length ? 1 : 0] });
     }
     if (hasNews(id)) choices = [...choices, { id: 'beds', label: 'Verstanden. Und Hochau hat zehn Feldbetten frei.' }];
-    if (s.again && d.again) lines = lines.filter((_, i) => d.again.includes(i));
-    else if (d.later) lines = lines.filter((_, i) => !d.later.includes(i)); // told on the way up instead
+    if (s.again && d.again) lines = lines.filter((_, i) => d.again!.includes(i));
+    else if (d.later) lines = lines.filter((_, i) => !d.later!.includes(i)); // told on the way up instead
     const via = d.role === 'dispatch' ? s.modal?.via ?? heardBy() : null;
     if (via === 'ham') lines = [...lines, ANSWER.bye];
     if (via === 'ham') choices = choices.map((c, i) => (i ? c : { ...c, label: `${c.label} 73, ${CALLS.player}.` }));
@@ -226,25 +287,25 @@ export function createDay1(api) {
     bus.emit('form:open', {
       requestId: m.id, title: script.REQUESTS[m.id].title, facts: script.REQUESTS[m.id].heardOnly && !m.ask ? [] : [...facts(m.id)], ...(script.REQUESTS[m.id].heardOnly && !m.ask ? { empty: 'Beim Zuhören war keine Hand frei. Was hast du dir gemerkt?' } : script.REQUESTS[m.id].prefilled && !m.ask ? { empty: 'Was im Text stand, ist schon eingetragen.' } : {}), values: { ...r.values },
       fields: FIELDS.map(({ ask, ...f }) => ({ ...f, ...(f.id === 'count' && script.REQUESTS[m.id].each ? { hint: script.REQUESTS[m.id].each } : {}), type: f.type ?? 'choice', ...(script.REQUESTS[m.id].options[f.id] ? { options: clone(script.REQUESTS[m.id].options[f.id]) } : {}) })),
-      ...(m.ask ? { question: questionText(m.ask, m.problems, m.id), problems: [...m.problems] } : {}),
+      ...(m.ask ? { question: questionText(m.ask, m.problems!, m.id), problems: [...m.problems!] } : {}),
     });
   }
-  function open(modal, front = false) {
+  function open(modal: Modal, front = false) {
     if ([s.modal, ...s.queue].some((m) => m && m.kind === modal.kind && m.id === modal.id)) return;
     if (s.modal) { if (front) s.queue.unshift(modal); else s.queue.push(modal); return; }
     s.modal = modal;
     show();
   }
-  const say = (id, front) => open({ kind: 'dialog', id, ...(script.DIALOGS[id].role === 'dispatch' ? { via: heardBy() } : {}) }, front);
+  const say = (id: string, front?: boolean) => open({ kind: 'dialog', id, ...(script.DIALOGS[id].role === 'dispatch' ? { via: heardBy() } : {}) }, front);
   function closeModal() {
     const was = s.modal;
     s.modal = null;
     if (was?.kind === 'dialog') bus.emit('dialog:close', {});
   }
-  function pump() { if (!s.modal && s.queue.length) { s.modal = s.queue.shift(); show(); } }
+  function pump() { if (!s.modal && s.queue.length) { s.modal = s.queue.shift()!; show(); } }
 
   // ---- states -----------------------------------------------------------
-  function enter(state) {
+  function enter(state: StoryState) {
     // A direct path can deliver the insulin early: never fall back behind `dispatch` after that.
     if (s.req[first()].status === 'done' && STATES.indexOf(state) < STATES.indexOf('dispatch') && !(s.forAll && ['climb', 'place'].includes(state))) state = 'dispatch';
     s.state = state;
@@ -263,10 +324,10 @@ export function createDay1(api) {
   function pack() { if (s.box) return; s.box = true; bus.emit('node:packed', {}); }
   /** What the player has decided, for the end page and the card. */
   const decisions = () => [
-    ...(s.pick ? [fill(CHOICES.pick[s.pick.kind].end, { first: script.REQUESTS[s.pick.first].order, second: script.REQUESTS[s.pick.second].order })] : []),
+    ...(s.pick ? [fill(CHOICES.pick[s.pick.kind].end, { first: script.REQUESTS[s.pick.first].order!, second: script.REQUESTS[s.pick.second].order! })] : []),
     ...(s.power ? [CHOICES.power[s.power].end] : []),
   ];
-  function compose(id) {
+  function compose(id: string) {
     const r = s.req[id], { answer, questions = [], prefilled } = script.REQUESTS[id];
     if (prefilled && r.status === 'new') for (const f of FIELDS) { const q = questions.find((e) => e.id === f.id); if (!q || r.asked.includes(q.id)) r.values[f.id] = answer[f.id]; } // the text is there already
     if (s.call?.id === id) s.call.phase = 'over';
@@ -283,14 +344,14 @@ export function createDay1(api) {
     else if (!s.pick && waiting.length === 2 && s.tx.phase === 'idle' && !s.tx.busy) say('pick');
     else if (s.pick && !s.hold && s.req[s.pick.first].status === 'done' && s.req[s.pick.second].status === 'ready') {
       const { patience, dialogs } = script.REQUESTS[s.pick.second], { speaker } = script.DIALOGS[dialogs.ask]; s.hold = 'wait'; after(T.free, 'free');
-      bus.emit('aside:say', { lines: [{ speaker: `${speaker.split(',')[0]}, über Funk`, text: patience, states: ['dispatch'], keep: true }] }); objective(); radio();
+      bus.emit('aside:say', { lines: [{ speaker: `${speaker.split(',')[0]}, über Funk`, text: patience!, states: ['dispatch'], keep: true }] }); objective(); radio();
     }
     else if (s.req[open].status !== 'new') objective();
     else if (script.REQUESTS[open].arrives.how === 'call') { if (!s.call || s.call.id !== open) { suspense.startCall(open); radio(); } }
     else if (!s.timers.some((t) => t.action === 'text') || s.cases.indexOf(open) > 1) say(script.REQUESTS[open].dialogs.ask);
   }
 
-  const actions = {
+  const actions: Record<ActionName, () => void> = {
     close() {},
     introDone() {
       enter('request');
@@ -317,7 +378,7 @@ export function createDay1(api) {
     /** The channel is free for the second message. */
     free() { s.hold = 'over'; if (s.state !== 'dispatch') return; toast(CHOICES.free); objective(); radio(); },
     /** The good news about the first case, when it takes longer. */
-    found() { if (s.state !== 'arrival' || s.found) return; s.found = true; bus.emit('aside:say', { lines: [{ speaker: 'Gerti, über Funk', text: script.REQUESTS[first()].later, states: ['arrival'], keep: true, signal: true }] }); objective(); },
+    found() { if (s.state !== 'arrival' || s.found) return; s.found = true; bus.emit('aside:say', { lines: [{ speaker: 'Gerti, über Funk', text: script.REQUESTS[first()].later!, states: ['arrival'], keep: true, signal: true }] }); objective(); },
     hailed() {
       s.tx.busy = false; s.tx.listening = false; if (s.state === 'intro' && s.mode === 'pmr') { s.text = 'Gerti hat dich gehört.'; bus.emit('radio:contact', { time: clock(), place: 'gerti', name: script.DIALOGS.intro.speaker, who: 'intro', mode: 'pmr' }); actions.introDone(); return; }
       const r = s.mode !== 'pmr' ? route() : null; if (r) quality = r.quality;
@@ -344,7 +405,7 @@ export function createDay1(api) {
     },
     placeCheck() {
       s.placing = false;
-      const p = s.raise ?? api.playerPos?.() ?? place('kogel');
+      const p: Stand = s.raise ?? api.playerPos?.() ?? place('kogel');
       s.node = { x: p.x, z: p.z, ...(Number.isFinite(p.yaw) ? { yaw: p.yaw } : {}) };
       bus.emit('node:placed', { ...s.node });
       let ok = false;
@@ -371,14 +432,14 @@ export function createDay1(api) {
       const { tx } = s;
       if (hush('txMessage')) return;
       if (!check()) return;
-      const bad = missing(tx.id);
+      const bad = missing(tx.id!);
       if (bad.length) {
         s.stats.questions += 1;
         tx.phase = 'question';
-        if (script.REQUESTS[tx.id].questions) s.req[tx.id].asked = script.REQUESTS[tx.id].questions.map((q) => q.id);
+        if (script.REQUESTS[tx.id!].questions) s.req[tx.id!].asked = script.REQUESTS[tx.id!].questions.map((q) => q.id);
         log('leitstelle', 'player', 'missing', [bad], 'question');
         radio(centre(questionText('missing', bad)));
-        open({ kind: 'form', id: tx.id, ask: 'missing', problems: bad });
+        open({ kind: 'form', id: tx.id!, ask: 'missing', problems: bad });
         return;
       }
       if (heardBy() === 'mesh') acknowledge(); else readBack(); // a text arrives letter by letter
@@ -402,27 +463,27 @@ export function createDay1(api) {
   };
 
   // ---- transmission -----------------------------------------------------
-  const goAhead = () => ({ relay: centre('Senden Sie Ihre Meldung, kommen.'), voice: '„Hier Leitstelle. Senden Sie Ihre Meldung, kommen.“',
-    ham: `„${ANSWER.call} ${ANSWER.report(quality)} Hier Leitstelle. Senden Sie Ihre Meldung, kommen.“` })[heardBy()];
+  const goAhead = () => (({ relay: centre('Senden Sie Ihre Meldung, kommen.'), voice: '„Hier Leitstelle. Senden Sie Ihre Meldung, kommen.“',
+    ham: `„${ANSWER.call} ${ANSWER.report(quality)} Hier Leitstelle. Senden Sie Ihre Meldung, kommen.“` }) as Partial<Record<Via, string>>)[heardBy()];
   const telling = () => (heardBy() === 'mesh' ? 'Du gibst den Text ein und sendest ihn …' : 'Du gibst die Meldung durch …');
-  const readsBack = () => ({ relay: 'Gerti sagt dir, was die Leitstelle verstanden hat. Stimmt alles?' })[heardBy()] ?? 'Die Leitstelle liest zurück. Stimmt alles?';
+  const readsBack = () => ({ relay: 'Gerti sagt dir, was die Leitstelle verstanden hat. Stimmt alles?' } as Partial<Record<Via, string>>)[heardBy()] ?? 'Die Leitstelle liest zurück. Stimmt alles?';
   /** The last words on the radio panel after a save was loaded, put together again from the state. */
   const wrongRadio = () => `Gerti ruft auf PMR. Auf ${HANDHELD[s.mode].label} hört sie dich nicht. Stell auf PMR.`;
   function lastWords() {
     const { tx, modal } = s;
     if (s.state === 'intro') return s.mode !== 'pmr' ? wrongRadio() : greeting() ? 'Jemand ruft. Halt die Sprechtaste, warte auf „Sprich jetzt“ und antworte mit deinen Worten.' : 'Jemand ruft. Halt die Sprechtaste, dann hört man dich.';
-    if (tx.phase === 'question') return modal?.ask && modal.ask !== 'own' ? centre(questionText(modal.ask, modal.problems)) : 'Du schaust auf deinen Zettel.';
-    return { call: calling, message: tx.busy ? telling : goAhead, readback: readsBack }[tx.phase]?.() ?? (ready().length ? 'Meldung ist bereit.' : 'Bereit.');
+    if (tx.phase === 'question') return modal?.ask && modal.ask !== 'own' ? centre(questionText(modal.ask, modal.problems!)) : 'Du schaust auf deinen Zettel.';
+    return ({ call: calling, message: tx.busy ? telling : goAhead, readback: readsBack } as Partial<Record<Tx['phase'], () => string | undefined>>)[tx.phase]?.() ?? (ready().length ? 'Meldung ist bereit.' : 'Bereit.');
   }
   /** Every device has its own battery; `s.battery` is that of the device in the hand. Older saves know only that one. */
-  function drain(device, amount) { s.cells[device] = Math.max(20, (s.cells[device] ?? 100) - amount); s.battery = s.cells[HANDHELD[s.mode].device] ?? 100; }
-  function transmit(action, text) { s.tx.busy = true; if (!s.used.includes(s.mode)) s.used.push(s.mode); drain(HANDHELD[s.mode].device, s.mode === 'cb' ? 1.4 : 0.7); after(T.transmit, action); radio(text); }
+  function drain(device: DeviceId, amount: number) { s.cells[device] = Math.max(20, (s.cells[device] ?? 100) - amount); s.battery = s.cells[HANDHELD[s.mode].device] ?? 100; }
+  function transmit(action: ActionName, text: string) { s.tx.busy = true; if (!s.used.includes(s.mode)) s.used.push(s.mode); drain(HANDHELD[s.mode].device, s.mode === 'cb' ? 1.4 : 0.7); after(T.transmit, action); radio(text); }
   /** Silence before the answer. The first message matters most: after the call the player listens, and a text has to be sent a second time, as mesh devices do by themselves. */
-  function hush(action) {
+  function hush(action: ActionName) {
     const { tx } = s;
     if (tx.listening || tx.waiting) { tx.listening = tx.waiting = false; return false; }
     if (action === 'txCall' && tx.id === first()) { tx.listening = true; after(T.listen, action); radio('Du lässt die Taste los und horchst …'); return true; }
-    if (action === 'txMessage' && heardBy() === 'mesh' && tx.id === first() && !s.retried && !missing(tx.id).length && route().ok) {
+    if (action === 'txMessage' && heardBy() === 'mesh' && tx.id === first() && !s.retried && !missing(tx.id!).length && route().ok) {
       s.retried = true; tx.waiting = true; after(T.retry, action); radio('Noch keine Bestätigung. Das Gerät versucht es ein zweites Mal …'); bus.emit('mesh:retry', {}); return true;
     }
     return false;
@@ -449,7 +510,7 @@ export function createDay1(api) {
   }
   /** What the dispatch centre has understood, field by field. */
   function understood() {
-    const { id } = s.tx, { slip } = script.REQUESTS[id], heard = Object.fromEntries(FIELDS.map((f) => [f.id, labelOf(id, f.id, s.req[id].values[f.id])]));
+    const id = s.tx.id!, { slip } = script.REQUESTS[id], heard = Object.fromEntries(FIELDS.map((f) => [f.id, labelOf(id, f.id, s.req[id].values[f.id])])) as Record<FieldId, string>;
     if (slip && slipOpen()) heard[slip.field] = slip.label;
     if (s.tx.given) for (const f of FIELDS) heard[f.id] = givenLabel(f.id); // spoken: only what was really heard, no slip of the script on top
     return heard;
@@ -460,40 +521,40 @@ export function createDay1(api) {
   /** So may the call before a message: the dispatch centre answers it whatever the words. Not where the key would call Gerti. */
   const hailing = () => s.state !== 'intro' && s.tx.phase === 'idle' && talking() && ready().length > 0 && !occupied() && !callable() && !(s.state === 'send1' && s.timers.some((t) => t.action === 'advice')) && !!api.speaks?.('gerti');
   const speakable = () => greeting() || hailing() || s.tx.phase === 'message' && talking() && (s.tx.tries ?? 0) < SPOKEN_TRIES && !!api.speaks?.(s.tx.id);
-  const givenLabel = (f) => { const g = s.tx.given[f]; return g?.label ?? labelOf(s.tx.id, f, g?.id); };
+  const givenLabel = (f: FieldId) => { const g = s.tx.given![f]; return g?.label ?? labelOf(s.tx.id!, f, g?.id); };
   /** What the dispatch centre has heard differently from the sheet. */
-  const misheard = () => (s.tx.given ? FIELDS.map((f) => f.id).filter((f) => givenLabel(f) !== labelOf(s.tx.id, f, s.req[s.tx.id].values[f])) : []);
-  function speaking(on) {
+  const misheard = () => (s.tx.given ? FIELDS.map((f) => f.id).filter((f) => givenLabel(f) !== labelOf(s.tx.id!, f, s.req[s.tx.id!].values[f])) : []);
+  function speaking(on: boolean) {
     const { tx } = s; if (on ? !speakable() || tx.busy || s.modal : !tx.speaking) return;
     tx.recording = on; if (on) { tx.busy = tx.speaking = true; if (!s.used.includes(s.mode)) s.used.push(s.mode); drain(HANDHELD[s.mode].device, 0.7); }
     s.timers = s.timers.filter((t) => t.action !== 'unheard'); after(on ? T.speech : T.think, 'unheard'); radio(on ? 'Du sprichst. Lass die Taste los, wenn du fertig bist.' : s.state === 'intro' ? 'Gerti hört dir zu …' : tx.phase === 'idle' ? 'Du lässt die Taste los und horchst …' : 'Die Leitstelle hört dir zu …');
   }
   /** heard: the five answers of understand(), null for those that were not said; nothing at all when the recogniser has failed. */
-  function spoken(heard, short) {
+  function spoken(heard: Record<FieldId, Heard | null> | null, short?: boolean) {
     const { tx } = s; if (!tx.speaking) return;
     tx.speaking = false; s.timers = s.timers.filter((t) => t.action !== 'unheard'); if (short) { tx.busy = tx.recording = false; radio(speakable() ? 'Halt die Taste gedrückt, solange du sprichst.' : tx.phase === 'idle' ? lastWords() : goAhead()); return; }
     if (s.state === 'intro') { tx.recording = false; after(0.6, 'hailed'); radio('Gerti hört dir zu …'); return; }
     if (tx.phase === 'idle') { tx.recording = tx.busy = false; if (!hailing()) { radio(lastWords()); return; } tx.id = ready()[0]; sameMessage(); tx.phase = 'call'; tx.busy = true; if (s.state === 'return') enter('send2'); after(0.6, 'txCall'); radio('Du lässt die Taste los und horchst …'); return; }
     if (!check()) return;
-    const { values } = s.req[tx.id], given = { ...tx.given }; tx.givenFor = tx.id;
-    for (const { id: f } of FIELDS) { let g = heard?.[f]; if (g?.vague) g = values[f] ? { id: values[f] } : null; if (!g) continue; given[f] = g.label ? { label: g.label } : { id: String(g.id) }; if (!g.label && (!values[f] || String(g.id) === String(script.REQUESTS[tx.id].answer[f]))) values[f] = String(g.id); } // said right, written down wrong: the sheet is put right, or the message would come back for ever
+    const { values } = s.req[tx.id!], given: Partial<Record<FieldId, Given>> = { ...tx.given }; tx.givenFor = tx.id;
+    for (const { id: f } of FIELDS) { let g: Heard | null | undefined = heard?.[f]; if (g?.vague) g = values[f] ? { id: values[f] } : null; if (!g) continue; given[f] = g.label ? { label: g.label } : { id: String(g.id) }; if (!g.label && (!values[f] || String(g.id) === String(script.REQUESTS[tx.id!].answer[f]))) values[f] = String(g.id); } // said right, written down wrong: the sheet is put right, or the message would come back for ever
     const left = () => FIELDS.map((f) => f.id).filter((f) => !given[f]), got = FIELDS.filter((f) => given[f.id]); tx.given = given; // whatever was understood stays, however little it was
     lookedUp(); tx.tries = (tx.tries ?? 0) + 1; if (tx.tries >= SPOKEN_TRIES) for (const f of left()) if (values[f]) given[f] = { id: values[f] }; // one question is enough, the rest comes from the sheet
     if (!left().length) { tx.tries = 0; readBack(); return; }
     s.stats.questions += 1;
     if (!speakable()) { tx.given = null; radio(`${centre(questionText('missing', left()))} Halt die Taste, dann geht die Meldung so durch, wie sie auf dem Zettel steht.`); return; } // left empty on the sheet too
-    const ask = askFor([ASK_FIRST.find((f) => !given[f])]); radio(centre(got.length ? `Verstanden: ${got.map((f) => (f.id === 'count' ? `Anzahl ${givenLabel(f.id)}` : givenLabel(f.id))).join(', ')}. ${ask}` : `Das haben wir nicht verstanden. ${ask}`));
+    const ask = askFor([ASK_FIRST.find((f) => !given[f])!]); radio(centre(got.length ? `Verstanden: ${got.map((f) => (f.id === 'count' ? `Anzahl ${givenLabel(f.id)}` : givenLabel(f.id))).join(', ')}. ${ask}` : `Das haben wir nicht verstanden. ${ask}`));
   }
   /** What was understood belongs to one message: another one starts empty. */
   function sameMessage() { const { tx } = s; if (tx.given && tx.givenFor !== tx.id) { tx.given = null; tx.tries = 0; tx.doubt = null; } }
   /** Who speaks himself is asked at once about what cannot be right, and answers with his voice. Only once: then the dispatch centre has looked it up, and it goes on whatever he said. */
   function doubted() {
-    const { tx } = s, bad = tx.given && talking() && api.speaks?.(tx.id) ? wrong(tx.id) : []; if (!bad.length) return false;
-    const first = ASK_FIRST.find((f) => bad.includes(f)); s.stats.returned += 1; log('leitstelle', 'player', 'unclear', [bad], 'question');
-    tx.phase = 'message'; tx.heard = tx.hint = null; tx.tries = 0; tx.doubt = bad; for (const f of bad) delete tx.given[f];
-    radio(centre(`Das ist uns noch nicht klar, bitte prüfen Sie es. ${reported(tx.id, [first])} ${askFor([first])}`)); return true;
+    const { tx } = s, bad = tx.given && talking() && api.speaks?.(tx.id) ? wrong(tx.id!) : []; if (!bad.length) return false;
+    const first = ASK_FIRST.find((f) => bad.includes(f))!; s.stats.returned += 1; log('leitstelle', 'player', 'unclear', [bad], 'question');
+    tx.phase = 'message'; tx.heard = tx.hint = null; tx.tries = 0; tx.doubt = bad; for (const f of bad) delete tx.given![f];
+    radio(centre(`Das ist uns noch nicht klar, bitte prüfen Sie es. ${reported(tx.id!, [first])} ${askFor([first])}`)); return true;
   }
-  function lookedUp() { const { tx } = s; for (const f of tx.doubt ?? []) { const v = String(script.REQUESTS[tx.id].answer[f]); s.req[tx.id].values[f] = v; if (tx.given) tx.given[f] = { id: v }; } tx.doubt = null; }
+  function lookedUp() { const { tx } = s; for (const f of tx.doubt ?? []) { const v = String(script.REQUESTS[tx.id!].answer[f]); s.req[tx.id!].values[f] = v; if (tx.given) tx.given[f] = { id: v }; } tx.doubt = null; }
   function readBack() {
     const { tx } = s;
     tx.heard = understood();
@@ -501,9 +562,9 @@ export function createDay1(api) {
     tx.phase = 'readback';
     radio(readsBack());
   }
-  const slipOpen = () => { const { id } = s.tx; if (s.tx.given) return false; const { slip, answer } = script.REQUESTS[id]; return !!slip && !s.req[id].slipped && String(s.req[id].values[slip.field]) === String(answer[slip.field]); };
+  const slipOpen = () => { const id = s.tx.id!; if (s.tx.given) return false; const { slip, answer } = script.REQUESTS[id]; return !!slip && !s.req[id].slipped && String(s.req[id].values[slip.field]) === String(answer[slip.field]); };
   function acknowledge() {
-    const { id } = s.tx;
+    const id = s.tx.id!;
     const back = wrong(id).length > 0, written = heardBy() === 'mesh';
     s.req[id].status = back ? 'checking' : 'done';
     s.tx = { id: null, phase: 'idle', busy: false, heard: null, hint: null };
@@ -521,7 +582,7 @@ export function createDay1(api) {
     if (id === first() && s.forAll) objective();
     if (id === first() && s.forAll && s.state === 'send1') { say(s.mode === 'vhf' ? 'nodeForAll' : 'nodeForSure'); }
   }
-  function send(messageId) {
+  function send(messageId: string | null) {
     const { tx } = s;
     if (s.modal || tx.busy || tx.phase === 'question') return;
     if (tx.phase === 'readback') { toast('Prüf zuerst, was die Leitstelle zurückliest.'); return; }
@@ -530,7 +591,7 @@ export function createDay1(api) {
     if (s.state === 'send1' && s.timers.some((t) => t.action === 'advice')) return;
     const typed = heardBy() === 'mesh', tell = () => transmit('txMessage', telling());
     if (tx.phase === 'message') { lookedUp(); tx.given = null; tell(); return; }
-    const id = list.includes(messageId) ? messageId : list[0];
+    const id = list.includes(messageId!) ? messageId! : list[0];
     const taken = occupied(); if (taken) { toast({ hold: CHOICES.wait, check: 'Bleib am Funk. Die Leitstelle schaut noch etwas nach.', call: 'Wenn du jetzt sendest, hörst du den Ruf nicht. Horch zuerst.' }[taken]); return; }
     if (id !== list[0]) { toast(`${s.pick ? 'So hast du entschieden' : 'Dringendes geht vor'}: zuerst ${script.REQUESTS[list[0]].title}.`); return; }
     tx.id = id; sameMessage();
@@ -539,28 +600,28 @@ export function createDay1(api) {
     if (typed) { tell(); return; } // a text needs no call first
     transmit('txCall', calling());
   }
-  function answerReadback(ok) {
+  function answerReadback(ok: boolean) {
     const { tx } = s;
     if (tx.phase !== 'readback' || tx.busy || s.modal) return;
     const other = misheard();
     if (ok && (slipOpen() || other.length)) {
-      if (s.req[tx.id].missed) tx.hint = other[0] ?? script.REQUESTS[tx.id].slip.field;
-      if (!s.req[tx.id].missed) s.stats.missed += 1;
-      s.req[tx.id].missed = true;
+      if (s.req[tx.id!].missed) tx.hint = other[0] ?? script.REQUESTS[tx.id!].slip!.field;
+      if (!s.req[tx.id!].missed) s.stats.missed += 1;
+      s.req[tx.id!].missed = true;
       radio();
       say('missedSlip');
     } else if (ok) transmit('txAck', heardBy() === 'ham' ? `„Richtig zurückgelesen. ${CALLS.leitstelle} von ${CALLS.player}, kommen.“` : '„Richtig zurückgelesen, kommen.“');
     else if (other.length) {
-      if (!s.req[tx.id].missed) s.stats.corrections += 1;
-      for (const f of other) tx.given[f] = { id: s.req[tx.id].values[f] };
-      transmit('txReadback', `Du berichtigst: „${other.map((f) => `${FIELDS.find((e) => e.id === f).label}: ${givenLabel(f)}`).join('. ')}.“`);
+      if (!s.req[tx.id!].missed) s.stats.corrections += 1;
+      for (const f of other) tx.given![f] = { id: s.req[tx.id!].values[f] };
+      transmit('txReadback', `Du berichtigst: „${other.map((f) => `${FIELDS.find((e) => e.id === f)!.label}: ${givenLabel(f)}`).join('. ')}.“`);
     } else if (slipOpen()) {
-      s.req[tx.id].slipped = true;
-      if (!s.req[tx.id].missed) s.stats.corrections += 1; // only what the player has found
-      const f = script.REQUESTS[tx.id].slip.field;
-      transmit('txReadback', `Du berichtigst: „${FIELDS.find((e) => e.id === f).label}: ${labelOf(tx.id, f, s.req[tx.id].values[f])}.“`);
-    } else if (wrong(tx.id).length) { // the slip of the pen is the player's own
-      s.stats.corrections += 1; tx.phase = 'question'; radio('Du schaust auf deinen Zettel.'); open({ kind: 'form', id: tx.id, ask: 'own', problems: [] });
+      s.req[tx.id!].slipped = true;
+      if (!s.req[tx.id!].missed) s.stats.corrections += 1; // only what the player has found
+      const f = script.REQUESTS[tx.id!].slip!.field;
+      transmit('txReadback', `Du berichtigst: „${FIELDS.find((e) => e.id === f)!.label}: ${labelOf(tx.id!, f, s.req[tx.id!].values[f])}.“`);
+    } else if (wrong(tx.id!).length) { // the slip of the pen is the player's own
+      s.stats.corrections += 1; tx.phase = 'question'; radio('Du schaust auf deinen Zettel.'); open({ kind: 'form', id: tx.id!, ask: 'own', problems: [] });
     } else transmit('txReadback', 'Du bittest um Wiederholung …');
   }
 
@@ -574,11 +635,11 @@ export function createDay1(api) {
     tx.busy = true; if (!s.used.includes(s.mode)) s.used.push(s.mode); drain(HANDHELD[s.mode].device, 0.5); after(T.transmit, 'hailed');
     radio((s.state === 'intro' && s.mode === 'pmr' ? GREETING.answer : null) ?? suspense.calling() ?? `„${CALLS.leitstelle} von ${CALLS.player}, kommen.“`);
   }
-  function interact(id) {
+  function interact(id: string) {
     if (s.modal) return;
     if (id === 'kogel') { if (s.build || (placeable() && !s.tx.busy)) suspense.press(); return; }
     if (id !== 'moser' && id !== 'leuchtturm') return;
-    const { dialogs } = script.REQUESTS[first()];
+    const { dialogs } = script.REQUESTS[first()] as PersonCase;
     if (s.state === 'request') say(s.req[first()].asked.length ? dialogs.again : dialogs.ask);
     else if (id === 'moser' && !['intro', 'done'].includes(s.state) && !(s.state === 'arrival' && s.told)) say(s.req[first()].status === 'done' && known() ? dialogs.soon : dialogs.wait);
   }
@@ -596,8 +657,8 @@ export function createDay1(api) {
 
   // ---- input events -----------------------------------------------------
   /** Somebody has called, and the player has answered: a line in the radio log. was: the name he had there before he said who he is. */
-  const answered = (d, who, mode, was) => { if (d.air) bus.emit('radio:contact', { time: clock(), place: d.air, name: d.speaker, who, mode, ...(was ? { was } : {}) }); };
-  function choose(id) {
+  const answered = (d: Talk, who: string, mode: ModeId, was?: string) => { if (d.air) bus.emit('radio:contact', { time: clock(), place: d.air, name: d.speaker, who, mode, ...(was ? { was } : {}) }); };
+  function choose(id: string) {
     const m = s.modal;
     if (m?.kind !== 'dialog') return;
     const d = script.DIALOGS[m.id];
@@ -619,14 +680,14 @@ export function createDay1(api) {
       objective(); radio(); return;
     }
     if (id === 'beds' && hasNews(m.id)) { s.beds = true; closeModal(); log('player', 'leitstelle', 'beds', [], 'confirmed'); say('beds', true); return; }
-    const c = d.choices.find((e) => e.id === id);
+    const c = d.choices!.find((e) => e.id === id);
     if (!c) return;
     closeModal();
     answered(d, m.id, 'pmr');
     actions[c.do]();
   }
-  const told = (d) => (s.again && d.again ? d.lines.filter((_, i) => d.again.includes(i)) : d.lines);
-  function submit(requestId, values) {
+  const told = (d: Talk) => (s.again && d.again ? d.lines.filter((_, i) => d.again!.includes(i)) : d.lines);
+  function submit(requestId: string, values: FormValues) {
     const m = s.modal;
     if (m?.kind !== 'form' || m.id !== requestId) return;
     const r = s.req[requestId];
@@ -642,7 +703,7 @@ export function createDay1(api) {
     else { toast('Meldung ist notiert.'); objective(); radio(); }
   }
 
-  function handle(event) {
+  function handle(event: Incoming) {
     if (!event || !s.started) return;
     switch (event.type) {
       case 'dialog:choice': choose(event.id); break;
@@ -688,7 +749,7 @@ export function createDay1(api) {
     const q = route().quality, now = suspense.ears();
     if (Math.abs(q - quality) > 0.03 || now.some((e, i) => Math.abs(e.quality - (ears[i]?.quality ?? -1)) > 0.05)) { quality = q; radio(); }
   }
-  function update(dt) {
+  function update(dt: number) {
     if (!s.started || !(dt > 0)) return;
     s.elapsed += dt;
     drain('pmr', dt * 0.02); if (HANDHELD[s.mode].device !== 'pmr') drain(HANDHELD[s.mode].device, dt * 0.02); // PMR always listens
@@ -711,7 +772,7 @@ export function createDay1(api) {
     if (s.state === 'climb' && isNear('kogel')) enter('place');
     if (['send2', 'dispatch'].includes(s.state) && onlyMesh() !== muted) objective();
     if (s.state === 'climb' && !s.box) {
-      const p = api.spot('node'), key = `node ${Math.round(p.x)} ${Math.round(p.z)}`, gone = distanceTo('leuchtturm') ?? 0; if (key !== goal) { goal = key; objective(); }
+      const p = api.spot!('node'), key = `node ${Math.round(p.x)} ${Math.round(p.z)}`, gone = distanceTo('leuchtturm') ?? 0; if (key !== goal) { goal = key; objective(); }
       if (gone > LEFT[1]) { pack(); toast('Jakob läuft dir nach und gibt dir den Node. Jetzt kann es losgehen.'); objective(); }
       else if (gone > LEFT[0] && !s.missed) { s.missed = true; toast('Halt, der Node! Er steht noch im Leuchtturm, gleich beim Funktisch.'); }
     }
@@ -729,8 +790,8 @@ export function createDay1(api) {
   }
 
   /** knows: the player has just seen the opening. */
-  function start({ knows = false } = {}) {
-    const drawn = api.draw ? api.draw() : { cases: CASES }; // no silent way back to the known evening: a draw that gives nothing is an error
+  function start({ knows = false }: { knows?: boolean } = {}) {
+    const drawn = api.draw ? api.draw() : { cases: CASES } as ReturnType<NonNullable<DayApi['draw']>>; // no silent way back to the known evening: a draw that gives nothing is an error
     s = fresh(drawn.cases, drawn.vary); s.knows = knows; s.again = !!drawn.again; suspense.reset(); cast();
     closing = 0;
     s.operator = operatorOf(api.operator?.());
@@ -741,18 +802,18 @@ export function createDay1(api) {
     called = 0; if (knows) after(T.patience, 'greet'); else actions.greet(); // after the opening her call is still in the air
   }
   /** The clock moves on without the player waiting, for example on a shortened walk. */
-  function pass(minutes) { s.elapsed += (minutes * 60) / CLOCK_SPEED; }
+  function pass(minutes: number) { s.elapsed += (minutes * 60) / CLOCK_SPEED; }
   /** A contact over the amateur radio station is in the log once. */
-  function contact(id) { if (!s.started || s.contacts.includes(id)) return; s.contacts.push(id); bus.emit('contact', { id }); log(id, 'mitte', 'contact', [id], 'contact'); }
+  function contact(id: string) { if (!s.started || s.contacts.includes(id)) return; s.contacts.push(id); bus.emit('contact', { id }); log(id, 'mitte', 'contact', [id], 'contact'); }
   /** The texts of this game are chosen, and the world learns who waits in front of the Leuchtturm. */
   function cast(restored = false) { script = tell(s.cases, s.vary); bus.emit('story:cast', { cases: [...s.cases], vary: { ...s.vary }, first: script.REQUESTS[first()], restored }); }
   /** Plain JSON, safe for localStorage: ids and values, no sentences. */
-  const snapshot = () => { const c = clone(s); delete c.text; if (c.tx.heard) c.tx.heard = true; return c; };
+  const snapshot = () => { const c: Omit<State, 'text'> & { text?: string } = clone(s); delete c.text; if (c.tx.heard) c.tx.heard = true; return c; };
   /** The name in the radio log, from what the save knows: the dialog somebody spoke in, or nothing for the dispatch centre. */
-  const nameFor = (who) => script.DIALOGS[who]?.speaker ?? NAMES.leitstelle;
+  const nameFor = (who: string) => script.DIALOGS[who]?.speaker ?? NAMES.leitstelle;
   /** Replays the visible situation on the bus; events carry restored: true for the world. */
-  function restore(data) {
-    if (data?.v !== 1 || !STATES.includes(data.state) || !data.req || !data.tx) return false;
+  function restore(data?: SavedState | null) {
+    if (data?.v !== 1 || !STATES.includes(data.state!) || !data.req || !data.tx) return false;
     const cases = data.cases ?? CASES; if (!Array.isArray(cases) || !cases.every((id) => Object.hasOwn(REQUESTS, id))) return false;
     s = { ...fresh(cases), ...clone(data), started: true }; if (!s.vary || typeof s.vary !== 'object') s.vary = {}; suspense.reset(); cast(true);
     s.operator = operatorOf(s.operator); if (!Array.isArray(s.contacts)) s.contacts = [];
@@ -764,7 +825,7 @@ export function createDay1(api) {
     if (!Array.isArray(s.used)) s.used = [];
     if (s.state === 'arrival' && s.req.insulin?.status === 'arrived') s.told = true;
     if (s.state === 'arrival') for (const q of Object.values(s.req)) if (q.status === 'arrived') q.status = 'done';
-    const there = (m) => m && (m.kind !== 'dialog' || !!(script.DIALOGS[m.id]?.hub || script.DIALOGS[m.id]?.pick || script.DIALOGS[m.id]?.choices)); // the rest is only said
+    const there = (m: Modal | null) => m && (m.kind !== 'dialog' || !!(script.DIALOGS[m.id]?.hub || script.DIALOGS[m.id]?.pick || script.DIALOGS[m.id]?.choices)); // the rest is only said
     s.queue = s.queue.filter(there); if (!there(s.modal)) s.modal = s.queue.shift() ?? null;
     s.timers = s.timers.filter((t) => Object.hasOwn(actions, t.action));
     for (const m of [s.modal, ...s.queue]) if (m?.question && !m.ask) { m.ask = !m.problems?.length ? 'own' : m.problems.every((f) => missing(m.id).includes(f)) ? 'missing' : 'unclear'; delete m.question; } // once the sentence itself was saved
@@ -790,7 +851,7 @@ export function createDay1(api) {
   });
 
   const offs = HANDLED.map((type) => {
-    const fn = (data) => handle({ ...data, type });
+    const fn = (data: Events[Handled]) => handle({ ...data, type } as Incoming);
     bus.on(type, fn);
     return () => bus.off(type, fn);
   });

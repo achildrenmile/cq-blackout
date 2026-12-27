@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createBus } from '../src/core/bus.ts';
-import { createDay1 } from '../src/story/day1.js';
-import { REQUESTS } from '../src/story/day1-content.js';
+import { createDay1 } from '../src/story/day1.ts';
+import { REQUESTS } from '../src/story/day1-content.ts';
 import { createSpeech } from '../src/speech/speech.ts';
 import { NAMES } from '../src/world/street-names.js';
 

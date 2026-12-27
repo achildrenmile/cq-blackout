@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createBus } from '../src/core/bus.ts';
-import * as day1 from '../src/story/day1-content.js';
+import * as day1 from '../src/story/day1-content.ts';
 import { DOORS, TALK } from '../src/world/talk.js';
-import { CONTACTS } from '../src/story/station.js';
+import { CONTACTS } from '../src/story/station.ts';
 import { GENDER, PHRASES, PITCH, voiceLines } from '../src/audio/voice-lines.ts';
 import { createVoice } from '../src/audio/voice.ts';
 
@@ -66,7 +66,7 @@ test('every voice file belongs to a line', () => {
 });
 
 test('fixed phrases of the dispatch centre are the ones in the story', () => {
-  const story = readFileSync(new URL('src/story/day1.js', root), 'utf8');
+  const story = readFileSync(new URL('src/story/day1.ts', root), 'utf8');
   for (const p of PHRASES) assert.ok(story.includes(p), p);
 });
 

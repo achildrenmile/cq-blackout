@@ -1,5 +1,5 @@
-// The cases that change from game to game, beside the three of the first evening in day1-content.js, and what is different when a case comes a second time.
-// Pure data, German. The fields are explained above REQUESTS in day1-content.js, which takes everything here over. People and places are invented.
+// The cases that change from game to game, beside the three of the first evening in day1-content.ts, and what is different when a case comes a second time.
+// Pure data, German. The fields are explained above REQUESTS in day1-content.ts, which takes everything here over. People and places are invented.
 // Medical words stay at what a neighbour would say: no hours, no dosage, no advice. What the facts rest on:
 //   oxygen: a concentrator needs power, for a power cut there is a bottle beside it (apotheken-umschau.de, Sauerstoffgeräte); no open flame near oxygen
 //   missing: the police search at once, nobody has to wait (oesterreich.gv.at, vermisst)
@@ -9,12 +9,14 @@
 //   interpreter: radio amateurs spell with the same words everywhere (ICAO alphabet, used worldwide in radio: austria-forum.org, Buchstabiertafel); it is asked in the Austrian exam (oe7.oevsv.at, Amateurfunk-Prüfungsfragen)
 //   cellar: nobody goes into a cellar that may flood, and water and electricity do not go together (land-oberoesterreich.gv.at, Checkliste Während des Hochwassers; zivilschutz.steiermark.at, Hochwasser); radio often does not reach underground garages (Funk-Lehrgang, lfv.steiermark.at)
 
+import type { ActionName } from './day1.ts';
+import type { Case, Choices, Option, Spoken, Talk, Variant } from './types.ts';
 const GERTI = 'Gerti, Funkbrücke 1', JAKOB = 'Jakob, Leuchtturm Mitte', CENTRE = 'Leitstelle';
-const URGENCY = [{ id: 'normal', label: 'Normal, im Lauf der Nacht' }, { id: 'dringend', label: 'Dringend, so schnell wie möglich' }];
+const URGENCY: Option[] = [{ id: 'normal', label: 'Normal, im Lauf der Nacht' }, { id: 'dringend', label: 'Dringend, so schnell wie möglich' }];
 const SLOW = 'Der Rettungswagen braucht länger. Überall stehen Autos, und keine Ampel geht.';
 const HELLO = 'Funkbrücke 7, da ist der Jakob vom Leuchtturm. Ich hab auch was für die Leitstelle.';
 
-export const REQUESTS = {
+export const REQUESTS: Record<string, Case> = {
   oxygen: {
     title: 'Sauerstoff für Traudl Wallner',
     each: 'Flaschen',
@@ -293,8 +295,8 @@ export const REQUESTS = {
   },
 };
 
-const ok = (label, act = 'close') => [{ id: 'ok', label, do: act }];
-export const DIALOGS = {
+const ok = (label: string, act: ActionName = 'close') => [{ id: 'ok', label, do: act }];
+export const DIALOGS: Record<string, Talk<ActionName>> = {
   oxygen: { speaker: 'Herr Wallner', role: 'resident', lines: ['Grüß Gott. Sind Sie vom Funk? Ich bin den ganzen Weg gelaufen.', 'Meine Frau braucht Sauerstoff aus einem Gerät. Und das Gerät braucht Strom.'], hub: 'oxygen' },
   oxygenMore: { speaker: 'Herr Wallner', role: 'resident', lines: ['Fragen Sie nur. Ich hab alles im Kopf.'], hub: 'oxygen' },
   chatOxygen: { speaker: 'Herr Wallner', role: 'resident', lines: ['Ich bleib da bei der Tür. Meine Schwägerin sitzt bei ihr.'], choices: ok('Ich bin dran.') },
@@ -326,13 +328,13 @@ export const DIALOGS = {
   cellarMore: { speaker: 'Frau Fink', role: 'radio-call', air: 'sonnwendhof', lines: ['Da sind Sie wieder, Gott sei Dank! Fink heiß ich, ich wohn im Sonnwendhof.', 'Nach dem vielen Regen drückt es das Wasser in den Keller. Eine Pumpe haben wir, aber die braucht Strom.', 'Drei Stufen stehen schon unter Wasser, und es steigt weiter. Bitte schicken Sie bald wen!'], hub: 'cellar' },
   dispatchCellar: { speaker: CENTRE, role: 'dispatch', lines: ['Die Feuerwehr fährt mit einer Pumpe zum Sonnwendhof und holt das Wasser aus dem Keller.', 'Sagen Sie Frau Fink bitte: Niemand geht hinunter, auch nicht kurz. Wasser und Strom, das ist gefährlich.'], choices: ok('Ich richte es aus.', 'dispatchNext') },
 
-  // Two messages at once: the choices are made of `order` and `hold` of the two cases, see day1.js.
+  // Two messages at once: the choices are made of `order` and `hold` of the two cases, see day1.ts.
   pick: { speaker: GERTI, role: 'mentor', lines: ['Jetzt hast du zwei Meldungen, und auf dem Kanal ist viel los. Eine geht gleich hinaus, die andere muss ein paar Minuten warten.', 'Welche zuerst? Und wer soll warten?'], pick: true },
   // The generator is off: one battery, two places for it.
   power: { speaker: 'Jakob, über Funk', role: 'radio-call', lines: ['Einen vollen Akku hab ich noch, bis das Aggregat wieder läuft. Häng ich ihn an den Funktisch oder an die Lampe im Saal?'], choices: [{ id: 'radio', label: 'An den Funktisch. Dann erreicht man uns weiter.', do: 'powerRadio' }, { id: 'lamp', label: 'An die Lampe. Dann ist es im Saal nicht so finster.', do: 'powerLamp' }] },
 };
 
-export const CLOSING = {
+export const CLOSING: Record<string, Spoken> = {
   arriveOxygen: { speaker: 'Herr Wallner', role: 'resident', lines: ['Da sind sie ja! Und die Flaschen haben sie gleich mit.', 'Jetzt fahr ich heim zu meiner Traudl. Danke. Das vergess ich Ihnen nicht.'] },
   arriveMissing: { speaker: 'Frau Kern', role: 'resident', lines: ['Mama! Da bist du ja!', 'Sie sagt, sie wollte mich von der Schule abholen. Danke, dass ihr nach ihr gesucht habt.'] },
   arriveCarehome: { speaker: JAKOB, role: 'helper', lines: ['Im Lindenhof läuft das Aggregat weiter, der Diesel ist da. Die Pflegerin sagt, jetzt tanzen sie sogar.'] },
@@ -345,7 +347,7 @@ export const CLOSING = {
 };
 
 /** Decisions and what comes of them. pick: what Gerti says, by who went first. `end` is for the end page and the card; {first} and {second} are the `order` of the cases. */
-export const CHOICES = {
+export const CHOICES: Choices = {
   pick: {
     urgent: { say: 'Genau. Wer nicht warten kann, kommt zuerst dran. So macht es die Leitstelle auch.', end: 'Zuerst {first}, dann {second}. Du hast vorgelassen, wer nicht warten konnte.' },
     later: { say: 'Geht auch, vergessen wird keiner. Aber merk dir: Was dringend ist, geht am Funk immer vor.', end: 'Zuerst {first}, dann {second}. Das hat ein paar Minuten gekostet, und geholfen wurde allen.' },
@@ -359,9 +361,9 @@ export const CHOICES = {
   first: 'Zuerst {first}. {hold}',
 };
 
-// A case that comes again is not quite the same. Each entry: whole texts and what stands there instead, as in SWAPS of seasons.js. Every number appears in the notes, the choices, the sentences and the slip.
+// A case that comes again is not quite the same. Each entry: whole texts and what stands there instead, as in SWAPS of seasons.ts. Every number appears in the notes, the choices, the sentences and the slip.
 // count, helped: numbers that change. except: seasons in which it stays as it is, because there other sentences are said.
-export const VARIANTS = {
+export const VARIANTS: Record<string, Variant[]> = {
   insulin: [{ swap: { 'Nebelgasse 14': 'Nebelgasse 41', 'Nebelgasse 41': 'Nebelgasse 14', 'Nebelgasse 4': 'Nebelgasse 1', 'Nebelgasse 14, im Erdgeschoß.': 'Nebelgasse 41, im Erdgeschoß.' } }],
   blankets: [{ except: ['summer'], count: 15, swap: { '20 Decken': '15 Decken', 'Ah, das hab ich vergessen! Zwanzig Decken.': 'Ah, das hab ich vergessen! Fünfzehn Decken.', 'Decken sind eingeteilt. Zwanzig Stück gehen mit dem nächsten Fahrzeug zum Leuchtturm Mitte.': 'Decken sind eingeteilt. Fünfzehn Stück gehen mit dem nächsten Fahrzeug zum Leuchtturm Mitte.', 'Zwanzig Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut.': 'Fünfzehn Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut.' } }],
   lift: [{ swap: { 'Sonnwendhof, Stiege 1': 'Sonnwendhof, Stiege 2', 'Sonnwendhof, Stiege 2': 'Sonnwendhof, Stiege 3', 'Stiege 2': 'Stiege 3', 'Stiege 2! Entschuldigung, ich bin ganz durcheinander.': 'Stiege 3! Entschuldigung, ich bin ganz durcheinander.' } }],
@@ -376,7 +378,7 @@ export const VARIANTS = {
   cellar: [{ count: 18, helped: 18, swap: { 20: '80', '12 Leute, im Keller ist niemand mehr': '18 Leute, im Keller ist niemand mehr', 'Zwölf, und alle sind heroben. Im Keller ist keiner mehr.': 'Achtzehn, und alle sind heroben. Im Keller ist keiner mehr.', 'Im Sonnwendhof ist das Wasser aus dem Keller. Alle 12 im Haus können beruhigt schlafen gehen.': 'Im Sonnwendhof ist das Wasser aus dem Keller. Alle 18 im Haus können beruhigt schlafen gehen.' } }],
 };
 /** When the evening does not begin with the insulin, these sentences name nobody. */
-export const OTHER_FIRST = {
+export const OTHER_FIRST: Record<string, string> = {
   'Frau Moser bleibt inzwischen im Warmen. Der Jakob macht ihr einen Tee.': 'Der Jakob schaut inzwischen auf alle, die da warten.',
   'Frau Moser bleibt inzwischen im Leuchtturm. Der Jakob macht ihr einen Tee.': 'Der Jakob schaut inzwischen auf alle, die da warten.',
   'Pressiert nicht so wie das Insulin. Im Lauf der Nacht reicht.': 'Pressiert nicht. Im Lauf der Nacht reicht.',

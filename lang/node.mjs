@@ -1,4 +1,4 @@
-// For tests and tools: import this file, then import('../src/story/day1.js?lang=en') gives the module, and everything it imports, in English.
+// For tests and tools: import this file, then import('../src/story/day1.ts?lang=en') gives the module, and everything it imports, in English.
 import { registerHooks } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

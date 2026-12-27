@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { createHearing } from '../src/radio/hearing.ts';
 import { createLookout } from '../src/world/lookout.js';
 import { CALLERS, CLEARINGS, PLACES } from '../src/world/places.js';
-import { GOOD } from '../src/story/suspense.js';
-import { REQUESTS } from '../src/story/day1-content.js';
+import { GOOD } from '../src/story/suspense.ts';
+import { REQUESTS } from '../src/story/day1-content.ts';
 
 const setup = (margin, free) => { const me = { x: 0, z: 0 }; return { me, ear: createHearing({ margin, free, pos: () => me, callers: { flat: { loss: 42 } } }) }; };
 

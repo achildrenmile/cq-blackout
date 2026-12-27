@@ -1,6 +1,6 @@
 import { climate } from '../core/climate.ts';
 import { TALK } from './talk.js';
-import { OTHER_FIRST } from '../story/day1-content.js';
+import { OTHER_FIRST } from '../story/day1-content.ts';
 // People in the Leuchtturm and the small things to do there. Coordinates are site coordinates, see interior-geo.js.
 const LIGHT = { hall: [1.0, 0.87, 0.69], warm: [0.95, 0.68, 0.43], canteen: [0.98, 0.77, 0.54], corridor: [0.5, 0.52, 0.53] }, SEAT = 0.45, P = Math.PI;
 // id, role, room, x, z, facing (0 looks at the door side), seat height, action, wishes; the first ones also exist on phones
@@ -20,7 +20,7 @@ export function createLife(ctx, { site, people, moserAt }) {
   const { bus, quality } = ctx, W = site.world, room = site.interior, list = PEOPLE.slice(0, COUNT[quality.name] ?? 11), out = site.yaw;
   let me = site.front, taken = false, mine = false, talking = null, state = 'intro', moser = 'yard', who = { role: 'resident' }, other = false, partner = null, sounds = () => false, relieved = () => false, walking = null, warmed = false, back = false;
   list.forEach(([id, role, r, x, z, f, seat, action, wish]) => { people?.spawn({ id, role, ...W(x, z), facing: out + f, room: LIGHT[r], ...wish }); if (seat) people?.sit(id, seat); else room.person(id, { x, z }); if (action !== 'idle') people?.setAction(id, action); });
-  /** Somebody else may wait today, see arrives.figure in day1-content.js. */
+  /** Somebody else may wait today, see arrives.figure in day1-content.ts. */
   bus.on('story:cast', ({ first, cases }) => { other = cases[0] !== 'insulin'; const next = first.arrives.figure ?? { role: 'resident' }; if (JSON.stringify(next) === JSON.stringify(who)) return; who = next; seat(moser === 'bench' ? 'bench' : 'yard'); });
   function seat(where) { // she waits in the warm while the player is on the way
     moser = where; people?.remove('moser'); room.person('moser', null); walking = null;

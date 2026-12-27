@@ -8,7 +8,7 @@ const SKIP = new Set(['ImportDeclaration', 'ExportAllDeclaration', 'ImportExpres
 const WRAPS = new Set(['TSAsExpression', 'TSSatisfiesExpression', 'TSNonNullExpression', 'TSTypeAssertion', 'TSInstantiationExpression']); // the value is in .expression, beside it only a type
 const parsed = (code, file) => { const { program, errors } = parseSync(file, code, { lang: file.endsWith('.ts') ? 'ts' : 'js', sourceType: 'module' }); if (errors.length) throw new Error(`${file}: ${errors[0].message}`); return program; };
 
-/** -> [{ key, start, end, parts }] in the order of the file; parts: the expressions of a template. Object keys and import paths are no texts, except keys with a space in them: these are sentences to be exchanged (VARIANTS in cases-content.js). */
+/** -> [{ key, start, end, parts }] in the order of the file; parts: the expressions of a template. Object keys and import paths are no texts, except keys with a space in them: these are sentences to be exchanged (VARIANTS in cases-content.ts). */
 export function texts(code, file) {
   const found = [];
   (function walk(node, parent, slot) {

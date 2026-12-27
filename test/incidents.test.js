@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { SEASONS, setClimate } from '../src/core/climate.ts';
 import { air, createWeather } from '../src/core/weather.ts';
 import { createRng } from '../src/core/rng.ts';
-import { INCIDENTS, createIncidents } from '../src/story/incidents.js';
+import { INCIDENTS, createIncidents } from '../src/story/incidents.ts';
 
 const run = (season, weather, { place = {}, seconds = 4000, seed = 3, state = 'climb' } = {}) => {
   setClimate(season, weather); const said = [], seen = [], spells = [], w = { outdoors: true, onHill: false, wayAhead: 200, powered: true, fromHouse: 20, busy: false, ...place };

@@ -37,6 +37,6 @@ ffmpeg -vaapi_device /dev/dri/renderD128 -i out/cq-blackout-promo.mp4 -vf scale=
   -c:v h264_vaapi -qp 28 -g 60 -c:a copy -movflags +faststart out/cq-blackout-promo-720p.mp4
 ```
 
-The four short pictures of help (`birth`, `farm`, `cellar`, `interpreter`) are shots of the closing scene, see `src/story/closing.js`. If the number of emergencies changes, change the line over them in `LINES` and in the story too.
+The four short pictures of help (`birth`, `farm`, `cellar`, `interpreter`) are shots of the closing scene, see `src/story/closing.ts`. If the number of emergencies changes, change the line over them in `LINES` and in the story too.
 
 If a text or voice line of the game changes, check `SPOKEN` and the lines in `films.mjs` and the subtitles.

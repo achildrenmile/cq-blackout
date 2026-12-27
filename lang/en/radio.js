@@ -41,7 +41,7 @@ export default {
   'Jedermannfunk: PMR, CB und Mesh': 'Licence-free radio: PMR, CB and mesh',
   'Mit Amateurfunkprüfung': 'With an amateur licence',
   'dazu 2 m, 70 cm und am Funktisch Kurzwelle, Satellit': 'plus 2 m, 70 cm, and shortwave and satellite at the radio desk',
-  // src/story/station.js
+  // src/story/station.ts
   'Das Relais am Berg empfängt dich und sendet dich stärker weiter. Bis nach Seewalden reicht es, bis zur Leitstelle nicht. Es läuft auf Batterie, also fass dich kurz.': 'The repeater on the mountain receives you and sends you on with more power. It reaches as far as Seewalden, but not dispatch. It runs on battery, so keep it short.',
   '{0} von {1}. Servus, du kommst klar über das Relais.': "{0}, this is {1}. Hello, you're coming through the repeater nice and clear.",
   'Verstanden, bei euch läuft das Wasser noch. Hier ist {0} in Wien, kommen.': 'Roger, you still have running water. This is {0} in Vienna, over.',
@@ -231,7 +231,7 @@ export default {
   'Hamburg': 'Hamburg',
   'Lienz': 'Lienz',
   'Graz': 'Graz',
-  // src/story/desk-text.js
+  // src/story/desk-text.ts
   'Frequenz einstellen': 'Set the frequency',
   'Tiefer': 'Lower',
   'Höher': 'Higher',
@@ -279,7 +279,7 @@ export default {
   'STEINER': 'STEINER',
   'PICHLER': 'PICHLER',
   'Wissen Bescheid': 'Message received',
-  // src/story/progress.js
+  // src/story/progress.ts
   'fünf': 'five',
   'Notfälle': 'Emergencies',
   'Notfall': 'Emergency',

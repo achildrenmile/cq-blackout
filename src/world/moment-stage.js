@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { raw } from '../core/post.ts';
 import { climate } from '../core/climate.ts';
 import { lampColor, lampLight } from './look-air.js';
-import { BLINK, DIT } from '../story/moments.js';
-// The people, lights and eyes of the meetings on the way up (src/story/moments.js). Lights are drawn, not lit: a real lamp more would make every shader new.
+import { BLINK, DIT } from '../story/moments.ts';
+// The people, lights and eyes of the meetings on the way up (src/story/moments.ts). Lights are drawn, not lit: a real lamp more would make every shader new.
 const N = 8, LAMP = 4; // glows at most; place in the list of lamps that light up faces and snowflakes (0 to 3 belong to the yard)
 const WARM = [1, .62, .28], WHITE = [1, .94, .80], GREEN = [.55, 1, .42];
 const WHO = {

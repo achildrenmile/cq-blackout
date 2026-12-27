@@ -1,7 +1,7 @@
 import type { Season, WeatherId } from './events.ts';
 // Season and weather. The season is fixed while the world is built; the weather lives and changes while you play.
 // Only what really happens in Auenbruck: the town lies in a basin with little wind. Fog and high fog come in autumn and winter,
-// thunderstorms from spring to summer, heavy snow with lows over Italy. No fog in July. Short snow storms, hail and gusts come as incidents (src/story/incidents.js).
+// thunderstorms from spring to summer, heavy snow with lows over Italy. No fog in July. Short snow storms, hail and gusts come as incidents (src/story/incidents.ts).
 // `start` is the clock when the mission begins: always after dark, 45 minutes after the blackout.
 export const SEASONS: Record<Season, { label: string; month: string; start: number }> = {
   winter: { label: 'Winter', month: 'im Dezember', start: 17 * 60 + 20 },

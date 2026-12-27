@@ -5,8 +5,8 @@
 //   id: of the request or of the contact; m: metres, null if the place is not known; q: 0..1 as on the meter; via: who passed it on; line: [[x, z], ...] on the town map
 import { CALLS } from './callsigns.ts';
 import { HANDHELD } from './operators.ts';
-import { CONTACTS } from '../story/station.js';
-import { FIELDS, REQUESTS } from '../story/day1-content.js';
+import { CONTACTS } from '../story/station.ts';
+import { FIELDS, REQUESTS } from '../story/day1-content.ts';
 import { ORIGIN, toLatLon } from '../core/geo.ts';
 import type { Bus } from '../core/bus.ts';
 import type { LogbookRow } from '../core/events.ts';
@@ -17,7 +17,7 @@ type Earth = { lat: number; lon: number };
 type Town = Earth & { name: string };
 const HAM: (string | null)[] = ['vhf', 'uhf'];
 const TOWNS: Record<string, Town> = { wien: { name: 'Wien', lat: 48.21, lon: 16.37 }, hamburg: { name: 'Hamburg', lat: 53.55, lon: 10 }, lienz: { name: 'Lienz', lat: 46.83, lon: 12.77 }, graz: { name: 'Graz', lat: 47.07, lon: 15.44 } };
-/** What the exchanges in story/station.js do not say as data. A contact that is not here still gets its row. `at`: only real towns, the others are nowhere on a map. */
+/** What the exchanges in story/station.ts do not say as data. A contact that is not here still gets its row. `at`: only real towns, the others are nowhere on a map. */
 const DESK: Record<string, { way: string | null; band: string | null; at?: string }> = {
   relais: { way: 'relay', band: 'vhfuhf' }, dmr: { way: 'dmr', band: 'vhfuhf' }, ssb: { way: 'hf', band: 'm80', at: 'wien' }, qo100: { way: 'sat', band: 'sat', at: 'hamburg' }, cw: { way: 'cw', band: 'm80', at: 'lienz' },
   js8: { way: 'js8', band: 'hf', at: 'graz' }, winlink: { way: 'winlink', band: 'hf' }, aprs: { way: 'aprs', band: 'vhf' }, rtty: { way: 'rtty', band: 'hf' }, sstv: { way: 'sstv', band: null },
@@ -40,7 +40,7 @@ export function between(a: Earth, b: Earth) { const r = Math.PI / 180, s = Math.
 export type Explained = LogbookRow & { way: string | null; band: string | null; call: string | null; own: string | null; got: string | null; gave: string | null; town?: Town | null };
 export function explain(row: LogbookRow): Explained {
   if (row.kind === 'desk') {
-    const id = row.mode ?? '', c = (CONTACTS as Record<string, Contact>)[id], d = Object.hasOwn(DESK, id) ? DESK[id] : { way: null, band: null }; if (!c) return { ...row, ...d, call: null, own: null, got: null, gave: null };
+    const id = row.mode ?? '', c = CONTACTS[id], d = Object.hasOwn(DESK, id) ? DESK[id] : { way: null, band: null }; if (!c) return { ...row, ...d, call: null, own: null, got: null, gave: null };
     return { ...row, ...d, call: callIn(c.speaker), own: CALLS.mitte, ...deskReports(c), town: TOWNS[d.at ?? ''] ?? null };
   }
   const ham = HAM.includes(row.mode) && !row.via; // the callsign belongs to amateur radio only
@@ -61,7 +61,7 @@ export function createLogbook({ bus, path = () => null }: { bus: Bus; path?: (pl
   bus.on('log:reset', () => { rows = []; heard = null; });
   bus.on('radio:state', (r) => { if (HAM.includes(r.mode)) heard = reportIn(r.text ?? '') ?? heard; });
   bus.on('contact', ({ id }) => { if (!rows.some((r) => r.kind === 'desk' && r.id === id)) add(desk(id)); });
-  // from day1.js. place: where the other side is, if the world knows it; id: the message; relay: somebody passes it on; was: the name in the log so far
+  // from day1.ts. place: where the other side is, if the world knows it; id: the message; relay: somebody passes it on; was: the name in the log so far
   bus.on('radio:contact', ({ time: at, place, name, who = null, mode, id, relay, was }) => {
     if (!Object.hasOwn(HANDHELD, mode)) return; const kind = id ? 'call' : 'talk';
     const before = was ? rows.findIndex((r) => r.kind === 'talk' && r.name === was && r.mode === mode) : -1; if (before >= 0) { rows[before] = { ...rows[before], name, who }; bus.emit('logbook', { rows }); return; } // the stranger has said who he is
@@ -87,7 +87,7 @@ function fromStory(story: Old | null | undefined, desk: (id: string) => Pick<Log
   for (const e of (Array.isArray(story?.log) ? story.log : []) as OldEntry[]) {
     if (e.status === 'Funkkontakt' || e.status === 'contact') { const id = contacts.shift() ?? ''; if (Object.hasOwn(CONTACTS, id)) out.push({ time: e.time, ...empty, ...desk(id) }); }
     if (e.status !== 'bestätigt' || !e.text?.startsWith(`${FIELDS[0].label}: `)) continue; // a whole message, not a remark in a talk
-    const id = Object.entries(REQUESTS).find(([, r]) => r.options.what.some((o: { id: string; label: string }) => o.id === r.answer.what && e.text!.includes(o.label)))?.[0] ?? null;
+    const id = Object.entries(REQUESTS).find(([, r]) => r.options.what.some((o) => o.id === r.answer.what && e.text!.includes(o.label)))?.[0] ?? null;
     out.push({ time: e.time, ...empty, kind: 'call', mode: used.length === 1 && Object.hasOwn(HANDHELD, used[0]) ? used[0] : null, name: e.to, id });
   }
   return out;

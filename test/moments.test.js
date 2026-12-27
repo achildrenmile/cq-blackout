@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createBus } from '../src/core/bus.ts';
 import { createRng } from '../src/core/rng.ts';
-import { createAsides } from '../src/story/asides.js';
-import { MOMENTS, choose, createMoments, woodSpot } from '../src/story/moments.js';
+import { createAsides } from '../src/story/asides.ts';
+import { MOMENTS, choose, createMoments, woodSpot } from '../src/story/moments.ts';
 import { GERTI, PLACES, WAYSIDE } from '../src/world/places.js';
 import { parseCity, collideCity, inside } from '../src/world/city-data.js';
 import { parseTerrain } from '../src/world/terrain-data.js';
@@ -87,7 +87,7 @@ test('an answer goes on with the talk, no answer ends it', async () => {
 });
 
 test('CQ blinks as it is in morse code', async () => {
-  const { BLINK } = await import('../src/story/moments.js'); const marks = BLINK.join('').replace(/000/g, '/').split('/').map((l) => l.split('0').map((m) => (m.length === 3 ? '-' : '.')).join('')); assert.deepEqual(marks, ['-.-.', '--.-']);
+  const { BLINK } = await import('../src/story/moments.ts'); const marks = BLINK.join('').replace(/000/g, '/').split('/').map((l) => l.split('0').map((m) => (m.length === 3 ? '-' : '.')).join('')); assert.deepEqual(marks, ['-.-.', '--.-']);
 });
 
 test('a window or a dialog stops everything and nothing is said over it', async () => {

@@ -1,7 +1,7 @@
 // The receiver panel: waterfall, frequency, signal bars and the big knob. What it shows comes from src/radio/band.ts; the sound listens to `receiver:dial`.
 import { LANG } from '../core/lang.ts';
 import { h } from './dom.js';
-import { DESK } from '../story/desk-text.js';
+import { DESK } from '../story/desk-text.ts';
 import { BANDS, CELL, CELLS, HOP, PASS, createTuning, describe, digits, garble, heardAt, holdHz, knobHz, madeUp, playing, station, wheelHz } from '../radio/band.ts';
 import { morseTimes } from '../radio/modes.ts';
 const WIDE = 4000, ROWS = 96, LINE = 70; // columns for the whole band, lines kept, ms per line

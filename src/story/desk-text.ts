@@ -1,6 +1,6 @@
 import { LANG } from '../core/lang.ts';
-// Every word on the receiver and on the screens of the radio desk, apart from the contacts themselves (station.js). Pure data, one place for a translation.
-const comma = (n, d) => n.toFixed(d).replace('.', LANG === 'de' ? ',' : '.');
+// Every word on the receiver and on the screens of the radio desk, apart from the contacts themselves (station.ts). Pure data, one place for a translation.
+const comma = (n: number, d: number) => n.toFixed(d).replace('.', LANG === 'de' ? ',' : '.');
 export const DESK = {
   receiver: { shortwave: ['80 Meter', 'LSB'], satellite: ['QO-100', 'USB'] },
   knob: 'Frequenz einstellen',
@@ -13,7 +13,7 @@ export const DESK = {
   onAir: 'Auf Sendung',
   target: { wien: 'Wien', hamburg: 'Hamburg' },
   /** What lies at a frequency, for the voice of a screen reader. */
-  value: (hz, heard) => `${comma(hz / 1e6, 4)} Megahertz. ${heard}`,
+  value: (hz: number, heard: string) => `${comma(hz / 1e6, 4)} Megahertz. ${heard}`,
   // What is heard at the moment. Also for those who play without sound.
   heard: {
     none: 'Nur Rauschen.',

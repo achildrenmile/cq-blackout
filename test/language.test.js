@@ -14,7 +14,7 @@ import { createBus } from '../src/core/bus.ts';
 
 const load = async (lang) => {
   const at = (file) => import(`../src/${file}${lang === 'de' ? '' : `?lang=${lang}`}`);
-  const [day1, content, station, talk, lines, climate, seasons, call, core, draw, logbook, card, words, desk, yard] = await Promise.all(['story/day1.js', 'story/day1-content.js', 'story/station.js', 'world/talk.js', 'audio/voice-lines.ts', 'core/climate.ts', 'story/seasons.js', 'radio/callsigns.ts', 'core/lang.ts', 'story/draw.js', 'radio/logbook.ts', 'ui/card-data.js', 'ui/keepsake-texts.js', 'story/desk-text.js', 'world/yard-talk.js'].map(at));
+  const [day1, content, station, talk, lines, climate, seasons, call, core, draw, logbook, card, words, desk, yard] = await Promise.all(['story/day1.ts', 'story/day1-content.ts', 'story/station.ts', 'world/talk.js', 'audio/voice-lines.ts', 'core/climate.ts', 'story/seasons.ts', 'radio/callsigns.ts', 'core/lang.ts', 'story/draw.ts', 'radio/logbook.ts', 'ui/card-data.js', 'ui/keepsake-texts.js', 'story/desk-text.ts', 'world/yard-talk.js'].map(at));
   return { day1, content, station, talk, lines, climate, seasons, call, LANG: core.LANG, draw, logbook, card, words, desk, yard };
 };
 const de = await load('de'), en = await load('en');
@@ -84,14 +84,14 @@ test('ids are the same in both languages', () => {
   const ids = (o, key = '') => (o && typeof o === 'object' ? Object.entries(o).flatMap(([k, v]) => ids(v, k).map((s) => `${k}.${s}`)) : [key && ['id', 'do', 'role', 'hub', 'who', 'what', 'where', 'urgency', 'field', 'type', 'voice', 'signal'].includes(key) ? String(o) : '']);
   for (const name of ['FIELDS', 'REQUESTS', 'DIALOGS', 'CLOSING', 'SUMMARY', 'ASIDES', 'OPENING', 'CHOICES', 'GREETING', 'HAIL', 'NIGHT', 'TRAFFIC', 'TRUCKER']) assert.deepEqual(ids(en.content[name]), ids(de.content[name]), name);
   assert.deepEqual(ids(en.station.CONTACTS), ids(de.station.CONTACTS));
-  for (const s of en.seasons.SWAPS) { english(s.from, 'seasons.js'); english(s.to, 'seasons.js'); }
+  for (const s of en.seasons.SWAPS) { english(s.from, 'seasons.ts'); english(s.to, 'seasons.ts'); }
 });
 
 const all = (m) => m.lines.voiceLines({ ...m.content, TALK: m.talk.TALK, DOORS: m.talk.DOORS, CONTACTS: m.station.CONTACTS });
 test('every spoken line exists in both languages, under the same id and by the same person', () => {
   const pick = (l) => [l.id, l.voice, l.radio, !!l.door]; assert.deepEqual(all(en).map(pick), all(de).map(pick));
   for (const l of all(en)) english(l.text, l.id);
-  const story = translate(read('src/story/day1.js'), 'src/story/day1.js', LANGUAGES.en); for (const p of en.lines.PHRASES) assert.ok(story.includes(p), p);
+  const story = translate(read('src/story/day1.ts'), 'src/story/day1.ts', LANGUAGES.en); for (const p of en.lines.PHRASES) assert.ok(story.includes(p), p);
 });
 
 // ---- the same game in both languages ----

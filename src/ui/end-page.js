@@ -9,7 +9,7 @@ const HOBBY = [
   'Amateurfunk braucht eine Prüfung und reicht um die ganze Welt. Funkklubs in deiner Nähe helfen dir.',
 ];
 /**
- * summary: from day1.js. next: { season, untried: [[name, text]] }.
+ * summary: from day1.ts. next: { season, untried: [[name, text]] }.
  * act: { season(id), operator(id), again(), credits(), collection(), teaser: element or null, ways: names from the radio log }
  */
 export function endPage(summary, next, act) {

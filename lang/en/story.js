@@ -1,7 +1,7 @@
 // The mission: people, dialogs, tasks, message texts, opening and closing scene.
 // German text: English text. How it works: docs/architecture.md, "Two languages".
 export default {
-  // src/story/day1-content.js
+  // src/story/day1-content.ts
   'Packungen': 'packs',
   'Decken insgesamt': 'blankets in total',
   'Der Bub von der Nachbarin ist grad da gewesen. Der Herr Moser ist müde und hat großen Durst. Das muss die Leitstelle wissen. Sobald der Node läuft, geb ich es weiter.': "The neighbour's boy has just been here. Herr Moser is tired and very thirsty. Dispatch needs to know that. As soon as the node is running, I'll pass it on.",
@@ -225,7 +225,7 @@ export default {
   'Wer, was, wo, wie viele, wie dringend: Damit kann die Leitstelle entscheiden.': "Who, what, where, how many, how urgent: that's what dispatch needs to decide.",
   'Geschrieben kommt alles genau so an. Gesprochenes liest man zurück, dann steht niemand an der falschen Tür.': 'A written message arrives exactly as it was sent. A spoken one is read back, so that nobody ends up at the wrong door.',
   'Der Strom ist noch weg. Aber die Stadt redet wieder miteinander.': 'The power is still out. But the town is talking again.',
-  // src/story/day1.js
+  // src/story/day1.ts
   'Du sprichst. Lass die Taste los, wenn du fertig bist.': 'You are speaking. Let go of the key when you are done.',
   'Die Leitstelle hört dir zu …': 'Dispatch is listening …',
   'Halt die Taste gedrückt, solange du sprichst.': 'Hold the key for as long as you speak.',
@@ -339,7 +339,7 @@ export default {
   'Meldung ist notiert.': 'Message noted.',
   'Der Kontakt ist zu Ende. ': 'The contact has ended. ',
   'Funkkontakt': 'radio contact',
-  // src/story/seasons.js
+  // src/story/seasons.ts
   'Kisten insgesamt': 'boxes in total',
   'Bei uns im Sonnwendhof steckt der Lift. Drei Leute sind drin. Verletzt ist keiner, aber heiß ist ihnen.': "The lift is stuck here at the Sonnwendhof. There are three people inside. Nobody's hurt, but they're hot.",
   'Ein paar Familien bleiben über Nacht bei uns. Wir bräuchten Trinkwasser hierher.': 'A few families are staying with us overnight. We could do with some drinking water here.',
@@ -374,10 +374,10 @@ export default {
   'Gerti: „Der Nebel zieht ein. Bleib auf dem Weg.“': 'Gerti: “The fog is coming in. Stay on the path.”',
   'Gerti: „Es fängt zu schneien an. Dem Funk macht das nichts.“': "Gerti: “It's starting to snow. The radio doesn't mind.”",
   'Gerti: „Es fängt zu regnen an. Dem Funk macht das nichts.“': "Gerti: “It's starting to rain. The radio doesn't mind.”",
-  // src/story/closing.js
+  // src/story/closing.ts
   '{0} Uhr': '{0}',
   'In den Fenstern stehen Kerzen.': 'There are candles in the windows.',
-  // src/story/opening.js
+  // src/story/opening.ts
   'Auenbruck, {0}': 'Auenbruck, {0}',
   // src/audio/voice-lines.ts
   'Wallner': 'Wallner',
@@ -389,7 +389,7 @@ export default {
   'Wir hören Sie nur schwach, kommen.': "You're very weak here, over.",
   // src/main.js
   'Auffrischender Wind': 'Rising wind',
-  // src/story/cases-content.js
+  // src/story/cases-content.ts
   'Flaschen': 'bottles',
   'Menschen': 'people',
   'Kanister': 'cans',
@@ -690,7 +690,7 @@ export default {
   'Eine Familie aus der Siedlung': 'A family from the housing estate',
   'Du bist vom Funk? Gut. Draußen vor der Tür wartet schon wer auf dich.': "You're from the radio team? Good. There's somebody waiting for you outside the door.",
   'Ich schau inzwischen auf alle, die da warten.': "I'll look after everyone who's waiting here.",
-  // src/story/suspense.js
+  // src/story/suspense.ts
   'Stativ aufstellen': 'Set up the tripod',
   'Mast hochziehen': 'Raise the mast',
   'Node einschalten': 'Switch on the node',
@@ -719,7 +719,7 @@ export default {
   'Kein anderer Node in Reichweite. Niemand hat es gelesen.': 'No other node in range. Nobody has read it.',
   'Gerti': 'Gerti',
   'Unbekannt': 'Unknown',
-  // src/story/cases-content.js: birth, interpreter, cellar
+  // src/story/cases-content.ts: birth, interpreter, cellar
   'Lena bekommt ihr Kind': 'Lena is having her baby',
   'Herr Berger': 'Herr Berger',
   'Sprich mit Herrn Berger': 'Talk to Herr Berger',
@@ -839,6 +839,6 @@ export default {
   'Danke Ihnen. Das erzähl ich dem Kind einmal: Den Wagen haben wir über Funk geholt.': "Thank you. One day I'll tell the little one: we called the ambulance by radio.",
   'Jetzt verstehen wir uns! Sie wollten die ganze Zeit nur der Oma daheim sagen, dass es ihnen gut geht. Das schreiben wir uns gleich auf.': "Now we understand each other! All they wanted was to tell Grandma back home that they're all right. We're writing that down right now.",
   'Funkbrücke 7, noch was Schönes: Der Keller im Sonnwendhof ist leer gepumpt. Und die Frau Fink teilt Marmeladebrote aus.': 'Radio Bridge 7, some more good news: the cellar at the Sonnwendhof is pumped dry. And Frau Fink is handing out bread and jam.',
-  // src/story/incidents.js
+  // src/story/incidents.ts
   'Gerti: „Wolkenbruch! Bleib am Weg, daneben wird alles rutschig.“': 'Gerti: “Cloudburst! Stay on the path, everything beside it is getting slippery.”',
 };

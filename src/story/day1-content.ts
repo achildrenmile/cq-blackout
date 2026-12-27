@@ -1,5 +1,7 @@
 import { CALLS } from '../radio/callsigns.ts';
-import * as more from './cases-content.js';
+import * as more from './cases-content.ts';
+import type { ActionName } from './day1.ts';
+import type { Case, Field, Option, Snatch, Spoken, Talk } from './types.ts';
 // All day-1 texts and facts. Pure data, no logic. In-game language is German.
 // People, teams, callsigns, streets and buildings are invented.
 
@@ -10,7 +12,7 @@ export const NAMES = {
   leitstelle: 'Leitstelle',
 };
 
-export const FIELDS = [
+export const FIELDS: Field[] = [
   { id: 'who', label: 'Wer', hint: 'Wer braucht Hilfe?', ask: 'Wer braucht die Hilfe?' },
   { id: 'what', label: 'Was', hint: 'Was wird gebraucht?', ask: 'Was genau wird gebraucht?' },
   { id: 'where', label: 'Wo', hint: 'Wohin soll die Hilfe?', ask: 'Wo genau?' },
@@ -18,13 +20,13 @@ export const FIELDS = [
   { id: 'urgency', label: 'Wie dringend', hint: 'So, wie es dir gesagt wurde', ask: 'Wie dringend ist es?' },
 ];
 
-const URGENCY = [
+const URGENCY: Option[] = [
   { id: 'normal', label: 'Normal, im Lauf der Nacht' },
   { id: 'dringend', label: 'Dringend, so schnell wie möglich' },
 ];
 
 /**
- * The emergencies of the evening. The engine (day1.js, suspense.js) knows nothing about insulin or blankets: everything about a case stands here.
+ * The emergencies of the evening. The engine (day1.ts, suspense.ts) knows nothing about insulin or blankets: everything about a case stands here.
  * title, priority      in the radio panel; the higher priority goes first
  * each                 what is counted, behind "Wie viele" in the form
  * arrives.how          'person': somebody stands in front of you, always the first case. 'text': a message over mesh or radio. 'call': a stranger, first in pieces; `from` is his place in CALLERS (world/places.js)
@@ -39,7 +41,7 @@ const URGENCY = [
  * news, slow           what Gerti hears while the player climbs: before and after the message is out
  * hail                 what Gerti answers in this case when she is called: talk (before), tell (the good news is out)
  * vehicle              what drives: 'ambulance' (only the first case, it belongs to the closing scene), 'car' (comes to the Leuchtturm), 'fire' (drives off)
- * picture              what the closing scene shows, a key of TELL in closing.js; default: the vehicle
+ * picture              what the closing scene shows, a key of TELL in closing.ts; default: the vehicle
  * arrive, result, helped  sentence of the closing scene (CLOSING), line on the end page, number of people
  * learned              what this case teaches, for the end page
  * meet, yard           for the first case: how Gerti announces the person, what the neighbour in the yard says
@@ -48,9 +50,9 @@ const URGENCY = [
  * order, hold, patience  for the others: words for the choice which message goes first, and what the one says who has to wait
  * seasons              only in these; default: all
  */
-/** The cases of the first game on a device, in this order. Later ones are drawn, see draw.js: a person in front of the Leuchtturm, a text, a call. */
+/** The cases of the first game on a device, in this order. Later ones are drawn, see draw.ts: a person in front of the Leuchtturm, a text, a call. */
 export const CASES = ['insulin', 'blankets', 'lift'];
-export const REQUESTS = {
+export const REQUESTS: Record<string, Case> = {
   insulin: {
     title: 'Insulin für Karl Moser',
     each: 'Packungen',
@@ -180,7 +182,7 @@ export const GREETING = {
   nervous: '„Gerti? Ehrlich gesagt bin ich nervös.“',
 };
 
-// What Gerti answers when the player calls her without a message. By situation, see hailKey() in suspense.js.
+// What Gerti answers when the player calls her without a message. By situation, see hailKey() in suspense.ts.
 export const HAIL = {
   climb: 'Ich bin da. Geh nur weiter hinauf, mit jedem Meter wirst du klarer.',
   cry: 'Den Mann hab ich auch gehört, aber ganz zerhackt. Oben am Föhrenkogel verstehst ihn sicher besser.',
@@ -198,7 +200,7 @@ export const NIGHT = {
 };
 // Other people on the air. Heard now and then on the device in the hand, each once a game. voice: who will speak it; without one it is only read.
 // Strangers have voices of their own (air1, air2, driver1, driver2), a woman a woman's and a man a man's. On PMR, CB and mesh nobody has a callsign. high: only from the hill.
-export const TRAFFIC = {
+export const TRAFFIC: Record<string, Snatch[][]> = {
   pmr: [
     [{ speaker: 'Zwei Kinder, über PMR', text: '„Adler, hier Fuchs! Siehst du meine Taschenlampe?“ „Ja! Blink noch einmal!“' }],
     [{ speaker: 'Nachbarin, über PMR', text: 'Habt ihr noch Kerzen da drüben?', voice: 'air1' }, { speaker: 'Nachbar, über PMR', text: 'Eine ganze Schachtel! Ich bring dir welche hinüber.', voice: 'air2' }],
@@ -217,8 +219,8 @@ export const TRAFFIC = {
 /** Somebody answers once when the player calls into the CB channel. */
 export const TRUCKER = { speaker: 'Fernfahrer, über CB', text: 'Servus! Ich steh mit dem Laster am Straßenrand. Helfen kann ich dir da nicht, aber gut, dass wer da ist.', voice: 'driver1' };
 
-// choice: { id, label, do }  `do` names an action in day1.js
-export const DIALOGS = {
+// choice: { id, label, do }  `do` names an action in day1.ts
+export const DIALOGS: Record<string, Talk<ActionName>> = {
   intro: {
     speaker: G, role: 'mentor', air: 'gerti', // air: a call over the radio that goes into the log, and from where
     lines: [
@@ -226,7 +228,7 @@ export const DIALOGS = {
       'Seit einer guten halben Stunde ist der Strom weg. In der ganzen Stadt. Und jetzt gehen auch Telefon und Internet nicht mehr.', // left out when the opening has just told it
     ],
   },
-  introNervous: { // for whoever calls her a second time before the first message, see answer() in suspense.js
+  introNervous: { // for whoever calls her a second time before the first message, see answer() in suspense.ts
     speaker: G, role: 'mentor',
     lines: ['War ich beim ersten Mal auch. Eins nach dem andern: zuhören, aufschreiben, weitersagen.', 'Mehr ist es nicht. Und keiner macht das allein.'],
   },
@@ -245,7 +247,7 @@ export const DIALOGS = {
     ],
   },
   advice: {
-    speaker: G, role: 'mentor', again: [2, 3], later: [1], // later: lines told on the way up, see beats() in suspense.js
+    speaker: G, role: 'mentor', again: [2, 3], later: [1], // later: lines told on the way up, see beats() in suspense.ts
     lines: [
       'Nur Rauschen, gell? Hab ich mir fast gedacht. Dich hör ich, du bist ja ums Eck. Aber zur Leitstelle steht der Föhrenkogel dazwischen.',
       'Die große Funkstation im Leuchtturm darf nur ein Funkamateur bedienen, und unserer ist noch unterwegs. Also helfen wir uns selber und gehen oben drüber.',
@@ -329,7 +331,7 @@ export const DIALOGS = {
     lines: ['Die Feuerwehr ist zum Sonnwendhof unterwegs.', 'Sagen Sie Herrn Petek bitte: am Lift nichts selber versuchen, nur mit den Leuten reden.'],
     choices: [{ id: 'ok', label: 'Ich richte es aus.', do: 'dispatchNext' }],
   },
-  // Only for whoever heard Hochau over DMR (station.js): offered in the next talk with the dispatch centre.
+  // Only for whoever heard Hochau over DMR (station.ts): offered in the next talk with the dispatch centre.
   beds: {
     speaker: NAMES.leitstelle, role: 'dispatch',
     lines: ['Zehn Feldbetten in Hochau, das ist notiert. Die können wir heute noch brauchen. Danke!'],
@@ -355,12 +357,12 @@ export const DIALOGS = {
 };
 
 // With a licence: nobody has to wait for the radio amateur, and on the air there are two ways to give one's name.
-const swapped = (d, i, text) => ({ ...d, lines: d.lines.map((l, k) => (k === i ? text : l)) });
+const swapped = (d: Talk<ActionName>, i: number, text: string) => ({ ...d, lines: d.lines.map((l, k) => (k === i ? text : l)) });
 DIALOGS.adviceHam = swapped({ ...DIALOGS.advice, later: undefined }, 1, 'Durch den Berg kommen wir nicht. Also gehen wir oben drüber.');
 DIALOGS.composedHam = swapped(DIALOGS.composed, 1, 'Im Amateurfunk nennst immer dein Rufzeichen, am Anfang und am Schluss. Am PMR bist einfach Funkbrücke 7.');
 
-// The closing scene, see closing.js. The keys are the names of the recordings.
-export const CLOSING = {
+// The closing scene, see closing.ts. The keys are the names of the recordings.
+export const CLOSING: Record<string, Spoken> = {
   arriveInsulin: { speaker: 'Frau Moser', role: 'resident', lines: ['Der Wagen ist da! Um das Insulin kümmern sie sich, und ich darf gleich mitfahren.', 'Der Papa wird schauen. Danke Ihnen. Wirklich.'] },
   arriveBlankets: { speaker: NAMES.desk, role: 'helper', lines: ['Zwanzig Decken, ich hab nachgezählt. Die Kleinen haben sich gleich eine Höhle gebaut.'] },
   arriveLift: { speaker: G, role: 'mentor', lines: ['Funkbrücke 7, noch was Schönes: Im Sonnwendhof sind alle drei aus dem Lift heraußen.', 'Weißt, heut Abend hab ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir.'] }, // the second sentence ends every game

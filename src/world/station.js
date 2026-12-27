@@ -1,4 +1,4 @@
-import { CONTACTS, GROUPS, forecast } from '../story/station.js';
+import { CONTACTS, GROUPS, forecast } from '../story/station.ts';
 import { CALLS } from '../radio/callsigns.ts';
 import { WEATHER, climate } from '../core/climate.ts';
 // The amateur radio station at the radio desk: a tree of dialogs. Only for players with a licence, and never in a thunderstorm.

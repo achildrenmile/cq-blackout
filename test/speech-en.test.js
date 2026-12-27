@@ -6,7 +6,7 @@ import { understanding } from '../src/speech/understand.ts';
 import * as DE from '../src/speech/words.ts';
 import * as WORDS from '../src/speech/words-en.ts';
 
-const { REQUESTS } = await import('../src/story/day1-content.js?lang=en'), { tell, versions } = await import('../src/story/draw.js?lang=en');
+const { REQUESTS } = await import('../src/story/day1-content.ts?lang=en'), { tell, versions } = await import('../src/story/draw.ts?lang=en');
 const { FAMILY, HEARD, PLACES, SAID, SEVERAL } = WORDS, { certain, grammar, numberOf, understand } = understanding(WORDS);
 const FIELDS = ['who', 'what', 'where', 'count', 'urgency'], NUMBER = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 8: 'eight', 9: 'nine', 12: 'twelve', 14: 'fourteen', 15: 'fifteen', 17: 'seventeen', 18: 'eighteen', 20: 'twenty' };
 /** -> the five answers as plain values; a label for something that is not on the form */

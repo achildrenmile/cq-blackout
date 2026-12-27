@@ -1,13 +1,14 @@
 // Everything that goes over the bus between game and interface: the name of the event and what it carries. Only types, nothing of this is left in the built game.
 // Written down from what the code sends and reads. Whoever adds an event or a field puts it here first. What the events are for: docs/architecture.md.
+import type { Case } from '../story/types.ts';
 import type { BandId } from '../radio/band.ts';
 import type { ModeId } from '../radio/propagation.ts';
 
 /** An event that only says that something has happened. It is sent with {}. */
 type Nothing = Record<string, never>;
-type Point = { x: number; z: number };
+export type Point = { x: number; z: number };
 /** A place and where somebody looks there. */
-type Stand = Point & { yaw?: number };
+export type Stand = Point & { yaw?: number };
 type On = { on: boolean };
 /** Sent again from a save: the world shows it at once, without the scene. */
 type Restored = { restored?: boolean };
@@ -19,7 +20,7 @@ export type OperatorId = 'free' | 'ham';
 export type StoryState = 'intro' | 'request' | 'compose' | 'send1' | 'advice' | 'climb' | 'place' | 'return' | 'send2' | 'dispatch' | 'arrival' | 'done';
 /** The five answers of the form. */
 export type FieldId = 'who' | 'what' | 'where' | 'count' | 'urgency';
-/** Steps of putting up the node by hand, WORK in story/suspense.js. */
+/** Steps of putting up the node by hand, WORK in story/suspense.ts. */
 export type BuildStep = 'stand' | 'mast' | 'on' | 'link' | 'gust' | 'hush';
 export type Vehicle = 'ambulance' | 'car' | 'fire';
 /** One full battery while the light is out: for the radio desk or for the lamp. */
@@ -28,15 +29,13 @@ export type BatteryUse = 'radio' | 'lamp';
 export type Signal = 'voice' | 'data' | 'cw' | 'js8' | 'rtty' | 'aprs' | 'sstv';
 /** [Hz, seconds] */
 export type Tone = [number, number];
-/** A case as story/draw.js tells it. Its fields belong to the story, they get their types with src/story. */
-export type StoryCase = { arrives: { how: string; figure?: object } & Record<string, unknown>; yard?: Record<string, string> } & Record<string, unknown>;
 
 export type Settings = {
   quality: string; season: Season; weather: string /* a WeatherId or 'live' */; operator: OperatorId;
   volume: number; musicVolume: number /* percent */; minimap: boolean; hints: boolean; speak: boolean;
 };
 
-/** A sentence without a window, story/asides.js says what each field does. */
+/** A sentence without a window, story/asides.ts says what each field does. */
 export type AsideLine = {
   text: string; speaker?: string; states?: StoryState[]; when?: () => boolean;
   keep?: boolean; now?: boolean; quiet?: boolean; calm?: boolean;
@@ -148,7 +147,7 @@ export type Events = {
   'aside:signal': { quality: number };
   'seek': Seek | null;
   'work': Work | null;
-  'story:cast': { cases: string[]; vary: Record<string, number>; first: StoryCase; restored: boolean };
+  'story:cast': { cases: string[]; vary: Record<string, number>; first: Case; restored: boolean };
   'mesh:retry': Nothing;
   'help:dispatched': { requestId: string; vehicle?: Vehicle } & Restored;
   'help:arrived': { requestId: string } & Restored;
