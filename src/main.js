@@ -217,7 +217,7 @@ async function boot() {
     const m = scenery.moser(), own = scenery.focus(player.pos, player.yaw);
     const seen = (p) => { const d = dist(p) || 1; return ((p.x - player.pos.x) * -Math.sin(player.yaw) + (p.z - player.pos.z) * -Math.cos(player.yaw)) / d; };
     const reach = m && dist(m) < 3.4 && (dist(m) < 0.8 || seen(m) > 0.3) && (scenery.life.outside() ? site.inside < 0.5 : site.inside > 0.5 && (!own || seen(m) > 0.9)); // not through the wall, and indoors the thing in view comes first
-    if (reach && !['intro', 'done'].includes(story.state) && !(story.state === 'arrival' && story.told)) return ['moser', story.goal.prompts[story.state === 'arrival' && story.known ? 1 : 0]];
+    if (reach && !['intro', 'done'].includes(story.state) && !(story.state === 'arrival' && (story.told || outage.on)) /* while it is dark the goal is the generator, she waits */) return ['moser', story.goal.prompts[story.state === 'arrival' && story.known ? 1 : 0]];
     if (moments.offer && dist(stage.at(moments.now)) < 9) return ['moment', moments.offer];
     if (raised || (!nodeUp && dist(PLACES.kogel) < 12.5)) { const w = story.work; if (w) return ['kogel', w]; if (raised && dist(raised) < 6) return null; }
     if (!own && fallen.at && dist(fallen.at) < 3.2 && seen(fallen.at) > 0.4) return ['branch', 'Ast wegziehen'];
@@ -309,7 +309,7 @@ async function boot() {
       talk.update(moving ? 0 : dt); for (let left = dt; left > 0; left -= 0.05) player.update(moving ? 0 : Math.min(left, 0.05)); if (!ui.blocked || story.state !== 'done') story.update(moving ? 0 : dt); sense(); findWay(dt); if (!moving) incidents.update(dt, story.state); fallen.update(dt); outage.update(dt, dist(site.front) < 60); pulse(dt); site.setPower(outage.level * wayside(moving ? 0 : dt), outage.on && lamp ? 0.24 : 0);
       if ((saveIn -= dt) < 0) { saveIn = 5; save(); }
     }
-    if (!paused) weather.update(dt, playing); showTemp(); scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos);
+    if (!paused) weather.update(dt, playing); showTemp(); scenery.update(dt, time, player.pos, story.state); city.update(dt, time, player.pos, closing.wood ?? player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos);
     const g = dist(site.front), hush = site.inside; if (playing) music.update(paused ? 0 : dt, closing.active ? 'done' : story.state, { outdoors: hush < 0.3, quiet: !audio.speaking && !paused, tension: tense, hold: raised?.step === 'hush' }); const sound = { rain: climate.snow ? 0 : air.fall, hail: air.hail, crickets: climate.season === 'summer' ? Math.max(0, 1 - air.fall * 4) * (1 - 0.7 * air.wind) : 0 }, gale = 0.55 + 1.1 * air.wind; audio.ambience(opening.active || closing.active ? { ...sound, ...(opening.active ? opening : closing).ambience } : { ...sound, generator: outage.level * Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: gale * (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
     ui.update({ player: { x: player.pos.x, z: player.pos.z, heading: -player.yaw }, way, marker: pin(), indoors: site.inside > 0.5 });
     hand.update(paused ? 0 : dt, { active: playing && !paused && !raised && !opening.active && !closing.active && story.state !== 'done', blocked: ui.blocked });

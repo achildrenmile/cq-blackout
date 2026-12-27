@@ -1,7 +1,7 @@
 import { climate } from '../core/climate.js';
 import { pushBox, pushRound } from '../core/push.js';
 import { inYard } from './look-ground.js';
-import { CLEARINGS, inView } from './places.js';
+import { CLEARINGS, GLADE, inView } from './places.js';
 import { wayGap } from './plot-line.js';
 import { createRng } from '../core/rng.js';
 import * as THREE from 'three';
@@ -50,6 +50,7 @@ const KINDS = {
   maple: { form: 2, bark: [1.2, 1.25, 1.3], spring: ['#88964e'], summer: ['#3d5029', '#46592f'], autumn: ['#a9702c', '#97472a', '#b08a36'] },
   fruit: { form: 2, bark: [1, .95, .95], spring: ['#7f9152'], summer: ['#4a5e33'], autumn: ['#96823a', '#9a6330'] },
 };
+const BARE = [...CLEARINGS, GLADE];
 export function createProps(ctx, terrain, data, shells) {
   const q = ctx.quality.name, low = q === 'low', HERO = { low: 16, medium: 30, high: 52 }[q], THINGS = { low: 170, medium: 330, high: 560 }[q], R = { low: 150, medium: 290, high: 450 }[q], NEAR = { low: 33, medium: 68, high: 90 }[q], CAP = { low: 1900, medium: 8000, high: 17000 }[q];
   const STEP = low ? 6 : 8, WALK = low ? 22 : 35, SWAP = low ? 7 : 10; // metres until the versions are sorted again, until the wood is planted again, width of the change
@@ -72,7 +73,7 @@ export function createProps(ctx, terrain, data, shells) {
   const put = (mesh, o, s, c) => { const i = mesh.count; if (i >= mesh.instanceMatrix.count) return; M.compose(V.set(o.x, o.y, o.z), Q.setFromAxisAngle(UP, o.r), S.set(s * o.w, s, s * o.w)); mesh.setMatrixAt(i, M); if (c) mesh.setColorAt(i, c); mesh.count = i + 1; }, sent = (mesh) => { for (const [a, n] of [[mesh.instanceMatrix, 16], [mesh.instanceColor, 3]]) if (a && mesh.count) { a.clearUpdateRanges(); a.addUpdateRange(0, mesh.count * n); a.needsUpdate = true; } }; // only what is used goes to the card
   function tree(i, j) { // what stands in this square of the wood, always the same
     const G = 6.5, h = hash(i, j), x = (i + hash(i, j, 1)) * G, z = (j + hash(i, j, 2)) * G, cover = terrain.coverAt(x, z); if (!(cover === 3 ? h < .80 : cover === 6 ? h < .16 : cover === 1 ? h < .035 : false)) return null;
-    if (CLEARINGS.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < r * r) || roads.has(x, z) || data.buildingAt(x, z)) return null; const y = terrain.heightAt(x, z) - .15, u = hash(i, j, 3), v = hash(i, j, 5), wild = cover === 3; let kind;
+    if (BARE.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < r * r) || roads.has(x, z) || data.buildingAt(x, z)) return null; const y = terrain.heightAt(x, z) - .15, u = hash(i, j, 3), v = hash(i, j, 5), wild = cover === 3; let kind;
     if (wild) { const patch = Math.sin(x * .021 + 1.3) * Math.sin(z * .026) + .5 * Math.sin(x * .07 + z * .05), dry = Math.min(1, Math.max(0, .5 + (terrain.heightAt(x, z - 10) - terrain.heightAt(x, z + 10)) * .11 + patch * .3)); let k = u; kind = (k -= .40 - .22 * dry) < 0 ? 'spruce' : (k -= .10 + .32 * dry) < 0 ? 'pine' : (k -= .36 - .24 * dry) < 0 ? 'beech' : (k -= .08 + .14 * dry) < 0 ? 'oak' : 'birch'; } // sun from the south
     else kind = cover === 1 ? (u < .20 ? 'spruce' : u < .52 ? 'fruit' : u < .70 ? 'maple' : u < .82 ? 'birch' : 'lime') : u < .08 ? 'spruce' : u < .16 ? 'pine' : u < .55 ? 'lime' : 'maple';
     const t = kinds[kind], s = (.72 + hash(i, j, 4) * .75) * (wild ? (kind === 'spruce' ? 1.15 : kind === 'pine' ? 1.08 : 1.02) : kind === 'fruit' ? .56 : .86), c = kind === 'fruit' && climate.season === 'spring' && v < .45 ? BLOSSOM : t ? t.tones[hash(i, j, 6) * t.tones.length | 0].clone().multiplyScalar(.82 + .36 * hash(i, j, 7)) : null;
@@ -131,9 +132,9 @@ export function createProps(ctx, terrain, data, shells) {
       chunkLamps.set(key, L); chunkCars.set(key, K); dirty = true; near ||= [L, K, B].some((l) => l.some((o) => Math.hypot(o.x - tx, o.z - tz) < THINGS)); if (fresh) { clear(box); if (Math.hypot(c.ox + data.size / 2 - sx, c.oz + data.size / 2 - sz) < data.size) grass?.reset(); }
     },
     removeChunk(key) { chunkBushes.delete(key); chunkLamps.delete(key); chunkCars.delete(key); dirty = true; },
-    update(dt, t, p, busy = false) { // busy: more chunks are on their way; those out of sight wait for each other, and all are put down once
+    update(dt, t, p, busy = false, me = p) { // p: the trees stand around it, me: the player, with the grass at his feet. busy: more chunks are on their way; those out of sight wait for each other, and all are put down once
       treeUniforms(t, p); if (Math.hypot(p.x - tx, p.z - tz) > WALK) plant(p); else if (Math.hypot(p.x - sx, p.z - sz) > STEP) { sort(p); things(p); } if (near || (dirty && !busy)) flush(null);
-      grass?.update(t, p, lamps.visible);
+      grass?.update(t, me, lamps.visible);
     },
     lampList: () => [...chunkLamps.values()].flat(), standing: () => stand, carList: () => [...chunkCars.values()].flat(),
   };

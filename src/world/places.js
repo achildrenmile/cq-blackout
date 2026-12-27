@@ -17,6 +17,8 @@ export const WAYSIDE = {
 };
 // No trees here: the yard, the lookout on the hill and the last bend before it, where the shortcut ends.
 export const CLEARINGS = [[-1355, -37, 27], [-1430, -600, 19], [-1424, -572, 12], [-1418, -550, 10], [-1408, -520, 7], [-1485, -559, 9]];
+/** The Kogelhof (farm.js) stands in a clearing of the wood; behind the stable the trees begin. */
+export const GLADE = [-1636, -497, 20];
 // The lookout is one: no tree reaches into the view from the hill down to the lit yard of the Leuchtturm.
 const EYE = { x: -1427, y: 81, z: -586 }, YARD = { x: -1353, y: 13, z: -45 }, LONG = Math.hypot(YARD.x - EYE.x, YARD.z - EYE.z), UX = (YARD.x - EYE.x) / LONG, UZ = (YARD.z - EYE.z) / LONG;
 /** x, z: where the tree stands; top: height of its tip. */

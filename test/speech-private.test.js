@@ -28,11 +28,11 @@ test('of the recognised text only the five answers go on', async () => {
   const heard = g.out.find(([t]) => t === 'speech:heard')[1]; assert.deepEqual(Object.keys(heard), ['heard']); assert.deepEqual(Object.keys(heard.heard), ['who', 'what', 'where', 'count', 'urgency']); assert.equal(heard.heard.where.id, 'nebelgasse');
   assert.doesNotMatch(JSON.stringify(g.out), new RegExp(SECRET, 'i'));
 });
-test('the microphone: closed until the key is pressed for a message, taken from only while it is down, free when the message is gone or the switch is off', async () => {
+test('the microphone: closed until the key is pressed for a message, taken from only while it is down, free as soon as it is up or the switch is off', async () => {
   const g = await talk(); const press = async () => { g.emit('speech:key', { on: true }); await soon(); g.emit('speech:key', { on: false }); await soon(); };
   assert.equal(g.mic.open, 0); const before = g.mic.opened; g.radio(); await soon(); assert.equal(g.mic.open, 0, 'due is not enough'); assert.equal(g.mic.opened, before);
   g.emit('speech:key', { on: true }); await soon(); assert.ok(g.to); assert.equal(g.out.filter(([t]) => t === 'speech:live').length, 1, 'now the game says: speak'); g.emit('speech:key', { on: false }); await soon(); assert.equal(g.to, null);
-  for (const o of [{ mode: 'mesh' }, { phase: 'readback' }, { phase: 'idle', current: null }]) { g.radio(); await press(); assert.equal(g.mic.open, 1, 'stays for a second try'); g.radio(o); await soon(); assert.equal(g.mic.open, 0, JSON.stringify(o)); }
+  for (const o of [{ mode: 'mesh' }, { phase: 'readback' }, { phase: 'idle', current: null }]) { g.radio(); await press(); assert.equal(g.mic.open, 0, 'closed as soon as the key is up'); g.radio(o); await soon(); assert.equal(g.mic.open, 0, JSON.stringify(o)); }
   g.radio(); await soon(); g.emit('speech:key', { on: true }); await soon(); g.emit('speech:want', { what: 'off' }); await soon(); assert.equal(g.mic.open, 0); assert.equal(g.to, null);
 });
 test('off means: nothing is loaded, not even the program; one press loads it once', async () => {

@@ -29,20 +29,21 @@ test('everything said: it is read back as it was heard and accepted', () => {
   const g = due(); assert.equal(g.radio.speak, true); assert.equal(g.radio.crib.length, 5); g.say(ALL); assert.equal(g.radio.phase, 'readback'); assert.ok(g.radio.readback.every((r) => r.sent === r.heard));
   g.bus.emit('radio:readback', { ok: true }); g.wait(2); assert.equal(g.day.snapshot().req.insulin.status, 'done');
 });
-test('something missing: the centre asks, and the answer alone is enough', () => {
-  const g = due(); g.say({ ...ALL, count: null }); assert.match(g.radio.text, /Da fehlt uns noch etwas\. Wie viele\?/); assert.equal(g.radio.speak, true); assert.deepEqual(g.radio.crib.filter((c) => c.open).map((c) => c.id), ['count']);
-  g.say({ who: null, what: null, where: null, count: { id: 1 }, urgency: null }); assert.equal(g.radio.phase, 'readback'); assert.ok(g.radio.readback.every((r) => r.sent === r.heard));
+test('something missing: the centre says what it has understood and asks one question, a bare answer is enough', () => {
+  const NONE = { who: null, what: null, where: null, count: null, urgency: null };
+  let g = due(); g.say({ ...ALL, count: null }); assert.match(g.radio.text, /Verstanden: Karl Moser, 78, Insulin, Nebelgasse 14, .*Wie viele\?/); assert.equal(g.radio.speak, true); assert.deepEqual(g.radio.crib.filter((c) => c.open).map((c) => c.id), ['count']); assert.equal(g.radio.crib.filter((c) => c.got).length, 4);
+  g.say({ ...NONE, count: { id: 1 } }); assert.equal(g.radio.phase, 'readback'); assert.ok(g.radio.readback.every((r) => r.sent === r.heard));
+  g = due(); g.say({ ...NONE, what: { id: 'insulin' } }); assert.match(g.radio.text, /Verstanden: Insulin\./, 'a single word is kept'); assert.equal((g.radio.text.match(/\?/g) ?? []).length, 1, 'one question, not four'); assert.deepEqual(g.radio.crib.filter((c) => c.got).map((c) => c.id), ['what']);
 });
 test('a misheard number leads to the correction', () => {
   const g = due(); g.say({ ...ALL, where: { label: 'Nebelgasse 41' } }); assert.equal(row(g, 'where').heard, 'Nebelgasse 41');
   g.bus.emit('radio:readback', { ok: true }); assert.ok(g.dialog, 'Gerti says: read it again'); g.bus.emit('dialog:choice', { id: 'ok' });
   g.bus.emit('radio:readback', { ok: false }); g.wait(3); assert.equal(row(g, 'where').heard, 'Nebelgasse 14'); g.bus.emit('radio:readback', { ok: true }); g.wait(2); assert.equal(g.day.snapshot().req.insulin.status, 'done');
 });
-test('after two tries the key sends the sheet as before', () => {
-  const g = due(); g.say(null); assert.equal(g.radio.speak, true); g.say({ ...ALL, who: null }); assert.ok(!g.radio.speak); assert.equal(g.radio.busy, false);
-  g.bus.emit('radio:send', {}); g.wait(4); assert.equal(g.radio.phase, 'readback'); assert.equal(row(g, 'who').heard, 'Karl Moser, 78');
+test('after one question it goes on: the sheet fills in what was not understood, a wrong word stays to be corrected', () => {
+  let g = due(); g.say(null); assert.match(g.radio.text, /nicht verstanden/); g.say(null); assert.equal(g.radio.phase, 'readback'); assert.ok(g.radio.readback.every((r) => r.sent === r.heard));
+  g = due(); g.say({ ...ALL, who: null, where: { label: 'Nebelgasse 41' } }); g.say(null); assert.equal(g.radio.phase, 'readback'); assert.equal(row(g, 'who').heard, 'Karl Moser, 78'); assert.equal(row(g, 'where').heard, 'Nebelgasse 41');
 });
-test('one word out of the noise is no message', () => { const g = due(); g.say({ who: null, what: null, where: null, count: null, urgency: { id: 'dringend' } }); assert.match(g.radio.text, /noch nicht klar/); assert.ok(g.radio.crib.every((c) => !c.open)); });
 test('no answer, a reload in the middle, and the key instead: never stuck', () => {
   let g = due(); g.bus.emit('speech:on', { on: true }); assert.equal(g.radio.busy, true); g.wait(50); assert.equal(g.radio.busy, false);
   g = due(); g.bus.emit('speech:on', { on: true }); const save = JSON.parse(JSON.stringify(g.day.snapshot())); g.api.speaks = () => false; g.day.restore(save); g.wait(50); assert.equal(g.radio.busy, false); assert.ok(!g.radio.speak); g.bus.emit('radio:send', {}); g.wait(4); assert.equal(g.radio.phase, 'readback');
@@ -80,9 +81,9 @@ test('from the key to the readback, and a recogniser that dies on the way', asyn
 });
 
 /** The beginning, with speech.js behind it. */
-async function hello(o) {
+async function hello(o, api) {
   const d = desk(o); let asked = 0; d.bus.on('radio:state', (r) => { d.radio = r; }); d.bus.emit('speech:want', { what: 'on' }); await soon(); d.bus.emit('speech:want', { what: 'load' }); await soon();
-  d.day = createDay1({ bus: d.bus, speaks: (id) => d.speech.speaks(id), playerPos: () => ({ x: 0, z: 0 }), places: [{ id: 'leuchtturm', x: 0, z: 0 }], route: () => ({ ok: false, path: [], weakest: { quality: 0 } }) }); d.day.start();
+  d.day = createDay1({ bus: d.bus, speaks: (id) => d.speech.speaks(id), playerPos: () => ({ x: 0, z: 0 }), places: [{ id: 'leuchtturm', x: 0, z: 0 }], route: () => ({ ok: false, path: [], weakest: { quality: 0 } }), ...api }); d.day.start();
   d.wait = (t) => { for (let i = 0; i < t * 10; i++) d.day.update(0.1); }; d.key = async (on, short) => { d.bus.emit('speech:key', { on, short }); await soon(); }; return d;
 }
 test('the answer to Gerti is said by the player: she waits until the key is up, and any words will do', async () => {
@@ -97,4 +98,13 @@ test('a short press is no answer, the button goes on without a word, and only PM
 test('the microphone fails at the first call: a reason, and the key still answers Gerti', async () => {
   let n = 0; const d = await hello({ mic: async () => { if (n++) throw new DOMException('', 'InvalidStateError'); return { live: true, rate: 48000, record() {}, async pause() {}, close() {} }; } }); assert.equal(d.radio.speak, true);
   await d.key(true); await d.key(false); assert.match(d.last.text, /InvalidStateError/); assert.equal(d.radio.busy, false); assert.ok(!d.radio.speak); d.bus.emit('radio:call', {}); d.wait(2); assert.equal(d.day.state, 'request');
+});
+
+test('the call to the dispatch centre is spoken too, then the message, over 2 m from the yard', async () => {
+  const d = await hello({}, { operator: () => 'ham', route: () => ({ ok: true, path: [], weakest: { quality: 0.6 } }) }), { day, wait } = d; let dialog = null; d.bus.on('dialog', (e) => { dialog = e; }); d.bus.on('dialog:close', () => { dialog = null; });
+  for (let i = 0; i < 30 && day.state !== 'send1'; i++) { if (dialog) d.bus.emit('dialog:choice', { id: dialog.choices[0].id }); else if (day.state === 'compose') d.bus.emit('form:submit', { requestId: 'insulin', values: { ...REQUESTS.insulin.answer } }); else if (day.state === 'intro') { d.bus.emit('radio:call', {}); wait(2); } else d.bus.emit('player:interact', { id: 'moser' }); }
+  wait(1); assert.equal(day.state, 'send1'); assert.ok(d.radio.speak && d.radio.free && !d.radio.crib); assert.match(d.radio.text, /zum Beispiel: „/);
+  await d.key(true); wait(5); assert.equal(d.radio.phase, 'idle', 'nobody answers while he calls'); await d.key(false, true); assert.equal(d.radio.phase, 'idle', 'too short'); assert.equal(d.radio.busy, false);
+  await d.key(true); await d.key(false); assert.equal(d.radio.phase, 'call'); assert.equal(d.box.closed, true, 'the microphone is closed while the centre answers'); wait(4); assert.equal(d.radio.phase, 'message'); assert.equal(d.radio.speak, true); assert.equal(d.radio.crib.length, 5);
+  await d.key(true); await d.key(false); assert.equal(d.radio.phase, 'readback');
 });
