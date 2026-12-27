@@ -38,6 +38,21 @@ const HELP = `(() => {
   F.hand = (on) => { const h = cam.children.find((o) => o.type === 'Group'); if (on) delete h.visible; else Object.defineProperty(h, 'visible', { configurable: true, get: () => false, set() {} }); };
   /** Straight to a state of the mission, as after loading a save. */
   F.state = (state, more) => { const p = g.story.snapshot(); Object.assign(p, { state, modal: null, queue: [], timers: [] }); more?.(p); g.story.restore(p); };
+  /** Up on the hill, as main.js does it: the player stands on the best place of this game, the node 2.8 m before him, the lit yard beside it. */
+  F.top = () => { const at = g.lookout.spot(), yaw = Math.atan2(at.x - g.site.front.x, at.z - g.site.front.z) + 0.34; return { at, yaw, x: at.x - 2.8 * Math.sin(yaw), z: at.z - 2.8 * Math.cos(yaw) }; };
+  F.at = (r, a, eye, aim, fov, roll = 0) => { const n = F.spot, b = n.yaw - 0.34 + a, y = F.ground(n.x, n.z)[1], x = n.x + Math.sin(b) * r, z = n.z + Math.cos(b) * r; F.look([x, Math.max(y + eye, F.ground(x, z)[1] + 0.3), z], [n.x + F.side * Math.cos(b), y + aim, n.z - F.side * Math.sin(b)], F.tall ? Math.min(80, fov * 1.25) : fov, roll); }; F.side = 0;
+  const done = new Set(); F.once = (name, when, go) => { if (when && !done.has(name)) { done.add(name); go(); } };
+  F.key = (code, down) => dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, bubbles: true }));
+  /** The talk key, or the button for the thumb on a phone. */
+  F.talk = (down) => { const b = document.querySelector('.cq-ui .ptt'); if (F.tall) b.dispatchEvent(new PointerEvent(down ? 'pointerdown' : 'pointerup', { bubbles: true, pointerId: 1, pointerType: 'touch', button: 0 })); else F.key('KeyT', down); };
+  /** Turns the knob of the receiver to a frequency, in its finest steps. */
+  F.dial = (hz) => { const [less, more] = document.querySelectorAll('.cq-ui .nudge'); F.hz ??= 3570500; const n = Math.round((hz - F.hz) / 20); for (let i = Math.abs(n); i > 0; i--) (n > 0 ? more : less).click(); F.hz += n * 20; };
+  /** The game hides the hand in upright windows; for a picture of the device it believes to be in a wide one. */
+  F.wide = () => { if (innerWidth < innerHeight) Object.defineProperty(window, 'innerWidth', { configurable: true, get: () => 1700 }); };
+  F.crop = (k, tallX = 0.70) => { const W = innerHeight * cam.aspect, H = innerHeight, z = F.mix(0.50, 0.46, k), w = W * z, h = H * z, cx = F.tall ? tallX : 0.66; cam.setViewOffset(W, H, Math.min(W - w, W * cx - w / 2), H - h - h * (F.lift ?? 0), w, h); };
+  /** Keeps the lamp of the node lit: the game lets it flash for a quarter of a second only. */
+  F.lamp = (on) => { const led = F.led ??= g.site.node.children[0].children[1]; if (on && !F.lit) Object.defineProperty(led, 'visible', { configurable: true, get: () => true, set() {} }); if (!on && F.lit) { delete led.visible; led.visible = false; } F.lit = on; };
+  g.audio.say = async () => false; // nothing is recorded from the page; without this the closing scene waits for the real length of the voices
   const s = document.createElement('style'); s.id = 'promo'; document.head.append(s); F.css = (t) => { s.textContent = t; };
 })()`;
 

@@ -76,6 +76,9 @@ That is the heart of the game. With PMR, mesh, CB, 2 m and 70 cm the game does n
     <td><img src="docs/img/summer.jpg" alt="The yard of the Leuchtturm on a warm summer night, neighbours stand around a table with a lantern, the hand with the radio wears no glove"><br><sub>The same yard in July. Every season has its own weather.<br><em lang="de">Derselbe Hof im Juli. Jede Jahreszeit hat ihr eigenes Wetter.</em></sub></td>
     <td><img src="docs/img/farm.jpg" alt="A farm at night with cows behind the open gate, the fire brigade has brought a generator, Gerti says on the radio that the milking machine is running"><br><sub>Help has arrived: at the Kogelhof the milking machine is running again.<br><em lang="de">Die Hilfe ist da: Am Kogelhof läuft die Melkmaschine wieder.</em></sub></td>
   </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/img/birth.jpg" width="60%" alt="Herr Berger with round glasses and a brown coat in front of the lit Leuchtturm: Thank you. One day I'll tell the little one: we called the ambulance by radio."><br><sub>Herr Berger is about to become a grandad, and no phone works.<br><em lang="de">Herr Berger wird Opa, und kein Telefon geht.</em></sub></td>
+  </tr>
 </table>
 
 ## No two evenings are the same
@@ -178,7 +181,7 @@ The Cloudflare token is a secret of the GitHub environment `production`, which o
 
 **Status: beta.** Day 1 is playable from start to end, in German and English. The days after day 1 are still to be built.
 
-What we do not know yet: how it runs on Android phones, in Safari on a Mac and in Firefox. So far it has mostly been played in Chromium, the phone as an emulation on a PC. On an iPhone the controls, the sound and speaking a message have been tried briefly. If you try one of them, tell us, good or bad.
+What we do not know yet: how it runs in Safari on a Mac and in Firefox. So far it has mostly been played in Chromium, the phone as an emulation on a PC. On an iPhone and on an older Android phone (Samsung Galaxy S9) the game and speaking a message have been tried briefly. If you try one of them, tell us, good or bad.
 
 Much of the game was made with the help of AI (Claude, Anthropic). **All voices are AI-generated**, nobody stood at a microphone for this game. The title screen says so before the first voice is heard, and every sound file with a voice carries a mark that programs can read (IPTC `trainedAlgorithmicMedia`, set by `tools/voice/mark.mjs`).
 

@@ -12,13 +12,14 @@ const take = () => new Promise((go) => { if (!process.env.CQ_LOCK) return go(); 
 const give = async () => { if (!held) return; const h = held; held = null; await new Promise((go) => { h.once('exit', go); h.stdin.end(); }); await sleep(300); };
 const turn = async () => { if (held && Date.now() - since > TURN) { await give(); await take(); } };
 await take();
-const b = await stage({ w: f.css[0], h: f.css[1], scale: f.w / f.css[0] * (f.over ?? 1), touch: tall && s.ui, url: `${process.env.CQ_URL ?? 'http://127.0.0.1:5255/'}?test&q=high&${s.url}` });
+const page = cut.page ?? (tall ? s.tall : s.page) ?? f.css;
+const b = await stage({ w: page[0], h: page[1], scale: f.w / page[0] * (s.ui ? 1 : f.over ?? 1), touch: tall && s.ui, url: `${process.env.CQ_URL ?? 'http://127.0.0.1:5255/'}?test&q=high&${s.url}` });
 const click = (t) => b.ev(`[...document.querySelectorAll('button')].find((e) => e.textContent.includes(${JSON.stringify(t)}))?.click()`), body = (x) => (typeof x === 'function' ? `(${x})()` : `(async () => { ${x} })()`);
 for (let k = 0; k < 50 && !(await b.ev('__held()')); k++) await sleep(50);
 await b.ev(`F.tall = ${tall}; Object.assign(F, ${JSON.stringify(cut.set ?? {})}); window.g = __cq; F.css(${JSON.stringify(HIDE)})`);
 await click('Neues Spiel'); await b.ev('__step(12)'); await click('Spiel starten'); await b.ev('__step(2)');
 if (s.opening) await b.ev(`__step(${Math.round(s.opening * 30)})`);
-else { await b.ev(`g.bus.emit('ui:skip', {}); __step(4)`); if (s.state) await b.ev(`F.state(${JSON.stringify(s.state)})`); if (s.ui) await b.ev(`F.css(${JSON.stringify(cut.css ?? '')})`); await b.ev(`Promise.resolve(${body(s.setup)}).then(() => __step(${cut.settle ?? s.settle}))`); }
+else { await b.ev(`g.bus.emit('ui:skip', {}); __step(4)`); if (s.state) await b.ev(`F.state(${JSON.stringify(s.state)})`); if (s.ui) await b.ev(`F.css(${JSON.stringify((cut.css ?? s.css ?? '') + (cut.more ?? ''))})`); await b.ev(`Promise.resolve(${body(s.setup)}).then(() => __step(${cut.settle ?? s.settle}))`); }
 await b.ev(`(() => { const move = ${s.frame}; let n = -1; F.on = () => { n++; F.t = Math.max(0, n) / 30; move(F.t); }; })()`);
 const shots = times ? times.split(',').map((t) => Math.round(t * 30)) : null; let i = 0;
 if (first) await b.ev(`__step(${first})`), i = first;
