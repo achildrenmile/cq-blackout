@@ -1,4 +1,4 @@
-"""How a voice sounds in the game, not only how high it is: measured dry and through the radio filter of src/audio/audio.js.
+"""How a voice sounds in the game, not only how high it is: measured dry and through the radio filter of src/audio/audio.ts.
 
     source ~/.cache/cq-voice/env.sh; export HIP_VISIBLE_DEVICES=0; PY=~/.cache/cq-voice/gpu/bin/python
     nice $PY tools/voice/timbre.py                      # every recording, writes `timbre` into manifest.json
@@ -19,7 +19,7 @@ from scipy.signal import lfilter, resample_poly
 
 HERE = Path(__file__).parent; OUT = HERE / '../../public/voice'; SCALE = HERE / 'scale.json'; RATE = 16000
 MODEL = os.environ.get('SPEAKER_MODEL', os.path.expanduser('~/ai/voice/models/wespeaker_en_voxceleb_resnet34_LM.onnx'))
-RADIO = [('highpass', 320, .7, 0), ('peaking', 2000, .8, 4), ('lowpass', 3500, .7, 0)]  # the same numbers as in audio.js, the test compares them
+RADIO = [('highpass', 320, .7, 0), ('peaking', 2000, .8, 4), ('lowpass', 3500, .7, 0)]  # the same numbers as in audio.ts, the test compares them
 
 # Not Gerti and Frau Moser: their voices are the ones in question
 LEARN = dict(f=['mitzi', 'seewalden', 'hamburg', 'neighbour1', 'neighbour4'], m=['jakob', 'leitstelle', 'petek', 'reiter', 'hochau', 'wien', 'neighbour2', 'neighbour3'])

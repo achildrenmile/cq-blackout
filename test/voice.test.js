@@ -5,8 +5,8 @@ import { createBus } from '../src/core/bus.ts';
 import * as day1 from '../src/story/day1-content.js';
 import { DOORS, TALK } from '../src/world/talk.js';
 import { CONTACTS } from '../src/story/station.js';
-import { GENDER, PHRASES, PITCH, voiceLines } from '../src/audio/voice-lines.js';
-import { createVoice } from '../src/audio/voice.js';
+import { GENDER, PHRASES, PITCH, voiceLines } from '../src/audio/voice-lines.ts';
+import { createVoice } from '../src/audio/voice.ts';
 
 const root = new URL('../', import.meta.url);
 const lines = voiceLines({ ...day1, TALK, DOORS, CONTACTS });
@@ -17,7 +17,7 @@ test('every spoken line has a voice file made from its present text', () => {
   assert.equal(new Set(lines.map((l) => l.id)).size, lines.length, 'ids are unique');
   for (const l of lines) {
     const file = new URL(`public/voice/${l.id}.mp3`, root), made = existsSync(file) && statSync(file).size > 2000 && manifest[l.id]?.text === l.text && manifest[l.id].voice === l.voice;
-    if (l.pending) assert.ok(!made, `${l.id} is recorded now: take it out of PENDING in src/audio/voice-lines.js`); else assert.ok(made, `no voice file for ${l.id} "${l.text}", or its text has changed: ${again}`);
+    if (l.pending) assert.ok(!made, `${l.id} is recorded now: take it out of PENDING in src/audio/voice-lines.ts`); else assert.ok(made, `no voice file for ${l.id} "${l.text}", or its text has changed: ${again}`);
     if (!made) missing.push(`${l.id} (${l.voice}): ${l.text}`);
   }
   assert.deepEqual(missing, [], `not recorded yet, the game shows them silently: ${again}`);
@@ -48,7 +48,7 @@ test('women also sound like women over the radio, not only by their pitch', () =
 });
 
 test('the radio filter that timbre.py measures with is the one in the game', () => {
-  const audio = readFileSync(new URL('src/audio/audio.js', root), 'utf8'), py = readFileSync(new URL('tools/voice/timbre.py', root), 'utf8');
+  const audio = readFileSync(new URL('src/audio/audio.ts', root), 'utf8'), py = readFileSync(new URL('tools/voice/timbre.py', root), 'utf8');
   const [, f, q, end, q2] = audio.match(/const presence = filter\('peaking', (\d+), ([\d.]+), filter\('lowpass', (\d+), ([\d.]+), master\)\)/), [, gain] = audio.match(/presence\.gain\.value = (\d+)/), [, start, q1] = audio.match(/const speaker = filter\('highpass', (\d+), ([\d.]+), presence\)/);
   const stages = [...py.match(/^RADIO = (.*)$/m)[1].matchAll(/\('(\w+)', (\d+), ([\d.]+), (\d+)\)/g)].map(([, kind, ...n]) => [kind, ...n.map(Number)]);
   assert.deepEqual(stages, [['highpass', +start, +q1, 0], ['peaking', +f, +q, +gain], ['lowpass', +end, +q2, 0]]);

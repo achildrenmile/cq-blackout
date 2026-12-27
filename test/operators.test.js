@@ -8,7 +8,7 @@ import { INCIDENTS } from '../src/story/incidents.js';
 import { LIVE, WEATHER, setClimate } from '../src/core/climate.ts';
 import { createWeather } from '../src/core/weather.ts';
 import { createBus } from '../src/core/bus.ts';
-import { morseUnits } from '../src/audio/audio.js';
+import { morseUnits } from '../src/audio/audio.ts';
 
 test('licence-free modes are open to everybody, amateur bands only with a licence', () => {
   assert.deepEqual(OPERATORS.free.modes, ['pmr', 'mesh', 'cb']);

@@ -219,7 +219,7 @@ export default {
   'Gewitter': 'Thunderstorm',
   'Schwül': 'Muggy',
   'Wechselhaft': 'Changeable',
-  // src/audio/voice-lines.js
+  // src/audio/voice-lines.ts
   'Moser': 'Moser',
   'Jakob': 'Jakob',
   'Petek': 'Petek',

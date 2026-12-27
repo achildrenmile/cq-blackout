@@ -5,7 +5,7 @@ import { air, createWeather, wetness } from '../src/core/weather.ts';
 import { SWAPS, dress, report } from '../src/story/seasons.js';
 import * as day1 from '../src/story/day1-content.js';
 import { DOORS, TALK } from '../src/world/talk.js';
-import { voiceLines } from '../src/audio/voice-lines.js';
+import { voiceLines } from '../src/audio/voice-lines.ts';
 import { createRng } from '../src/core/rng.ts';
 
 test('unknown and impossible choices fall back to changing weather', () => {

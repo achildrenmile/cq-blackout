@@ -106,5 +106,5 @@ export function woodSpot(field, pos, room) {
   }
   return best;
 }
-/** Everything that is recorded, for voice-lines.js. */
+/** Everything that is recorded, for voice-lines.ts. */
 export const spoken = () => Object.entries(MOMENTS).flatMap(([id, m]) => m.steps.filter((s) => s.say?.voice).map((s, i) => ({ id: `way-${id}-${i}`, ...s.say })));

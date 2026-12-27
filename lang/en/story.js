@@ -379,7 +379,7 @@ export default {
   'In den Fenstern stehen Kerzen.': 'There are candles in the windows.',
   // src/story/opening.js
   'Auenbruck, {0}': 'Auenbruck, {0}',
-  // src/audio/voice-lines.js
+  // src/audio/voice-lines.ts
   'Wallner': 'Wallner',
   'Kern': 'Kern',
   'Lackner': 'Lackner',

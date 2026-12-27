@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createBus } from '../src/core/bus.ts';
 import { SEASONS } from '../src/core/climate.ts';
 import { createRng } from '../src/core/rng.ts';
-import { GENDER, voiceLines } from '../src/audio/voice-lines.js';
+import { GENDER, voiceLines } from '../src/audio/voice-lines.ts';
 import * as day1 from '../src/story/day1-content.js';
 import { createDay1 } from '../src/story/day1.js';
 import { SLOTS, draw, pool, tell, versions } from '../src/story/draw.js';

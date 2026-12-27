@@ -1,5 +1,5 @@
 // Text and picture modes as tones, with the moment at which each letter or line is complete, so that eye and ear agree. Pure.
-import { morseUnits } from '../audio/audio.js';
+import { morseUnits } from '../audio/audio.ts';
 import type { Tone } from '../core/events.ts';
 /** `to`: the second at which it is complete. */
 type Item = { char: string; to: number };

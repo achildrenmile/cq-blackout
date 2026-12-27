@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { createMusic } from '../src/audio/music.js';
+import { createMusic } from '../src/audio/music.ts';
 import { STATES } from '../src/story/day1.js';
 
 const flush = () => new Promise((r) => setTimeout(r, 5));
@@ -12,7 +12,7 @@ function setup() {
 }
 
 test('every piece named in the code exists as a file', () => {
-  for (const f of ['src/audio/music.js', 'src/story/opening.js', 'src/story/closing.js']) {
+  for (const f of ['src/audio/music.ts', 'src/story/opening.js', 'src/story/closing.js']) {
     const code = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
     for (const [, n] of code.matchAll(/(?:once|bed|file)\('(\w+)'/g)) assert.ok(existsSync(new URL(`../public/music/${n}.mp3`, import.meta.url)), n);
   }

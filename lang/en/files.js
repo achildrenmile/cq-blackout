@@ -1,9 +1,9 @@
 // Short words that may also be ids elsewhere: they are only replaced in the file named here. An entry here goes before the ones for all files.
 export default {
-  'src/audio/voice-lines.js': {
+  'src/audio/voice-lines.ts': {
     'Sommer': 'Sommer', // the bus driver, not the season
   },
-  'src/audio/voice.js': {
+  'src/audio/voice.ts': {
     'voice/{0}.mp3': 'voice/en/{0}.mp3',
   },
   'src/core/lang.ts': {

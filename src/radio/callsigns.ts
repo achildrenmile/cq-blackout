@@ -18,7 +18,7 @@ export const CALLS = {
   wagen: 'OE0LVW-9', // 9: a set in a vehicle
 };
 const REPORTS = ['Sie kommen mit fünf neun.', 'Sie kommen mit fünf sieben.', 'Sie kommen nur mit vier drei.']; // readability 1 to 5, strength 1 to 9
-/** How the dispatch centre answers on an amateur band. Spoken in one piece each, see voice-lines.js. */
+/** How the dispatch centre answers on an amateur band. Spoken in one piece each, see voice-lines.ts. */
 export const ANSWER = { call: `${CALLS.player} von ${CALLS.leitstelle}.`, reports: REPORTS, bye: `73, ${CALLS.leitstelle}, Ende.`, report: (quality: number) => REPORTS[quality >= 0.7 ? 0 : quality >= 0.45 ? 1 : 2] };
 
 const WORDS = 'Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-Ray Yankee Zulu'.split(' ');

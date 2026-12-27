@@ -13,7 +13,7 @@ import { createMap } from './map.js';
 import { createHints, hintText, nowLine, pieces } from './hints.js';
 import { createMinimap } from './minimap.js';
 import { languageButtons } from './language.js';
-import { STEP } from '../audio/volume.js';
+import { STEP } from '../audio/volume.ts';
 import { createDesk } from './desk.js';
 
 const QUALITY = [['low', 'Niedrig'], ['medium', 'Mittel'], ['high', 'Hoch']];

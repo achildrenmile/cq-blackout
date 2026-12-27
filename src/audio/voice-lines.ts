@@ -5,22 +5,34 @@ import { CHOICES, OTHER_FIRST, VARIANTS } from '../story/day1-content.js';
 import { SWAPS } from '../story/seasons.js';
 import { spoken } from '../story/moments.js';
 import { ANSWER, phonetic } from '../radio/callsigns.ts';
+import type { Case, Contact, Snatch, Spoken, Talk, Variant } from '../story/types.ts';
+import type { FormField } from '../core/events.ts';
 
-const VOICES = { mentor: 'gerti', dispatch: 'leitstelle' };
+const VOICES: Record<string, string> = { mentor: 'gerti', dispatch: 'leitstelle' };
 /** Women speak with a woman's voice, men with a man's: the test checks the pitch of every recording. */
 export const GENDER = { wallner: 'm', kern: 'f', sommer: 'f', lackner: 'm', gerti: 'f', moser: 'f', mitzi: 'f', jakob: 'm', petek: 'm', reiter: 'm', leitstelle: 'm', seewalden: 'f', hamburg: 'f', hochau: 'm', wien: 'm', neighbour1: 'f', neighbour2: 'm', neighbour3: 'm', neighbour4: 'f', air1: 'f', air2: 'm', driver1: 'm', driver2: 'm' };
 export const PITCH = { f: [170, 320], m: [70, 165] }; // Hz, median
 const BY_NAME = [['Moser', 'moser'], ['Jakob', 'jakob'], ['Petek', 'petek'], ['Wallner', 'wallner'], ['Kern', 'kern'], ['Sommer', 'sommer'], ['Lackner', 'lackner'], ['Berger', 'wallner'], ['Fink', 'sommer']]; // the last two borrow a voice of the same kind of case: both are never heard in one evening;
-const KNOWN_AIR = { seewalden: 1, hochau: 1 }; // the player can meet them at the station too
+const KNOWN_AIR: Record<string, number> = { seewalden: 1, hochau: 1 }; // the player can meet them at the station too
 /** Written, but not yet recorded: the game shows these sentences and stays silent. Take an id out as soon as its file is there; the test watches both. German only: the English recordings are made all at once. */
-export const PENDING = [];
+export const PENDING: string[] = [];
+
+/** pending: not recorded yet. stranger: may share a voice with somebody else. say: how it is spelled for the recording. door: heard through wood. */
+export type VoiceLine = { id: string; text: string; voice: string; radio: boolean; door?: boolean; stranger?: boolean; pending?: boolean; say?: string };
+/** What day1-content.js offers, and what people say in the street (world/talk.js). */
+export type Script = {
+  DIALOGS: Record<string, Talk>; REQUESTS: Record<string, Case>; FIELDS: (FormField & { ask: string })[];
+  OPENING?: { call: string[] }; CLOSING?: Record<string, Spoken>; ASIDES?: Record<string, string>; HAIL?: Record<string, string>; NIGHT?: Record<string, string>;
+  TRAFFIC?: Record<string, Snatch[][]>; TRUCKER?: { text: string; voice: string } | null; CONTACTS?: Record<string, Contact>;
+  TALK?: Record<string, Record<string, string[]>>; DOORS?: { text: string; voice?: string }[];
+};
 
 /** -> [{ id, text, voice, radio }], file: voice/<id>.mp3 */
-export function voiceLines({ DIALOGS, REQUESTS, FIELDS, TALK = {}, DOORS = [], OPENING, CLOSING = {}, ASIDES = {}, CONTACTS = {}, HAIL = {}, NIGHT = {}, TRAFFIC = {}, TRUCKER = null }) {
-  const list = [];
-  const add = (id, text, voice, radio, door, stranger) => { if (!list.some((l) => l.text === text && l.voice === voice && l.radio === radio)) list.push({ id, text, voice, radio, ...(door ? { door } : {}), ...(stranger ? { stranger } : {}) }); }; // the same sentence is recorded once
-  const who = (d) => VOICES[d.role] ?? d.voice ?? BY_NAME.find(([name]) => d.speaker.includes(name))[1];
-  const onAir = (d) => d.role === 'radio-call' || (!!d.hub && REQUESTS[d.hub].arrives?.how === 'text'); // residents and helpers stand in front of you, except when they call
+export function voiceLines({ DIALOGS, REQUESTS, FIELDS, TALK = {}, DOORS = [], OPENING, CLOSING = {}, ASIDES = {}, CONTACTS = {}, HAIL = {}, NIGHT = {}, TRAFFIC = {}, TRUCKER = null }: Script) {
+  const list: VoiceLine[] = [];
+  const add = (id: string, text: string, voice: string, radio: boolean, door?: boolean, stranger?: boolean) => { if (!list.some((l) => l.text === text && l.voice === voice && l.radio === radio)) list.push({ id, text, voice, radio, ...(door ? { door } : {}), ...(stranger ? { stranger } : {}) }); }; // the same sentence is recorded once
+  const who = (d: Spoken) => VOICES[d.role] ?? d.voice ?? BY_NAME.find(([name]) => d.speaker.includes(name))![1];
+  const onAir = (d: Talk) => d.role === 'radio-call' || (!!d.hub && REQUESTS[d.hub].arrives?.how === 'text'); // residents and helpers stand in front of you, except when they call
   for (const [id, d] of Object.entries(DIALOGS)) {
     const radio = d.role in VOICES || onAir(d);
     d.lines.forEach((text, i) => add(`${id}-${i}`, text, who(d), radio));
@@ -30,9 +42,9 @@ export function voiceLines({ DIALOGS, REQUESTS, FIELDS, TALK = {}, DOORS = [], O
   for (const [id, text] of Object.entries(ASIDES)) add(id, text, 'gerti', true);
   for (const l of spoken()) add(l.id, l.text, l.voice, !!l.radio, false, l.voice !== 'gerti'); // strangers share the voices behind the doors
   for (const [id, r] of Object.entries(REQUESTS)) {
-    const d = Object.values(DIALOGS).find((e) => e.hub === id);
+    const d = Object.values(DIALOGS).find((e) => e.hub === id)!;
     for (const q of r.questions ?? []) q.lines.forEach((text, i) => add(`${id}-${q.id}-${i}`, text, who(d), onAir(d)));
-    for (const k of ['meet', 'news', 'slow', 'later']) if (r[k]) add(`${k}-${id}`, r[k], 'gerti', true);
+    for (const k of ['meet', 'news', 'slow', 'later'] as const) if (r[k]) add(`${k}-${id}`, r[k], 'gerti', true);
     for (const [k, text] of Object.entries(r.hail ?? {})) add(`hail-${id}-${k}`, text, 'gerti', true);
     if (r.patience) add(`wait-${id}`, r.patience, who(d), true);
     if (r.call) [...r.call.cry, r.call.cut, ...r.call.pleas, r.call.window].forEach((text, i) => add(`call-${id}-${i}`, text, who(d), true));
@@ -52,11 +64,11 @@ export function voiceLines({ DIALOGS, REQUESTS, FIELDS, TALK = {}, DOORS = [], O
   }
   DOORS.forEach((d, i) => { if (d.voice) add(`door-${i}`, d.text, d.voice, false, true); });
   for (const [id, c] of Object.entries(CONTACTS)) c.turns.forEach((t, k) => t.lines.forEach((l, i) => { if (l.voice) add(`station-${id}-${k}-${i}`, l.text, l.voice, true); }));
-  for (const [id, c] of Object.entries(CONTACTS)) c.tune?.loop.forEach((text, i) => add(`station-${id}-loop-${i}`, text, c.turns.flatMap((t) => t.lines).find((l) => l.voice).voice, true));
+  for (const [id, c] of Object.entries(CONTACTS)) c.tune?.loop.forEach((text, i) => add(`station-${id}-loop-${i}`, text, c.turns.flatMap((t) => t.lines).find((l) => l.voice)!.voice!, true));
   for (const l of [...list]) { const s = SWAPS.find((e) => e.from === l.text); if (s) list.push({ ...l, id: `${l.id}-mild`, text: s.to }); } // outside winter
   // The same case with other numbers, and an evening that begins with somebody else (story/draw.js).
-  const more = (id, l, text) => { if (!list.some((e) => e.text === text && e.voice === l.voice && e.radio === l.radio)) list.push({ ...l, id, text }); };
-  for (const l of [...list]) { for (const all of Object.values(VARIANTS)) all.forEach((v, i) => { if (Object.hasOwn(v.swap, l.text)) more(`${l.id}-v${i + 1}`, l, v.swap[l.text]); }); if (Object.hasOwn(OTHER_FIRST, l.text)) more(`${l.id}-other`, l, OTHER_FIRST[l.text]); }
+  const more = (id: string, l: VoiceLine, text: string) => { if (!list.some((e) => e.text === text && e.voice === l.voice && e.radio === l.radio)) list.push({ ...l, id, text }); };
+  for (const l of [...list]) { for (const all of Object.values(VARIANTS as Record<string, Variant[]>)) all.forEach((v, i) => { if (Object.hasOwn(v.swap, l.text)) more(`${l.id}-v${i + 1}`, l, v.swap[l.text]); }); if (Object.hasOwn(OTHER_FIRST, l.text)) more(`${l.id}-other`, l, (OTHER_FIRST as Record<string, string>)[l.text]); }
   if (LANG === 'de') for (const l of list) if (PENDING.includes(l.id)) l.pending = true;
   for (const l of list) { const say = phonetic(l.text); if (say !== l.text) l.say = say; } // callsigns are spelled
   return list;

@@ -6,38 +6,53 @@
 //
 // Random numbers here only colour the sound, they never touch game rules.
 
-import { buildReceiver } from './receiver.js';
-import { loudness } from './volume.js';
+import { buildReceiver } from './receiver.ts';
+import { loudness } from './volume.ts';
+import type { Signal, Tone } from '../core/events.ts';
+import type { Band } from '../radio/band.ts';
+import type { Receiver } from './receiver.ts';
+
+/** An audio file, or a promise of it. null: there is none, and nothing is heard. */
+type Data = ArrayBuffer | null | undefined | Promise<ArrayBuffer | null | undefined>;
+type Timer = ReturnType<typeof setTimeout>;
+type Burst = { type?: BiquadFilterType; frequency: number; Q?: number; level: number; attack?: number; decay: number; target?: AudioNode };
+type Speech = { source: AudioBufferSourceNode; level: GainNode; radio: boolean; done: (finished: boolean) => void };
+type Ambient = { generator: number; wind: number; inside: number; rain: number; hail: number; crickets: number };
+type Graph = Record<'score' | 'tunes' | 'overall' | 'master' | 'receive' | 'hissGain' | 'popGain' | 'generator' | 'wind' | 'rain' | 'hail' | 'crickets' | 'bed' | 'behindDoor' | 'nearVoice' | 'radioVoice' | 'carrier', GainNode> & { white: AudioBuffer; hissThin: BiquadFilterNode; walls: BiquadFilterNode };
+export type PlayOptions = { level?: number; fade?: number; loop?: [number, number] | null; duck?: boolean };
+/** A piece of music that is playing. */
+export type Piece = { level(value: number, seconds?: number): void; stop(seconds?: number): void };
+export type Sound = ReturnType<typeof createAudio>;
 
 const SILENT = 0.0001; // floor for exponential ramps
-const clamp01 = (n) => Math.min(1, Math.max(0, Number(n) || 0));
-const rand = (min, max) => min + Math.random() * (max - min);
+const clamp01 = (n: unknown) => Math.min(1, Math.max(0, Number(n) || 0));
+const rand = (min: number, max: number) => min + Math.random() * (max - min);
 
-const MORSE = Object.fromEntries('A.- B-... C-.-. D-.. E. F..-. G--. H.... I.. J.--- K-.- L.-.. M-- N-. O--- P.--. Q--.- R.-. S... T- U..- V...- W.-- X-..- Y-.-- Z--.. 0----- 1.---- 2..--- 3...-- 4....- 5..... 6-.... 7--... 8---.. 9----. =-...- /-..-. ?..--..'.split(' ').map((c) => [c[0], c.slice(1)]));
+const MORSE: Record<string, string> = Object.fromEntries('A.- B-... C-.-. D-.. E. F..-. G--. H.... I.. J.--- K-.- L.-.. M-- N-. O--- P.--. Q--.- R.-. S... T- U..- V...- W.-- X-..- Y-.-- Z--.. 0----- 1.---- 2..--- 3...-- 4....- 5..... 6-.... 7--... 8---.. 9----. =-...- /-..-. ?..--..'.split(' ').map((c) => [c[0], c.slice(1)]));
 /** Text -> units: positive = tone, negative = pause. One dit is one unit. */
-export function morseUnits(text) {
-  const u = []; for (const word of text.split(' ')) { for (const c of word) { for (const e of MORSE[c]) u.push(e === '-' ? 3 : 1, -1); u[u.length - 1] = -3; } u[u.length - 1] = -7; } return u;
+export function morseUnits(text: string) {
+  const u: number[] = []; for (const word of text.split(' ')) { for (const c of word) { for (const e of MORSE[c]) u.push(e === '-' ? 3 : 1, -1); u[u.length - 1] = -3; } u[u.length - 1] = -7; } return u;
 }
 
 /** opts.context: use an existing (e.g. offline) AudioContext, for tests. opts.onState: called whenever `waiting` may have changed. */
-export function createAudio(opts = {}) {
-  let ctx = null;
-  let out = null; // nodes of the running graph
-  let hushed = false, volume = 100, musicVolume = 100; // percent, see volume.js
-  let noiseQuality = null; // null = squelch closed
+export function createAudio(opts: { context?: AudioContext; onState?: () => void } = {}) {
+  let ctx: AudioContext = null!; // both are null until unlock(). Everything below asks running() first or is only called from there
+  let out: Graph = null!; // nodes of the running graph
+  let hushed = false, volume = 100, musicVolume = 100; // percent, see volume.ts
+  let noiseQuality: number | null = null; // null = squelch closed
   let transmitting = false;
-  const ambient = { generator: 0, wind: 0, inside: 0, rain: 0, hail: 0, crickets: 0 };
-  let speech = null; // the line being spoken
+  const ambient: Ambient = { generator: 0, wind: 0, inside: 0, rain: 0, hail: 0, crickets: 0 };
+  let speech: Speech | null = null; // the line being spoken
   let speechId = 0;
-  let set = null; // the tuned receiver of the radio desk, { voice, stop, … }
+  let set: Omit<Receiver, 'input'> & { voice: AudioNode | null | undefined } | null = null; // the tuned receiver of the radio desk, { voice, stop, … }
   const calm = () => (set ? 0.25 : 1); // the room steps back while somebody listens into the band
   let heard = false; // sound has really run once
-  let still = 0, clock = -1, watch = 0, nudge = 0; // looks in a row at which the clock of the context stood
+  let still = 0, clock = -1, watch: Timer | number = 0, nudge: Timer | number = 0; // looks in a row at which the clock of the context stood
   const hidden = () => !opts.context && !!globalThis.document?.hidden;
 
   // ---- awake or asleep ----
 
-  const quietly = (promise) => promise?.catch?.(() => {});
+  const quietly = (promise?: Promise<unknown>) => promise?.catch?.(() => {});
   const stalled = () => still > 1; // iOS: the context may say that it runs while nothing is heard and its clock stands
   function look() {
     const was = stalled(); still = ctx.state === 'running' && !hidden() && ctx.currentTime === clock ? still + 1 : 0; clock = ctx.currentTime;
@@ -58,14 +73,14 @@ export function createAudio(opts = {}) {
 
   // ---- graph ----
 
-  function gain(value, target) {
+  function gain(value: number, target: AudioNode | AudioParam) {
     const g = ctx.createGain();
     g.gain.value = value;
-    g.connect(target);
+    g.connect(target as AudioNode);
     return g;
   }
 
-  function filter(type, frequency, Q, target) {
+  function filter(type: BiquadFilterType, frequency: number, Q: number, target: AudioNode) {
     const f = ctx.createBiquadFilter();
     f.type = type;
     f.frequency.value = frequency;
@@ -74,7 +89,7 @@ export function createAudio(opts = {}) {
     return f;
   }
 
-  function loop(buffer, target, rate = 1) {
+  function loop(buffer: AudioBuffer, target: AudioNode, rate = 1) {
     const s = ctx.createBufferSource();
     s.buffer = buffer;
     s.loop = true;
@@ -84,14 +99,14 @@ export function createAudio(opts = {}) {
     return s;
   }
 
-  function lfo(frequency, depth, param) {
+  function lfo(frequency: number, depth: number, param: AudioParam) {
     const o = ctx.createOscillator();
     o.frequency.value = frequency;
     o.connect(gain(depth, param));
     o.start();
   }
 
-  function makeBuffer(seconds, sample) {
+  function makeBuffer(seconds: number, sample: () => number) {
     const buffer = ctx.createBuffer(1, Math.floor(seconds * ctx.sampleRate), ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = sample();
@@ -197,7 +212,7 @@ export function createAudio(opts = {}) {
   }
 
   // Click-free move of a parameter to a value.
-  const glide = (param, value, time = 0.05) => param.setTargetAtTime(value, ctx.currentTime, time);
+  const glide = (param: AudioParam, value: number, time = 0.05) => param.setTargetAtTime(value, ctx.currentTime, time);
 
   function applyNoise() {
     const q = noiseQuality;
@@ -223,7 +238,7 @@ export function createAudio(opts = {}) {
   const running = () => out !== null && ctx.state !== 'closed';
 
   // Gain with attack and exponential decay, always from and to silence.
-  function envelope(t, level, attack, decay, target) {
+  function envelope(t: number, level: number, attack: number, decay: number, target: AudioNode) {
     const g = gain(0, target);
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(level, t + attack);
@@ -232,13 +247,13 @@ export function createAudio(opts = {}) {
     return g;
   }
 
-  function freeAfter(source, ...nodes) {
+  function freeAfter(source: AudioScheduledSourceNode, ...nodes: AudioNode[]) {
     source.onended = () => {
       for (const n of [source, ...nodes]) n.disconnect();
     };
   }
 
-  function burst(t, { type = 'bandpass', frequency, Q = 1, level, attack = 0.002, decay, target = out.master }) {
+  function burst(t: number, { type = 'bandpass', frequency, Q = 1, level, attack = 0.002, decay, target = out.master }: Burst) {
     const env = envelope(t, level, attack, decay, target);
     const f = filter(type, frequency, Q, env);
     const s = ctx.createBufferSource();
@@ -249,7 +264,7 @@ export function createAudio(opts = {}) {
     freeAfter(s, f, env);
   }
 
-  function tone(t, frequency, duration, { level = 0.16, type = 'sine', to = frequency } = {}) {
+  function tone(t: number, frequency: number, duration: number, { level = 0.16, type = 'sine', to = frequency }: { level?: number; type?: OscillatorType; to?: number } = {}) {
     const g = gain(0, out.master);
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(level, t + 0.008);
@@ -268,12 +283,12 @@ export function createAudio(opts = {}) {
   // LoRa heard as audio: eight rising sweeps, two falling, then data symbols, i.e. sweeps that
   // start at a shifted frequency and wrap around. Slowed down and moved into the audible band.
   // What the shortwave receiver plays: one oscillator whose pitch or loudness is keyed in advance, over some hiss.
-  let signalGain = null;
+  let signalGain: GainNode | null = null;
   function stopSignal() { if (!signalGain) return; const g = signalGain, t = ctx.currentTime; signalGain = null; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.03); setTimeout(() => g.disconnect(), 400); }
-  function playSignal(kind, morse, tones) {
+  function playSignal(kind: Signal, morse?: string | null, tones?: Tone[] | null) {
     const t0 = ctx.currentTime + 0.15, bed = (signalGain = gain(1, out.master)), g = gain(0, bed), o = ctx.createOscillator(), f = o.frequency; let t = t0;
-    const at = (freq, d) => { f.setValueAtTime(freq, t); t += d; }, key = (on, d) => { g.gain.setTargetAtTime(on ? 0.13 : 0, t, 0.004); t += d; };
-    if (kind === 'cw') { f.value = 640; for (const l of morseUnits(morse)) key(l > 0, Math.abs(l) * 0.07); } else {
+    const at = (freq: number, d: number) => { f.setValueAtTime(freq, t); t += d; }, key = (on: boolean, d: number) => { g.gain.setTargetAtTime(on ? 0.13 : 0, t, 0.004); t += d; };
+    if (kind === 'cw') { f.value = 640; for (const l of morseUnits(morse!)) key(l > 0, Math.abs(l) * 0.07); } else {
       g.gain.setTargetAtTime(kind === 'voice' ? 0 : 0.07, t0, 0.01);
       if (tones) for (const [f, d] of tones) at(f, d); // a real text or picture, see src/radio/modes.ts
       else if (kind === 'rtty') while (t < t0 + 3.2) at(Math.random() < 0.5 ? 1275 : 1445, 0.022);
@@ -286,7 +301,7 @@ export function createAudio(opts = {}) {
     const n = ctx.createBufferSource(), hiss = gain(0, bed); n.buffer = out.white; n.loop = true; n.connect(filter('bandpass', 1500, 0.6, hiss)); hiss.gain.setTargetAtTime(kind === 'data' || kind === 'aprs' ? 0.02 : 0.05, t0 - 0.1, 0.05); hiss.gain.setTargetAtTime(0, t + 0.3, 0.15); n.start(t0 - 0.1); n.stop(t + 1.5);
   }
 
-  function chirp(t) {
+  function chirp(t: number) {
     const low = 700;
     const high = 1900;
     const symbol = 0.05;
@@ -324,12 +339,12 @@ export function createAudio(opts = {}) {
 
   // ---- speech ----
 
-  const click = (t, on) => {
+  const click = (t: number, on: boolean) => {
     burst(t, { frequency: on ? 1900 : 1500, Q: 1.5, level: 0.2, attack: 0.001, decay: 0.02 });
     if (!on) burst(t + 0.01, { type: 'highpass', frequency: 700, Q: 0.5, level: 0.05, attack: 0.004, decay: 0.07 });
   };
 
-  function endSpeech(finished) {
+  function endSpeech(finished: boolean) {
     const s = speech;
     if (!s) return;
     speech = null;
@@ -372,10 +387,10 @@ export function createAudio(opts = {}) {
     async unlock() {
       try {
         if (!ctx) {
-          const Context = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+          const Context = globalThis.AudioContext ?? (globalThis as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
           if (!opts.context && !Context) return false;
           // iOS: play like a video, not like a ringtone, so the silent switch does not mute the game.
-          try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* old browser */ }
+          try { const { audioSession } = navigator as Navigator & { audioSession?: { type: string } }; if (audioSession) audioSession.type = 'playback'; } catch { /* old browser */ }
           ctx = opts.context ?? new Context({ latencyHint: 'interactive' });
           if (!opts.context) for (const type of ['pointerup', 'touchend', 'click', 'keydown', 'pageshow', 'focus']) globalThis.addEventListener?.(type, wake, { passive: true, capture: true });
           if (!opts.context) { watch = setInterval(look, 500); watch?.unref?.(); }
@@ -398,7 +413,7 @@ export function createAudio(opts = {}) {
     },
 
     /** Receiver noise for a signal quality 0..1; null closes the squelch (silence). */
-    setNoise(quality) {
+    setNoise(quality?: number | null) {
       const q = quality === null || quality === undefined ? null : clamp01(quality);
       if (q === noiseQuality) return;
       noiseQuality = q;
@@ -418,10 +433,10 @@ export function createAudio(opts = {}) {
      * quality below 0.9: a weak signal, the voice tears off again and again.
      * -> Promise<boolean>, true when the line was heard to its end. Never rejects: no file, no voice.
      */
-    async say(data, { radio = false, door = false, quality = 1 } = {}) {
+    async say(data: Data, { radio = false, door = false, quality = 1 }: { radio?: boolean; door?: boolean; quality?: number } = {}) {
       this.hush();
       const id = speechId;
-      let buffer;
+      let buffer: AudioBuffer;
       try {
         const bytes = await data;
         if (!bytes || !running() || id !== speechId) return false;
@@ -443,7 +458,7 @@ export function createAudio(opts = {}) {
       glide(out.bed.gain, 0.22, 0.08);
       glide(out.score.gain, Math.min(0.4, calm()), 0.25);
       if (radio) { click(t, true); glide(out.carrier.gain, 0.006 + 0.03 * (1 - quality), 0.01); }
-      return new Promise((done) => {
+      return new Promise<boolean>((done) => {
         speech = { source, level, radio, done };
         source.onended = () => endSpeech(true);
         source.start(t + lead);
@@ -454,7 +469,7 @@ export function createAudio(opts = {}) {
      * Plays a piece of music or a far sound. data: ArrayBuffer (or a promise of it).
      * loop: [start, end] in seconds. -> Promise of { level(value, seconds), stop(seconds) } or null.
      */
-    async play(data, { level = 1, fade = 0.02, loop = null, duck = true } = {}) {
+    async play(data: Data, { level = 1, fade = 0.02, loop = null, duck = true }: PlayOptions = {}) {
       try {
         const bytes = await data;
         if (!bytes || !running()) return null;
@@ -469,7 +484,7 @@ export function createAudio(opts = {}) {
         source.start(0, loop ? loop[0] : 0);
         glide(volume.gain, level, fade / 3);
         return {
-          level(value, seconds = 1) { if (running()) glide(volume.gain, value, seconds / 3); },
+          level(value: number, seconds = 1) { if (running()) glide(volume.gain, value, seconds / 3); },
           stop(seconds = 1) { if (!running()) return; glide(volume.gain, 0, seconds / 4); try { source.stop(ctx.currentTime + seconds * 1.5); } catch { /* already over */ } },
         };
       } catch (error) {
@@ -479,11 +494,11 @@ export function createAudio(opts = {}) {
     },
 
     /** Samples of a recording, or null. */
-    async decode(data) { try { const bytes = await data; return bytes && running() ? await ctx.decodeAudioData(bytes.slice(0)) : null; } catch { return null; } },
+    async decode(data: Data) { try { const bytes = await data; return bytes && running() ? await ctx.decodeAudioData(bytes.slice(0)) : null; } catch { return null; } },
     /** A buffer to be filled by hand; null without sound. */
-    samples(seconds, rate) { return running() ? ctx.createBuffer(1, Math.max(1, Math.ceil(seconds * rate)), rate) : null; },
+    samples(seconds: number, rate: number) { return running() ? ctx.createBuffer(1, Math.max(1, Math.ceil(seconds * rate)), rate) : null; },
     /** Switches the tuned receiver on: { band, dial, voice: id of the station that speaks in the contact }. null without sound. */
-    receiver(options) {
+    receiver(options: { band: Band; dial?: number; voice: string }) {
       this.receiverOff(); if (!running() || ctx.sampleRate < 32000) return null;
       const r = buildReceiver(ctx, out.receive, { ...options, white: out.white }); set = { ...r, voice: r.input(options.voice) }; glide(out.bed.gain, calm(), 0.4); glide(out.score.gain, calm(), 0.6); return { ...r, now: () => ctx.currentTime };
     },
@@ -500,7 +515,7 @@ export function createAudio(opts = {}) {
     },
 
     /** Push-to-talk click. While pressed the receiver is silent, as on a real handheld. No roger beep. */
-    ptt(on) {
+    ptt(on: boolean) {
       on = Boolean(on);
       if (on === transmitting) return;
       transmitting = on;
@@ -512,7 +527,7 @@ export function createAudio(opts = {}) {
     },
 
     /** kind: 'send' (LoRa-like chirp), 'ack', 'error', anything else is a neutral notice. */
-    beep(kind) {
+    beep(kind: 'send' | 'ack' | 'error' | 'message') {
       if (!running()) return;
       const t = ctx.currentTime + 0.01;
       if (kind === 'send') {
@@ -529,11 +544,11 @@ export function createAudio(opts = {}) {
     },
 
     /** Received signal of the station: 'cw' (with morse text), 'rtty', 'js8', 'aprs', 'data', 'sstv', 'hf', 'voice'; null stops it. */
-    signal(kind, morse, tones) { if (!running()) return; stopSignal(); if (kind) playSignal(kind, morse, tones); },
+    signal(kind: Signal | null, morse?: string | null, tones?: Tone[] | null) { if (!running()) return; stopSignal(); if (kind) playSignal(kind, morse, tones); },
 
     /** {generator: 0..1, wind: 0..1, inside: 0..1}; true means 1, missing keys keep their value. */
-    ambience(levels = {}) {
-      for (const key of Object.keys(ambient)) {
+    ambience(levels: { [K in keyof Ambient]?: number | boolean } = {}) {
+      for (const key of Object.keys(ambient) as (keyof Ambient)[]) {
         if (levels[key] !== undefined) ambient[key] = clamp01(levels[key]);
       }
       if (running()) applyAmbience();
@@ -559,8 +574,8 @@ export function createAudio(opts = {}) {
       burst(t, { type: 'lowpass', frequency: 520, Q: 0.8, level: 0.16, attack: 0.12, decay: 0.4 }); burst(t + 0.5, { type: 'lowpass', frequency: 130, Q: 1.8, level: 0.9, attack: 0.002, decay: 0.12 }); burst(t + 0.5, { frequency: 640, Q: 1.2, level: 0.3, attack: 0.001, decay: 0.05 });
     },
     /** The generator dies with a few last beats, or is cranked and catches. */
-    genset(what) {
-      if (!running()) return; const t = ctx.currentTime, beat = (at, f, l) => burst(t + at, { type: 'lowpass', frequency: f, Q: 1.4, level: l, attack: 0.006, decay: 0.09 });
+    genset(what: 'stop' | 'start') {
+      if (!running()) return; const t = ctx.currentTime, beat = (at: number, f: number, l: number) => burst(t + at, { type: 'lowpass', frequency: f, Q: 1.4, level: l, attack: 0.006, decay: 0.09 });
       if (what === 'stop') for (let i = 0, at = 0; i < 9; i++) { beat(at, 170 - i * 9, 0.5 * 0.88 ** i); at += 0.07 + i * i * 0.006; }
       else { for (let i = 0; i < 7; i++) beat(i * 0.11, 420, 0.16); for (let i = 0; i < 14; i++) beat(0.85 + i * (0.09 - i * 0.003), 130 + i * 5, 0.5); }
     },
@@ -568,18 +583,18 @@ export function createAudio(opts = {}) {
     rustle() { if (!running()) return; for (let i = 0; i < 6; i++) burst(ctx.currentTime + i * 0.2 + rand(0, 0.06), { type: 'highpass', frequency: rand(1500, 2800), Q: 0.5, level: 0.14, attack: 0.05, decay: 0.2 }); },
 
     /** Work on the node. 'stand': three legs snap open; 'mast': the tube slides, called again and again while it goes up; 'lock': it catches; 'on': the switch; 'creak': the wind bends it. */
-    node(what, k = 0) {
-      if (!running()) return; const t = ctx.currentTime, clack = (at, f, l) => { burst(t + at, { frequency: f, Q: 5, level: l, attack: 0.001, decay: 0.05 }); burst(t + at, { type: 'lowpass', frequency: 300, Q: 1, level: l * 0.6, attack: 0.002, decay: 0.07 }); };
+    node(what: 'stand' | 'mast' | 'lock' | 'on' | 'creak', k = 0) {
+      if (!running()) return; const t = ctx.currentTime, clack = (at: number, f: number, l: number) => { burst(t + at, { frequency: f, Q: 5, level: l, attack: 0.001, decay: 0.05 }); burst(t + at, { type: 'lowpass', frequency: 300, Q: 1, level: l * 0.6, attack: 0.002, decay: 0.07 }); };
       if (what === 'stand') clack(0, 1700 + 500 * k, 0.42); else if (what === 'mast') burst(t, { frequency: 850 + 1200 * k, Q: 3, level: 0.09, attack: 0.05, decay: 0.16 });
       else if (what === 'lock') { clack(0, 1300, 0.6); clack(0.08, 2500, 0.3); } else if (what === 'on') { clack(0, 3000, 0.25); tone(t + 0.12, 660, 0.09, { level: 0.1 }); tone(t + 0.3, 660, 0.09, { level: 0.1 }); }
       else if (what === 'creak') { burst(t, { frequency: rand(260, 420), Q: 14, level: 0.5, attack: 0.05, decay: 0.22 }); burst(t + 0.05, { type: 'lowpass', frequency: 160, Q: 1, level: 0.35, attack: 0.03, decay: 0.2 }); }
     },
     /** The search for a good place: short ticks, higher the better it is. */
-    tick(quality) { if (running()) tone(ctx.currentTime, 420 + 700 * clamp01(quality), 0.028, { level: 0.05 + 0.04 * clamp01(quality) }); },
+    tick(quality: number) { if (running()) tone(ctx.currentTime, 420 + 700 * clamp01(quality), 0.028, { level: 0.05 + 0.04 * clamp01(quality) }); },
     /** One heartbeat, two dull beats. level 0..1 */
-    heart(level) { if (!running()) return; const t = ctx.currentTime, l = clamp01(level); for (const [at, f, v] of [[0, 62, 1], [0.17, 52, 0.7]]) { const g = envelope(t + at, 0.5 * l * v, 0.012, 0.16, out.master), o = ctx.createOscillator(); o.frequency.setValueAtTime(f * 1.5, t + at); o.frequency.exponentialRampToValueAtTime(f, t + at + 0.08); o.connect(g); o.start(t + at); o.stop(t + at + 0.22); freeAfter(o, g); } },
+    heart(level: number) { if (!running()) return; const t = ctx.currentTime, l = clamp01(level); for (const [at, f, v] of [[0, 62, 1], [0.17, 52, 0.7]]) { const g = envelope(t + at, 0.5 * l * v, 0.012, 0.16, out.master), o = ctx.createOscillator(); o.frequency.setValueAtTime(f * 1.5, t + at); o.frequency.exponentialRampToValueAtTime(f, t + at + 0.08); o.connect(g); o.start(t + at); o.stop(t + at + 0.22); freeAfter(o, g); } },
     /** A squall runs over the hill. */
-    gust(seconds = 3) { if (!running()) return; const t = ctx.currentTime; for (const [type, f, l] of [['lowpass', 420, 0.9], ['bandpass', 900, 0.4]]) { const g = gain(0, out.master); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(l, t + 0.5); g.gain.setValueAtTime(l, t + Math.max(0.6, seconds - 1.5)); g.gain.linearRampToValueAtTime(0, t + seconds); const w = filter(type, f, 1.1, g), s = ctx.createBufferSource(); s.buffer = out.white; s.loop = true; s.connect(w); s.start(t); s.stop(t + seconds + 0.1); freeAfter(s, w, g); } },
+    gust(seconds = 3) { if (!running()) return; const t = ctx.currentTime; for (const [type, f, l] of [['lowpass', 420, 0.9], ['bandpass', 900, 0.4]] as const) { const g = gain(0, out.master); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(l, t + 0.5); g.gain.setValueAtTime(l, t + Math.max(0.6, seconds - 1.5)); g.gain.linearRampToValueAtTime(0, t + seconds); const w = filter(type, f, 1.1, g), s = ctx.createBufferSource(); s.buffer = out.white; s.loop = true; s.connect(w); s.start(t); s.stop(t + seconds + 0.1); freeAfter(s, w, g); } },
 
     /** Knuckles on a wooden front door. */
     knock() {
@@ -592,7 +607,7 @@ export function createAudio(opts = {}) {
     },
 
     /** One footstep. surface: 'snow', 'grass' or 'asphalt'. */
-    step(surface = 'snow') {
+    step(surface: 'snow' | 'grass' | 'asphalt' = 'snow') {
       if (!running()) return;
       const t = ctx.currentTime;
       const v = rand(0.8, 1.1);
@@ -615,10 +630,10 @@ export function createAudio(opts = {}) {
     },
 
     /** The game is silent while the player speaks into the microphone; only the click of the key is still heard. */
-    mute(on) { on = Boolean(on); if (on === hushed) return; hushed = on; if (running()) glide(out.overall.gain, on ? 0 : loudness(volume), on ? 0.03 : 0.12); },
+    mute(on: boolean) { on = Boolean(on); if (on === hushed) return; hushed = on; if (running()) glide(out.overall.gain, on ? 0 : loudness(volume), on ? 0.03 : 0.12); },
 
     /** Everything and the music, in percent. At once, but without a click: also while a slider is dragged. */
-    setVolume(all, music = musicVolume) {
+    setVolume(all: number, music = musicVolume) {
       if (all !== volume && !hushed && running()) glide(out.overall.gain, loudness(all), 0.02);
       if (music !== musicVolume && running()) glide(out.tunes.gain, loudness(music), 0.02);
       volume = all; musicVolume = music;
@@ -630,7 +645,7 @@ export function createAudio(opts = {}) {
       endSpeech(false);
       clearInterval(watch); clearTimeout(nudge);
       if (ctx && ctx.state !== 'closed') ctx.close?.();
-      out = null;
+      out = null!;
     },
   };
 }

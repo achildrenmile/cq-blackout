@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAudio } from '../src/audio/audio.js';
+import { createAudio } from '../src/audio/audio.ts';
 
 function useAll(audio) {
   audio.setNoise(0);

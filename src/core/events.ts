@@ -1,5 +1,6 @@
 // Everything that goes over the bus between game and interface: the name of the event and what it carries. Only types, nothing of this is left in the built game.
 // Written down from what the code sends and reads. Whoever adds an event or a field puts it here first. What the events are for: docs/architecture.md.
+import type { BandId } from '../radio/band.ts';
 import type { ModeId } from '../radio/propagation.ts';
 
 /** An event that only says that something has happened. It is sent with {}. */
@@ -89,7 +90,7 @@ export type Summary = {
 };
 
 /** What the radio desk shows. says: every sentence of the station, loop: what it says until it is found. */
-export type Desk = { kind: 'receiver'; band: string; says: string[]; loop: string[] } | { kind: 'screen'; mode: string } | { kind: null; mode?: null };
+export type Desk = { kind: 'receiver'; band: BandId; says: string[]; loop: string[] } | { kind: 'screen'; mode: string } | { kind: null; mode?: null };
 
 /** What a station sends from `at` on, for the waterfall. Times in ms of performance.now(), seconds inside a part. */
 export type Trace = {
@@ -136,7 +137,7 @@ export type Events = {
   'form:open': Form;
   'radio:state': RadioState;
   'radio:contact': RadioContact;
-  'log:add': { time: string; from: string; to: string; text: string; status: string } | null;
+  'log:add': { time: string; from: string; to: string; text: string; status: string };
   'log:reset': Nothing;
   'logbook': { rows: LogbookRow[] };
   'contact': { id: string };

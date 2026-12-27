@@ -1,14 +1,15 @@
 // What is to be heard between two ends of a band, and how a receiver is tuned. Pure: no DOM, no sound. The picture (src/ui/receiver.js) and the sound
-// (src/audio/receiver.js) both come from here, so the trace in the waterfall and the voice in the ear are always the same thing.
+// (src/audio/receiver.ts) both come from here, so the trace in the waterfall and the voice in the ear are always the same thing.
 //
 // 80 m follows the IARU Region 1 band plan (HF, November 2020): Morse below 3570 kHz, narrow data modes up to 3600, speech above, always lower sideband.
 // The one frequency the story names is 3.643 MHz; all other signals are unnamed and invented. QO-100 follows its band plan: speech from 10489.650 to .850 MHz,
 // the beacon in the middle at .750, upper sideband.
 import type { Trace } from '../core/events.ts';
 
-export type StationKind = 'cw' | 'mfsk' | 'fsk' | 'voice' | 'carrier' | 'psk';
 /** level: 0..1. text, dit: Morse. clips: recordings of others. wide, tones, symbol: Hz, number and seconds of a data mode. */
-export type Station = { id: string; kind: StationKind; hz: number; level: number; text?: string; dit?: number; clips?: string[]; wide?: number; tones?: number; symbol?: number };
+export type Station = { id: string; hz: number; level: number; clips?: string[] }
+  & ({ kind: 'voice' } | { kind: 'carrier' } | { kind: 'cw'; text: string; dit: number } | { kind: 'mfsk' | 'fsk'; wide: number; tones: number; symbol: number } | { kind: 'psk'; wide: number; symbol: number });
+export type StationKind = Station['kind'];
 /** side: -1 lower, 1 upper sideband. target: the station that is looked for. */
 export type Band = { from: number; to: number; start: number; speech: number; side: -1 | 1; target: string; noise: number; fading: number; statics: boolean; stations: Station[] };
 export type BandId = 'shortwave' | 'satellite';

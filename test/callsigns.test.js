@@ -5,8 +5,8 @@ import { ANSWER, CALLS, phonetic } from '../src/radio/callsigns.ts';
 import { CONTACTS } from '../src/story/station.js';
 import * as day1 from '../src/story/day1-content.js';
 import { TALK } from '../src/world/talk.js';
-import { voiceLines } from '../src/audio/voice-lines.js';
-import { morseUnits } from '../src/audio/audio.js';
+import { voiceLines } from '../src/audio/voice-lines.ts';
+import { morseUnits } from '../src/audio/audio.ts';
 
 const CALL = /(?:DL\/)?OE0[A-Z]{3}(?:-\d{1,2})?/g;
 const files = (dir) => readdirSync(dir).flatMap((f) => { const p = `${dir}/${f}`; return statSync(p).isDirectory() ? files(p) : /\.[jt]s$/.test(p) ? [p] : []; });

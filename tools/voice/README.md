@@ -1,6 +1,6 @@
 # Voices
 
-`public/voice/<id>.mp3` holds one file per spoken line. The lines come from `src/audio/voice-lines.js`, which reads `src/story/day1-content.js`. After changing a text, run the generator again; it only makes new or changed lines and removes files without a line. `npm test` fails until that is done.
+`public/voice/<id>.mp3` holds one file per spoken line. The lines come from `src/audio/voice-lines.ts`, which reads `src/story/day1-content.js`. After changing a text, run the generator again; it only makes new or changed lines and removes files without a line. `npm test` fails until that is done.
 
 ```sh
 uv venv -p 3.12 ~/.cache/cq-voice/small
@@ -13,7 +13,7 @@ uv pip install -p ~/.cache/cq-voice/small/bin/python --torch-backend cpu pocket-
 - The voices in `voices.json` (Gerti, Frau Moser and others): `generate.py --engine qwen` in an environment with `qwen-tts` (four lines at once, about 4 seconds per line on the graphics card, 100 on the processor). `voices/*.wav` are the invented voices they copy, made by `design.py` from `voices.json`, with `seed` where it is not 2. A description is only a wish: one farmer with a "very deep bass" came out as a woman. Measure every new reference with `timbre.py` and take another seed if needed. The library voices are listed in `generate.py`.
 - The other voices (Jakob, dispatch, Herr Petek and others) are Pocket TTS. It runs on the graphics card too, in the same environment as Qwen, and stops without a card; `POCKET` says where the package lies:
   `POCKET=$(echo ~/.cache/cq-voice/small/lib/python3*/site-packages) HIP_VISIBLE_DEVICES=0 ~/.cache/cq-voice/gpu/bin/python tools/voice/generate.py`
-- `pitch.py`: median pitch and share of low or creaky frames. Every voice has a gender in `src/audio/voice-lines.js`; takes in the wrong pitch are thrown away and `npm test` fails on them.
+- `pitch.py`: median pitch and share of low or creaky frames. Every voice has a gender in `src/audio/voice-lines.ts`; takes in the wrong pitch are thrown away and `npm test` fails on them.
 - `timbre.py`: pitch is not enough. The first Gerti spoke at 250 Hz and was still heard as a man, because the radio takes the fundamental away and her throat was a dark one. This one measures the recording through the radio filter of the game and compares the speaker with the men and women of the game (`woman` from -1 to 1, women need 0.3, men -0.3), and with `voices/<name>.wav` (`same`, at least 0.6). `timbre.py a.wav b.wav` compares candidates for a new voice, with pitch, formants and the nearest known voices. A number is no ear: let a person listen before a new voice goes out. Its network runs on the graphics card (`speaker.py`, environment as below) and stops without one, also inside `generate.py`; only with `CQ_CPU=1` it computes on the processor, which the `small` environment above needs.
 - `spoken.json`: how a word is written for the model when it would mispronounce it. The text on screen stays as it is.
 - `manifest.json`: text, spoken form, take and what Whisper understood, per line.
@@ -30,7 +30,7 @@ HIP_VISIBLE_DEVICES=0 ~/.cache/cq-voice/gpu/bin/python tools/voice/generate.py -
 npm test
 ```
 
-It copies `voices/gerti.wav`, so she stays the same person. After the take the script prints `side` (sounds like a man), `stranger` (not like her) or `low` (creaky) if even the best take has that fault; then try other seeds. Run it only on a branch that has all texts: files without a line are removed. A line in `PENDING` (`src/audio/voice-lines.js`) is taken out of that list once it is recorded. Never record her with another reference, and make `voices/gerti.wav` anew only together with all her lines.
+It copies `voices/gerti.wav`, so she stays the same person. After the take the script prints `side` (sounds like a man), `stranger` (not like her) or `low` (creaky) if even the best take has that fault; then try other seeds. Run it only on a branch that has all texts: files without a line are removed. A line in `PENDING` (`src/audio/voice-lines.ts`) is taken out of that list once it is recorded. Never record her with another reference, and make `voices/gerti.wav` anew only together with all her lines.
 
 ## English
 

@@ -1,4 +1,5 @@
 // What a story is made of: cases, dialogs, contacts at the radio desk. Only types. The texts are in day1-content.js, cases-content.js and station.js; what each field of a case does stands above REQUESTS in day1-content.js.
+import type { BandId } from '../radio/band.ts';
 import type { AsideLine, FieldId, Season, Signal, Vehicle } from '../core/events.ts';
 
 // ---- a case: somebody needs help, and it becomes a message ----
@@ -57,4 +58,4 @@ export type Say = AsideLine;
 export type ContactLine = { text: string; voice?: string; signal?: Signal; morse?: string; screen?: string; image?: string; veiled?: boolean };
 export type ContactOption = { id: 'yes' | 'no'; label: string; wrong?: string };
 export type ContactTurn = { lines: ContactLine[]; options?: ContactOption[]; quiet?: boolean; forecast?: string };
-export type Contact = { label: string; speaker: string; turns: ContactTurn[]; note: string; tune?: { band: 'shortwave' | 'satellite'; loop: string[]; text: string } };
+export type Contact = { label: string; speaker: string; turns: ContactTurn[]; note: string; tune?: { band: BandId; loop: string[]; text: string } };

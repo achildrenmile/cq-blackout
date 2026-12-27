@@ -3,11 +3,11 @@ const TAP = 'registerProcessor("tap",class extends AudioWorkletProcessor{constru
 
 export type Mic = { readonly rate: number; readonly live: boolean; record(fn: (samples: Float32Array) => void): void; pause(tail?: number): Promise<void>; close(): void };
 
-/** iOS: the game plays like a video ('playback' in audio.js), and in that mode Safari gives no microphone. So it is switched before the microphone opens, and back once it is closed. */
+/** iOS: the game plays like a video ('playback' in audio.ts), and in that mode Safari gives no microphone. So it is switched before the microphone opens, and back once it is closed. */
 const session = (type: string) => { try { const { audioSession } = navigator as Navigator & { audioSession?: { type: string } }; if (audioSession) audioSession.type = type; } catch { /* old browser */ } };
 /** How many samples a second it will give, without opening it. */
 export function rateOf() { const c = new AudioContext(), rate = c.sampleRate; c.close().catch(() => {}); return rate; }
-/** Asks for the microphone. Without echo cancellation: a fresh one swallows the voice for up to eight seconds while the game is to be heard. The game is silent instead (mute in audio.js). -> { rate, record(fn), pause() -> Promise, close() } Throws when there is none or the player says no. */
+/** Asks for the microphone. Without echo cancellation: a fresh one swallows the voice for up to eight seconds while the game is to be heard. The game is silent instead (mute in audio.ts). -> { rate, record(fn), pause() -> Promise, close() } Throws when there is none or the player says no. */
 export async function openMic() { session('play-and-record'); try { return await open(); } catch (e) { session('playback'); throw e; } }
 async function open(): Promise<Mic> {
   if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('', 'NotFoundError');

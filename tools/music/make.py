@@ -1,6 +1,6 @@
 """Composes and renders the game music, offline and without samples: python tools/music/make.py [name ...]
 Writes public/music/<name>.mp3. Needs numpy, soundfile and ffmpeg. Loops carry PAD seconds of themselves on both ends;
-src/audio/music.js loops between them, so the silence that MP3 adds is never heard."""
+src/audio/music.ts loops between them, so the silence that MP3 adds is never heard."""
 import subprocess, sys, tempfile
 from pathlib import Path
 import numpy as np, soundfile as sf
