@@ -3,10 +3,10 @@ const TAP = 'registerProcessor("tap",class extends AudioWorkletProcessor{constru
 
 /** How many samples a second it will give, without opening it. */
 export function rateOf() { const c = new AudioContext(), rate = c.sampleRate; c.close().catch(() => {}); return rate; }
-/** Asks for the microphone. -> { rate, record(fn), pause() -> Promise, close() } Throws when there is none or the player says no. */
+/** Asks for the microphone. Without echo cancellation: a fresh one swallows the voice for up to eight seconds while the game is to be heard. The game is silent instead (hush in audio.js). -> { rate, record(fn), pause() -> Promise, close() } Throws when there is none or the player says no. */
 export async function openMic() {
   if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('', 'NotFoundError');
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
   const ctx = new AudioContext(), url = URL.createObjectURL(new Blob([TAP], { type: 'text/javascript' })); let to = null, flushed = null;
   try { await ctx.audioWorklet.addModule(url); if (ctx.state !== 'running') await ctx.resume(); } catch (e) { stream.getTracks().forEach((t) => t.stop()); ctx.close(); throw e; } finally { URL.revokeObjectURL(url); }
   const tap = new AudioWorkletNode(ctx, 'tap', { numberOfOutputs: 0 }), source = ctx.createMediaStreamSource(stream); source.connect(tap);

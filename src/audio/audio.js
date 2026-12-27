@@ -23,7 +23,7 @@ export function morseUnits(text) {
 export function createAudio(opts = {}) {
   let ctx = null;
   let out = null; // nodes of the running graph
-  let volume = 100, musicVolume = 100; // percent, see volume.js
+  let hushed = false, volume = 100, musicVolume = 100; // percent, see volume.js
   let noiseQuality = null; // null = squelch closed
   let transmitting = false;
   const ambient = { generator: 0, wind: 0, inside: 0, rain: 0, hail: 0, crickets: 0 };
@@ -100,7 +100,7 @@ export function createAudio(opts = {}) {
 
   function build() {
     // master -> limiter -> soft ceiling at 0.9 -> volume. Gain nodes, because iOS ignores the volume of audio elements
-    const overall = gain(loudness(volume), ctx.destination);
+    const overall = gain(hushed ? 0 : loudness(volume), ctx.destination);
     const ceiling = ctx.createWaveShaper();
     const curve = new Float32Array(2049);
     for (let i = 0; i < curve.length; i++) {
@@ -614,9 +614,12 @@ export function createAudio(opts = {}) {
       }
     },
 
+    /** The game is silent while the player speaks into the microphone; only the click of the key is still heard. */
+    hush(on) { on = Boolean(on); if (on === hushed) return; hushed = on; if (running()) glide(out.overall.gain, on ? 0 : loudness(volume), on ? 0.03 : 0.12); },
+
     /** Everything and the music, in percent. At once, but without a click: also while a slider is dragged. */
     setVolume(all, music = musicVolume) {
-      if (all !== volume && running()) glide(out.overall.gain, loudness(all), 0.02);
+      if (all !== volume && !hushed && running()) glide(out.overall.gain, loudness(all), 0.02);
       if (music !== musicVolume && running()) glide(out.tunes.gain, loudness(music), 0.02);
       volume = all; musicVolume = music;
     },

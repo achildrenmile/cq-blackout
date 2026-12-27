@@ -82,11 +82,11 @@ export const SPOKEN = [...ONES, ...TENS.flatMap((t) => [t, ...ONES.slice(1, 10).
 /** forty one -> 41 */
 export function compose(words, nums) { for (let i = 0; i + 1 < words.length; i++) if (nums[i] >= 20 && nums[i] % 10 === 0 && nums[i + 1] > 0 && nums[i + 1] < 10 && !/^\d/.test(words[i])) { nums[i] += nums[i + 1]; nums[i + 1] = undefined; words[i + 1] = '·'; } }
 
-/** What the recogniser writes for the German names: { name: [words that sound like it] }. Found with invented voices, see docs/architecture.md. */
+/** What the recogniser writes for the German names: { name: [words that sound like it] }. Never two that sound the same (carl, karl), or it is only half sure of each. Found with invented voices, see docs/architecture.md. */
 export const HEARD = {
   nebelgasse: ['noble gas', 'nebula gas', 'nibble gas', 'neville gas', 'nebo gas'], ahornweg: ['a horn vague', 'a horn wig', 'a horn weg'], birkenweg: ['birch vague', 'birkin wig', 'birkin weg', 'burke weg'], lindengasse: ['linden gas'], kogelstraße: ['vogel strasse', 'cocoa strasse'],
   leuchtturm: ['lighthouse', 'load term', 'lloyds term', 'loiter'], mitte: ['mitte', 'mitty'], föhrenkogel: ['fur vogel', 'fern vogel'], sonnwendhof: ['son wend hof', 'sun wend hof', 'sun went half'], kogelhof: ['vogel hof', 'cocoa hof'], lindenhof: ['linden hof', 'linden half'], stadtplatz: ['stat platz', 'state platz'],
-  karl: ['carl', 'karl'], traudl: ['trowel', 'trotta'], hermine: ['hermione', 'her mean'], petek: ['pet tech', 'patek'],
+  karl: ['carl'], traudl: ['trowel', 'trotta'], hermine: ['hermione', 'her mean'], petek: ['pet tech', 'patek'],
 };
 const BACK = Object.entries(HEARD).flatMap(([name, list]) => list.map((s) => [s.split(' '), name])).sort((a, b) => b[0].length - a[0].length);
 /** Puts the names back together. */
