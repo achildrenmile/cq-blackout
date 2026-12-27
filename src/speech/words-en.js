@@ -62,7 +62,7 @@ export const SEVERAL = [
 ];
 export const URGENT = ['urgent', 'urgently', 'hurry', 'quick', 'quickly', 'fast', 'immediately', 'emergency'];
 /** Several words that say the same as "urgent". */
-export const SOON = ['as soon as possible', 'as fast as possible', 'as quickly as possible', 'as quickly as you can', 'right away', 'straight away', 'at once', 'top priority', 'high priority'];
+export const SOON = ['as soon as possible', 'as fast as possible', 'as first as possible', 'first as possible', 'and fast', 'and first', 'as quickly as possible', 'as quickly as you can', 'right away', 'straight away', 'at once', 'top priority', 'high priority'];
 export const CALM = ['normal', 'some time tonight', 'any time tonight', 'later tonight', 'during the night', 'no hurry', 'no rush', 'not in a hurry', 'not urgent', 'can wait', 'low priority', 'tomorrow is fine'];
 export const NOT = ['not', 'no', 'isnt', 'never', 'less'], VERY = ['so', 'very', 'that', 'really', 'particularly', 'too', 'a'];
 /** What is counted: a number in front of one of these is the answer to "How many?". */
@@ -79,8 +79,12 @@ const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'ei
 export const NUMBERS = new Map([...ONES.map((w, i) => [w, i]), ...TENS.map((w, i) => [w, 20 + 10 * i]), ['niner', 9], ['fourty', 40]]);
 /** 0 to 99 as they are said, for the list of words that Vosk expects. */
 export const SPOKEN = [...ONES, ...TENS.flatMap((t) => [t, ...ONES.slice(1, 10).map((o) => `${t} ${o}`)])];
-/** forty one -> 41 */
-export function compose(words, nums) { for (let i = 0; i + 1 < words.length; i++) if (nums[i] >= 20 && nums[i] % 10 === 0 && nums[i + 1] > 0 && nums[i + 1] < 10 && !/^\d/.test(words[i])) { nums[i] += nums[i + 1]; nums[i + 1] = undefined; words[i + 1] = '·'; } }
+const TWO = ['packs', 'packets', 'boxes', 'bottles', 'cylinders', 'cans', 'canisters', 'generators'];
+/** forty one -> 41, and "to" where only "two" can be meant: staircase to, to bottles */
+export function compose(words, nums) {
+  words.forEach((w, i) => { if (w === 'to' && (TWO.includes(words[i + 1]) || ['staircase', 'number', 'many'].includes(words[i - 1]))) nums[i] = 2; });
+  for (let i = 0; i + 1 < words.length; i++) if (nums[i] >= 20 && nums[i] % 10 === 0 && nums[i + 1] > 0 && nums[i + 1] < 10 && !/^\d/.test(words[i])) { nums[i] += nums[i + 1]; nums[i + 1] = undefined; words[i + 1] = '·'; }
+}
 
 /** What the recogniser writes for the German names: { name: [words that sound like it] }. Never two that sound the same (carl, karl), or it is only half sure of each. Found with invented voices, see docs/architecture.md. */
 export const HEARD = {

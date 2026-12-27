@@ -65,6 +65,7 @@ test('in the second version of a case the numbers and the farms are the other wa
 test('numbers, and a short answer to a question', () => {
   assert.equal(numberOf('fourteen'), 14); assert.equal(numberOf('for'), null); assert.equal(numberOf('to'), null);
   assert.equal(heard('one', 'insulin', { asked: ['count'] }).count, 1); assert.equal(heard('a pack', 'insulin', { asked: ['count'] }).count, 1); assert.equal(heard('Nebelgasse fourteen', 'insulin', { asked: ['where'] }).where, 'nebelgasse');
+  assert.equal(heard('staircase to', 'lift').where, 'stiege2'); assert.equal(heard('to generators', 'farm').count, 2); assert.equal(heard('bring blankets to people at leuchtturm mitte', 'blankets').count, null);
   assert.equal(heard('forty people in the bus', 'bus').count, 40); assert.equal(heard('forty one people in the bus', 'bus').count, 41);
 });
 test('a number in a callsign is no answer', () => {
