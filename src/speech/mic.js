@@ -5,7 +5,7 @@ const TAP = 'registerProcessor("tap",class extends AudioWorkletProcessor{constru
 const session = (type) => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch { /* old browser */ } };
 /** How many samples a second it will give, without opening it. */
 export function rateOf() { const c = new AudioContext(), rate = c.sampleRate; c.close().catch(() => {}); return rate; }
-/** Asks for the microphone. Without echo cancellation: a fresh one swallows the voice for up to eight seconds while the game is to be heard. The game is silent instead (hush in audio.js). -> { rate, record(fn), pause() -> Promise, close() } Throws when there is none or the player says no. */
+/** Asks for the microphone. Without echo cancellation: a fresh one swallows the voice for up to eight seconds while the game is to be heard. The game is silent instead (mute in audio.js). -> { rate, record(fn), pause() -> Promise, close() } Throws when there is none or the player says no. */
 export async function openMic() { session('play-and-record'); try { return await open(); } catch (e) { session('playback'); throw e; } }
 async function open() {
   if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('', 'NotFoundError');
