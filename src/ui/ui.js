@@ -259,7 +259,7 @@ export function createUI(bus, options = {}) {
   const setup = h('div', { class: 'setup' }, h('span', {}, 'Du funkst'), operatorGroup, h('span', {}, 'Jahreszeit'), seasonGroup, h('span', {}, 'Wetter'), weatherGroup);
   const titleQuality = segmentQuality(), titleSound = volumeSliders(), titleMap = btn('', () => setSettings({ minimap: !settings.minimap }));
   const hintButtons = () => [btn('', () => setSettings({ hints: !settings.hints })), btn('Tipps von vorn', (e) => { hints.reset(); setSettings({ hints: true }); e.currentTarget.textContent = 'Kommen wieder'; })], titleHints = hintButtons(), pauseHints = hintButtons();
-  // The player says the message himself. Off by default; before anything is loaded it says how much, see src/speech/switch.js.
+  // The player says the message himself. Off by default; before anything is loaded it says how much, see src/speech/switch.ts.
   let speech = { state: 'off', text: '' }, kept = false, live = false; const speakSwitch = () => (options.speech ? h('div', { class: 'speak' }) : null), titleSpeak = speakSwitch(), pauseSpeak = speakSwitch(), speakRow = (box) => (box ? [h('span', {}, 'Selbst sprechen (Test)'), box] : []);
   function renderSpeech() {
     for (const box of [titleSpeak, pauseSpeak]) { if (!box) continue; const focus = box.contains(document.activeElement), { state } = speech, set = (what) => () => bus.emit('speech:want', { what });

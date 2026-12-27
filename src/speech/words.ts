@@ -1,8 +1,9 @@
-// German words around the first messages of all twelve cases. Only for recognising, nobody reads them. The English ones: words-en.js, with the same names.
+// German words around the first messages of all twelve cases. Only for recognising, nobody reads them. The English ones: words-en.ts, with the same names.
 // The keys of who and what are the ids of the form (REQUESTS in src/story). When a message names several, the first one in the list counts: "das Aggregat braucht Diesel" asks for Diesel.
 
 /** How people say the choices of the form: SAID[case][field][option]. */
-export const SAID = {
+import type { Nums, Words } from './understand.ts';
+export const SAID: Words['SAID'] = {
   insulin: {
     who: { karl: ['vater', 'papa', 'opa'] },
     what: {
@@ -101,22 +102,22 @@ export const SAID = {
   },
 };
 /** Cases with a family: its name, and which words beside it say who of them is meant. The name alone can be any of them. */
-export const FAMILY = {
+export const FAMILY: Words['FAMILY'] = {
   insulin: { name: 'moser', first: 'karl', ids: { karl: ['karl', 'herr', 'herrn', 'vater', 'papa', 'opa'], familie: ['familie'], moser: ['frau', 'tochter'] } },
   oxygen: { name: 'wallner', first: 'traudl', ids: { traudl: ['traudl', 'frau', 'gattin'], wallner: ['herr', 'herrn'], familie: ['familie'] } },
   missing: { name: 'kern', first: 'hermine', ids: { hermine: ['hermine', 'mutter', 'mama', 'oma'], tochter: ['tochter'], familie: ['familie'] } },
   birth: { name: 'berger', first: 'lena', ids: { lena: ['lena', 'frau', 'tochter'], berger: ['herr', 'herrn', 'vater', 'opa'], familie: ['familie'] } },
 };
 /** Places without a number, by the label of the form. */
-export const PLACES = {
+export const PLACES: Words['PLACES'] = {
   'Leuchtturm Mitte': ['leuchtturm mitte', 'leuchtturm'], 'Föhrenkogel': ['föhrenkogel', 'föhren kochel'], 'Pflegeheim Lindenhof': ['lindenhof', 'pflegeheim lindenhof', 'pflegeheim'],
   'Apotheke am Stadtplatz': ['apotheke am stadtplatz', 'apotheke', 'stadtplatz'], 'Krankenhaus': ['krankenhaus', 'spital'], 'Sonnwendhof': ['sonnwendhof', 'sonn wend hof', 'sonnen hof'],
 };
 const HILL = ['ersten', 'zweiten', 'dritten', 'vierten', 'fünften'], NTH = { erste: 1, ersten: 1, erster: 1, zweite: 2, zweiten: 2, zweiter: 2, dritte: 3, dritten: 3, dritter: 3, vierte: 4, vierten: 4, vierter: 4, fünfte: 5, fünften: 5, fünfter: 5 };
 /** Places of which there are several, and the word that says which. label(which) is written like the option of the form; without that word it is no address. */
-export const SEVERAL = [
+export const SEVERAL: Words['SEVERAL'] = [
   { like: /Stiege \d/, heads: ['stiege', 'stiegen', 'stiegenhaus'], which: NTH, number: 'always', label: (n) => `Sonnwendhof, Stiege ${n}` },
-  { like: /Kehre/, heads: ['kehre', 'kehren', 'kurve'], which: NTH, number: true, label: (n) => (HILL[n - 1] ? `Kogelstraße, nach der ${HILL[n - 1]} Kehre` : null) },
+  { like: /Kehre/, heads: ['kehre', 'kehren', 'kurve'], which: NTH, number: true, label: (n) => (HILL[+n - 1] ? `Kogelstraße, nach der ${HILL[+n - 1]} Kehre` : null) },
   { like: /Kogelhof/, heads: ['kogelhof', 'kochelhof'], loose: true, which: { oberer: 'Oberer', oberen: 'Oberer', obere: 'Oberer', oberem: 'Oberer', oben: 'Oberer', unterer: 'Unterer', unteren: 'Unterer', untere: 'Unterer', unterem: 'Unterer', unten: 'Unterer' }, label: (w) => `${w} Kogelhof` },
 ];
 export const URGENT = ['dringend', 'dringende', 'dringender', 'dringendst', 'dringlich', 'eilig', 'eilt', 'sofort', 'schnell', 'schnellstens', 'rasch', 'pressiert', 'gschwind', 'notfall', 'ehestens'];
@@ -128,8 +129,8 @@ export const VERY = ['so', 'sehr', 'ganz', 'besonders', 'unbedingt', 'allzu', 'm
 export const UNITS = ['packung', 'packungen', 'packerl', 'schachtel', 'schachteln', 'stück', 'person', 'personen', 'mann', 'mal', 'dose', 'dosen', 'ampulle', 'ampullen', 'decke', 'decken', 'betten', 'leute', 'leuten', 'insulin',
   'flasche', 'flaschen', 'sauerstoffflaschen', 'kanister', 'kanistern', 'boxen', 'kühlboxen', 'kühlbox', 'bewohner', 'bewohnern', 'fahrgäste', 'fahrgästen', 'passagiere', 'menschen', 'aggregat', 'aggregate', 'generator'];
 /** "eine" is a number only in front of these. Elsewhere it is an article: eine Frau braucht zwei Flaschen. */
-export const ONE_OF = { insulin: UNITS, missing: ['person', 'frau', 'mensch', 'menschen', 'dame', 'mal'], oxygen: ['flasche', 'sauerstoffflasche'], carehome: ['kanister'], medicine: ['kühlbox', 'box'], blankets: ['decke'], lift: ['person', 'bewohner', 'mann', 'frau'], bus: ['person', 'mann'], farm: ['aggregat', 'notstromaggregat', 'generator', 'gerät', 'stück'], birth: ['person', 'frau'], interpreter: ['person'], cellar: ['person', 'bewohner'] };
-export const ARTICLES = { ein: 1, eine: 1, einen: 1, einer: 1, einem: 1, a: 1 };
+export const ONE_OF: Words['ONE_OF'] = { insulin: UNITS, missing: ['person', 'frau', 'mensch', 'menschen', 'dame', 'mal'], oxygen: ['flasche', 'sauerstoffflasche'], carehome: ['kanister'], medicine: ['kühlbox', 'box'], blankets: ['decke'], lift: ['person', 'bewohner', 'mann', 'frau'], bus: ['person', 'mann'], farm: ['aggregat', 'notstromaggregat', 'generator', 'gerät', 'stück'], birth: ['person', 'frau'], interpreter: ['person'], cellar: ['person', 'bewohner'] };
+export const ARTICLES: Words['ARTICLES'] = { ein: 1, eine: 1, einen: 1, einer: 1, einem: 1, a: 1 };
 /** Letters spelt on the radio. A number among them belongs to a callsign and answers nothing. */
 export const SPELT = ['alfa', 'alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrott', 'foxtrot', 'golf', 'hotel', 'india', 'juliett', 'kilo', 'lima', 'mike', 'november', 'oscar', 'oskar', 'papa', 'quebec', 'romeo', 'sierra', 'tango', 'uniform', 'victor', 'viktor', 'whiskey', 'whisky', 'yankee', 'zulu',
   'anton', 'berta', 'cäsar', 'dora', 'emil', 'friedrich', 'gustav', 'heinrich', 'ida', 'julius', 'konrad', 'ludwig', 'martha', 'nordpol', 'otto', 'paula', 'quelle', 'richard', 'samuel', 'siegfried', 'theodor', 'ulrich', 'wilhelm', 'xaver', 'ypsilon', 'zeppelin', 'strich', 'portabel', 'rufzeichen'];
@@ -137,11 +138,11 @@ export const SPELT = ['alfa', 'alpha', 'bravo', 'charlie', 'delta', 'echo', 'fox
 const ONES = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'];
 const TENS = { zwanzig: 20, dreißig: 30, vierzig: 40, fünfzig: 50, sechzig: 60, siebzig: 70, achtzig: 80, neunzig: 90 };
 /** Number words from 0 to 99, with those that are usual on the radio and in Austria. */
-export const NUMBERS = new Map([...ONES.map((w, i) => [w, i]), ['zwo', 2], ['fünnef', 5], ['fuffzehn', 15], ['fuchzehn', 15], ['fuffzig', 50], ['fuchzig', 50]]);
+export const NUMBERS = new Map<string, number>([...ONES.map((w, i): [string, number] => [w, i]), ['zwo', 2], ['fünnef', 5], ['fuffzehn', 15], ['fuchzehn', 15], ['fuffzig', 50], ['fuchzig', 50]]);
 for (const [w, n] of Object.entries(TENS)) { NUMBERS.set(w, n); ONES.slice(1, 10).forEach((o, i) => NUMBERS.set(`${o === 'eins' ? 'ein' : o}und${w}`, n + i + 1)); NUMBERS.set(`zwound${w}`, n + 2); }
 
 /** What Vosk may expect in every message, and then in each one. Whole phrases, because it learns from them which word follows which. The wrong answers are in it too (SAID), else it could only hear the right one. */
-export const PHRASES = {
+export const PHRASES: Words['PHRASES'] = {
   all: ['leitstelle von funk brücke sieben', 'hier funk brücke sieben', 'leitstelle hier ist funk brücke sieben', 'da ist die funk brücke sieben', 'kommen', 'ende', 'meldung', 'wer', 'was', 'wo', 'wie viele', 'wie dringend', 'adresse', 'nummer', 'hausnummer',
     'wir brauchen', 'brauchen', 'braucht', 'wir haben', 'es ist dringend', 'dringend', 'so schnell wie möglich', 'sofort', 'es eilt', 'ganz schnell', 'bitte schnell', 'eilig', 'normal', 'nicht dringend', 'nicht eilig', 'im lauf der nacht', 'im lauf der nacht reicht', 'hat zeit', 'keine eile', 'heute noch', 'noch heute abend',
     'in der', 'im', 'am', 'für den', 'für die', 'für', 'bitte', 'und', 'leuchtturm mitte', 'zum leuchtturm', 'im leuchtturm mitte', 'eins', 'eine person', 'hier ist oscar echo null', 'von oscar echo'],
@@ -165,7 +166,7 @@ export const CHAT = `ich du er sie es wir ihr mich dich sich uns mir dir ihm ihn
   zeit tag nacht woche jahr stunde minute uhr leben welt land stadt haus wohnung zimmer tür fenster tisch auto straße weg hund katze kind kinder mama papa oma opa freund name hand kopf wasser brot kaffee bier geld arbeit schule buch musik telefon spiel ding sache frage problem ende anfang wetter regen sonne schnee wind berg wald garten farbe rot blau grün schwarz weiß erste letzte nächste halb`.split(/\s+/);
 
 /** A word roughly as it sounds, so that spelling does not matter: Mooser, Mosa, Moser; Insulien, Insulin. An r behind a vowel and the e of a last syllable are hardly spoken in German. */
-export function sound(word) {
+export function sound(word: string) {
   return word.toLowerCase().replace(/[^a-zäöüß]/g, '')
     .replace(/ph|v|w/g, 'f').replace(/sch/g, 'S').replace(/c[hk]|q|c/g, 'k').replace(/tz|z/g, 's').replace(/ß/g, 's').replace(/ä/g, 'e').replace(/ö/g, 'e').replace(/ü|y/g, 'i').replace(/ie/g, 'i').replace(/ai|ei/g, 'A')
     .replace(/([aeiouA])h/g, '$1').replace(/er$/, 'a').replace(/([aeiouA])r(?=[^aeiouA]|$)/g, '$1').replace(/e(?=[lnm]$)/, '').replace(/dt/g, 't').replace(/d/g, 't').replace(/b/g, 'p').replace(/g/g, 'k').replace(/(.)\1+/g, '$1');
@@ -173,16 +174,16 @@ export function sound(word) {
 /** What a street ends with, and what is no name in front of it. */
 export const STREET = /^(.*?)-?(gasse|gassen|kasse|gase|straße|strasse|weg|platz|steig|steg)$/, EMPTY = new Set(['der', 'die', 'das', 'den', 'dem', 'in', 'einer', 'eine', 'diese', 'dieser', 'und']);
 /** Puts names together that the recogniser writes in other words. German needs none. */
-export const names = (words) => words, written = (phrase) => [phrase];
+export const names = <T>(words: T[]) => words, written = (phrase: string) => [phrase];
 /** ein und vierzig -> einundvierzig */
-export function compose(words, nums) {
-  for (let i = 0; i + 2 < words.length; i++) if (words[i + 1] === 'und' && nums[i + 2] >= 20 && nums[i + 2] % 10 === 0) { const one = ARTICLES[words[i]] ?? nums[i]; if (one > 0 && one < 10) { nums[i] = nums[i + 2] + one; nums[i + 1] = nums[i + 2] = undefined; words[i + 1] = words[i + 2] = '·'; } }
+export function compose(words: string[], nums: Nums) {
+  for (let i = 0; i + 2 < words.length; i++) if (words[i + 1] === 'und' && nums[i + 2]! >= 20 && nums[i + 2]! % 10 === 0) { const one = ARTICLES[words[i]] ?? nums[i]!; if (one > 0 && one < 10) { nums[i] = nums[i + 2]! + one; nums[i + 1] = nums[i + 2] = undefined; words[i + 1] = words[i + 2] = '·'; } }
 }
 /** Behind a number these say that it is no house number. */
 export const MEASURES = ['packung', 'packungen', 'packerl', 'schachtel', 'schachteln', 'flasche', 'flaschen', 'kanister', 'kühlboxen', 'decken', 'personen'];
-export const LETTER = /^(oe|[b-zäöü])$/, OWN_CALL = 'funkbrücke', CHANNEL = 'kanal', NUMBER_WORD = 'nummer', NUMBER_FIRST = false, HOW = 'wie', ONCE = 'einmal', MANY = /^(wieviele?|viele|anzahl)$/, SOON = [], TONIGHT = /\b(heute nacht|noch heute nacht)\b/, TODAY = /\b(heute noch|noch heute)\b/;
+export const LETTER = /^(oe|[b-zäöü])$/, OWN_CALL = 'funkbrücke', CHANNEL = 'kanal', NUMBER_WORD = 'nummer', NUMBER_FIRST = false, HOW = 'wie', ONCE = 'einmal', MANY = /^(wieviele?|viele|anzahl)$/, SOON: string[] = [], TONIGHT = /\b(heute nacht|noch heute nacht)\b/, TODAY = /\b(heute noch|noch heute)\b/;
 /** Numbers that count nothing: ages, times, prices. */
 export const NO_COUNT = { after: /^(jahre?|uhr|euro|grad|prozent|stunden?|minuten?|meter|kilometer|liter)$/, before: /^(um|halb|viertel)$/ };
 export const PRONOUN = () => false;
 /** For the list of words that Vosk expects: numbers, a street in parts, the radio alphabet. */
-export const SPOKEN = [...NUMBERS.keys()].filter((w) => !/^(fünnef|fuchz|fuffz|zwound)/.test(w)), saidStreet = (s) => [s.toLowerCase().replace(/(gasse|straße|weg|platz|steig|steg)$/, ' $1')], SPELL = SPELT.filter((w) => !/^(alfa|foxtrot|oskar|viktor|whisky)$/.test(w));
+export const SPOKEN = [...NUMBERS.keys()].filter((w) => !/^(fünnef|fuchz|fuffz|zwound)/.test(w)), saidStreet = (s: string) => [s.toLowerCase().replace(/(gasse|straße|weg|platz|steig|steg)$/, ' $1')], SPELL = SPELT.filter((w) => !/^(alfa|foxtrot|oskar|viktor|whisky)$/.test(w));

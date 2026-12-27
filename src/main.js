@@ -60,7 +60,7 @@ import { createLogbook } from './radio/logbook.ts';
 import { CALLS } from './radio/callsigns.ts';
 import { createUI } from './ui/ui.js';
 import { NAMES as STREETS } from './world/street-names.js';
-import { createSwitch } from './speech/switch.js';
+import { createSwitch } from './speech/switch.ts';
 
 const params = new URLSearchParams(location.search);
 const store = { // private mode or blocked storage must not break the game

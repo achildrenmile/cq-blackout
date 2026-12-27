@@ -1,6 +1,6 @@
 // What looks like a text for lang/check.mjs but is none, or is the same in every language.
 export const NO_TEXT_FILES = ['src/world/street-names.js', // the streets of Auenbruck keep their names
-  ...['words', 'words-en', 'understand', 'mic', 'files', 'vosk'].map((f) => `src/speech/${f}.js`)]; // words for recognising, each language has its own file
+  ...['words', 'words-en', 'understand', 'mic', 'files', 'vosk'].map((f) => `src/speech/${f}.ts`)]; // words for recognising, each language has its own file
 export const NO_TEXT = new Set([
   // the choice of the language itself
   'Deutsch', 'English', 'Sprache, Language', 'Sprache · Language', 'segment languages {0}',

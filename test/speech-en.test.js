@@ -1,10 +1,10 @@
-// "Speak yourself" in the English game: the same rules as in speech.test.js with the words of words-en.js.
+// "Speak yourself" in the English game: the same rules as in speech.test.js with the words of words-en.ts.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import '../lang/node.mjs';
-import { understanding } from '../src/speech/understand.js';
-import * as DE from '../src/speech/words.js';
-import * as WORDS from '../src/speech/words-en.js';
+import { understanding } from '../src/speech/understand.ts';
+import * as DE from '../src/speech/words.ts';
+import * as WORDS from '../src/speech/words-en.ts';
 
 const { REQUESTS } = await import('../src/story/day1-content.js?lang=en'), { tell, versions } = await import('../src/story/draw.js?lang=en');
 const { FAMILY, HEARD, PLACES, SAID, SEVERAL } = WORDS, { certain, grammar, numberOf, understand } = understanding(WORDS);

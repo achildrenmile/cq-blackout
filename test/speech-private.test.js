@@ -4,8 +4,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { createBus } from '../src/core/bus.ts';
 import { REQUESTS } from '../src/story/day1-content.js';
-import { createSpeech } from '../src/speech/speech.js';
-import { createSwitch } from '../src/speech/switch.js';
+import { createSpeech } from '../src/speech/speech.ts';
+import { createSwitch } from '../src/speech/switch.ts';
 
 const soon = () => new Promise((go) => setTimeout(go, 10)), dir = new URL('../src/speech/', import.meta.url), files = readdirSync(dir).filter((f) => /\.[jt]s$/.test(f)), name = (f) => f.replace(/\.[jt]s$/, ''), code = Object.fromEntries(files.map((f) => [name(f), readFileSync(new URL(f, dir), 'utf8').replace(/^\s*\/\/.*$/gm, '')]));
 test('only two places ask for something, and nothing is written down but the files', () => {

@@ -1,9 +1,11 @@
-// English words around the first messages of all twelve cases, with the same names as words.js. Only for recognising, nobody reads them.
+// English words around the first messages of all twelve cases, with the same names as words.ts. Only for recognising, nobody reads them.
 // The names stay German in the English game. The recogniser does not know them and writes English words that sound like them: HEARD brings these back.
+
+import type { Nums, Words } from './understand.ts';
 
 /** How people say the choices of the form: SAID[case][field][option]. When a message names several, the first one in the list counts. */
 const TEAM = ['radio team', 'radio crew', 'the team'], PEOPLE = ['people', 'guests', 'persons', 'folks'], GENERATOR = ['generator', 'generators'], BLANKETS = ['blankets', 'blanket'], POWER = ['power for the building', 'power', 'electricity'], MEDICINE = ['medicine', 'medicines', 'medication', 'tablets', 'pills', 'drugs'], HOME = ['lift home', 'ride home', 'drive home', 'transport home', 'transport'];
-export const SAID = {
+export const SAID: Words['SAID'] = {
   insulin: { who: { karl: ['father', 'dad', 'grandfather', 'grandad'] }, what: { insulin: ['insulin'], medikamente: MEDICINE, transport: HOME } },
   blankets: {
     who: { gaeste: [...PEOPLE, 'sleeping', 'staying the night', 'visitors'], team: TEAM, moser: ['moser family', 'family from the housing estate', 'family'] },
@@ -56,21 +58,21 @@ export const SAID = {
 };
 /** Cases with a family: its name, and which words beside it say who of them is meant. The name alone can be any of them. */
 const SIR = ['herr', 'her', 'mister', 'mr'], MADAM = ['frau', 'missus', 'mrs', 'misses', 'miss'], FAMILY_WORDS = ['family'];
-export const FAMILY = {
+export const FAMILY: Words['FAMILY'] = {
   insulin: { name: 'moser', first: 'karl', ids: { karl: ['karl', ...SIR, 'father', 'dad'], familie: FAMILY_WORDS, moser: [...MADAM, 'daughter'] } },
   oxygen: { name: 'wallner', first: 'traudl', ids: { traudl: ['traudl', ...MADAM, 'wife'], wallner: SIR, familie: FAMILY_WORDS } },
   missing: { name: 'kern', first: 'hermine', ids: { hermine: ['hermine', 'mother', 'mum', 'grandmother'], tochter: ['daughter'], familie: FAMILY_WORDS } },
   birth: { name: 'berger', first: 'lena', ids: { lena: ['lena', ...MADAM, 'daughter'], berger: [...SIR, 'father', 'grandfather'], familie: FAMILY_WORDS } },
 };
 /** Places without a number, by the label of the English form. */
-export const PLACES = {
+export const PLACES: Words['PLACES'] = {
   'Leuchtturm Mitte': ['leuchtturm mitte', 'leuchtturm'], 'Föhrenkogel': ['föhrenkogel'], 'Lindenhof care home': ['lindenhof', 'care home', 'nursing home'], 'Pharmacy on Stadtplatz': ['pharmacy', 'chemist', 'stadtplatz'], 'Hospital': ['hospital'], 'Sonnwendhof': ['sonnwendhof'],
 };
 const HILL = ['first', 'second', 'third', 'fourth', 'fifth'], NTH = Object.fromEntries(HILL.map((w, i) => [w, i + 1])), UPPER = { upper: 'Upper', lower: 'Lower', top: 'Upper', bottom: 'Lower' };
 /** Places of which there are several, and the word that says which. label(which) is written like the option of the form; without that word it is no address. */
-export const SEVERAL = [
+export const SEVERAL: Words['SEVERAL'] = [
   { like: /Staircase \d/, heads: ['staircase', 'staircases', 'stairway', 'stairs', 'stairwell', 'stair'], which: NTH, number: 'always', label: (n) => `Sonnwendhof, Staircase ${n}` },
-  { like: /bend$/, heads: ['bend', 'bends', 'curve', 'hairpin'], which: NTH, number: true, label: (n) => (HILL[n - 1] ? `Kogelstraße, after the ${HILL[n - 1]} bend` : null) },
+  { like: /bend$/, heads: ['bend', 'bends', 'curve', 'hairpin'], which: NTH, number: true, label: (n) => (HILL[+n - 1] ? `Kogelstraße, after the ${HILL[+n - 1]} bend` : null) },
   { like: /Kogelhof/, heads: ['kogelhof', 'farm'], which: UPPER, label: (w) => `${w} Kogelhof` },
 ];
 export const URGENT = ['urgent', 'urgently', 'hurry', 'quick', 'quickly', 'fast', 'immediately', 'emergency'];
@@ -83,34 +85,34 @@ export const UNITS = ['pack', 'packs', 'packet', 'packets', 'package', 'box', 'b
 /** Behind a number these say that it is no house number. */
 export const MEASURES = ['pack', 'packs', 'packet', 'packets', 'box', 'boxes', 'bottle', 'bottles', 'cylinders', 'can', 'cans', 'canisters', 'cool', 'blankets', 'people', 'person', 'persons'];
 /** "a" is a number only in front of these. */
-export const ONE_OF = { insulin: ['pack', 'packet', 'box', 'package', 'dose'], missing: ['person', 'woman', 'lady'], oxygen: ['bottle', 'cylinder'], carehome: ['can', 'canister'], medicine: ['box'], blankets: ['blanket'], lift: ['person', 'resident', 'man', 'woman'], bus: ['person', 'passenger'], farm: ['generator'], birth: ['person', 'woman'], interpreter: ['person'], cellar: ['person', 'resident'] };
-export const ARTICLES = { a: 1, an: 1 };
+export const ONE_OF: Words['ONE_OF'] = { insulin: ['pack', 'packet', 'box', 'package', 'dose'], missing: ['person', 'woman', 'lady'], oxygen: ['bottle', 'cylinder'], carehome: ['can', 'canister'], medicine: ['box'], blankets: ['blanket'], lift: ['person', 'resident', 'man', 'woman'], bus: ['person', 'passenger'], farm: ['generator'], birth: ['person', 'woman'], interpreter: ['person'], cellar: ['person', 'resident'] };
+export const ARTICLES: Words['ARTICLES'] = { a: 1, an: 1 };
 /** Letters spelt on the radio. A number among them belongs to a callsign and answers nothing. */
 export const SPELT = ['alfa', 'alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot', 'golf', 'hotel', 'india', 'juliet', 'juliett', 'kilo', 'lima', 'mike', 'november', 'oscar', 'papa', 'quebec', 'romeo', 'sierra', 'tango', 'uniform', 'victor', 'whiskey', 'whisky', 'yankee', 'zulu', 'stroke', 'portable', 'callsign'];
 
 const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'], TENS = ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
-export const NUMBERS = new Map([...ONES.map((w, i) => [w, i]), ...TENS.map((w, i) => [w, 20 + 10 * i]), ['niner', 9], ['fourty', 40]]);
+export const NUMBERS = new Map<string, number>([...ONES.map((w, i): [string, number] => [w, i]), ...TENS.map((w, i): [string, number] => [w, 20 + 10 * i]), ['niner', 9], ['fourty', 40]]);
 /** 0 to 99 as they are said, for the list of words that Vosk expects. */
 export const SPOKEN = [...ONES, ...TENS.flatMap((t) => [t, ...ONES.slice(1, 10).map((o) => `${t} ${o}`)])];
 const TWO = ['packs', 'packets', 'boxes', 'bottles', 'cylinders', 'cans', 'canisters', 'generators'];
 /** forty one -> 41, and "to" where only "two" can be meant: staircase to, to bottles */
-export function compose(words, nums) {
+export function compose(words: string[], nums: Nums) {
   words.forEach((w, i) => { if (w === 'to' && (TWO.includes(words[i + 1]) || ['staircase', 'number', 'many'].includes(words[i - 1]))) nums[i] = 2; });
-  for (let i = 0; i + 1 < words.length; i++) if (nums[i] >= 20 && nums[i] % 10 === 0 && nums[i + 1] > 0 && nums[i + 1] < 10 && !/^\d/.test(words[i])) { nums[i] += nums[i + 1]; nums[i + 1] = undefined; words[i + 1] = '·'; }
+  for (let i = 0; i + 1 < words.length; i++) if (nums[i]! >= 20 && nums[i]! % 10 === 0 && nums[i + 1]! > 0 && nums[i + 1]! < 10 && !/^\d/.test(words[i])) { nums[i]! += nums[i + 1]!; nums[i + 1] = undefined; words[i + 1] = '·'; }
 }
 
 /** What the recogniser writes for the German names: { name: [words that sound like it] }. Never two that sound the same (carl, karl), or it is only half sure of each. Found with invented voices, see docs/architecture.md. */
-export const HEARD = {
+export const HEARD: Record<string, string[]> = {
   nebelgasse: ['noble gas', 'nebula gas', 'nibble gas', 'neville gas', 'nebo gas'], ahornweg: ['a horn vague', 'a horn wig', 'a horn weg'], birkenweg: ['birch vague', 'birkin wig', 'birkin vague', 'birkin weg', 'burke weg'], lindengasse: ['linden gas'], kogelstraße: ['vogel strasse', 'cocoa strasse'],
   leuchtturm: ['lighthouse', 'load term', 'lloyds term', 'look term', 'like term', 'loiter'], mitte: ['mitte', 'mitty'], föhrenkogel: ['fur vogel', 'fern vogel', 'fern cocoa', 'fur cocoa'], sonnwendhof: ['son wend hof', 'sun wend hof', 'sun went half', 'sun went off'], kogelhof: ['vogel hof', 'cocoa hof'], lindenhof: ['linden hof', 'linden half'], stadtplatz: ['stat platz', 'state platz'],
   karl: ['carl'], traudl: ['trowel', 'trotta'], hermine: ['hermione', 'her mean'], petek: ['pet tech', 'patek'],
 };
-const BACK = Object.entries(HEARD).flatMap(([name, list]) => list.map((s) => [s.split(' '), name])).sort((a, b) => b[0].length - a[0].length);
+const BACK = Object.entries(HEARD).flatMap(([name, list]) => list.map((s): [string[], string] => [s.split(' '), name])).sort((a, b) => b[0].length - a[0].length);
 /** Puts the names back together. of: the word of an entry, join: what the entries of a name become. */
-export function names(words, of = (w) => w, join = (_, name) => name) { const out = []; for (let i = 0; i < words.length;) { const hit = BACK.find(([s]) => s.every((w, k) => i + k < words.length && of(words[i + k]) === w)); out.push(hit ? join(words.slice(i, i + hit[0].length), hit[1]) : words[i]); i += hit ? hit[0].length : 1; } return out; }
+export function names<T>(words: T[], of: (w: T) => string = (w) => w as string, join: (part: T[], name: string) => T = (_, name) => name as T) { const out: T[] = []; for (let i = 0; i < words.length;) { const hit = BACK.find(([s]) => s.every((w, k) => i + k < words.length && of(words[i + k]) === w)); out.push(hit ? join(words.slice(i, i + hit[0].length), hit[1]) : words[i]); i += hit ? hit[0].length : 1; } return out; }
 
 /** A word roughly as it sounds, so that spelling does not matter. */
-export function sound(word) {
+export function sound(word: string) {
   return word.toLowerCase().replace(/[^a-zäöüß]/g, '').replace(/ph/g, 'f').replace(/c[hk]|q|c/g, 'k').replace(/wh/g, 'w').replace(/x/g, 'ks').replace(/z|ß/g, 's').replace(/ö/g, 'o').replace(/ä/g, 'e').replace(/ü/g, 'u').replace(/y/g, 'i').replace(/(.)\1+/g, '$1').replace(/e$/, '');
 }
 export const STREET = /^(.*?)-?(gasse|straße|strasse|weg|platz)$/, EMPTY = new Set(['the', 'in', 'at', 'on', 'of', 'to', 'and', 'this', 'that']);
@@ -118,10 +120,10 @@ export const LETTER = /^(oe|[b-hj-z])$/, OWN_CALL = 'radiobridge', CHANNEL = 'ch
 /** Numbers that count nothing: ages, times, prices. */
 export const NO_COUNT = { after: /^(years?|oclock|euros?|pounds?|dollars?|degrees|percent|hours?|minutes?|meters?|metres?|kilometers?|kilometres?|miles?|liters?|litres?)$/, before: /^(past|half|quarter|since|until|till)$/ };
 /** "one" that counts nothing: the other one, this one, no one. */
-export const PRONOUN = (words, i) => words[i] === 'one' && (['the', 'other', 'this', 'that', 'no', 'any', 'which', 'another', 'every', 'each', 'some', 'last', 'next', 'new'].includes(words[i - 1]) || ['of', 'more', 'day', 'moment', 'second', 'minute'].includes(words[i + 1]));
+export const PRONOUN = (words: string[], i: number) => words[i] === 'one' && (['the', 'other', 'this', 'that', 'no', 'any', 'which', 'another', 'every', 'each', 'some', 'last', 'next', 'new'].includes(words[i - 1]) || ['of', 'more', 'day', 'moment', 'second', 'minute'].includes(words[i + 1]));
 /** The names as the recogniser writes them, for its list of words. */
-export const written = (phrase) => phrase.split(' ').reduce((all, w) => all.flatMap((a) => (HEARD[w] ?? [w]).map((x) => [...a, x])), [[]]).map((a) => a.join(' '));
-export const saidStreet = (s) => (HEARD[s.toLowerCase()] ? written(s.toLowerCase()) : []), SPELL = SPELT.filter((w) => !/^(alfa|juliett|whisky|callsign)$/.test(w));
+export const written = (phrase: string) => phrase.split(' ').reduce((all, w) => all.flatMap((a) => (HEARD[w] ?? [w]).map((x) => [...a, x])), [[]] as string[][]).map((a) => a.join(' '));
+export const saidStreet = (s: string) => (HEARD[s.toLowerCase()] ? written(s.toLowerCase()) : []), SPELL = SPELT.filter((w) => !/^(alfa|juliett|whisky|callsign)$/.test(w));
 
 const PLAIN = {
   all: ['dispatch this is radio bridge seven', 'this is radio bridge seven', 'radio bridge seven here', 'dispatch', 'over', 'over and out', 'message', 'who', 'what', 'where', 'how many', 'how urgent', 'address', 'number', 'the address is', 'his name is', 'her name is',

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { openMic } from '../src/speech/mic.js';
+import { openMic } from '../src/speech/mic.ts';
 
 // An iPhone in short: no microphone as long as the page is set to play only.
 function phone({ refuse = false } = {}) {

@@ -4,7 +4,7 @@ import test from 'node:test';
 import { createBus } from '../src/core/bus.ts';
 import { createDay1 } from '../src/story/day1.js';
 import { REQUESTS } from '../src/story/day1-content.js';
-import { createSpeech } from '../src/speech/speech.js';
+import { createSpeech } from '../src/speech/speech.ts';
 import { NAMES } from '../src/world/street-names.js';
 
 const soon = () => new Promise((go) => setTimeout(go, 5));
@@ -104,7 +104,7 @@ test('from the key to the readback, and a recogniser that dies on the way', asyn
   const warn = console.warn; console.warn = () => {}; e.bus.emit('speech:key', { on: true }); await soon(); e.bus.emit('speech:key', { on: false }); await soon(); console.warn = warn; assert.equal(k.radio.busy, false); assert.ok(!k.radio.speak); assert.match(e.last.text, /antwortet nicht/);
 });
 
-/** The beginning, with speech.js behind it. */
+/** The beginning, with speech.ts behind it. */
 async function hello(o, api) {
   const d = desk(o); let asked = 0; d.bus.on('radio:state', (r) => { d.radio = r; }); d.bus.emit('speech:want', { what: 'on' }); await soon(); d.bus.emit('speech:want', { what: 'load' }); await soon();
   d.day = createDay1({ bus: d.bus, speaks: (id) => d.speech.speaks(id), playerPos: () => ({ x: 0, z: 0 }), places: [{ id: 'leuchtturm', x: 0, z: 0 }], route: () => ({ ok: false, path: [], weakest: { quality: 0 } }), ...api }); d.day.start();
