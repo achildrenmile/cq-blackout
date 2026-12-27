@@ -1,5 +1,5 @@
 // Mulberry32: small seeded generator so a round can be replayed.
-export function createRng(seed = 1) {
+export function createRng(seed = 1): () => number {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) | 0;

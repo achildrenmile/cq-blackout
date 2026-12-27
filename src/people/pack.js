@@ -1,4 +1,4 @@
-import { gunzip } from '../core/gunzip.js';
+import { gunzip } from '../core/gunzip.ts';
 // Reader for the gzip containers written by tools/build-models.mjs.
 export async function unpack(res) {
   if (!res.ok) throw new Error(`model ${res.url}: ${res.status}`);

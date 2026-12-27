@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { air } from '../core/weather.js';
 import { climate } from '../core/climate.js';
-import { createRng } from '../core/rng.js';
+import { createRng } from '../core/rng.ts';
 import { lookTexture } from './look-materials.js';
 // Broadleaf trees, bark, the texture of all foliage, and the soft change between near and far versions.
 const FLAKE = 'fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))))';

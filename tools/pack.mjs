@@ -1,7 +1,7 @@
 // Makes the .bin files of a build smaller: pack(name, bytes) -> bytes. Used by vite.config.js; public/data stays as it is.
 // Coordinates look like noise to gzip, steps between neighbours do not: city.bin 1.44 MB -> 0.73 MB (gzip alone 1.11 MB).
 import zlib from 'node:zlib';
-import { unpackBin } from '../src/core/unpack.js';
+import { unpackBin } from '../src/core/unpack.ts';
 const KIND = { 'city.bin': 1, 'terrain.bin': 2, 'far.bin': 2, 'interior.bin': 3 };
 const fold = (v) => { v = (v << 16) >> 16; return ((v << 1) ^ (v >> 15)) & 0xffff; };
 const words = (list) => { const n = list.length, b = Buffer.alloc(n * 2); list.forEach((v, i) => { const k = fold(v); b[i] = k & 255; b[n + i] = k >> 8; }); return b; };

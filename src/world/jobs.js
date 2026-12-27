@@ -1,6 +1,6 @@
 import { climate } from '../core/climate.js';
-import { gunzip } from '../core/gunzip.js';
-import { packed, unpackBin } from '../core/unpack.js';
+import { gunzip } from '../core/gunzip.ts';
+import { packed, unpackBin } from '../core/unpack.ts';
 import { parseCity } from './city-data.js';
 import { createMesher } from './city-mesh.js';
 import { SHAPES, build } from './car-shapes.js';

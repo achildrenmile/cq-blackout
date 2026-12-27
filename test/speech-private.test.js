@@ -2,18 +2,18 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
-import { createBus } from '../src/core/bus.js';
+import { createBus } from '../src/core/bus.ts';
 import { REQUESTS } from '../src/story/day1-content.js';
 import { createSpeech } from '../src/speech/speech.js';
 import { createSwitch } from '../src/speech/switch.js';
 
-const soon = () => new Promise((go) => setTimeout(go, 10)), dir = new URL('../src/speech/', import.meta.url), files = readdirSync(dir).filter((f) => f.endsWith('.js')), code = Object.fromEntries(files.map((f) => [f, readFileSync(new URL(f, dir), 'utf8').replace(/^\s*\/\/.*$/gm, '')]));
+const soon = () => new Promise((go) => setTimeout(go, 10)), dir = new URL('../src/speech/', import.meta.url), files = readdirSync(dir).filter((f) => /\.[jt]s$/.test(f)), name = (f) => f.replace(/\.[jt]s$/, ''), code = Object.fromEntries(files.map((f) => [name(f), readFileSync(new URL(f, dir), 'utf8').replace(/^\s*\/\/.*$/gm, '')]));
 test('only two places ask for something, and nothing is written down but the files', () => {
   for (const [f, text] of Object.entries(code)) {
     assert.doesNotMatch(text, /console\.|localStorage|sessionStorage|sendBeacon|WebSocket|XMLHttpRequest|RTCPeer|MediaRecorder|document\.cookie|history\.|location\.(?!href)|SpkModel|SpeechRecognition/, f);
-    assert.equal(/fetch\(/.test(text), ['files.js', 'switch.js'].includes(f), `${f} asks for something`); assert.equal(/\bcaches\b|indexedDB/.test(text), ['files.js', 'switch.js'].includes(f), `${f} keeps something`);
+    assert.equal(/fetch\(/.test(text), ['files', 'switch'].includes(f), `${f} asks for something`); assert.equal(/\bcaches\b|indexedDB/.test(text), ['files', 'switch'].includes(f), `${f} keeps something`);
   }
-  assert.doesNotMatch(code['files.js'] + code['switch.js'], /method|body:/, 'only asks, never sends');
+  assert.doesNotMatch(code.files + code.switch, /method|body:/, 'only asks, never sends');
 });
 /** The whole way with a fake microphone. SECRET is only in what was said, not in an answer. */
 const SECRET = 'geheimwort';

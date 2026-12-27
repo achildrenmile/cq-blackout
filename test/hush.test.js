@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createRadioSound } from '../src/audio/radio-sound.js';
-import { createBus } from '../src/core/bus.js';
+import { createBus } from '../src/core/bus.ts';
 test('silent from the key to its end, also when the recogniser fails on the way', () => {
   const bus = createBus(), log = []; createRadioSound(bus, new Proxy({}, { get: (_, k) => (v) => { if (k === 'hush') log.push(v); } }));
   bus.emit('speech:on', { on: true }); bus.emit('speech:on', { on: false }); assert.deepEqual(log, [true, false]);

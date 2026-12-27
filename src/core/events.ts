@@ -1,0 +1,201 @@
+// Everything that goes over the bus between game and interface: the name of the event and what it carries. Only types, nothing of this is left in the built game.
+// Written down from what the code sends and reads. Whoever adds an event or a field puts it here first. What the events are for: docs/architecture.md.
+import type { ModeId } from '../radio/propagation.ts';
+
+/** An event that only says that something has happened. It is sent with {}. */
+type Nothing = Record<string, never>;
+type Point = { x: number; z: number };
+/** A place and where somebody looks there. */
+type Stand = Point & { yaw?: number };
+type On = { on: boolean };
+/** Sent again from a save: the world shows it at once, without the scene. */
+type Restored = { restored?: boolean };
+type Choice = { id: string; label: string };
+
+export type Season = 'winter' | 'spring' | 'summer' | 'autumn';
+export type WeatherId = 'clear' | 'cloudy' | 'wet' | 'storm' | 'heavy' | 'fog';
+export type OperatorId = 'free' | 'ham';
+export type StoryState = 'intro' | 'request' | 'compose' | 'send1' | 'advice' | 'climb' | 'place' | 'return' | 'send2' | 'dispatch' | 'arrival' | 'done';
+/** The five answers of the form. */
+export type FieldId = 'who' | 'what' | 'where' | 'count' | 'urgency';
+/** Steps of putting up the node by hand, WORK in story/suspense.js. */
+export type BuildStep = 'stand' | 'mast' | 'on' | 'link' | 'gust' | 'hush';
+export type Vehicle = 'ambulance' | 'car' | 'fire';
+/** One full battery while the light is out: for the radio desk or for the lamp. */
+export type BatteryUse = 'radio' | 'lamp';
+/** What a contact at the radio desk sends, played by audio.signal(). */
+export type Signal = 'voice' | 'data' | 'cw' | 'js8' | 'rtty' | 'aprs' | 'sstv';
+/** [Hz, seconds] */
+export type Tone = [number, number];
+/** A case as story/draw.js tells it. Its fields belong to the story, they get their types with src/story. */
+export type StoryCase = { arrives: { how: string; figure?: object } & Record<string, unknown>; yard?: Record<string, string> } & Record<string, unknown>;
+
+export type Settings = {
+  quality: string; season: Season; weather: string /* a WeatherId or 'live' */; operator: OperatorId;
+  volume: number; musicVolume: number /* percent */; minimap: boolean; hints: boolean; speak: boolean;
+};
+
+/** A sentence without a window, story/asides.js says what each field does. */
+export type AsideLine = {
+  text: string; speaker?: string; states?: StoryState[]; when?: () => boolean;
+  keep?: boolean; now?: boolean; quiet?: boolean; calm?: boolean;
+  voice?: string /* who speaks, for the recording */;
+  signal?: boolean | string /* true: Gerti, or the id of a caller */; noise?: number;
+  full?: string; q?: number; cut?: boolean; tone?: 'message';
+};
+
+export type Dialog = { speaker: string; role?: string; silent?: boolean; lines: string[]; choices: Choice[] };
+
+/** What stands on the sheet: the id of an option, or a number, as text from the form and as a number from the story. A field that was never filled in is missing. */
+export type FormValues = Partial<Record<FieldId, string | number>>;
+export type FormField = { id: FieldId; label: string; hint?: string; type: 'choice' | 'number' | 'text'; min?: number; max?: number; options?: (Choice & { why?: string })[] };
+export type Form = { requestId: string; title: string; facts: string[]; empty?: string; values: FormValues; fields: FormField[]; question?: string; problems?: FieldId[] };
+
+/** What was understood of one answer: an answer of the form, or something else in words. vague: only the family name. */
+export type Heard = { id?: string | number | null; label?: string; vague?: boolean };
+
+export type RadioState = {
+  mode: ModeId; modes: ModeId[];
+  phase: 'idle' | 'call' | 'message' | 'readback' | 'question';
+  busy: boolean; listening: boolean; speaking: boolean; relay: boolean;
+  quality: number; battery: number; text: string;
+  /** Who is heard on the device in the hand. */
+  ears: { name: string; quality: number }[];
+  /** reply: Gerti waits for an answer. callable: the key calls without a message. callFirst: a message is ready. needed: the panel is of use now. */
+  reply: boolean; callable: boolean; callFirst: boolean; needed: boolean;
+  current: string | null;
+  readback: { id: FieldId; label: string; sent: string; heard: string; hint: boolean }[] | null;
+  messages: { id: string; title: string; urgent: boolean; status: 'ready' | 'sent' }[];
+  /** The player may say it himself. free: any words will do. crib: the sheet to read from. */
+  speak?: boolean; free?: boolean;
+  crib?: { id: FieldId; label: string; text: string; open: boolean; got: boolean }[];
+};
+
+export type RadioContact = {
+  time: string; place?: string; name: string; mode: ModeId;
+  /** id: the message, only for the dispatch centre. who: the dialog somebody spoke in. was: his name in the log so far. */
+  id?: string; relay?: boolean; who?: string; was?: string;
+};
+
+/** The bars while the player looks for a place or a voice. */
+export type Seek = { title: string; quality: number; text: string } & ({ kind: 'node' } | { kind: 'voice'; from: string; said: string });
+/** Progress at the action key. */
+export type Work = { text: string; k: number; held: boolean; urgent: boolean };
+
+export type Summary = {
+  title: string; closing: string; learned: string[]; decisions: string[]; lines: string[];
+  cases: string[]; vary: Record<string, number>; time: string; operator: OperatorId;
+  stats: { delivered: number; helped: number; freed: number; questions: number; corrections: number; missed: number; returned: number; noPath: number; contacts: number; modes: string[] };
+};
+
+/** What the radio desk shows. says: every sentence of the station, loop: what it says until it is found. */
+export type Desk = { kind: 'receiver'; band: string; says: string[]; loop: string[] } | { kind: 'screen'; mode: string } | { kind: null; mode?: null };
+
+/** What a station sends from `at` on, for the waterfall. Times in ms of performance.now(), seconds inside a part. */
+export type Trace = {
+  id: string; hop: number; at: number; loop: boolean; seconds: number; until?: number;
+  parts: { at: number; seconds: number; text?: string; rows?: Uint8Array; foreign?: boolean }[];
+};
+
+/** A row of the radio log, see radio/logbook.js. */
+export type LogbookRow = {
+  time: string; kind: 'call' | 'talk' | 'desk'; mode: string | null; name: string | null; id: string | null; m: number | null; q: number | null; via: string | null;
+  line: [number, number][] | null; who?: string | null; report?: string | null;
+};
+
+export type Events = {
+  // Interface -> game
+  'ui:awake': Nothing;
+  'ui:start': { continue: boolean };
+  'ui:restart': Nothing;
+  'ui:pause': On;
+  'ui:skip': Nothing;
+  'settings': Settings;
+  'input:move': { x: number; y: number };
+  'input:look': { dx: number; dy: number };
+  'input:turn': { time: number };
+  'input:run': On;
+  'input:action': void;
+  'input:release': void;
+  'travel:skip': Nothing;
+  'dialog:choice': { id: string };
+  'dialog:line': { text: string; next: string[]; silent: boolean; role?: string };
+  'form:submit': { requestId: string; values: FormValues };
+  'radio:mode': { mode: ModeId };
+  'radio:send': { messageId: string | null };
+  'radio:call': Nothing;
+  'radio:ptt': On;
+  'radio:readback': { ok: boolean };
+  'radio:denied': Nothing;
+
+  // Story -> interface and world
+  'objective': { text: string; target?: Stand & { id?: string; label: string } };
+  'dialog': Dialog;
+  'dialog:close': Nothing;
+  'dialog:heard': { text: string };
+  'form:open': Form;
+  'radio:state': RadioState;
+  'radio:contact': RadioContact;
+  'log:add': { time: string; from: string; to: string; text: string; status: string } | null;
+  'log:reset': Nothing;
+  'logbook': { rows: LogbookRow[] };
+  'contact': { id: string };
+  'clock': { text: string };
+  'toast': { text: string; wait?: boolean; when?: () => boolean };
+  'aside:say': { lines: AsideLine[] };
+  'aside': { text: null } | { text: string; speaker?: string; signal: boolean; tone?: 'message' };
+  'aside:signal': { quality: number };
+  'seek': Seek | null;
+  'work': Work | null;
+  'story:cast': { cases: string[]; vary: Record<string, number>; first: StoryCase; restored: boolean };
+  'mesh:retry': Nothing;
+  'help:dispatched': { requestId: string; vehicle?: Vehicle } & Restored;
+  'help:arrived': { requestId: string } & Restored;
+  'siren': Nothing;
+  'closing:start': { time: string; cases: string[]; vary: Record<string, number>; power?: BatteryUse | null };
+  'closing:done': Nothing;
+  'end': { summary: Summary };
+
+  // The node, the light, the weather
+  'node:taken': Nothing;
+  'node:packed': Nothing;
+  'node:raise': { at: Stand | null } & Restored;
+  'node:build': { step: BuildStep; k: number; held: boolean };
+  'node:step': { step: BuildStep };
+  'node:placed': Stand & Restored;
+  'light:out': { restored: boolean };
+  'light:on': Nothing;
+  'light:battery': { what: BatteryUse; restored: boolean };
+  'wind': { rising: boolean };
+  'weather': { from: WeatherId; to: WeatherId; label: string };
+  'weather:thunder': { delay: number };
+  'temperature': { text: string; label: string };
+  'incident': { id: string };
+
+  // World -> story and interface
+  'player:step': Nothing;
+  'player:near': { id: string | null };
+  'player:interact': { id: string };
+  'prompt': { text: string | null; id: string | null };
+  'door:knock': Point & { says?: string };
+
+  // The radio desk
+  'desk': Desk;
+  'desk:sent': { text: string };
+  'desk:sound': { signal: Signal; tones?: Tone[] };
+  'station:signal': { signal: Signal; morse?: string; screen?: string; image?: string; veiled?: boolean };
+  'receiver:dial': { hz: number };
+  'receiver:clear': Nothing;
+  'receiver:tx': On;
+  'receiver:trace': Trace;
+
+  // Speaking oneself
+  'speech:want': { what: 'on' | 'load' | 'off' | 'delete' };
+  'speech:key': On & { short?: boolean };
+  'speech:on': On;
+  'speech:live': Nothing;
+  'speech:heard': { heard: Record<FieldId, Heard | null> | null; short?: boolean };
+  'speech:state': { state: 'off' | 'asked' | 'loading' | 'ready' | 'failed'; text: string; keep?: boolean; quiet?: boolean };
+  'speech:files': { have: boolean };
+};
+export type EventName = keyof Events;

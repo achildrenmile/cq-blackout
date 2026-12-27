@@ -1,8 +1,8 @@
 // Opens the .bin files that tools/pack.mjs has made smaller for the way through the net. Gives back the very same bytes.
 // Pure, so the build and the tests can check it. File: 'CQPK', kind, three spare bytes, size of the original, then streams,
 // each with its length in front. 16-bit numbers are stored as the step from the one before, low bytes first, then high bytes.
-export const packed = (buf) => buf.byteLength > 12 && new DataView(buf).getUint32(0) === 0x4351504b;
-export function unpackBin(buf) {
+export const packed = (buf: ArrayBuffer) => buf.byteLength > 12 && new DataView(buf).getUint32(0) === 0x4351504b;
+export function unpackBin(buf: ArrayBuffer): ArrayBuffer {
   const v = new DataView(buf), bytes = new Uint8Array(buf), out = new Uint8Array(v.getUint32(8, true)), w = new DataView(out.buffer); let at = 12;
   const next = () => { const n = v.getUint32(at, true), s = bytes.subarray(at + 4, at + 4 + n); at += 4 + n; return s; };
   const words = () => { const s = next(), n = s.length / 2; let i = 0; return () => { const k = s[i] | s[n + i++] << 8; return (k >> 1) ^ -(k & 1); }; }, singles = () => { const s = next(); let i = 0; return () => s[i++]; };

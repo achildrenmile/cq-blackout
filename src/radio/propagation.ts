@@ -21,13 +21,24 @@ const INDOOR_LOSS = 15; // dB when the antenna itself is inside a building. UNSU
 const MAX_CLUTTER = 100; // m; rays higher above ground than this never ask for buildings
 
 const NOISE_DENSITY = -174; // dBm/Hz at 290 K
-const LORA_SNR_LIMIT = { 7: -7.5, 8: -10, 9: -12.5, 10: -15, 11: -17.5, 12: -20 }; // Semtech SX126x data
+const LORA_SNR_LIMIT: Record<number, number> = { 7: -7.5, 8: -10, 9: -12.5, 10: -15, 11: -17.5, 12: -20 }; // Semtech SX126x data
 
-export function loraSensitivity(bandwidthHz, spreadingFactor, noiseFigure = 6) {
+export function loraSensitivity(bandwidthHz: number, spreadingFactor: number, noiseFigure = 6) {
   return NOISE_DENSITY + 10 * Math.log10(bandwidthHz) + noiseFigure + LORA_SNR_LIMIT[spreadingFactor];
 }
 
-export const MODES = {
+export type ModeId = 'pmr' | 'mesh' | 'cb' | 'vhf' | 'uhf';
+export type Mode = { id: string; freqMHz: number; eirp: number; rxGain: number; sensitivity: number; qualityRange: [number, number]; relay: boolean };
+/** An antenna, h metres above the ground. */
+export type Antenna = { x: number; z: number; h: number };
+export type Surroundings = { groundAt: (x: number, z: number) => number; clutterAt?: (x: number, z: number) => number };
+type Obstacle = 'terrain' | 'building';
+export type Link = {
+  distance: number; rssi: number; margin: number; quality: number; los: boolean; fresnel: number;
+  worst: { x: number; z: number; excess: number } | null; ok: boolean; blockedBy: Obstacle | null; excessLoss: number;
+};
+
+export const MODES: Record<ModeId, Mode> = {
   pmr: {
     id: 'pmr',
     freqMHz: 446,
@@ -76,24 +87,24 @@ export const MODES = {
 };
 
 /** Free-space loss in dB, distance in metres. */
-export function freeSpaceLoss(distance, freqMHz) {
+export function freeSpaceLoss(distance: number, freqMHz: number) {
   return 20 * Math.log10((4 * Math.PI * Math.max(distance, 1) * freqMHz * 1e6) / C);
 }
 
 /** Knife-edge loss in dB, ITU-R P.526. */
-export function knifeEdgeLoss(v) {
+export function knifeEdgeLoss(v: number) {
   if (v <= -0.78) return 0;
   const u = v - 0.1;
   return Math.max(0, 6.9 + 20 * Math.log10(Math.sqrt(u * u + 1) + u));
 }
 
-const clamp01 = (n) => Math.min(1, Math.max(0, n));
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 // Scratch profile, reused so that a link allocates almost nothing.
 let profile = new Float64Array(MAX_SAMPLES + 1);
 
 // Edge with the largest v strictly between samples i0 and i1, seen from heights y0 and y1.
-function worstEdge(i0, y0, i1, y1, step, lambda) {
+function worstEdge(i0: number, y0: number, i1: number, y1: number, step: number, lambda: number) {
   const span = i1 - i0;
   let best = -1;
   let bestV = -Infinity;
@@ -118,7 +129,7 @@ function worstEdge(i0, y0, i1, y1, step, lambda) {
  * worst.excess: metres the critical point rises above the line of sight, negative if below it.
  * los: the line clears terrain and buildings. blockedBy: 'terrain' | 'building' | null.
  */
-export function link(a, b, env, opts = {}) {
+export function link(a: Antenna, b: Antenna, env: Surroundings, opts: { mode?: ModeId | Mode; step?: number; maxSamples?: number } = {}): Link {
   const mode = typeof opts.mode === 'object' ? opts.mode : MODES[opts.mode ?? 'pmr'];
   if (!mode) throw new Error(`Unknown radio mode: ${opts.mode}`);
   // Fixed direction, so that both directions give the identical result.
@@ -138,16 +149,16 @@ export function link(a, b, env, opts = {}) {
 
   let excessLoss = 0;
   let worstV = -Infinity;
-  let worst = null;
+  let worst: Link['worst'] = null;
   let fresnel = 1;
-  let blockedBy = null;
+  let blockedBy: Obstacle | null = null;
 
   if (flat >= 1) {
     const bulge = 1 / (2 * K * EARTH_RADIUS);
     const invFlat = 1 / flat;
 
     // Records one point of the path. Returns its diffraction parameter v.
-    const check = (d, top, kind) => {
+    const check = (d: number, top: number, kind: Obstacle) => {
       const rest = flat - d;
       const excess = top - (ya + (yb - ya) * d * invFlat);
       const s = Math.sqrt((lambda * d * rest) * invFlat); // first Fresnel radius
@@ -205,7 +216,7 @@ export function link(a, b, env, opts = {}) {
       if (roofV > terrainV) {
         clutter += Math.min(MID_CLUTTER_CAP, knifeEdgeLoss(roofV) - knifeEdgeLoss(terrainV));
       }
-      const endLoss = (end, sign) => {
+      const endLoss = (end: Antenna, sign: 1 | -1) => {
         if (clutterAt(end.x, end.z) > end.h) {
           fresnel = 0;
           blockedBy ??= 'building';
