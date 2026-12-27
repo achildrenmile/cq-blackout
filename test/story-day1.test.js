@@ -439,6 +439,15 @@ test('with a CB set in the hand Gerti is not reached, but the game goes on with 
   const g = game(); g.day.start(); g.bus.emit('radio:mode', { mode: 'cb' }); g.bus.emit('radio:call', {}); g.wait(2); assert.equal(g.day.state, 'intro'); g.bus.emit('radio:mode', { mode: 'pmr' }); g.bus.emit('radio:call', {}); g.wait(2); assert.equal(g.day.state, 'request');
 });
 
+test('with every other radio the game says that Gerti is on PMR, and never just stands there', () => {
+  for (const mode of ['vhf', 'uhf', 'cb', 'mesh']) {
+    const g = game({ operator: 'ham' }), goals = []; g.bus.on('objective', (o) => goals.push(o.text)); g.day.start(); assert.match(goals.at(-1), /Halt die Sprechtaste/);
+    g.bus.emit('radio:mode', { mode }); assert.match(goals.at(-1), /auf PMR/, mode); assert.match(g.radio.text, /Gerti ruft auf PMR/, mode);
+    g.bus.emit('radio:call', {}); g.wait(2); assert.equal(g.day.state, 'intro'); assert.match(g.radio.text, /Stell auf PMR/, mode); assert.equal(g.radio.busy, false);
+    g.bus.emit('radio:mode', { mode: 'pmr' }); assert.match(goals.at(-1), /Halt die Sprechtaste/); g.bus.emit('radio:call', {}); g.wait(2); assert.equal(g.day.state, 'request', mode);
+  }
+});
+
 test('Gerti explains the first call while the key already works, and the talk about the station comes on the way', () => {
   const g = game(), said = []; g.day.start(); until(g, () => g.day.state === 'compose'); g.bus.on('aside:say', ({ lines }) => said.push(...lines)); until(g, () => g.day.state === 'send1'); assert.equal(g.dialog, null); assert.equal(said.length, 3); assert.ok(said.every((l) => l.when()));
   g.bus.emit('radio:send', {}); assert.ok(said.every((l) => !l.when()), 'the first call ends the lesson'); until(g, () => g.day.state === 'advice'); assert.ok(!g.dialog.lines.some((l) => /große Funkstation/.test(l)));

@@ -1,10 +1,13 @@
 // The microphone, as plain samples. Nothing is kept or sent: every piece goes to the recogniser and is gone.
 const TAP = 'registerProcessor("tap",class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0;this.on=false;this.port.onmessage=({data})=>{this.on=data;if(!data)this.port.postMessage(this.b.slice(0,this.n));this.n=0;if(!data)this.port.postMessage(null)}}process([i]){const c=i[0];if(this.on&&c)for(const x of c){this.b[this.n++]=x;if(this.n===2048){this.port.postMessage(this.b.slice());this.n=0}}return true}})'; // takes nothing before record() and nothing after pause()
 
+/** iOS: the game plays like a video ('playback' in audio.js), and in that mode Safari gives no microphone. So it is switched before the microphone opens, and back once it is closed. */
+const session = (type) => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch { /* old browser */ } };
 /** How many samples a second it will give, without opening it. */
 export function rateOf() { const c = new AudioContext(), rate = c.sampleRate; c.close().catch(() => {}); return rate; }
 /** Asks for the microphone. Without echo cancellation: a fresh one swallows the voice for up to eight seconds while the game is to be heard. The game is silent instead (hush in audio.js). -> { rate, record(fn), pause() -> Promise, close() } Throws when there is none or the player says no. */
-export async function openMic() {
+export async function openMic() { session('play-and-record'); try { return await open(); } catch (e) { session('playback'); throw e; } }
+async function open() {
   if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('', 'NotFoundError');
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
   const ctx = new AudioContext(), url = URL.createObjectURL(new Blob([TAP], { type: 'text/javascript' })); let to = null, flushed = null;
@@ -17,7 +20,7 @@ export async function openMic() {
     record(fn) { to = fn; tap.port.postMessage(true); },
     /** The key is up. What was said before that is still on its way through the device: wait for it, at most a tenth of a second, then stop. */
     async pause(tail = Math.min(100, 40 + 1000 * (stream.getAudioTracks()[0].getSettings().latency ?? 0.03))) { await new Promise((go) => setTimeout(go, tail)); await new Promise((go) => { flushed = go; tap.port.postMessage(false); setTimeout(go, 300); }); to = null; },
-    close() { to = null; stream.getTracks().forEach((t) => t.stop()); ctx.close().catch(() => {}); },
+    close() { to = null; stream.getTracks().forEach((t) => t.stop()); ctx.close().catch(() => {}); session('playback'); },
   };
 }
 /** An audio file as samples: voice memos from the phone. */

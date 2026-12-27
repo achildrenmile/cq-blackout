@@ -78,3 +78,23 @@ test('from the key to the readback, and a recogniser that dies on the way', asyn
   const e = desk({ text: null }); e.bus.emit('speech:want', { what: 'on' }); await soon(); e.bus.emit('speech:want', { what: 'load' }); await soon(); const k = due({ bus: e.bus, speaks: (id) => e.speech.speaks(id) });
   const warn = console.warn; console.warn = () => {}; e.bus.emit('speech:key', { on: true }); await soon(); e.bus.emit('speech:key', { on: false }); await soon(); console.warn = warn; assert.equal(k.radio.busy, false); assert.ok(!k.radio.speak); assert.match(e.last.text, /antwortet nicht/);
 });
+
+/** The beginning, with speech.js behind it. */
+async function hello(o) {
+  const d = desk(o); let asked = 0; d.bus.on('radio:state', (r) => { d.radio = r; }); d.bus.emit('speech:want', { what: 'on' }); await soon(); d.bus.emit('speech:want', { what: 'load' }); await soon();
+  d.day = createDay1({ bus: d.bus, speaks: (id) => d.speech.speaks(id), playerPos: () => ({ x: 0, z: 0 }), places: [{ id: 'leuchtturm', x: 0, z: 0 }], route: () => ({ ok: false, path: [], weakest: { quality: 0 } }) }); d.day.start();
+  d.wait = (t) => { for (let i = 0; i < t * 10; i++) d.day.update(0.1); }; d.key = async (on, short) => { d.bus.emit('speech:key', { on, short }); await soon(); }; return d;
+}
+test('the answer to Gerti is said by the player: she waits until the key is up, and any words will do', async () => {
+  let words = 0; const make = async () => ({ prepare() { words++; }, start() { words++; }, feed() { words++; }, async stop() { words++; return []; }, close() {} }), d = await hello({ make }); assert.equal(d.radio.speak, true); assert.equal(d.radio.crib, undefined, 'no sheet, so the other radios stay in view'); assert.match(d.radio.text, /mit deinen Worten/);
+  await d.key(true); d.wait(8); assert.equal(d.day.state, 'intro', 'she does not answer while he speaks'); assert.equal(d.radio.speaking, true);
+  await d.key(false); d.wait(1); assert.equal(d.day.state, 'request'); assert.equal(d.radio.busy, false); assert.equal(words, 0, 'nothing is recognised'); assert.equal(d.box.closed, true, 'the microphone is closed');
+});
+test('a short press is no answer, the button goes on without a word, and only PMR reaches her', async () => {
+  let d = await hello(); await d.key(true); await d.key(false, true); assert.equal(d.day.state, 'intro'); assert.equal(d.radio.speak, true); assert.equal(d.radio.busy, false);
+  d.bus.emit('radio:mode', { mode: 'cb' }); assert.ok(!d.radio.speak); d.bus.emit('radio:mode', { mode: 'pmr' }); d.bus.emit('radio:call', {}); d.wait(2); assert.equal(d.day.state, 'request');
+});
+test('the microphone fails at the first call: a reason, and the key still answers Gerti', async () => {
+  let n = 0; const d = await hello({ mic: async () => { if (n++) throw new DOMException('', 'InvalidStateError'); return { live: true, rate: 48000, record() {}, async pause() {}, close() {} }; } }); assert.equal(d.radio.speak, true);
+  await d.key(true); await d.key(false); assert.match(d.last.text, /InvalidStateError/); assert.equal(d.radio.busy, false); assert.ok(!d.radio.speak); d.bus.emit('radio:call', {}); d.wait(2); assert.equal(d.day.state, 'request');
+});
