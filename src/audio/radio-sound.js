@@ -4,6 +4,7 @@ export function createRadioSound(bus, audio) {
   let busy = false, listening = false, mode = 'pmr', timer = 0, acked = -1e9;
   const hiss = (q, ms) => { clearTimeout(timer); audio.setNoise(q); timer = setTimeout(() => audio.squelch(), ms); };
   bus.on('radio:ptt', ({ on }) => audio.ptt(on));
+  bus.on('speech:on', ({ on }) => audio.hush(on)); bus.on('speech:heard', () => audio.hush(false)); // the player's own microphone is open
   bus.on('radio:state', (r) => {
     mode = r.mode;
     if (r.busy && !busy && mode === 'mesh') audio.beep('send');

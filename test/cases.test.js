@@ -9,9 +9,12 @@ import { GENDER, voiceLines } from '../src/audio/voice-lines.js';
 import * as day1 from '../src/story/day1-content.js';
 import { createDay1 } from '../src/story/day1.js';
 import { SLOTS, draw, pool, tell, versions } from '../src/story/draw.js';
+import { understanding } from '../src/speech/understand.js';
+import * as WORDS from '../src/speech/words.js';
 import { SWAPS, dress } from '../src/story/seasons.js';
 import { cardData } from '../src/ui/card-data.js';
 import { DOORS, TALK } from '../src/world/talk.js';
+const { understand } = understanding(WORDS);
 
 const { CASES, CHOICES, FIELDS, OTHER_FIRST, REQUESTS, VARIANTS } = day1, seasons = Object.keys(SEASONS), HOME = { x: 0, z: 0 }, HILL = { x: -1500, z: -900 };
 const texts = (o) => (typeof o === 'string' ? [o] : o && typeof o === 'object' ? Object.values(o).flatMap(texts) : []);
@@ -22,9 +25,9 @@ function inSeason(season, f) {
 }
 const evenings = (season) => { const [a, b, c] = SLOTS.map((s) => pool(s, season)); return a.flatMap((x) => b.flatMap((y) => c.map((z) => [x, y, z]))); };
 
-function play({ cases, vary, operator = 'free', pick = 0, power = 0, by = 'mesh', wrong = false, save = false }) {
+function play({ cases, vary, operator = 'free', pick = 0, power = 0, by = 'mesh', wrong = false, save = false, speak = false, deaf = false }) {
   const bus = createBus(), g = { log: [], said: [], dialogs: [], pos: { ...HOME }, node: null }; let dialog = null, form = null, radio = null, end = null, tried = false;
-  const api = { bus, draw: () => ({ cases, vary }), operator: () => operator, playerPos: () => g.pos, places: { leuchtturm: HOME, kogel: HILL }, light: () => true, route: (mode) => { const ok = (['mesh', by].includes(mode) && !!g.node) || (operator === 'ham' && mode === 'vhf'); return { ok, weakest: { quality: ok ? 0.8 : 0 } }; } };
+  const api = { bus, speaks: () => speak, draw: () => ({ cases, vary }), operator: () => operator, playerPos: () => g.pos, places: { leuchtturm: HOME, kogel: HILL }, light: () => true, route: (mode) => { const ok = (['mesh', by].includes(mode) && !!g.node && !(deaf && mode !== 'mesh')) || (operator === 'ham' && mode === 'vhf'); return { ok, weakest: { quality: ok ? 0.8 : 0 } }; } };
   bus.on('dialog', (d) => { dialog = d; g.dialogs.push(d); }); bus.on('dialog:close', () => { dialog = null; }); bus.on('form:open', (f) => { form = f; }); bus.on('form:submit', () => { form = null; }); bus.on('radio:state', (r) => { radio = r; });
   bus.on('node:placed', (n) => { g.node = n; }); bus.on('aside:say', ({ lines }) => g.said.push(...lines.map((l) => l.text))); bus.on('closing:start', (e) => { g.closing = e; }); bus.on('end', (e) => { end = e.summary; }); bus.on('log:add', (l) => g.log.push(l)); bus.on('objective', (o) => { assert.ok(o.text && !/undefined|null/.test(o.text), o.text); });
   g.contacts = []; g.forms = []; g.labels = {}; bus.on('radio:contact', (c) => g.contacts.push(c)); bus.on('form:open', (f) => g.forms.push(f)); bus.on('radio:state', (r) => { for (const m of r.messages) if (m.status === 'ready') g.labels[m.id] = m.urgent; });
@@ -35,6 +38,10 @@ function play({ cases, vary, operator = 'free', pick = 0, power = 0, by = 'mesh'
     if (dialog) { const c = dialog.choices, two = c.filter((e) => e.id.startsWith('pick:')); if (two.length) { g.two = two; bus.emit('dialog:choice', { id: two[pick].id }); } else if (c.some((e) => e.id === 'lamp')) bus.emit('dialog:choice', { id: c[power].id }); else bus.emit('dialog:choice', { id: (c.find((e) => e.id.startsWith('ask:')) ?? c[0]).id }); }
     else if (form) { const { answer, slip } = day.script.REQUESTS[form.requestId], values = { ...answer }; if (wrong && !tried && slip) { tried = true; values.count = 77; } bus.emit('form:submit', { requestId: form.requestId, values }); }
     else if (radio?.phase === 'readback' && !radio.busy) { bus.emit('radio:readback', { ok: !radio.readback.some((r) => r.sent !== r.heard) }); wait(2); }
+    else if (radio?.speak && !radio.busy) { // the player says the message, as in src/speech
+      const id = radio.current, req = day.script.REQUESTS[id], text = radio.crib.map((c) => `${c.label}: ${c.text}.`).join(' '); (g.spoken ??= []).push(`${id} ${radio.relay ? 'relay' : radio.mode}`);
+      bus.emit('speech:on', { on: true }); wait(1); bus.emit('speech:on', { on: false }); bus.emit('speech:heard', { heard: understand(text, req, id) });
+    }
     else if (st === 'intro') { bus.emit('radio:mode', { mode: 'pmr' }); bus.emit('radio:call', {}); wait(2); } else if (st === 'request') bus.emit('player:interact', { id: 'moser' }); else if (st === 'climb') { g.pos = { ...HILL }; wait(1); } else if (st === 'place') { bus.emit('player:interact', { id: 'kogel' }); wait(2); }
     else if (st === 'arrival') { g.pos = { ...HOME }; if (day.known && !day.told) bus.emit('player:interact', { id: 'moser' }); if (g.dialogs.some((d) => d.choices.some((c) => c.id === 'lamp')) && day.snapshot().power) bus.emit('light:on'); wait(3); if (g.closing) bus.emit('closing:done', {}); }
     else { const mode = operator === 'ham' && st === 'send1' ? 'vhf' : by; if (st !== 'send1' || operator === 'ham') { if (radio.mode !== mode) bus.emit('radio:mode', { mode }); } bus.emit('radio:send', {}); wait(2); }
@@ -54,6 +61,16 @@ test('the first evening is the known one, then unseen emergencies come first, al
   }
   assert.deepEqual(draw({ season: 'winter', seen: [], last: { cases: 'x' }, random: () => 0.99 }).cases.length, 3, 'broken data does no harm');
   for (const id of CASES) { const vary = new Set(); for (let s = 1; s < 30; s++) { const d = draw({ season: 'winter', seen: Object.keys(REQUESTS), last: null, random: createRng(s) }); if (d.cases.includes(id)) vary.add(d.vary[id]); } assert.ok(vary.has(1), `${id} comes back with other numbers`); }
+});
+
+test('all nine first messages can be spoken, in every version, on every kind of radio with a voice, and never over mesh', () => {
+  const got = new Set();
+  for (const cases of [0, 1, 2].map((i) => SLOTS.map((slot) => Object.keys(REQUESTS).filter((id) => REQUESTS[id].arrives.how === slot)[i]))) for (const [operator, by, deaf] of [['free', 'pmr'], ['free', 'cb'], ['ham', 'vhf'], ['ham', 'uhf'], ['free', 'pmr', true], ['free', 'mesh']]) for (const v of [0, 1]) {
+    const g = play({ cases, vary: Object.fromEntries(cases.map((id) => [id, v])), operator, by, deaf, speak: true, save: v === 1 });
+    for (const e of g.spoken ?? []) got.add(e); assert.ok(!g.spoken?.some((e) => e.endsWith('mesh')));
+    if (by !== 'mesh') assert.deepEqual([...new Set(g.spoken.map((e) => e.split(' ')[0]))].sort(), [...cases].sort(), `${cases} over ${by}`);
+  }
+  for (const id of Object.keys(REQUESTS)) for (const how of ['pmr', 'cb', REQUESTS[id].arrives.how === 'person' ? 'vhf' /* sent before the node stands */ : 'uhf', 'relay']) assert.ok(got.has(`${id} ${how}`), `${id} was not spoken over ${how}`);
 });
 
 test('every evening, in every season, with and without a licence, with both decisions, is played to its end', () => {

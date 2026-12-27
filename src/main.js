@@ -59,6 +59,8 @@ import { createProgress } from './story/progress.js';
 import { createLogbook } from './radio/logbook.js';
 import { CALLS } from './radio/callsigns.js';
 import { createUI } from './ui/ui.js';
+import { NAMES as STREETS } from './world/street-names.js';
+import { createSwitch } from './speech/switch.js';
 
 const params = new URLSearchParams(location.search);
 const store = { // private mode or blocked storage must not break the game
@@ -79,9 +81,10 @@ const keep = { // for the card at the end; a typed name stays in this browser
   logbook: () => logbook?.rows ?? [], collection: () => progress.collection(), evening: (summary) => ({ rows: [...(logbook?.rows ?? [])], summary, season: SEASONS[climate.season], from: clockText(climate.start), weather: weatherNow(), places: Object.values(PLACES) }),
   name: { invented: (who) => (who === 'ham' ? CALLS.player : day1.NAMES.player), get: () => store.get('name'), set: (text) => (text ? store.set('name', text) : store.drop('name')) },
 };
-const ui = createUI(bus, { ...keep, next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), linked: () => linked(), quality: quality.name, ...loud, minimap: prefs.minimap !== false, hints: prefs.hints !== false, learned: store.get('hints') ?? {}, saveLearned: (l) => store.set('hints', l), season: climate.season, weather: climate.weather, operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: !!saved?.story });
+const speech = __SPEECH__ ? createSwitch(bus, { streets: STREETS, request: (id) => story?.script.REQUESTS[id] }) : null; let story = null; // the player says the message himself, a test
+const ui = createUI(bus, { ...keep, speech: !!__SPEECH__, speak: !!prefs.speak, next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), linked: () => linked(), quality: quality.name, ...loud, minimap: prefs.minimap !== false, hints: prefs.hints !== false, learned: store.get('hints') ?? {}, saveLearned: (l) => store.set('hints', l), season: climate.season, weather: climate.weather, operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: !!saved?.story });
 bus.on('settings', (s) => { operator = operatorOf(s.operator); store.set('settings', s); }); // from the start: the menu works while the city loads
-ui.setLoading(0);
+ui.setLoading(0); if (prefs.speak) speech?.resume(); // loaded once before
 
 const mark = (n) => performance.mark(n), test = params.has('test');
 const breathe = () => new Promise((go) => setTimeout(go)); // lets the menu react between two pieces of work
@@ -153,7 +156,7 @@ async function boot() {
       : drawCases({ season: climate.season, first: !progress.rounds && !progress.seen.missions.length, seen: progress.seen.missions, last: store.get('draw'), random: createRng(crypto.getRandomValues(new Uint32Array(1))[0]) });
   }
   bus.on('end', ({ summary }) => store.set('draw', { cases: summary.cases, vary: summary.vary })); // only what was played to its end counts
-  const story = createDay1({ bus, stormy: () => performance.now() - blew < 60000, operator: () => operator, places: spots, spot: (id) => { if (id === 'node') return scenery.life.nodeAt(); const m = id === 'generator' ? site.generator : scenery.moser(); return m && { x: m.x, z: m.z }; }, sees: () => (dist(site.front) < 90 || dist(PLACES.kogel) < 40) && site.inside < 0.3 && /* also from the hill: the one light goes out */ ((site.front.x - player.pos.x) * -Math.sin(player.yaw) + (site.front.z - player.pos.z) * -Math.cos(player.yaw)) > 0.75 * dist(site.front), playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: raised?.yaw ?? (dist(PLACES.kogel) < 20 ? viewYaw(player.pos) : player.yaw) }), hasFocus: () => !!focus(), blocked: () => ui.blocked || moving,
+  story = createDay1({ bus, speaks: (id) => !!speech?.speaks(id), stormy: () => performance.now() - blew < 60000, operator: () => operator, places: spots, spot: (id) => { if (id === 'node') return scenery.life.nodeAt(); const m = id === 'generator' ? site.generator : scenery.moser(); return m && { x: m.x, z: m.z }; }, sees: () => (dist(site.front) < 90 || dist(PLACES.kogel) < 40) && site.inside < 0.3 && /* also from the hill: the one light goes out */ ((site.front.x - player.pos.x) * -Math.sin(player.yaw) + (site.front.z - player.pos.z) * -Math.cos(player.yaw)) > 0.75 * dist(site.front), playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: raised?.yaw ?? (dist(PLACES.kogel) < 20 ? viewYaw(player.pos) : player.yaw) }), hasFocus: () => !!focus(), blocked: () => ui.blocked || moving,
     survey: () => lookout.survey(player.pos), bestSpot: () => lookout.spot(), signal: (id, late) => hearing.quality(id, late), clearer: (id, late) => hearing.clearer(id, late), light: () => true, draw: () => ({ ...nextDraw(), again: progress.rounds > 0 }), busy: () => ui.blocked || moving || asides.busy || !!moments.now || moments.soon, route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
   const sound = createRadioSound(bus, audio);
   const voice = createVoice(bus, audio, { lines: LINES }); createReceiverSound(bus, audio, voice);

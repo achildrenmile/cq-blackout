@@ -10,6 +10,7 @@
 //   busy(),                   optional: true while something else is open on screen
 //   places,                   optional: [{ id, name, x, z }] for objective targets
 //   draw(),                   optional: { cases: ids of the emergencies of a new game in order, vary: { id: version }, again: not the first evening, Gerti explains less }, see draw.js (default: CASES as written)
+//   speaks(id),               optional: the player can say the message of this case himself, see src/speech
 //   signal, clearer, survey, bestSpot, light, blocked: see suspense.js
 // }
 import { climate } from '../core/climate.js';
@@ -23,14 +24,15 @@ import { tell } from './draw.js';
 import { createSuspense } from './suspense.js';
 
 export const STATES = ['intro', 'request', 'compose', 'send1', 'advice', 'climb', 'place', 'return', 'send2', 'dispatch', 'arrival', 'done'];
-export const HANDLED = ['dialog:choice', 'form:submit', 'radio:mode', 'radio:send', 'radio:readback', 'player:near', 'player:interact', 'input:action', 'closing:done', 'input:release', 'radio:call', 'light:on', 'node:taken'];
+export const HANDLED = ['dialog:choice', 'form:submit', 'radio:mode', 'radio:send', 'radio:readback', 'player:near', 'player:interact', 'input:action', 'closing:done', 'input:release', 'radio:call', 'light:on', 'node:taken', 'speech:on', 'speech:heard', 'speech:state'];
 
 const FALLBACK_PLACES = { leuchtturm: { x: 0, z: 0 }, kogel: toLocal(46.631, 14.291) };
 const CLOCK_SPEED = 6; // game seconds per real second
 const NEAR = 35;
 const NEAR_HILL = 10; // the lookout; the node closes the gap up to 30 m around it (test/world.test.js)
-const T = { transmit: 1.6, noise: 2.2, listen: 1.9, retry: 3.6, dark: 7, proud: 2.6, text: 14, back: 15, comes: 2.2, patience: 5, again: 11, closing: 90, free: 10, found: 3, power: 12 };
+const T = { transmit: 1.6, noise: 2.2, listen: 1.9, retry: 3.6, dark: 7, proud: 2.6, text: 14, back: 15, comes: 2.2, patience: 5, again: 11, closing: 90, free: 10, found: 3, power: 12, speech: 45, think: 25 };
 const FAILS_UNTIL_RELAY = 3;
+const SPOKEN_TRIES = 2; // then the key sends the written message again
 const LEFT = [28, 50]; // metres from the Leuchtturm without the node: Gerti's box is missed, Jakob brings it
 
 const GERTI = 'Gerti, über Funk';
@@ -182,6 +184,7 @@ export function createDay1(api) {
       ears, listening: !!(tx.listening || tx.waiting), reply: s.state === 'intro', callable: callable(), callFirst: !!ready().length,
       mode: s.mode, relay: heardBy() === 'relay', modes: modes(), quality, busy: tx.busy, text: s.text,
       needed: s.state === 'intro' || ['send1', 'send2', 'dispatch'].includes(s.state) && (tx.phase !== 'idle' || ready().length > 0) && !occupied() && !(s.state === 'send1' && s.timers.some((t) => t.action === 'advice')),
+      speaking: !!tx.speaking && !!tx.recording, ...(speakable() ? { speak: true, crib: FIELDS.map((f) => ({ id: f.id, label: f.label, text: labelOf(tx.id, f.id, s.req[tx.id].values[f.id]), open: !!tx.given && !tx.given[f.id] })) } : {}),
       phase: tx.phase, battery: Math.round(s.battery), current: tx.id ?? ready()[0] ?? null, readback: rows || null,
       messages: s.cases.filter((id) => !['new', 'compose'].includes(s.req[id].status))
         .map((id) => ({ id, title: script.REQUESTS[id].title, urgent: s.req[id].values.urgency === 'dringend', status: s.req[id].status === 'ready' ? 'ready' : 'sent' })),
@@ -389,6 +392,8 @@ export function createDay1(api) {
       log('leitstelle', 'player', 'unclear', [bad], 'question'); radio(centre(questionText('unclear', bad))); open({ kind: 'form', id, ask: 'unclear', problems: bad });
       after(T.back, 'comeBack'); // in case there is another one
     },
+    /** The recogniser has not answered, or the game was loaded again in the middle of it. */
+    unheard() { spoken(null); },
     txReadback() { if (check()) readBack(); },
     txAck() { if (check()) acknowledge(); },
   };
@@ -442,7 +447,32 @@ export function createDay1(api) {
   function understood() {
     const { id } = s.tx, { slip } = script.REQUESTS[id], heard = Object.fromEntries(FIELDS.map((f) => [f.id, labelOf(id, f.id, s.req[id].values[f.id])]));
     if (slip && slipOpen()) heard[slip.field] = slip.label;
+    if (s.tx.given) for (const f of FIELDS) heard[f.id] = givenLabel(f.id); // spoken: only what was really heard, no slip of the script on top
     return heard;
+  }
+  // ---- the player says the message himself (src/speech) ----
+  /** Only where the message would be spoken, and only until it has not worked twice. */
+  const speakable = () => s.tx.phase === 'message' && talking() && (s.tx.tries ?? 0) < SPOKEN_TRIES && !!api.speaks?.(s.tx.id);
+  const givenLabel = (f) => { const g = s.tx.given[f]; return g?.label ?? labelOf(s.tx.id, f, g?.id); };
+  /** What the dispatch centre has heard differently from the sheet. */
+  const misheard = () => (s.tx.given ? FIELDS.map((f) => f.id).filter((f) => givenLabel(f) !== labelOf(s.tx.id, f, s.req[s.tx.id].values[f])) : []);
+  function speaking(on) {
+    const { tx } = s; if (on ? !speakable() || tx.busy || s.modal : !tx.speaking) return;
+    tx.recording = on; if (on) { tx.busy = tx.speaking = true; if (!s.used.includes(s.mode)) s.used.push(s.mode); drain(HANDHELD[s.mode].device, 0.7); }
+    s.timers = s.timers.filter((t) => t.action !== 'unheard'); after(on ? T.speech : T.think, 'unheard'); radio(on ? 'Du sprichst. Lass die Taste los, wenn du fertig bist.' : 'Die Leitstelle hört dir zu …');
+  }
+  /** heard: the five answers of understand(), null for those that were not said; nothing at all when the recogniser has failed. */
+  function spoken(heard, short) {
+    const { tx } = s; if (!tx.speaking) return;
+    tx.speaking = false; s.timers = s.timers.filter((t) => t.action !== 'unheard'); if (short) { tx.busy = tx.recording = false; radio(speakable() ? 'Halt die Taste gedrückt, solange du sprichst.' : goAhead()); return; } if (!check()) return;
+    const { values } = s.req[tx.id], given = { ...tx.given };
+    for (const { id: f } of FIELDS) { let g = heard?.[f]; if (g?.vague) g = values[f] ? { id: values[f] } : null; if (!g) continue; given[f] = g.label ? { label: g.label } : { id: String(g.id) }; if (!values[f] && !g.label) values[f] = String(g.id); }
+    const open = FIELDS.map((f) => f.id).filter((f) => !given[f]); tx.given = tx.given || open.length < 3 ? given : null; // one or two words out of the noise are no message
+    if (!open.length) { tx.tries = 0; readBack(); return; }
+    tx.tries = (tx.tries ?? 0) + 1; s.stats.questions += 1;
+    const say = centre(open.length > 3 ? 'Das ist uns noch nicht klar, bitte prüfen Sie es.' : questionText('missing', open)); // five questions at once help nobody
+    if (tx.tries >= SPOKEN_TRIES) tx.given = null;
+    radio(speakable() ? say : `${say} Halt die Taste, dann geht die Meldung so durch, wie sie auf dem Zettel steht.`);
   }
   function readBack() {
     const { tx } = s;
@@ -451,7 +481,7 @@ export function createDay1(api) {
     tx.phase = 'readback';
     radio(readsBack());
   }
-  const slipOpen = () => { const { id } = s.tx; const { slip, answer } = script.REQUESTS[id]; return !!slip && !s.req[id].slipped && String(s.req[id].values[slip.field]) === String(answer[slip.field]); };
+  const slipOpen = () => { const { id } = s.tx; if (s.tx.given) return false; const { slip, answer } = script.REQUESTS[id]; return !!slip && !s.req[id].slipped && String(s.req[id].values[slip.field]) === String(answer[slip.field]); };
   function acknowledge() {
     const { id } = s.tx;
     const back = wrong(id).length > 0, written = heardBy() === 'mesh';
@@ -479,7 +509,7 @@ export function createDay1(api) {
     if (!list.length) { radio('Es ist keine Meldung bereit.'); return; }
     if (s.state === 'send1' && s.timers.some((t) => t.action === 'advice')) return;
     const typed = heardBy() === 'mesh', tell = () => transmit('txMessage', telling());
-    if (tx.phase === 'message') { tell(); return; }
+    if (tx.phase === 'message') { tx.given = null; tell(); return; }
     const id = list.includes(messageId) ? messageId : list[0];
     const taken = occupied(); if (taken) { toast({ hold: CHOICES.wait, check: 'Bleib am Funk. Die Leitstelle schaut noch etwas nach.', call: 'Wenn du jetzt sendest, hörst du den Ruf nicht. Horch zuerst.' }[taken]); return; }
     if (id !== list[0]) { toast(`${s.pick ? 'So hast du entschieden' : 'Dringendes geht vor'}: zuerst ${script.REQUESTS[list[0]].title}.`); return; }
@@ -492,14 +522,19 @@ export function createDay1(api) {
   function answerReadback(ok) {
     const { tx } = s;
     if (tx.phase !== 'readback' || tx.busy || s.modal) return;
-    if (ok && slipOpen()) {
-      if (s.req[tx.id].missed) tx.hint = script.REQUESTS[tx.id].slip.field;
+    const other = misheard();
+    if (ok && (slipOpen() || other.length)) {
+      if (s.req[tx.id].missed) tx.hint = other[0] ?? script.REQUESTS[tx.id].slip.field;
       if (!s.req[tx.id].missed) s.stats.missed += 1;
       s.req[tx.id].missed = true;
       radio();
       say('missedSlip');
     } else if (ok) transmit('txAck', heardBy() === 'ham' ? `„Richtig zurückgelesen. ${CALLS.leitstelle} von ${CALLS.player}, kommen.“` : '„Richtig zurückgelesen, kommen.“');
-    else if (slipOpen()) {
+    else if (other.length) {
+      if (!s.req[tx.id].missed) s.stats.corrections += 1;
+      for (const f of other) tx.given[f] = { id: s.req[tx.id].values[f] };
+      transmit('txReadback', `Du berichtigst: „${other.map((f) => `${FIELDS.find((e) => e.id === f).label}: ${givenLabel(f)}`).join('. ')}.“`);
+    } else if (slipOpen()) {
       s.req[tx.id].slipped = true;
       if (!s.req[tx.id].missed) s.stats.corrections += 1; // only what the player has found
       const f = script.REQUESTS[tx.id].slip.field;
@@ -610,6 +645,9 @@ export function createDay1(api) {
       case 'player:interact': interact(event.id); break;
       case 'input:release': suspense.release(); break;
       case 'radio:call': hail(); break;
+      case 'speech:on': speaking(!!event.on); break;
+      case 'speech:heard': spoken(event.heard, event.short); break;
+      case 'speech:state': if (event.state !== 'loading' && s.tx.phase === 'message' && !s.tx.busy) radio(); break; // turned on or off in the middle of a call
       case 'light:on': suspense.lit(); break;
       case 'node:taken': if (s.state === 'climb' && !s.box) { pack(); objective(); } break;
       case 'closing:done': finish(); break;

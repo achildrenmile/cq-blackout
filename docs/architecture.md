@@ -211,3 +211,26 @@ Way, collision and panels
 - `src/world/grass.js`: tufts in a ring around the player, each with a fixed place in the world; the noise is the one of `glsl.js`, so they stand where the shader paints grass. No tufts in winter, on roads, pavements, in the yard or in houses.
 - `src/world/cars.js`: parked cars, four body shapes, near and far version, contact shadow. Sources of the facts: `docs/assets.md`.
 - `look-ground.js`: `setLand()` tells the shader where the wood is; there the ground is litter, needles and moss instead of grass.
+
+## Speaking oneself (a test)
+Off by default, "Selbst sprechen (Test)" in the settings, in English "Speak yourself (test)". The player says the first message of a case in his own words; works for all nine cases and every way to send that uses the voice. Mesh stays written. The recogniser is Vosk (WebAssembly) and runs on the player's device.
+
+| File in `src/speech/` | What it does |
+|---|---|
+| `switch.js` | the only part inside the page: the switch, the notice, fetching `speech.js` after "Jetzt laden", deleting |
+| `speech.js` | loads, asks for the microphone, opens it with the first press of the key in a message and closes it when the message is sent. `speaks(id)` is false whenever something fails, and the story offers its buttons |
+| `understand.js`, `words.js`, `words-en.js` | text to the five answers of the form, pure: the rules, and the words of each language with the same names (`tools/speech.mjs` exchanges the file in the English build). What was not said is `null`, something else comes out as `{ label }`. `grammar()` lists the phrases of a case for Vosk. Digits in callsigns and ages never count as "how many" or a house number |
+| `vosk.js`, `mic.js`, `files.js` | recogniser; microphone as samples; files with progress, hash check and cache |
+| `demo.html` | try-out page with every case and audio files, dev server only |
+
+Events: `speech:want`, `speech:key` from the UI, `speech:state` and `speech:files` to it; `speech:on`, `speech:live`, `speech:heard` to the story, the radio panel and the sound (`speaking()`, `spoken()` in `day1.js`). With a spoken message the readback shows what was really heard, and the slip written in the story stays out. The centre asks once for what is missing. After two tries without a whole message the key sends the sheet as always.
+
+**Microphone.** After the key goes down it takes about 0.1 s in the test browser until sound arrives, on other devices longer, and what is said before is lost. So the key shows "Moment" and then "Sprich jetzt" once the first sound is there. Echo cancellation is off: with it Chrome swallowed the first 8 s of a message while the game was to be heard. The game is silent while the key is held (`hush` in `audio.js`).
+
+**English.** The names stay German, and the English model knows few of them. `HEARD` in `words-en.js` lists the English words that sound like them (Nebelgasse: "noble gas"), found with invented voices, British, American and with a German accent. A name counts when Vosk is sure of any part of it.
+
+**Files.** One model for each language, and a page loads only its own. The browser keeps one: after a change of language the switch asks again before it loads. `node tools/speech.mjs` gets both models once from their fixed address, checks their hashes and keeps them in `~/.cache/cq-speech` (or the folder `CQ_SPEECH`). The build repacks it, cuts it into parts below Cloudflare's 25 MiB and puts `speech-*` beside the page. Without its model, or with `CQ_SPEECH=off`, a language is built without the switch. The page asks for none of these files before "Jetzt laden". They are kept in the cache `cq-speech` until unpacked; the unpacked model stays in the IndexedDB `/vosk`. Both go with "Sprachdateien löschen". Licences: `docs/licenses/vosk.txt`, shipped as `speech-licenses.txt` and linked in the credits.
+
+**Privacy, tested in `test/speech-private.test.js`.** No audio and no recognised text leaves the device, is stored or is written to the console. Samples are taken only while the key is held; the microphone is opened by the key and closed when the message is sent. Only the five answers go on to the story and its save, as with the buttons. Nothing recognises who speaks or how he feels. The library contains Vosk's code for comparing speakers; it needs a model of its own, which is not shipped, and the game never calls it.
+
+**Why Vosk with a word list** (computer voices, right answers of all asked): clean 266 of 266, with all words of the language 260, Whisper base 261. With noise 83, 35 and 59 of 96; quiet 95, 83 and 93 of 96. Result after the key: about 0.1 s, Whisper 3 to 6 s. A second pass with all words was tried against false hits: it helps little and loses "Insulin" and the street in a real recording. Talk that is no message still gives an accidental answer in about four of ten clips, mostly one, seldom two or three, so the readback has to stay. English, voices and sentences not tuned on: 209 of 214 right in the first run; with noise and quiet 98 of 100 each; an accidental answer in 27 of 70 clips that are no message, two or three answers in 5 of them.

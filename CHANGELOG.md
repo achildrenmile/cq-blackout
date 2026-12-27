@@ -2,6 +2,14 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
+## 0.4.0
+
+**Deutsch**
+- Zum Ausprobieren: Du kannst deine Meldungen selbst ins Mikrofon sprechen, mit deinen eigenen Worten. Einzuschalten in den Einstellungen unter „Selbst sprechen (Test)“. Deine Stimme bleibt auf deinem Gerät. Dafür werden einmal rund 53 MB geladen (im englischen Spiel 47 MB), sie lassen sich dort wieder löschen.
+
+**English**
+- To try out: you can speak your messages into the microphone yourself, in your own words. Turn it on in the settings under “Speak yourself (test)”. Your voice stays on your device. About 47 MB are loaded once and can be deleted there.
+
 ## 0.3.1
 
 **Deutsch**

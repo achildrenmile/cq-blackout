@@ -15,6 +15,8 @@ js, css, pages = list(tmp.glob('*.js')), list(tmp.glob('*.css')), sorted(tmp.glo
 assert len(js) == len(pages) == 2 and len(css) == 1, f'expected a page and a script for each language and one style: {pages} {js} {css}'
 for f in sorted(p for p in tmp.rglob('*') if p.is_file() and p.parent != tmp):
     shutil.copy(f, out / '-'.join(f.relative_to(tmp).parts))
+for f in tmp.glob('speech-*'): # "Selbst sprechen", tools/speech.mjs; loaded only when it is turned on
+    shutil.copy(f, out / f.name)
 flat = lambda text: re.sub(r'\bdata/(?=[\w$]+\.(?:bin|png|jpg|webp|avif|json))', 'data-', text).replace('models/people/', 'models-people-')
 for app in out.glob('data-app*.json'): # their paths count from their own place, which is now the top
     app.write_text(re.sub(r'"\.\./(\?[^"]*)?"', lambda m: f'"./{m[1] or ""}"', app.read_text()).replace('"icon_', '"data-icon_'))
@@ -40,5 +42,7 @@ for page in pages:
     at = html.index(at_mark)
     (out / page.name).write_text(html[:at] + '<script type="module">' + code + '</script>' + html[at:])
 assert len(used) == len(pages), f'pages share a script: {used}'
+big = [f.name for f in out.iterdir() if f.stat().st_size > 25 * 1024 * 1024]
+assert not big, f'Cloudflare takes no file above 25 MiB: {big}'
 PY
 ls -la "$out"
