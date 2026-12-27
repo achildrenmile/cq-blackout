@@ -6,7 +6,7 @@
 //   carehome: the generator runs as long as there is fuel (wko.at, Blackout FAQ). medicine: 2 to 8 degrees, the cold chain must hold (ABDA, Stromausfall)
 //   farm: cows have to be milked; a generator driven by the tractor is usual, first the farm is cut off from the grid (ktn.lko.at, Stromausfall am Hof)
 //   birth: the dispatch centre sends an ambulance, it brings mother and child to hospital (noe.gv.at, Notruf NÖ: Rasche Hilfe in jeder Lebenssituation). Important numbers are said as usual and then digit by digit (Funkordnung 2022, ooelfv.at; Lernbehelf Nachrichtendienst, noe122.at)
-//   polish: radio amateurs spell with the same words everywhere (ICAO alphabet, used worldwide in radio: austria-forum.org, Buchstabiertafel); it is asked in the Austrian exam (oe7.oevsv.at, Amateurfunk-Prüfungsfragen)
+//   interpreter: radio amateurs spell with the same words everywhere (ICAO alphabet, used worldwide in radio: austria-forum.org, Buchstabiertafel); it is asked in the Austrian exam (oe7.oevsv.at, Amateurfunk-Prüfungsfragen)
 //   cellar: nobody goes into a cellar that may flood, and water and electricity do not go together (land-oberoesterreich.gv.at, Checkliste Während des Hochwassers; zivilschutz.steiermark.at, Hochwasser); radio often does not reach underground garages (Funk-Lehrgang, lfv.steiermark.at)
 
 const GERTI = 'Gerti, Funkbrücke 1', JAKOB = 'Jakob, Leuchtturm Mitte', CENTRE = 'Leitstelle';
@@ -230,23 +230,23 @@ export const REQUESTS = {
       { id: 'urgency', label: 'Wie eilig ist es?', fact: 'So bald wie möglich', lines: ['So bald es geht. Ich soll nicht trödeln, hat sie gesagt.'] },
     ],
   },
-  polish: {
-    title: 'Jemand, der Polnisch kann',
+  interpreter: {
+    title: 'Dolmetscher gesucht',
     each: 'Leute',
     priority: 1,
     arrives: { how: 'text' },
-    dialogs: { ask: 'polish', sent: 'dispatchPolish' },
+    dialogs: { ask: 'interpreter', sent: 'dispatchInterpreter' },
     prefilled: true,
     vehicle: 'car', picture: 'interpreter',
     write: ['Ich schick es so weiter.', 'Gut, ich schick es weiter.'],
     order: 'die Familie aus Polen', hold: 'Jakob soll kurz warten.',
     patience: 'Passt. Sie haben grad eine Suppe gekriegt, das versteht man in jeder Sprache.',
-    arrive: 'arrivePolish', result: 'Die Familie aus Polen hat jemanden, der sie versteht.', helped: 5,
+    arrive: 'arriveInterpreter', result: 'Die Familie aus Polen hat jemanden, der sie versteht.', helped: 5,
     learned: 'Funkamateure buchstabieren auf der ganzen Welt gleich: Alfa, Bravo, Charlie. So kommt ein Name auch ohne gemeinsame Sprache an.',
-    answer: { who: 'familie', what: 'polnisch', where: 'leuchtturm', count: 5, urgency: 'normal' },
+    answer: { who: 'familie', what: 'sprache', where: 'leuchtturm', count: 5, urgency: 'normal' },
     options: {
       who: [{ id: 'jakob', label: 'Jakob', why: 'Jakob hilft ihnen schon. Er versteht sie nur nicht.' }, { id: 'familie', label: 'Familie aus Polen' }, { id: 'team', label: 'Das Funkteam', why: 'Wir verstehen uns ganz gut.' }],
-      what: [{ id: 'zimmer', label: 'Ein Zimmer für die Nacht', why: 'Schlafen können sie im Leuchtturm.' }, { id: 'heim', label: 'Fahrt nach Hause', why: 'Zuerst muss man wissen, was sie überhaupt brauchen.' }, { id: 'polnisch', label: 'Jemand, der Polnisch spricht' }],
+      what: [{ id: 'zimmer', label: 'Ein Zimmer für die Nacht', why: 'Schlafen können sie im Leuchtturm.' }, { id: 'heim', label: 'Fahrt nach Hause', why: 'Zuerst muss man wissen, was sie überhaupt brauchen.' }, { id: 'sprache', label: 'Jemand, der Polnisch spricht' }],
       where: [{ id: 'leuchtturm', label: 'Leuchtturm Mitte' }, { id: 'krankenhaus', label: 'Krankenhaus', why: 'Krank ist von ihnen niemand.' }, { id: 'kogel', label: 'Föhrenkogel', why: 'Auf dem Berg waren sie nie. Sie sitzen bei Jakob im Warmen.' }],
       urgency: URGENCY,
     },
@@ -320,8 +320,8 @@ export const DIALOGS = {
   chatBirth: { speaker: 'Herr Berger', role: 'resident', lines: ['Ich geh da nur ein bissl auf und ab. Man wird ja nicht jeden Tag Opa.'], choices: ok('Ich bin dran.') },
   chatBirthSoon: { speaker: 'Herr Berger', role: 'resident', lines: ['Sie kommen? Na servus, jetzt wird es ernst!'], choices: ok('Der Wagen nimmt Sie mit heim und bringt die zwei dann ins Krankenhaus.', 'told') },
   dispatchBirth: { speaker: CENTRE, role: 'dispatch', lines: ['Funkbrücke 7, wir haben entschieden: Ein Rettungswagen fährt in die Lindengasse und bringt Frau Berger und ihren Mann ins Krankenhaus.', 'Auf dem Weg holt er Herrn Berger beim Leuchtturm ab. Bitte sagen Sie es ihm. Im Krankenhaus richten sie schon alles her.'], choices: ok('Verstanden, ich geb es weiter.', 'dispatchNext') },
-  polish: { speaker: JAKOB, role: 'helper', air: 'leuchtturm', lines: [HELLO, 'Eine Familie aus Polen sitzt bei mir, ihr Auto ist liegen geblieben. Sie erzählen und erzählen, und ich versteh kein Wort.', 'Für Slowenisch, Italienisch und Englisch haben wir wen. Kennt ihr jemanden, der Polnisch kann?'], hub: 'polish' },
-  dispatchPolish: { speaker: CENTRE, role: 'dispatch', lines: ['Wir haben eine Lehrerin gefunden, die Polnisch spricht. Ein Wagen bringt sie zum Leuchtturm Mitte.'], choices: ok('Danke, verstanden.', 'dispatchNext') },
+  interpreter: { speaker: JAKOB, role: 'helper', air: 'leuchtturm', lines: [HELLO, 'Eine Familie aus Polen sitzt bei mir, ihr Auto ist liegen geblieben. Sie erzählen und erzählen, und ich versteh kein Wort.', 'Für Slowenisch, Italienisch und Englisch haben wir wen. Kennt ihr jemanden, der Polnisch kann?'], hub: 'interpreter' },
+  dispatchInterpreter: { speaker: CENTRE, role: 'dispatch', lines: ['Wir haben eine Lehrerin gefunden, die Polnisch spricht. Ein Wagen bringt sie zum Leuchtturm Mitte.'], choices: ok('Danke, verstanden.', 'dispatchNext') },
   cellar: { speaker: 'Unbekannte Stimme', role: 'radio-call', voice: 'sommer', air: 'sonnwendhof', lines: ['Hallo, ist da wer? Das Funkgerät gehört eigentlich meinen Kindern.'], choices: [{ id: 'where', label: 'Ja, ich hör Sie! Wo sind Sie?', do: 'loseCall' }] },
   cellarMore: { speaker: 'Frau Fink', role: 'radio-call', air: 'sonnwendhof', lines: ['Da sind Sie wieder, Gott sei Dank! Fink heiß ich, ich wohn im Sonnwendhof.', 'Nach dem vielen Regen drückt es das Wasser in den Keller. Eine Pumpe haben wir, aber die braucht Strom.', 'Drei Stufen stehen schon unter Wasser, und es steigt weiter. Bitte schicken Sie bald wen!'], hub: 'cellar' },
   dispatchCellar: { speaker: CENTRE, role: 'dispatch', lines: ['Die Feuerwehr fährt mit einer Pumpe zum Sonnwendhof und holt das Wasser aus dem Keller.', 'Sagen Sie Frau Fink bitte: Niemand geht hinunter, auch nicht kurz. Wasser und Strom, das ist gefährlich.'], choices: ok('Ich richte es aus.', 'dispatchNext') },
@@ -340,7 +340,7 @@ export const CLOSING = {
   arriveBus: { speaker: GERTI, role: 'mentor', lines: ['Funkbrücke 7, noch was Schönes: Die Straße ist frei, und alle aus dem Bus sind heil im Leuchtturm.'] },
   arriveFarm: { speaker: GERTI, role: 'mentor', lines: ['Funkbrücke 7, noch was Schönes: Am Kogelhof läuft die Melkmaschine. Morgen in der Früh schickt er uns Milch herunter.'] },
   arriveBirth: { speaker: 'Herr Berger', role: 'resident', lines: ['Da sind sie ja! In die Lindengasse, bitte, ich zeig Ihnen den Weg!', 'Danke Ihnen. Das erzähl ich dem Kind einmal: Den Wagen haben wir über Funk geholt.'] },
-  arrivePolish: { speaker: JAKOB, role: 'helper', lines: ['Jetzt verstehen wir uns! Sie wollten die ganze Zeit nur der Oma daheim sagen, dass es ihnen gut geht. Das schreiben wir uns gleich auf.'] },
+  arriveInterpreter: { speaker: JAKOB, role: 'helper', lines: ['Jetzt verstehen wir uns! Sie wollten die ganze Zeit nur der Oma daheim sagen, dass es ihnen gut geht. Das schreiben wir uns gleich auf.'] },
   arriveCellar: { speaker: GERTI, role: 'mentor', lines: ['Funkbrücke 7, noch was Schönes: Der Keller im Sonnwendhof ist leer gepumpt. Und die Frau Fink teilt Marmeladebrote aus.'] },
 };
 
@@ -372,7 +372,7 @@ export const VARIANTS = {
   bus: [{ count: 17, helped: 17, swap: { 40: '70', '14 Leute, die Fahrerin mitgezählt': '17 Leute, die Fahrerin mitgezählt', 'Vierzehn, mit mir. Zwei Kinder sind dabei.': 'Siebzehn, mit mir. Zwei Kinder sind dabei.', 'Alle 14 aus dem Bus sind heil im Leuchtturm.': 'Alle 17 aus dem Bus sind heil im Leuchtturm.', 'Vierzehn und vierzig klingen am Funk fast gleich. Bei Zahlen fragt man lieber zweimal.': 'Siebzehn und siebzig klingen am Funk fast gleich. Bei Zahlen fragt man lieber zweimal.' } }],
   farm: [{ swap: { 'Unterer Kogelhof': 'Oberer Kogelhof', 'Oberer Kogelhof': 'Unterer Kogelhof', 'Der obere Kogelhof! Es gibt nämlich zwei, und jeder verwechselt uns.': 'Der untere Kogelhof! Es gibt nämlich zwei, und jeder verwechselt uns.' } }],
   birth: [{ swap: { 'Lindengasse 15': 'Lindengasse 5', 'Lindengasse 5': 'Lindengasse 15', 'Lindengasse 50': 'Lindengasse 9', 'Daheim. Lindengasse 15, das gelbe Haus.': 'Daheim. Lindengasse 5, das gelbe Haus.' } }],
-  polish: [{ count: 4, helped: 4, swap: { '5 Leute': '4 Leute', 'Moment. Fünf sind es, die Eltern und drei Kinder.': 'Moment. Vier sind es, die Eltern und zwei Kinder.' } }],
+  interpreter: [{ count: 4, helped: 4, swap: { '5 Leute': '4 Leute', 'Moment. Fünf sind es, die Eltern und drei Kinder.': 'Moment. Vier sind es, die Eltern und zwei Kinder.' } }],
   cellar: [{ count: 18, helped: 18, swap: { 20: '80', '12 Leute, im Keller ist niemand mehr': '18 Leute, im Keller ist niemand mehr', 'Zwölf, und alle sind heroben. Im Keller ist keiner mehr.': 'Achtzehn, und alle sind heroben. Im Keller ist keiner mehr.', 'Im Sonnwendhof ist das Wasser aus dem Keller. Alle 12 im Haus können beruhigt schlafen gehen.': 'Im Sonnwendhof ist das Wasser aus dem Keller. Alle 18 im Haus können beruhigt schlafen gehen.' } }],
 };
 /** When the evening does not begin with the insulin, these sentences name nobody. */

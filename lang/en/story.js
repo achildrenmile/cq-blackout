@@ -719,7 +719,7 @@ export default {
   'Kein anderer Node in Reichweite. Niemand hat es gelesen.': 'No other node in range. Nobody has read it.',
   'Gerti': 'Gerti',
   'Unbekannt': 'Unknown',
-  // src/story/cases-content.js: birth, polish, cellar
+  // src/story/cases-content.js: birth, interpreter, cellar
   'Lena Berger bekommt ihr Kind': 'Lena Berger is having her baby',
   'Herr Berger': 'Herr Berger',
   'Sprich mit Herrn Berger': 'Talk to Herr Berger',
@@ -760,7 +760,7 @@ export default {
   'Wie eilig ist es?': 'How much of a hurry is it?',
   'So bald wie möglich': 'As soon as possible',
   'So bald es geht. Ich soll nicht trödeln, hat sie gesagt.': 'As soon as you can. No dawdling, she told me.',
-  'Jemand, der Polnisch kann': 'Someone who knows Polish',
+  'Dolmetscher gesucht': 'Interpreter wanted',
   'die Familie aus Polen': 'the family from Poland',
   'Passt. Sie haben grad eine Suppe gekriegt, das versteht man in jeder Sprache.': "That's fine. They've just been given some soup, everybody understands that.",
   'Die Familie aus Polen hat jemanden, der sie versteht.': 'The family from Poland has someone who understands them.',

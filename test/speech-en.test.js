@@ -60,8 +60,8 @@ const TOLD = [
   ['Lena Berger, twenty nine, is having her baby and needs to go to the hospital. Two people, Lindengasse fifteen, urgent.', 'birth', five('lena', 'krankenhaus', 'lindengasse', 2, 'dringend')],
   ['mister berger needs an ambulance for his daughter linden gas fifteen take her to the hospital as soon as possible', 'birth', five('lena', 'krankenhaus', 'lindengasse', null, 'dringend')],
   ['Frau Berger and her husband, two people, Lindengasse five, a ride to the hospital, quickly.', 'birth', five('lena', 'krankenhaus', 'lindengasse5', 2, 'dringend')],
-  ['A family from Poland, five people, at Leuchtturm Mitte. We need someone who speaks Polish. Some time tonight is fine.', 'polish', five('familie', 'polnisch', 'leuchtturm', 5, 'normal')],
-  ['we need an interpreter for a family at the leuchtturm mitte five people no rush', 'polish', five('familie', 'polnisch', 'leuchtturm', 5, 'normal')],
+  ['A family from Poland, five people, at Leuchtturm Mitte. We need someone who speaks Polish. Some time tonight is fine.', 'interpreter', five('familie', 'sprache', 'leuchtturm', 5, 'normal')],
+  ['we need an interpreter for a family at the leuchtturm mitte five people no rush', 'interpreter', five('familie', 'sprache', 'leuchtturm', 5, 'normal')],
   ['Water in the cellar at the Sonnwendhof, twelve residents, please pump it out, urgent.', 'cellar', five('bewohner', 'pumpen', 'sonnwendhof', 12, 'dringend')],
   ['the basement is flooded at the sun wend hof twelve people in the building as soon as possible', 'cellar', five('bewohner', 'pumpen', 'sonnwendhof', 12, 'dringend')],
 ];

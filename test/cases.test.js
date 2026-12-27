@@ -144,7 +144,7 @@ test('everything that is said has a line with the right voice, and strangers hav
   });
   for (const l of lines) assert.ok(l.voice in GENDER, l.voice);
   const speaks = (id) => new Set([...Object.values(REQUESTS[id].dialogs).flatMap((d) => day1.DIALOGS[d].lines), ...REQUESTS[id].questions.flatMap((q) => q.lines)].map((t) => known.get(t).voice).filter((v) => v !== 'leitstelle'));
-  const want = { insulin: 'moser', oxygen: 'wallner', missing: 'kern', blankets: 'jakob', carehome: 'jakob', medicine: 'jakob', lift: 'petek', bus: 'sommer', farm: 'lackner', birth: 'wallner', polish: 'jakob', cellar: 'sommer' }; for (const id of Object.keys(REQUESTS)) assert.deepEqual([...speaks(id)], [want[id]], id);
+  const want = { insulin: 'moser', oxygen: 'wallner', missing: 'kern', blankets: 'jakob', carehome: 'jakob', medicine: 'jakob', lift: 'petek', bus: 'sommer', farm: 'lackner', birth: 'wallner', interpreter: 'jakob', cellar: 'sommer' }; for (const id of Object.keys(REQUESTS)) assert.deepEqual([...speaks(id)], [want[id]], id);
   for (const [id, r] of Object.entries(REQUESTS)) { const d = day1.DIALOGS[r.dialogs.ask]; if (/^(Frau|Herr) /.test(d.speaker)) assert.equal(GENDER[want[id]], d.speaker.startsWith('Frau') ? 'f' : 'm', id); if (r.call) assert.equal(!!r.call.she, GENDER[want[id]] === 'f', id); const model = r.arrives.figure?.model; if (model) assert.equal(model.startsWith('woman') ? 'f' : 'm', GENDER[want[id]], id); }
   assert.ok(lines.filter((l) => l.pending).length < 165);
 });
@@ -162,10 +162,10 @@ test('whoever borrows a voice is never there in the same evening as its owner', 
 
 test('a save from before the new cases, with its draw, what was seen and what is still open, goes on', () => {
   const drawn = { cases: ['oxygen', 'medicine', 'farm'], vary: { oxygen: 1, medicine: 0, farm: 1 } }, make = (draw) => createDay1({ bus: createBus(), draw, route: () => ({ ok: false }), playerPos: () => HOME });
-  const first = make(() => drawn); first.start(); const old = JSON.parse(JSON.stringify(first.snapshot())), day = make(() => ({ cases: ['birth', 'polish', 'cellar'], vary: {} })); day.start();
+  const first = make(() => drawn); first.start(); const old = JSON.parse(JSON.stringify(first.snapshot())), day = make(() => ({ cases: ['birth', 'interpreter', 'cellar'], vary: {} })); day.start();
   assert.ok(day.restore(old)); assert.deepEqual(day.snapshot().cases, old.cases); assert.deepEqual(day.snapshot().vary, old.vary); assert.equal(day.script.REQUESTS.oxygen.answer.count, 3);
   const before = ['insulin', 'blankets', 'lift', 'oxygen', 'missing', 'carehome', 'medicine', 'bus', 'farm'], next = draw({ season: 'summer', seen: before, last: { cases: old.cases, vary: old.vary }, random: createRng(4) });
-  assert.deepEqual(next.cases, ['birth', 'polish', 'cellar'], 'whoever knows the nine gets the new ones first');
+  assert.deepEqual(next.cases, ['birth', 'interpreter', 'cellar'], 'whoever knows the nine gets the new ones first');
 });
 
 test('a save without the new parts goes on as the evening it was, and a broken one is not loaded', () => {

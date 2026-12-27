@@ -87,9 +87,9 @@ export const SAID = {
       medikamente: ['medikament', 'medikamente', 'medizin', 'tabletten'],
     },
   },
-  polish: {
+  interpreter: {
     who: { familie: ['familie aus polen', 'familie', 'polnische familie', 'leute', 'leuten', 'gäste', 'gästen', 'menschen', 'personen', 'urlauber', 'touristen'], jakob: ['jakob'], team: ['funkteam', 'funk team', 'team', 'funker'] },
-    what: { zimmer: ['zimmer für die nacht', 'zimmer', 'hotelzimmer', 'unterkunft', 'quartier'], heim: ['fahrt nach hause', 'heimfahrt', 'heimbringen'], polnisch: ['polnisch', 'dolmetscher', 'dolmetscherin', 'übersetzer', 'übersetzerin', 'übersetzen'] },
+    what: { zimmer: ['zimmer für die nacht', 'zimmer', 'hotelzimmer', 'unterkunft', 'quartier'], heim: ['fahrt nach hause', 'heimfahrt', 'heimbringen'], sprache: ['polnisch', 'dolmetscher', 'dolmetscherin', 'übersetzer', 'übersetzerin', 'übersetzen'] },
   },
   cellar: {
     who: { bewohner: ['bewohner', 'bewohnern', 'leute', 'leuten', 'personen', 'menschen', 'nachbarn', 'im haus'], fink: ['frau fink', 'fink'], team: ['funkteam', 'funk team', 'team', 'funker'] },
@@ -128,7 +128,7 @@ export const VERY = ['so', 'sehr', 'ganz', 'besonders', 'unbedingt', 'allzu', 'm
 export const UNITS = ['packung', 'packungen', 'packerl', 'schachtel', 'schachteln', 'stück', 'person', 'personen', 'mann', 'mal', 'dose', 'dosen', 'ampulle', 'ampullen', 'decke', 'decken', 'betten', 'leute', 'leuten', 'insulin',
   'flasche', 'flaschen', 'sauerstoffflaschen', 'kanister', 'kanistern', 'boxen', 'kühlboxen', 'kühlbox', 'bewohner', 'bewohnern', 'fahrgäste', 'fahrgästen', 'passagiere', 'menschen', 'aggregat', 'aggregate', 'generator'];
 /** "eine" is a number only in front of these. Elsewhere it is an article: eine Frau braucht zwei Flaschen. */
-export const ONE_OF = { insulin: UNITS, missing: ['person', 'frau', 'mensch', 'menschen', 'dame', 'mal'], oxygen: ['flasche', 'sauerstoffflasche'], carehome: ['kanister'], medicine: ['kühlbox', 'box'], blankets: ['decke'], lift: ['person', 'bewohner', 'mann', 'frau'], bus: ['person', 'mann'], farm: ['aggregat', 'notstromaggregat', 'generator', 'gerät', 'stück'], birth: ['person', 'frau'], polish: ['person'], cellar: ['person', 'bewohner'] };
+export const ONE_OF = { insulin: UNITS, missing: ['person', 'frau', 'mensch', 'menschen', 'dame', 'mal'], oxygen: ['flasche', 'sauerstoffflasche'], carehome: ['kanister'], medicine: ['kühlbox', 'box'], blankets: ['decke'], lift: ['person', 'bewohner', 'mann', 'frau'], bus: ['person', 'mann'], farm: ['aggregat', 'notstromaggregat', 'generator', 'gerät', 'stück'], birth: ['person', 'frau'], interpreter: ['person'], cellar: ['person', 'bewohner'] };
 export const ARTICLES = { ein: 1, eine: 1, einen: 1, einer: 1, einem: 1, a: 1 };
 /** Letters spelt on the radio. A number among them belongs to a callsign and answers nothing. */
 export const SPELT = ['alfa', 'alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrott', 'foxtrot', 'golf', 'hotel', 'india', 'juliett', 'kilo', 'lima', 'mike', 'november', 'oscar', 'oskar', 'papa', 'quebec', 'romeo', 'sierra', 'tango', 'uniform', 'victor', 'viktor', 'whiskey', 'whisky', 'yankee', 'zulu',
@@ -155,7 +155,7 @@ export const PHRASES = {
   bus: ['kochel straße nach der zweiten kehre', 'auf der kochel straße', 'nach der ersten kehre', 'nach der zweiten kehre', 'nach der dritten kehre', 'leute im bus', 'vierzehn leute im bus', 'siebzehn leute im bus', 'ein bus mit vierzehn leuten', 'bäume liegen auf der straße', 'bäume wegräumen und leute holen', 'die bäume wegräumen', 'umgestürzte bäume', 'niemand verletzt', 'treibstoff für den bus', 'frau sommer die fahrerin', 'am föhren kochel'],
   farm: ['oberer kochel hof', 'am oberen kochel hof', 'unterer kochel hof', 'am unteren kochel hof', 'bauer lechner', 'der bauer', 'bauer luckner', 'ein aggregat', 'ein aggregat zum anhängen', 'aggregat zum anhängen an den traktor', 'an den traktor', 'für den traktor', 'einen traktor', 'die melkmaschine steht', 'die kühe', 'kann nicht melken', 'einen tierarzt', 'am föhren kochel'],
   birth: ['lena berger', 'die lena berger', 'frau berger', 'herr berger', 'familie berger', 'seine tochter', 'neunundzwanzig jahre alt', 'bekommt ihr kind', 'kriegt ihr kind', 'ihr mann', 'mit ihrem mann', 'zwei leute', 'zwei personen', 'fahrt ins krankenhaus', 'muss ins krankenhaus', 'ins krankenhaus bringen', 'das gelbe haus', 'fahrt nach hause', 'irgendein medikament'],
-  polish: ['eine familie aus polen', 'die familie aus polen', 'eine polnische familie', 'fünf leute', 'vier leute', 'fünf personen', 'vier personen', 'jemand der polnisch spricht', 'jemanden der polnisch spricht', 'jemand der polnisch kann', 'jemanden der polnisch kann', 'spricht polnisch', 'zum übersetzen', 'einen dolmetscher', 'eine dolmetscherin', 'niemand versteht sie', 'ein zimmer für die nacht', 'fahrt nach hause', 'das funk team'],
+  interpreter: ['eine familie aus polen', 'die familie aus polen', 'eine polnische familie', 'fünf leute', 'vier leute', 'fünf personen', 'vier personen', 'jemand der polnisch spricht', 'jemanden der polnisch spricht', 'jemand der polnisch kann', 'jemanden der polnisch kann', 'spricht polnisch', 'zum übersetzen', 'einen dolmetscher', 'eine dolmetscherin', 'niemand versteht sie', 'ein zimmer für die nacht', 'fahrt nach hause', 'das funk team'],
   cellar: ['sonn wend hof', 'im sonn wend hof', 'im keller vom sonn wend hof', 'bewohner vom sonn wend hof', 'zwölf bewohner', 'achtzehn bewohner', 'zwölf leute', 'achtzehn leute', 'wasser im keller', 'das wasser steigt', 'der keller steht unter wasser', 'wasser aus dem keller pumpen', 'den keller auspumpen', 'die pumpe hat keinen strom', 'eine pumpe', 'niemand im keller', 'niemand verletzt', 'strom fürs haus', 'frau fink', 'das pflegeheim linden hof'],
 };
 /** The most usual words of any talk. Without them Vosk has to press whatever it hears into the words above, and finds an emergency in a chat about supper. */
