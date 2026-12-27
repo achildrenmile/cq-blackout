@@ -263,10 +263,11 @@ export async function loadCity(ctx, terrain) {
         next.port1.onmessage = step; wake = () => next.port2.postMessage(0); step();
       });
     },
-    update(dt, t, p) {
+    /** wood: the trees stand around this spot, if the camera is far away from the player. */
+    update(dt, t, p, wood = p) {
       uni.clock.value = t; if (Math.hypot(p.x - lx, p.z - lz) > 60) refresh(p);
       if (busy()) build(queue.length && queue[0][0] < 200 && !live.has(queue[0][1]) ? 24 : 4); // a gap close by is closed at once, the rest in the shade of the frame
-      props.update(dt, t, p, busy()); plots.update(p);
+      props.update(dt, t, wood, busy(), p); plots.update(p);
     },
     collide: (pos, radius) => props.collide(collideCity(data, pos, radius), radius),
     buildingHeightAt: data.heightAt,
