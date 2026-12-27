@@ -1,6 +1,6 @@
 """How a voice sounds in the game, not only how high it is: measured dry and through the radio filter of src/audio/audio.js.
 
-    source ~/.cache/cq-voice/env.sh; PY=~/.cache/cq-voice/qwen/bin/python
+    source ~/.cache/cq-voice/env.sh; export HIP_VISIBLE_DEVICES=0; PY=~/.cache/cq-voice/gpu/bin/python
     nice $PY tools/voice/timbre.py                      # every recording, writes `timbre` into manifest.json
     nice $PY tools/voice/timbre.py a.wav b.wav          # compares files with the voices of the game
     nice $PY tools/voice/timbre.py --speakers           # one row per voice
@@ -9,6 +9,7 @@
 `woman` runs from -1 (like the men) to 1 (like the women) along a line between the speaker embeddings of the voices in
 LEARN, kept in scale.json so that a new recording never moves it. It needs the WeSpeaker model (SPEAKER_MODEL), whose
 input is evened out over time: it hears the throat, not the tone control, so it cannot judge the radio filter itself.
+The model runs on the graphics card (speaker.py) and stops without one. Only with CQ_CPU=1 it computes on the processor.
 """
 import json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -78,6 +79,12 @@ def fbank(x):
 
 def embed(x):
     """Who is speaking, as a unit vector."""
+    if os.environ.get('CQ_CPU'): return embed_cpu(x)
+    import speaker
+    return speaker.embed(x)
+
+def embed_cpu(x):
+    """The same with onnxruntime, which knows only the processor here."""
     global _net
     import onnxruntime
     if _net is None: o = onnxruntime.SessionOptions(); o.intra_op_num_threads = 2; _net = onnxruntime.InferenceSession(MODEL, o, providers=['CPUExecutionProvider'])
@@ -119,7 +126,7 @@ def main():
     lines = {l['id']: l for l in json.loads(subprocess.run(['node', str(HERE / 'lines.mjs')], capture_output=True, text=True, check=True).stdout)}
     path = HERE / 'manifest.json'; m = json.loads(path.read_text()); ids = [k for k in m if k in lines and (OUT / f'{k}.mp3').exists()]; args = [a for a in sys.argv[1:] if not a.startswith('-')]
     G = {l['voice']: 'f' if l['range'][0] > 165 else 'm' for l in lines.values()}; voices = sorted({m[k]['voice'] for k in ids}, key=lambda v: (G[v], v)); of = lambda v: [k for k in ids if m[k]['voice'] == v]
-    with ThreadPoolExecutor(2) as pool: E = dict(zip(ids, pool.map(lambda k: embed(radio(load(OUT / f'{k}.mp3'))), ids)))
+    with ThreadPoolExecutor(2) as pool: E = {k: embed(x) for k, x in zip(ids, pool.map(lambda k: radio(load(OUT / f'{k}.mp3')), ids))}
     mean = {v: unit(np.mean([E[k] for k in of(v)], 0)) for v in voices}
     def row(name, x, e):
         q, low = f0(x); y = radio(x); q2, low2 = f0(y); near = sorted(((round(float(e @ mean[v]), 2), v) for v in voices), reverse=True)
