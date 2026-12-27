@@ -57,7 +57,7 @@ At the Leuchtturm, the contact point for everybody who needs help, somebody is w
 
 That is the heart of the game. With PMR, mesh, CB, 2 m and 70 cm the game does not decide by script whether you get through, it calculates it: distance, ground reflection, Fresnel zone, diffraction over the hill, houses in the way, all on real elevation data. If it does not work from here, you take the mesh node, a box with antenna and tripod, and climb. Hold the mast when the gust comes.
 
-(A game model, not a planning tool. Values we had to estimate are marked `UNSURE` in [`src/radio/propagation.js`](src/radio/propagation.js).)
+(A game model, not a planning tool. Values we had to estimate are marked `UNSURE` in [`src/radio/propagation.ts`](src/radio/propagation.ts).)
 
 <table>
   <tr>

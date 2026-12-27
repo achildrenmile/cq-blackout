@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { air } from '../core/weather.js';
 import { climate } from '../core/climate.js';
-import { createRng } from '../core/rng.js';
+import { createRng } from '../core/rng.ts';
 import { GRASS } from './look-ground.js';
 // Real blades around the player. Every tuft has a fixed place in the world and wraps to the far side of the ring when it falls behind;
 // it is shrunk to nothing there, so nobody sees it jump. Lit like the ground, because its normals point up like those of the ground.

@@ -6,13 +6,13 @@ import { climate } from '../core/climate.js';
 import { PLACES, fireAt } from './places.js';
 import { lampColor, lampLight } from './look-air.js';
 // People and vehicles around the Leuchtturm and what they do when help is on its way.
-const mods = import.meta.glob(['../people/people.js', '../people/vehicles.js', '../people/patrol.js']);
+const mods = import.meta.glob('../people/{people,vehicles,patrol}.{js,ts}'), load = (name) => (mods[`../people/${name}.ts`] ?? mods[`../people/${name}.js`])?.(); // a missing one is left out without a word, so both endings count
 // Said in passing by helpers on the way.
 const HELLO = ['„Servus! Du bist vom Funk? Geh nur weiter, der Weg ist frei.“', '„Servus! In der Siedlung ist alles ruhig. Ich hab an jede Tür geklopft.“', '„Griaß di! Schau hinunter: Das eine helle Haus, das ist der Leuchtturm.“'];
 export async function createScene(ctx, { terrain, city, site }) {
   const { bus, quality } = ctx, W = site.world, out = site.yaw; // facing 'out' looks away from the building
   ctx.lamps = { lampLight, lampColor };
-  const people = await mods['../people/people.js']?.().then((m) => m.createPeople(ctx, site.terrain)), cars = await mods['../people/vehicles.js']?.().then((m) => m.createVehicles(ctx, terrain));
+  const people = await load('people')?.then((m) => m.createPeople(ctx, site.terrain)), cars = await load('vehicles')?.then((m) => m.createVehicles(ctx, terrain));
   await Promise.all([people?.ready, cars?.ready]);
   const moserAt = W(1.6, 6.2), fire = fireAt(climate.season), by = (x, z) => [fire[0] + x, fire[1] + z], tea = [-9, 6.4], rounds = quality.people > 8 ? 3 : 2; // id, role, x, z, looks at, action, pose, model and face
   const crowd = [
@@ -24,7 +24,7 @@ export async function createScene(ctx, { terrain, city, site }) {
   const life = createLife(ctx, { site, people, moserAt }), doors = createDoors(ctx, terrain, city.data); bus.on('player:interact', ({ id }) => { if (id === 'door') doors.knock(); });
   const chat = people && createYardTalk({ bus, people, crowd: Object.fromEntries(crowd.filter(([id]) => id !== 'moser').map(([id, , x, z, at]) => [id, out + Math.atan2(at[0] - x, at[1] - z)])) });
   let me = null, mine = null, calm = null, hellos = 0; const free = (x, z) => !city.data.buildingAt(x, z) && ![[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].some(([a, c]) => city.data.buildingAt(x + a, z + c));
-  const patrol = people && (await mods['../people/patrol.js']?.())?.createPatrol(people, { world: W, facing: out, count: rounds, centre: PLACES.leitstelle, clear: free, way: () => mine?.(), quiet: () => !!calm?.(), greet: () => bus.emit('toast', { text: HELLO[hellos++ % HELLO.length], wait: true }), busy: () => (life.moser() ? [] : [people.position('moser')]) });
+  const patrol = people && (await load('patrol'))?.createPatrol(people, { world: W, facing: out, count: rounds, centre: PLACES.leitstelle, clear: free, way: () => mine?.(), quiet: () => !!calm?.(), greet: () => bus.emit('toast', { text: HELLO[hellos++ % HELLO.length], wait: true }), busy: () => (life.moser() ? [] : [people.position('moser')]) });
   const path = approach(city.data, site.front.x, site.front.z, 200);
   const parked = [], alive = new Set(), stage = { on: false, at: null }; // the ambulance belongs to the closing scene
   const slot = (id) => { if (!parked.includes(id)) parked.push(id); return W(-6 - 5 * parked.indexOf(id), 19.7); }; // side by side in front of the house

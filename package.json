@@ -8,13 +8,17 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --test test/"
+    "test": "node --test test/",
+    "typecheck": "tsc"
   },
   "dependencies": {
     "three": "^0.188.0",
     "vosk-browser": "^0.0.8"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
     "vite": "^8.4.6"
   }
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createBus } from '../src/core/bus.js';
+import { createBus } from '../src/core/bus.ts';
 import { readFileSync } from 'node:fs';
 import { YARD, createYardTalk } from '../src/world/yard-talk.js';
 

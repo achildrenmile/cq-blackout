@@ -64,7 +64,7 @@ export function speechFiles(lang = 'de') {
 /** Vite: in the dev server the files come from here, in a build they lie beside the page, with speech.js as one script of its own for each language. speak: the plugin that puts the texts into that language. */
 export function speechPlugin(bundle, speak, lang = 'de') {
   let files, app = null, out;
-  const words = { name: 'cq-speech-words', enforce: 'pre', resolveId: (id, by) => (lang !== 'de' && id === './words.js' && /src\/speech\/\w+\.(js|html)/.test(by ?? '') ? path.join(root, `src/speech/words-${lang}.js`) : null) };
+  const words = { name: 'cq-speech-words', enforce: 'pre', resolveId: (id, by) => (lang !== 'de' && /^\.\/words\.[jt]s$/.test(id) && /src\/speech\/\w+\.([jt]s|html)/.test(by ?? '') ? path.join(root, `src/speech/words-${lang}.js`) : null) };
   return {
     ...words, name: 'cq-speech',
     async config(c, { command }) {

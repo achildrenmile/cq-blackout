@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { link, MODES, freeSpaceLoss, knifeEdgeLoss, loraSensitivity } from '../src/radio/propagation.js';
-import { createNetwork } from '../src/radio/network.js';
+import { link, MODES, freeSpaceLoss, knifeEdgeLoss, loraSensitivity } from '../src/radio/propagation.ts';
+import { createNetwork } from '../src/radio/network.ts';
 
 const flat = { groundAt: () => 0, clutterAt: () => 0 };
 // North-south ridge at x = 1000, triangular, 100 m high, 150 m half width.

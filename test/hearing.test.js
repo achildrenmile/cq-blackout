@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHearing } from '../src/radio/hearing.js';
+import { createHearing } from '../src/radio/hearing.ts';
 import { createLookout } from '../src/world/lookout.js';
 import { CALLERS, CLEARINGS, PLACES } from '../src/world/places.js';
 import { GOOD } from '../src/story/suspense.js';

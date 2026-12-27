@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createBus } from '../src/core/bus.js';
+import { createBus } from '../src/core/bus.ts';
 import { createInput, fingerGain } from '../src/ui/input.js';
 import { createPlayer } from '../src/core/player.js';
 import * as THREE from 'three';

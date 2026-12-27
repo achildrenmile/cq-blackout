@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { HANDHELD, OPERATORS, operatorOf } from '../src/radio/operators.js';
-import { MODES } from '../src/radio/propagation.js';
+import { MODES } from '../src/radio/propagation.ts';
 import { CONTACTS, GROUPS, forecast } from '../src/story/station.js';
 import { createStation } from '../src/world/station.js';
 import { INCIDENTS } from '../src/story/incidents.js';
 import { LIVE, WEATHER, setClimate } from '../src/core/climate.js';
 import { createWeather } from '../src/core/weather.js';
-import { createBus } from '../src/core/bus.js';
+import { createBus } from '../src/core/bus.ts';
 import { morseUnits } from '../src/audio/audio.js';
 
 test('licence-free modes are open to everybody, amateur bands only with a licence', () => {

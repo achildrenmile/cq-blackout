@@ -1,7 +1,7 @@
 // The player says the message himself: story and switch, with a fake recogniser and a fake microphone.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createBus } from '../src/core/bus.js';
+import { createBus } from '../src/core/bus.ts';
 import { createDay1 } from '../src/story/day1.js';
 import { REQUESTS } from '../src/story/day1-content.js';
 import { createSpeech } from '../src/speech/speech.js';

@@ -1,5 +1,5 @@
-import { gunzip } from './gunzip.js';
-import { packed, unpackBin } from './unpack.js';
+import { gunzip } from './gunzip.ts';
+import { packed, unpackBin } from './unpack.ts';
 // Fetches files. index.html has asked for most of them long before (`early`); what is missing there or failed is asked for here, twice if need be.
 const early = globalThis.early ?? {}, key = (url) => url.replace(/^\.?\//, '');
 async function get(url, as, tries = 2) {

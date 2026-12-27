@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createBus } from '../src/core/bus.js';
+import { createBus } from '../src/core/bus.ts';
 import { SEASONS } from '../src/core/climate.js';
 import { CALLS } from '../src/radio/callsigns.js';
 import { bearing, between, createLogbook, deskReports, explain, farthest, reportIn, waysOf } from '../src/radio/logbook.js';
