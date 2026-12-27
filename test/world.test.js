@@ -7,7 +7,7 @@ import { parseTerrain } from '../src/world/terrain-data.js';
 import { createGuide, createRoomGuide, cityEnv } from '../src/core/guide.js';
 import { pushBox } from '../src/core/push.js';
 import { approach } from '../src/world/routes.js';
-import { PLACES, fireAt } from '../src/world/places.js';
+import { GLADE, PLACES, fireAt } from '../src/world/places.js';
 import { createNetwork } from '../src/radio/network.js';
 import { MODES } from '../src/radio/propagation.js';
 const load = (f) => { const b = fs.readFileSync(new URL('../public/data/' + f, import.meta.url)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
@@ -68,4 +68,5 @@ test('nobody makes a fire near the fuel, and the Kogelhof stands on flat, empty 
   const farm = fs.readFileSync(new URL('../src/world/farm.js', import.meta.url), 'utf8').match(/FARM = \{ x: (-?\d+), z: (-?\d+)/).slice(1).map(Number); let low = 1e9, high = -1e9;
   for (let i = -14; i <= 14; i += 2) for (let j = -14; j <= 16; j += 2) { const h = terrain.heightAt(farm[0] + i, farm[1] + j); low = Math.min(low, h); high = Math.max(high, h); assert.equal(city.buildingAt(farm[0] + i, farm[1] + j), null); }
   assert.ok(high - low < 1.2, `the yard of the farm leans by ${high - low} m`);
+  for (const [a, b] of [[-8.4, 0], [8.4, 0], [-8.4, -9], [8.4, -9], [-1.6, 15.6], [-9.6, 5.4]]) assert.ok(Math.hypot(farm[0] + a - GLADE[0], farm[1] + b - GLADE[1]) < GLADE[2] - 4, `a tree may stand at ${a}, ${b} of the farm`); // stable, camera, fire engine
 });

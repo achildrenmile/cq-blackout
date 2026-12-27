@@ -152,7 +152,7 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
   }
   return {
     /** From the first picture until a new game begins: the camera is ours, also behind the end page. */
-    get active() { return active; }, get playing() { return !!done; }, get ambience() { return hum; }, get time() { return t; }, get shot() { return shot; },
+    get active() { return active; }, get playing() { return !!done; }, get ambience() { return hum; }, get time() { return t; }, get shot() { return shot; }, /** Where trees are wanted instead of around the player: the farm is far away from him. */ get wood() { return active && shot === 'farm' ? stage.at : null; },
     /** -> Promise, resolved when the scene is over or skipped. The player has to stand in the yard. */
     start({ time, cases = CASES, vary = {}, power = null }) {
       script = tell(cases, vary); t = 0; waiting = []; active = true; camera.zoom = 1; stage.on = true; hum = { generator: 0.35, wind: 0.2, inside: 0 }; life.wait(); clear(); faces(cases); ui.cinema.begin('closing');
