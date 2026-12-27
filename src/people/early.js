@@ -1,5 +1,5 @@
 // Starts the downloads of the people before anything else is ready and dresses them in a worker. No three.js here, so it can run first.
-import { climate } from '../core/climate.js';
+import { climate } from '../core/climate.ts';
 import BodyWorker from './body-worker.js?worker&inline';
 
 const BASE = `${import.meta.env?.BASE_URL ?? '/'}models/people/`;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { air } from '../core/weather.js';
+import { air } from '../core/weather.ts';
 // Emergency power: the trailer in the yard, a large one at the dispatch centre, small portable ones where somebody has light.
 // box, tube, tinted: the building blocks of site.js. Models stand on y = 0, the working side looks to +z.
 const DARK = '#22262a', STEEL = '#8d9298', LEAD = '#d8591c';

@@ -1,4 +1,4 @@
-import { climate } from '../core/climate.js';
+import { climate } from '../core/climate.ts';
 import { gunzip } from '../core/gunzip.ts';
 import { packed, unpackBin } from '../core/unpack.ts';
 import { parseCity } from './city-data.js';

@@ -12,7 +12,7 @@ db = lambda x: 10 ** (x / 20)
 def load(path, af='anull'):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(ROOT / 'public' / path), '-af', af, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).reshape(-1, 2).astype(float)
-# as in src/audio/audio.js: small loudspeaker, some presence, a click at both ends and faint noise
+# as in src/audio/audio.ts: small loudspeaker, some presence, a click at both ends and faint noise
 RADIO = 'highpass=f=320,equalizer=f=2000:t=q:w=0.8:g=5,lowpass=f=3400,acompressor=threshold=-20dB:ratio=3:attack=4:release=80:makeup=2'
 NEAR = 'highpass=f=80,equalizer=f=3000:t=q:w=1:g=2'
 def click(open_=True): t = time(.06); return band(rng.standard_normal(len(t)), 500, 3200) * np.exp(-t * (70 if open_ else 45)) * .5

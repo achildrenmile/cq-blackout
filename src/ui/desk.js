@@ -2,9 +2,9 @@
 // as they sound. Opened with `desk`; `station:signal` brings something new for the screen, `desk:sent` what the player has sent.
 import './desk.css';
 import { h } from './dom.js';
-import { DESK } from '../story/desk-text.js';
-import { CALLS } from '../radio/callsigns.js';
-import { PICTURE, js8, morseTimes, rtty, sstv, upTo } from '../radio/modes.js';
+import { DESK } from '../story/desk-text.ts';
+import { CALLS } from '../radio/callsigns.ts';
+import { PICTURE, js8, morseTimes, rtty, sstv, upTo } from '../radio/modes.ts';
 import { createReceiver } from './receiver.js';
 import { drawMe, drawPlace, print } from './sheet.js';
 import { drawPicture } from './desk-pictures.js';

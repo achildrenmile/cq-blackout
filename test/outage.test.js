@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CAUSES, createOutage } from '../src/story/outage.js';
+import { CAUSES, createOutage } from '../src/story/outage.ts';
 const make = (random = () => 0) => { const seen = [], subs = {}, bus = { on: (t, f) => (subs[t] ??= []).push(f), emit(t, e) { seen.push([t, e]); subs[t]?.forEach((f) => f(e)); } }, o = createOutage({ bus, random }), run = (s) => { for (let i = 0; i < s * 20; i++) o.update(0.05); }; return { o, seen, bus, run }; };
 
 test('light goes with the generator and comes back with the right answer', () => {

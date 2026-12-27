@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { climate } from '../core/climate.js';
-import { air } from '../core/weather.js';
+import { climate } from '../core/climate.ts';
+import { air } from '../core/weather.ts';
 import { handShape } from './crew.js';
 import { DEVICES, deviceOf, handwear } from './devices.js';
 import { drawPrint, drawScreen, noteChat, printScale, SHEET } from './hand-screen.js';

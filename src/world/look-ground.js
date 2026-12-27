@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { approach } from './routes.js';
-import { climate } from '../core/climate.js';
-import { wetness } from '../core/weather.js';
+import { climate } from '../core/climate.ts';
+import { wetness } from '../core/weather.ts';
 import { lookTexture } from './look-materials.js';
 import { SIZE } from './yard-paint.js';
 import { yardPicture } from './crew.js';

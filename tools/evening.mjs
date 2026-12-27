@@ -7,8 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { SEASONS } from '../src/core/climate.js';
-import { SLOTS, pool } from '../src/story/draw.js';
+import { SEASONS } from '../src/core/climate.ts';
+import { SLOTS, pool } from '../src/story/draw.ts';
 
 export const TURNS = 3; // evenings in a night, so that over some nights every case of a slot gets its turn
 /** A pull request gets the evening that every new player gets, with an even number in German, with an odd one in English. */

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { climate } from '../core/climate.js';
+import { climate } from '../core/climate.ts';
 import { createRng } from '../core/rng.ts';
 import { lookTexture } from './look-materials.js';
 import { TWIGS, barkMaterial, pack } from './trees.js';

@@ -3,10 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createBus } from '../src/core/bus.ts';
-import { createDay1 } from '../src/story/day1.js';
-import { ASIDES, CASES, DIALOGS, FIELDS, HAIL, REQUESTS } from '../src/story/day1-content.js';
-import { broken } from '../src/story/broken.js';
-import { GOOD, WORK } from '../src/story/suspense.js';
+import { createDay1 } from '../src/story/day1.ts';
+import { ASIDES, CASES, DIALOGS, FIELDS, HAIL, REQUESTS } from '../src/story/day1-content.ts';
+import { broken } from '../src/story/broken.ts';
+import { GOOD, WORK } from '../src/story/suspense.ts';
 
 const HILL = { x: -1500, z: -900 }, HOME = { x: 0, z: 0 };
 /** The world in small: `air` holds what the player hears where he stands. */

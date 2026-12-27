@@ -1,4 +1,4 @@
-import { LANG } from '../core/lang.js';
+import { LANG } from '../core/lang.ts';
 /** Tiny element builder. Strings always become text nodes, so nothing from the story can inject markup. */
 export function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);

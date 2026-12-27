@@ -1,7 +1,7 @@
-import { raw } from '../core/post.js';
+import { raw } from '../core/post.ts';
 // Vehicles that follow road paths: rounded corners, braking before curves and at the end, wheels and body on the terrain.
 import * as THREE from 'three';
-import { pushBox } from '../core/push.js';
+import { pushBox } from '../core/push.ts';
 import { vehicleModel, GLOW } from './vehicle-models.js';
 
 const SPEC = { car: { vmax: 12.5, acc: 2.0, dec: 2.4, lat: 2.4 }, ambulance: { vmax: 14, acc: 1.8, dec: 2.3, lat: 2.2 }, fire: { vmax: 12, acc: 1.3, dec: 1.9, lat: 1.7 } };

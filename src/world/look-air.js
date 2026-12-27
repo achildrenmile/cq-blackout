@@ -1,7 +1,7 @@
-import { raw } from '../core/post.js';
-import { climate } from '../core/climate.js';
+import { raw } from '../core/post.ts';
+import { climate } from '../core/climate.ts';
 import { fireAt } from './places.js';
-import { air } from '../core/weather.js';
+import { air } from '../core/weather.ts';
 import * as THREE from 'three';
 // What hangs in the cold air: halos around lamps, the beam of the flood light, breath. Additive quads, two draw calls.
 const HALO = 24, PUFFS = 48;

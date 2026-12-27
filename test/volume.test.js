@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAudio } from '../src/audio/audio.js';
-import { STEP, loudness, volumesOf } from '../src/audio/volume.js';
+import { createAudio } from '../src/audio/audio.ts';
+import { STEP, loudness, volumesOf } from '../src/audio/volume.ts';
 
 test('settings from before the sliders keep their meaning', () => {
   assert.deepEqual(volumesOf(undefined), { volume: 100, musicVolume: 100 }); assert.deepEqual(volumesOf({}), { volume: 100, musicVolume: 100 });

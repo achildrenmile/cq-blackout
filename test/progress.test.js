@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBus } from '../src/core/bus.ts';
-import { SEASONS } from '../src/core/climate.js';
-import { CONTACTS } from '../src/story/station.js';
-import { HANDHELD } from '../src/radio/operators.js';
-import { REQUESTS } from '../src/story/day1-content.js';
-import { INCIDENTS } from '../src/story/incidents.js';
-import { createProgress } from '../src/story/progress.js';
+import { SEASONS } from '../src/core/climate.ts';
+import { CONTACTS } from '../src/story/station.ts';
+import { HANDHELD } from '../src/radio/operators.ts';
+import { REQUESTS } from '../src/story/day1-content.ts';
+import { INCIDENTS } from '../src/story/incidents.ts';
+import { createProgress } from '../src/story/progress.ts';
 
 const store = (data = {}) => ({ data, get: (k) => structuredClone(data[k] ?? null), set(k, v) { data[k] = structuredClone(v); } });
 const end = (operator = 'free') => ({ summary: { operator } });

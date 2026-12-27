@@ -1,4 +1,4 @@
-import { BASE_Y } from '../core/geo.js';
+import { BASE_Y } from '../core/geo.ts';
 import { ballOf, smoothUp } from './lists.js';
 /** The mountains around the basin from far.bin as a mesh. Pure, for the worker of crew.js. */
 export function layFar(buf) {

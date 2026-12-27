@@ -1,5 +1,5 @@
-import { climate } from '../core/climate.js';
-import { pushBox, pushRound } from '../core/push.js';
+import { climate } from '../core/climate.ts';
+import { pushBox, pushRound } from '../core/push.ts';
 import { inYard } from './look-ground.js';
 import { CLEARINGS, GLADE, inView } from './places.js';
 import { wayGap } from './plot-line.js';

@@ -1,6 +1,6 @@
-import { CONTACTS, GROUPS, forecast } from '../story/station.js';
-import { CALLS } from '../radio/callsigns.js';
-import { WEATHER, climate } from '../core/climate.js';
+import { CONTACTS, GROUPS, forecast } from '../story/station.ts';
+import { CALLS } from '../radio/callsigns.ts';
+import { WEATHER, climate } from '../core/climate.ts';
 // The amateur radio station at the radio desk: a tree of dialogs. Only for players with a licence, and never in a thunderstorm.
 const BACK = { id: 'back', label: 'Zurück' }, END = { id: 'end', label: 'Funkgerät weglegen' }, LEAVE = { id: 'leave', label: 'Abbrechen' }, WHO = 'Amateurfunkstation';
 export function createStation({ bus, story, weather, air, wait = setTimeout }) {

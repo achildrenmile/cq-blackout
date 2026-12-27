@@ -12,7 +12,7 @@ from scipy import ndimage as ndi
 from PIL import Image, ImageDraw
 
 raw, out = Path(sys.argv[1]), Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
-LAT0, LON0, BASE_Y = 46.6240, 14.3076, 440.0           # keep in step with src/core/geo.js
+LAT0, LON0, BASE_Y = 46.6240, 14.3076, 440.0           # keep in step with src/core/geo.ts
 M_LAT = 111166.0; M_LON = 111320.0 * math.cos(math.radians(LAT0))
 loc = lambda la, lo: ((lo - LON0) * M_LON, -(la - LAT0) * M_LAT)
 X0, X1, Z0, Z1, CELL, CHUNK = -4000, 4250, -4000, 3200, 25, 250

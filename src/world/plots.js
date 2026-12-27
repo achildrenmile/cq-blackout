@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { climate } from '../core/climate.js';
+import { climate } from '../core/climate.ts';
 import { NOISE_GLSL } from './glsl.js';
 import { surface } from './look-materials.js';
 import { LEN, hash, layLine } from './plot-line.js';

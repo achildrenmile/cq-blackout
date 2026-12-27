@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { climate } from '../core/climate.js';
+import { climate } from '../core/climate.ts';
 import { DEVICES, KEYBOARD, KEYPAD, wearsOf } from './devices.js';
 // The shapes of the four devices, of the hand that holds each of them, and of the sleeve, for the worker of crew.js.
 const SEASON = { winter: { sleeve: '#1d2b45', quilt: true }, autumn: { sleeve: '#39422f' }, spring: { sleeve: '#2f4a56' }, summer: {} }, SKIN = '#c08a6b', NAIL = '#cf9f88';

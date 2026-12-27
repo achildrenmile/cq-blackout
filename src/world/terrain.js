@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { climate } from '../core/climate.js';
+import { climate } from '../core/climate.ts';
 import { parseTerrain } from './terrain-data.js';
 import { coverOf } from './terrain-mesh.js';
 import { loadGround } from './crew.js';

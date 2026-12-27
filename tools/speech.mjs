@@ -61,16 +61,16 @@ export function speechFiles(lang = 'de') {
   const list = { code: file('speech-vosk', 'mjs', code), model: [], unpacked: found.unpacked }; for (let at = 0; at < model.length; at += PART) list.model.push(file(`speech-model-${lang}-${list.model.length + 1}`, 'bin', model.subarray(at, at + PART)));
   data.set('speech-licenses.txt', fs.readFileSync(path.join(root, 'docs/licenses/vosk.txt'))); return { list, data };
 }
-/** Vite: in the dev server the files come from here, in a build they lie beside the page, with speech.js as one script of its own for each language. speak: the plugin that puts the texts into that language. */
+/** Vite: in the dev server the files come from here, in a build they lie beside the page, with speech.ts as one script of its own for each language. speak: the plugin that puts the texts into that language. */
 export function speechPlugin(bundle, speak, lang = 'de') {
   let files, app = null, out;
-  const words = { name: 'cq-speech-words', enforce: 'pre', resolveId: (id, by) => (lang !== 'de' && /^\.\/words\.[jt]s$/.test(id) && /src\/speech\/\w+\.([jt]s|html)/.test(by ?? '') ? path.join(root, `src/speech/words-${lang}.js`) : null) };
+  const words = { name: 'cq-speech-words', enforce: 'pre', resolveId: (id, by) => (lang !== 'de' && /^\.\/words\.[jt]s$/.test(id) && /src\/speech\/\w+\.([jt]s|html)/.test(by ?? '') ? path.join(root, `src/speech/words-${lang}.ts`) : null) };
   return {
     ...words, name: 'cq-speech',
     async config(c, { command }) {
       files = speechFiles(lang); if (!files) { console.warn(`Built without speaking oneself in "${lang}": no model. node tools/speech.mjs gets it.`); return { define: { __SPEECH__: 'null' } }; }
       const define = { __SPEECH_FILES__: JSON.stringify(files.list) }; if (command === 'serve') return { define: { __SPEECH__: '{}', ...define } };
-      const made = await bundle({ configFile: false, root, logLevel: 'error', publicDir: false, plugins: [words, speak(lang)], define, build: { write: false, lib: { entry: path.join(root, 'src/speech/speech.js'), formats: ['es'] }, minify: true } });
+      const made = await bundle({ configFile: false, root, logLevel: 'error', publicDir: false, plugins: [words, speak(lang)], define, build: { write: false, lib: { entry: path.join(root, 'src/speech/speech.ts'), formats: ['es'] }, minify: true } });
       app = Buffer.from((Array.isArray(made) ? made[0] : made).output[0].code); const name = `speech-${lang}-${sha(app).slice(0, 8)}.mjs`; files.data.set(name, app);
       return { define: { __SPEECH__: JSON.stringify({ name, integrity: `sha256-${crypto.createHash('sha256').update(app).digest('base64')}` }) } };
     },

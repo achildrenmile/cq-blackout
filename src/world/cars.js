@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { climate } from '../core/climate.js';
-import { wetness } from '../core/weather.js';
+import { climate } from '../core/climate.ts';
+import { wetness } from '../core/weather.ts';
 import { NOISE_GLSL } from './glsl.js';
 import { SHAPES, build } from './car-shapes.js';
 // Parked cars around the player: paint, plates and where they stand. Their shapes: car-shapes.js

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ease, frame } from '../src/core/talk.js';
+import { ease, frame } from '../src/core/talk.ts';
 
 const half = Math.tan(34 * Math.PI / 180);
 /** Where a height over the camera is in the picture: 0 top, 1 bottom. */

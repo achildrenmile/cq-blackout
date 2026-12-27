@@ -1,7 +1,7 @@
 // What stays of the evening: the radio log to look at, the card to keep and to show, and what there is still to discover.
 // Everything here happens on the player's device. No request leaves the page; sharing opens the system's own sheet, and only when the player presses the button.
 import { h } from './dom.js';
-import { explain } from '../radio/logbook.js';
+import { explain } from '../radio/logbook.ts';
 import { aboutOf, cardData, cleanName, nameOf, wayName } from './card-data.js';
 import { SHAPES, drawCard } from './card.js';
 import { BANDS, TEXT, far } from './keepsake-texts.js';

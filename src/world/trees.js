@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { air } from '../core/weather.js';
-import { climate } from '../core/climate.js';
+import { air } from '../core/weather.ts';
+import { climate } from '../core/climate.ts';
 import { createRng } from '../core/rng.ts';
 import { lookTexture } from './look-materials.js';
 // Broadleaf trees, bark, the texture of all foliage, and the soft change between near and far versions.

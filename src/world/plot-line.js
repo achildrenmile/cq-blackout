@@ -2,7 +2,7 @@ import { CLEARINGS } from './places.js';
 import { paved, PAVE } from './streets.js';
 // Where hedges, fences and walls stand. Pure, so the worker of crew.js and the tests can use it.
 export const LEN = 2, hash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
-// The way from the yard to the hill and back, as core/guide.js finds it
+// The way from the yard to the hill and back, as core/guide.ts finds it
 const WAY = [[-1351, -43], [-1376, -80], [-1392, -137], [-1406, -211], [-1398, -255], [-1404, -285], [-1425, -324], [-1423, -338], [-1399, -375], [-1402, -405], [-1392, -464], [-1402, -552], [-1430, -600], [-1413, -561], [-1412, -471], [-1398, -383], [-1426, -331], [-1403, -277], [-1402, -233], [-1385, -100], [-1351, -43]];
 const WAY_BOX = [[-1351, -45, 42], ...CLEARINGS, ...WAY.map(([x, z]) => [x, z, 9])].reduce((q, [x, z, r]) => [Math.min(q[0], x - r), Math.min(q[1], z - r), Math.max(q[2], x + r), Math.max(q[3], z + r)], [1e9, 1e9, -1e9, -1e9]); // nearly all of the town lies outside
 /** Metres to the way up the hill, 99 if far off. */

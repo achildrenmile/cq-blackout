@@ -1,6 +1,6 @@
-import { climate } from '../core/climate.js';
+import { climate } from '../core/climate.ts';
 import * as THREE from 'three';
-import { loadPicture } from '../core/files.js';
+import { loadPicture } from '../core/files.ts';
 import { NOISE_GLSL } from './glsl.js';
 // Shared surfaces. Every texture holds the slope of the normal in red and green and height or brightness (mean 0.5) in blue,
 // so one small file gives relief and variation; the colour comes from the material or the vertices.

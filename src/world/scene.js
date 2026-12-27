@@ -2,7 +2,7 @@ import { createYardTalk } from './yard-talk.js';
 import { approach } from './routes.js';
 import { createLife } from './interior-life.js';
 import { createDoors } from './doors.js';
-import { climate } from '../core/climate.js';
+import { climate } from '../core/climate.ts';
 import { PLACES, fireAt } from './places.js';
 import { lampColor, lampLight } from './look-air.js';
 // People and vehicles around the Leuchtturm and what they do when help is on its way.

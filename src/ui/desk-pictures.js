@@ -1,4 +1,4 @@
-// The three pictures of the SSTV contact, drawn by hand: no photo, no real place. words come from src/story/desk-text.js.
+// The three pictures of the SSTV contact, drawn by hand: no photo, no real place. words come from src/story/desk-text.ts.
 const line = (g, pts, color, w) => { g.strokeStyle = color; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.stroke(); };
 export function drawPicture(g, W, H, name, { title, words, names, note }, CALLS) {
   const text = (t, x, y, size, color, align = 'left') => { g.font = `700 ${size}px "CQ Schild", system-ui, sans-serif`; g.textAlign = align; g.fillStyle = color; g.fillText(t, x, y); };

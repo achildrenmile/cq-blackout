@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BANDS, CELL, CELLS, CLEAR, PASS, createTuning, describe, digits, garble, heardAt, holdHz, knobHz, offset, playing, station, traceOf, wheelHz } from '../src/radio/band.js';
-import { RTTY, js8, morseTimes, rtty, sstv, upTo } from '../src/radio/modes.js';
-import { DESK } from '../src/story/desk-text.js';
-import { CONTACTS } from '../src/story/station.js';
+import { BANDS, CELL, CELLS, CLEAR, PASS, createTuning, describe, digits, garble, heardAt, holdHz, knobHz, offset, playing, station, traceOf, wheelHz } from '../src/radio/band.ts';
+import { RTTY, js8, morseTimes, rtty, sstv, upTo } from '../src/radio/modes.ts';
+import { DESK } from '../src/story/desk-text.ts';
+import { CONTACTS } from '../src/story/station.ts';
 
 const run = (t, seconds, dt = 1 / 60) => { for (let s = 0; s < seconds; s += dt) if (t.update(dt)) return true; return false; };
 

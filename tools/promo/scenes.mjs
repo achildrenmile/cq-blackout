@@ -58,7 +58,7 @@ export const SCENES = {
   /** Herr Berger and the crew at the ambulance that takes him to his daughter. */
   birth: help('board', 'season=spring&weather=clear&cases=birth,interpreter,farm', 0.9),
   farm: help('farm', 'season=summer&weather=clear&cases=oxygen,medicine,farm', 1.4),
-  /** Frau Fink and her neighbours with the fire brigade; upright the camera stands further back, or the fire engine is out of the picture. World metres, see SONN in closing.js. */
+  /** Frau Fink and her neighbours with the fire brigade; upright the camera stands further back, or the fire engine is out of the picture. World metres, see SONN in closing.ts. */
   cellar: { ...help('lift', 'season=autumn&weather=wet&cases=oxygen,carehome,cellar', 1.4), frame: (t) => { if (F.tall) F.look(F.ground(-1457.5 + 0.3 * t, 53.6, 1.6), F.ground(-1445.8, 54.8, 1.7), 60); } },
   interpreter: help('blankets', 'season=winter&weather=clear&cases=insulin,interpreter,lift', 1.2),
   /** The same arrival, from the yard beside the road. */

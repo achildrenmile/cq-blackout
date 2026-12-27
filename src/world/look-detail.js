@@ -1,4 +1,4 @@
-import { climate } from '../core/climate.js';
+import { climate } from '../core/climate.ts';
 import * as THREE from 'three';
 import { stock } from './stock.js';
 import { square } from './roof.js';

@@ -1,5 +1,5 @@
-import { climate } from '../core/climate.js';
-import { wetness } from '../core/weather.js';
+import { climate } from '../core/climate.ts';
+import { wetness } from '../core/weather.ts';
 import * as THREE from 'three';
 import { builder, carShells, loadMarks, loadTown } from './crew.js';
 import { createMesher } from './city-mesh.js';

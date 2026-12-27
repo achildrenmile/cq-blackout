@@ -1,7 +1,7 @@
 // Radio: devices, procedure, the amateur radio station, season and weather.
 // German text: English text. How it works: docs/architecture.md, "Two languages".
 export default {
-  // src/radio/callsigns.js
+  // src/radio/callsigns.ts
   'Sie kommen mit fünf neun.': "You're five nine.",
   'Sie kommen mit fünf sieben.': "You're five seven.",
   'Sie kommen nur mit vier drei.': "You're only four three.",
@@ -10,7 +10,7 @@ export default {
   'Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-Ray Yankee Zulu': 'Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-ray Yankee Zulu',
   '{0}Oscar Echo Null, {1}': '{0}Oscar Echo Zero, {1}',
   'Delta Lima, Schrägstrich, ': 'Delta Lima, stroke, ',
-  // src/radio/operators.js
+  // src/radio/operators.ts
   'Jedermannfunk': 'Licence-free radio',
   'ohne Prüfung': 'no exam',
   'darf jeder, ohne Prüfung': 'for everyone, no exam',
@@ -41,7 +41,7 @@ export default {
   'Jedermannfunk: PMR, CB und Mesh': 'Licence-free radio: PMR, CB and mesh',
   'Mit Amateurfunkprüfung': 'With an amateur licence',
   'dazu 2 m, 70 cm und am Funktisch Kurzwelle, Satellit': 'plus 2 m, 70 cm, and shortwave and satellite at the radio desk',
-  // src/story/station.js
+  // src/story/station.ts
   'Das Relais am Berg empfängt dich und sendet dich stärker weiter. Bis nach Seewalden reicht es, bis zur Leitstelle nicht. Es läuft auf Batterie, also fass dich kurz.': 'The repeater on the mountain receives you and sends you on with more power. It reaches as far as Seewalden, but not dispatch. It runs on battery, so keep it short.',
   '{0} von {1}. Servus, du kommst klar über das Relais.': "{0}, this is {1}. Hello, you're coming through the repeater nice and clear.",
   'Verstanden, bei euch läuft das Wasser noch. Hier ist {0} in Wien, kommen.': 'Roger, you still have running water. This is {0} in Vienna, over.',
@@ -202,7 +202,7 @@ export default {
   '{0}: Wen rufst du?': '{0}: who are you calling?',
   'Weiter': 'Continue',
   'Amateurfunkstation benutzen': 'Use the amateur radio station',
-  // src/core/climate.js
+  // src/core/climate.ts
   'Winter': 'Winter',
   'im Dezember': 'December',
   'Frühling': 'Spring',
@@ -219,19 +219,19 @@ export default {
   'Gewitter': 'Thunderstorm',
   'Schwül': 'Muggy',
   'Wechselhaft': 'Changeable',
-  // src/audio/voice-lines.js
+  // src/audio/voice-lines.ts
   'Moser': 'Moser',
   'Jakob': 'Jakob',
   'Petek': 'Petek',
   'Hier Leitstelle. Senden Sie Ihre Meldung, kommen.': 'This is dispatch. Go ahead with your message, over.',
   'Da fehlt uns noch etwas.': "We're still missing something.",
   'Das ist uns noch nicht klar, bitte prüfen Sie es.': "That isn't clear to us yet, please check it.",
-  // src/radio/logbook.js
+  // src/radio/logbook.ts
   'Wien': 'Vienna',
   'Hamburg': 'Hamburg',
   'Lienz': 'Lienz',
   'Graz': 'Graz',
-  // src/story/desk-text.js
+  // src/story/desk-text.ts
   'Frequenz einstellen': 'Set the frequency',
   'Tiefer': 'Lower',
   'Höher': 'Higher',
@@ -279,7 +279,7 @@ export default {
   'STEINER': 'STEINER',
   'PICHLER': 'PICHLER',
   'Wissen Bescheid': 'Message received',
-  // src/story/progress.js
+  // src/story/progress.ts
   'fünf': 'five',
   'Notfälle': 'Emergencies',
   'Notfall': 'Emergency',

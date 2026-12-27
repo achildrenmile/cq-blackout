@@ -1,28 +1,28 @@
 // Short words that may also be ids elsewhere: they are only replaced in the file named here. An entry here goes before the ones for all files.
 export default {
-  'src/audio/voice-lines.js': {
+  'src/audio/voice-lines.ts': {
     'Sommer': 'Sommer', // the bus driver, not the season
   },
-  'src/audio/voice.js': {
+  'src/audio/voice.ts': {
     'voice/{0}.mp3': 'voice/en/{0}.mp3',
   },
-  'src/core/lang.js': {
+  'src/core/lang.ts': {
     'de': 'en',
   },
   'src/people/looks.js': {
     'FUNK': 'FUNK', // on a jacket, see world.js
   },
-  'src/story/day1-content.js': {
+  'src/story/day1-content.ts': {
     'Wer': 'Who',
     'Was': 'What',
     'Wo': 'Where',
   },
-  'src/story/day1.js': {
+  'src/story/day1.ts': {
     'sie': 'her',
     'ihn': 'him',
     'fehlt': 'missing',
   },
-  'src/story/moments.js': {
+  'src/story/moments.ts': {
     'Du': 'You',
   },
   'src/ui/compass.js': {
@@ -60,7 +60,7 @@ export default {
     'Tom': 'Tom',
     'nein': 'no',
   },
-  'src/story/progress.js': {
+  'src/story/progress.ts': {
     'einer': 'one',
     'zwei': 'two',
     'drei': 'three',
@@ -73,11 +73,11 @@ export default {
     'elf': 'eleven',
     'zwölf': 'twelve',
   },
-  'src/story/desk-text.js': {
+  'src/story/desk-text.ts': {
     '80 Meter': '80 metres',
     'APRS-Karte': 'APRS map',
   },
-  'src/story/cases-content.js': {
+  'src/story/cases-content.ts': {
     '2 Flaschen': '2 bottles',
     '3 Flaschen': '3 bottles',
     '8 Kanister': '8 cans',

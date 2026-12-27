@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GROUPS, HANDHELD, KIT, OPERATORS } from '../src/radio/operators.js';
+import { GROUPS, HANDHELD, KIT, OPERATORS } from '../src/radio/operators.ts';
 import { DEVICES, KEYBOARD, KEYPAD, deviceOf, handwear, wearsOf } from '../src/world/devices.js';
 import { layHand } from '../src/world/hand-mesh.js';
 import { noteChat } from '../src/world/hand-screen.js';
-import { SEASONS, WEATHER, setClimate } from '../src/core/climate.js';
+import { SEASONS, WEATHER, setClimate } from '../src/core/climate.ts';
 
 test('every mode has its device, only the two amateur bands share one', () => {
   for (const [id, m] of Object.entries(HANDHELD)) assert.ok(DEVICES[m.device] && KIT[m.device], id);

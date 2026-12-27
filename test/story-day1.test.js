@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBus } from '../src/core/bus.ts';
 import { createRng } from '../src/core/rng.ts';
-import { createDay1, STATES, HANDLED } from '../src/story/day1.js';
-import { DIALOGS, REQUESTS, FIELDS } from '../src/story/day1-content.js';
-import { CALLS } from '../src/radio/callsigns.js';
+import { createDay1, STATES, HANDLED } from '../src/story/day1.ts';
+import { DIALOGS, REQUESTS, FIELDS } from '../src/story/day1-content.ts';
+import { CALLS } from '../src/radio/callsigns.ts';
 
 const HILL = { x: -1500, z: -900 };
 const HOME = { x: 0, z: 0 };

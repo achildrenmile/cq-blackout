@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { climate } from '../core/climate.js';
+import { climate } from '../core/climate.ts';
 import { buildInterior, WINDOWS, SILL, HEAD, DOOR, FLOOR, OUT } from './interior-geo.js';
 // Rooms and front of the Leuchtturm as arrays, ready for the graphics card. They do not depend on the city, so the worker of crew.js makes them while its files are still on the way.
 export const LIGHT_MAX = 4; // see tools/bake-interior.mjs

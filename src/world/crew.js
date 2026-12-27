@@ -1,5 +1,5 @@
-import { climate } from '../core/climate.js';
-import { loadBlob, loadBytes } from '../core/files.js';
+import { climate } from '../core/climate.ts';
+import { loadBlob, loadBytes } from '../core/files.ts';
 import CrewWorker from './crew-worker.js?worker&inline';
 // Two workers make the numbers of the world while the page builds it: 'town' keeps terrain and city and makes the chunks, 'yard' paints and shapes everything around the Leuchtturm.
 // Without workers the page does the same work itself (jobs.js). No three.js here, so the jobs can begin first.

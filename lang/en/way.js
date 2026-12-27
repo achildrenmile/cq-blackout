@@ -1,7 +1,7 @@
 // On the way and around it: meetings, incidents, the generator, people in the Leuchtturm and behind doors.
 // German text: English text. How it works: docs/architecture.md, "Two languages".
 export default {
-  // src/story/moments.js
+  // src/story/moments.ts
   'Der Strom ist in der ganzen Stadt weg. Im Leuchtturm Mitte gibt es Tee, Wärme und Funk.': "The power is out all over town. At Leuchtturm Mitte there's tea, warmth and a radio.",
   'Funkprobe! Du rauschst ganz schön. Zwischen uns stehen lauter Häuser. Geh nur weiter hinauf.': "Radio check! You're very noisy. There are a lot of houses between us. Just keep going up.",
   'Da bist du ja, ganz klar! Siehst, je höher du bist, desto weiter kommt der Funk.': 'There you are, crystal clear! You see, the higher you are, the further the radio carries.',
@@ -24,7 +24,7 @@ export default {
   'Da ist sie ja! Du alter Gauner, jetzt gehen wir heim.': "There she is! You old rascal, we're going home now.",
   'Zwei Augen im Dunkeln. Sie schauen dich an.': "Two eyes in the dark. They're looking at you.",
   'Ein Fuchs! Der hat sich mehr erschreckt als du.': 'A fox! You gave it a bigger fright than it gave you.',
-  // src/story/incidents.js
+  // src/story/incidents.ts
   'Schneesturm': 'Snowstorm',
   'Gerti: „Der Wind wird stärker. Da kommt gleich ein Schneesturm.“': "Gerti: “The wind is getting stronger. There's a snowstorm on its way.”",
   'Gerti: „Schneesturm! Kopf runter, bleib am Weg.“': 'Gerti: “Snowstorm! Keep your head down and stay on the path.”',
@@ -48,7 +48,7 @@ export default {
   'Gerti: „Der Nebel reißt auf.“': 'Gerti: “The fog is lifting.”',
   'Vor dir ist ein Ast auf den Weg gefallen. Zieh ihn zur Seite.': 'A branch has fallen across the path in front of you. Pull it aside.',
   'Das Notstromaggregat ist ausgefallen! Es steht rechts vom Eingang.': "The emergency generator has stopped! It's to the right of the entrance.",
-  // src/story/outage.js
+  // src/story/outage.ts
   'Sofort nachfüllen, damit das Licht schnell wieder angeht': 'Refuel at once, so the light is back on quickly',
   'Noch einmal starten, vielleicht läuft er dann weiter': 'Start it again, maybe it will keep running this time',
   'Einfach wieder einschalten und schauen, ob es hält': 'Just switch it on again and see if it holds',
@@ -70,7 +70,7 @@ export default {
   'Notstromaggregat': 'Emergency generator',
   'Das Aggregat läuft wieder. Der Hof hat Licht!': "The generator is running again. There's light in the yard!",
   'Die Helfer haben das Aggregat wieder in Gang gebracht.': 'The helpers have got the generator going again.',
-  // src/story/progress.js
+  // src/story/progress.ts
   'ein Ast am Weg': 'a branch on the path',
   'das Aggregat fällt aus': 'the generator fails',
   'eine Nebelbank': 'a bank of fog',
