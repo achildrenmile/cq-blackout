@@ -43,7 +43,7 @@ export const SCENES = {
     frame: (t) => { for (const r of document.querySelectorAll('.cq-ui .readback tbody tr')) { const [a, b] = r.querySelectorAll('td'), same = a.textContent === b.textContent; b.classList.toggle('differs', !same); if (!same) F.slip = r.rowIndex; b.classList.toggle('right', same && F.slip === r.rowIndex); } F.once('no', t >= 1.9, () => g.bus.emit('radio:readback', { ok: false })); } },
   stranger: { url: 'season=winter&weather=clear&operator=free', ui: true, tall: [432, 768], css: CLEAN + NOCLOCK, page: [960, 540], state: 'climb',
     setup: async () => { const n = F.top(); F.stand(n.at.x + 6, n.at.z + 7, n.yaw + 0.2); g.bus.emit('node:placed', { x: n.at.x, z: n.at.z, yaw: n.yaw }); F.q = 0.2; g.hearing.quality = () => F.q;
-      F.state('dispatch', (p) => { p.mode = 'pmr'; p.linked = true; p.req.insulin.status = 'done'; p.call = { id: 'lift', phase: 'first', t: 0, good: 0 }; }); await __step(166); }, settle: 0,
+      F.state('dispatch', (p) => { p.mode = 'pmr'; p.linked = true; p.req.insulin.status = p.req.blankets.status = 'done'; /* or Jakob's text message comes first */ p.call = { id: 'lift', phase: 'first', t: 0, good: 0 }; }); await __step(166); }, settle: 0,
     frame: (t) => { F.q = F.mix(0.16, 0.8, F.ease((t - 0.3) / 3.4)); g.bus.emit('input:move', { x: 0, y: 0.7 }); g.bus.emit('input:look', { dx: 1.2, dy: 0 }); } },
 
   // ---- the devices, each in another season -----------------------------------------------------------------------------

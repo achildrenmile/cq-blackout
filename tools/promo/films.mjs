@@ -22,7 +22,7 @@ const STORY = [
 export const FILMS = {
   quer: { w: 1920, h: 1080, css: [1280, 720], over: 4 / 3, cuts: CUTS },
   story: { w: 1080, h: 1920, css: [540, 960], over: 1, safe: [270, 380], cuts: STORY },
-  hoch: { w: 1080, h: 1920, css: [540, 960], over: 1, cuts: CUTS.map((c) => c.scene === 'mesh' ? { ...c, take: 2 } : c) },
+  hoch: { w: 1080, h: 1920, css: [540, 960], over: 1, cuts: CUTS.map((c) => c.scene === 'mesh' ? { ...c, take: 2 } : c.scene === 'stranger' ? { ...c, take: 3 } : c) },
 };
 /** Folder with the pictures of a cut. A new `take` keeps the older pictures. */
 export const folder = (film, c) => `frames/${film}-${c.scene}${c.take ? '-' + c.take : ''}`;
