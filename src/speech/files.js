@@ -21,7 +21,8 @@ export async function drop(files, base) { const box = await store(); for (const 
 export async function tidy(files, base) { const box = await store(), mine = new Set([NOTE, ...files.map((f) => f.name)].map((n) => new URL(n, base).href)); for (const q of await box?.keys() ?? []) if (!mine.has(q.url)) await box.delete(q); }
 
 export async function unpacked() { return (await store())?.match(new URL(NOTE, location.href)).then((r) => r?.json()).catch(() => null); }
+/** Is the model of these parts there, unpacked? */
+export const idOf = (parts) => parts.map((p) => p.sha256).join(' '), lies = async (parts) => (await unpacked())?.id === idOf(parts);
 export async function remember(note) { await (await store())?.put(new URL(NOTE, location.href), new Response(JSON.stringify(note))).catch(() => {}); }
 /** The unpacked model lies in a database of Vosk's own. */
 export const forget = async () => { await (await store())?.delete(new URL(NOTE, location.href)); await new Promise((go) => { const r = indexedDB.deleteDatabase('/vosk'); r.onsuccess = r.onerror = r.onblocked = go; }); };
-export async function removeAll() { await forget(); await globalThis.caches?.delete(STORE); }

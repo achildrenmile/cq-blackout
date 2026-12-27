@@ -49,16 +49,21 @@ test('no answer, a reload in the middle, and the key instead: never stuck', () =
   g = due(); g.say({ ...ALL, who: null }); g.bus.emit('radio:send', {}); g.wait(4); assert.equal(row(g, 'who').heard, 'Karl Moser, 78');
 });
 
-function desk({ mic, make, text = 'Karl Moser, Nebelgasse 14, eine Packung Insulin, dringend' } = {}) {
+function desk({ mic, make, have, text = 'Karl Moser, Nebelgasse 14, eine Packung Insulin, dringend' } = {}) {
   const bus = createBus(), log = [], box = { text }; let story = null; bus.on('speech:state', (e) => log.push(e));
   const fakeMic = () => ({ live: true, rate: 48000, open: true, record(fn) { fn(new Float32Array(10)); }, async pause() {}, close() { this.live = false; box.closed = true; } }), engine = { prepare() {}, start() {}, feed() {}, async stop() { if (box.text === null) throw new Error('gone'); return box.text; }, close() {} };
-  const speech = createSpeech(bus, { streets: NAMES, request: () => REQUESTS.insulin, mic: mic ?? (async () => fakeMic()), bytes: 52e6, have: async () => null, make: make ?? (async () => engine) });
+  const speech = createSpeech(bus, { streets: NAMES, request: () => REQUESTS.insulin, mic: mic ?? (async () => fakeMic()), bytes: 52e6, rate: () => 48000, have: have ?? (async () => null), make: make ?? (async () => engine) });
   return { bus, log, box, speech, get last() { return log.at(-1); } };
 }
 test('the switch says how much is loaded, then loads, then asks for the microphone', async () => {
   const d = desk(); assert.equal(d.speech.speaks('insulin'), false); d.bus.emit('speech:want', { what: 'on' }); await soon(); assert.equal(d.last.state, 'asked'); assert.match(d.last.text, /52 MB/); assert.match(d.last.text, /nur auf deinem Gerät/);
   d.bus.emit('speech:want', { what: 'load' }); await soon(); assert.deepEqual([...new Set(d.log.map((e) => e.state))], ['asked', 'loading', 'ready']); assert.match(d.log.at(-2).text, /Mikrofon/); assert.equal(d.last.keep, true); assert.equal(d.box.closed, true, 'no open microphone while nothing is due');
   assert.equal(d.speech.speaks('insulin'), true); assert.equal(d.speech.speaks('farm'), true); assert.equal(d.speech.speaks('nothing'), false); d.bus.emit('speech:want', { what: 'off' }); assert.equal(d.speech.speaks('insulin'), false);
+});
+test('switched on last time: from what is there, and never loaded again without a question', async () => {
+  let made = 0; const make = async () => { made++; return { prepare() {}, start() {}, feed() {}, close() {} }; };
+  const there = desk({ make, have: async () => true }); await there.speech.resume(); await soon(); assert.equal(there.last.state, 'ready'); assert.equal(made, 1);
+  const gone = desk({ make }); await gone.speech.resume(); await soon(); assert.equal(gone.last.state, 'asked'); assert.equal(gone.last.keep, undefined); assert.equal(made, 1); // cleared away by the browser, or it is the model of the other language
 });
 test('refused, no microphone, not loaded: one sentence, and the buttons stay', async () => {
   for (const [o, words] of [[{ mic: async () => { throw new DOMException('', 'NotAllowedError'); } }, /nicht erlaubt/], [{ mic: async () => { throw new DOMException('', 'NotFoundError'); } }, /Kein Mikrofon/], [{ make: async () => { throw new Error('404'); } }, /nicht geladen/]]) {

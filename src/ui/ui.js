@@ -14,7 +14,6 @@ import { createHints, hintText, nowLine, pieces } from './hints.js';
 import { createMinimap } from './minimap.js';
 import { languageButtons } from './language.js';
 import { STEP } from '../audio/volume.js';
-import { LANG } from '../core/lang.js';
 import { createDesk } from './desk.js';
 
 const QUALITY = [['low', 'Niedrig'], ['medium', 'Mittel'], ['high', 'Hoch']];
@@ -184,7 +183,7 @@ export function createUI(bus, options = {}) {
     const ok = canSend(), call = canCall();
     earsBox.hidden = !r.ears?.length; earsBox.replaceChildren(...(r.ears ?? []).map((e) => h('span', { class: e.quality < 0.1 ? 'gone' : undefined }, e.name, h('i', { class: 'heard', 'aria-hidden': 'true' }, Array.from({ length: 5 }, (_, i) => h('i', { class: i < Math.round(e.quality * 5) ? 'on' : undefined }))), h('em', {}, e.quality < 0.1 ? 'nicht zu hören' : e.quality < 0.45 ? 'schwach' : 'gut'))));
     ptt.setAttribute('aria-disabled', String(!ok && !call));
-    pttLabel.textContent = r.speaking ? 'Aufnahme läuft …' : r.speak && !r.busy ? 'Halten und selbst sprechen' : r.busy ? (r.listening ? (mesh ? 'Warten …' : 'Horchen …') : mesh ? 'Wird gesendet …' : 'Auf Sendung …') : call && (r.callFirst || !ok) ? { pmr: r.reply ? 'Halten: Gerti antworten' : 'Halten: Gerti rufen', cb: 'Halten: in den Kanal rufen', mesh: 'An alle: Ist da wer?' }[r.mode] ?? 'Halten: Leitstelle rufen' : !ok ? 'Keine Meldung bereit'
+    pttLabel.textContent = r.speaking ? (live ? 'Sprich jetzt …' : 'Moment, das Mikrofon geht auf …') : r.speak && !r.busy ? 'Halten und selbst sprechen' : r.busy ? (r.listening ? (mesh ? 'Warten …' : 'Horchen …') : mesh ? 'Wird gesendet …' : 'Auf Sendung …') : call && (r.callFirst || !ok) ? { pmr: r.reply ? 'Halten: Gerti antworten' : 'Halten: Gerti rufen', cb: 'Halten: in den Kanal rufen', mesh: 'An alle: Ist da wer?' }[r.mode] ?? 'Halten: Leitstelle rufen' : !ok ? 'Keine Meldung bereit'
       : r.phase === 'message' ? (mesh ? 'Meldung senden' : 'Halten: Meldung durchgeben') : mesh ? 'Text an die Leitstelle' : 'Halten: Leitstelle rufen';
     showNow();
     radioTool.classList.toggle('badge', open.length > 0 && !st.radioOpen);
@@ -232,7 +231,7 @@ export function createUI(bus, options = {}) {
     h('p', {}, 'Musik und Geräusche: für dieses Spiel per Programm erzeugt, MIT-Lizenz.'),
     h('h3', {}, 'Software'),
     h('p', {}, 'CQ Blackout und three.js stehen unter der MIT-Lizenz.'),
-    options.speech && LANG === 'de' ? h('p', {}, 'Spracherkennung für „Selbst sprechen“: Vosk (Alpha Cephei Inc) mit vosk-browser (© 2020–2022 Ciaran O’Reilly) und dem Modell vosk-model-small-de-0.15 (© 2020 Alpha Cephei Inc), Apache-Lizenz 2.0. Darin stecken Kaldi, OpenFst, CLAPACK, zlib, libarchive, Emscripten und musl. ', link('speech-licenses.txt', 'Alle Lizenzen im Wortlaut'), '.') : null,
+    options.speech ? h('p', {}, 'Spracherkennung für „Selbst sprechen“: Vosk (Alpha Cephei Inc) mit vosk-browser (© 2020–2022 Ciaran O’Reilly) und dem Modell vosk-model-small-de-0.15 (© 2020 Alpha Cephei Inc), Apache-Lizenz 2.0. Darin stecken Kaldi, OpenFst, CLAPACK, zlib, libarchive, Emscripten und musl. ', link('speech-licenses.txt', 'Alle Lizenzen im Wortlaut'), '.') : null,
     h('h3', {}, 'Anbieter'),
     h('p', {}, ...legal()));
 
@@ -257,13 +256,14 @@ export function createUI(bus, options = {}) {
   const titleQuality = segmentQuality(), titleSound = volumeSliders(), titleMap = btn('', () => setSettings({ minimap: !settings.minimap }));
   const hintButtons = () => [btn('', () => setSettings({ hints: !settings.hints })), btn('Tipps von vorn', (e) => { hints.reset(); setSettings({ hints: true }); e.currentTarget.textContent = 'Kommen wieder'; })], titleHints = hintButtons(), pauseHints = hintButtons();
   // The player says the message himself. Off by default; before anything is loaded it says how much, see src/speech/switch.js.
-  let speech = { state: 'off', text: '' }, kept = false; const speakSwitch = () => (options.speech ? h('div', { class: 'speak' }, LANG === 'de' ? null : h('p', {}, 'Selbst sprechen geht vorerst nur auf Deutsch.')) : null), titleSpeak = speakSwitch(), pauseSpeak = speakSwitch(), speakRow = (box) => (box ? [h('span', {}, 'Selbst sprechen (Test)'), box] : []);
+  let speech = { state: 'off', text: '' }, kept = false, live = false; const speakSwitch = () => (options.speech ? h('div', { class: 'speak' }) : null), titleSpeak = speakSwitch(), pauseSpeak = speakSwitch(), speakRow = (box) => (box ? [h('span', {}, 'Selbst sprechen (Test)'), box] : []);
   function renderSpeech() {
-    if (LANG === 'de') for (const box of [titleSpeak, pauseSpeak]) { if (!box) continue; const focus = box.contains(document.activeElement), { state } = speech, set = (what) => () => bus.emit('speech:want', { what });
+    for (const box of [titleSpeak, pauseSpeak]) { if (!box) continue; const focus = box.contains(document.activeElement), { state } = speech, set = (what) => () => bus.emit('speech:want', { what });
       box.replaceChildren(h('div', { class: 'segment' }, ...(state === 'asked' ? [btn('Jetzt laden', set('load')), btn('Doch nicht', set('off'))] : [btn('Aus', set('off')), btn('Ein', set('on'))])), h('p', { role: 'status' }, speech.text || 'Du sprichst deine Meldungen selbst ins Mikrofon, statt nur die Taste zu halten.', ...(state === 'asked' ? [' ', link('https://oeradio.at/datenschutz/', 'Datenschutz')] : [])), ...(kept && state !== 'loading' ? [btn('Sprachdateien löschen', set('delete'))] : []));
       if (state !== 'asked') [...box.firstChild.children].forEach((b, i) => b.setAttribute('aria-pressed', String((state === 'loading' || state === 'ready') === !!i))); if (focus) box.querySelector('button').focus({ preventScroll: true }); }
   }
   on('speech:state', (e) => { const say = e.state === 'failed' && !e.quiet; speech = e; renderSpeech(); if (settings.speak !== e.keep && e.keep !== undefined) setSettings({ speak: e.keep }); if (say && !blocked()) toast(e.text); });
+  on('speech:on', () => { live = false; }); on('speech:live', () => { live = true; renderRadio(); });
   on('speech:files', (e) => { kept = e.have; renderSpeech(); });
   const titleCredits = h('div', { class: 'sheet', hidden: true });
   const back = () => btn('Zurück', () => { early = null; showLoading(); showPage('home'); }, 'back');

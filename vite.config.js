@@ -10,7 +10,7 @@ let out; const packBins = { name: 'pack-bins', apply: 'build', configResolved(c)
 // CQ_SINGLE: one script without lazy chunks, for tools/build-site.sh
 const config = (lang) => ({
   define: { __BUILD__: JSON.stringify(version(lang)) },
-  plugins: [speak(lang), speechPlugin(bundle, lang), ...(lang ? [] : [packBins]), pages(lang, (other, c) => bundle({ ...config(other), configFile: false, root: c.root, base: c.base, logLevel: c.logLevel, build: { ...config(other).build, outDir: c.build.outDir, assetsDir: c.build.assetsDir, emptyOutDir: false, copyPublicDir: false } }))],
+  plugins: [speak(lang), speechPlugin(bundle, speak, lang), ...(lang ? [] : [packBins]), pages(lang, (other, c) => bundle({ ...config(other), configFile: false, root: c.root, base: c.base, logLevel: c.logLevel, build: { ...config(other).build, outDir: c.build.outDir, assetsDir: c.build.assetsDir, emptyOutDir: false, copyPublicDir: false } }))],
   worker: { plugins: () => [speak(lang)] },
   build: { chunkSizeWarningLimit: 900, ...(process.env.CQ_SINGLE ? { rolldownOptions: { output: { codeSplitting: false } } } : {}) },
 });

@@ -19,8 +19,8 @@ test('only two places ask for something, and nothing is written down but the fil
 const SECRET = 'geheimwort';
 async function talk() {
   const bus = createBus(), out = [], mic = { opened: 0, open: 0, heard: 0 }; let to = null, said = `Karl Moser ${SECRET} Nebelgasse 14 eine Packung Insulin dringend`; const emit = bus.emit.bind(bus); bus.emit = (t, e) => { out.push([t, e]); return emit(t, e); };
-  const speech = createSpeech(bus, { streets: [], request: (id) => REQUESTS[id], bytes: 52e6, have: async () => null, make: async () => ({ prepare() {}, start() {}, feed() { mic.heard++; }, async stop() { return said; }, close() {} }),
-    mic: async () => { mic.opened++; mic.open++; return { live: true, rate: 48000, record(fn) { to = fn; fn(new Float32Array(9)); }, async pause() { to = null; }, close() { if (this.live) mic.open--; this.live = false; to = null; } }; } });
+  const speech = createSpeech(bus, { streets: [], request: (id) => REQUESTS[id], bytes: 52e6, rate: () => 48000, have: async () => null, make: async () => ({ prepare() {}, start() {}, feed() { mic.heard++; }, async stop() { return said; }, close() {} }),
+    mic: async () => { mic.opened++; mic.open++; return { live: true, rate: 48000, record(fn) { to = fn; fn(new Float32Array(9).fill(0.1)); }, async pause() { to = null; }, close() { if (this.live) mic.open--; this.live = false; to = null; } }; } });
   emit('speech:want', { what: 'on' }); await soon(); emit('speech:want', { what: 'load' }); await soon(); return { bus, out, mic, speech, emit, get to() { return to; }, radio: (o) => emit('radio:state', { phase: 'message', current: 'insulin', mode: 'pmr', busy: false, ...o }) };
 }
 test('of the recognised text only the five answers go on', async () => {
@@ -28,10 +28,11 @@ test('of the recognised text only the five answers go on', async () => {
   const heard = g.out.find(([t]) => t === 'speech:heard')[1]; assert.deepEqual(Object.keys(heard), ['heard']); assert.deepEqual(Object.keys(heard.heard), ['who', 'what', 'where', 'count', 'urgency']); assert.equal(heard.heard.where.id, 'nebelgasse');
   assert.doesNotMatch(JSON.stringify(g.out), new RegExp(SECRET, 'i'));
 });
-test('the microphone: open only while a message is due, taken from only while the key is down, free as soon as the switch is off', async () => {
-  const g = await talk(); assert.equal(g.mic.open, 0); g.radio(); await soon(); assert.equal(g.mic.open, 1); assert.equal(g.to, null, 'open, but nobody listens'); assert.equal(g.mic.heard, 0);
-  g.emit('speech:key', { on: true }); await soon(); assert.ok(g.to); g.emit('speech:key', { on: false }); await soon(); assert.equal(g.to, null);
-  for (const o of [{ mode: 'mesh' }, { phase: 'readback' }, { phase: 'idle', current: null }]) { g.radio(); await soon(); assert.equal(g.mic.open, 1); g.radio(o); await soon(); assert.equal(g.mic.open, 0, JSON.stringify(o)); }
+test('the microphone: closed until the key is pressed for a message, taken from only while it is down, free when the message is gone or the switch is off', async () => {
+  const g = await talk(); const press = async () => { g.emit('speech:key', { on: true }); await soon(); g.emit('speech:key', { on: false }); await soon(); };
+  assert.equal(g.mic.open, 0); const before = g.mic.opened; g.radio(); await soon(); assert.equal(g.mic.open, 0, 'due is not enough'); assert.equal(g.mic.opened, before);
+  g.emit('speech:key', { on: true }); await soon(); assert.ok(g.to); assert.equal(g.out.filter(([t]) => t === 'speech:live').length, 1, 'now the game says: speak'); g.emit('speech:key', { on: false }); await soon(); assert.equal(g.to, null);
+  for (const o of [{ mode: 'mesh' }, { phase: 'readback' }, { phase: 'idle', current: null }]) { g.radio(); await press(); assert.equal(g.mic.open, 1, 'stays for a second try'); g.radio(o); await soon(); assert.equal(g.mic.open, 0, JSON.stringify(o)); }
   g.radio(); await soon(); g.emit('speech:key', { on: true }); await soon(); g.emit('speech:want', { what: 'off' }); await soon(); assert.equal(g.mic.open, 0); assert.equal(g.to, null);
 });
 test('off means: nothing is loaded, not even the program; one press loads it once', async () => {

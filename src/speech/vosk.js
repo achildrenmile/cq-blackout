@@ -1,11 +1,11 @@
 // Vosk (Kaldi) in its own worker. It listens while the player still speaks, so the answer is there when the key goes up.
-import { drop, fetchAll, forget, remember, tidy, unpacked } from './files.js';
+import { drop, fetchAll, forget, idOf, remember, tidy, unpacked } from './files.js';
 
 /** With a list of words Vosk hears one of them in every noise. Words it is less sure of than this count as not understood. */
 export const SURE = 0.6;
 /** files: { code, model: [parts] }. -> { prepare(rate, words), start(rate), feed(samples), stop() -> text, close() } */
 export async function createVosk({ files, base, progress, signal }) {
-  const { code, model: parts } = files, id = parts.map((p) => p.sha256).join(' '), all = [code, ...parts]; await tidy(all, base);
+  const { code, model: parts } = files, id = idOf(parts), all = [code, ...parts]; await tidy(all, base);
   const old = await unpacked(), known = old?.id === id ? old.url : null;
   const [script, ...archive] = await fetchAll(known ? [code] : all, { base, progress: known ? (k) => progress(k < 1 ? k * 0.99 : 1) : progress, signal });
   if (!globalThis.Vosk) { const at = URL.createObjectURL(new Blob([script], { type: 'text/javascript' })); try { await import(/* @vite-ignore */ at); } finally { URL.revokeObjectURL(at); } }
@@ -27,7 +27,7 @@ export async function createVosk({ files, base, progress, signal }) {
   };
   return {
     last: null, // the words of the last message with how sure Vosk was of each
-    /** list: the phrases that may come, null = every German word it knows. Building them into a graph takes a moment, so it is done before the key goes down. */
+    /** list: the phrases that may come, null = every word it knows. Building them into a graph takes a moment, so it is done before the key goes down. */
     prepare(rate, list = words) { if (spare && spare.rate === rate && spare.words === list) return; words = list; spare?.r.remove(); spare = make(rate); },
     start(rate) { now?.r.remove(); this.prepare(rate); now = spare; spare = null; },
     feed(samples) { now.open++; now.r.acceptWaveformFloat(samples.slice(), now.rate); },

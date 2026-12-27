@@ -132,7 +132,7 @@ export function understanding(W) {
 
   /** The words that can come in the message of a case, for Vosk. What its dictionary lacks is given in parts or by words that sound the same, names() and sound() bring both together. */
   function grammar(id, request, streets = [], chat = true) {
-    const numbers = W.SPOKEN, where = request.options.where.map((o) => o.label), own = [...new Set(where.map((l) => /(\S+(?:gasse|straße|weg)) \d+$/i.exec(l)?.[1]).filter(Boolean))].flatMap(W.saidStreet), said = Object.values(SAID[id]).flatMap((f) => Object.values(f).flat());
+    const numbers = W.SPOKEN, where = request.options.where.map((o) => o.label), own = [...new Set(where.map((l) => /(\S+(?:gasse|straße|weg)) \d+$/i.exec(l)?.[1]).filter(Boolean))].flatMap(W.saidStreet), said = Object.values(SAID[id]).flatMap((f) => Object.values(f).flat()).flatMap(W.written);
     return [...new Set([...PHRASES.all, ...(PHRASES[id] ?? []), ...said, ...numbers, ...own.flatMap((s) => [s, `${s} ${W.NUMBER_WORD}`, ...numbers.map((n) => `${s} ${n}`), ...(W.NUMBER_FIRST ? numbers.map((n) => `${n} ${s}`) : [])]), ...(SEVERAL[0].like.test(where) ? numbers.slice(1, 13).map((n) => `${SEVERAL[0].heads[0]} ${n}`) : []), ...(own.length ? streets.flatMap(W.saidStreet) : []), ...W.SPELL, ...(chat ? CHAT : []), '[unk]'])];
   }
   return { sound, alike, numberOf, understand, grammar };

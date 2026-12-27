@@ -1,6 +1,6 @@
 // The files of "Selbst sprechen", see docs/architecture.md. They are too big for git and are not part of the page.
-//   node tools/speech.mjs            gets the model once and keeps it in ~/.cache/cq-speech (or in the folder CQ_SPEECH)
-// A build finds it there. Without it the site is built as well, only without the switch. CQ_SPEECH=off leaves it out on purpose.
+//   node tools/speech.mjs            gets the models once and keeps them in ~/.cache/cq-speech (or in the folder CQ_SPEECH)
+// A build finds them there. A language without its model is built as well, only without the switch. CQ_SPEECH=off leaves it out on purpose.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -8,10 +8,12 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
-export const MODEL = {
-  name: 'vosk-model-small-de-0.15', url: 'https://alphacephei.com/vosk/models/vosk-model-small-de-0.15.zip',
-  zip: 'b7e53c90b1f0a38456f4cd62b366ecd58803cd97cd42b06438e2c131713d5e43', // as published
+/** One model for each language of the game, as published. The page of a language loads only its own. */
+export const MODELS = {
+  de: { name: 'vosk-model-small-de-0.15', zip: 'b7e53c90b1f0a38456f4cd62b366ecd58803cd97cd42b06438e2c131713d5e43' },
+  en: { name: 'vosk-model-small-en-us-0.15', zip: '30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498' },
 };
+const from = (m) => `https://alphacephei.com/vosk/models/${m.name}.zip`;
 const CODE = '29504515526e974f4cb053cf08811c4de5fb2a74007c0a5a957db50eaa8d5d0c'; // vosk-browser 0.0.8, dist/vosk.js
 export const PART = 24e6; // Cloudflare takes files up to 25 MiB
 export const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
@@ -36,38 +38,40 @@ export function tarGz(files) {
   for (const f of files) parts.push(entry(f.name, f.data.length, '0'), f.data, Buffer.alloc((512 - (f.data.length % 512)) % 512));
   return zlib.gzipSync(Buffer.concat([...parts, Buffer.alloc(1024)]), { level: 9 });
 }
-/** The model as Vosk wants it, from the folder; null when it is not there. A file with another content than expected is an error, not a "not there". */
-export function localModel(dir = folder()) {
-  const zip = path.join(dir, `${MODEL.name}.zip`); if (!fs.existsSync(zip)) return null;
-  const b = fs.readFileSync(zip); if (sha(b) !== MODEL.zip) throw new Error(`${zip} is not the expected file, delete it and run node tools/speech.mjs`);
-  return tarGz(unzip(b).map((f) => ({ ...f, name: f.name.replace(/^[^/]+/, 'model') })));
+/** The model of a language as Vosk wants it, from the folder; null when it is not there. A file with another content than expected is an error, not a "not there". */
+export function localModel(lang) {
+  const m = MODELS[lang], zip = m && path.join(folder(), `${m.name}.zip`); if (!m || !fs.existsSync(zip)) return null;
+  const b = fs.readFileSync(zip); if (sha(b) !== m.zip) throw new Error(`${zip} is not the expected file, delete it and run node tools/speech.mjs`);
+  const files = unzip(b).map((f) => ({ ...f, name: f.name.replace(/^[^/]+/, 'model') })); return { packed: tarGz(files), unpacked: files.reduce((n, f) => n + f.data.length, 0) };
 }
 async function get() {
-  if (localModel()) { console.log(`the model is there: ${folder()}`); return; }
-  console.log(`loading ${MODEL.url}`); const r = await fetch(MODEL.url, { signal: AbortSignal.timeout(600000) }); if (!r.ok) throw new Error(`${r.status} for ${MODEL.url}`);
-  const b = Buffer.from(await r.arrayBuffer()); if (sha(b) !== MODEL.zip) throw new Error('the model has changed at its address, nothing was kept');
-  fs.mkdirSync(folder(), { recursive: true }); fs.writeFileSync(path.join(folder(), `${MODEL.name}.zip`), b); console.log(`kept in ${folder()}`);
+  for (const [lang, m] of Object.entries(MODELS)) {
+    if (localModel(lang)) { console.log(`${m.name} is there: ${folder()}`); continue; }
+    console.log(`loading ${from(m)}`); const r = await fetch(from(m), { signal: AbortSignal.timeout(600000) }); if (!r.ok) throw new Error(`${r.status} for ${from(m)}`);
+    const b = Buffer.from(await r.arrayBuffer()); if (sha(b) !== m.zip) throw new Error(`${from(m)} has changed, nothing was kept`);
+    fs.mkdirSync(folder(), { recursive: true }); fs.writeFileSync(path.join(folder(), `${m.name}.zip`), b); console.log(`kept in ${folder()}`);
+  }
 }
 
 /** What the player loads: { list for the page, data by name }, or null. The names hold the hash, so a browser never mixes two versions. */
-export function speechFiles() {
-  if (process.env.CQ_SPEECH === 'off') return null; const model = localModel(); if (!model) return null;
+export function speechFiles(lang = 'de') {
+  if (process.env.CQ_SPEECH === 'off') return null; const found = localModel(lang); if (!found) return null; const model = found.packed;
   const code = fs.readFileSync(path.join(root, 'node_modules/vosk-browser/dist/vosk.js')); if (sha(code) !== CODE) throw new Error('vosk-browser is not the version that was tested, see tools/speech.mjs');
   const data = new Map(), file = (name, end, b) => { const f = { name: `${name}-${sha(b).slice(0, 8)}.${end}`, bytes: b.length, sha256: sha(b) }; data.set(f.name, b); return f; };
-  const list = { code: file('speech-vosk', 'mjs', code), model: [] }; for (let at = 0; at < model.length; at += PART) list.model.push(file(`speech-model-${list.model.length + 1}`, 'bin', model.subarray(at, at + PART)));
+  const list = { code: file('speech-vosk', 'mjs', code), model: [], unpacked: found.unpacked }; for (let at = 0; at < model.length; at += PART) list.model.push(file(`speech-model-${lang}-${list.model.length + 1}`, 'bin', model.subarray(at, at + PART)));
   data.set('speech-licenses.txt', fs.readFileSync(path.join(root, 'docs/licenses/vosk.txt'))); return { list, data };
 }
-/** Vite: in the dev server the files come from here, in a build they lie beside the page, with speech.js as one script of its own. */
-export function speechPlugin(bundle, lang) {
+/** Vite: in the dev server the files come from here, in a build they lie beside the page, with speech.js as one script of its own for each language. speak: the plugin that puts the texts into that language. */
+export function speechPlugin(bundle, speak, lang = 'de') {
   let files, app = null, out;
+  const words = { name: 'cq-speech-words', enforce: 'pre', resolveId: (id, by) => (lang !== 'de' && id === './words.js' && /src\/speech\/\w+\.(js|html)/.test(by ?? '') ? path.join(root, `src/speech/words-${lang}.js`) : null) };
   return {
-    name: 'cq-speech',
+    ...words, name: 'cq-speech',
     async config(c, { command }) {
-      files = speechFiles(); if (!files) { if (!lang) console.warn('Built without "Selbst sprechen": no model. node tools/speech.mjs gets it.'); return { define: { __SPEECH__: 'null' } }; }
-      const list = JSON.stringify(files.list); if (lang && command === 'build') return { define: { __SPEECH__: 'true' } }; // the other languages only say where it is
-      if (command === 'serve') return { define: { __SPEECH__: '{}', __SPEECH_FILES__: list } };
-      const made = await bundle({ configFile: false, root, logLevel: 'error', publicDir: false, define: { __SPEECH_FILES__: list }, build: { write: false, lib: { entry: path.join(root, 'src/speech/speech.js'), formats: ['es'] }, minify: true } });
-      app = Buffer.from((Array.isArray(made) ? made[0] : made).output[0].code); const name = `speech-${sha(app).slice(0, 8)}.mjs`; files.data.set(name, app);
+      files = speechFiles(lang); if (!files) { console.warn(`Built without speaking oneself in "${lang}": no model. node tools/speech.mjs gets it.`); return { define: { __SPEECH__: 'null' } }; }
+      const define = { __SPEECH_FILES__: JSON.stringify(files.list) }; if (command === 'serve') return { define: { __SPEECH__: '{}', ...define } };
+      const made = await bundle({ configFile: false, root, logLevel: 'error', publicDir: false, plugins: [words, speak(lang)], define, build: { write: false, lib: { entry: path.join(root, 'src/speech/speech.js'), formats: ['es'] }, minify: true } });
+      app = Buffer.from((Array.isArray(made) ? made[0] : made).output[0].code); const name = `speech-${lang}-${sha(app).slice(0, 8)}.mjs`; files.data.set(name, app);
       return { define: { __SPEECH__: JSON.stringify({ name, integrity: `sha256-${crypto.createHash('sha256').update(app).digest('base64')}` }) } };
     },
     configResolved(c) { out = path.resolve(c.root, c.build.outDir); },

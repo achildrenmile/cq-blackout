@@ -149,7 +149,7 @@ export function sound(word) {
 /** What a street ends with, and what is no name in front of it. */
 export const STREET = /^(.*?)-?(gasse|gassen|kasse|gase|straße|strasse|weg|platz|steig|steg)$/, EMPTY = new Set(['der', 'die', 'das', 'den', 'dem', 'in', 'einer', 'eine', 'diese', 'dieser', 'und']);
 /** Puts names together that the recogniser writes in other words. German needs none. */
-export const names = (words) => words;
+export const names = (words) => words, written = (phrase) => [phrase];
 /** ein und vierzig -> einundvierzig */
 export function compose(words, nums) {
   for (let i = 0; i + 2 < words.length; i++) if (words[i + 1] === 'und' && nums[i + 2] >= 20 && nums[i + 2] % 10 === 0) { const one = ARTICLES[words[i]] ?? nums[i]; if (one > 0 && one < 10) { nums[i] = nums[i + 2] + one; nums[i + 1] = nums[i + 2] = undefined; words[i + 1] = words[i + 2] = '·'; } }

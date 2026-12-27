@@ -1,6 +1,8 @@
 // The microphone, as plain samples. Nothing is kept or sent: every piece goes to the recogniser and is gone.
 const TAP = 'registerProcessor("tap",class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0;this.on=false;this.port.onmessage=({data})=>{this.on=data;if(!data)this.port.postMessage(this.b.slice(0,this.n));this.n=0;if(!data)this.port.postMessage(null)}}process([i]){const c=i[0];if(this.on&&c)for(const x of c){this.b[this.n++]=x;if(this.n===2048){this.port.postMessage(this.b.slice());this.n=0}}return true}})'; // takes nothing before record() and nothing after pause()
 
+/** How many samples a second it will give, without opening it. */
+export function rateOf() { const c = new AudioContext(), rate = c.sampleRate; c.close().catch(() => {}); return rate; }
 /** Asks for the microphone. -> { rate, record(fn), pause() -> Promise, close() } Throws when there is none or the player says no. */
 export async function openMic() {
   if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('', 'NotFoundError');

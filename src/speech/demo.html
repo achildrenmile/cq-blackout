@@ -28,8 +28,11 @@
 import { REQUESTS } from '../story/day1-content.js';
 import { NAMES } from '../world/street-names.js';
 import { openMic, samplesOf } from './mic.js';
-import { grammar, understand } from './understand.js';
+import { understanding } from './understand.js';
 import { createVosk } from './vosk.js';
+import * as WORDS from './words.js';
+
+const { grammar, understand } = understanding(WORDS);
 
 const $ = (id) => document.getElementById(id), FIELDS = ['who', 'what', 'where', 'count', 'urgency'], NAME = { who: 'Wer', what: 'Was', where: 'Wo', count: 'Wie viele', urgency: 'Wie dringend' };
 const label = (r, f, id) => r.options[f]?.find((o) => o.id === id)?.label ?? String(id), el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
@@ -51,7 +54,7 @@ function show(name, text, ms, id) {
   for (const f of FIELDS) { const v = heard[f], ok = v && (v.vague || v.id === r.answer[f]); tr.append(el('td', !v ? 'fehlt' : v.vague ? 'nur der Name' : v.id ? label(r, f, v.id) : v.label, !v ? 'none' : ok ? 'good' : 'bad')); }
   tr.append(el('td', `${(ms / 1000).toFixed(1)} s`)); $('results').tBodies[0].prepend(tr); return { text, heard, ms };
 }
-/** live: feeds the samples in real time, as the microphone does; else all at once. words: other phrases than those of the case, null = every German word. */
+/** live: feeds the samples in real time, as the microphone does; else all at once. words: other phrases than those of the case, null = every word. */
 async function hear(src, { live = false, name = src, id = chosen(), words = lists[id] } = {}) {
   const samples = await samplesOf(typeof src === 'string' ? await fetch(src) : src); engine.prepare(16000, words); engine.start(16000); let t = performance.now();
   for (let i = 0; i < samples.length; i += 2048) { engine.feed(samples.subarray(i, i + 2048)); if (live) await new Promise((go) => setTimeout(go, Math.max(0, t + (i + 2048) / 16 - performance.now()))); }
