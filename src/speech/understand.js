@@ -2,7 +2,9 @@
 // an answer that was not said stays empty, and a wrong one comes out as the wrong one.
 // The rules are here, the words of a language in words.js (German) and words-en.js.
 
-/** W: all of words.js or words-en.js. -> { sound, alike, numberOf, understand, grammar } */
+/** With a list of words Vosk hears one of them in every noise. Words it is less sure of than this count as not understood. */
+export const SURE = 0.6;
+/** W: all of words.js or words-en.js. -> { certain, sound, alike, numberOf, understand, grammar } */
 export function understanding(W) {
   const { ARTICLES, CALM, CHAT, EMPTY, FAMILY, MEASURES, NOT, NUMBERS, ONE_OF, PHRASES, PLACES, SAID, SEVERAL, SPELT, STREET, UNITS, URGENT, VERY, sound } = W;
 
@@ -27,6 +29,8 @@ export function understanding(W) {
     return best >= 0.84 && best - second > 0.05 ? value : null;
   }
 
+  /** What the recogniser has heard, [[word, how sure]], as text. The words of a name share their certainty: it may waver between several that all mean this name. */
+  const certain = (list) => W.names(list.map(([word, sure]) => ({ word, sure })), (e) => e.word, (part, word) => ({ word, sure: Math.max(...part.map((e) => e.sure)) })).map((e) => (e.sure < SURE ? '[unk]' : e.word)).join(' ');
   const split = (text) => W.names(text.toLowerCase().replace(/['’]/g, '').replace(/\[unk\]/g, ' · ').replace(/(\d+)\s*[x×](?!\w)/g, '$1 mal').replace(/(\d+)\s?([a-z])(?=[\s.,!?]|$)/g, '$1').replace(/[-–/]/g, ' ').replace(/[^\p{L}\p{N}·\s]/gu, ' ').split(/\s+/).filter(Boolean));
 
   /** Where one of the phrases stands: { from, to } or null. Words may be torn apart or grown together. */
@@ -135,5 +139,5 @@ export function understanding(W) {
     const numbers = W.SPOKEN, where = request.options.where.map((o) => o.label), own = [...new Set(where.map((l) => /(\S+(?:gasse|straße|weg)) \d+$/i.exec(l)?.[1]).filter(Boolean))].flatMap(W.saidStreet), said = Object.values(SAID[id]).flatMap((f) => Object.values(f).flat()).flatMap(W.written);
     return [...new Set([...PHRASES.all, ...(PHRASES[id] ?? []), ...said, ...numbers, ...own.flatMap((s) => [s, `${s} ${W.NUMBER_WORD}`, ...numbers.map((n) => `${s} ${n}`), ...(W.NUMBER_FIRST ? numbers.map((n) => `${n} ${s}`) : [])]), ...(SEVERAL[0].like.test(where) ? numbers.slice(1, 13).map((n) => `${SEVERAL[0].heads[0]} ${n}`) : []), ...(own.length ? streets.flatMap(W.saidStreet) : []), ...W.SPELL, ...(chat ? CHAT : []), '[unk]'])];
   }
-  return { sound, alike, numberOf, understand, grammar };
+  return { certain, sound, alike, numberOf, understand, grammar };
 }

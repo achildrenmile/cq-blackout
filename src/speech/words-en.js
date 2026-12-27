@@ -43,7 +43,7 @@ export const SAID = {
   },
 };
 /** Cases with a family: its name, and which words beside it say who of them is meant. The name alone can be any of them. */
-const SIR = ['herr', 'mister', 'mr'], MADAM = ['frau', 'missus', 'mrs', 'misses', 'miss'], FAMILY_WORDS = ['family'];
+const SIR = ['herr', 'her', 'mister', 'mr'], MADAM = ['frau', 'missus', 'mrs', 'misses', 'miss'], FAMILY_WORDS = ['family'];
 export const FAMILY = {
   insulin: { name: 'moser', first: 'karl', ids: { karl: ['karl', ...SIR, 'father', 'dad'], familie: FAMILY_WORDS, moser: [...MADAM, 'daughter'] } },
   oxygen: { name: 'wallner', first: 'traudl', ids: { traudl: ['traudl', ...MADAM, 'wife'], wallner: SIR, familie: FAMILY_WORDS } },
@@ -84,13 +84,13 @@ export function compose(words, nums) { for (let i = 0; i + 1 < words.length; i++
 
 /** What the recogniser writes for the German names: { name: [words that sound like it] }. Never two that sound the same (carl, karl), or it is only half sure of each. Found with invented voices, see docs/architecture.md. */
 export const HEARD = {
-  nebelgasse: ['noble gas', 'nebula gas', 'nibble gas', 'neville gas', 'nebo gas'], ahornweg: ['a horn vague', 'a horn wig', 'a horn weg'], birkenweg: ['birch vague', 'birkin wig', 'birkin weg', 'burke weg'], lindengasse: ['linden gas'], kogelstraße: ['vogel strasse', 'cocoa strasse'],
-  leuchtturm: ['lighthouse', 'load term', 'lloyds term', 'loiter'], mitte: ['mitte', 'mitty'], föhrenkogel: ['fur vogel', 'fern vogel'], sonnwendhof: ['son wend hof', 'sun wend hof', 'sun went half'], kogelhof: ['vogel hof', 'cocoa hof'], lindenhof: ['linden hof', 'linden half'], stadtplatz: ['stat platz', 'state platz'],
+  nebelgasse: ['noble gas', 'nebula gas', 'nibble gas', 'neville gas', 'nebo gas'], ahornweg: ['a horn vague', 'a horn wig', 'a horn weg'], birkenweg: ['birch vague', 'birkin wig', 'birkin vague', 'birkin weg', 'burke weg'], lindengasse: ['linden gas'], kogelstraße: ['vogel strasse', 'cocoa strasse'],
+  leuchtturm: ['lighthouse', 'load term', 'lloyds term', 'look term', 'like term', 'loiter'], mitte: ['mitte', 'mitty'], föhrenkogel: ['fur vogel', 'fern vogel'], sonnwendhof: ['son wend hof', 'sun wend hof', 'sun went half', 'sun went off'], kogelhof: ['vogel hof', 'cocoa hof'], lindenhof: ['linden hof', 'linden half'], stadtplatz: ['stat platz', 'state platz'],
   karl: ['carl'], traudl: ['trowel', 'trotta'], hermine: ['hermione', 'her mean'], petek: ['pet tech', 'patek'],
 };
 const BACK = Object.entries(HEARD).flatMap(([name, list]) => list.map((s) => [s.split(' '), name])).sort((a, b) => b[0].length - a[0].length);
-/** Puts the names back together. */
-export function names(words) { const out = []; for (let i = 0; i < words.length;) { const hit = BACK.find(([s]) => s.every((w, k) => words[i + k] === w)); out.push(hit ? hit[1] : words[i]); i += hit ? hit[0].length : 1; } return out; }
+/** Puts the names back together. of: the word of an entry, join: what the entries of a name become. */
+export function names(words, of = (w) => w, join = (_, name) => name) { const out = []; for (let i = 0; i < words.length;) { const hit = BACK.find(([s]) => s.every((w, k) => i + k < words.length && of(words[i + k]) === w)); out.push(hit ? join(words.slice(i, i + hit[0].length), hit[1]) : words[i]); i += hit ? hit[0].length : 1; } return out; }
 
 /** A word roughly as it sounds, so that spelling does not matter. */
 export function sound(word) {

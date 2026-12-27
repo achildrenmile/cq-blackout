@@ -1,7 +1,7 @@
 // "Selbst sprechen": loads Vosk once the player wants it, opens the microphone with the first press of the key in a message, closes it when the message is sent, and hands the story what was understood.
 // Not part of the page: a file of its own, fetched by switch.js when the switch is turned on. tools/speech.mjs builds it and lists the files it loads (__SPEECH_FILES__).
 // In: speech:want { what: 'on' | 'load' | 'off' }, speech:key { on, short }, radio:state. Out: speech:state { state, text, keep, quiet }, speech:on { on }, speech:live (the first sound has arrived: speak now), speech:heard { heard, short }.
-// Private: sound goes from the microphone to the worker and is gone, the recognised text never leaves up(): only the five answers of the form go to the story. No console, no storage, no address may get any of it (test/speech-private.test.js).
+// Private: sound goes from the microphone to the worker and is gone, the recognised words never leave up(): only the five answers of the form go to the story. No console, no storage, no address may get any of it (test/speech-private.test.js).
 // Whatever fails ends in the state 'failed': speaks() is false, and the story offers its buttons as always.
 import { lies } from './files.js';
 import { openMic, rateOf } from './mic.js';
@@ -9,7 +9,7 @@ import { understanding } from './understand.js';
 import { createVosk } from './vosk.js';
 import * as WORDS from './words.js'; // in the English game words-en.js, tools/speech.mjs sees to it
 
-const { SAID } = WORDS, { grammar, understand } = understanding(WORDS);
+const { SAID } = WORDS, { certain, grammar, understand } = understanding(WORDS);
 const LONGEST = 30000; // one message, then the key is taken as released
 const SAY = {
   ready: 'Bereit. Halte beim Durchgeben der Meldung die Sprechtaste, warte auf „Sprich jetzt“ und sprich.',
@@ -59,9 +59,9 @@ export function createSpeech(bus, { streets, request, mic: ask = openMic, rate =
     const mine = talk; if (!mine || mine.up) return; mine.up = true; clearTimeout(mine.timer); if (!mine.on) return;
     bus.emit('speech:on', { on: false });
     try {
-      await mic.pause(short ? 0 : undefined); if (talk !== mine) return; const text = await engine.stop(); if (talk !== mine) return; talk = null; if (!due) drop();
+      await mic.pause(short ? 0 : undefined); if (talk !== mine) return; const words = await engine.stop(); if (talk !== mine) return; talk = null; if (!due) drop();
       if (short) { bus.emit('speech:heard', { heard: null, short: true }); return; }
-      const { id } = mine, r = request(id); bus.emit('speech:heard', { heard: r ? understand(text, r, id, { streets, asked: due?.asked }) : null });
+      const { id } = mine, r = request(id); bus.emit('speech:heard', { heard: r ? understand(certain(words), r, id, { streets, asked: due?.asked }) : null });
     } catch (e) { if (talk === mine) fail('broken'); }
   }
 

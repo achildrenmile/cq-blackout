@@ -51,7 +51,7 @@ test('no answer, a reload in the middle, and the key instead: never stuck', () =
 
 function desk({ mic, make, have, text = 'Karl Moser, Nebelgasse 14, eine Packung Insulin, dringend' } = {}) {
   const bus = createBus(), log = [], box = { text }; let story = null; bus.on('speech:state', (e) => log.push(e));
-  const fakeMic = () => ({ live: true, rate: 48000, open: true, record(fn) { fn(new Float32Array(10)); }, async pause() {}, close() { this.live = false; box.closed = true; } }), engine = { prepare() {}, start() {}, feed() {}, async stop() { if (box.text === null) throw new Error('gone'); return box.text; }, close() {} };
+  const fakeMic = () => ({ live: true, rate: 48000, open: true, record(fn) { fn(new Float32Array(10)); }, async pause() {}, close() { this.live = false; box.closed = true; } }), engine = { prepare() {}, start() {}, feed() {}, async stop() { if (box.text === null) throw new Error('gone'); return box.text.split(' ').map((w) => [w, 1]); }, close() {} };
   const speech = createSpeech(bus, { streets: NAMES, request: () => REQUESTS.insulin, mic: mic ?? (async () => fakeMic()), bytes: 52e6, rate: () => 48000, have: have ?? (async () => null), make: make ?? (async () => engine) });
   return { bus, log, box, speech, get last() { return log.at(-1); } };
 }

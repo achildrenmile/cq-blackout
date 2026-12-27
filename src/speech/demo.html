@@ -32,7 +32,7 @@ import { understanding } from './understand.js';
 import { createVosk } from './vosk.js';
 import * as WORDS from './words.js';
 
-const { grammar, understand } = understanding(WORDS);
+const { certain, grammar, understand } = understanding(WORDS);
 
 const $ = (id) => document.getElementById(id), FIELDS = ['who', 'what', 'where', 'count', 'urgency'], NAME = { who: 'Wer', what: 'Was', where: 'Wo', count: 'Wie viele', urgency: 'Wie dringend' };
 const label = (r, f, id) => r.options[f]?.find((o) => o.id === id)?.label ?? String(id), el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
@@ -58,7 +58,7 @@ function show(name, text, ms, id) {
 async function hear(src, { live = false, name = src, id = chosen(), words = lists[id] } = {}) {
   const samples = await samplesOf(typeof src === 'string' ? await fetch(src) : src); engine.prepare(16000, words); engine.start(16000); let t = performance.now();
   for (let i = 0; i < samples.length; i += 2048) { engine.feed(samples.subarray(i, i + 2048)); if (live) await new Promise((go) => setTimeout(go, Math.max(0, t + (i + 2048) / 16 - performance.now()))); }
-  if (live) t = performance.now(); const text = await engine.stop(); return { seconds: samples.length / 16000, ...show(name, text, performance.now() - t, id), detail: engine.last };
+  if (live) t = performance.now(); const words = await engine.stop(); return { seconds: samples.length / 16000, ...show(name, certain(words), performance.now() - t, id), detail: words.map(([w, k]) => [w, +k.toFixed(2)]) };
 }
 $('load').onclick = () => load();
 $('files').onchange = async (e) => { ready(false); for (const f of [...e.target.files]) { say(`${f.name} …`); try { await hear(f, { name: f.name }); say('Fertig.'); } catch (x) { console.error(x); say(`${f.name} kann dieser Browser nicht öffnen.`); } } ready(true); };
@@ -70,7 +70,7 @@ async function press(on) {
     engine.prepare(mic.rate, lists[chosen()]); engine.start(mic.rate); mic.record((s) => engine.feed(s)); $('talk').classList.add('on'); $('talk').textContent = 'Aufnahme läuft, loslassen wenn fertig'; return;
   }
   if (!held) return; held = false; if (!$('talk').classList.contains('on')) return;
-  $('talk').classList.remove('on'); $('talk').textContent = 'Einen Augenblick …'; const t = performance.now(); await mic.pause(); const text = await engine.stop(); window.trial.lastMic = show('Mikrofon', text, performance.now() - t, chosen()); $('talk').textContent = 'Halten und sprechen'; busy = false;
+  $('talk').classList.remove('on'); $('talk').textContent = 'Einen Augenblick …'; const t = performance.now(); await mic.pause(); const text = certain(await engine.stop()); window.trial.lastMic = show('Mikrofon', text, performance.now() - t, chosen()); $('talk').textContent = 'Halten und sprechen'; busy = false;
 }
 $('talk').addEventListener('pointerdown', (e) => { e.preventDefault(); press(true); }); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => press(false)); $('talk').addEventListener('contextmenu', (e) => e.preventDefault());
 $('talk').addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) press(true); } }); $('talk').addEventListener('keyup', (e) => { if (e.code === 'Space') press(false); });

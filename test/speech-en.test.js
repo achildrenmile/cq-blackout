@@ -7,7 +7,7 @@ import * as DE from '../src/speech/words.js';
 import * as WORDS from '../src/speech/words-en.js';
 
 const { REQUESTS } = await import('../src/story/day1-content.js?lang=en'), { tell, versions } = await import('../src/story/draw.js?lang=en');
-const { FAMILY, HEARD, PLACES, SAID, SEVERAL } = WORDS, { grammar, numberOf, understand } = understanding(WORDS);
+const { FAMILY, HEARD, PLACES, SAID, SEVERAL } = WORDS, { certain, grammar, numberOf, understand } = understanding(WORDS);
 const FIELDS = ['who', 'what', 'where', 'count', 'urgency'], NUMBER = { 1: 'one', 2: 'two', 3: 'three', 6: 'six', 8: 'eight', 9: 'nine', 12: 'twelve', 14: 'fourteen', 15: 'fifteen', 17: 'seventeen', 20: 'twenty' };
 /** -> the five answers as plain values; a label for something that is not on the form */
 const heard = (text, id, { version = 0, asked } = {}) => { const r = tell([id], { [id]: version }).REQUESTS[id], u = understand(text, r, id, { asked }); return Object.fromEntries(FIELDS.map((f) => [f, u[f] && (u[f].id ?? u[f].label ?? 'vague')])); };
@@ -31,6 +31,9 @@ test('the names come back from the words that sound like them', () => {
   for (const [name, list] of Object.entries(HEARD)) for (const s of list) assert.ok(WORDS.names(s.split(' ')).includes(name), `${s}: ${name}`);
   for (const s of HEARD.nebelgasse) assert.equal(heard(`${s} fourteen`, 'insulin').where, 'nebelgasse', s);
   const g = grammar('insulin', REQUESTS.insulin); assert.ok(g.includes(`${HEARD.nebelgasse[0]} forty one`) && g.includes('[unk]')); assert.ok(!g.some((p) => /nebelgasse|leuchtturm/.test(p)), 'nothing the recogniser cannot know');
+});
+test('a word it is not sure of does not count, but a name may waver between its spellings', () => {
+  assert.equal(certain([['noble', 0.4], ['gas', 1], ['fourteen', 0.4], ['please', 0.9]]), 'nebelgasse [unk] please');
 });
 const TOLD = [
   ['Dispatch, this is Radio Bridge 7. Karl Moser, 78, needs one pack of insulin. Nebelgasse 14, on the ground floor. Urgent, as soon as possible.', 'insulin', five('karl', 'insulin', 'nebelgasse', 1, 'dringend')],

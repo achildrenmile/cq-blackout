@@ -1,9 +1,7 @@
 // Vosk (Kaldi) in its own worker. It listens while the player still speaks, so the answer is there when the key goes up.
 import { drop, fetchAll, forget, idOf, remember, tidy, unpacked } from './files.js';
 
-/** With a list of words Vosk hears one of them in every noise. Words it is less sure of than this count as not understood. */
-export const SURE = 0.6;
-/** files: { code, model: [parts] }. -> { prepare(rate, words), start(rate), feed(samples), stop() -> text, close() } */
+/** files: { code, model: [parts] }. -> { prepare(rate, words), start(rate), feed(samples), stop() -> [[word, how sure Vosk is, 0 to 1]], close() } */
 export async function createVosk({ files, base, progress, signal }) {
   const { code, model: parts } = files, id = idOf(parts), all = [code, ...parts]; await tidy(all, base);
   const old = await unpacked(), known = old?.id === id ? old.url : null;
@@ -26,12 +24,11 @@ export async function createVosk({ files, base, progress, signal }) {
     return e;
   };
   return {
-    last: null, // the words of the last message with how sure Vosk was of each
     /** list: the phrases that may come, null = every word it knows. Building them into a graph takes a moment, so it is done before the key goes down. */
     prepare(rate, list = words) { if (spare && spare.rate === rate && spare.words === list) return; words = list; spare?.r.remove(); spare = make(rate); },
     start(rate) { now?.r.remove(); this.prepare(rate); now = spare; spare = null; },
     feed(samples) { now.open++; now.r.acceptWaveformFloat(samples.slice(), now.rate); },
-    async stop() { const e = now; now = null; const list = await new Promise((go, no) => { e.done = go; e.fail = no; e.r.retrieveFinalResult(); }); e.done = e.fail = null; e.r.remove(); this.prepare(e.rate); this.last = list.map((w) => [w.word, +w.conf.toFixed(2)]); return list.map((w) => (w.conf < SURE ? '[unk]' : w.word)).join(' '); },
+    async stop() { const e = now; now = null; const list = await new Promise((go, no) => { e.done = go; e.fail = no; e.r.retrieveFinalResult(); }); e.done = e.fail = null; e.r.remove(); this.prepare(e.rate); return list.map((w) => [w.word, w.conf]); },
     close() { model.terminate(); },
   };
 }

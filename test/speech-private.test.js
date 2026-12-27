@@ -19,7 +19,7 @@ test('only two places ask for something, and nothing is written down but the fil
 const SECRET = 'geheimwort';
 async function talk() {
   const bus = createBus(), out = [], mic = { opened: 0, open: 0, heard: 0 }; let to = null, said = `Karl Moser ${SECRET} Nebelgasse 14 eine Packung Insulin dringend`; const emit = bus.emit.bind(bus); bus.emit = (t, e) => { out.push([t, e]); return emit(t, e); };
-  const speech = createSpeech(bus, { streets: [], request: (id) => REQUESTS[id], bytes: 52e6, rate: () => 48000, have: async () => null, make: async () => ({ prepare() {}, start() {}, feed() { mic.heard++; }, async stop() { return said; }, close() {} }),
+  const speech = createSpeech(bus, { streets: [], request: (id) => REQUESTS[id], bytes: 52e6, rate: () => 48000, have: async () => null, make: async () => ({ prepare() {}, start() {}, feed() { mic.heard++; }, async stop() { return said.split(' ').map((w) => [w, 1]); }, close() {} }),
     mic: async () => { mic.opened++; mic.open++; return { live: true, rate: 48000, record(fn) { to = fn; fn(new Float32Array(9).fill(0.1)); }, async pause() { to = null; }, close() { if (this.live) mic.open--; this.live = false; to = null; } }; } });
   emit('speech:want', { what: 'on' }); await soon(); emit('speech:want', { what: 'load' }); await soon(); return { bus, out, mic, speech, emit, get to() { return to; }, radio: (o) => emit('radio:state', { phase: 'message', current: 'insulin', mode: 'pmr', busy: false, ...o }) };
 }
