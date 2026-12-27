@@ -2,6 +2,14 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
+## 0.4.7
+
+**Deutsch**
+- Wer im Gespräch weiterklickt oder das Spiel anhält, hört die alte Stimme nicht mehr weiterreden.
+
+**English**
+- When you skip ahead in a conversation or pause the game, the old voice no longer keeps talking.
+
 ## 0.4.6
 
 **Deutsch**
