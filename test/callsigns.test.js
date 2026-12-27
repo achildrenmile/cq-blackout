@@ -9,7 +9,7 @@ import { voiceLines } from '../src/audio/voice-lines.js';
 import { morseUnits } from '../src/audio/audio.js';
 
 const CALL = /(?:DL\/)?OE0[A-Z]{3}(?:-\d{1,2})?/g;
-const files = (dir) => readdirSync(dir).flatMap((f) => { const p = `${dir}/${f}`; return statSync(p).isDirectory() ? files(p) : p.endsWith('.js') ? [p] : []; });
+const files = (dir) => readdirSync(dir).flatMap((f) => { const p = `${dir}/${f}`; return statSync(p).isDirectory() ? files(p) : /\.[jt]s$/.test(p) ? [p] : []; });
 
 test('every callsign is OE0 with three letters, so none belongs to anybody', () => {
   for (const [who, c] of Object.entries(CALLS)) assert.match(c, /^(DL\/)?OE0[A-Z]{3}(-\d{1,2})?$/, who);
@@ -20,7 +20,7 @@ test('every callsign is OE0 with three letters, so none belongs to anybody', () 
 
 test('callsigns stand in one place only', () => {
   const src = new URL('../src', import.meta.url).pathname;
-  for (const f of files(src)) if (!f.endsWith('callsigns.js')) assert.doesNotMatch(readFileSync(f, 'utf8'), /\bOE\d[A-Z]{2,3}\b/, f);
+  for (const f of files(src)) if (!/callsigns\.[jt]s$/.test(f)) assert.doesNotMatch(readFileSync(f, 'utf8'), /\bOE\d[A-Z]{2,3}\b/, f);
 });
 
 test('in every amateur contact both sides give their callsign', () => {

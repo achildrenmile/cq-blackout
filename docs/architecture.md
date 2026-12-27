@@ -1,12 +1,12 @@
 # Architecture
 
-Vite + three.js (WebGLRenderer), plain ES modules, no framework, no server logic. German in-game text, translated into English while building; English code.
+Vite + three.js (WebGLRenderer), plain ES modules, moving from JavaScript to TypeScript (see "TypeScript"), no framework, no server logic. German in-game text, translated into English while building; English code.
 
 ## Conventions
 - Metres. `x` east, `y` up (metres above sea level minus `BASE_Y`), `z` **south**. Origin: Hauptplatz, 46.6240 N 14.3076 E. Conversions only in `src/core/geo.js`.
 - Modules never import each other across folders except `src/core/*`. `src/main.js` wires them together.
 - Each module exports a factory `createX(ctx)`; `ctx = { scene, camera, renderer, quality, bus, rng }`. Objects with per-frame work expose `update(dt, t)`.
-- `bus` (`src/core/bus.js`): `on(type, fn)`, `off(type, fn)`, `emit(type, data)`.
+- `bus` (`src/core/bus.ts`): `on(type, fn)`, `off(type, fn)`, `emit(type, data)`. Every event and what it carries: `src/core/events.ts`.
 - `quality` (`src/core/quality.js`): `{ name:'low'|'medium'|'high', viewDistance, shadows, people, pixelRatio, snow }`. Phone defaults to low. Frame budget: 30 fps on a mid-range phone, under 150 draw calls on low.
 - No `Math.random()` in game rules; use `rng`.
 
@@ -17,8 +17,8 @@ Vite + three.js (WebGLRenderer), plain ES modules, no framework, no server logic
 | `world/city.js` | `loadCity(ctx, terrain)` | `{ group, update(dt,t,playerPos), collide(pos, radius) -> corrected pos, buildingHeightAt(x,z) -> height above ground or 0, setPower(on) }` |
 | `world/sky.js` | `createSky(ctx)` | night sky, moon, fog, snowfall; `{ update(dt,t,playerPos) }` |
 | `world/places.js` | `PLACES` | named spots `{ id, name, x, z }`: `leuchtturm`, `kogel`, `leitstelle` |
-| `radio/propagation.js` | `link(a, b, env, opts)` | pure. `a,b = {x,z,h}` (antenna metres above ground), `env = {groundAt, clutterAt}`. Returns `{ distance, rssi, margin, quality 0..1, los, fresnel 0..1, worst:{x,z,excess}, ok }` |
-| `radio/network.js` | `createNetwork(env)` | nodes and routes: `addNode`, `removeNode`, `route(fromId,toId,mode)` -> `{ok, path, weakest}` |
+| `radio/propagation.ts` | `link(a, b, env, opts)` | pure. `a,b = {x,z,h}` (antenna metres above ground), `env = {groundAt, clutterAt}`. Returns `{ distance, rssi, margin, quality 0..1, los, fresnel 0..1, worst:{x,z,excess}, ok }` |
+| `radio/network.ts` | `createNetwork(env)` | nodes and routes: `addNode`, `removeNode`, `route(fromId,toId,mode)` -> `{ok, path, weakest}` |
 | `audio/audio.js` | `createAudio()` | `unlock()`, `setNoise(quality)`, `squelch()`, `ptt(on)`, `beep(kind)`, `ambience(opts)`, `step(surface)`, `setVolume(all, music)` (percent, see `volume.js`), `say(bytes, {radio})` (one line, stops the previous one, ducks the ambience, resolves when it is over), `hush()` |
 | `audio/voice.js` | `createVoice(bus, audio, {lines})` | plays the recorded line for what is on screen; `voice-lines.js` lists every line with id, speaker and radio or face to face |
 | `story/day1.js` | `createDay1(api)` | data-driven state machine, no DOM, no three.js; testable in Node |
@@ -26,6 +26,26 @@ Vite + three.js (WebGLRenderer), plain ES modules, no framework, no server logic
 | `people/people.js` | `createPeople(ctx, terrain)` | `spawn({id,role,x,z,facing})`, `setAction(id, 'idle'|'walk'|'talk'|'carry')`, `walkTo(id,x,z)`, `update` |
 | `core/talk.js` | `createTalk({player, camera, bus, speaker})` | turns the eyes softly to whoever speaks, so that head and upper body are above the dialog box; ends as soon as the player looks around |
 | `people/vehicles.js` | `createVehicles(ctx, terrain)` | `spawn({id,kind,x,z,heading})`, `drive(id, path, onDone)`, `lights(id,on)`, `update` |
+
+## TypeScript
+
+The game moves from JavaScript to TypeScript folder by folder (issue 15), and both live side by side until then. `npm run typecheck` only checks (`tsconfig.json`, `strict` for every .ts file, .js files are not checked); GitHub runs it on every pull request. There is no build step for the types: Vite bundles .ts files, and Node cuts the types out when tests and tools import them.
+
+To convert a file:
+1. `git mv src/x/y.js src/x/y.ts`, and write `y.ts` in every import of it, also in `test`, `tools`, `lang` and the `demo.html` pages. Imports name the real ending, Node does not guess. `grep -rn "y\.js"` finds the rest: tests that read a source file by its name, `lang/`, comments, this page.
+2. Give types to parameters, to what is exported and to what starts as `null` or empty. The types of the bus come from `src/core/events.ts`. A new field or event goes there first.
+3. Nothing else changes in the same step: no new behaviour, no tidying up. A bug that the types show is reported and fixed on its own.
+4. `npm run typecheck`, `npm test`, `bash tools/build-site.sh <new empty folder>`. Look at the game when the file is loaded by a worker or through `import.meta.glob`: the tests do not see that.
+
+Rules:
+- No `any`, unless a comment beside it says why. For what is really unknown `unknown`, and a check. `!` only where the line itself shows that the value is there.
+- Only types that can be cut out: no `enum`, no `namespace`, no parameter properties (`erasableSyntaxOnly`). Instead of an enum: a union of strings.
+- `import type` for types (`verbatimModuleSyntax`), otherwise Node looks for them while running.
+- A type stands beside the code it describes. `events.ts` holds only what goes over the bus.
+- Saves come from older versions and are read as `unknown` or with optional fields. A type is no promise about them.
+- `lang/` reads only .js files so far. Before the first file with German text becomes .ts, `check.mjs`, `plugin.mjs` and `texts.mjs` have to learn the ending, and the entry of the file in `lang/en/files.js` or `lang/no-text.mjs` gets the new name. Until then `test/language.test.js` fails on a text in a .ts file.
+
+Order, one pull request each: the rest of `src/core` and `src/radio`; `src/speech`; `src/audio`; `src/story`; `src/people`; `src/world` in two or three parts; `src/ui` and `src/main.js`; `test`, `tools` and `lang`, and then no JavaScript is allowed any more. First what others import, because a file is easier when what it uses already has types.
 
 ## Content rules
 Fictional people, teams, callsigns and buildings. No real clubs, organisations, logos; no red cross emblem. The dispatch centre leads, radio operators only connect. No violence. Medical content stays at "bring the medicine", never treatment advice.
@@ -47,7 +67,7 @@ State ids in order: `intro` (Gerti calls every 11 s until the player answers wit
 
 `createDay1(api)` with `api = { bus, route(mode, nodes), playerPos(), now() }`; it exposes `{ state, start(), handle(event), update(dt), snapshot(), restore(s) }`.
 
-Bus events
+Bus events (the complete and checked list is `src/core/events.ts`, here is what they are for)
 - game -> UI: `objective {text, target?:{x,z,label}}`, `dialog {speaker, role, lines:[], choices?:[{id,label}]}`, `dialog:close`, `form:open {requestId, fields, facts}`, `radio:state {mode, quality, busy, text}`, `log:add {time, from, to, text, status}`, `toast {text, wait?}` (`wait`: it may come when nobody speaks and nothing is looked for), `end {summary}`
 - UI -> game: `dialog:choice {id}`, `form:submit {requestId, values}`, `radio:mode {mode:'pmr'|'mesh'|'cb'|'vhf'|'uhf'}`, `radio:send {messageId}`, `radio:readback {ok}`, `input:move {x,y}`, `input:look {dx,dy}`, `input:turn {time}` (half a turn, in seconds), `input:action`, `input:run {on}`, `ui:pause {on}`, `settings {quality, volume, musicVolume, …}`
 - game -> world: `help:dispatched {requestId}`, `help:arrived {requestId}`, `node:placed {x,z}`
@@ -155,7 +175,7 @@ Way, collision and panels
 - `src/story/suspense.js`: what makes the evening gripping, pure logic beside `day1.js` (its state stays in the save of day1). The node by hand (`WORK`: search, tripod, mast, switch, gust, silence), the stranger (`first`, `lost`, won back), small steps on the way up (`beats`), the light that goes out after the last message, foreign traffic, answers to a call without a message, and `level()`: how tense it is, 0..1. Heart, music (`music.update({tension, hold})`) and the dark edge of the picture (`ui.tense`) follow this one number.
   - Events: `node:raise {at, restored}`, `node:build {step, k, held}`, `node:step {step}`, `work {text, k, held, urgent}|null` (progress at the action key), `seek {kind: node|voice, title, quality, text, said}|null` (the bars), `radio:call` (talk key without a message), `input:release` (action key up), `light:out`, `light:on`, `wind`, `mesh:retry`. `radio:state` also has `ears` (who is heard), `callable`, `callFirst`, `listening`.
   - No dead ends: after 40 s any place will do, the mast never falls, the caller finds a window after 45 s, helpers repair the generator.
-- `src/story/broken.js`: a sentence with holes for a signal quality. `src/radio/hearing.js`: how well Gerti or a caller (`CALLERS` in `places.js`) is heard here, and where better. `src/world/lookout.js`: the good place for the node, another one in every game. The search is a game rule: the radio model alone hardly changes within ten metres on the hill.
+- `src/story/broken.js`: a sentence with holes for a signal quality. `src/radio/hearing.ts`: how well Gerti or a caller (`CALLERS` in `places.js`) is heard here, and where better. `src/world/lookout.js`: the good place for the node, another one in every game. The search is a game rule: the radio model alone hardly changes within ten metres on the hill.
 - `src/world/yard-talk.js`: people in the yard turn round and say one sentence, only written.
 - **Which cases a game has**: `src/story/draw.js`, pure. `draw()` picks one of each kind (`person`, `text`, `call`), in this order, because the arc of tension needs it: the first game on a device is always insulin, blankets, lift; afterwards unseen ones first, never one of the game before, only what fits the season (`seasons`). `versions()`/`VARIANTS`: the second time a case has other numbers and names. `tell(cases, vary)` gives a copy of `DIALOGS`, `REQUESTS`, `CLOSING` and `ASIDES` with them; everything that speaks in a game uses `story.script`, never the content files directly. The draw is in the save (`cases`, `vary`), the last finished one in `cq-draw`. `story:cast {cases, vary, first, restored}` tells the world who waits; the world id stays `moser`, whoever it is. For tests: `?cases=oxygen,carehome,bus&vary=1` (one person, one text, one call).
 - **A new case**: an entry in `REQUESTS` (`cases-content.js`; the header in `day1-content.js` explains every field), its dialogs in `DIALOGS` (`hub` points back to the case), a sentence in `CLOSING`, a second version in `VARIANTS`, swaps for the seasons in `seasons.js`, and for `how: 'call'` a place in `CALLERS`. A `person` needs `arrives.figure` with a face nobody else has, a new `picture` its scene in `TELL` of `closing.js`. Names in `BY_NAME` and `GENDER` of `voice-lines.js`; new spoken lines go into `PENDING` until they are recorded. `test/cases.test.js` plays every evening that can be drawn, in every season, with both operators and all choices, and compares names, amounts and voices.

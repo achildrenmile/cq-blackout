@@ -2,15 +2,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createBus } from '../src/core/bus.js';
-import { createRng } from '../src/core/rng.js';
+import { createBus } from '../src/core/bus.ts';
+import { createRng } from '../src/core/rng.ts';
 import { createAsides } from '../src/story/asides.js';
 import { MOMENTS, choose, createMoments, woodSpot } from '../src/story/moments.js';
 import { GERTI, PLACES, WAYSIDE } from '../src/world/places.js';
 import { parseCity, collideCity, inside } from '../src/world/city-data.js';
 import { parseTerrain } from '../src/world/terrain-data.js';
 import { createGuide, cityEnv } from '../src/core/guide.js';
-import { createNetwork } from '../src/radio/network.js';
+import { createNetwork } from '../src/radio/network.ts';
 const load = (f) => { const b = fs.readFileSync(new URL('../public/data/' + f, import.meta.url)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 const city = parseCity(load('city.bin')), terrain = parseTerrain(load('terrain.bin')), HOME = { x: -1351, z: -43 }, K = PLACES.kogel;
 const net = createNetwork({ groundAt: terrain.heightAt, clutterAt: city.heightAt }); net.addNode({ id: 'gerti', ...GERTI, h: 1.6, modes: ['pmr'], relay: false });

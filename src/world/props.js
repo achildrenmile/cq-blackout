@@ -3,7 +3,7 @@ import { pushBox, pushRound } from '../core/push.js';
 import { inYard } from './look-ground.js';
 import { CLEARINGS, GLADE, inView } from './places.js';
 import { wayGap } from './plot-line.js';
-import { createRng } from '../core/rng.js';
+import { createRng } from '../core/rng.ts';
 import * as THREE from 'three';
 import { surface } from './look-materials.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';

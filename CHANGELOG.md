@@ -14,6 +14,22 @@ Newest first, in German and English. The section of a version becomes its [relea
 - Every evening now picks from twelve emergencies. The cellar only comes in spring, summer and autumn.
 - All three have voices in German and English, and you can speak the messages yourself too.
 
+## 0.4.7
+
+**Deutsch**
+- Wer im Gespräch weiterklickt oder das Spiel anhält, hört die alte Stimme nicht mehr weiterreden.
+
+**English**
+- When you skip ahead in a conversation or pause the game, the old voice no longer keeps talking.
+
+## 0.4.6
+
+**Deutsch**
+- Selbst sprechen am quer gehaltenen Handy: Der Knopf „Lieber mit der Taste senden“ ist jetzt immer zu sehen, auch wenn die Leitstelle nachfragt.
+
+**English**
+- Speaking yourself with the phone held sideways: the button “Send it with the key instead” is now always in view, also when dispatch asks again.
+
 ## 0.4.5
 
 **Deutsch**

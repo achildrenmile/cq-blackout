@@ -199,7 +199,7 @@ export const REQUESTS = {
     ],
   },
   birth: {
-    title: 'Lena Berger bekommt ihr Kind',
+    title: 'Lena bekommt ihr Kind',
     each: 'Leute',
     priority: 2,
     arrives: { how: 'person', person: 'moser', figure: { role: 'patrol', model: 'man1', look: { face: 5, coat: 0x5b4030, quilt: 0.5 } } },

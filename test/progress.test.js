@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createBus } from '../src/core/bus.js';
+import { createBus } from '../src/core/bus.ts';
 import { SEASONS } from '../src/core/climate.js';
 import { CONTACTS } from '../src/story/station.js';
 import { HANDHELD } from '../src/radio/operators.js';

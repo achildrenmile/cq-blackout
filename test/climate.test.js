@@ -6,7 +6,7 @@ import { SWAPS, dress, report } from '../src/story/seasons.js';
 import * as day1 from '../src/story/day1-content.js';
 import { DOORS, TALK } from '../src/world/talk.js';
 import { voiceLines } from '../src/audio/voice-lines.js';
-import { createRng } from '../src/core/rng.js';
+import { createRng } from '../src/core/rng.ts';
 
 test('unknown and impossible choices fall back to changing weather', () => {
   setClimate('monsoon', undefined); assert.deepEqual([climate.season, climate.weather, climate.snow], ['winter', LIVE, true]); assert.equal(blackoutTime(), '16:35');

@@ -120,7 +120,7 @@ test('whoever runs into a wall, walks backwards or never looks around sees it ag
 });
 
 test('the class of the hint box belongs to it alone: it is laid over the picture, and so would be everything else of that name', () => {
-  const dir = new URL('../src/ui/', import.meta.url), read = (f) => readFileSync(new URL(f, dir), 'utf8'), files = readdirSync(dir).filter((f) => f.endsWith('.js'));
+  const dir = new URL('../src/ui/', import.meta.url), read = (f) => readFileSync(new URL(f, dir), 'utf8'), files = readdirSync(dir).filter((f) => /\.[jt]s$/.test(f));
   assert.match(read('ui.css'), /\.cq-ui \.hint \{ position: absolute;/);
   const named = files.flatMap((f) => [...read(f).matchAll(/class: ([^,}]+)/g)].map((m) => m[1]).filter((c) => /(^|[\s'"`])hint($|[\s'"`])/.test(c)));
   assert.deepEqual(named, ["'hint'"]);

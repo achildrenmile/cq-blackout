@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createBus } from '../src/core/bus.js';
+import { createBus } from '../src/core/bus.ts';
 import { createDay1 } from '../src/story/day1.js';
 import { ASIDES, CASES, DIALOGS, FIELDS, HAIL, REQUESTS } from '../src/story/day1-content.js';
 import { broken } from '../src/story/broken.js';

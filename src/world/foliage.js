@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { climate } from '../core/climate.js';
-import { createRng } from '../core/rng.js';
+import { createRng } from '../core/rng.ts';
 import { lookTexture } from './look-materials.js';
 import { COLS, PX, TWIGS, plans } from './trees.js';
 // The pictures of all foliage, painted at the start in a worker, so the page stays awake. The script is one file, so the worker is made from the text of the

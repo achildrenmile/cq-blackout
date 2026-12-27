@@ -615,7 +615,7 @@ export function createAudio(opts = {}) {
     },
 
     /** The game is silent while the player speaks into the microphone; only the click of the key is still heard. */
-    hush(on) { on = Boolean(on); if (on === hushed) return; hushed = on; if (running()) glide(out.overall.gain, on ? 0 : loudness(volume), on ? 0.03 : 0.12); },
+    mute(on) { on = Boolean(on); if (on === hushed) return; hushed = on; if (running()) glide(out.overall.gain, on ? 0 : loudness(volume), on ? 0.03 : 0.12); },
 
     /** Everything and the music, in percent. At once, but without a click: also while a slider is dragged. */
     setVolume(all, music = musicVolume) {

@@ -1,5 +1,5 @@
 import { PAPERS } from './interior-geo.js';
-import { createRng } from '../core/rng.js';
+import { createRng } from '../core/rng.ts';
 import { climate } from '../core/climate.js';
 import { CALLS } from '../radio/callsigns.js';
 import { canvas } from './canvas.js';

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createBus } from '../src/core/bus.js';
-import { createRng } from '../src/core/rng.js';
+import { createBus } from '../src/core/bus.ts';
+import { createRng } from '../src/core/rng.ts';
 import { createDay1, STATES, HANDLED } from '../src/story/day1.js';
 import { DIALOGS, REQUESTS, FIELDS } from '../src/story/day1-content.js';
 import { CALLS } from '../src/radio/callsigns.js';

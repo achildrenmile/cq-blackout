@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { climate } from '../core/climate.js';
-import { createRng } from '../core/rng.js';
+import { createRng } from '../core/rng.ts';
 import { lookTexture } from './look-materials.js';
 import { TWIGS, barkMaterial, pack } from './trees.js';
 // A torn-off spruce branch on the path, about 3.5 m long: bark, a splintered end and side branches set with photographed twigs. The player can pull it aside.

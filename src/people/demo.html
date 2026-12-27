@@ -4,7 +4,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { pickQuality } from '../core/quality.js';
-import { createRng } from '../core/rng.js';
+import { createRng } from '../core/rng.ts';
 import { createPeople } from './people.js';
 import { createVehicles } from './vehicles.js';
 const Q = new URLSearchParams(location.search); const quality = pickQuality(Q); if (Q.has('people')) quality.people = Number(Q.get('people')); const night = Q.get('light') !== 'day';

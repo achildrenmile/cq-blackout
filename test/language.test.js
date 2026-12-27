@@ -2,14 +2,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import { stripTypeScriptTypes } from 'node:module';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import '../lang/node.mjs';
 import { LANGUAGES } from '../lang/languages.mjs';
-import { check, read, report, sources } from '../lang/check.mjs';
+import { check, isText, read, report, sources } from '../lang/check.mjs';
+import { NO_TEXT } from '../lang/no-text.mjs';
 import { page, speak } from '../lang/plugin.mjs';
 import { texts, translate } from '../lang/texts.mjs';
 import { parts } from '../lang/en/index.js';
-import { createBus } from '../src/core/bus.js';
+import { createBus } from '../src/core/bus.ts';
 
 const load = async (lang) => {
   const at = (file) => import(`../src/${file}${lang === 'de' ? '' : `?lang=${lang}`}`);
@@ -23,6 +25,12 @@ const english = (text, where) => assert.doesNotMatch(String(text).replace('Südh
 test('every German text has an English one, and no English one is left over', () => {
   assert.equal(report('en'), '');
   assert.equal(check('en').missing.length, 0);
+});
+
+test('no text hides in a TypeScript file as long as lang/ only reads .js files', () => { // otherwise it would stay German in the English game, and nobody would hear of it
+  if (sources.some((f) => f.endsWith('.ts'))) return; // lang/ reads them now, the test above watches them too
+  const list = readdirSync(new URL('../src/', import.meta.url), { recursive: true }).map((f) => `src/${f.replaceAll('\\', '/')}`).filter((f) => f.endsWith('.ts')); assert.ok(list.length > 0);
+  for (const f of list) for (const { key } of texts(stripTypeScriptTypes(read(f)), f)) assert.ok(NO_TEXT.has(key) || !isText(key) && !Object.hasOwn(LANGUAGES.en['*'], key), `${f}: "${key}"`);
 });
 
 test('a new German line is reported with its file', () => { // what the list looks like when somebody adds one

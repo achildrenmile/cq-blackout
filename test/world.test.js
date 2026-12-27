@@ -8,8 +8,8 @@ import { createGuide, createRoomGuide, cityEnv } from '../src/core/guide.js';
 import { pushBox } from '../src/core/push.js';
 import { approach } from '../src/world/routes.js';
 import { GLADE, PLACES, fireAt } from '../src/world/places.js';
-import { createNetwork } from '../src/radio/network.js';
-import { MODES } from '../src/radio/propagation.js';
+import { createNetwork } from '../src/radio/network.ts';
+import { MODES } from '../src/radio/propagation.ts';
 const load = (f) => { const b = fs.readFileSync(new URL('../public/data/' + f, import.meta.url)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 const city = parseCity(load('city.bin')), terrain = parseTerrain(load('terrain.bin')), K = PLACES.kogel, Z = PLACES.leitstelle;
 const net = () => {

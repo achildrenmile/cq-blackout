@@ -720,7 +720,7 @@ export default {
   'Gerti': 'Gerti',
   'Unbekannt': 'Unknown',
   // src/story/cases-content.js: birth, interpreter, cellar
-  'Lena Berger bekommt ihr Kind': 'Lena Berger is having her baby',
+  'Lena bekommt ihr Kind': 'Lena is having her baby',
   'Herr Berger': 'Herr Berger',
   'Sprich mit Herrn Berger': 'Talk to Herr Berger',
   'Sag es Herrn Berger: Der Rettungswagen kommt': 'Tell Herr Berger: the ambulance is coming',
