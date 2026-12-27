@@ -987,6 +987,214 @@
   },
   "heard": "Please tell Herr Lackner, first throw the changeover switch for emergency power, and only then plug in. If he hasn't got one, he should wait for the electrician."
  },
+ "birth-0": {
+  "text": "Hello. Are you from the radio team? My daughter's having her baby, and she's having it today!",
+  "spoken": "Hello. Are you from the radio team? My daughter's having her baby, and she's having it today!",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 139,
+  "low": 0.45,
+  "timbre": {
+   "woman": -0.78,
+   "same": 0.8
+  },
+  "heard": "Hello? Are you from the radio team? My daughter's having her baby, and she's having it today."
+ },
+ "birth-1": {
+  "text": "We don't have a car, and the phones aren't working.",
+  "spoken": "We don't have a car, and the phones aren't working.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 136,
+  "low": 0.494,
+  "timbre": {
+   "woman": -1.0,
+   "same": 0.66
+  },
+  "heard": "We don't have a car and the phones aren't working."
+ },
+ "birthMore-0": {
+  "text": "Did I forget something? Go on, ask me, I'm a bit excited.",
+  "spoken": "Did I forget something? Go on, ask me, I'm a bit excited.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 121,
+  "low": 0.736,
+  "timbre": {
+   "woman": -0.76,
+   "same": 0.79
+  },
+  "heard": "Did I forget something? Go on, ask me. I'm a bit excited."
+ },
+ "chatBirth-0": {
+  "text": "I'm just walking up and down a bit. You don't become a grandad every day.",
+  "spoken": "I'm just walking up and down a bit. You don't become a grandad every day.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 120,
+  "low": 0.766,
+  "timbre": {
+   "woman": -0.74,
+   "same": 0.78
+  },
+  "heard": "I'm just walking up and down a bit. You don't become a granddad every day."
+ },
+ "chatBirthSoon-0": {
+  "text": "They're coming? Goodness me, this is really it!",
+  "spoken": "They're coming? Goodness me, this is really it!",
+  "voice": "wallner",
+  "seed": 3,
+  "pitch": 139,
+  "low": 0.451,
+  "timbre": {
+   "woman": -0.69,
+   "same": 0.69
+  },
+  "heard": "They're coming. Goodness me, this is really it."
+ },
+ "dispatchBirth-0": {
+  "text": "Radio Bridge 7, we have decided: an ambulance is going to Lindengasse and will take Frau Berger and her husband to the hospital.",
+  "spoken": "Radio Bridge 7, we have decided: an ambulance is going to Lindengasse and will take Frau Berger and her husband to the hospital.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 103,
+  "low": 0.954,
+  "timbre": {
+   "woman": -1.13,
+   "same": 0.89
+  },
+  "heard": "Radio Bridge 7, we have decided. An ambulance is going to Lindengas and will take Frau Berger and her husband to the hospital."
+ },
+ "dispatchBirth-1": {
+  "text": "On the way it will pick up Herr Berger at the Leuchtturm. Please let him know. The hospital is getting everything ready.",
+  "spoken": "On the way it will pick up Herr Berger at the Loychtturm. Please let him know. The hospital is getting everything ready.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 112,
+  "low": 0.966,
+  "timbre": {
+   "woman": -1.34,
+   "same": 0.78
+  },
+  "heard": "On the way it will pick up Herr Berger at the Leutterm, please let him know. The hospital is getting everything ready."
+ },
+ "interpreter-1": {
+  "text": "I've got a family from Poland here, their car has broken down. They talk and talk, and I don't understand a word.",
+  "spoken": "I've got a family from Poland here, their car has broken down. They talk and talk, and I don't understand a word.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 120,
+  "low": 0.62,
+  "timbre": {
+   "woman": -1.09,
+   "same": 0.83
+  },
+  "heard": "I've got a family from Poland here. Their car has broken down. They talk and talk and I don't understand a word."
+ },
+ "interpreter-2": {
+  "text": "We've got people for Slovenian, Italian and English. Do you know anyone who speaks Polish?",
+  "spoken": "We've got people for Slovenian, Italian and English. Do you know anyone who speaks Polish?",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 121,
+  "low": 0.588,
+  "timbre": {
+   "woman": -1.09,
+   "same": 0.82
+  },
+  "heard": "We've got people for Slovenian, Italian and English. Do you know anyone who speaks Polish?"
+ },
+ "dispatchInterpreter-0": {
+  "text": "We have found a teacher who speaks Polish. A car is bringing her to Leuchtturm Mitte.",
+  "spoken": "We have found a teacher who speaks Polish. A car is bringing her to Loychtturm Mitte.",
+  "voice": "leitstelle",
+  "seed": 3,
+  "pitch": 104,
+  "low": 0.952,
+  "timbre": {
+   "woman": -1.12,
+   "same": 0.86
+  },
+  "heard": "We have found a teacher who speaks Polish. A car is bringing her to Leutterm Mitty."
+ },
+ "cellar-0": {
+  "text": "Hello, is anyone there? This radio actually belongs to my children.",
+  "spoken": "Hello, is anyone there? This radio actually belongs to my children.",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 276,
+  "low": 0.007,
+  "timbre": {
+   "woman": 1.11,
+   "same": 0.83
+  },
+  "heard": "Hello? Is anyone there? This radio actually belongs to my children."
+ },
+ "cellarMore-0": {
+  "text": "There you are again, thank goodness! My name's Fink, I live at the Sonnwendhof.",
+  "spoken": "There you are again, thank goodness! My name's Fink, I live at the Sonnwendhof.",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.007,
+  "timbre": {
+   "woman": 0.9,
+   "same": 0.86
+  },
+  "heard": "There you are again. Thank goodness. My name's Fink. I live at the Sunwindhof."
+ },
+ "cellarMore-1": {
+  "text": "After all that rain the water's pushing into the cellar. We do have a pump, but it needs electricity.",
+  "spoken": "After all that rain the water's pushing into the cellar. We do have a pump, but it needs electricity.",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 252,
+  "low": 0.011,
+  "timbre": {
+   "woman": 0.86,
+   "same": 0.85
+  },
+  "heard": "After all that rain, the water's pushing into the cellar. We do have a pump, but it needs electricity."
+ },
+ "cellarMore-2": {
+  "text": "Three steps are under water already, and it's still rising. Please send somebody soon!",
+  "spoken": "Three steps are under water already, and it's still rising. Please send somebody soon!",
+  "voice": "sommer",
+  "seed": 4,
+  "pitch": 239,
+  "low": 0.012,
+  "timbre": {
+   "woman": 0.84,
+   "same": 0.84
+  },
+  "heard": "Three steps are under water already and it's still rising. Please send somebody soon."
+ },
+ "dispatchCellar-0": {
+  "text": "The fire brigade is on its way to the Sonnwendhof with a pump and will get the water out of the cellar.",
+  "spoken": "The fire brigade is on its way to the Sonnwendhof with a pump and will get the water out of the cellar.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 100,
+  "low": 0.888,
+  "timbre": {
+   "woman": -1.26,
+   "same": 0.84
+  },
+  "heard": "The fire brigade is on its way to the Sunwindhof with a pump and will get the water out of the cellar."
+ },
+ "dispatchCellar-1": {
+  "text": "Please tell Frau Fink: nobody goes down there, not even for a moment. Water and electricity are a dangerous mix.",
+  "spoken": "Please tell Frau Fink: nobody goes down there, not even for a moment. Water and electricity are a dangerous mix.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.939,
+  "timbre": {
+   "woman": -1.17,
+   "same": 0.85
+  },
+  "heard": "Please tell Frau Fink nobody goes down there, not even for a moment. Water and electricity are a dangerous mix."
+ },
  "pick-0": {
   "text": "Now you have two messages, and the channel is very busy. One can go out right away, the other has to wait a few minutes.",
   "spoken": "Now you have two messages, and the channel is very busy. One can go out right away, the other has to wait a few minutes.",
@@ -1259,6 +1467,58 @@
    "same": 0.84
   },
   "heard": "Radio Bridge 7. Some more good news. The milking machine is running at the Kogelhof. He's sending us milk tomorrow morning."
+ },
+ "arriveBirth-0": {
+  "text": "There they are! To Lindengasse, please, I'll show you the way!",
+  "spoken": "There they are! To Lindengasse, please, I'll show you the way!",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 140,
+  "low": 0.473,
+  "timbre": {
+   "woman": -0.78,
+   "same": 0.74
+  },
+  "heard": "There they are. To Lindengas please, I'll show you the way."
+ },
+ "arriveBirth-1": {
+  "text": "Thank you. One day I'll tell the little one: we called the ambulance by radio.",
+  "spoken": "Thank you. One day I'll tell the little one: we called the ambulance by radio.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 118,
+  "low": 0.725,
+  "timbre": {
+   "woman": -0.87,
+   "same": 0.82
+  },
+  "heard": "Thank you. One day I'll tell the little one. We called the ambulance by radio."
+ },
+ "arriveInterpreter-0": {
+  "text": "Now we understand each other! All they wanted was to tell Grandma back home that they're all right. We're writing that down right now.",
+  "spoken": "Now we understand each other! All they wanted was to tell Grandma back home that they're all right. We're writing that down right now.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 150,
+  "low": 0.357,
+  "timbre": {
+   "woman": -1.11,
+   "same": 0.8
+  },
+  "heard": "Now we understand each other. All they wanted was to tell Grandma back home that they're alright. We're writing that down right now."
+ },
+ "arriveCellar-0": {
+  "text": "Radio Bridge 7, some more good news: the cellar at the Sonnwendhof is pumped dry. And Frau Fink is handing out bread and jam.",
+  "spoken": "Radio Bridge 7, some more good news: the cellar at the Sonnwendhof is pumped dry. And Frau Fink is handing out bread and jam.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 229,
+  "low": 0.009,
+  "timbre": {
+   "woman": 0.97,
+   "same": 0.87
+  },
+  "heard": "Radio Bridge 7, some more good news. The cellar at the Sunwindhof is pumped dry, and Frau Fink is handing out bread and jam."
  },
  "intro-yes": {
   "text": "Yes! There is somebody! I'd started to think nobody could hear me.",
@@ -2481,6 +2741,292 @@
    "same": 0.74
   },
   "heard": "I'm standing on the dung heap now. Can you hear me now?"
+ },
+ "birth-who-0": {
+  "text": "It's for my daughter. Lena Berger, she's twenty-nine.",
+  "spoken": "It's for my daughter. Lena Berger, she's twenty-nine.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 132,
+  "low": 0.56,
+  "timbre": {
+   "woman": -0.86,
+   "same": 0.71
+  },
+  "heard": "It's for my daughter, Lena Berger, she's 29."
+ },
+ "birth-what-0": {
+  "text": "Somebody to take her to the hospital. It's time, she says.",
+  "spoken": "Somebody to take her to the hospital. It's time, she says.",
+  "voice": "wallner",
+  "seed": 2,
+  "pitch": 116,
+  "low": 0.724,
+  "timbre": {
+   "woman": -0.81,
+   "same": 0.78
+  },
+  "heard": "Somebody to take her to the hospital. It's time, she says."
+ },
+ "birth-count-0": {
+  "text": "Two of them. Lena and her husband, he won't leave her side now.",
+  "spoken": "Two of them. Lena and her husband, he won't leave her side now.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 113,
+  "low": 0.824,
+  "timbre": {
+   "woman": -0.89,
+   "same": 0.79
+  },
+  "heard": "Two of them. Lena and her husband, he won't leave her side now."
+ },
+ "birth-where-0": {
+  "text": "At home. Lindengasse 15, the yellow house.",
+  "spoken": "At home. Lindengasse 15, the yellow house.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 135,
+  "low": 0.5,
+  "timbre": {
+   "woman": -0.81,
+   "same": 0.76
+  },
+  "heard": "At home. Linden Gass of 15. The Yellow House."
+ },
+ "birth-urgency-0": {
+  "text": "As soon as you can. No dawdling, she told me.",
+  "spoken": "As soon as you can. No dawdling, she told me.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 105,
+  "low": 0.783,
+  "timbre": {
+   "woman": -0.81,
+   "same": 0.82
+  },
+  "heard": "As soon as you can. No dawdling, she told me."
+ },
+ "meet-birth": {
+  "text": "A Herr Berger is waiting there, and he's all excited. Please have a word with him.",
+  "spoken": "A Herr Berger is waiting there, and he's all excited. Please have a word with him.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 281,
+  "low": 0.02,
+  "timbre": {
+   "woman": 1.0,
+   "same": 0.84
+  },
+  "heard": "A hair burger is waiting there, and he's all excited. Please have a word with him."
+ },
+ "news-birth": {
+  "text": "One of Lena's neighbours has just been here. She's doing fine. Her bag is packed and she's waiting by the door.",
+  "spoken": "One of Lena's neighbours has just been here. She's doing fine. Her bag is packed and she's waiting by the door.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 222,
+  "low": 0.015,
+  "timbre": {
+   "woman": 0.9,
+   "same": 0.82
+  },
+  "heard": "One of Lena's neighbors has just been here. She's doing fine. Her bag is packed and she's waiting by the door."
+ },
+ "hail-birth-talk": {
+  "text": "I can hear you well! Herr Berger is waiting outside the Leuchtturm. Ask him calmly, even if he's anything but calm himself.",
+  "spoken": "I can hear you well! Herr Berger is waiting outside the Loychtturm. Ask him calmly, even if he's anything but calm himself.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 271,
+  "low": 0.004,
+  "timbre": {
+   "woman": 0.97,
+   "same": 0.83
+  },
+  "heard": "I can hear you well. Herr Berger is waiting outside the Leuchtturm. Ask him calmly even if he's anything but calm himself."
+ },
+ "hail-birth-tell": {
+  "text": "The ambulance is on its way. Go and tell Herr Berger, he can't stand still any more.",
+  "spoken": "The ambulance is on its way. Go and tell Herr Berger, he can't stand still any more.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 246,
+  "low": 0.019,
+  "timbre": {
+   "woman": 1.03,
+   "same": 0.83
+  },
+  "heard": "The ambulance is on its way. Go and tell Herr Berger he can't stand still anymore."
+ },
+ "interpreter-count-0": {
+  "text": "Hang on. There are five of them, the parents and three children.",
+  "spoken": "Hang on. There are five of them, the parents and three children.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 114,
+  "low": 0.728,
+  "timbre": {
+   "woman": -1.02,
+   "same": 0.78
+  },
+  "heard": "Hang on. There are five of them, the parents, and three children."
+ },
+ "interpreter-how-0": {
+  "text": "None of them looks ill. The dad keeps pointing at my radio and laughing.",
+  "spoken": "None of them looks ill. The dad keeps pointing at my radio and laughing.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 158,
+  "low": 0.259,
+  "timbre": {
+   "woman": -1.03,
+   "same": 0.79
+  },
+  "heard": "None of them looks ill. The dad keeps pointing at my radio and laughing."
+ },
+ "wait-interpreter": {
+  "text": "That's fine. They've just been given some soup, everybody understands that.",
+  "spoken": "That's fine. They've just been given some soup, everybody understands that.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 139,
+  "low": 0.446,
+  "timbre": {
+   "woman": -1.02,
+   "same": 0.85
+  },
+  "heard": "That's fine. They've just been given some soup. Everybody understands that."
+ },
+ "cellar-count-0": {
+  "text": "Twelve, and we're all upstairs. There's nobody left in the cellar.",
+  "spoken": "Twelve, and we're all upstairs. There's nobody left in the cellar.",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.93,
+   "same": 0.72
+  },
+  "heard": "Twelve, and we're all upstairs. There's nobody left in the cellar."
+ },
+ "cellar-how-0": {
+  "text": "Bikes, and all my jam. Luckily I got the jam out in time.",
+  "spoken": "Bikes, and all my jam. Luckily I got the jam out in time.",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 286,
+  "low": 0.015,
+  "timbre": {
+   "woman": 0.97,
+   "same": 0.74
+  },
+  "heard": "Bikes and all my jam. Luckily, I got the jam out in time."
+ },
+ "wait-cellar": {
+  "text": "All right. Meanwhile we'll make sure nobody goes down there. Not even for the bikes.",
+  "spoken": "All right. Meanwhile we'll make sure nobody goes down there. Not even for the bikes.",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 286,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.95,
+   "same": 0.76
+  },
+  "heard": "\"All right. Meanwhile, we'll make sure nobody goes down there. Not even for the bikes.\""
+ },
+ "call-cellar-0": {
+  "text": "Hello? Can anybody hear me? We've got water coming in!",
+  "spoken": "Hello? Can anybody hear me? We've got water coming in!",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 222,
+  "low": 0.009,
+  "timbre": {
+   "woman": 0.99,
+   "same": 0.83
+  },
+  "heard": "Hello? Can anybody hear me? We've got water coming in."
+ },
+ "call-cellar-1": {
+  "text": "It keeps on rising! Is anyone there?",
+  "spoken": "It keeps on rising! Is anyone there?",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 258,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.82,
+   "same": 0.74
+  },
+  "heard": "It keeps on rising? Is anyone there?"
+ },
+ "call-cellar-2": {
+  "text": "The water's coming in! Here in our building, the",
+  "spoken": "The water's coming in! Here in our building, the",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 258,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.96,
+   "same": 0.76
+  },
+  "heard": "The water's coming in here in our building. The..."
+ },
+ "call-cellar-3": {
+  "text": "Are you still there? I'm standing by the cellar door.",
+  "spoken": "Are you still there? I'm standing by the cellar door.",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 276,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.7,
+   "same": 0.66
+  },
+  "heard": "Are you still there? I'm standing by the cellar door."
+ },
+ "call-cellar-4": {
+  "text": "Hello? I can hardly hear anything down here.",
+  "spoken": "Hello? I can hardly hear anything down here.",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 246,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.98,
+   "same": 0.69
+  },
+  "heard": "Hello? I can hardly hear anything down here."
+ },
+ "call-cellar-5": {
+  "text": "Wait, I'll go up the stairs.",
+  "spoken": "Wait, I'll go up the stairs.",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 258,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.66,
+   "same": 0.63
+  },
+  "heard": "Wait, I'll go up the stairs."
+ },
+ "call-cellar-6": {
+  "text": "Right, I'm on the first floor now. Can you hear me now?",
+  "spoken": "Right, I'm on the first floor now. Can you hear me now?",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 271,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.96,
+   "same": 0.74
+  },
+  "heard": "Right? I'm on the first floor now. Can you hear me now?"
  },
  "pick-urgent": {
   "text": "Exactly. Whoever can't wait goes first. That's how dispatch does it too.",
@@ -3742,6 +4288,45 @@
    "same": 0.81
   },
   "heard": "The lower Kogelhof, there are two of us, you see, and everybody mixes us up."
+ },
+ "birth-where-0-v1": {
+  "text": "At home. Lindengasse 5, the yellow house.",
+  "spoken": "At home. Lindengasse 5, the yellow house.",
+  "voice": "wallner",
+  "seed": 1,
+  "pitch": 104,
+  "low": 0.853,
+  "timbre": {
+   "woman": -1.04,
+   "same": 0.78
+  },
+  "heard": "At home. Linden gas of five. The yellow house."
+ },
+ "interpreter-count-0-v1": {
+  "text": "Hang on. There are four of them, the parents and two children.",
+  "spoken": "Hang on. There are four of them, the parents and two children.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.667,
+  "timbre": {
+   "woman": -1.05,
+   "same": 0.76
+  },
+  "heard": "Hang on, there are four of them, the parents, and two children."
+ },
+ "cellar-count-0-v1": {
+  "text": "Eighteen, and we're all upstairs. There's nobody left in the cellar.",
+  "spoken": "Eighteen, and we're all upstairs. There's nobody left in the cellar.",
+  "voice": "sommer",
+  "seed": 1,
+  "pitch": 222,
+  "low": 0.017,
+  "timbre": {
+   "woman": 0.81,
+   "same": 0.78
+  },
+  "heard": "Eighteen, and we're all upstairs. There's nobody left in the cellar."
  },
  "jakob-request-0-other": {
   "text": "You're from the radio team? Good. There's somebody waiting for you outside the door.",
