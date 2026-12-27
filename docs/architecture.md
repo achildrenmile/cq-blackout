@@ -186,7 +186,7 @@ Way, collision and panels
 - One message at a time on the screen: a new toast takes the place of the old one, `wait` toasts queue, and on a phone hints wait for captions and the search panel (`toast()` in `ui.js`).
 - In the yard the arrow leads around tent, tables, barriers and people (`createYardGuide` in `obstacles.js`). Only what never moves counts there.
 - Whoever speaks in a dialog in the yard turns to the player and moves the mouth while the voice sounds (`meet()` in `interior-life.js`). `people.mood(id, 0..1)` gives a small smile; Frau Moser smiles once she knows that help comes.
-- The top: `node:raise {seconds}` turns the player to the lit yard and lets the node grow, `node:placed` follows, then Jakob blinks with the flood light (`wayside()` in `main.js`) and Gerti speaks.
+- The top: `node:raise {at, restored?}` turns the player to the lit yard and lets the node grow, `node:placed` follows, then Jakob blinks with the flood light (`wayside()` in `main.js`) and Gerti speaks.
 
 ## People and town
 
