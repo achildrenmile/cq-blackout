@@ -28,7 +28,7 @@ export function createSpeech(bus, { streets, request, mic: ask = openMic, rate =
   let state = 'off', engine = null, mic = null, opening = null, turn = 0, talk = null, due = null;
   const tell = (now, text = '', more = {}) => { state = now; bus.emit('speech:state', { state, text, ...more }); };
   const drop = () => { mic?.close(); mic = null; };
-  function fail(why, more) { turn++; engine?.close(); engine = null; drop(); const open = talk; talk = null; tell('failed', SAY[why], more); if (open) bus.emit('speech:heard', { heard: null, short: true }); }
+  function fail(why, more, e) { turn++; engine?.close(); engine = null; drop(); const open = talk; talk = null; tell('failed', SAY[why] + (e?.name && why !== 'refused' ? ` [${e.name}]` : ''), more); if (open) bus.emit('speech:heard', { heard: null, short: true }); }
   const reason = (e) => (['NotAllowedError', 'SecurityError'].includes(e?.name) ? 'refused' : 'mic');
   /** One microphone at a time, and none that comes too late. */
   async function open() {
@@ -40,8 +40,8 @@ export function createSpeech(bus, { streets, request, mic: ask = openMic, rate =
     try {
       const made = await make({ progress: (k) => { const p = Math.round(k * 100); if (mine === turn && p !== shown) { shown = p; tell('loading', p < 100 ? `Wird geladen, ${p} % von ${mb} MB` : 'Wird vorbereitet …'); } } });
       if (mine !== turn) { made.close(); return; } engine = made;
-    } catch (e) { if (mine === turn) { fail('load', { keep: again ? undefined : false, quiet: again }); } return; }
-    if (!again) { tell('loading', 'Dein Browser fragt jetzt nach dem Mikrofon.'); try { await open(); if (mine !== turn) return; } catch (e) { if (mine === turn) fail(reason(e), { keep: false }); return; } }
+    } catch (e) { if (mine === turn) { fail('load', { keep: again ? undefined : false, quiet: again }, e); } return; }
+    if (!again) { tell('loading', 'Dein Browser fragt jetzt nach dem Mikrofon.'); try { await open(); if (mine !== turn) return; } catch (e) { if (mine === turn) fail(reason(e), { keep: false }, e); return; } }
     tell('ready', SAY.ready, { keep: true }); drop(); if (due) ready();
   }
   /** A message will be spoken: its words are put together before the key goes down. The microphone stays closed until then. */
@@ -52,7 +52,7 @@ export function createSpeech(bus, { streets, request, mic: ask = openMic, rate =
     bus.emit('speech:on', { on: true });
     try { const m = await open(); if (talk !== mine) return; if (!mine.up) { mine.on = true; mine.id = due?.id; engine.prepare(m.rate, list(mine.id)); engine.start(m.rate); let live = false; const t0 = performance.now();
       m.record((s) => { if (!live && (performance.now() - t0 > 400 || s.some((x) => x !== 0))) { live = true; bus.emit('speech:live', {}); } engine?.feed(s); }); // some devices send nothing but zeros while they wake up
-      mine.timer = setTimeout(() => up(), LONGEST); return; } } catch (e) { if (talk === mine) fail(reason(e)); return; }
+      mine.timer = setTimeout(() => up(), LONGEST); return; } } catch (e) { if (talk === mine) fail(reason(e), undefined, e); return; }
     talk = null; bus.emit('speech:heard', { heard: null, short: true }); // the key was up before the microphone was there
   }
   async function up(short = false) {
@@ -62,7 +62,7 @@ export function createSpeech(bus, { streets, request, mic: ask = openMic, rate =
       await mic.pause(short ? 0 : undefined); if (talk !== mine) return; const words = await engine.stop(); if (talk !== mine) return; talk = null; if (!due) drop();
       if (short) { bus.emit('speech:heard', { heard: null, short: true }); return; }
       const { id } = mine, r = request(id); bus.emit('speech:heard', { heard: r ? understand(certain(words), r, id, { streets, asked: due?.asked }) : null });
-    } catch (e) { if (talk === mine) fail('broken'); }
+    } catch (e) { if (talk === mine) fail('broken', undefined, e); }
   }
 
   bus.on('speech:want', ({ what }) => {

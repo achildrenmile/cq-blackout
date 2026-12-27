@@ -2,6 +2,14 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
+## 0.4.1
+
+**Deutsch**
+- iPhone: „Selbst sprechen (Test)“ bekommt jetzt das Mikrofon. Klappt es nicht, steht der Grund dabei.
+
+**English**
+- iPhone: “Speak yourself (test)” now gets the microphone. If it does not work, the reason is shown.
+
 ## 0.4.0
 
 **Deutsch**
