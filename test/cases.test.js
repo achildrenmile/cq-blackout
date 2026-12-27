@@ -38,7 +38,7 @@ function play({ cases, vary, operator = 'free', pick = 0, power = 0, by = 'mesh'
     if (dialog) { const c = dialog.choices, two = c.filter((e) => e.id.startsWith('pick:')); if (two.length) { g.two = two; bus.emit('dialog:choice', { id: two[pick].id }); } else if (c.some((e) => e.id === 'lamp')) bus.emit('dialog:choice', { id: c[power].id }); else bus.emit('dialog:choice', { id: (c.find((e) => e.id.startsWith('ask:')) ?? c[0]).id }); }
     else if (form) { const { answer, slip } = day.script.REQUESTS[form.requestId], values = { ...answer }; if (wrong && !tried && slip) { tried = true; values.count = 77; } bus.emit('form:submit', { requestId: form.requestId, values }); }
     else if (radio?.phase === 'readback' && !radio.busy) { bus.emit('radio:readback', { ok: !radio.readback.some((r) => r.sent !== r.heard) }); wait(2); }
-    else if (radio?.speak && !radio.busy) { // the player says the message, as in src/speech
+    else if (radio?.crib && !radio.busy) { // the player says the message, as in src/speech
       const id = radio.current, req = day.script.REQUESTS[id], text = radio.crib.map((c) => `${c.label}: ${c.text}.`).join(' '); (g.spoken ??= []).push(`${id} ${radio.relay ? 'relay' : radio.mode}`);
       bus.emit('speech:on', { on: true }); wait(1); bus.emit('speech:on', { on: false }); bus.emit('speech:heard', { heard: understand(text, req, id) });
     }

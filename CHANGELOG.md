@@ -5,10 +5,14 @@ Newest first, in German and English. The section of a version becomes its [relea
 ## 0.4.1
 
 **Deutsch**
-- iPhone: „Selbst sprechen (Test)“ bekommt jetzt das Mikrofon. Klappt es nicht, steht der Grund dabei.
+- Am Anfang blieb das Spiel stehen, wenn man Gerti nicht auf PMR geantwortet hat. Jetzt steht da, dass sie auf PMR ruft.
+- Mit „Selbst sprechen (Test)“ antwortest du auch Gerti mit deiner Stimme.
+- iPhone: Das Spiel schaltet zum Sprechen auf Aufnahme um. Klappt das Mikrofon nicht, steht der Grund dabei.
 
 **English**
-- iPhone: “Speak yourself (test)” now gets the microphone. If it does not work, the reason is shown.
+- At the start the game stood still if you did not answer Gerti on PMR. Now it says that she is calling on PMR.
+- With “Speak yourself (test)” you also answer Gerti with your own voice.
+- iPhone: the game switches to recording while you speak. If the microphone does not work, the reason is shown.
 
 ## 0.4.0
 

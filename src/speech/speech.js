@@ -10,6 +10,7 @@ import { createVosk } from './vosk.js';
 import * as WORDS from './words.js'; // in the English game words-en.js, tools/speech.mjs sees to it
 
 const { SAID } = WORDS, { certain, grammar, understand } = understanding(WORDS);
+const GERTI = 'gerti'; // the answer to her first call: any words will do, so the recogniser is not asked
 const LONGEST = 30000; // one message, then the key is taken as released
 const SAY = {
   ready: 'Bereit. Halte beim Durchgeben der Meldung die Sprechtaste, warte auf „Sprich jetzt“ und sprich.',
@@ -45,13 +46,13 @@ export function createSpeech(bus, { streets, request, mic: ask = openMic, rate =
     tell('ready', SAY.ready, { keep: true }); drop(); if (due) ready();
   }
   /** A message will be spoken: its words are put together before the key goes down. The microphone stays closed until then. */
-  function ready() { try { engine.prepare(rate(), list(due.id)); } catch { /* it is tried again with the key */ } }
+  function ready() { if (due.id === GERTI) return; try { engine.prepare(rate(), list(due.id)); } catch { /* it is tried again with the key */ } }
 
   async function down() {
     if (state !== 'ready' || talk) return; const mine = talk = { up: false, short: false };
     bus.emit('speech:on', { on: true });
-    try { const m = await open(); if (talk !== mine) return; if (!mine.up) { mine.on = true; mine.id = due?.id; engine.prepare(m.rate, list(mine.id)); engine.start(m.rate); let live = false; const t0 = performance.now();
-      m.record((s) => { if (!live && (performance.now() - t0 > 400 || s.some((x) => x !== 0))) { live = true; bus.emit('speech:live', {}); } engine?.feed(s); }); // some devices send nothing but zeros while they wake up
+    try { const m = await open(); if (talk !== mine) return; if (!mine.up) { mine.on = true; mine.id = due?.id; const free = mine.id === GERTI; if (!free) { engine.prepare(m.rate, list(mine.id)); engine.start(m.rate); } let live = false; const t0 = performance.now();
+      m.record((s) => { if (!live && (performance.now() - t0 > 400 || s.some((x) => x !== 0))) { live = true; bus.emit('speech:live', {}); } if (!free) engine?.feed(s); }); // some devices send nothing but zeros while they wake up
       mine.timer = setTimeout(() => up(), LONGEST); return; } } catch (e) { if (talk === mine) fail(reason(e), undefined, e); return; }
     talk = null; bus.emit('speech:heard', { heard: null, short: true }); // the key was up before the microphone was there
   }
@@ -59,9 +60,9 @@ export function createSpeech(bus, { streets, request, mic: ask = openMic, rate =
     const mine = talk; if (!mine || mine.up) return; mine.up = true; clearTimeout(mine.timer); if (!mine.on) return;
     bus.emit('speech:on', { on: false });
     try {
-      await mic.pause(short ? 0 : undefined); if (talk !== mine) return; const words = await engine.stop(); if (talk !== mine) return; talk = null; if (!due) drop();
+      await mic.pause(short ? 0 : undefined); if (talk !== mine) return; const words = mine.id === GERTI ? [] : await engine.stop(); if (talk !== mine) return; talk = null; if (!due) drop();
       if (short) { bus.emit('speech:heard', { heard: null, short: true }); return; }
-      const { id } = mine, r = request(id); bus.emit('speech:heard', { heard: r ? understand(certain(words), r, id, { streets, asked: due?.asked }) : null });
+      const { id } = mine, r = id === GERTI ? null : request(id); bus.emit('speech:heard', { heard: r ? understand(certain(words), r, id, { streets, asked: due?.asked }) : null });
     } catch (e) { if (talk === mine) fail('broken', undefined, e); }
   }
 
@@ -73,9 +74,9 @@ export function createSpeech(bus, { streets, request, mic: ask = openMic, rate =
   const question = () => tell('asked', `Deine Stimme wird nur auf deinem Gerät in Text umgewandelt. Nichts wird aufgenommen, gespeichert oder verschickt. Dafür werden einmal rund ${mb} MB geladen und im Browser gespeichert (entpackt rund ${big} MB), du kannst sie hier wieder löschen.`);
   bus.on('speech:key', ({ on, short }) => { if (on) down(); else up(short); });
   bus.on('radio:state', (r) => {
-    const was = due; if (!r.busy || r.phase !== 'message') due = ['call', 'message'].includes(r.phase) && r.current && SAID[r.current] && r.mode !== 'mesh' ? { id: r.current, asked: r.crib?.filter((c) => c.open).map((c) => c.id) } : null; // while he speaks everything stays as it is
+    const was = due; if (r.reply) due = r.speak ? { id: GERTI } : null; else if (!r.busy || r.phase !== 'message') due = ['call', 'message'].includes(r.phase) && r.current && SAID[r.current] && r.mode !== 'mesh' ? { id: r.current, asked: r.crib?.filter((c) => c.open).map((c) => c.id) } : null; // while he speaks everything stays as it is
     if (state !== 'ready') return; if (due && !was) ready(); else if (!due && was && !talk) drop();
   });
   for (const t of ['ui:start', 'ui:restart', 'end']) bus.on(t, () => { due = null; if (!talk) drop(); });
-  return { /** The message of this case can be said. */ speaks: (id) => state === 'ready' && !!SAID[id], /** Switched on last time: from what lies in the browser. If that is gone or belongs to another language, nothing is loaded without a new question. */ resume: () => have().catch(() => null).then((there) => (there ? load(true) : question())), get state() { return state; } };
+  return { /** The message of this case can be said. */ speaks: (id) => state === 'ready' && (id === GERTI || !!SAID[id]), /** Switched on last time: from what lies in the browser. If that is gone or belongs to another language, nothing is loaded without a new question. */ resume: () => have().catch(() => null).then((there) => (there ? load(true) : question())), get state() { return state; } };
 }

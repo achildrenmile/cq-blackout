@@ -225,6 +225,8 @@ Off by default, "Selbst sprechen (Test)" in the settings, in English "Speak your
 
 Events: `speech:want`, `speech:key` from the UI, `speech:state` and `speech:files` to it; `speech:on`, `speech:live`, `speech:heard` to the story, the radio panel and the sound (`speaking()`, `spoken()` in `day1.js`). With a spoken message the readback shows what was really heard, and the slip written in the story stays out. The centre asks once for what is missing. After two tries without a whole message the key sends the sheet as always.
 
+**The first call.** The answer to Gerti may be said too (`speaks('gerti')`): the microphone opens, any words will do and the recogniser is not asked. She has only PMR; with any other radio in the hand the goal and the panel say so (`GREETING.tune`, `wrongRadio()`).
+
 **Microphone.** After the key goes down it takes about 0.1 s in the test browser until sound arrives, on other devices longer, and what is said before is lost. So the key shows "Moment" and then "Sprich jetzt" once the first sound is there. Echo cancellation is off: with it Chrome swallowed the first 8 s of a message while the game was to be heard. The game is silent while the key is held (`hush` in `audio.js`).
 
 **English.** The names stay German, and the English model knows few of them. `HEARD` in `words-en.js` lists the English words that sound like them (Nebelgasse: "noble gas"), found with invented voices, British, American and with a German accent. A name counts when Vosk is sure of any part of it.

@@ -174,6 +174,7 @@ export const ASIDES = {
 /** The first contact: Gerti calls, first everybody, then the player, and the talk key is the answer. */
 export const GREETING = {
   goal: 'Antworte am Funk: Halt die Sprechtaste',
+  tune: 'Stell das Funkgerät auf PMR, dort ruft Gerti', // with any other radio in the hand: she has only PMR
   call: [OPENING.call[0], 'Funkbrücke 7 von Funkbrücke 1. Servus, hörst mich? Ich bin die Gerti.', OPENING.call[2]],
   answer: '„Funkbrücke 1 von Funkbrücke 7. Ich hör dich gut!“',
   nervous: '„Gerti? Ehrlich gesagt bin ich nervös.“',
