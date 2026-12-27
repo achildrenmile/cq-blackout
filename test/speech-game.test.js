@@ -47,8 +47,21 @@ test('after one question it goes on: the sheet fills in what was not understood,
 test('a slip on the sheet does not send him round in circles', () => {
   const sheet = (g, values) => { const save = JSON.parse(JSON.stringify(g.day.snapshot())); Object.assign(save.req.insulin.values, values); g.day.restore(save); g.wait(1); };
   let g = due(); sheet(g, { count: '2' }); g.say(ALL); assert.ok(g.radio.readback.every((r) => r.sent === r.heard), 'said right: the sheet is put right'); g.bus.emit('radio:readback', { ok: true }); g.wait(2); assert.equal(g.day.snapshot().req.insulin.status, 'done');
-  g = due(); sheet(g, { count: '2' }); g.say({ ...ALL, count: { id: 2 } }); g.bus.emit('radio:readback', { ok: true }); for (let i = 0; i < 40 && !g.form; i++) { if (g.dialog) g.bus.emit('dialog:choice', { id: g.dialog.choices[0].id }); g.wait(1); } assert.ok(g.form, 'said wrong too: the dispatch centre asks');
-  g.bus.emit('form:submit', { requestId: 'insulin', values: { ...REQUESTS.insulin.answer } }); g.wait(3); assert.equal(g.radio.phase, 'readback', 'corrected on the sheet: nothing has to be said again'); assert.ok(g.radio.readback.every((r) => r.sent === r.heard)); g.bus.emit('radio:readback', { ok: true }); g.wait(2); assert.equal(g.day.snapshot().req.insulin.status, 'done');
+});
+test('wrong on the sheet and said wrong: the centre names it at once, asks once, and then it goes on whatever he says', () => {
+  const NONE = { who: null, what: null, where: null, count: null, urgency: null };
+  for (const answer of [{ ...NONE, who: { id: 'karl' } }, { ...NONE, who: { id: 'moser' } }, NONE, null]) {
+    const g = due(), save = JSON.parse(JSON.stringify(g.day.snapshot())); save.req.insulin.values.who = 'moser'; g.day.restore(save); g.wait(1);
+    g.say({ ...ALL, who: { id: 'moser' } }); g.bus.emit('radio:readback', { ok: true }); g.wait(3); assert.equal(g.form, null, 'no form'); assert.match(g.radio.text, /noch nicht klar.*Sie haben gemeldet: Frau Moser\. Wer braucht die Hilfe\?/); assert.equal(g.radio.speak, true);
+    assert.deepEqual(g.radio.crib.filter((c) => c.open).map((c) => c.text), ['Karl Moser, 78']); assert.equal(g.radio.crib.filter((c) => c.got).length, 4);
+    g.say(answer); assert.equal(g.radio.phase, 'readback'); assert.ok(g.radio.readback.every((r) => r.sent === r.heard)); assert.equal(row(g, 'who').heard, 'Karl Moser, 78'); g.bus.emit('radio:readback', { ok: true }); g.wait(3); assert.equal(g.day.snapshot().req.insulin.status, 'done');
+  }
+});
+test('asked again, he may use the key; and without the voice the form comes as before and names what is wrong', () => {
+  const start = () => { const g = due(), save = JSON.parse(JSON.stringify(g.day.snapshot())); Object.assign(save.req.insulin.values, { who: 'moser', count: '2' }); g.day.restore(save); g.wait(1); return g; };
+  let g = start(); g.say({ ...ALL, who: { id: 'moser' }, count: { id: 2 } }); g.bus.emit('radio:readback', { ok: true }); g.wait(3); g.bus.emit('radio:send', {}); g.wait(4); assert.equal(g.radio.phase, 'readback'); assert.equal(row(g, 'who').sent, 'Karl Moser, 78'); assert.equal(row(g, 'count').sent, '1');
+  g = start(); g.api.speaks = () => false; g.bus.emit('radio:send', {}); g.wait(4); for (let i = 0; i < 60 && !g.form; i++) { if (g.dialog) g.bus.emit('dialog:choice', { id: g.dialog.choices[0].id }); else if (g.radio.phase === 'readback' && !g.radio.busy) g.bus.emit('radio:readback', { ok: g.radio.readback.every((r) => r.sent === r.heard) }); g.wait(1); }
+  assert.match(g.form.question, /Sie haben gemeldet: Frau Moser, Anzahl 2\./);
 });
 test('another radio or a lost contact: what was understood stays', () => {
   for (const lose of [(g) => { g.bus.emit('radio:mode', { mode: 'cb' }); g.bus.emit('radio:mode', { mode: 'pmr' }); }, (g) => { g.ok = false; g.say({ urgency: null }); g.ok = true; g.wait(4); }]) {

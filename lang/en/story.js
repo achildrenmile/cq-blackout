@@ -301,6 +301,8 @@ export default {
   '„{0} {1} Hier Leitstelle. Senden Sie Ihre Meldung, kommen.“': '“{0} {1} This is dispatch. Go ahead with your message, over.”',
   'Da fehlt uns noch etwas. {0}': "We're still missing something. {0}",
   'Rückfrage': 'query',
+  'Sie haben gemeldet: {0}.': 'You reported: {0}.',
+  'Das ist uns noch nicht klar, bitte prüfen Sie es. {0} {1}': "That isn't clear to us yet, please check it. {0} {1}",
   'Das ist uns noch nicht klar, bitte prüfen Sie es. {0}': "That isn't clear to us yet, please check it. {0}",
   'Die Leitstelle hat nachgeschaut: „{0}“ stimmt nicht.': "Dispatch has checked: “{0}” isn't right.",
   'Ruf über {0}': 'Call on {0}',

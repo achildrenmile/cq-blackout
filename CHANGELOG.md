@@ -2,6 +2,16 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
+## 0.4.4
+
+**Deutsch**
+- Passt ein Eintrag in der Meldung nicht, nennt die Leitstelle ihn jetzt beim Namen, zum Beispiel: „Sie haben gemeldet: Frau Moser. Wer braucht die Hilfe?“
+- Mit „Selbst sprechen“ fragt sie das sofort und nur einmal. Du antwortest mit deiner Stimme, und danach geht es auf jeden Fall weiter.
+
+**English**
+- If something in the message cannot be right, dispatch now says what it is, for example: “You reported: Frau Moser. Who needs the help?”
+- With “Speak yourself” it asks at once and only once. You answer with your voice, and then it goes on in any case.
+
 ## 0.4.3
 
 **Deutsch**
