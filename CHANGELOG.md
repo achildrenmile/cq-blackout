@@ -2,6 +2,16 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
+## 0.4.5
+
+**Deutsch**
+- Am Startbildschirm steht jetzt, dass alle Stimmen mit KI erzeugt sind. Mehr dazu findest du bei den Quellen.
+- Jede Tondatei mit einer Stimme ist auch maschinenlesbar als KI-Inhalt gekennzeichnet.
+
+**English**
+- The title screen now says that all voices are AI-generated. The credits tell you more.
+- Every sound file with a voice is also marked as AI content in a form that programs can read.
+
 ## 0.4.4
 
 **Deutsch**

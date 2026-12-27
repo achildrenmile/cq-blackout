@@ -66,7 +66,7 @@ Only for "Selbst sprechen", loaded when the player turns it on. Models `vosk-mod
 
 ## Voices: Kyutai Pocket TTS and Qwen3-TTS
 
-All voices are made on a computer. Generated offline since 2026-12-24 with `tools/voice/generate.py`; the game ships only the finished audio files `public/voice/*.mp3`, no model.
+All voices are AI-generated. How this is labelled (EU AI Act, Article 50): one line on the title screen, a section in the credits, and an ID3 tag in every file (`tools/voice/mark.mjs`, run it after making new recordings; `test/voice.test.js` checks it). Generated offline since 2026-12-24 with `tools/voice/generate.py`; the game ships only the finished audio files `public/voice/*.mp3`, no model.
 
 | | |
 |---|---|

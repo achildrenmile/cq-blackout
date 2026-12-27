@@ -137,3 +137,4 @@ if __name__ == '__main__':
     o = p.parse_args()
     if o.do == 'design': design(o.names[0], [int(s) for s in o.names[1:]] or [2], Path(o.out))
     else: dict(speak=lambda: speak(o), scale=scale, check=check)[o.do]()
+    if o.do == 'speak': subprocess.run(['node', str(HERE / 'mark.mjs')], check=True)  # marked as made by AI

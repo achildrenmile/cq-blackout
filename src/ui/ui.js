@@ -222,6 +222,10 @@ export function createUI(bus, options = {}) {
     h('p', {}, 'Auenbruck gibt es nicht. Namen, Personen und Teams sind erfunden, Gelände und Straßen beruhen auf echten Kartendaten.'),
     h('p', {}, 'In einem echten Notfall: Notruf wählen (112, Feuerwehr 122, Polizei 133, Rettung 144) und den offiziellen Informationen folgen. Geht kein Telefon: zur Anlaufstelle deiner Gemeinde, zur Feuerwehr oder zur Polizei.'),
     h('p', {}, 'Bei echten Einsätzen und Übungen machen das ausgebildete Freiwillige. Diese Geschichte ist erfunden und gehört zu keinem Verein. Auch alle Rufzeichen mit OE0 sind erfunden.'),
+    h('h3', {}, 'Künstliche Intelligenz'),
+    h('p', {}, 'Alle Stimmen in diesem Spiel sind mit KI erzeugt. Kein Mensch hat dafür gesprochen, und die Figuren sind erfunden. Die Tondateien sind auch maschinenlesbar als KI-Inhalt gekennzeichnet.'),
+    h('p', {}, 'Was die Figuren sagen, steht vorher fest. Du sprichst mit keiner KI.', ...(options.speech ? [' ', 'Bei „Selbst sprechen“ wandelt eine KI auf deinem Gerät deine Stimme in Text um. Nichts davon wird gespeichert oder verschickt.'] : [])),
+    h('p', {}, 'Auch beim Programmieren hat eine KI geholfen (Claude von Anthropic).'),
     h('h3', {}, 'Daten'),
     h('p', {}, 'Geländedaten: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018, bereitgestellt im Rahmen von COPERNICUS durch die Europäische Union und die ESA'),
     h('p', {}, 'Kartendaten: © OpenStreetMap-Mitwirkende (ODbL)'),
@@ -274,6 +278,7 @@ export function createUI(bus, options = {}) {
     options: h('div', { class: 'page', hidden: true }, h('div', { class: 'setup' }, h('span', { class: 'both' }, 'Sprache · Language'), languageButtons(), h('span', {}, 'Grafik'), titleQuality, h('span', {}, 'Ton'), titleSound, h('span', {}, 'Karte und Tipps im Bild'), h('div', { class: 'segment' }, titleMap, titleHints), ...speakRow(titleSpeak)), h('div', { class: 'go' }, back())),
   };
   const title = overlay('title', 'CQ Blackout', h('div', { class: 'title-inner' }, morse, wordmark('h1'), h('p', { class: 'tagline' }, 'Funk, bis die Lichter wieder angehen', h('span', { class: 'beta' }, 'Beta')), loadText,
+    h('p', { class: 'ai' }, h('b', {}, 'KI'), ' ', 'Alle Stimmen in diesem Spiel sind mit KI erzeugt.'), // EU AI Act, Article 50: before the first voice, to be seen without a click
     pages.home, pages.sure, pages.setup, pages.options, h('p', { class: 'legal' }, ...legal()), h('p', { class: 'build', translate: 'no' }, __BUILD__)), languageButtons('corner'), titleCredits);
   const soundHint = h('p', { class: 'sound-hint', hidden: true }, icon('sound'), h('span')), putSoundHint = () => { const top = visibleOverlay(); soundHint.lastElementChild.textContent = st.devTouch ? 'Tippen für Ton' : 'Klick für Ton'; if (top === title) title.append(soundHint); else if (top?.querySelector('header')) top.querySelector('header').firstElementChild.after(soundHint); else toasts.prepend(soundHint); }; // where nothing else stands
   let page = 'home';

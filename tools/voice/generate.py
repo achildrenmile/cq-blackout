@@ -106,4 +106,5 @@ def main():
         MANIFEST.write_text(json.dumps({l['id']: done[l['id']] for l in lines if l['id'] in done}, ensure_ascii=False, indent=1) + '\n')
         print(f"{l['id']:22} errors {best[4]} pace {best[5]:.0f} take {best[2]} {time.time() - t:.0f}s {best[3] if best[4] else ''} {' '.join(best[6])}", flush=True)
 
-if __name__ == '__main__': main()
+if __name__ == '__main__':
+    main(); subprocess.run(['node', str(HERE / 'mark.mjs')], check=True)  # marked as made by AI

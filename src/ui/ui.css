@@ -289,6 +289,7 @@
 .cq-ui .load { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 clamp(8px, 6vw, 110px) calc(var(--b) + 14px); color: #c9c6bd; font-variant-numeric: tabular-nums; }
 .cq-ui .title.loading::after { content: ''; position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: #ffb44a; transform-origin: 0 50%; transform: scaleX(var(--done, 0)); transition: transform .3s; }
 .cq-ui .title.loading .legal { visibility: hidden; }
+.cq-ui .title .ai { margin: 0 0 12px; font-size: 14px; line-height: 1.35; } .cq-ui .title .ai b { display: inline-block; padding: 0 6px; margin-right: 4px; border: 1px solid currentColor; border-radius: 4px; font-size: 12px; line-height: 17px; }
 
 .cq-ui .dialog { align-items: flex-end; justify-content: center; }
 .cq-ui .dialog .box { max-width: 680px; padding: 14px 18px 16px; background: #1e2427f7; margin-bottom: clamp(0px, 3vh, 28px); overflow-y: auto; }
