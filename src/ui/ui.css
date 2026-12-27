@@ -583,3 +583,8 @@ html, body { overscroll-behavior: none; } /* a pull in a dialog must not reload 
 .cq-ui .collection ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; } .cq-ui .collection li { padding: 4px 11px; border: 1px dashed var(--edge); border-radius: 4px; font-size: 15px; color: var(--muted); }
 .cq-ui .collection .known { border: 1px solid #ffcf8a80; color: var(--text); } .cq-ui .collection .known::before { content: '✓ '; color: #ffcf8a; } .cq-ui .collection .surprise { border: 0; padding-left: 2px; }
 @media (max-width: 640px) { .cq-ui .keep { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
+/* Little height: the sheet for a spoken message as a few words in a row, so that all of it is in view while he speaks */
+@media (max-height: 480px), (max-width: 640px) and (max-height: 760px) {
+  .cq-ui .crib { margin-top: 0; } .cq-ui .crib > p, .cq-ui .crib th { display: none; } .cq-ui .crib tbody { display: flex; flex-wrap: wrap; gap: 4px; } .cq-ui .crib tr { display: block; padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; } .cq-ui .crib tr.asked { border-color: var(--accent); } .cq-ui .crib td { display: block; padding: 0 !important; border: 0; font-size: 14px; line-height: 1.25; }
+  .cq-ui .crib button { margin-top: 5px; min-height: 36px; padding: 4px; font-size: 14px; }
+}
