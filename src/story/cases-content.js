@@ -202,7 +202,7 @@ export const REQUESTS = {
     title: 'Lena Berger bekommt ihr Kind',
     each: 'Leute',
     priority: 2,
-    arrives: { how: 'person', person: 'moser', figure: { role: 'patrol', model: 'man2', look: { face: 4 } } },
+    arrives: { how: 'person', person: 'moser', figure: { role: 'patrol', model: 'man1', look: { face: 5, coat: 0x5b4030, quilt: 0.5 } } },
     dialogs: { ask: 'birth', again: 'birthMore', wait: 'chatBirth', soon: 'chatBirthSoon', sent: 'dispatchBirth' },
     goal: { who: 'Herr Berger', talk: 'Sprich mit Herrn Berger', tell: 'Sag es Herrn Berger: Der Rettungswagen kommt', comes: 'Der Rettungswagen kommt', prompts: ['Mit Herrn Berger sprechen', 'Herrn Berger Bescheid geben'] },
     meet: 'Da wartet ein Herr Berger, der ist ganz aufgeregt. Red bitte mit ihm.',

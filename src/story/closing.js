@@ -11,13 +11,13 @@ const RISE = 13; // seconds of the flight up, the end page comes before it is ov
 // Yard, in metres of the site. The road runs from the lower right to the upper left.
 const COME = [[17.9, 52.2], [13.9, 48.9], [5.3, 41.2], [-0.6, 33.6]], STOP = [-4.2, 27], ROAD = [[-11.5, 25.9], [-20, 18.3], [-28.5, 10.7], [-36.9, 2.9], [-45.4, -4.7], [-53.9, -12.7], [-62.6, -20.7], [-71, -28.7], [-77.5, -35.7], [-90.1, -22.6], [-104.6, -7.4]];
 // Sonnwendhof, a block of flats 160 m away, in metres of the world
-const SONN = { cam: [-1454.4, 51.6], look: [-1446.6, 56.4], truck: [-1441.2, 51.7], heading: -1.39, folk: [[-1449.6, 57.6, 'woman1', 0], [-1448.5, 57.0, 'man2', 3], [-1450.6, 57.0, 'man1', 0]], neighbours: [[-1449.6, 57.6, 'woman2', 4], [-1448.5, 57.0, 'man4', 1], [-1450.6, 57.0, 'man1', 0]], petek: [-1446.7, 57.6], fire: [-1445.6, 55.6] };
+const SONN = { cam: [-1454.4, 51.6], look: [-1446.6, 56.4], truck: [-1441.2, 51.7], heading: -1.39, folk: [[-1449.6, 57.6, 'woman1', 0], [-1448.5, 57.0, 'man2', 3], [-1450.6, 57.0, 'man1', 0]], neighbours: [[-1449.6, 57.6, 'woman2', 4], [-1448.5, 57.0, 'man2', 0], [-1450.6, 57.0, 'man1', 0]], petek: [-1446.7, 57.6], fire: [-1445.6, 55.6] };
 
 // The Kogelhof (world/farm.js), in metres of the farm: fire engine, farmer, his wife, fire fighter
 const HOF = { cam: [-1.6, 15.6], look: [-.7, 0], truck: [-9.6, 5.4], to: [0, 4.0], farmer: [1.5, 4.0], wife: [-1.3, 2.6], fire: [.35, 4.7], crew: [[7.35, 1.35], [-3.6, 3.4]] };
 
 // Who is seen in which picture of TELL. On phones hardly anybody of them has been in the yard before.
-const FACES = { car: ['man3', 'woman2'], nurse: ['woman2'], boxes: ['woman1', 'man2', 'man3'], guests: ['man1', 'man2', 'man4', 'woman1', 'woman2'], farm: ['man3', 'woman2'], interpreter: ['woman1', 'man4', 'woman2'], cellar: ['man1', 'man4', 'woman1', 'woman2'], fire: ['man1', 'man2', 'man3', 'woman1'] };
+const FACES = { car: ['man3', 'woman2'], nurse: ['woman2'], boxes: ['woman1', 'man2', 'man3'], guests: ['man1', 'man2', 'man4', 'woman1', 'woman2'], farm: ['man3', 'woman2'], interpreter: ['woman1', 'man4', 'woman2'], cellar: ['man1', 'man2', 'woman1', 'woman2'], fire: ['man1', 'man2', 'man3', 'woman1'] };
 
 export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, music, voice, ui, compile = () => {} }) {
   const { scene, camera, bus } = ctx, { people, cars, life, stage } = scenery, W = site.world, ground = (x, z) => terrain.heightAt(x, z);
@@ -96,7 +96,7 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
     },
     async interpreter(on, line) { // the teacher has come, and the parents from Poland can tell their story at last
       near(); cut('blankets'); jakob(); act('g0', { role: 'patrol', model: 'woman1', look: { face: 4 } }, w([-7.35, 11.0]), w([-8.0, 9.4]), { action: 'talk' });
-      act('g1', { role: 'patrol', model: 'man4', look: { face: 1 } }, w([-7.9, 9.3]), w([-7.2, 10.8]), { action: 'talk' }); act('g2', { role: 'patrol', model: 'woman2', look: { face: 3 } }, w([-7.0, 8.9]), w([-7.2, 10.8]), { pose: 'cup' });
+      act('g1', { role: 'patrol', model: 'man4', look: { face: 1 } }, w([-7.9, 9.3]), w([-7.2, 10.8]), { action: 'talk' }); act('g2', { role: 'patrol', model: 'woman2', look: { face: 3 } }, w([-6.2, 9.0]), w([-7.2, 10.8]), { pose: 'cup' });
       await say(line, 0); if (!on()) return; await pause(0.1);
     },
     async guests(on, line) { // the fire brigade has brought the people from the bus to the Leuchtturm

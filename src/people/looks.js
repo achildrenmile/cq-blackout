@@ -13,8 +13,8 @@ const BROWN = 0x4a2e1c, DARK = 0x231a14, GREY = 0x857f78, WHITE = 0xaaa59c, SAND
 const GREEN = [0.35, 0.95, 0.45], BLUE = [0.35, 0.65, 1.35], OCHRE = [1.25, 0.85, 0.3]; // other colours of the red checked shirt
 // Beard: how full, moustache only, colour. Hair: colour, how much of it. Beards only for men; the women keep their faces and get other hair.
 const VARIANTS = {
-  man1: [{}, { beard: 0.95, beardCol: WHITE }, { tache: 1, beardCol: GREY, glasses: true }, { glasses: true }, { tache: 1, beardCol: WHITE }],
-  man2: [{}, { hair: GREY, beard: 0.5, beardCol: GREY }, { hair: SAND, glasses: true }, { beard: 0.9, beardCol: DARK }, { hair: WHITE, tache: 1, beardCol: WHITE }],
+  man1: [{}, { beard: 0.95, beardCol: WHITE }, { tache: 1, beardCol: GREY, glasses: true }, { glasses: true }, { tache: 1, beardCol: WHITE }, { beard: 0.45, beardCol: GREY, glasses: true }],
+  man2: [{}, { hair: GREY, beard: 0.5, beardCol: GREY }, { hair: SAND, glasses: true }, { beard: 0.9, beardCol: DARK }],
   man3: [{}, { hair: SAND, beard: 0.9, beardCol: SAND, dye: GREEN }, { hair: GREY, beard: 0.9, beardCol: GREY, glasses: true, dye: BLUE }, { hair: BROWN, glasses: true, dye: OCHRE }, { hair: GREY, beard: 0.9, beardCol: GREY }],
   man4: [{}, { beard: 1, beardCol: BROWN }, { tache: 1, beardCol: DARK }, { hair: GREY, beard: 0.55, beardCol: GREY, glasses: true }, { hair: SAND, beard: 0.45, beardCol: SAND }],
   helper: [{}, { beard: 0.9, beardCol: DARK }],
