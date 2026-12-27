@@ -63,9 +63,9 @@ test('the first evening is the known one, then unseen emergencies come first, al
   for (const id of CASES) { const vary = new Set(); for (let s = 1; s < 30; s++) { const d = draw({ season: 'winter', seen: Object.keys(REQUESTS), last: null, random: createRng(s) }); if (d.cases.includes(id)) vary.add(d.vary[id]); } assert.ok(vary.has(1), `${id} comes back with other numbers`); }
 });
 
-test('all nine first messages can be spoken, in every version, on every kind of radio with a voice, and never over mesh', () => {
+test('all twelve first messages can be spoken, in every version, on every kind of radio with a voice, and never over mesh', () => {
   const got = new Set();
-  for (const cases of [0, 1, 2].map((i) => SLOTS.map((slot) => Object.keys(REQUESTS).filter((id) => REQUESTS[id].arrives.how === slot)[i]))) for (const [operator, by, deaf] of [['free', 'pmr'], ['free', 'cb'], ['ham', 'vhf'], ['ham', 'uhf'], ['free', 'pmr', true], ['free', 'mesh']]) for (const v of [0, 1]) {
+  for (const cases of [0, 1, 2, 3].map((i) => SLOTS.map((slot) => Object.keys(REQUESTS).filter((id) => REQUESTS[id].arrives.how === slot)[i]))) for (const [operator, by, deaf] of [['free', 'pmr'], ['free', 'cb'], ['ham', 'vhf'], ['ham', 'uhf'], ['free', 'pmr', true], ['free', 'mesh']]) for (const v of [0, 1]) {
     const g = play({ cases, vary: Object.fromEntries(cases.map((id) => [id, v])), operator, by, deaf, speak: true, save: v === 1 });
     for (const e of g.spoken ?? []) got.add(e); assert.ok(!g.spoken?.some((e) => e.endsWith('mesh')));
     if (by !== 'mesh') assert.deepEqual([...new Set(g.spoken.map((e) => e.split(' ')[0]))].sort(), [...cases].sort(), `${cases} over ${by}`);
@@ -112,7 +112,7 @@ test('the decision is a real one: the urgent message can wait, and Gerti sees th
   const evening = (g) => cardData({ rows: [], summary: g.end, season: SEASONS.winter, from: '17:40', weather: { label: 'x', temperature: 1 }, places: [] }, 'A').choice; assert.notEqual(evening(a), evening(b), 'the card knows it');
 });
 
-const NUMBER = { 2: 'zwei', 3: 'drei', 6: 'sechs', 8: 'acht', 9: 'neun', 12: 'zwölf', 14: 'vierzehn', 15: 'fünfzehn', 17: 'siebzehn', 20: 'zwanzig' };
+const NUMBER = { 2: 'zwei', 3: 'drei', 4: 'vier', 5: 'fünf', 6: 'sechs', 8: 'acht', 9: 'neun', 12: 'zwölf', 14: 'vierzehn', 15: 'fünfzehn', 17: 'siebzehn', 18: 'achtzehn', 20: 'zwanzig' };
 test('names and numbers agree everywhere, in every version and season', () => {
   for (const season of seasons) inSeason(season, () => {
     for (const [id, r0] of Object.entries(REQUESTS)) for (const v of versions(id, season)) {
@@ -144,7 +144,7 @@ test('everything that is said has a line with the right voice, and strangers hav
   });
   for (const l of lines) assert.ok(l.voice in GENDER, l.voice);
   const speaks = (id) => new Set([...Object.values(REQUESTS[id].dialogs).flatMap((d) => day1.DIALOGS[d].lines), ...REQUESTS[id].questions.flatMap((q) => q.lines)].map((t) => known.get(t).voice).filter((v) => v !== 'leitstelle'));
-  const want = { insulin: 'moser', oxygen: 'wallner', missing: 'kern', blankets: 'jakob', carehome: 'jakob', medicine: 'jakob', lift: 'petek', bus: 'sommer', farm: 'lackner' }; for (const id of Object.keys(REQUESTS)) assert.deepEqual([...speaks(id)], [want[id]], id);
+  const want = { insulin: 'moser', oxygen: 'wallner', missing: 'kern', blankets: 'jakob', carehome: 'jakob', medicine: 'jakob', lift: 'petek', bus: 'sommer', farm: 'lackner', birth: 'wallner', polish: 'jakob', cellar: 'sommer' }; for (const id of Object.keys(REQUESTS)) assert.deepEqual([...speaks(id)], [want[id]], id);
   for (const [id, r] of Object.entries(REQUESTS)) { const d = day1.DIALOGS[r.dialogs.ask]; if (/^(Frau|Herr) /.test(d.speaker)) assert.equal(GENDER[want[id]], d.speaker.startsWith('Frau') ? 'f' : 'm', id); if (r.call) assert.equal(!!r.call.she, GENDER[want[id]] === 'f', id); const model = r.arrives.figure?.model; if (model) assert.equal(model.startsWith('woman') ? 'f' : 'm', GENDER[want[id]], id); }
   assert.ok(lines.filter((l) => l.pending).length < 165);
 });
@@ -153,6 +153,19 @@ test('nobody who waits or comes along looks like somebody else in the yard or th
   const read = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8'), faces = Object.fromEntries([...read('people/looks.js').match(/ROOM_FACES = \{(.*?)\}/)[1].matchAll(/(\w+): (\d)/g)].map((m) => [m[1], +m[2]])), used = new Set();
   for (const [, id, model] of read('world/interior-life.js').matchAll(/\['(\w+)', 'crowd', '\w+',[^\]]*?\{ model: '(\w+)' \}\]/g)) used.add(`${model}/${faces[id]}`); for (const f of ['world/scene.js', 'people/patrol.js']) for (const [, model, face] of read(f).matchAll(/model: '(\w+)', look: \{[^}]*?face: (\d)/g)) used.add(`${model}/${face}`);
   for (const [id, r] of Object.entries(REQUESTS)) for (const p of [r.arrives.figure, r.arrives.brings]) if (p) { const k = `${p.model}/${p.look.face}`; assert.ok(!used.has(k), `${id}: ${k}`); used.add(k); }
+});
+
+test('whoever borrows a voice is never there in the same evening as its owner', () => {
+  const by = (slot) => Object.keys(REQUESTS).filter((id) => REQUESTS[id].arrives.how === slot).map((id) => day1.DIALOGS[REQUESTS[id].dialogs.ask].speaker);
+  assert.ok(by('person').includes('Herr Berger') && by('person').includes('Herr Wallner')); assert.ok(by('call').includes('Frau Fink') && by('call').includes('Frau Sommer'));
+});
+
+test('a save from before the new cases, with its draw, what was seen and what is still open, goes on', () => {
+  const drawn = { cases: ['oxygen', 'medicine', 'farm'], vary: { oxygen: 1, medicine: 0, farm: 1 } }, make = (draw) => createDay1({ bus: createBus(), draw, route: () => ({ ok: false }), playerPos: () => HOME });
+  const first = make(() => drawn); first.start(); const old = JSON.parse(JSON.stringify(first.snapshot())), day = make(() => ({ cases: ['birth', 'polish', 'cellar'], vary: {} })); day.start();
+  assert.ok(day.restore(old)); assert.deepEqual(day.snapshot().cases, old.cases); assert.deepEqual(day.snapshot().vary, old.vary); assert.equal(day.script.REQUESTS.oxygen.answer.count, 3);
+  const before = ['insulin', 'blankets', 'lift', 'oxygen', 'missing', 'carehome', 'medicine', 'bus', 'farm'], next = draw({ season: 'summer', seen: before, last: { cases: old.cases, vary: old.vary }, random: createRng(4) });
+  assert.deepEqual(next.cases, ['birth', 'polish', 'cellar'], 'whoever knows the nine gets the new ones first');
 });
 
 test('a save without the new parts goes on as the evening it was, and a broken one is not loaded', () => {

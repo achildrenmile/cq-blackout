@@ -90,7 +90,7 @@ test('every spoken line exists in both languages, under the same id and by the s
 const OUT = ['objective', 'dialog', 'form:open', 'radio:state', 'log:add', 'toast', 'end', 'aside:say', 'seek', 'work', 'radio:contact', 'closing:start'];
 const HOME = { x: 0, z: 0 }, HILL = { x: -1500, z: -900 }, FIRST = { cases: ['insulin', 'blankets', 'lift'], vary: {} };
 /** Evenings with every case and every other version of it. */
-const EVENINGS = [FIRST, { cases: ['insulin', 'blankets', 'lift'], vary: { insulin: 1, blankets: 1, lift: 1 } }, { cases: ['oxygen', 'carehome', 'bus'], vary: {} }, { cases: ['oxygen', 'carehome', 'bus'], vary: { oxygen: 1, carehome: 1, bus: 1 } }, { cases: ['missing', 'medicine', 'farm'], vary: {} }, { cases: ['missing', 'medicine', 'farm'], vary: { missing: 1, medicine: 1, farm: 1 } }];
+const EVENINGS = [FIRST, { cases: ['insulin', 'blankets', 'lift'], vary: { insulin: 1, blankets: 1, lift: 1 } }, { cases: ['oxygen', 'carehome', 'bus'], vary: {} }, { cases: ['oxygen', 'carehome', 'bus'], vary: { oxygen: 1, carehome: 1, bus: 1 } }, { cases: ['missing', 'medicine', 'farm'], vary: {} }, { cases: ['missing', 'medicine', 'farm'], vary: { missing: 1, medicine: 1, farm: 1 } }, { cases: ['birth', 'polish', 'cellar'], vary: {} }, { cases: ['birth', 'polish', 'cellar'], vary: { birth: 1, polish: 1, cellar: 1 } }];
 function game(m, operator, by, evening = FIRST) {
   const bus = createBus(), g = { bus, events: [], pos: { ...HOME }, node: null, dialog: null, form: null, radio: null, tries: {}, hasty: 0 };
   for (const type of OUT) bus.on(type, (data) => g.events.push([type, data]));

@@ -7,7 +7,7 @@ Status: requirements confirmed on 2026-12-24, day 1 built and in beta. This docu
 ## Where the game stands (2026-12-26)
 What changed against the plan below. How it works: [architecture.md](architecture.md).
 
-- Day 1 is complete. Every game has three of nine emergencies: one person at the door, one message from the Leuchtturm, one stranger on the radio. The first game on a device is always insulin, blankets and lift.
+- Day 1 is complete. Every game has three of twelve emergencies: one person at the door, one message from the Leuchtturm, one stranger on the radio. The first game on a device is always insulin, blankets and lift.
 - Two decisions without a wrong answer: which message goes first, and where the last full battery goes. Help reaches everybody.
 - The game starts with the talk key: Gerti calls until the player answers.
 - All four seasons with their weather are built, not only winter. The licence-free set is PMR, CB and LoRa mesh; with the amateur radio exam 2 m, 70 cm and the radio desk (repeater, DMR, shortwave, QO-100, digital modes, SSTV) are added.

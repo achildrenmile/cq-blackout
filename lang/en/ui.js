@@ -158,7 +158,7 @@ export default {
   // src/ui/help.js
   'reden, nehmen. Zum Aufstellen gedrückt halten': 'talk, take. Hold to set something up',
   'Jeder Abend ist anders': 'Every evening is different',
-  'Beim ersten Mal erklärt dir der Abend alles Schritt für Schritt. Danach warten andere Leute mit anderen Notfällen auf dich, jedes Mal drei von neun.': 'The first time, the evening explains everything step by step. After that, other people with other emergencies are waiting for you, three out of nine each time.',
+  'Beim ersten Mal erklärt dir der Abend alles Schritt für Schritt. Danach warten andere Leute mit anderen Notfällen auf dich, jedes Mal drei von zwölf.': 'The first time, the evening explains everything step by step. After that, other people with other emergencies are waiting for you, three out of twelve each time.',
   'Zweimal entscheidest du selber, zum Beispiel, welche Meldung zuerst hinausgeht. Falsch ist keine Antwort, geholfen wird allen.': 'Twice you decide for yourself, for example which message goes out first. No answer is wrong, and everybody gets help.',
   'Vor dem Start wählst du Jahreszeit und Wetter, und ob du mit oder ohne Amateurfunkprüfung spielst.': 'Before you start, you choose the season and the weather, and whether you play with or without an amateur licence.',
   'Bei echten Einsätzen und Übungen machen das ausgebildete Freiwillige. Diese Geschichte ist erfunden und gehört zu keinem Verein. Auch die Stimmen sind nicht echt, sie kommen aus dem Computer.': 'In real operations and exercises, trained volunteers do this work. This story is invented and does not belong to any club. The voices are not real either, they come from a computer.',

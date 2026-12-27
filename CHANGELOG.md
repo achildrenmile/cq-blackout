@@ -2,6 +2,18 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
+## 0.5.0
+
+**Deutsch**
+- Drei neue Notfälle: Herr Berger wird Opa und braucht einen Rettungswagen für seine Tochter. Jakob hat eine Familie aus Polen da, die niemand versteht. Und im Sonnwendhof steht das Wasser im Keller.
+- Damit wartet an jedem Abend eine Auswahl aus zwölf Notfällen auf dich. Der Keller kommt nur im Frühling, im Sommer und im Herbst.
+- Alle drei haben Stimmen in Deutsch und Englisch, und du kannst die Meldungen auch selbst sprechen.
+
+**English**
+- Three new emergencies: Herr Berger is about to become a grandad and needs an ambulance for his daughter. Jakob has a family from Poland with him whom nobody understands. And there is water in the cellar at the Sonnwendhof.
+- Every evening now picks from twelve emergencies. The cellar only comes in spring, summer and autumn.
+- All three have voices in German and English, and you can speak the messages yourself too.
+
 ## 0.4.5
 
 **Deutsch**

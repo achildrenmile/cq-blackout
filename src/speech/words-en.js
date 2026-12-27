@@ -1,4 +1,4 @@
-// English words around the first messages of all nine cases, with the same names as words.js. Only for recognising, nobody reads them.
+// English words around the first messages of all twelve cases, with the same names as words.js. Only for recognising, nobody reads them.
 // The names stay German in the English game. The recogniser does not know them and writes English words that sound like them: HEARD brings these back.
 
 /** How people say the choices of the form: SAID[case][field][option]. When a message names several, the first one in the list counts. */
@@ -41,6 +41,18 @@ export const SAID = {
     who: { lackner: ['lackner', 'farmer lackner', 'farmer'], molkerei: ['dairy', 'the dairy'], team: TEAM },
     what: { aggregat: GENERATOR, tierarzt: ['vet', 'veterinarian'], traktor: ['tractor', 'tractors'] },
   },
+  birth: {
+    who: { lena: ['lena', 'his daughter', 'the daughter', 'daughter', 'pregnant woman', 'the mother'] },
+    what: { krankenhaus: ['ride to the hospital', 'to the hospital', 'hospital', 'having her baby', 'having a baby', 'baby', 'in labour', 'in labor', 'giving birth'], heim: ['lift home', 'ride home', 'drive home', 'transport home'], medikamente: MEDICINE },
+  },
+  polish: {
+    who: { familie: ['family from poland', 'polish family', 'family', 'tourists', ...PEOPLE], jakob: ['jakob', 'jacob'], team: TEAM },
+    what: { zimmer: ['room for the night', 'a room', 'room', 'place to stay'], heim: HOME, polnisch: ['speaks polish', 'speak polish', 'knows polish', 'someone who speaks polish', 'interpreter', 'translator', 'translate', 'polish'] },
+  },
+  cellar: {
+    who: { bewohner: ['residents', 'resident', 'people', 'persons', 'neighbours', 'in the building'], fink: ['frau fink', 'fink'], team: TEAM },
+    what: { pumpen: ['water out of the cellar', 'pump the water', 'pump out', 'pumped out', 'water in the cellar', 'cellar', 'basement', 'flooded', 'flooding', 'pump', 'pumps'], trinkwasser: ['drinking water', 'water to drink'], strom: [...POWER, ...GENERATOR] },
+  },
 };
 /** Cases with a family: its name, and which words beside it say who of them is meant. The name alone can be any of them. */
 const SIR = ['herr', 'her', 'mister', 'mr'], MADAM = ['frau', 'missus', 'mrs', 'misses', 'miss'], FAMILY_WORDS = ['family'];
@@ -48,10 +60,11 @@ export const FAMILY = {
   insulin: { name: 'moser', first: 'karl', ids: { karl: ['karl', ...SIR, 'father', 'dad'], familie: FAMILY_WORDS, moser: [...MADAM, 'daughter'] } },
   oxygen: { name: 'wallner', first: 'traudl', ids: { traudl: ['traudl', ...MADAM, 'wife'], wallner: SIR, familie: FAMILY_WORDS } },
   missing: { name: 'kern', first: 'hermine', ids: { hermine: ['hermine', 'mother', 'mum', 'grandmother'], tochter: ['daughter'], familie: FAMILY_WORDS } },
+  birth: { name: 'berger', first: 'lena', ids: { lena: ['lena', ...MADAM, 'daughter'], berger: [...SIR, 'father', 'grandfather'], familie: FAMILY_WORDS } },
 };
 /** Places without a number, by the label of the English form. */
 export const PLACES = {
-  'Leuchtturm Mitte': ['leuchtturm mitte', 'leuchtturm'], 'Föhrenkogel': ['föhrenkogel'], 'Lindenhof care home': ['lindenhof', 'care home', 'nursing home'], 'Pharmacy on Stadtplatz': ['pharmacy', 'chemist', 'stadtplatz'], 'Hospital': ['hospital'],
+  'Leuchtturm Mitte': ['leuchtturm mitte', 'leuchtturm'], 'Föhrenkogel': ['föhrenkogel'], 'Lindenhof care home': ['lindenhof', 'care home', 'nursing home'], 'Pharmacy on Stadtplatz': ['pharmacy', 'chemist', 'stadtplatz'], 'Hospital': ['hospital'], 'Sonnwendhof': ['sonnwendhof'],
 };
 const HILL = ['first', 'second', 'third', 'fourth', 'fifth'], NTH = Object.fromEntries(HILL.map((w, i) => [w, i + 1])), UPPER = { upper: 'Upper', lower: 'Lower', top: 'Upper', bottom: 'Lower' };
 /** Places of which there are several, and the word that says which. label(which) is written like the option of the form; without that word it is no address. */
@@ -70,7 +83,7 @@ export const UNITS = ['pack', 'packs', 'packet', 'packets', 'package', 'box', 'b
 /** Behind a number these say that it is no house number. */
 export const MEASURES = ['pack', 'packs', 'packet', 'packets', 'box', 'boxes', 'bottle', 'bottles', 'cylinders', 'can', 'cans', 'canisters', 'cool', 'blankets', 'people', 'person', 'persons'];
 /** "a" is a number only in front of these. */
-export const ONE_OF = { insulin: ['pack', 'packet', 'box', 'package', 'dose'], missing: ['person', 'woman', 'lady'], oxygen: ['bottle', 'cylinder'], carehome: ['can', 'canister'], medicine: ['box'], blankets: ['blanket'], lift: ['person', 'resident', 'man', 'woman'], bus: ['person', 'passenger'], farm: ['generator'] };
+export const ONE_OF = { insulin: ['pack', 'packet', 'box', 'package', 'dose'], missing: ['person', 'woman', 'lady'], oxygen: ['bottle', 'cylinder'], carehome: ['can', 'canister'], medicine: ['box'], blankets: ['blanket'], lift: ['person', 'resident', 'man', 'woman'], bus: ['person', 'passenger'], farm: ['generator'], birth: ['person', 'woman'], polish: ['person'], cellar: ['person', 'resident'] };
 export const ARTICLES = { a: 1, an: 1 };
 /** Letters spelt on the radio. A number among them belongs to a callsign and answers nothing. */
 export const SPELT = ['alfa', 'alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot', 'golf', 'hotel', 'india', 'juliet', 'juliett', 'kilo', 'lima', 'mike', 'november', 'oscar', 'papa', 'quebec', 'romeo', 'sierra', 'tango', 'uniform', 'victor', 'whiskey', 'whisky', 'yankee', 'zulu', 'stroke', 'portable', 'callsign'];
@@ -124,6 +137,9 @@ const PLAIN = {
   medicine: ['the pharmacy on stadtplatz', 'from the pharmacy', 'six cool boxes', 'nine cool boxes', 'cool boxes', 'boxes', 'collect and take to the hospital kept cold', 'please collect them and take them to the hospital', 'take them to the hospital', 'to the hospital', 'kept cold', 'the hospital', 'they are at leuchtturm mitte', 'deliver medicines', 'repair a fridge'],
   bus: ['kogelstraße after the second bend', 'on kogelstraße after the second bend', 'after the first bend', 'after the second bend', 'after the third bend', 'people in the bus', 'fourteen people in the bus', 'seventeen people in the bus', 'a bus with fourteen people', 'trees are lying across the road', 'clear the trees and fetch the people', 'please clear the trees', 'fallen trees', 'nobody is hurt', 'fuel for the bus', 'frau sommer the driver', 'an ambulance', 'a school class'],
   farm: ['upper kogelhof', 'at the upper kogelhof', 'lower kogelhof', 'at the lower kogelhof', 'farmer lackner', 'the farmer', 'one generator', 'a generator', 'generator to run off the tractor', 'one generator to run off the tractor', 'for the tractor', 'his tractor', 'a tractor', 'the milking machine', 'the cows', 'a vet', 'the dairy'],
+  birth: ['lena berger', 'lena berger twenty nine', 'frau berger', 'missus berger', 'herr berger', 'mister berger', 'the berger family', 'his daughter', 'twenty nine years old', 'is having her baby', 'and her husband', 'with her husband', 'two people', 'a ride to the hospital', 'needs to go to the hospital', 'take her to the hospital', 'to the hospital', 'the yellow house', 'a lift home', 'some kind of medicine', 'some medicine', 'at lindengasse'],
+  polish: ['a family from poland', 'the family from poland', 'a polish family', 'five people', 'four people', 'someone who speaks polish', 'somebody who speaks polish', 'someone who knows polish', 'speaks polish', 'an interpreter', 'a translator', 'nobody understands them', 'a room for the night', 'a lift home', 'the radio team'],
+  cellar: ['sonnwendhof', 'at the sonnwendhof', 'sonnwendhof residents', 'residents of the sonnwendhof', 'twelve residents', 'eighteen residents', 'twelve people', 'eighteen people', 'water in the cellar', 'the water is rising', 'the cellar is flooded', 'the basement is flooded', 'pump the water out of the cellar', 'pump out the cellar', 'the pump has no power', 'a pump', 'nobody in the cellar', 'nobody is hurt', 'drinking water', 'power for the building', 'frau fink', 'lindenhof care home'],
 };
 export const PHRASES = Object.fromEntries(Object.entries(PLAIN).map(([id, list]) => [id, list.flatMap(written)]));
 /** The most usual words of any talk. Without them Vosk has to press whatever it hears into the words above, and finds an emergency in a chat about supper. */

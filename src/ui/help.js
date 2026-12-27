@@ -32,7 +32,7 @@ export const HELP = [
     '4. Vergleichen: Gesprochenes liest dir die Leitstelle zurück. Stimmt etwas nicht, sag nein. Ein Text kommt genau so an, wie du ihn schreibst.',
   ]],
   ['Jeder Abend ist anders', [
-    'Beim ersten Mal erklärt dir der Abend alles Schritt für Schritt. Danach warten andere Leute mit anderen Notfällen auf dich, jedes Mal drei von neun.',
+    'Beim ersten Mal erklärt dir der Abend alles Schritt für Schritt. Danach warten andere Leute mit anderen Notfällen auf dich, jedes Mal drei von zwölf.',
     'Zweimal entscheidest du selber, zum Beispiel, welche Meldung zuerst hinausgeht. Falsch ist keine Antwort, geholfen wird allen.',
     'Vor dem Start wählst du Jahreszeit und Wetter, und ob du mit oder ohne Amateurfunkprüfung spielst.',
   ]],

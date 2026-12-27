@@ -30,7 +30,7 @@ In the game every call for help becomes a message with five answers. So here is 
 | **Who** | You, new in an invented emergency radio team, with Gerti as your mentor on the air |
 | **What** | A 3D radio adventure: listen, write it down, get it through, check the readback |
 | **Where** | Auenbruck, a town that does not exist, on terrain that does |
-| **How many** | One evening, three emergencies. Nine are waiting, and every new game draws again |
+| **How many** | One evening, three emergencies. Twelve are waiting, and every new game draws again |
 | **How urgent** | The first time, a woman's father needs his insulin tonight |
 
 *Readback correct? Then over to you.*
