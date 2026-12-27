@@ -499,7 +499,7 @@
 .cq-ui .caption.big { bottom: auto; top: 50%; transform: translateY(-50%); text-align: center; transition-duration: .08s; }
 .cq-ui .caption.big p { font: 700 clamp(56px, 11vw, 170px)/1 'CQ Schild', system-ui, sans-serif; letter-spacing: -.01em; }
 .cq-ui .caption:is(.call, .talk) { text-align: center; } .cq-ui .caption.talk small { color: #ffcf8a; }
-.cq-ui .closing .caption { bottom: 13.5%; } .cq-ui .closing .caption:not(.on) { transition-duration: .1s; } /* gone before the next picture */ .cq-ui .closing .caption p { font-size: clamp(18px, 2.2vw, 30px); } .cq-ui .closing .big-title { background: linear-gradient(#000a, #0000 48%); align-content: start; padding-top: calc(11vh + 2.5vh); gap: 2px; } .cq-ui .closing .wordmark.huge { font-size: clamp(56px, min(9.5vw, 17vh), 170px); }
+.cq-ui .closing .caption { bottom: 13.5%; } .cq-ui .closing .caption:not(.on) { transition: none; } /* the cut comes in the same frame: a fade would lie over the next picture */ .cq-ui .closing .caption p { font-size: clamp(18px, 2.2vw, 30px); } .cq-ui .closing .big-title { background: linear-gradient(#000a, #0000 48%); align-content: start; padding-top: calc(11vh + 2.5vh); gap: 2px; } .cq-ui .closing .wordmark.huge { font-size: clamp(56px, min(9.5vw, 17vh), 170px); }
 @media (max-height: 480px) { .cq-ui .closing .caption { bottom: 17%; } } /* above the button to skip */
 .cq-ui .caption.call small { color: var(--accent); }
 .cq-ui .big-title { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; background: #000a; opacity: 0; transition: opacity 1s; }
