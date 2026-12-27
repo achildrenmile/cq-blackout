@@ -24,7 +24,7 @@ import { tell } from './draw.js';
 import { createSuspense } from './suspense.js';
 
 export const STATES = ['intro', 'request', 'compose', 'send1', 'advice', 'climb', 'place', 'return', 'send2', 'dispatch', 'arrival', 'done'];
-export const HANDLED = ['dialog:choice', 'form:submit', 'radio:mode', 'radio:send', 'radio:readback', 'player:near', 'player:interact', 'input:action', 'closing:done', 'input:release', 'radio:call', 'light:on', 'node:taken', 'speech:on', 'speech:heard'];
+export const HANDLED = ['dialog:choice', 'form:submit', 'radio:mode', 'radio:send', 'radio:readback', 'player:near', 'player:interact', 'input:action', 'closing:done', 'input:release', 'radio:call', 'light:on', 'node:taken', 'speech:on', 'speech:heard', 'speech:state'];
 
 const FALLBACK_PLACES = { leuchtturm: { x: 0, z: 0 }, kogel: toLocal(46.631, 14.291) };
 const CLOCK_SPEED = 6; // game seconds per real second
@@ -647,6 +647,7 @@ export function createDay1(api) {
       case 'radio:call': hail(); break;
       case 'speech:on': speaking(!!event.on); break;
       case 'speech:heard': spoken(event.heard, event.short); break;
+      case 'speech:state': if (event.state !== 'loading' && s.tx.phase === 'message' && !s.tx.busy) radio(); break; // turned on or off in the middle of a call
       case 'light:on': suspense.lit(); break;
       case 'node:taken': if (s.state === 'climb' && !s.box) { pack(); objective(); } break;
       case 'closing:done': finish(); break;

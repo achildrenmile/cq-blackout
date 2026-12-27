@@ -52,24 +52,24 @@ test('no answer, a reload in the middle, and the key instead: never stuck', () =
 function desk({ mic, make, text = 'Karl Moser, Nebelgasse 14, eine Packung Insulin, dringend' } = {}) {
   const bus = createBus(), log = [], box = { text }; let story = null; bus.on('speech:state', (e) => log.push(e));
   const fakeMic = () => ({ live: true, rate: 48000, open: true, record(fn) { fn(new Float32Array(10)); }, async pause() {}, close() { this.live = false; box.closed = true; } }), engine = { prepare() {}, start() {}, feed() {}, async stop() { if (box.text === null) throw new Error('gone'); return box.text; }, close() {} };
-  const speech = createSpeech(bus, { streets: NAMES, request: () => REQUESTS.insulin, mic: mic ?? (async () => fakeMic()), engines: { 'vosk-words': { bytes: 52e6, make: make ?? (async () => engine) } } });
+  const speech = createSpeech(bus, { streets: NAMES, request: () => REQUESTS.insulin, mic: mic ?? (async () => fakeMic()), bytes: 52e6, have: async () => null, make: make ?? (async () => engine) });
   return { bus, log, box, speech, get last() { return log.at(-1); } };
 }
 test('the switch says how much is loaded, then loads, then asks for the microphone', async () => {
-  const d = desk(); assert.equal(d.speech.speaks('insulin'), false); d.bus.emit('speech:want', { what: 'on' }); assert.equal(d.last.state, 'asked'); assert.match(d.last.text, /52 MB/);
+  const d = desk(); assert.equal(d.speech.speaks('insulin'), false); d.bus.emit('speech:want', { what: 'on' }); await soon(); assert.equal(d.last.state, 'asked'); assert.match(d.last.text, /52 MB/); assert.match(d.last.text, /nur auf deinem Gerät/);
   d.bus.emit('speech:want', { what: 'load' }); await soon(); assert.deepEqual([...new Set(d.log.map((e) => e.state))], ['asked', 'loading', 'ready']); assert.match(d.log.at(-2).text, /Mikrofon/); assert.equal(d.last.keep, true); assert.equal(d.box.closed, true, 'no open microphone while nothing is due');
-  assert.equal(d.speech.speaks('insulin'), true); assert.equal(d.speech.speaks('blankets'), false); d.bus.emit('speech:want', { what: 'off' }); assert.equal(d.speech.speaks('insulin'), false);
+  assert.equal(d.speech.speaks('insulin'), true); assert.equal(d.speech.speaks('farm'), true); assert.equal(d.speech.speaks('nothing'), false); d.bus.emit('speech:want', { what: 'off' }); assert.equal(d.speech.speaks('insulin'), false);
 });
 test('refused, no microphone, not loaded: one sentence, and the buttons stay', async () => {
   for (const [o, words] of [[{ mic: async () => { throw new DOMException('', 'NotAllowedError'); } }, /nicht erlaubt/], [{ mic: async () => { throw new DOMException('', 'NotFoundError'); } }, /Kein Mikrofon/], [{ make: async () => { throw new Error('404'); } }, /nicht geladen/]]) {
-    const warn = console.warn; console.warn = () => {}; const d = desk(o); d.bus.emit('speech:want', { what: 'on' }); d.bus.emit('speech:want', { what: 'load' }); await soon(); console.warn = warn; assert.equal(d.last.state, 'failed'); assert.match(d.last.text, words); assert.equal(d.last.keep, false); assert.equal(d.speech.speaks('insulin'), false);
+    const warn = console.warn; console.warn = () => {}; const d = desk(o); d.bus.emit('speech:want', { what: 'on' }); await soon(); d.bus.emit('speech:want', { what: 'load' }); await soon(); console.warn = warn; assert.equal(d.last.state, 'failed'); assert.match(d.last.text, words); assert.equal(d.last.keep, false); assert.equal(d.speech.speaks('insulin'), false);
   }
 });
 test('from the key to the readback, and a recogniser that dies on the way', async () => {
-  const d = desk(); d.bus.emit('speech:want', { what: 'on' }); d.bus.emit('speech:want', { what: 'load' }); await soon();
+  const d = desk(); d.bus.emit('speech:want', { what: 'on' }); await soon(); d.bus.emit('speech:want', { what: 'load' }); await soon();
   const g = due({ bus: d.bus, speaks: (id) => d.speech.speaks(id) }); assert.equal(g.radio.speak, true);
   d.bus.emit('speech:key', { on: true }); await soon(); d.bus.emit('speech:key', { on: false, short: true }); await soon(); assert.equal(g.radio.phase, 'message'); assert.equal(g.radio.speak, true, 'a short press is no try');
   d.bus.emit('speech:key', { on: true }); await soon(); assert.equal(g.radio.busy, true); d.bus.emit('speech:key', { on: false }); await soon(); assert.equal(g.radio.phase, 'readback');
-  const e = desk({ text: null }); e.bus.emit('speech:want', { what: 'on' }); e.bus.emit('speech:want', { what: 'load' }); await soon(); const k = due({ bus: e.bus, speaks: (id) => e.speech.speaks(id) });
+  const e = desk({ text: null }); e.bus.emit('speech:want', { what: 'on' }); await soon(); e.bus.emit('speech:want', { what: 'load' }); await soon(); const k = due({ bus: e.bus, speaks: (id) => e.speech.speaks(id) });
   const warn = console.warn; console.warn = () => {}; e.bus.emit('speech:key', { on: true }); await soon(); e.bus.emit('speech:key', { on: false }); await soon(); console.warn = warn; assert.equal(k.radio.busy, false); assert.ok(!k.radio.speak); assert.match(e.last.text, /antwortet nicht/);
 });

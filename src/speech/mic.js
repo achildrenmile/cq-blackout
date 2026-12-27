@@ -1,5 +1,5 @@
 // The microphone, as plain samples. Nothing is kept or sent: every piece goes to the recogniser and is gone.
-const TAP = 'registerProcessor("tap",class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0;this.port.onmessage=()=>{this.port.postMessage(this.b.slice(0,this.n));this.n=0;this.port.postMessage(null)}}process([i]){const c=i[0];if(c)for(const x of c){this.b[this.n++]=x;if(this.n===2048){this.port.postMessage(this.b.slice());this.n=0}}return true}})';
+const TAP = 'registerProcessor("tap",class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0;this.on=false;this.port.onmessage=({data})=>{this.on=data;if(!data)this.port.postMessage(this.b.slice(0,this.n));this.n=0;if(!data)this.port.postMessage(null)}}process([i]){const c=i[0];if(this.on&&c)for(const x of c){this.b[this.n++]=x;if(this.n===2048){this.port.postMessage(this.b.slice());this.n=0}}return true}})'; // takes nothing before record() and nothing after pause()
 
 /** Asks for the microphone. -> { rate, record(fn), pause() -> Promise, close() } Throws when there is none or the player says no. */
 export async function openMic() {
@@ -11,10 +11,10 @@ export async function openMic() {
   tap.port.onmessage = ({ data }) => { if (data) to?.(data); else { flushed?.(); flushed = null; } };
   return {
     rate: ctx.sampleRate, get live() { return stream.getTracks().every((t) => t.readyState === 'live') && ctx.state === 'running'; },
-    /** From now on fn gets the samples. */
-    record(fn) { to = fn; },
-    /** The end of the last word is still on its way: wait for it, then stop. */
-    async pause(tail = 180) { await new Promise((go) => setTimeout(go, tail)); await new Promise((go) => { flushed = go; tap.port.postMessage(0); setTimeout(go, 300); }); to = null; },
+    /** From now on fn gets the samples. Before that the microphone is open, but nothing is taken from it. */
+    record(fn) { to = fn; tap.port.postMessage(true); },
+    /** The key is up. What was said before that is still on its way through the device: wait for it, at most a tenth of a second, then stop. */
+    async pause(tail = Math.min(100, 40 + 1000 * (stream.getAudioTracks()[0].getSettings().latency ?? 0.03))) { await new Promise((go) => setTimeout(go, tail)); await new Promise((go) => { flushed = go; tap.port.postMessage(false); setTimeout(go, 300); }); to = null; },
     close() { to = null; stream.getTracks().forEach((t) => t.stop()); ctx.close().catch(() => {}); },
   };
 }

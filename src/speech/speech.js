@@ -1,10 +1,13 @@
-// The switch "Selbst sprechen (Test)": loads a recogniser once the player wants it, holds the microphone only while a message is due, and hands the story what was understood.
+// "Selbst sprechen": loads Vosk once the player wants it, holds the microphone only while a message is due, and hands the story what was understood.
+// Not part of the page: a file of its own, fetched by switch.js when the switch is turned on. tools/speech.mjs builds it and lists the files it loads (__SPEECH_FILES__).
 // In: speech:want { what: 'on' | 'load' | 'off' }, speech:key { on, short }, radio:state. Out: speech:state { state, text, keep, quiet }, speech:on { on }, speech:heard { heard, short }.
+// Private: sound goes from the microphone to the worker and is gone, the recognised text never leaves up(): only the five answers of the form go to the story. No console, no storage, no address may get any of it (test/speech-private.test.js).
 // Whatever fails ends in the state 'failed': speaks() is false, and the story offers its buttons as always.
-import { ENGINES } from './engines.js';
+import { unpacked } from './files.js';
 import { openMic } from './mic.js';
-import { understand } from './understand.js';
-import { WHO } from './words.js';
+import { grammar, understand } from './understand.js';
+import { createVosk } from './vosk.js';
+import { SAID } from './words.js';
 
 const LONGEST = 30000; // one message, then the key is taken as released
 const SAY = {
@@ -15,9 +18,12 @@ const SAY = {
   broken: 'Die Spracherkennung antwortet nicht mehr. Du sendest wie bisher mit der Taste.',
 };
 
-/** request(id): the case in the words of this evening. base: where the big files lie. mic, engines: for tests. */
-export function createSpeech(bus, { engine: wish, streets, request, base = 'speech/', mic: ask = openMic, engines = ENGINES }) {
-  const kind = engines[wish] ?? engines[DEFAULT], mb = Math.round(kind.bytes / 1e6);
+const FILES = typeof __SPEECH_FILES__ === 'undefined' ? null : __SPEECH_FILES__; // { code, model: [parts] }, each { name, bytes, sha256 }
+/** request(id): the case in the words of this evening. mic, make, bytes, have: for tests. */
+export function createSpeech(bus, { streets, request, mic: ask = openMic, make = (o) => createVosk({ files: FILES, base: document.baseURI, ...o }), bytes = FILES && [FILES.code, ...FILES.model].reduce((n, f) => n + f.bytes, 0), have = unpacked }) {
+  const mb = Math.round(bytes / 1e6), lists = new Map();
+  /** The phrases of a case, made once for each evening: the labels differ. */
+  const list = (id) => { const r = request(id), key = r && `${id} ${r.options.where.map((o) => o.label)}`; if (key && !lists.has(key)) lists.set(key, grammar(id, r, streets)); return lists.get(key); };
   let state = 'off', engine = null, mic = null, opening = null, turn = 0, talk = null, due = null;
   const tell = (now, text = '', more = {}) => { state = now; bus.emit('speech:state', { state, text, ...more }); };
   const drop = () => { mic?.close(); mic = null; };
@@ -31,42 +37,41 @@ export function createSpeech(bus, { engine: wish, streets, request, base = 'spee
   async function load(again) {
     const mine = ++turn; tell('loading', `Wird geladen, 0 % von ${mb} MB`); let shown = 0;
     try {
-      const made = await kind.make({ base, streets, progress: (k) => { const p = Math.round(k * 100); if (mine === turn && p !== shown) { shown = p; tell('loading', p < 100 ? `Wird geladen, ${p} % von ${mb} MB` : 'Wird vorbereitet …'); } } });
+      const made = await make({ progress: (k) => { const p = Math.round(k * 100); if (mine === turn && p !== shown) { shown = p; tell('loading', p < 100 ? `Wird geladen, ${p} % von ${mb} MB` : 'Wird vorbereitet …'); } } });
       if (mine !== turn) { made.close(); return; } engine = made;
-    } catch (e) { if (mine === turn) { console.warn('speech', e); fail('load', { keep: again ? undefined : false, quiet: again }); } return; }
+    } catch (e) { if (mine === turn) { fail('load', { keep: again ? undefined : false, quiet: again }); } return; }
     if (!again) { tell('loading', 'Dein Browser fragt jetzt nach dem Mikrofon.'); try { await open(); if (mine !== turn) return; } catch (e) { if (mine === turn) fail(reason(e), { keep: false }); return; } }
-    tell('ready', SAY.ready, { keep: true }); if (mic) engine.prepare(mic.rate); if (due) ready(); else drop();
+    tell('ready', SAY.ready, { keep: true }); if (due) ready(); else drop();
   }
   /** A message will be spoken: the microphone is opened before the key goes down, or the first word would be lost. */
-  async function ready() { try { const m = await open(); if (!due && !talk) drop(); else if (!talk) engine?.prepare(m.rate); } catch (e) { if (state === 'ready') fail(reason(e)); } }
+  async function ready() { try { const m = await open(); if (!due && !talk) drop(); else if (!talk) engine?.prepare(m.rate, list(due.id)); } catch (e) { if (state === 'ready') fail(reason(e)); } }
 
   async function down() {
     if (state !== 'ready' || talk) return; const mine = talk = { up: false, short: false };
     bus.emit('speech:on', { on: true });
-    try { const m = await open(); if (talk !== mine) return; if (!mine.up) { mine.on = true; engine.start(m.rate); m.record((s) => engine?.feed(s)); mine.timer = setTimeout(() => up(), LONGEST); return; } } catch (e) { if (talk === mine) fail(reason(e)); return; }
+    try { const m = await open(); if (talk !== mine) return; if (!mine.up) { mine.on = true; mine.id = due?.id; engine.prepare(m.rate, list(mine.id)); engine.start(m.rate); m.record((s) => engine?.feed(s)); mine.timer = setTimeout(() => up(), LONGEST); return; } } catch (e) { if (talk === mine) fail(reason(e)); return; }
     talk = null; bus.emit('speech:heard', { heard: null, short: true }); // the key was up before the microphone was there
   }
   async function up(short = false) {
     const mine = talk; if (!mine || mine.up) return; mine.up = true; clearTimeout(mine.timer); if (!mine.on) return;
-    bus.emit('speech:on', { on: false }); const t = performance.now();
+    bus.emit('speech:on', { on: false });
     try {
       await mic.pause(short ? 0 : undefined); if (talk !== mine) return; const text = await engine.stop(); if (talk !== mine) return; talk = null; if (!due) drop();
       if (short) { bus.emit('speech:heard', { heard: null, short: true }); return; }
-      const id = due?.id ?? mine.id, r = request(id); bus.emit('speech:heard', { heard: r ? understand(text, r, id, { streets, asked: due?.asked }) : null, text, ms: performance.now() - t });
-    } catch (e) { if (talk === mine) { console.warn('speech', e); fail('broken'); } }
+      const { id } = mine, r = request(id); bus.emit('speech:heard', { heard: r ? understand(text, r, id, { streets, asked: due?.asked }) : null });
+    } catch (e) { if (talk === mine) fail('broken'); }
   }
 
   bus.on('speech:want', ({ what }) => {
     if (what === 'off') { turn++; engine?.close(); engine = null; drop(); const open = talk; talk = null; tell('off', '', { keep: false }); if (open) bus.emit('speech:heard', { heard: null, short: true }); }
     else if (what === 'load') { if (state === 'asked' || state === 'failed') load(false); }
-    else if (what === 'on' && !['loading', 'ready', 'asked'].includes(state)) tell('asked', `Dafür werden einmal ${mb} MB geladen, am besten im WLAN. Danach fragt der Browser nach dem Mikrofon. Die Aufnahme bleibt auf deinem Gerät und wird nicht gespeichert.`);
+    else if (what === 'on' && !['loading', 'ready', 'asked'].includes(state)) have().catch(() => null).then((there) => { if (state === 'loading' || state === 'ready') return; if (there) load(false); else tell('asked', `Deine Stimme wird nur auf deinem Gerät in Text umgewandelt. Nichts wird aufgenommen, gespeichert oder verschickt. Dafür werden einmal rund ${mb} MB geladen und im Browser gespeichert (entpackt rund 100 MB), du kannst sie hier wieder löschen.`); });
   });
   bus.on('speech:key', ({ on, short }) => { if (on) down(); else up(short); });
   bus.on('radio:state', (r) => {
-    const was = due; if (!r.busy || r.phase !== 'message') due = ['call', 'message'].includes(r.phase) && r.current && WHO[r.current] && r.mode !== 'mesh' ? { id: r.current, asked: r.crib?.filter((c) => c.open).map((c) => c.id) } : null; // while he speaks everything stays as it is
+    const was = due; if (!r.busy || r.phase !== 'message') due = ['call', 'message'].includes(r.phase) && r.current && SAID[r.current] && r.mode !== 'mesh' ? { id: r.current, asked: r.crib?.filter((c) => c.open).map((c) => c.id) } : null; // while he speaks everything stays as it is
     if (state !== 'ready') return; if (due && !was) ready(); else if (!due && was && !talk) drop();
   });
   for (const t of ['ui:start', 'ui:restart', 'end']) bus.on(t, () => { due = null; if (!talk) drop(); });
-  return { /** The message of this case can be said. */ speaks: (id) => state === 'ready' && !!WHO[id], /** Switched on last time: from the cache, without a question. */ resume: () => load(true), get state() { return state; } };
+  return { /** The message of this case can be said. */ speaks: (id) => state === 'ready' && !!SAID[id], /** Switched on last time: from the cache, without a question. */ resume: () => load(true), get state() { return state; } };
 }
-export const DEFAULT = 'vosk-words';

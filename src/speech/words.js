@@ -1,25 +1,115 @@
-// German words around the one message that can be spoken so far. Only for recognising, nobody reads them. No English: the test speaks German only.
+// German words around the first messages of all nine cases. Only for recognising, nobody reads them. No English: speaking oneself is German only.
+// The keys of who and what are the ids of the form (REQUESTS in src/story). When a message names several, the first one in the list counts: "das Aggregat braucht Diesel" asks for Diesel.
 
-/** How people say the choices of the form. Keys: case, field, id of the option. */
+/** How people say the choices of the form: SAID[case][field][option]. */
 export const SAID = {
   insulin: {
+    who: { karl: ['vater', 'papa', 'opa'] },
     what: {
       insulin: ['insulin', 'zuckerspritze', 'insulinspritze'],
       medikamente: ['medikament', 'medikamente', 'medizin', 'tabletten', 'arznei'],
       transport: ['fahrt nach hause', 'heimfahrt', 'transport', 'heimbringen'],
     },
   },
+  blankets: {
+    who: {
+      gaeste: ['leute', 'leuten', 'gäste', 'gästen', 'menschen', 'schlafgäste', 'personen', 'übernachten', 'schlafen'],
+      team: ['funkteam', 'funk team', 'team', 'funker'],
+      moser: ['familie moser', 'moser', 'familie aus der siedlung', 'familie'],
+    },
+    what: { decken: ['decken', 'decke', 'wolldecken'], betten: ['betten', 'feldbetten', 'matratzen'], heizung: ['heizgerät', 'heizgeräte', 'heizung', 'ofen'] },
+  },
+  lift: {
+    who: {
+      bewohner: ['bewohner', 'bewohnern', 'leute', 'leuten', 'personen', 'menschen', 'nachbarn', 'im lift', 'im aufzug'],
+      petek: ['petek', 'herr petek', 'herr peter'],
+      haus: ['ganze haus', 'das haus', 'alle im haus'],
+    },
+    what: {
+      befreien: ['befreien', 'befreiung', 'aus dem lift', 'aus dem aufzug', 'herausholen', 'rausholen', 'heraus', 'stecken im lift', 'stecken im aufzug', 'stecken fest', 'sitzen fest', 'steckt fest', 'feststecken', 'stecken geblieben', 'eingeschlossen', 'eingesperrt', 'gefangen', 'lift steckt', 'der lift steckt', 'der aufzug steckt', 'stecken'],
+      strom: ['strom', 'strom fürs haus', 'aggregat', 'notstromaggregat'],
+      decken: ['decken', 'wolldecken'],
+    },
+  },
+  oxygen: {
+    who: { traudl: ['traudl', 'seine frau'] },
+    what: {
+      sauerstoff: ['sauerstoff', 'sauerstoffflasche', 'sauerstoffflaschen', 'flaschen sauerstoff'],
+      strom: ['strom', 'strom fürs haus', 'aggregat', 'notstromaggregat'],
+      medikamente: ['medikament', 'medikamente', 'medizin', 'tabletten'],
+    },
+  },
+  missing: {
+    who: { hermine: ['hermine', 'die mutter', 'ihre mutter', 'alte frau', 'ältere frau'], tochter: ['die tochter', 'tochter'] },
+    what: {
+      suche: ['suche', 'suchen', 'gesucht', 'sucht', 'suche nach einem menschen', 'vermisst', 'vermissen', 'abgängig', 'verschwunden', 'weggelaufen', 'verirrt', 'nicht heimgekommen'],
+      fahrt: ['fahrt nach hause', 'heimfahrt', 'heimbringen'],
+      arzt: ['arzt', 'einen arzt', 'ärztin', 'doktor'],
+    },
+  },
+  carehome: {
+    who: {
+      bewohner: ['bewohner', 'bewohnern', 'bewohnerinnen', 'alte leute', 'leute', 'senioren', 'heim', 'pflegeheim', 'altersheim'],
+      pflegerin: ['pflegerin', 'die pflegerin', 'schwester'],
+      team: ['funkteam', 'funk team', 'team', 'funker'],
+    },
+    what: { diesel: ['diesel', 'dieselkanister', 'kanister', 'treibstoff', 'sprit'], aggregat: ['aggregat', 'notstromaggregat', 'neues aggregat'], decken: ['decken', 'wolldecken'] },
+  },
+  medicine: {
+    who: { apotheke: ['apotheke', 'apothekerin', 'apotheker'], krankenhaus: ['für das krankenhaus', 'das krankenhaus braucht', 'krankenhaus braucht'], gaeste: ['leute', 'gäste', 'menschen'] },
+    what: {
+      transport: ['ins krankenhaus', 'in das krankenhaus', 'zum krankenhaus', 'fürs krankenhaus', 'kühltransport', 'transport', 'transportieren', 'abholen', 'abgeholt', 'holen', 'wegbringen'],
+      kuehlschrank: ['kühlschrank', 'kühlschrank reparieren', 'reparieren'],
+      medikamente: ['medikamente liefern', 'medikamente bringen', 'medikamente schicken', 'brauchen medikamente'],
+    },
+  },
+  bus: {
+    who: {
+      fahrgaeste: ['leute', 'leuten', 'fahrgäste', 'fahrgästen', 'passagiere', 'passagieren', 'personen', 'menschen', 'insassen', 'im bus'],
+      kinder: ['schulklasse', 'schulkinder', 'schüler'],
+      sommer: ['frau sommer', 'sommer', 'fahrerin', 'busfahrerin'],
+    },
+    what: {
+      raeumen: ['bäume', 'baum', 'bäumen', 'wegräumen', 'räumen', 'geräumt', 'freimachen', 'frei machen', 'freiräumen', 'wegschneiden', 'umgestürzte bäume'],
+      treibstoff: ['treibstoff', 'sprit', 'diesel', 'benzin'],
+      rettung: ['rettungswagen', 'rettung', 'krankenwagen', 'sanitäter'],
+    },
+  },
+  farm: {
+    who: { lackner: ['lackner', 'bauer lackner', 'bauern lackner', 'lechner', 'luckner', 'bauer', 'bauern', 'landwirt'], molkerei: ['molkerei'], team: ['funkteam', 'funk team', 'team', 'funker'] },
+    what: { aggregat: ['aggregat', 'aggregate', 'notstromaggregat', 'generator'], tierarzt: ['tierarzt', 'tierärztin'], traktor: ['traktor', 'traktoren'] },
+  },
 };
-/** The family name of the case, and what in front of or behind it says which of them is meant. */
-export const WHO = {
+/** Cases with a family: its name, and which words beside it say who of them is meant. The name alone can be any of them. */
+export const FAMILY = {
   insulin: { name: 'moser', first: 'karl', ids: { karl: ['karl', 'herr', 'herrn', 'vater', 'papa', 'opa'], familie: ['familie'], moser: ['frau', 'tochter'] } },
+  oxygen: { name: 'wallner', first: 'traudl', ids: { traudl: ['traudl', 'frau', 'gattin'], wallner: ['herr', 'herrn'], familie: ['familie'] } },
+  missing: { name: 'kern', first: 'hermine', ids: { hermine: ['hermine', 'mutter', 'mama', 'oma'], tochter: ['tochter'], familie: ['familie'] } },
 };
+/** Places without a number, by the label of the form. */
+export const PLACES = {
+  'Leuchtturm Mitte': ['leuchtturm mitte', 'leuchtturm'], 'Föhrenkogel': ['föhrenkogel', 'föhren kochel'], 'Pflegeheim Lindenhof': ['lindenhof', 'pflegeheim lindenhof', 'pflegeheim'],
+  'Apotheke am Stadtplatz': ['apotheke am stadtplatz', 'apotheke', 'stadtplatz'], 'Krankenhaus': ['krankenhaus', 'spital'],
+};
+const HILL = ['ersten', 'zweiten', 'dritten', 'vierten', 'fünften'], NTH = { erste: 1, ersten: 1, erster: 1, zweite: 2, zweiten: 2, zweiter: 2, dritte: 3, dritten: 3, dritter: 3, vierte: 4, vierten: 4, vierter: 4, fünfte: 5, fünften: 5, fünfter: 5 };
+/** Places of which there are several, and the word that says which. label(which) is written like the option of the form; without that word it is no address. */
+export const SEVERAL = [
+  { like: /Stiege \d/, heads: ['stiege', 'stiegen', 'stiegenhaus'], which: NTH, number: 'always', label: (n) => `Sonnwendhof, Stiege ${n}` },
+  { like: /Kehre/, heads: ['kehre', 'kehren', 'kurve'], which: NTH, number: true, label: (n) => (HILL[n - 1] ? `Kogelstraße, nach der ${HILL[n - 1]} Kehre` : null) },
+  { like: /Kogelhof/, heads: ['kogelhof', 'kochelhof'], loose: true, which: { oberer: 'Oberer', oberen: 'Oberer', obere: 'Oberer', oberem: 'Oberer', oben: 'Oberer', unterer: 'Unterer', unteren: 'Unterer', untere: 'Unterer', unterem: 'Unterer', unten: 'Unterer' }, label: (w) => `${w} Kogelhof` },
+];
 export const URGENT = ['dringend', 'dringende', 'dringender', 'dringendst', 'dringlich', 'eilig', 'eilt', 'sofort', 'schnell', 'schnellstens', 'rasch', 'pressiert', 'gschwind', 'notfall', 'ehestens'];
 export const CALM = ['normal', 'im lauf der nacht', 'im laufe der nacht', 'hat zeit', 'keine eile', 'nicht so schnell', 'morgen reicht'];
 export const NOT = ['nicht', 'net', 'ned', 'kein', 'keine', 'weniger'];
-/** What is counted. */
-export const UNITS = ['packung', 'packungen', 'packerl', 'schachtel', 'schachteln', 'stück', 'person', 'personen', 'mann', 'mal', 'dose', 'dosen', 'ampulle', 'ampullen', 'decke', 'decken', 'leute', 'insulin'];
+/** What is counted: a number in front of one of these is the answer to "Wie viele?". */
+export const UNITS = ['packung', 'packungen', 'packerl', 'schachtel', 'schachteln', 'stück', 'person', 'personen', 'mann', 'mal', 'dose', 'dosen', 'ampulle', 'ampullen', 'decke', 'decken', 'betten', 'leute', 'leuten', 'insulin',
+  'flasche', 'flaschen', 'sauerstoffflaschen', 'kanister', 'kanistern', 'boxen', 'kühlboxen', 'kühlbox', 'bewohner', 'bewohnern', 'fahrgäste', 'fahrgästen', 'passagiere', 'menschen', 'aggregat', 'aggregate', 'generator'];
+/** "eine" is a number only in front of these. Elsewhere it is an article: eine Frau braucht zwei Flaschen. */
+export const ONE_OF = { insulin: UNITS, missing: ['person', 'frau', 'mensch', 'menschen', 'dame', 'mal'], oxygen: ['flasche', 'sauerstoffflasche'], carehome: ['kanister'], medicine: ['kühlbox', 'box'], blankets: ['decke'], lift: ['person', 'bewohner', 'mann', 'frau'], bus: ['person', 'mann'], farm: ['aggregat', 'notstromaggregat', 'generator', 'gerät', 'stück'] };
 export const ARTICLES = { ein: 1, eine: 1, einen: 1, einer: 1, einem: 1, a: 1 };
+/** Letters spelt on the radio. A number among them belongs to a callsign and answers nothing. */
+export const SPELT = ['alfa', 'alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrott', 'foxtrot', 'golf', 'hotel', 'india', 'juliett', 'kilo', 'lima', 'mike', 'november', 'oscar', 'oskar', 'papa', 'quebec', 'romeo', 'sierra', 'tango', 'uniform', 'victor', 'viktor', 'whiskey', 'whisky', 'yankee', 'zulu',
+  'anton', 'berta', 'cäsar', 'dora', 'emil', 'friedrich', 'gustav', 'heinrich', 'ida', 'julius', 'konrad', 'ludwig', 'martha', 'nordpol', 'otto', 'paula', 'quelle', 'richard', 'samuel', 'siegfried', 'theodor', 'ulrich', 'wilhelm', 'xaver', 'ypsilon', 'zeppelin', 'strich', 'portabel', 'rufzeichen'];
 
 const ONES = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'];
 const TENS = { zwanzig: 20, dreißig: 30, vierzig: 40, fünfzig: 50, sechzig: 60, siebzig: 70, achtzig: 80, neunzig: 90 };
@@ -27,11 +117,23 @@ const TENS = { zwanzig: 20, dreißig: 30, vierzig: 40, fünfzig: 50, sechzig: 60
 export const NUMBERS = new Map([...ONES.map((w, i) => [w, i]), ['zwo', 2], ['fünnef', 5], ['fuffzehn', 15], ['fuchzehn', 15], ['fuffzig', 50], ['fuchzig', 50]]);
 for (const [w, n] of Object.entries(TENS)) { NUMBERS.set(w, n); ONES.slice(1, 10).forEach((o, i) => NUMBERS.set(`${o === 'eins' ? 'ein' : o}und${w}`, n + i + 1)); NUMBERS.set(`zwound${w}`, n + 2); }
 
-/** Whole phrases for a recogniser that wants to know what may come. The wrong answers are in it too, else it could only hear the right one. */
-export const PHRASES = [
-  'leitstelle von funk brücke sieben', 'hier funk brücke sieben', 'leitstelle hier ist funk brücke sieben', 'kommen', 'ende', 'meldung', 'wer', 'was', 'wo', 'wie viele', 'wie dringend', 'adresse', 'nummer', 'hausnummer',
-  'karl moser', 'moser karl', 'herr moser', 'herr karl moser', 'frau moser', 'familie moser', 'der vater', 'achtundsiebzig jahre alt', 'moser', 'karl',
-  'braucht insulin', 'braucht eine packung insulin', 'braucht dringend eine packung insulin', 'eine packung insulin', 'wir brauchen', 'hat kein insulin mehr', 'eine packung', 'eine person', 'ein mal', 'eine schachtel', 'zwei packungen', 'ein medikament', 'irgendein medikament', 'medikamente', 'eine fahrt nach hause',
-  'es ist dringend', 'dringend', 'so schnell wie möglich', 'sofort', 'es eilt', 'ganz schnell', 'eilig', 'normal', 'nicht dringend', 'nicht eilig', 'im lauf der nacht', 'im lauf der nacht reicht', 'heute noch', 'noch heute abend', 'im erdgeschoss',
-  'in der', 'für den', 'für', 'bitte', 'und', 'er wohnt in der', 'leuchtturm mitte', 'zum leuchtturm', '[unk]',
-];
+/** What Vosk may expect in every message, and then in each one. Whole phrases, because it learns from them which word follows which. The wrong answers are in it too (SAID), else it could only hear the right one. */
+export const PHRASES = {
+  all: ['leitstelle von funk brücke sieben', 'hier funk brücke sieben', 'leitstelle hier ist funk brücke sieben', 'da ist die funk brücke sieben', 'kommen', 'ende', 'meldung', 'wer', 'was', 'wo', 'wie viele', 'wie dringend', 'adresse', 'nummer', 'hausnummer',
+    'wir brauchen', 'brauchen', 'braucht', 'wir haben', 'es ist dringend', 'dringend', 'so schnell wie möglich', 'sofort', 'es eilt', 'ganz schnell', 'bitte schnell', 'eilig', 'normal', 'nicht dringend', 'nicht eilig', 'im lauf der nacht', 'im lauf der nacht reicht', 'hat zeit', 'keine eile', 'heute noch', 'noch heute abend',
+    'in der', 'im', 'am', 'für den', 'für die', 'für', 'bitte', 'und', 'leuchtturm mitte', 'zum leuchtturm', 'im leuchtturm mitte', 'eins', 'eine person', 'hier ist oscar echo null', 'von oscar echo'],
+  insulin: ['karl moser', 'moser karl', 'herr moser', 'herr karl moser', 'frau moser', 'familie moser', 'der vater', 'achtundsiebzig jahre alt', 'moser', 'karl', 'braucht insulin', 'braucht eine packung insulin', 'braucht dringend eine packung insulin', 'eine packung insulin', 'hat kein insulin mehr', 'eine packung', 'ein mal', 'eine schachtel', 'zwei packungen', 'ein medikament', 'irgendein medikament', 'im erdgeschoss', 'er wohnt in der'],
+  blankets: ['für die leute die im leuchtturm mitte schlafen', 'leute die im leuchtturm schlafen', 'für die leute im leuchtturm mitte', 'für unsere gäste', 'zwanzig decken', 'fünfzehn decken', 'wir brauchen decken', 'decken insgesamt', 'zwanzig stück', 'für das funk team'],
+  lift: ['sonn wend hof stiege', 'im sonn wend hof', 'sonnen hof stiege', 'drei leute stecken im lift', 'drei bewohner stecken im lift fest', 'drei personen', 'bewohner im lift', 'aus dem lift befreien', 'sitzen im lift fest', 'im lift eingeschlossen', 'im aufzug', 'niemand verletzt', 'strom fürs haus', 'das ganze haus'],
+  oxygen: ['traudl wallner', 'die traudl wallner', 'frau wallner', 'herr wallner', 'familie wallner', 'vierundsiebzig jahre alt', 'zwei flaschen sauerstoff', 'drei flaschen sauerstoff', 'sauerstoff in flaschen', 'zwei flaschen', 'braucht sauerstoff', 'irgendein medikament', 'strom fürs haus', 'beim gartentor'],
+  missing: ['hermine kern', 'die hermine kern', 'frau kern', 'familie kern', 'einundachtzig jahre alt', 'blaue jacke', 'mit einer blauen jacke', 'wird vermisst', 'wir suchen', 'suche nach einem menschen', 'zuletzt daheim', 'zuletzt gesehen', 'eine frau', 'einen arzt', 'zu fuß unterwegs'],
+  carehome: ['pflegeheim linden hof', 'im linden hof', 'das pflegeheim linden hof braucht', 'bewohner vom pflegeheim', 'für die bewohner', 'acht kanister diesel', 'zwölf kanister diesel', 'diesel in kanistern', 'kanister diesel', 'das aggregat braucht diesel', 'für das aggregat', 'ein neues aggregat', 'die pflegerin', 'das funk team'],
+  medicine: ['die apotheke am stadtplatz', 'apotheke am stadtplatz', 'von der apotheke', 'sechs kühl boxen', 'neun kühl boxen', 'kühl boxen', 'boxen', 'abholen und kühl ins krankenhaus bringen', 'ins krankenhaus bringen', 'ins krankenhaus', 'bitte abholen', 'im leuchtturm mitte abholen', 'sie stehen im leuchtturm mitte', 'medikamente liefern', 'den kühlschrank reparieren'],
+  bus: ['kochel straße nach der zweiten kehre', 'auf der kochel straße', 'nach der ersten kehre', 'nach der zweiten kehre', 'nach der dritten kehre', 'leute im bus', 'vierzehn leute im bus', 'siebzehn leute im bus', 'ein bus mit vierzehn leuten', 'bäume liegen auf der straße', 'bäume wegräumen und leute holen', 'die bäume wegräumen', 'umgestürzte bäume', 'niemand verletzt', 'treibstoff für den bus', 'frau sommer die fahrerin', 'am föhren kochel'],
+  farm: ['oberer kochel hof', 'am oberen kochel hof', 'unterer kochel hof', 'am unteren kochel hof', 'bauer lechner', 'der bauer', 'bauer luckner', 'ein aggregat', 'ein aggregat zum anhängen', 'aggregat zum anhängen an den traktor', 'an den traktor', 'für den traktor', 'einen traktor', 'die melkmaschine steht', 'die kühe', 'kann nicht melken', 'einen tierarzt', 'am föhren kochel'],
+};
+/** The most usual words of any talk. Without them Vosk has to press whatever it hears into the words above, and finds an emergency in a chat about supper. */
+export const CHAT = `ich du er sie es wir ihr mich dich sich uns mir dir ihm ihn ihnen mein meine dein deine sein seine unser unsere das dass die der den dem des ein eine einen ist bin bist sind war waren wird werden wurde hat habe haben hast hatte kann können könnte muss müssen soll will wollen möchte darf mag weiß wissen gibt geht gehen ging kommt kommen kam macht machen gemacht sagt sagen gesagt sieht sehen schau schauen hör hören stehen steht liegt sitzt bleibt bleiben fahren fährt nehmen nimmt geben finden glaube glaub denke denken heißt spielen essen trinken schlafen arbeiten kaufen warten wart
+  ja nein doch also na äh ähm hallo danke gut besser schön groß klein neu alt lang kurz viel viele mehr wenig weniger alles nichts etwas jemand niemand man alle andere anderen ganz sehr so nur auch noch schon wieder immer nie oft jetzt dann heute morgen gestern abend früh spät später bald vorher nachher hier da dort oben unten draußen drinnen hinein hinaus herein heim zurück weg los
+  nicht kein keine aber oder weil wenn als ob wie was wer wo warum wann wohin damit davon dazu darum mit ohne bei von zu zum zur nach vor über unter an auf aus durch gegen um bis seit während zwischen neben
+  zeit tag nacht woche jahr stunde minute uhr leben welt land stadt haus wohnung zimmer tür fenster tisch auto straße weg hund katze kind kinder mama papa oma opa freund name hand kopf wasser brot kaffee bier geld arbeit schule buch musik telefon spiel ding sache frage problem ende anfang wetter regen sonne schnee wind berg wald garten farbe rot blau grün schwarz weiß erste letzte nächste halb`.split(/\s+/);

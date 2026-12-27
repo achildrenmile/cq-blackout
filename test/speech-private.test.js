@@ -1,0 +1,43 @@
+// What the player says stays on the device and is not kept. The legal conditions are listed in docs/architecture.md, "Speaking oneself".
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import test from 'node:test';
+import { createBus } from '../src/core/bus.js';
+import { REQUESTS } from '../src/story/day1-content.js';
+import { createSpeech } from '../src/speech/speech.js';
+import { createSwitch } from '../src/speech/switch.js';
+
+const soon = () => new Promise((go) => setTimeout(go, 10)), dir = new URL('../src/speech/', import.meta.url), files = readdirSync(dir).filter((f) => f.endsWith('.js')), code = Object.fromEntries(files.map((f) => [f, readFileSync(new URL(f, dir), 'utf8').replace(/^\s*\/\/.*$/gm, '')]));
+test('only two places ask for something, and nothing is written down but the files', () => {
+  for (const [f, text] of Object.entries(code)) {
+    assert.doesNotMatch(text, /console\.|localStorage|sessionStorage|sendBeacon|WebSocket|XMLHttpRequest|RTCPeer|MediaRecorder|document\.cookie|history\.|location\.(?!href)|SpkModel|SpeechRecognition/, f);
+    assert.equal(/fetch\(/.test(text), ['files.js', 'switch.js'].includes(f), `${f} asks for something`); assert.equal(/\bcaches\b|indexedDB/.test(text), ['files.js', 'switch.js'].includes(f), `${f} keeps something`);
+  }
+  assert.doesNotMatch(code['files.js'] + code['switch.js'], /method|body:/, 'only asks, never sends');
+});
+/** The whole way with a fake microphone. SECRET is only in what was said, not in an answer. */
+const SECRET = 'geheimwort';
+async function talk() {
+  const bus = createBus(), out = [], mic = { opened: 0, open: 0, heard: 0 }; let to = null, said = `Karl Moser ${SECRET} Nebelgasse 14 eine Packung Insulin dringend`; const emit = bus.emit.bind(bus); bus.emit = (t, e) => { out.push([t, e]); return emit(t, e); };
+  const speech = createSpeech(bus, { streets: [], request: (id) => REQUESTS[id], bytes: 52e6, have: async () => null, make: async () => ({ prepare() {}, start() {}, feed() { mic.heard++; }, async stop() { return said; }, close() {} }),
+    mic: async () => { mic.opened++; mic.open++; return { live: true, rate: 48000, record(fn) { to = fn; fn(new Float32Array(9)); }, async pause() { to = null; }, close() { if (this.live) mic.open--; this.live = false; to = null; } }; } });
+  emit('speech:want', { what: 'on' }); await soon(); emit('speech:want', { what: 'load' }); await soon(); return { bus, out, mic, speech, emit, get to() { return to; }, radio: (o) => emit('radio:state', { phase: 'message', current: 'insulin', mode: 'pmr', busy: false, ...o }) };
+}
+test('of the recognised text only the five answers go on', async () => {
+  const g = await talk(); g.radio(); await soon(); g.emit('speech:key', { on: true }); await soon(); g.emit('speech:key', { on: false }); await soon();
+  const heard = g.out.find(([t]) => t === 'speech:heard')[1]; assert.deepEqual(Object.keys(heard), ['heard']); assert.deepEqual(Object.keys(heard.heard), ['who', 'what', 'where', 'count', 'urgency']); assert.equal(heard.heard.where.id, 'nebelgasse');
+  assert.doesNotMatch(JSON.stringify(g.out), new RegExp(SECRET, 'i'));
+});
+test('the microphone: open only while a message is due, taken from only while the key is down, free as soon as the switch is off', async () => {
+  const g = await talk(); assert.equal(g.mic.open, 0); g.radio(); await soon(); assert.equal(g.mic.open, 1); assert.equal(g.to, null, 'open, but nobody listens'); assert.equal(g.mic.heard, 0);
+  g.emit('speech:key', { on: true }); await soon(); assert.ok(g.to); g.emit('speech:key', { on: false }); await soon(); assert.equal(g.to, null);
+  for (const o of [{ mode: 'mesh' }, { phase: 'readback' }, { phase: 'idle', current: null }]) { g.radio(); await soon(); assert.equal(g.mic.open, 1); g.radio(o); await soon(); assert.equal(g.mic.open, 0, JSON.stringify(o)); }
+  g.radio(); await soon(); g.emit('speech:key', { on: true }); await soon(); g.emit('speech:want', { what: 'off' }); await soon(); assert.equal(g.mic.open, 0); assert.equal(g.to, null);
+});
+test('off means: nothing is loaded, not even the program; one press loads it once', async () => {
+  const bus = createBus(), states = []; let loads = 0; bus.on('speech:state', (e) => states.push(e.state)); bus.on('speech:want', () => {});
+  const got = [], s = createSwitch(bus, {}, async () => { loads++; return { createSpeech: (b) => { b.on('speech:want', (e) => got.push(e.what)); return { speaks: () => true, resume() {} }; } }; });
+  assert.equal(s.speaks('insulin'), false); bus.emit('radio:state', { phase: 'message', current: 'insulin' }); bus.emit('speech:key', { on: true }); bus.emit('speech:want', { what: 'off' }); await soon(); assert.equal(loads, 0);
+  bus.emit('speech:want', { what: 'on' }); await soon(); bus.emit('speech:want', { what: 'load' }); await soon(); assert.equal(loads, 1); assert.deepEqual(got, ['on', 'load']); assert.equal(s.speaks('insulin'), true);
+  const bad = createBus(); let last; bad.on('speech:state', (e) => { last = e; }); createSwitch(bad, {}, async () => { throw new Error('404'); }); bad.emit('speech:want', { what: 'on' }); await soon(); assert.equal(last.state, 'failed'); assert.match(last.text, /nicht geladen/); assert.equal(last.keep, false);
+});
