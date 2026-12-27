@@ -183,7 +183,7 @@ export function createUI(bus, options = {}) {
     const ok = canSend(), call = canCall();
     earsBox.hidden = !r.ears?.length; earsBox.replaceChildren(...(r.ears ?? []).map((e) => h('span', { class: e.quality < 0.1 ? 'gone' : undefined }, e.name, h('i', { class: 'heard', 'aria-hidden': 'true' }, Array.from({ length: 5 }, (_, i) => h('i', { class: i < Math.round(e.quality * 5) ? 'on' : undefined }))), h('em', {}, e.quality < 0.1 ? 'nicht zu hören' : e.quality < 0.45 ? 'schwach' : 'gut'))));
     ptt.setAttribute('aria-disabled', String(!ok && !call));
-    pttLabel.textContent = r.speaking ? (live ? 'Sprich jetzt …' : 'Moment, das Mikrofon geht auf …') : r.speak && !r.busy ? 'Halten und selbst sprechen' : r.busy ? (r.listening ? (mesh ? 'Warten …' : 'Horchen …') : mesh ? 'Wird gesendet …' : 'Auf Sendung …') : call && (r.callFirst || !ok) ? { pmr: r.reply ? 'Halten: Gerti antworten' : 'Halten: Gerti rufen', cb: 'Halten: in den Kanal rufen', mesh: 'An alle: Ist da wer?' }[r.mode] ?? 'Halten: Leitstelle rufen' : !ok ? 'Keine Meldung bereit'
+    pttLabel.textContent = r.speaking ? (live ? 'Sprich jetzt …' : 'Moment, das Mikrofon geht auf …') : r.speak && !r.busy ? (r.free && !r.reply ? 'Halten: Leitstelle selbst rufen' : 'Halten und selbst sprechen') : r.busy ? (r.listening ? (mesh ? 'Warten …' : 'Horchen …') : mesh ? 'Wird gesendet …' : 'Auf Sendung …') : call && (r.callFirst || !ok) ? { pmr: r.reply ? 'Halten: Gerti antworten' : 'Halten: Gerti rufen', cb: 'Halten: in den Kanal rufen', mesh: 'An alle: Ist da wer?' }[r.mode] ?? 'Halten: Leitstelle rufen' : !ok ? 'Keine Meldung bereit'
       : r.phase === 'message' ? (mesh ? 'Meldung senden' : 'Halten: Meldung durchgeben') : mesh ? 'Text an die Leitstelle' : 'Halten: Leitstelle rufen';
     showNow();
     radioTool.classList.toggle('badge', open.length > 0 && !st.radioOpen);
@@ -521,7 +521,7 @@ export function createUI(bus, options = {}) {
         h('div', { class: 'cols' },
           h('aside', {}, h('h3', {}, 'Deine Notizen'), f.facts?.length ? h('ul', {}, f.facts.map((t) => h('li', {}, t))) : h('p', {}, f.empty ?? 'Du hast noch nichts notiert.')),
           h('div', { class: 'fields' }, f.fields.map(field)))),
-      h('footer', {}, h('p', {}, 'Was fehlt, fragt die Leitstelle nach.'), h('button', { type: 'submit', class: 'primary' }, 'Meldung fertig')));
+      h('footer', {}, h('p', {}, 'Dein Zettel für den Funk. Was fehlt, fragt die Leitstelle nach.'), h('button', { type: 'submit', class: 'primary' }, 'Meldung fertig')));
     form.replaceChildren(el);
     sync();
     if (!st.pause && !st.devTouch) (el.querySelector('.wrong input') ?? el.querySelector('input'))?.focus({ preventScroll: true, focusVisible: false });

@@ -80,9 +80,9 @@ test('from the key to the readback, and a recogniser that dies on the way', asyn
 });
 
 /** The beginning, with speech.js behind it. */
-async function hello(o) {
+async function hello(o, api) {
   const d = desk(o); let asked = 0; d.bus.on('radio:state', (r) => { d.radio = r; }); d.bus.emit('speech:want', { what: 'on' }); await soon(); d.bus.emit('speech:want', { what: 'load' }); await soon();
-  d.day = createDay1({ bus: d.bus, speaks: (id) => d.speech.speaks(id), playerPos: () => ({ x: 0, z: 0 }), places: [{ id: 'leuchtturm', x: 0, z: 0 }], route: () => ({ ok: false, path: [], weakest: { quality: 0 } }) }); d.day.start();
+  d.day = createDay1({ bus: d.bus, speaks: (id) => d.speech.speaks(id), playerPos: () => ({ x: 0, z: 0 }), places: [{ id: 'leuchtturm', x: 0, z: 0 }], route: () => ({ ok: false, path: [], weakest: { quality: 0 } }), ...api }); d.day.start();
   d.wait = (t) => { for (let i = 0; i < t * 10; i++) d.day.update(0.1); }; d.key = async (on, short) => { d.bus.emit('speech:key', { on, short }); await soon(); }; return d;
 }
 test('the answer to Gerti is said by the player: she waits until the key is up, and any words will do', async () => {
@@ -97,4 +97,13 @@ test('a short press is no answer, the button goes on without a word, and only PM
 test('the microphone fails at the first call: a reason, and the key still answers Gerti', async () => {
   let n = 0; const d = await hello({ mic: async () => { if (n++) throw new DOMException('', 'InvalidStateError'); return { live: true, rate: 48000, record() {}, async pause() {}, close() {} }; } }); assert.equal(d.radio.speak, true);
   await d.key(true); await d.key(false); assert.match(d.last.text, /InvalidStateError/); assert.equal(d.radio.busy, false); assert.ok(!d.radio.speak); d.bus.emit('radio:call', {}); d.wait(2); assert.equal(d.day.state, 'request');
+});
+
+test('the call to the dispatch centre is spoken too, then the message, over 2 m from the yard', async () => {
+  const d = await hello({}, { operator: () => 'ham', route: () => ({ ok: true, path: [], weakest: { quality: 0.6 } }) }), { day, wait } = d; let dialog = null; d.bus.on('dialog', (e) => { dialog = e; }); d.bus.on('dialog:close', () => { dialog = null; });
+  for (let i = 0; i < 30 && day.state !== 'send1'; i++) { if (dialog) d.bus.emit('dialog:choice', { id: dialog.choices[0].id }); else if (day.state === 'compose') d.bus.emit('form:submit', { requestId: 'insulin', values: { ...REQUESTS.insulin.answer } }); else if (day.state === 'intro') { d.bus.emit('radio:call', {}); wait(2); } else d.bus.emit('player:interact', { id: 'moser' }); }
+  wait(1); assert.equal(day.state, 'send1'); assert.ok(d.radio.speak && d.radio.free && !d.radio.crib); assert.match(d.radio.text, /zum Beispiel: „/);
+  await d.key(true); wait(5); assert.equal(d.radio.phase, 'idle', 'nobody answers while he calls'); await d.key(false, true); assert.equal(d.radio.phase, 'idle', 'too short'); assert.equal(d.radio.busy, false);
+  await d.key(true); await d.key(false); assert.equal(d.radio.phase, 'call'); assert.equal(d.box.closed, true, 'the microphone is closed while the centre answers'); wait(4); assert.equal(d.radio.phase, 'message'); assert.equal(d.radio.speak, true); assert.equal(d.radio.crib.length, 5);
+  await d.key(true); await d.key(false); assert.equal(d.radio.phase, 'readback');
 });

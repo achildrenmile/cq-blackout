@@ -2,6 +2,18 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
+## 0.4.2
+
+**Deutsch**
+- Mit „Selbst sprechen (Test)“ rufst du auch die Leitstelle selbst, bevor du die Meldung durchgibst.
+- Beim Formular steht, dass es dein Zettel für den Funk ist.
+- Kann die Spracherkennung nicht geladen werden, sagt das Spiel, dass Neuladen hilft.
+
+**English**
+- With “Speak yourself (test)” you also call dispatch yourself before you pass on the message.
+- The form now says that it is your sheet for the radio call.
+- If the speech recognition cannot be loaded, the game says that reloading helps.
+
 ## 0.4.1
 
 **Deutsch**

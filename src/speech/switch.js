@@ -14,7 +14,7 @@ export function createSwitch(bus, options, app = fetchApp) {
     if (e.what === 'delete') { bus.emit('speech:want', { what: 'off' }); await globalThis.caches?.delete(STORE).catch(() => {}); globalThis.indexedDB?.deleteDatabase('/vosk'); files(); return; }
     if (speech || coming) return; // it listens by itself
     if (e.what === 'off') { bus.emit('speech:state', { state: 'off', text: '', keep: false }); return; }
-    try { await start(); bus.emit('speech:want', e); } catch { bus.emit('speech:state', { state: 'failed', text: 'Die Spracherkennung konnte nicht geladen werden. Du sendest wie bisher mit der Taste.', keep: false }); }
+    try { await start(); bus.emit('speech:want', e); } catch { bus.emit('speech:state', { state: 'failed', text: 'Die Spracherkennung konnte nicht geladen werden. Lade die Seite neu und versuch es noch einmal. Bis dahin sendest du mit der Taste.', keep: false }); }
   });
   bus.on('speech:state', (e) => { if (['ready', 'failed', 'off'].includes(e.state)) files(); }); files();
   return { speaks: (id) => !!speech?.speaks(id), /** Switched on last time: from what lies in the browser, without a question. */ resume: () => start().then(() => speech.resume()).catch(() => {}) };
