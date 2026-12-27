@@ -57,7 +57,8 @@ export const SPOKEN = [
   ['ambulance', 0.7, 'arriveInsulin-0', 'Frau Moser', 'n', [0, 1.4], 'Der Wagen ist da!'],
   ['rise', 0.1, 'arriveLift-1', 'Gerti, über Funk', 'r', null, 'Weißt, heut Abend hab ich ins Finstere gerufen, ob mich jemand hört. Und dann warst du da. Danke dir.'],
 ];
-FILMS.quer.text = LINES;
+// In the wide film the lower left corner is free; at the top the line would cross barriers and antennas. Only the receiver fills the lower half.
+FILMS.quer.text = LINES.map(([a, z, kind, ...rest]) => [a, z, rest[0] === 'Kurzwelle' ? kind : kind.replace(' top', '').replace(' plate', ''), ...rest]);
 FILMS.hoch.text = [...LINES,
   span('dive', 0.35, 2.0, 'call', 'An alle, an alle.', 'Gerti, über Funk'), span('dive', 2.0, 5.2, 'call', 'Hier ist Funkbrücke 1. Hört mich jemand?', 'Gerti, über Funk'),
   span('moser', 0.1, 3.5, 'call', 'Mein Vater braucht sein Insulin, und ich erreich niemanden.', 'Frau Moser'),
