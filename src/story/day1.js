@@ -481,7 +481,7 @@ export function createDay1(api) {
     if (!left().length) { tx.tries = 0; readBack(); return; }
     s.stats.questions += 1;
     if (!speakable()) { tx.given = null; radio(`${centre(questionText('missing', left()))} Halt die Taste, dann geht die Meldung so durch, wie sie auf dem Zettel steht.`); return; } // left empty on the sheet too
-    const ask = askFor([ASK_FIRST.find((f) => !given[f])]); radio(centre(got.length ? `Verstanden: ${got.map((f) => givenLabel(f.id)).join(', ')}. ${ask}` : `Das haben wir nicht verstanden. ${ask}`));
+    const ask = askFor([ASK_FIRST.find((f) => !given[f])]); radio(centre(got.length ? `Verstanden: ${got.map((f) => (f.id === 'count' ? `Anzahl ${givenLabel(f.id)}` : givenLabel(f.id))).join(', ')}. ${ask}` : `Das haben wir nicht verstanden. ${ask}`));
   }
   function readBack() {
     const { tx } = s;

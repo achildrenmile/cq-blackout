@@ -1,4 +1,4 @@
-// "Selbst sprechen": loads Vosk once the player wants it, opens the microphone with the first press of the key in a message, closes it when the message is sent, and hands the story what was understood.
+// "Selbst sprechen": loads Vosk once the player wants it, opens the microphone with the key and closes it when the key goes up, and hands the story what was understood.
 // Not part of the page: a file of its own, fetched by switch.js when the switch is turned on. tools/speech.mjs builds it and lists the files it loads (__SPEECH_FILES__).
 // In: speech:want { what: 'on' | 'load' | 'off' }, speech:key { on, short }, radio:state. Out: speech:state { state, text, keep, quiet }, speech:on { on }, speech:live (the first sound has arrived: speak now), speech:heard { heard, short }.
 // Private: sound goes from the microphone to the worker and is gone, the recognised words never leave up(): only the five answers of the form go to the story. No console, no storage, no address may get any of it (test/speech-private.test.js).
@@ -60,7 +60,7 @@ export function createSpeech(bus, { streets, request, mic: ask = openMic, rate =
     const mine = talk; if (!mine || mine.up) return; mine.up = true; clearTimeout(mine.timer); if (!mine.on) return;
     bus.emit('speech:on', { on: false });
     try {
-      await mic.pause(short ? 0 : undefined); if (talk !== mine) return; const words = mine.id === GERTI ? [] : await engine.stop(); if (talk !== mine) return; talk = null; if (!due || mine.id === GERTI) drop(); /* with the microphone open an iPhone plays the answer too softly */
+      await mic.pause(short ? 0 : undefined); if (talk !== mine) return; const words = mine.id === GERTI ? [] : await engine.stop(); if (talk !== mine) return; talk = null; drop(); /* with the microphone open an iPhone plays the answer too softly */
       if (short) { bus.emit('speech:heard', { heard: null, short: true }); return; }
       const { id } = mine, r = id === GERTI ? null : request(id); bus.emit('speech:heard', { heard: r ? understand(certain(words), r, id, { streets, asked: due?.asked }) : null });
     } catch (e) { if (talk === mine) fail('broken', undefined, e); }
