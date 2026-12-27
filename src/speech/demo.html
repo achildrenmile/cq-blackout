@@ -58,7 +58,7 @@ function show(name, text, ms, id) {
 async function hear(src, { live = false, name = src, id = chosen(), words = lists[id] } = {}) {
   const samples = await samplesOf(typeof src === 'string' ? await fetch(src) : src); engine.prepare(16000, words); engine.start(16000); let t = performance.now();
   for (let i = 0; i < samples.length; i += 2048) { engine.feed(samples.subarray(i, i + 2048)); if (live) await new Promise((go) => setTimeout(go, Math.max(0, t + (i + 2048) / 16 - performance.now()))); }
-  if (live) t = performance.now(); const words = await engine.stop(); return { seconds: samples.length / 16000, ...show(name, certain(words), performance.now() - t, id), detail: words.map(([w, k]) => [w, +k.toFixed(2)]) };
+  if (live) t = performance.now(); const said = await engine.stop(); return { seconds: samples.length / 16000, ...show(name, certain(said), performance.now() - t, id), detail: said.map(([w, k]) => [w, +k.toFixed(2)]) };
 }
 $('load').onclick = () => load();
 $('files').onchange = async (e) => { ready(false); for (const f of [...e.target.files]) { say(`${f.name} …`); try { await hear(f, { name: f.name }); say('Fertig.'); } catch (x) { console.error(x); say(`${f.name} kann dieser Browser nicht öffnen.`); } } ready(true); };
