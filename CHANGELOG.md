@@ -5,10 +5,10 @@ Newest first, in German and English. The section of a version becomes its [relea
 ## Next
 
 **Deutsch**
-- Zum Ausprobieren: Du kannst deine Meldungen selbst ins Mikrofon sprechen, mit deinen eigenen Worten. Einzuschalten in den Einstellungen unter „Selbst sprechen (Test)“. Deine Stimme bleibt auf deinem Gerät. Dafür werden einmal rund 53 MB geladen, sie lassen sich dort wieder löschen.
+- Zum Ausprobieren: Du kannst deine Meldungen selbst ins Mikrofon sprechen, mit deinen eigenen Worten. Einzuschalten in den Einstellungen unter „Selbst sprechen (Test)“. Deine Stimme bleibt auf deinem Gerät. Dafür werden einmal rund 53 MB geladen (im englischen Spiel 47 MB), sie lassen sich dort wieder löschen.
 
 **English**
-- To try out, in the German game only: you can speak your messages into the microphone in your own words. Turn it on in the settings under “Selbst sprechen (Test)”. Your voice stays on your device. About 53 MB are loaded once and can be deleted there.
+- To try out: you can speak your messages into the microphone yourself, in your own words. Turn it on in the settings under “Speak yourself (test)”. Your voice stays on your device. About 47 MB are loaded once and can be deleted there.
 
 ## 0.3.0
 

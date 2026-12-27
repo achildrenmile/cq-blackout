@@ -62,7 +62,7 @@ All built in code: vests, caps, glasses, beards and winter jackets (`src/people/
 
 ## Speech recognition: Vosk
 
-Only for "Selbst sprechen", loaded when the player turns it on. Model `vosk-model-small-de-0.15`, https://alphacephei.com/vosk/models, Copyright 2020 Alpha Cephei Inc, Apache 2.0, unchanged files in another archive. Program `vosk-browser` 0.0.8 by Ciaran O'Reilly, https://github.com/ccoreilly/vosk-browser, Apache 2.0, with Kaldi, OpenFst, CLAPACK and others. All notices: [licenses/vosk.txt](licenses/vosk.txt).
+Only for "Selbst sprechen", loaded when the player turns it on. Models `vosk-model-small-de-0.15` and `vosk-model-small-en-us-0.15`, one for each language, https://alphacephei.com/vosk/models, Copyright 2020 Alpha Cephei Inc, Apache 2.0, unchanged files in another archive. Program `vosk-browser` 0.0.8 by Ciaran O'Reilly, https://github.com/ccoreilly/vosk-browser, Apache 2.0, with Kaldi, OpenFst, CLAPACK and others. All notices: [licenses/vosk.txt](licenses/vosk.txt).
 
 ## Voices: Kyutai Pocket TTS and Qwen3-TTS
 
