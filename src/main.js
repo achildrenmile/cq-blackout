@@ -217,7 +217,7 @@ async function boot() {
     const m = scenery.moser(), own = scenery.focus(player.pos, player.yaw);
     const seen = (p) => { const d = dist(p) || 1; return ((p.x - player.pos.x) * -Math.sin(player.yaw) + (p.z - player.pos.z) * -Math.cos(player.yaw)) / d; };
     const reach = m && dist(m) < 3.4 && (dist(m) < 0.8 || seen(m) > 0.3) && (scenery.life.outside() ? site.inside < 0.5 : site.inside > 0.5 && (!own || seen(m) > 0.9)); // not through the wall, and indoors the thing in view comes first
-    if (reach && !['intro', 'done'].includes(story.state) && !(story.state === 'arrival' && story.told)) return ['moser', story.goal.prompts[story.state === 'arrival' && story.known ? 1 : 0]];
+    if (reach && !['intro', 'done'].includes(story.state) && !(story.state === 'arrival' && (story.told || outage.on)) /* while it is dark the goal is the generator, she waits */) return ['moser', story.goal.prompts[story.state === 'arrival' && story.known ? 1 : 0]];
     if (moments.offer && dist(stage.at(moments.now)) < 9) return ['moment', moments.offer];
     if (raised || (!nodeUp && dist(PLACES.kogel) < 12.5)) { const w = story.work; if (w) return ['kogel', w]; if (raised && dist(raised) < 6) return null; }
     if (!own && fallen.at && dist(fallen.at) < 3.2 && seen(fallen.at) > 0.4) return ['branch', 'Ast wegziehen'];
