@@ -135,3 +135,9 @@ test('missing files leave the game silent but running', async () => {
   await t.voice.preload();
   assert.deepEqual(t.said, []);
 });
+test('every recording is marked as made by AI, and the title says so before the first voice', async () => {
+  const { marked, mark, recordings, sound } = await import('../tools/voice/mark.mjs'), files = recordings();
+  assert.ok(files.length > 200); assert.deepEqual(files.filter((f) => !marked(readFileSync(f))).map((f) => f.pathname.split('/').at(-1)), [], 'run node tools/voice/mark.mjs');
+  const b = readFileSync(files[0]); assert.ok(mark(b).equals(b), 'marking twice changes nothing'); assert.equal(sound(b)[0], 0xff, 'the sound starts right after the mark');
+  const ui = readFileSync(new URL('src/ui/ui.js', root), 'utf8'); assert.ok(ui.indexOf("class: 'ai'") > ui.indexOf("overlay('title'") && ui.indexOf("class: 'ai'") < ui.indexOf('pages.home, pages.sure'));
+});

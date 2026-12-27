@@ -138,7 +138,8 @@ export function createDay1(api) {
   const askFor = (fields) => fields.map((f) => FIELDS.find((e) => e.id === f).ask).join(' ');
   const messageText = (id, values) => FIELDS.map((f) => `${f.label}: ${labelOf(id, f.id, values[f.id])}`).join('. ');
   /** What the form asks for: 'missing', 'unclear' (both from the dispatch centre) or 'own'. */
-  const questionText = (ask, bad) => ({ missing: `Da fehlt uns noch etwas. ${askFor(bad)}`, unclear: `Das ist uns noch nicht klar, bitte prüfen Sie es. ${askFor(bad)}` })[ask] ?? 'Was soll anders heißen? Schau in deine Notizen.';
+  const reported = (id, bad) => `Sie haben gemeldet: ${bad.map((f) => (f === 'count' ? `Anzahl ${labelOf(id, f, s.req[id].values[f])}` : labelOf(id, f, s.req[id].values[f]))).join(', ')}.`;
+  const questionText = (ask, bad, id) => ({ missing: `Da fehlt uns noch etwas. ${askFor(bad)}`, unclear: id ? `Das ist uns noch nicht klar, bitte prüfen Sie es. ${reported(id, bad)} ${askFor(bad)}` : `Das ist uns noch nicht klar, bitte prüfen Sie es. ${askFor(bad)}` })[ask] ?? 'Was soll anders heißen? Schau in deine Notizen.';
   const facts = (id) => {
     const { facts: base = [], questions = [] } = script.REQUESTS[id];
     return [...base, ...questions.filter((e) => e.fact && s.req[id].asked.includes(e.id)).map((e) => e.fact)];
@@ -185,7 +186,7 @@ export function createDay1(api) {
       ears, listening: !!(tx.listening || tx.waiting), reply: s.state === 'intro', callable: callable(), callFirst: !!ready().length,
       mode: s.mode, relay: heardBy() === 'relay', modes: modes(), quality, busy: tx.busy, text: s.text === 'Meldung ist bereit.' && hailing() && !tx.busy ? `Ruf die Leitstelle, zum Beispiel: ${calling()}` : s.text,
       needed: s.state === 'intro' || ['send1', 'send2', 'dispatch'].includes(s.state) && (tx.phase !== 'idle' || ready().length > 0) && !occupied() && !(s.state === 'send1' && s.timers.some((t) => t.action === 'advice')),
-      speaking: !!tx.speaking && !!tx.recording, ...(greeting() || hailing() ? { speak: true, free: true } : speakable() ? { speak: true, crib: FIELDS.map((f) => ({ id: f.id, label: f.label, text: labelOf(tx.id, f.id, s.req[tx.id].values[f.id]), open: !!tx.given && !tx.given[f.id], got: !!tx.given?.[f.id] })) } : {}),
+      speaking: !!tx.speaking && !!tx.recording, ...(greeting() || hailing() ? { speak: true, free: true } : speakable() ? { speak: true, crib: FIELDS.map((f) => ({ id: f.id, label: f.label, text: labelOf(tx.id, f.id, (tx.doubt?.includes(f.id) ? script.REQUESTS[tx.id].answer : s.req[tx.id].values)[f.id]) /* asked again: what the people said, not the slip */, open: !!tx.given && !tx.given[f.id], got: !!tx.given?.[f.id] })) } : {}),
       phase: tx.phase, battery: Math.round(s.battery), current: tx.id ?? ready()[0] ?? null, readback: rows || null,
       messages: s.cases.filter((id) => !['new', 'compose'].includes(s.req[id].status))
         .map((id) => ({ id, title: script.REQUESTS[id].title, urgent: s.req[id].values.urgency === 'dringend', status: s.req[id].status === 'ready' ? 'ready' : 'sent' })),
@@ -225,7 +226,7 @@ export function createDay1(api) {
     bus.emit('form:open', {
       requestId: m.id, title: script.REQUESTS[m.id].title, facts: script.REQUESTS[m.id].heardOnly && !m.ask ? [] : [...facts(m.id)], ...(script.REQUESTS[m.id].heardOnly && !m.ask ? { empty: 'Beim Zuhören war keine Hand frei. Was hast du dir gemerkt?' } : script.REQUESTS[m.id].prefilled && !m.ask ? { empty: 'Was im Text stand, ist schon eingetragen.' } : {}), values: { ...r.values },
       fields: FIELDS.map(({ ask, ...f }) => ({ ...f, ...(f.id === 'count' && script.REQUESTS[m.id].each ? { hint: script.REQUESTS[m.id].each } : {}), type: f.type ?? 'choice', ...(script.REQUESTS[m.id].options[f.id] ? { options: clone(script.REQUESTS[m.id].options[f.id]) } : {}) })),
-      ...(m.ask ? { question: questionText(m.ask, m.problems), problems: [...m.problems] } : {}),
+      ...(m.ask ? { question: questionText(m.ask, m.problems, m.id), problems: [...m.problems] } : {}),
     });
   }
   function open(modal, front = false) {
@@ -391,13 +392,13 @@ export function createDay1(api) {
       s.req[id].status = 'ready'; s.stats.returned += 1; if (script.REQUESTS[id].questions) s.req[id].asked = script.REQUESTS[id].questions.map((q) => q.id);
       s.tx = { id, phase: 'question', busy: true, heard: null, hint: null }; if (heardBy() !== 'mesh') radio(''); s.tx.busy = false; // a call comes in: noise first, then the voice
       toast(`Die Leitstelle hat nachgeschaut: „${labelOf(id, bad[0], s.req[id].values[bad[0]])}“ stimmt nicht.`);
-      log('leitstelle', 'player', 'unclear', [bad], 'question'); radio(centre(questionText('unclear', bad))); open({ kind: 'form', id, ask: 'unclear', problems: bad });
+      log('leitstelle', 'player', 'unclear', [bad], 'question'); radio(centre(questionText('unclear', bad, id))); open({ kind: 'form', id, ask: 'unclear', problems: bad });
       after(T.back, 'comeBack'); // in case there is another one
     },
     /** The recogniser has not answered, or the game was loaded again in the middle of it. */
     unheard() { spoken(null); },
     txReadback() { if (check()) readBack(); },
-    txAck() { if (check()) acknowledge(); },
+    txAck() { if (check() && !doubted()) acknowledge(); },
   };
 
   // ---- transmission -----------------------------------------------------
@@ -477,14 +478,22 @@ export function createDay1(api) {
     const { values } = s.req[tx.id], given = { ...tx.given }; tx.givenFor = tx.id;
     for (const { id: f } of FIELDS) { let g = heard?.[f]; if (g?.vague) g = values[f] ? { id: values[f] } : null; if (!g) continue; given[f] = g.label ? { label: g.label } : { id: String(g.id) }; if (!g.label && (!values[f] || String(g.id) === String(script.REQUESTS[tx.id].answer[f]))) values[f] = String(g.id); } // said right, written down wrong: the sheet is put right, or the message would come back for ever
     const left = () => FIELDS.map((f) => f.id).filter((f) => !given[f]), got = FIELDS.filter((f) => given[f.id]); tx.given = given; // whatever was understood stays, however little it was
-    tx.tries = (tx.tries ?? 0) + 1; if (tx.tries >= SPOKEN_TRIES) for (const f of left()) if (values[f]) given[f] = { id: values[f] }; // one question is enough, the rest comes from the sheet
+    lookedUp(); tx.tries = (tx.tries ?? 0) + 1; if (tx.tries >= SPOKEN_TRIES) for (const f of left()) if (values[f]) given[f] = { id: values[f] }; // one question is enough, the rest comes from the sheet
     if (!left().length) { tx.tries = 0; readBack(); return; }
     s.stats.questions += 1;
     if (!speakable()) { tx.given = null; radio(`${centre(questionText('missing', left()))} Halt die Taste, dann geht die Meldung so durch, wie sie auf dem Zettel steht.`); return; } // left empty on the sheet too
     const ask = askFor([ASK_FIRST.find((f) => !given[f])]); radio(centre(got.length ? `Verstanden: ${got.map((f) => (f.id === 'count' ? `Anzahl ${givenLabel(f.id)}` : givenLabel(f.id))).join(', ')}. ${ask}` : `Das haben wir nicht verstanden. ${ask}`));
   }
   /** What was understood belongs to one message: another one starts empty. */
-  function sameMessage() { const { tx } = s; if (tx.given && tx.givenFor !== tx.id) { tx.given = null; tx.tries = 0; } }
+  function sameMessage() { const { tx } = s; if (tx.given && tx.givenFor !== tx.id) { tx.given = null; tx.tries = 0; tx.doubt = null; } }
+  /** Who speaks himself is asked at once about what cannot be right, and answers with his voice. Only once: then the dispatch centre has looked it up, and it goes on whatever he said. */
+  function doubted() {
+    const { tx } = s, bad = tx.given && talking() && api.speaks?.(tx.id) ? wrong(tx.id) : []; if (!bad.length) return false;
+    const first = ASK_FIRST.find((f) => bad.includes(f)); s.stats.returned += 1; log('leitstelle', 'player', 'unclear', [bad], 'question');
+    tx.phase = 'message'; tx.heard = tx.hint = null; tx.tries = 0; tx.doubt = bad; for (const f of bad) delete tx.given[f];
+    radio(centre(`Das ist uns noch nicht klar, bitte prüfen Sie es. ${reported(tx.id, [first])} ${askFor([first])}`)); return true;
+  }
+  function lookedUp() { const { tx } = s; for (const f of tx.doubt ?? []) { const v = String(script.REQUESTS[tx.id].answer[f]); s.req[tx.id].values[f] = v; if (tx.given) tx.given[f] = { id: v }; } tx.doubt = null; }
   function readBack() {
     const { tx } = s;
     tx.heard = understood();
@@ -520,7 +529,7 @@ export function createDay1(api) {
     if (!list.length) { radio('Es ist keine Meldung bereit.'); return; }
     if (s.state === 'send1' && s.timers.some((t) => t.action === 'advice')) return;
     const typed = heardBy() === 'mesh', tell = () => transmit('txMessage', telling());
-    if (tx.phase === 'message') { tx.given = null; tell(); return; }
+    if (tx.phase === 'message') { lookedUp(); tx.given = null; tell(); return; }
     const id = list.includes(messageId) ? messageId : list[0];
     const taken = occupied(); if (taken) { toast({ hold: CHOICES.wait, check: 'Bleib am Funk. Die Leitstelle schaut noch etwas nach.', call: 'Wenn du jetzt sendest, hörst du den Ruf nicht. Horch zuerst.' }[taken]); return; }
     if (id !== list[0]) { toast(`${s.pick ? 'So hast du entschieden' : 'Dringendes geht vor'}: zuerst ${script.REQUESTS[list[0]].title}.`); return; }
@@ -641,7 +650,7 @@ export function createDay1(api) {
       case 'radio:mode':
         if (modes().includes(event.mode) && !s.tx.busy && event.mode !== s.mode) {
           s.mode = event.mode; drain(HANDHELD[s.mode].device, 0);
-          const cut = ['message', 'readback'].includes(s.tx.phase); if (cut) s.tx = { ...(s.tx.phase === 'message' && s.tx.given ? { given: s.tx.given, givenFor: s.tx.givenFor, tries: s.tx.tries } : {}), id: null, phase: 'idle', busy: false, heard: null, hint: null }; // what was understood stays, however he calls again
+          const cut = ['message', 'readback'].includes(s.tx.phase); if (cut) s.tx = { ...(s.tx.phase === 'message' && s.tx.given ? { given: s.tx.given, givenFor: s.tx.givenFor, tries: s.tx.tries, doubt: s.tx.doubt } : {}), id: null, phase: 'idle', busy: false, heard: null, hint: null }; // what was understood stays, however he calls again
           quality = route().quality;
           if (['intro', 'send2', 'dispatch'].includes(s.state)) objective();
           radio(s.state === 'intro' ? lastWords() : (cut ? 'Der Kontakt ist zu Ende. ' : '') + HANDHELD[event.mode].about); // another radio, another contact
