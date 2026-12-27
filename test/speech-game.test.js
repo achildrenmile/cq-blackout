@@ -44,6 +44,17 @@ test('after one question it goes on: the sheet fills in what was not understood,
   let g = due(); g.say(null); assert.match(g.radio.text, /nicht verstanden/); g.say(null); assert.equal(g.radio.phase, 'readback'); assert.ok(g.radio.readback.every((r) => r.sent === r.heard));
   g = due(); g.say({ ...ALL, who: null, where: { label: 'Nebelgasse 41' } }); g.say(null); assert.equal(g.radio.phase, 'readback'); assert.equal(row(g, 'who').heard, 'Karl Moser, 78'); assert.equal(row(g, 'where').heard, 'Nebelgasse 41');
 });
+test('a slip on the sheet does not send him round in circles', () => {
+  const sheet = (g, values) => { const save = JSON.parse(JSON.stringify(g.day.snapshot())); Object.assign(save.req.insulin.values, values); g.day.restore(save); g.wait(1); };
+  let g = due(); sheet(g, { count: '2' }); g.say(ALL); assert.ok(g.radio.readback.every((r) => r.sent === r.heard), 'said right: the sheet is put right'); g.bus.emit('radio:readback', { ok: true }); g.wait(2); assert.equal(g.day.snapshot().req.insulin.status, 'done');
+  g = due(); sheet(g, { count: '2' }); g.say({ ...ALL, count: { id: 2 } }); g.bus.emit('radio:readback', { ok: true }); for (let i = 0; i < 40 && !g.form; i++) { if (g.dialog) g.bus.emit('dialog:choice', { id: g.dialog.choices[0].id }); g.wait(1); } assert.ok(g.form, 'said wrong too: the dispatch centre asks');
+  g.bus.emit('form:submit', { requestId: 'insulin', values: { ...REQUESTS.insulin.answer } }); g.wait(3); assert.equal(g.radio.phase, 'readback', 'corrected on the sheet: nothing has to be said again'); assert.ok(g.radio.readback.every((r) => r.sent === r.heard)); g.bus.emit('radio:readback', { ok: true }); g.wait(2); assert.equal(g.day.snapshot().req.insulin.status, 'done');
+});
+test('another radio or a lost contact: what was understood stays', () => {
+  for (const lose of [(g) => { g.bus.emit('radio:mode', { mode: 'cb' }); g.bus.emit('radio:mode', { mode: 'pmr' }); }, (g) => { g.ok = false; g.say({ urgency: null }); g.ok = true; g.wait(4); }]) {
+    const g = due(); g.say({ ...ALL, urgency: null }); lose(g); assert.equal(g.radio.phase, 'idle'); g.bus.emit('radio:send', {}); g.wait(4); assert.equal(g.radio.phase, 'message'); assert.equal(g.radio.crib.filter((c) => c.got).length, 4);
+  }
+});
 test('no answer, a reload in the middle, and the key instead: never stuck', () => {
   let g = due(); g.bus.emit('speech:on', { on: true }); assert.equal(g.radio.busy, true); g.wait(50); assert.equal(g.radio.busy, false);
   g = due(); g.bus.emit('speech:on', { on: true }); const save = JSON.parse(JSON.stringify(g.day.snapshot())); g.api.speaks = () => false; g.day.restore(save); g.wait(50); assert.equal(g.radio.busy, false); assert.ok(!g.radio.speak); g.bus.emit('radio:send', {}); g.wait(4); assert.equal(g.radio.phase, 'readback');

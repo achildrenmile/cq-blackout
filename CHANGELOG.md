@@ -2,6 +2,18 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
+## 0.4.3
+
+**Deutsch**
+- Selbst sprechen: Man kommt nicht mehr im Kreis. Sagst du es richtig und hast es nur falsch aufgeschrieben, gilt, was du sagst.
+- Fragt die Leitstelle später nach, reicht es, den Zettel zu berichtigen. Du musst nicht alles noch einmal sprechen.
+- Wechselst du das Funkgerät oder reißt der Kontakt ab, bleibt, was die Leitstelle schon verstanden hat.
+
+**English**
+- Speaking yourself no longer sends you round in circles. If you say it right and only wrote it down wrong, what you say counts.
+- If dispatch asks again later, correcting your sheet is enough. You do not have to say everything again.
+- If you change the radio or lose contact, dispatch keeps what it has already understood.
+
 ## 0.4.2
 
 **Deutsch**
