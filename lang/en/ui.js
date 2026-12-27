@@ -4,6 +4,7 @@ export default {
   // src/ui/ui.js
   'Sag es mit deinen Worten:': 'Say it in your own words:',
   'Lieber mit der Taste senden': 'Send it with the key instead',
+  verstanden: 'understood',
   'Sprich jetzt …': 'Speak now …',
   'Moment, das Mikrofon geht auf …': 'One moment, the microphone is opening …',
   'Halten und selbst sprechen': 'Hold and speak yourself',

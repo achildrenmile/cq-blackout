@@ -304,6 +304,8 @@ export default {
   'Das ist uns noch nicht klar, bitte prüfen Sie es. {0}': "That isn't clear to us yet, please check it. {0}",
   'Die Leitstelle hat nachgeschaut: „{0}“ stimmt nicht.': "Dispatch has checked: “{0}” isn't right.",
   'Ruf über {0}': 'Call on {0}',
+  'Verstanden: {0}. {1}': 'Understood: {0}. {1}',
+  'Das haben wir nicht verstanden. {0}': "We didn't get that. {0}",
   'Ruf die Leitstelle, zum Beispiel: {0}': 'Call dispatch, for example: {0}',
   'Gerti ruft auf PMR. Auf {0} hört sie dich nicht. Stell auf PMR.': "Gerti is calling on PMR. She can't hear you on {0}. Switch to PMR.",
   'keine Antwort': 'no answer',

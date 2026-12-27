@@ -178,7 +178,7 @@ export function createUI(bus, options = {}) {
           h('button', { type: 'button', disabled: !!r.busy, onclick: () => bus.emit('radio:readback', { ok: false }) }, 'Nein, berichtigen ', h('kbd', {}, 'N')),
           h('button', { type: 'button', disabled: !!r.busy, onclick: () => bus.emit('radio:readback', { ok: true }) }, 'Stimmt alles ', h('kbd', {}, 'J'))));
     }
-    crib.hidden = !r.crib; if (r.crib) crib.replaceChildren(h('p', {}, 'Sag es mit deinen Worten:'), h('table', {}, h('tbody', {}, r.crib.map((c) => h('tr', { class: c.open ? 'asked' : undefined }, h('th', { scope: 'row' }, c.label), h('td', {}, c.text))))), btn('Lieber mit der Taste senden', sendMessage));
+    crib.hidden = !r.crib; if (r.crib) crib.replaceChildren(h('p', {}, 'Sag es mit deinen Worten:'), h('table', {}, h('tbody', {}, r.crib.map((c) => h('tr', { class: c.open ? 'asked' : undefined }, h('th', { scope: 'row' }, c.label), h('td', {}, c.text, c.got ? h('b', { class: 'got', role: 'img', 'aria-label': 'verstanden' }, ' ✓') : null))))), btn('Lieber mit der Taste senden', sendMessage));
     const mesh = r.mode === 'mesh';
     const ok = canSend(), call = canCall();
     earsBox.hidden = !r.ears?.length; earsBox.replaceChildren(...(r.ears ?? []).map((e) => h('span', { class: e.quality < 0.1 ? 'gone' : undefined }, e.name, h('i', { class: 'heard', 'aria-hidden': 'true' }, Array.from({ length: 5 }, (_, i) => h('i', { class: i < Math.round(e.quality * 5) ? 'on' : undefined }))), h('em', {}, e.quality < 0.1 ? 'nicht zu hören' : e.quality < 0.45 ? 'schwach' : 'gut'))));

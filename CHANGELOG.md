@@ -6,11 +6,13 @@ Newest first, in German and English. The section of a version becomes its [relea
 
 **Deutsch**
 - Mit „Selbst sprechen (Test)“ rufst du auch die Leitstelle selbst, bevor du die Meldung durchgibst.
+- Die Leitstelle ist nicht mehr so streng: Sie sagt, was sie verstanden hat, fragt höchstens einmal nach, und den Rest nimmt sie vom Zettel.
 - Beim Formular steht, dass es dein Zettel für den Funk ist.
 - Kann die Spracherkennung nicht geladen werden, sagt das Spiel, dass Neuladen hilft.
 
 **English**
 - With “Speak yourself (test)” you also call dispatch yourself before you pass on the message.
+- Dispatch is no longer so strict: it says what it has understood, asks one question at most, and takes the rest from your sheet.
 - The form now says that it is your sheet for the radio call.
 - If the speech recognition cannot be loaded, the game says that reloading helps.
 
