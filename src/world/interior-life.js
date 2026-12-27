@@ -11,7 +11,7 @@ const PEOPLE = [
   ['warm2', 'crowd', 'warm', 5.8, -0.78, P, SEAT, 'idle', { model: 'woman1' }], ['eat3', 'crowd', 'canteen', -9.0, -0.86, P, SEAT, 'idle', { model: 'woman2' }], ['wait', 'crowd', 'corridor', -5.9, -7.95, 0, SEAT, 'idle', { model: 'man2' }],
 ];
 // Name in a dialog -> who that is
-const SPEAKS = [['Moser', 'moser'], ['Wallner', 'moser'], ['Kern', 'moser'], // 'moser' is whoever waits today
+const SPEAKS = [['Moser', 'moser'], ['Wallner', 'moser'], ['Kern', 'moser'], ['Berger', 'moser'], // 'moser' is whoever waits today
   ['Jakob', 'jakob'], ['Mitzi', 'mitzi'], ['Reiter', 'warm1']];
 const COUNT = { low: 7, medium: 11, high: 14 }, MOSER_SEAT = [2.35, -0.76];
 const INSIDE_STATES = ['climb', 'place', 'return', 'send2', 'dispatch'];

@@ -10,14 +10,14 @@ import { fileURLToPath } from 'node:url';
 import { SEASONS } from '../src/core/climate.js';
 import { SLOTS, pool } from '../src/story/draw.js';
 
-export const TURNS = 3; // evenings in a night, so that each of the three cases of a slot gets its turn
+export const TURNS = 3; // evenings in a night, so that over some nights every case of a slot gets its turn
 /** A pull request gets the evening that every new player gets, with an even number in German, with an odd one in English. */
 export const forPull = (number) => ({ lang: number % 2 ? 'en' : 'de', device: 'phone', season: 'winter', operator: 'free', cases: ['insulin', 'blankets', 'lift'], vary: 0 });
 /** The date alone decides. day: 'YYYY-MM-DD', turn: 1 to TURNS */
 export function forNight(day, turn) {
   const d = Date.parse(`${day}T00:00:00Z`) / 864e5, n = turn - 1, seasons = Object.keys(SEASONS), season = seasons[(d + n) % seasons.length];
   if (!Number.isInteger(d) || !(turn >= 1 && turn <= TURNS)) throw new Error(`no such evening: ${day}, turn ${turn}`);
-  const shift = [0, d, Math.floor(d / 3)], cases = SLOTS.map((slot, i) => { const all = pool(slot, season); return all[(n + shift[i]) % all.length]; });
+  const shift = [Math.floor(d / 5), d, Math.floor(d / 7)], cases = SLOTS.map((slot, i) => { const all = pool(slot, season); return all[(n + shift[i]) % all.length]; });
   return { lang: (n + Math.floor(d / 2)) % 2 ? 'en' : 'de', device: (d + n) % 3 ? 'phone' : 'pc', season, operator: (n + Math.floor(d / 4)) % 2 ? 'ham' : 'free', cases, vary: (n + Math.floor(d / 3)) % 2 };
 }
 

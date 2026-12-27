@@ -233,7 +233,7 @@ Way, collision and panels
 - `look-ground.js`: `setLand()` tells the shader where the wood is; there the ground is litter, needles and moss instead of grass.
 
 ## Speaking oneself (a test)
-Off by default, "Selbst sprechen (Test)" in the settings, in English "Speak yourself (test)". The player says the first message of a case in his own words; works for all nine cases and every way to send that uses the voice. Mesh stays written. The recogniser is Vosk (WebAssembly) and runs on the player's device.
+Off by default, "Selbst sprechen (Test)" in the settings, in English "Speak yourself (test)". The player says the first message of a case in his own words; works for all twelve cases and every way to send that uses the voice. Mesh stays written. The recogniser is Vosk (WebAssembly) and runs on the player's device.
 
 | File in `src/speech/` | What it does |
 |---|---|

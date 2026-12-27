@@ -196,7 +196,7 @@
 .cq-ui .modes button { padding: 6px 2px; line-height: 1.2; }
 .cq-ui .modes small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
 .cq-ui [aria-pressed='true'], .cq-ui [aria-checked='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.cq-ui .messages { display: grid; gap: 6px; position: sticky; bottom: -2px; background: var(--panel); } /* whatever has to scroll, the message stays above the talk key */
+.cq-ui .messages { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; position: sticky; bottom: -2px; background: var(--panel); } /* whatever has to scroll, the message stays above the talk key */
 .cq-ui .messages button { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; line-height: 1.25; padding: 8px 12px; }
 .cq-ui .messages button:disabled { opacity: 1; }
 .cq-ui .messages em { font-style: normal; font-size: 14px; color: var(--accent); }

@@ -6,7 +6,7 @@ import { HANDHELD, OPERATORS } from '../radio/operators.js';
 // What somebody has already seen of the game, over all rounds. Stays in this browser, no account. The end page makes a short list of the rest.
 const KINDS = { seasons: Object.keys(SEASONS), operators: ['free', 'ham'], contacts: Object.keys(CONTACTS), incidents: Object.keys(INCIDENTS), radios: Object.keys(HANDHELD), missions: Object.keys(REQUESTS) };
 const NAMES = { branch: 'ein Ast am Weg', outage: 'das Aggregat fällt aus', blizzard: 'Schneesturm', hail: 'Hagel', cloudburst: 'Wolkenbruch', gale: 'Sturmböen', fogbank: 'eine Nebelbank' };
-const NUMBER = ['', 'einer', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht'];
+const NUMBER = ['', 'einer', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
 const RADIO = { qo100: 'Satellit', cw: 'Morsen', sstv: 'Bilder über Funk', ssb: 'Kurzwelle' };
 const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} und ${a.at(-1)}`);
 

@@ -11,13 +11,13 @@ const RISE = 13; // seconds of the flight up, the end page comes before it is ov
 // Yard, in metres of the site. The road runs from the lower right to the upper left.
 const COME = [[17.9, 52.2], [13.9, 48.9], [5.3, 41.2], [-0.6, 33.6]], STOP = [-4.2, 27], ROAD = [[-11.5, 25.9], [-20, 18.3], [-28.5, 10.7], [-36.9, 2.9], [-45.4, -4.7], [-53.9, -12.7], [-62.6, -20.7], [-71, -28.7], [-77.5, -35.7], [-90.1, -22.6], [-104.6, -7.4]];
 // Sonnwendhof, a block of flats 160 m away, in metres of the world
-const SONN = { cam: [-1454.4, 51.6], look: [-1446.6, 56.4], truck: [-1441.2, 51.7], heading: -1.39, folk: [[-1449.6, 57.6, 'woman1', 0], [-1448.5, 57.0, 'man2', 3], [-1450.6, 57.0, 'man1', 0]], petek: [-1446.7, 57.6], fire: [-1445.6, 55.6] };
+const SONN = { cam: [-1454.4, 51.6], look: [-1446.6, 56.4], truck: [-1441.2, 51.7], heading: -1.39, folk: [[-1449.6, 57.6, 'woman1', 0], [-1448.5, 57.0, 'man2', 3], [-1450.6, 57.0, 'man1', 0]], neighbours: [[-1449.6, 57.6, 'woman2', 4], [-1448.5, 57.0, 'man2', 0], [-1450.6, 57.0, 'man1', 0]], petek: [-1446.7, 57.6], fire: [-1445.6, 55.6] };
 
 // The Kogelhof (world/farm.js), in metres of the farm: fire engine, farmer, his wife, fire fighter
 const HOF = { cam: [-1.6, 15.6], look: [-.7, 0], truck: [-9.6, 5.4], to: [0, 4.0], farmer: [1.5, 4.0], wife: [-1.3, 2.6], fire: [.35, 4.7], crew: [[7.35, 1.35], [-3.6, 3.4]] };
 
 // Who is seen in which picture of TELL. On phones hardly anybody of them has been in the yard before.
-const FACES = { car: ['man3', 'woman2'], nurse: ['woman2'], boxes: ['woman1', 'man2', 'man3'], guests: ['man1', 'man2', 'man4', 'woman1', 'woman2'], farm: ['man3', 'woman2'], fire: ['man1', 'man2', 'man3', 'woman1'] };
+const FACES = { car: ['man3', 'woman2'], nurse: ['woman2'], boxes: ['woman1', 'man2', 'man3'], guests: ['man1', 'man2', 'man4', 'woman1', 'woman2'], farm: ['man3', 'woman2'], interpreter: ['woman1', 'man4', 'woman2'], cellar: ['man1', 'man2', 'woman1', 'woman2'], fire: ['man1', 'man2', 'man3', 'woman1'] };
 
 export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, music, voice, ui, compile = () => {} }) {
   const { scene, camera, bus } = ctx, { people, cars, life, stage } = scenery, W = site.world, ground = (x, z) => terrain.heightAt(x, z);
@@ -94,6 +94,11 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
       act('c1', { role: 'patrol', load: 'cool', model: 'man3', look: { face: 0 } }, w([-8.4, 7.4]), w([-3, 8]), { action: 'carry', to: w([-3.2, 8.9]) }); act('c2', { role: 'patrol', load: 'cool', model: 'man2', look: { face: 0 } }, w([-9.6, 6.9]), w([-3, 8]), { action: 'carry', to: w([-4.4, 8.2]) });
       await say(line, 0); if (!on()) return; await pause(0.1);
     },
+    async interpreter(on, line) { // the teacher has come, and the parents from Poland can tell their story at last
+      near(); cut('blankets'); jakob(); act('g0', { role: 'patrol', model: 'woman1', look: { face: 4 } }, w([-7.35, 11.0]), w([-8.0, 9.4]), { action: 'talk' });
+      act('g1', { role: 'patrol', model: 'man4', look: { face: 1 } }, w([-7.9, 9.3]), w([-7.2, 10.8]), { action: 'talk' }); act('g2', { role: 'patrol', model: 'woman2', look: { face: 3 } }, w([-6.2, 9.0]), w([-7.2, 10.8]), { pose: 'cup' });
+      await say(line, 0); if (!on()) return; await pause(0.1);
+    },
     async guests(on, line) { // the fire brigade has brought the people from the bus to the Leuchtturm
       ui.cinema.caption(); near(); drop('jakob'); cut('guests'); const p = W(...STOP), q = W(...ROAD[0]); cars?.spawn({ id: 'end:fire', kind: 'fire', ...p, heading: Math.atan2(q.x - p.x, q.z - p.z) }); cars?.lights('end:fire', true);
       [['woman2', 0, [0.1, 13.6], [-0.7, 8.4]], ['man2', 3, [0.7, 15.2], [0.9, 9.6]], ['woman1', 2, [-0.3, 16.6], [-0.5, 10.6]], ['man4', 1, [0.6, 18.2], [0.5, 12.2]], ['man1', 0, [-0.4, 19.8], [-0.2, 13.8]]].forEach(([model, face, a, b], i) => act(`g${i}`, { role: 'patrol', model, look: { face } }, w(a), w(b), { to: w(b) }));
@@ -107,13 +112,15 @@ export function createClosing(ctx, { site, city, terrain, sky, scenery, audio, m
       act('petek', { role: 'patrol', model: 'man3', look: { face: 4 } }, f, h, { action: 'talk' }); act('wife', { role: 'patrol', model: 'woman2', look: { face: 0 } }, farmAt(HOF.wife), farmAt(HOF.cam), { pose: 'greet' }); act('fire', { role: 'firefighter' }, h, f, {}); gear(); crew([farmAt(HOF.crew[0]), farmAt([6.6, 2.9]), {}], [farmAt(HOF.crew[1]), farmAt(HOF.wife), {}]);
       await pause(0.2); if (!on()) return; audio.squelch(); await say(line, 0); if (!on()) return; await pause(0.1);
     },
-    async fire(on, line) { // the people the fire brigade has brought out
+    /** The people the fire brigade has brought out of the lift, or (cellar) those who may use their cellar again: Frau Fink and her neighbours. */
+    async fire(on, line, cellar = false) {
       ui.cinema.caption(); drop('jakob', 'c1', 'c2'); stage.at = { x: SONN.look[0], z: SONN.look[1] }; hum.generator = 0; hum.wind = 0.35; farm.hide(); cut('lift');
       const cam = [SONN.cam[0] + 1.5, SONN.cam[1]]; cars?.spawn({ id: 'end:fire', kind: 'fire', x: SONN.truck[0], z: SONN.truck[1], heading: SONN.heading }); cars?.lights('end:fire', true); cars?.headlights('end:fire', false); // they would blind the camera
-      SONN.folk.forEach(([x, z, model, face], i) => act(`lift${i}`, { role: 'patrol', model, look: { face } }, [x, z], i === 1 ? cam : [SONN.petek[0], SONN.petek[1] - 1], { pose: i === 1 ? 'greet' : null, action: i === 0 ? 'talk' : 'idle' }));
-      act('petek', { role: 'patrol', model: 'man3', look: { face: 4 } }, SONN.petek, [-1449.6, 57], { pose: 'cup' }); act('fire', { role: 'firefighter' }, SONN.fire, [-1449, 57.4], {}); gear(); crew([[-1444.4, 54.2], SONN.fire, {}], [[-1447.9, 55.4], [-1449, 57.4], {}]);
+      (cellar ? SONN.neighbours : SONN.folk).forEach(([x, z, model, face], i) => act(`lift${i}`, { role: 'patrol', model, look: { face } }, [x, z], i === 1 ? cam : [SONN.petek[0], SONN.petek[1] - 1], { pose: i === 1 ? 'greet' : null, action: i === 0 ? 'talk' : 'idle' }));
+      act('petek', { role: 'patrol', ...(cellar ? { model: 'woman1', look: { face: 4 } } : { model: 'man3', look: { face: 4 } }) }, SONN.petek, [-1449.6, 57], { pose: 'cup' }); act('fire', { role: 'firefighter' }, SONN.fire, [-1449, 57.4], {}); gear(); crew([[-1444.4, 54.2], SONN.fire, {}], [[-1447.9, 55.4], [-1449, 57.4], {}]);
       await pause(0.2); if (!on()) return; audio.squelch(); await say(line, 0); if (!on()) return; await pause(0.1); if (!on()) return;
     },
+    cellar: (on, line) => TELL.fire(on, line, true),
   };
   async function play(mine, time, cases, power) {
     const on = () => mine === run, folk = (id, on_) => people?.setAction(id, on_ ? 'talk' : 'idle');

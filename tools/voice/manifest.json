@@ -1031,6 +1031,223 @@
   },
   "heard": "Sagen Sie Herrn Lackner bitte, zuerst den Notstromumschalter umlegen, dann erst anstecken. Hat er keinen, wartet er auf den Elektriker."
  },
+ "birth-0": {
+  "text": "Grüß Gott. Sind Sie vom Funk? Meine Tochter kriegt ihr Kind, und zwar heute noch!",
+  "spoken": "Grüß Gott. Sind Sie vom Funk? Meine Tochter kriegt ihr Kind, und zwar heute noch!",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 101,
+  "low": 0.93,
+  "timbre": {
+   "woman": -0.73,
+   "same": 0.8
+  },
+  "heard": "Grüß Gott, sind Sie vom Funk? Meine Tochter kriegt ihr Kind, und zwar heute noch."
+ },
+ "birth-1": {
+  "text": "Ein Auto haben wir nicht, und das Telefon geht ja nicht.",
+  "spoken": "Ein Auto haben wir nicht, und das Telefon geht ja nicht.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 95,
+  "low": 0.97,
+  "timbre": {
+   "woman": -0.72,
+   "same": 0.77
+  },
+  "heard": "Ein Auto haben wir nicht und das Telefon geht ja nicht."
+ },
+ "birthMore-0": {
+  "text": "Hab ich was vergessen? Fragen Sie ruhig, ich bin ein bissl aufgeregt.",
+  "spoken": "Hab ich was vergessen? Fragen Sie ruhig, ich bin ein bissl aufgeregt.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 4,
+  "pitch": 124,
+  "low": 0.632,
+  "timbre": {
+   "woman": -0.64,
+   "same": 0.76
+  },
+  "heard": "Hab ich was vergessen? Fragen Sie ruhig, ich bin ein bissl aufgeregt."
+ },
+ "chatBirth-0": {
+  "text": "Ich geh da nur ein bissl auf und ab. Man wird ja nicht jeden Tag Opa.",
+  "spoken": "Ich geh da nur ein bissl auf und ab. Man wird ja nicht jeden Tag Opa.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 104,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.55,
+   "same": 0.77
+  },
+  "heard": "Ich gehe da nur ein bissl auf und ab. Man wird ja nicht jeden Tag Opa."
+ },
+ "chatBirthSoon-0": {
+  "text": "Sie kommen? Na servus, jetzt wird es ernst!",
+  "spoken": "Sie kommen? Na servus, jetzt wird es ernst!",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.904,
+  "timbre": {
+   "woman": -0.68,
+   "same": 0.66
+  },
+  "heard": "Sie kommen? Na servus, jetzt wird es ernst."
+ },
+ "dispatchBirth-0": {
+  "text": "Funkbrücke 7, wir haben entschieden: Ein Rettungswagen fährt in die Lindengasse und bringt Frau Berger und ihren Mann ins Krankenhaus.",
+  "spoken": "Funkbrücke sieben, wir haben entschieden: Ein Rettungswagen fährt in die Lindengasse und bringt Frau Berger und ihren Mann ins Krankenhaus.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 101,
+  "low": 0.959,
+  "timbre": {
+   "woman": -1.17
+  },
+  "heard": "Funkbrücke 7. Wir haben entschieden. Ein Rettungswagen fährt in die Lindengasse und bringt Frau Berger und ihren Mann ins Krankenhaus."
+ },
+ "dispatchBirth-1": {
+  "text": "Auf dem Weg holt er Herrn Berger beim Leuchtturm ab. Bitte sagen Sie es ihm. Im Krankenhaus richten sie schon alles her.",
+  "spoken": "Auf dem Weg holt er Herrn Berger beim Leuchtturm ab. Bitte sagen Sie es ihm. Im Krankenhaus richten sie schon alles her.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 97,
+  "low": 0.892,
+  "timbre": {
+   "woman": -1.22
+  },
+  "heard": "Auf dem Weg holt er Herrn Berger beim Leuchtturm ab. Bitte sagen Sie es ihm. Im Krankenhaus richten Sie schon alles her."
+ },
+ "interpreter-1": {
+  "text": "Eine Familie aus Polen sitzt bei mir, ihr Auto ist liegen geblieben. Sie erzählen und erzählen, und ich versteh kein Wort.",
+  "spoken": "Eine Familie aus Polen sitzt bei mir, ihr Auto ist liegen geblieben. Sie erzählen und erzählen, und ich versteh kein Wort.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 118,
+  "low": 0.828,
+  "timbre": {
+   "woman": -0.78
+  },
+  "heard": "Eine Familie aus Polen sitzt bei mir, ihr Auto ist liegen geblieben. Sie erzählen und erzählen und ich verstehe kein Wort."
+ },
+ "interpreter-2": {
+  "text": "Für Slowenisch, Italienisch und Englisch haben wir wen. Kennt ihr jemanden, der Polnisch kann?",
+  "spoken": "Für Slowenisch, Italienisch und Englisch haben wir wen. Kennt ihr jemanden, der Polnisch kann?",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.805,
+  "timbre": {
+   "woman": -0.69
+  },
+  "heard": "Für Slowenisch, Italienisch und Englisch haben wir Wen. Kennt ihr jemanden, der Polnisch kann?"
+ },
+ "dispatchInterpreter-0": {
+  "text": "Wir haben eine Lehrerin gefunden, die Polnisch spricht. Ein Wagen bringt sie zum Leuchtturm Mitte.",
+  "spoken": "Wir haben eine Lehrerin gefunden, die Polnisch spricht. Ein Wagen bringt sie zum Leuchtturm Mitte.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.958,
+  "timbre": {
+   "woman": -1.0
+  },
+  "heard": "Wir haben eine Lehrerin gefunden, die Polnisch spricht. Ein Wagen bringt sie zum Leuchtturm Mitte."
+ },
+ "cellar-0": {
+  "text": "Hallo, ist da wer? Das Funkgerät gehört eigentlich meinen Kindern.",
+  "spoken": "Hallo, ist da wer? Das Funkgerät gehört eigentlich meinen Kindern.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 281,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.73,
+   "same": 0.72
+  },
+  "heard": "Hallo? Ist da wer? Das Funkgerät gehört eigentlich meinen Kindern."
+ },
+ "cellarMore-0": {
+  "text": "Da sind Sie wieder, Gott sei Dank! Fink heiß ich, ich wohn im Sonnwendhof.",
+  "spoken": "Da sind Sie wieder, Gott sei Dank! Fink heiß ich, ich wohn im Sonnwend-Hof.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.51,
+   "same": 0.81
+  },
+  "heard": "Da sind sie wieder. Gott sei Dank. Fink heiß ich. Ich wohne im Sonnenwendhof."
+ },
+ "cellarMore-1": {
+  "text": "Nach dem vielen Regen drückt es das Wasser in den Keller. Eine Pumpe haben wir, aber die braucht Strom.",
+  "spoken": "Nach dem vielen Regen drückt es das Wasser in den Keller. Eine Pumpe haben wir, aber die braucht Strom.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 239,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.86,
+   "same": 0.76
+  },
+  "heard": "Nach dem vielen Regen drückt es das Wasser in den Keller. Eine Pumpe haben wir, aber die braucht Strom."
+ },
+ "cellarMore-2": {
+  "text": "Drei Stufen stehen schon unter Wasser, und es steigt weiter. Bitte schicken Sie bald wen!",
+  "spoken": "Drei Stufen stehen schon unter Wasser, und es steigt weiter. Bitte schicken Sie bald wen!",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 232,
+  "low": 0.014,
+  "timbre": {
+   "woman": 0.83,
+   "same": 0.79
+  },
+  "heard": "Drei Stufen stehen schon unter Wasser und es steigt weiter. Bitte schicken Sie bald wen!"
+ },
+ "dispatchCellar-0": {
+  "text": "Die Feuerwehr fährt mit einer Pumpe zum Sonnwendhof und holt das Wasser aus dem Keller.",
+  "spoken": "Die Feuerwehr fährt mit einer Pumpe zum Sonnwend-Hof und holt das Wasser aus dem Keller.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 99,
+  "low": 0.894,
+  "timbre": {
+   "woman": -0.94
+  },
+  "heard": "Die Feuerwehr fährt mit einer Pumpe zum Sonnenwendhof und holt das Wasser aus dem Keller."
+ },
+ "dispatchCellar-1": {
+  "text": "Sagen Sie Frau Fink bitte: Niemand geht hinunter, auch nicht kurz. Wasser und Strom, das ist gefährlich.",
+  "spoken": "Sagen Sie Frau Fink bitte: Niemand geht hinunter, auch nicht kurz. Wasser und Strom, das ist gefährlich.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 86,
+  "low": 0.932,
+  "timbre": {
+   "woman": -1.07
+  },
+  "heard": "Sagen Sie Frau Fink bitte, niemand geht hinunter, auch nicht kurz. Wasser und Strom, das ist gefährlich."
+ },
  "pick-0": {
   "text": "Jetzt hast du zwei Meldungen, und auf dem Kanal ist viel los. Eine geht gleich hinaus, die andere muss ein paar Minuten warten.",
   "spoken": "Jetzt hast du zwei Meldungen, und auf dem Kanal ist viel los. Eine geht gleich hinaus, die andere muss ein paar Minuten warten.",
@@ -1319,6 +1536,61 @@
    "same": 0.8
   },
   "heard": "Funkbrücke 7, noch was Schönes. Am Kogelhof läuft die Melkmaschine. Morgen in der Früh schickt er uns Milch herunter."
+ },
+ "arriveBirth-0": {
+  "text": "Da sind sie ja! In die Lindengasse, bitte, ich zeig Ihnen den Weg!",
+  "spoken": "Da sind sie ja! In die Lindengasse, bitte, ich zeig Ihnen den Weg!",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 92,
+  "low": 0.966,
+  "timbre": {
+   "woman": -0.7,
+   "same": 0.76
+  },
+  "heard": "Da sind sie ja. In die Lindengasse, bitte. Ich zeig ihnen den Weg."
+ },
+ "arriveBirth-1": {
+  "text": "Danke Ihnen. Das erzähl ich dem Kind einmal: Den Wagen haben wir über Funk geholt.",
+  "spoken": "Danke Ihnen. Das erzähl ich dem Kind einmal: Den Wagen haben wir über Funk geholt.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 98,
+  "low": 0.952,
+  "timbre": {
+   "woman": -0.71,
+   "same": 0.71
+  },
+  "heard": "Danke Ihnen. Das erzähle ich dem Kind einmal. Den Wagen haben wir über Funk geholt."
+ },
+ "arriveInterpreter-0": {
+  "text": "Jetzt verstehen wir uns! Sie wollten die ganze Zeit nur der Oma daheim sagen, dass es ihnen gut geht. Das schreiben wir uns gleich auf.",
+  "spoken": "Jetzt verstehen wir uns! Sie wollten die ganze Zeit nur der Oma daheim sagen, dass es ihnen gut geht. Das schreiben wir uns gleich auf.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 125,
+  "low": 0.664,
+  "timbre": {
+   "woman": -0.84
+  },
+  "heard": "Jetzt verstehen wir uns. Sie wollten die ganze Zeit nur der Oma daheim sagen, dass es ihnen gut geht. Das schreiben wir uns gleich auf."
+ },
+ "arriveCellar-0": {
+  "text": "Funkbrücke 7, noch was Schönes: Der Keller im Sonnwendhof ist leer gepumpt. Und die Frau Fink teilt Marmeladebrote aus.",
+  "spoken": "Funkbrücke sieben, noch was Schönes: Der Keller im Sonnwend-Hof ist leer gepumpt. Und die Frau Fink teilt Marmeladebrote aus.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 225,
+  "low": 0.009,
+  "timbre": {
+   "woman": 0.87,
+   "same": 0.73
+  },
+  "heard": "Funkbrücke 7 noch was Schönes. Der Keller im Sonnenwendhof ist leer gepumpt und die Frau Fink teilt Marmeladebrote aus."
  },
  "intro-yes": {
   "text": "Ja! Da ist wer! Ich hab schon geglaubt, mich hört keiner.",
@@ -2611,6 +2883,311 @@
   },
   "heard": "Jetzt stehe ich am Misthaufen. Hören Sie mich jetzt?"
  },
+ "birth-who-0": {
+  "text": "Für meine Tochter. Lena Berger, neunundzwanzig ist sie.",
+  "spoken": "Für meine Tochter. Lena Berger, neunundzwanzig ist sie.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 101,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.8,
+   "same": 0.81
+  },
+  "heard": "Für meine Tochter. Lena Berger, 29 ist sie."
+ },
+ "birth-what-0": {
+  "text": "Wen, der sie ins Krankenhaus bringt. Es ist so weit, sagt sie.",
+  "spoken": "Wen, der sie ins Krankenhaus bringt. Es ist so weit, sagt sie.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.883,
+  "timbre": {
+   "woman": -0.7,
+   "same": 0.8
+  },
+  "heard": "Wen, der sie ins Krankenhaus bringt. Es ist so weit, sagt sie."
+ },
+ "birth-count-0": {
+  "text": "Zwei. Die Lena und ihr Mann, der lässt sie jetzt nicht allein.",
+  "spoken": "Zwei. Die Lena und ihr Mann, der lässt sie jetzt nicht allein.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 99,
+  "low": 0.926,
+  "timbre": {
+   "woman": -0.74,
+   "same": 0.73
+  },
+  "heard": "2. Die Lena und ihr Mann, der lässt sie jetzt nicht allein."
+ },
+ "birth-where-0": {
+  "text": "Daheim. Lindengasse 15, das gelbe Haus.",
+  "spoken": "Daheim. Lindengasse 15, das gelbe Haus.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 97,
+  "low": 0.901,
+  "timbre": {
+   "woman": -0.75,
+   "same": 0.75
+  },
+  "heard": "Daheim Lindengasse 15, das Gelbe Haus."
+ },
+ "birth-urgency-0": {
+  "text": "So bald es geht. Ich soll nicht trödeln, hat sie gesagt.",
+  "spoken": "So bald es geht. Ich soll nicht trödeln, hat sie gesagt.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 11,
+  "pitch": 99,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.64,
+   "same": 0.77
+  },
+  "heard": "»Sobald es geht. Ich soll nicht trödeln«, hat sie gesagt."
+ },
+ "meet-birth": {
+  "text": "Da wartet ein Herr Berger, der ist ganz aufgeregt. Red bitte mit ihm.",
+  "spoken": "Da wartet ein Herr Berger, der ist ganz aufgeregt. Red bitte mit ihm.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 190,
+  "low": 0.017,
+  "timbre": {
+   "woman": 0.64,
+   "same": 0.68
+  },
+  "heard": "Da wartet ein Herr Berger, der ist ganz aufgeregt. Red bitte mit ihm."
+ },
+ "news-birth": {
+  "text": "Eine Nachbarin von der Lena ist grad da gewesen. Es geht ihr gut. Die Tasche ist gepackt, und sie wartet schon bei der Tür.",
+  "spoken": "Eine Nachbarin von der Lena ist grad da gewesen. Es geht ihr gut. Die Tasche ist gepackt, und sie wartet schon bei der Tür.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 188,
+  "low": 0.009,
+  "timbre": {
+   "woman": 0.82,
+   "same": 0.68
+  },
+  "heard": "Eine Nachbarin von der Lena ist gerade da gewesen. Es geht ihr gut. Die Tasche ist gepackt und sie wartet schon bei der Tür."
+ },
+ "hail-birth-talk": {
+  "text": "Ich hör dich gut! Der Herr Berger wartet vor dem Leuchtturm. Frag ihn in Ruhe, auch wenn er selber keine hat.",
+  "spoken": "Ich hör dich gut! Der Herr Berger wartet vor dem Leuchtturm. Frag ihn in Ruhe, auch wenn er selber keine hat.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 211,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.01,
+   "same": 0.68
+  },
+  "heard": "Ich höre dich gut. Der Herr Berger wartet vor dem Leuchtturm. Frag ihn in Ruhe, auch wenn er selber keine hat."
+ },
+ "hail-birth-tell": {
+  "text": "Der Wagen ist unterwegs. Sag es gleich dem Herrn Berger, der kann schon nimmer stillstehen.",
+  "spoken": "Der Wagen ist unterwegs. Sag es gleich dem Herrn Berger, der kann schon nimmer stillstehen.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 198,
+  "low": 0.011,
+  "timbre": {
+   "woman": 0.57,
+   "same": 0.69
+  },
+  "heard": "Der Wagen ist unterwegs. Sag es gleich dem Herrn Berger, der kann schon nimmer stillstehen."
+ },
+ "interpreter-count-0": {
+  "text": "Moment. Fünf sind es, die Eltern und drei Kinder.",
+  "spoken": "Moment. Fünf sind es, die Eltern und drei Kinder.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 14,
+  "pitch": 125,
+  "low": 0.632,
+  "timbre": {
+   "woman": -0.69
+  },
+  "heard": "Moment. Fünf sind es, die Eltern und drei Kinder."
+ },
+ "interpreter-how-0": {
+  "text": "Krank schaut keiner aus. Der Papa zeigt immer auf mein Funkgerät und lacht.",
+  "spoken": "Krank schaut keiner aus. Der Papa zeigt immer auf mein Funkgerät und lacht.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 120,
+  "low": 0.702,
+  "timbre": {
+   "woman": -0.68
+  },
+  "heard": "Krank schaut keiner aus. Der Papa zeigt immer auf mein Funkgerät und lacht."
+ },
+ "wait-interpreter": {
+  "text": "Passt. Sie haben grad eine Suppe gekriegt, das versteht man in jeder Sprache.",
+  "spoken": "Passt. Sie haben grad eine Suppe gekriegt, das versteht man in jeder Sprache.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.879,
+  "timbre": {
+   "woman": -0.66
+  },
+  "heard": "Passt. Sie haben gerade eine Suppe gekriegt, das versteht man in jeder Sprache."
+ },
+ "cellar-count-0": {
+  "text": "Zwölf, und alle sind heroben. Im Keller ist keiner mehr.",
+  "spoken": "Zwölf, und alle sind heroben. Im Keller ist keiner mehr.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 195,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.4,
+   "same": 0.77
+  },
+  "heard": "Zwölf und alle sind heroben. Im Keller ist keiner mehr."
+ },
+ "cellar-how-0": {
+  "text": "Fahrräder, und meine ganze Marmelade. Die hab ich zum Glück noch herausgeholt.",
+  "spoken": "Fahrräder, und meine ganze Marmelade. Die hab ich zum Glück noch herausgeholt.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 258,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.93,
+   "same": 0.82
+  },
+  "heard": "Fahrräder und meine ganze Marmelade. Die habe ich zum Glück noch herausgeholt."
+ },
+ "wait-cellar": {
+  "text": "Ist gut. Wir passen derweil auf, dass keiner hinuntergeht. Auch nicht wegen der Fahrräder.",
+  "spoken": "Ist gut. Wir passen derweil auf, dass keiner hinuntergeht. Auch nicht wegen der Fahrräder.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 216,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.87,
+   "same": 0.78
+  },
+  "heard": "Ist gut. Wir passen derweil auf, dass keiner hinuntergeht. Auch nicht wegen der Fahrräder."
+ },
+ "call-cellar-0": {
+  "text": "Hallo? Hört mich jemand? Bei uns rinnt das Wasser herein!",
+  "spoken": "Hallo? Hört mich jemand? Bei uns rinnt das Wasser herein!",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 250,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.87,
+   "same": 0.75
+  },
+  "heard": "Hallo? Hört mich jemand? Bei uns rinnt das Wasser herein."
+ },
+ "call-cellar-1": {
+  "text": "Es steigt immer weiter! Ist da wer?",
+  "spoken": "Es steigt immer weiter! Ist da wer?",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 308,
+  "low": 0.014,
+  "timbre": {
+   "woman": 0.57,
+   "same": 0.69
+  },
+  "heard": "Es steigt immer weiter. Ist da wer?"
+ },
+ "call-cellar-2": {
+  "text": "Das Wasser kommt herein! Bei uns im Haus, da ist der",
+  "spoken": "Das Wasser kommt herein! Bei uns im Haus, da ist der",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 225,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.72,
+   "same": 0.76
+  },
+  "heard": "Das Wasser kommt herein. Bei uns im Haus, da ist der"
+ },
+ "call-cellar-3": {
+  "text": "Sind Sie noch da? Ich steh grad bei der Kellertür.",
+  "spoken": "Sind Sie noch da? Ich steh grad bei der Kellertür.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 302,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.79,
+   "same": 0.72
+  },
+  "heard": "Sind Sie noch da? Ich stehe gerade bei der Kellertür."
+ },
+ "call-cellar-4": {
+  "text": "Hallo? Da herunten hör ich fast nichts.",
+  "spoken": "Hallo? Da herunten hör ich fast nichts.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.83,
+   "same": 0.69
+  },
+  "heard": "Hallo? Da herunten höre ich fast nichts."
+ },
+ "call-cellar-5": {
+  "text": "Wart, ich geh die Stiege hinauf.",
+  "spoken": "Wart, ich geh die Stiege hinauf.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 242,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.71,
+   "same": 0.75
+  },
+  "heard": "Wart, ich gehe die Stiege hinauf."
+ },
+ "call-cellar-6": {
+  "text": "So, jetzt bin ich im ersten Stock. Hören Sie mich jetzt?",
+  "spoken": "So, jetzt bin ich im ersten Stock. Hören Sie mich jetzt?",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 296,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.82,
+   "same": 0.71
+  },
+  "heard": "So, jetzt bin ich im ersten Stock. Hören Sie mich jetzt?"
+ },
  "pick-urgent": {
   "text": "Genau. Wer nicht warten kann, kommt zuerst dran. So macht es die Leitstelle auch.",
   "spoken": "Genau. Wer nicht warten kann, kommt zuerst dran. So macht es die Leitstelle auch.",
@@ -3893,6 +4470,47 @@
    "same": 0.8
   },
   "heard": "Der untere Kogelhof. Es gibt nämlich zwei und jeder verwechselt uns."
+ },
+ "birth-where-0-v1": {
+  "text": "Daheim. Lindengasse 5, das gelbe Haus.",
+  "spoken": "Daheim. Lindengasse 5, das gelbe Haus.",
+  "voice": "wallner",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 101,
+  "low": 0.793,
+  "timbre": {
+   "woman": -0.69,
+   "same": 0.79
+  },
+  "heard": "Daheim, Lindengasse 5, das Gelbe Haus."
+ },
+ "interpreter-count-0-v1": {
+  "text": "Moment. Vier sind es, die Eltern und zwei Kinder.",
+  "spoken": "Moment. Vier sind es, die Eltern und zwei Kinder.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 14,
+  "pitch": 119,
+  "low": 0.638,
+  "timbre": {
+   "woman": -0.53
+  },
+  "heard": "Moment. Vier sind es, die Eltern und zwei Kinder."
+ },
+ "cellar-count-0-v1": {
+  "text": "Achtzehn, und alle sind heroben. Im Keller ist keiner mehr.",
+  "spoken": "Achtzehn, und alle sind heroben. Im Keller ist keiner mehr.",
+  "voice": "sommer",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 258,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.8,
+   "same": 0.75
+  },
+  "heard": "18 und alle sind heroben. Im Keller ist keiner mehr."
  },
  "jakob-request-0-other": {
   "text": "Du bist vom Funk? Gut. Draußen vor der Tür wartet schon wer auf dich.",

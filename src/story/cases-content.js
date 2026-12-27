@@ -5,6 +5,9 @@
 //   missing: the police search at once, nobody has to wait (oesterreich.gv.at, vermisst)
 //   carehome: the generator runs as long as there is fuel (wko.at, Blackout FAQ). medicine: 2 to 8 degrees, the cold chain must hold (ABDA, Stromausfall)
 //   farm: cows have to be milked; a generator driven by the tractor is usual, first the farm is cut off from the grid (ktn.lko.at, Stromausfall am Hof)
+//   birth: the dispatch centre sends an ambulance, it brings mother and child to hospital (noe.gv.at, Notruf NÖ: Rasche Hilfe in jeder Lebenssituation). Important numbers are said as usual and then digit by digit (Funkordnung 2022, ooelfv.at; Lernbehelf Nachrichtendienst, noe122.at)
+//   interpreter: radio amateurs spell with the same words everywhere (ICAO alphabet, used worldwide in radio: austria-forum.org, Buchstabiertafel); it is asked in the Austrian exam (oe7.oevsv.at, Amateurfunk-Prüfungsfragen)
+//   cellar: nobody goes into a cellar that may flood, and water and electricity do not go together (land-oberoesterreich.gv.at, Checkliste Während des Hochwassers; zivilschutz.steiermark.at, Hochwasser); radio often does not reach underground garages (Funk-Lehrgang, lfv.steiermark.at)
 
 const GERTI = 'Gerti, Funkbrücke 1', JAKOB = 'Jakob, Leuchtturm Mitte', CENTRE = 'Leitstelle';
 const URGENCY = [{ id: 'normal', label: 'Normal, im Lauf der Nacht' }, { id: 'dringend', label: 'Dringend, so schnell wie möglich' }];
@@ -195,6 +198,99 @@ export const REQUESTS = {
       { id: 'cows', label: 'Wie viele Kühe haben Sie?', fact: '42 Kühe. Dafür reicht ein Aggregat', lines: ['Zweiundvierzig. Ein Aggregat reicht. Aber mit der Hand melk ich da bis übermorgen.'] },
     ],
   },
+  birth: {
+    title: 'Lena bekommt ihr Kind',
+    each: 'Leute',
+    priority: 2,
+    arrives: { how: 'person', person: 'moser', figure: { role: 'patrol', model: 'man1', look: { face: 5, coat: 0x5b4030, quilt: 0.5 } } },
+    dialogs: { ask: 'birth', again: 'birthMore', wait: 'chatBirth', soon: 'chatBirthSoon', sent: 'dispatchBirth' },
+    goal: { who: 'Herr Berger', talk: 'Sprich mit Herrn Berger', tell: 'Sag es Herrn Berger: Der Rettungswagen kommt', comes: 'Der Rettungswagen kommt', prompts: ['Mit Herrn Berger sprechen', 'Herrn Berger Bescheid geben'] },
+    meet: 'Da wartet ein Herr Berger, der ist ganz aufgeregt. Red bitte mit ihm.',
+    write: ['Ich schreib gleich die Meldung.', 'Danke. Ich schreib die Meldung.'],
+    news: 'Eine Nachbarin von der Lena ist grad da gewesen. Es geht ihr gut. Die Tasche ist gepackt, und sie wartet schon bei der Tür.',
+    slow: SLOW,
+    hail: { talk: 'Ich hör dich gut! Der Herr Berger wartet vor dem Leuchtturm. Frag ihn in Ruhe, auch wenn er selber keine hat.', tell: 'Der Wagen ist unterwegs. Sag es gleich dem Herrn Berger, der kann schon nimmer stillstehen.' },
+    yard: { way: 'Der Herr Berger geht die ganze Zeit auf und ab. Er wartet auf dich.', end: 'Schau, wie der Herr Berger strahlt.' },
+    vehicle: 'ambulance',
+    arrive: 'arriveBirth', result: 'Lena Berger ist rechtzeitig ins Krankenhaus gekommen.', helped: 1,
+    learned: 'Wichtige Zahlen sagt man am Funk zuerst ganz und dann Ziffer für Ziffer: fünfzehn, eins fünf.',
+    answer: { who: 'lena', what: 'krankenhaus', where: 'lindengasse', count: 2, urgency: 'dringend' },
+    options: {
+      who: [{ id: 'berger', label: 'Herr Berger', why: 'Herr Berger steht bei dir. Das Kind bekommt seine Tochter.' }, { id: 'familie', label: 'Familie Berger', why: 'Die Mannschaft muss wissen, wen sie abholt.' }, { id: 'lena', label: 'Lena Berger, 29' }],
+      what: [{ id: 'krankenhaus', label: 'Fahrt ins Krankenhaus' }, { id: 'heim', label: 'Fahrt nach Hause', why: 'Daheim ist sie schon. Sie muss ins Krankenhaus.' }, { id: 'medikamente', label: 'Irgendein Medikament', why: 'Krank ist sie nicht. Sie bekommt ein Kind.' }],
+      where: [{ id: 'leuchtturm', label: 'Leuchtturm Mitte', why: 'Hier wartet nur Herr Berger. Seine Tochter ist daheim.' }, { id: 'lindengasse', label: 'Lindengasse 15' }, { id: 'lindengasse5', label: 'Lindengasse 5', why: 'Fünf und fünfzehn verwechselt man schnell.' }],
+      urgency: URGENCY,
+    },
+    slip: { field: 'where', label: 'Lindengasse 50' },
+    questions: [
+      { id: 'who', label: 'Für wen ist es?', fact: 'Lena Berger, 29, seine Tochter', lines: ['Für meine Tochter. Lena Berger, neunundzwanzig ist sie.'] },
+      { id: 'what', label: 'Was braucht sie jetzt?', fact: 'Eine Fahrt ins Krankenhaus. Es ist so weit', lines: ['Wen, der sie ins Krankenhaus bringt. Es ist so weit, sagt sie.'] },
+      { id: 'count', label: 'Wer fährt aller mit?', fact: '2 Leute, Lena und ihr Mann', lines: ['Zwei. Die Lena und ihr Mann, der lässt sie jetzt nicht allein.'] },
+      { id: 'where', label: 'Wo ist sie?', fact: 'Lindengasse 15', lines: ['Daheim. Lindengasse 15, das gelbe Haus.'] },
+      { id: 'urgency', label: 'Wie eilig ist es?', fact: 'So bald wie möglich', lines: ['So bald es geht. Ich soll nicht trödeln, hat sie gesagt.'] },
+    ],
+  },
+  interpreter: {
+    title: 'Dolmetscher gesucht',
+    each: 'Leute',
+    priority: 1,
+    arrives: { how: 'text' },
+    dialogs: { ask: 'interpreter', sent: 'dispatchInterpreter' },
+    prefilled: true,
+    vehicle: 'car', picture: 'interpreter',
+    write: ['Ich schick es so weiter.', 'Gut, ich schick es weiter.'],
+    order: 'die Familie aus Polen', hold: 'Jakob soll kurz warten.',
+    patience: 'Passt. Sie haben grad eine Suppe gekriegt, das versteht man in jeder Sprache.',
+    arrive: 'arriveInterpreter', result: 'Die Familie aus Polen hat jemanden, der sie versteht.', helped: 5,
+    learned: 'Funkamateure buchstabieren auf der ganzen Welt gleich: Alfa, Bravo, Charlie. So kommt ein Name auch ohne gemeinsame Sprache an.',
+    answer: { who: 'familie', what: 'sprache', where: 'leuchtturm', count: 5, urgency: 'normal' },
+    options: {
+      who: [{ id: 'jakob', label: 'Jakob', why: 'Jakob hilft ihnen schon. Er versteht sie nur nicht.' }, { id: 'familie', label: 'Familie aus Polen' }, { id: 'team', label: 'Das Funkteam', why: 'Wir verstehen uns ganz gut.' }],
+      what: [{ id: 'zimmer', label: 'Ein Zimmer für die Nacht', why: 'Schlafen können sie im Leuchtturm.' }, { id: 'heim', label: 'Fahrt nach Hause', why: 'Zuerst muss man wissen, was sie überhaupt brauchen.' }, { id: 'sprache', label: 'Jemand, der Polnisch spricht' }],
+      where: [{ id: 'leuchtturm', label: 'Leuchtturm Mitte' }, { id: 'krankenhaus', label: 'Krankenhaus', why: 'Krank ist von ihnen niemand.' }, { id: 'kogel', label: 'Föhrenkogel', why: 'Auf dem Berg waren sie nie. Sie sitzen bei Jakob im Warmen.' }],
+      urgency: URGENCY,
+    },
+    facts: ['Familie aus Polen, sie ist jetzt im Leuchtturm Mitte', 'Niemand dort kann Polnisch', 'Im Lauf der Nacht reicht'],
+    questions: [
+      { id: 'count', label: 'Wie viele sind es?', fact: '5 Leute', lines: ['Moment. Fünf sind es, die Eltern und drei Kinder.'] },
+      { id: 'how', label: 'Fehlt ihnen etwas?', lines: ['Krank schaut keiner aus. Der Papa zeigt immer auf mein Funkgerät und lacht.'] },
+    ],
+  },
+  cellar: {
+    title: 'Wasser im Keller vom Sonnwendhof',
+    each: 'Leute',
+    priority: 2,
+    seasons: ['spring', 'summer', 'autumn'], // it comes from the rain; in winter it snows
+    arrives: { how: 'call', from: 'sonnwendhof' },
+    dialogs: { first: 'cellar', ask: 'cellarMore', sent: 'dispatchCellar' },
+    heardOnly: true,
+    vehicle: 'fire', picture: 'cellar',
+    write: ['Ich geb es weiter, Frau Fink.', 'Danke, Frau Fink. Ich geb es weiter.'],
+    order: 'der Keller', hold: 'Frau Fink soll kurz warten.',
+    patience: 'Ist gut. Wir passen derweil auf, dass keiner hinuntergeht. Auch nicht wegen der Fahrräder.',
+    call: {
+      stranger: 'Unbekannte Stimme', she: true,
+      cry: ['Hallo? Hört mich jemand? Bei uns rinnt das Wasser herein!', 'Es steigt immer weiter! Ist da wer?'],
+      cut: 'Das Wasser kommt herein! Bei uns im Haus, da ist der',
+      pleas: ['Sind Sie noch da? Ich steh grad bei der Kellertür.', 'Hallo? Da herunten hör ich fast nichts.', 'Wart, ich geh die Stiege hinauf.'],
+      window: 'So, jetzt bin ich im ersten Stock. Hören Sie mich jetzt?',
+    },
+    arrive: 'arriveCellar', result: 'Im Sonnwendhof ist das Wasser aus dem Keller. Alle 12 im Haus können beruhigt schlafen gehen.', helped: 12,
+    learned: 'In Keller und Tiefgaragen kommt Funk oft schlecht hinein. Ein Stockwerk höher hört man sich vielleicht schon wieder.',
+    answer: { who: 'bewohner', what: 'pumpen', where: 'sonnwendhof', count: 12, urgency: 'dringend' },
+    options: {
+      who: [{ id: 'bewohner', label: 'Bewohner vom Sonnwendhof' }, { id: 'team', label: 'Das Funkteam', why: 'Bei uns ist alles trocken.' }, { id: 'fink', label: 'Frau Fink', why: 'Frau Fink hat angerufen. Es geht um alle im Haus.' }],
+      what: [{ id: 'trinkwasser', label: 'Trinkwasser', why: 'Wasser haben sie dort mehr als genug. Es muss hinaus.' }, { id: 'pumpen', label: 'Wasser aus dem Keller pumpen' }, { id: 'strom', label: 'Strom fürs Haus', why: 'Zuerst muss das Wasser hinaus. Wasser und Strom vertragen sich nicht.' }],
+      where: [{ id: 'lindenhof', label: 'Pflegeheim Lindenhof', why: 'Sonnwendhof und Lindenhof klingen ähnlich.' }, { id: 'leuchtturm', label: 'Leuchtturm Mitte', why: 'Beim Leuchtturm steht kein Wasser im Keller.' }, { id: 'sonnwendhof', label: 'Sonnwendhof' }],
+      urgency: URGENCY,
+    },
+    slip: { field: 'count', label: '20' },
+    facts: ['Bewohner vom Sonnwendhof, gemeldet hat sich Frau Fink', 'Wasser im Keller, und die Pumpe hat keinen Strom', 'Es steigt weiter, bitte bald'],
+    questions: [
+      { id: 'count', label: 'Wie viele Leute sind im Haus?', fact: '12 Leute, im Keller ist niemand mehr', lines: ['Zwölf, und alle sind heroben. Im Keller ist keiner mehr.'] },
+      { id: 'how', label: 'Was steht denn im Keller?', lines: ['Fahrräder, und meine ganze Marmelade. Die hab ich zum Glück noch herausgeholt.'] },
+    ],
+  },
 };
 
 const ok = (label, act = 'close') => [{ id: 'ok', label, do: act }];
@@ -219,6 +315,16 @@ export const DIALOGS = {
   farm: { speaker: 'Unbekannte Stimme', role: 'radio-call', voice: 'lackner', air: 'kogelhof', lines: ['Hallo, ist da wer? Mit dem Gerät reden wir sonst nur beim Heuen.'], choices: [{ id: 'where', label: 'Ja, ich hör Sie! Wo sind Sie?', do: 'loseCall' }] },
   farmMore: { speaker: 'Herr Lackner', role: 'radio-call', air: 'kogelhof', lines: ['Da sind Sie ja! Lackner heiß ich, vom Kogelhof.', 'Die Melkmaschine steht, und die Kühe müssen heute noch gemolken werden. Sonst tut ihnen das Euter weh.', 'Einen Traktor hab ich. Ich bräuchte nur ein Aggregat zum Anhängen. Im Lauf der Nacht reicht.'], hub: 'farm' },
   dispatchFarm: { speaker: CENTRE, role: 'dispatch', lines: ['Ein Nachbarhof borgt sein Aggregat her, und die Feuerwehr bringt es zum Kogelhof. Der Traktor treibt es an, dann läuft die Melkmaschine.', 'Sagen Sie Herrn Lackner bitte: Zuerst den Notstrom-Umschalter umlegen, dann erst anstecken. Hat er keinen, wartet er auf den Elektriker.'], choices: ok('Ich richte es aus.', 'dispatchNext') },
+  birth: { speaker: 'Herr Berger', role: 'resident', lines: ['Grüß Gott. Sind Sie vom Funk? Meine Tochter kriegt ihr Kind, und zwar heute noch!', 'Ein Auto haben wir nicht, und das Telefon geht ja nicht.'], hub: 'birth' },
+  birthMore: { speaker: 'Herr Berger', role: 'resident', lines: ['Hab ich was vergessen? Fragen Sie ruhig, ich bin ein bissl aufgeregt.'], hub: 'birth' },
+  chatBirth: { speaker: 'Herr Berger', role: 'resident', lines: ['Ich geh da nur ein bissl auf und ab. Man wird ja nicht jeden Tag Opa.'], choices: ok('Ich bin dran.') },
+  chatBirthSoon: { speaker: 'Herr Berger', role: 'resident', lines: ['Sie kommen? Na servus, jetzt wird es ernst!'], choices: ok('Der Wagen nimmt Sie mit heim und bringt die zwei dann ins Krankenhaus.', 'told') },
+  dispatchBirth: { speaker: CENTRE, role: 'dispatch', lines: ['Funkbrücke 7, wir haben entschieden: Ein Rettungswagen fährt in die Lindengasse und bringt Frau Berger und ihren Mann ins Krankenhaus.', 'Auf dem Weg holt er Herrn Berger beim Leuchtturm ab. Bitte sagen Sie es ihm. Im Krankenhaus richten sie schon alles her.'], choices: ok('Verstanden, ich geb es weiter.', 'dispatchNext') },
+  interpreter: { speaker: JAKOB, role: 'helper', air: 'leuchtturm', lines: [HELLO, 'Eine Familie aus Polen sitzt bei mir, ihr Auto ist liegen geblieben. Sie erzählen und erzählen, und ich versteh kein Wort.', 'Für Slowenisch, Italienisch und Englisch haben wir wen. Kennt ihr jemanden, der Polnisch kann?'], hub: 'interpreter' },
+  dispatchInterpreter: { speaker: CENTRE, role: 'dispatch', lines: ['Wir haben eine Lehrerin gefunden, die Polnisch spricht. Ein Wagen bringt sie zum Leuchtturm Mitte.'], choices: ok('Danke, verstanden.', 'dispatchNext') },
+  cellar: { speaker: 'Unbekannte Stimme', role: 'radio-call', voice: 'sommer', air: 'sonnwendhof', lines: ['Hallo, ist da wer? Das Funkgerät gehört eigentlich meinen Kindern.'], choices: [{ id: 'where', label: 'Ja, ich hör Sie! Wo sind Sie?', do: 'loseCall' }] },
+  cellarMore: { speaker: 'Frau Fink', role: 'radio-call', air: 'sonnwendhof', lines: ['Da sind Sie wieder, Gott sei Dank! Fink heiß ich, ich wohn im Sonnwendhof.', 'Nach dem vielen Regen drückt es das Wasser in den Keller. Eine Pumpe haben wir, aber die braucht Strom.', 'Drei Stufen stehen schon unter Wasser, und es steigt weiter. Bitte schicken Sie bald wen!'], hub: 'cellar' },
+  dispatchCellar: { speaker: CENTRE, role: 'dispatch', lines: ['Die Feuerwehr fährt mit einer Pumpe zum Sonnwendhof und holt das Wasser aus dem Keller.', 'Sagen Sie Frau Fink bitte: Niemand geht hinunter, auch nicht kurz. Wasser und Strom, das ist gefährlich.'], choices: ok('Ich richte es aus.', 'dispatchNext') },
 
   // Two messages at once: the choices are made of `order` and `hold` of the two cases, see day1.js.
   pick: { speaker: GERTI, role: 'mentor', lines: ['Jetzt hast du zwei Meldungen, und auf dem Kanal ist viel los. Eine geht gleich hinaus, die andere muss ein paar Minuten warten.', 'Welche zuerst? Und wer soll warten?'], pick: true },
@@ -233,6 +339,9 @@ export const CLOSING = {
   arriveMedicine: { speaker: JAKOB, role: 'helper', lines: ['Die Kühlboxen gehen jetzt ins Krankenhaus. Und die Apothekerin bleibt da und hilft uns bei der Anmeldung.'] },
   arriveBus: { speaker: GERTI, role: 'mentor', lines: ['Funkbrücke 7, noch was Schönes: Die Straße ist frei, und alle aus dem Bus sind heil im Leuchtturm.'] },
   arriveFarm: { speaker: GERTI, role: 'mentor', lines: ['Funkbrücke 7, noch was Schönes: Am Kogelhof läuft die Melkmaschine. Morgen in der Früh schickt er uns Milch herunter.'] },
+  arriveBirth: { speaker: 'Herr Berger', role: 'resident', lines: ['Da sind sie ja! In die Lindengasse, bitte, ich zeig Ihnen den Weg!', 'Danke Ihnen. Das erzähl ich dem Kind einmal: Den Wagen haben wir über Funk geholt.'] },
+  arriveInterpreter: { speaker: JAKOB, role: 'helper', lines: ['Jetzt verstehen wir uns! Sie wollten die ganze Zeit nur der Oma daheim sagen, dass es ihnen gut geht. Das schreiben wir uns gleich auf.'] },
+  arriveCellar: { speaker: GERTI, role: 'mentor', lines: ['Funkbrücke 7, noch was Schönes: Der Keller im Sonnwendhof ist leer gepumpt. Und die Frau Fink teilt Marmeladebrote aus.'] },
 };
 
 /** Decisions and what comes of them. pick: what Gerti says, by who went first. `end` is for the end page and the card; {first} and {second} are the `order` of the cases. */
@@ -262,6 +371,9 @@ export const VARIANTS = {
   medicine: [{ count: 9, swap: { '6 Kühlboxen': '9 Kühlboxen', 'Moment, ich zähl nach. Sechs Boxen.': 'Moment, ich zähl nach. Neun Boxen.' } }],
   bus: [{ count: 17, helped: 17, swap: { 40: '70', '14 Leute, die Fahrerin mitgezählt': '17 Leute, die Fahrerin mitgezählt', 'Vierzehn, mit mir. Zwei Kinder sind dabei.': 'Siebzehn, mit mir. Zwei Kinder sind dabei.', 'Alle 14 aus dem Bus sind heil im Leuchtturm.': 'Alle 17 aus dem Bus sind heil im Leuchtturm.', 'Vierzehn und vierzig klingen am Funk fast gleich. Bei Zahlen fragt man lieber zweimal.': 'Siebzehn und siebzig klingen am Funk fast gleich. Bei Zahlen fragt man lieber zweimal.' } }],
   farm: [{ swap: { 'Unterer Kogelhof': 'Oberer Kogelhof', 'Oberer Kogelhof': 'Unterer Kogelhof', 'Der obere Kogelhof! Es gibt nämlich zwei, und jeder verwechselt uns.': 'Der untere Kogelhof! Es gibt nämlich zwei, und jeder verwechselt uns.' } }],
+  birth: [{ swap: { 'Lindengasse 15': 'Lindengasse 5', 'Lindengasse 5': 'Lindengasse 15', 'Lindengasse 50': 'Lindengasse 9', 'Daheim. Lindengasse 15, das gelbe Haus.': 'Daheim. Lindengasse 5, das gelbe Haus.' } }],
+  interpreter: [{ count: 4, helped: 4, swap: { '5 Leute': '4 Leute', 'Moment. Fünf sind es, die Eltern und drei Kinder.': 'Moment. Vier sind es, die Eltern und zwei Kinder.' } }],
+  cellar: [{ count: 18, helped: 18, swap: { 20: '80', '12 Leute, im Keller ist niemand mehr': '18 Leute, im Keller ist niemand mehr', 'Zwölf, und alle sind heroben. Im Keller ist keiner mehr.': 'Achtzehn, und alle sind heroben. Im Keller ist keiner mehr.', 'Im Sonnwendhof ist das Wasser aus dem Keller. Alle 12 im Haus können beruhigt schlafen gehen.': 'Im Sonnwendhof ist das Wasser aus dem Keller. Alle 18 im Haus können beruhigt schlafen gehen.' } }],
 };
 /** When the evening does not begin with the insulin, these sentences name nobody. */
 export const OTHER_FIRST = {

@@ -8,7 +8,7 @@ import * as WORDS from '../src/speech/words-en.js';
 
 const { REQUESTS } = await import('../src/story/day1-content.js?lang=en'), { tell, versions } = await import('../src/story/draw.js?lang=en');
 const { FAMILY, HEARD, PLACES, SAID, SEVERAL } = WORDS, { certain, grammar, numberOf, understand } = understanding(WORDS);
-const FIELDS = ['who', 'what', 'where', 'count', 'urgency'], NUMBER = { 1: 'one', 2: 'two', 3: 'three', 6: 'six', 8: 'eight', 9: 'nine', 12: 'twelve', 14: 'fourteen', 15: 'fifteen', 17: 'seventeen', 20: 'twenty' };
+const FIELDS = ['who', 'what', 'where', 'count', 'urgency'], NUMBER = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 8: 'eight', 9: 'nine', 12: 'twelve', 14: 'fourteen', 15: 'fifteen', 17: 'seventeen', 18: 'eighteen', 20: 'twenty' };
 /** -> the five answers as plain values; a label for something that is not on the form */
 const heard = (text, id, { version = 0, asked } = {}) => { const r = tell([id], { [id]: version }).REQUESTS[id], u = understand(text, r, id, { asked }); return Object.fromEntries(FIELDS.map((f) => [f, u[f] && (u[f].id ?? u[f].label ?? 'vague')])); };
 const five = (...v) => Object.fromEntries(FIELDS.map((f, i) => [f, v[i]]));
@@ -57,8 +57,15 @@ const TOLD = [
   ['Fourteen passengers are stuck on Kogelstraße, trees on the road.', 'bus', five('fahrgaeste', 'raeumen', null, 14, null)],
   ['Farmer Lackner at the Upper Kogelhof needs a generator for the tractor, no rush.', 'farm', five('lackner', 'aggregat', 'oben', 1, 'normal')],
   ['Farmer Lackner, Lower Kogelhof, two generators, urgent.', 'farm', five('lackner', 'aggregat', 'unten', 2, 'dringend')],
+  ['Lena Berger, twenty nine, is having her baby and needs to go to the hospital. Two people, Lindengasse fifteen, urgent.', 'birth', five('lena', 'krankenhaus', 'lindengasse', 2, 'dringend')],
+  ['mister berger needs an ambulance for his daughter linden gas fifteen take her to the hospital as soon as possible', 'birth', five('lena', 'krankenhaus', 'lindengasse', null, 'dringend')],
+  ['Frau Berger and her husband, two people, Lindengasse five, a ride to the hospital, quickly.', 'birth', five('lena', 'krankenhaus', 'lindengasse5', 2, 'dringend')],
+  ['A family from Poland, five people, at Leuchtturm Mitte. We need someone who speaks Polish. Some time tonight is fine.', 'interpreter', five('familie', 'sprache', 'leuchtturm', 5, 'normal')],
+  ['we need an interpreter for a family at the leuchtturm mitte five people no rush', 'interpreter', five('familie', 'sprache', 'leuchtturm', 5, 'normal')],
+  ['Water in the cellar at the Sonnwendhof, twelve residents, please pump it out, urgent.', 'cellar', five('bewohner', 'pumpen', 'sonnwendhof', 12, 'dringend')],
+  ['the basement is flooded at the sun wend hof twelve people in the building as soon as possible', 'cellar', five('bewohner', 'pumpen', 'sonnwendhof', 12, 'dringend')],
 ];
-test('all nine cases in the words of a player', () => { for (const [text, id, want] of TOLD) assert.deepEqual(heard(text, id), want, `${id}: ${text}`); });
+test('all twelve cases in the words of a player', () => { for (const [text, id, want] of TOLD) assert.deepEqual(heard(text, id), want, `${id}: ${text}`); });
 test('in the second version of a case the numbers and the farms are the other way round', () => {
   assert.equal(heard('Lower Kogelhof', 'farm', { version: 1 }).where, 'oben'); assert.equal(heard('staircase three', 'lift', { version: 1 }).where, 'stiege2'); assert.equal(heard('Nebelgasse 41', 'insulin', { version: 1 }).where, 'nebelgasse');
 });

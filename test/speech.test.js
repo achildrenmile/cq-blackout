@@ -58,7 +58,7 @@ test('numbers and sounds', () => {
   const g = grammar('insulin', REQUESTS.insulin, NAMES); assert.ok(g.includes('nebel gasse einundvierzig') && g.includes('finken gasse') && g.includes('[unk]'));
 });
 
-const FIELDS = ['who', 'what', 'where', 'count', 'urgency'], NUMBER = { 1: 'eins', 2: 'zwei', 3: 'drei', 6: 'sechs', 8: 'acht', 9: 'neun', 12: 'zwölf', 14: 'vierzehn', 15: 'fünfzehn', 17: 'siebzehn', 20: 'zwanzig' };
+const FIELDS = ['who', 'what', 'where', 'count', 'urgency'], NUMBER = { 1: 'eins', 2: 'zwei', 3: 'drei', 4: 'vier', 5: 'fünf', 6: 'sechs', 8: 'acht', 9: 'neun', 12: 'zwölf', 14: 'vierzehn', 15: 'fünfzehn', 17: 'siebzehn', 18: 'achtzehn', 20: 'zwanzig' };
 /** -> the five answers as plain values; a label for something that is not on the form */
 const heard = (text, id, { version = 0, asked } = {}) => { const r = tell([id], { [id]: version }).REQUESTS[id], u = understand(text, r, id, { streets: NAMES, asked }); return Object.fromEntries(FIELDS.map((f) => [f, u[f] && (u[f].id ?? u[f].label ?? 'vague')])); };
 test('every choice of every form in both versions of a case, read out as it stands there', () => {
@@ -100,8 +100,18 @@ const TOLD = [
   ['der bauer lechner am oberen kochel hof braucht ein aggregat zum anhängen an den traktor im lauf der nacht reicht', five('farm', 'lackner', 'aggregat', 'oben', 1, 'normal')],
   ['Bauer Lackner vom Kogelhof, einen Traktor hat er, ein Aggregat fehlt ihm. Normal.', five('farm', 'lackner', 'aggregat', null, 1, 'normal')],
   ['Bauer Lackner, Unterer Kogelhof, zwei Aggregate, dringend.', five('farm', 'lackner', 'aggregat', 'unten', 2, 'dringend')],
+  ['Leitstelle, hier Funkbrücke 7. Lena Berger, neunundzwanzig, kriegt ihr Kind und muss ins Krankenhaus. Zwei Leute, Lindengasse fünfzehn, dringend.', five('birth', 'lena', 'krankenhaus', 'lindengasse', 2, 'dringend')],
+  ['der herr berger braucht einen rettungswagen für seine tochter linden gasse fünfzehn sie muss ins spital so schnell wie möglich', five('birth', 'lena', 'krankenhaus', 'lindengasse', null, 'dringend')],
+  ['Frau Berger und ihr Mann, zwei Personen, Lindengasse fünf, Fahrt ins Krankenhaus, es eilt.', five('birth', 'lena', 'krankenhaus', 'lindengasse5', 2, 'dringend')],
+  ['Herr Berger, Lindengasse eins fünf, Fahrt nach Hause.', five('birth', 'berger', 'heim', 'lindengasse', null, null)],
+  ['Eine Familie aus Polen, fünf Leute, im Leuchtturm Mitte. Wir brauchen jemanden, der Polnisch spricht. Im Lauf der Nacht reicht.', five('interpreter', 'familie', 'sprache', 'leuchtturm', 5, 'normal')],
+  ['wir brauchen einen dolmetscher für eine familie im leuchtturm mitte fünf personen nicht dringend', five('interpreter', 'familie', 'sprache', 'leuchtturm', 5, 'normal')],
+  ['Die Familie aus Polen braucht ein Zimmer für die Nacht.', five('interpreter', 'familie', 'zimmer', null, null, null)],
+  ['im sonn wend hof steht das wasser im keller zwölf bewohner bitte auspumpen dringend', five('cellar', 'bewohner', 'pumpen', 'sonnwendhof', 12, 'dringend')],
+  ['Frau Fink vom Sonnwendhof hat Wasser im Keller, es steigt weiter, so schnell wie möglich. Zwölf Leute sind im Haus.', five('cellar', 'bewohner', 'pumpen', 'sonnwendhof', 12, 'dringend')],
+  ['Zwanzig Leute, Pflegeheim Lindenhof, Wasser aus dem Keller pumpen, dringend.', five('cellar', 'bewohner', 'pumpen', 'lindenhof', 20, 'dringend')],
 ];
-test('the other eight cases in the words of a player', () => { for (const [text, [id, want]] of TOLD) assert.deepEqual(heard(text, id), want, `${id}: ${text}`); });
+test('the other eleven cases in the words of a player', () => { for (const [text, [id, want]] of TOLD) assert.deepEqual(heard(text, id), want, `${id}: ${text}`); });
 test('in the second version of a case the numbers and the farms are the other way round', () => {
   assert.equal(heard('Unterer Kogelhof', 'farm', { version: 1 }).where, 'oben'); assert.equal(heard('Oberer Kogelhof', 'farm', { version: 1 }).where, 'unten');
   assert.equal(heard('Stiege drei', 'lift', { version: 1 }).where, 'stiege2'); assert.equal(heard('Nebelgasse 41', 'insulin', { version: 1 }).where, 'nebelgasse'); assert.equal(heard('siebzehn Leute', 'bus', { version: 1 }).count, 17);

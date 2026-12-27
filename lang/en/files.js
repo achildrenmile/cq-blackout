@@ -68,6 +68,10 @@ export default {
     'sechs': 'six',
     'sieben': 'seven',
     'acht': 'eight',
+    'neun': 'nine',
+    'zehn': 'ten',
+    'elf': 'eleven',
+    'zwölf': 'twelve',
   },
   'src/story/desk-text.js': {
     '80 Meter': '80 metres',
