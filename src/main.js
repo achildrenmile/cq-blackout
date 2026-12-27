@@ -61,7 +61,7 @@ import { CALLS } from './radio/callsigns.js';
 import { createUI } from './ui/ui.js';
 import { LANG } from './core/lang.js';
 import { NAMES as STREETS } from './world/street-names.js';
-import { createSpeech } from './speech/speech.js';
+import { createSwitch } from './speech/switch.js';
 
 const params = new URLSearchParams(location.search);
 const store = { // private mode or blocked storage must not break the game
@@ -82,8 +82,8 @@ const keep = { // for the card at the end; a typed name stays in this browser
   logbook: () => logbook?.rows ?? [], collection: () => progress.collection(), evening: (summary) => ({ rows: [...(logbook?.rows ?? [])], summary, season: SEASONS[climate.season], from: clockText(climate.start), weather: weatherNow(), places: Object.values(PLACES) }),
   name: { invented: (who) => (who === 'ham' ? CALLS.player : day1.NAMES.player), get: () => store.get('name'), set: (text) => (text ? store.set('name', text) : store.drop('name')) },
 };
-const speech = LANG === 'de' ? createSpeech(bus, { engine: params.get('speech'), streets: STREETS, request: (id) => story?.script.REQUESTS[id] }) : null; let story = null; // the player says the message himself, a test
-const ui = createUI(bus, { ...keep, speech: !!speech, speak: !!prefs.speak, next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), linked: () => linked(), quality: quality.name, ...loud, minimap: prefs.minimap !== false, hints: prefs.hints !== false, learned: store.get('hints') ?? {}, saveLearned: (l) => store.set('hints', l), season: climate.season, weather: climate.weather, operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: !!saved?.story });
+const speech = LANG === 'de' && __SPEECH__ ? createSwitch(bus, { streets: STREETS, request: (id) => story?.script.REQUESTS[id] }) : null; let story = null; // the player says the message himself, a test
+const ui = createUI(bus, { ...keep, speech: !!__SPEECH__, speak: !!prefs.speak, next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), linked: () => linked(), quality: quality.name, ...loud, minimap: prefs.minimap !== false, hints: prefs.hints !== false, learned: store.get('hints') ?? {}, saveLearned: (l) => store.set('hints', l), season: climate.season, weather: climate.weather, operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: !!saved?.story });
 bus.on('settings', (s) => { operator = operatorOf(s.operator); store.set('settings', s); }); // from the start: the menu works while the city loads
 ui.setLoading(0); if (prefs.speak) speech?.resume(); // loaded once before
 

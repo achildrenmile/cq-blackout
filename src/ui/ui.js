@@ -232,6 +232,7 @@ export function createUI(bus, options = {}) {
     h('p', {}, 'Musik und Geräusche: für dieses Spiel per Programm erzeugt, MIT-Lizenz.'),
     h('h3', {}, 'Software'),
     h('p', {}, 'CQ Blackout und three.js stehen unter der MIT-Lizenz.'),
+    options.speech && LANG === 'de' ? h('p', {}, 'Spracherkennung für „Selbst sprechen“: Vosk (Alpha Cephei Inc) mit vosk-browser (© 2020–2022 Ciaran O’Reilly) und dem Modell vosk-model-small-de-0.15 (© 2020 Alpha Cephei Inc), Apache-Lizenz 2.0. Darin stecken Kaldi, OpenFst, CLAPACK, zlib, libarchive, Emscripten und musl. ', link('speech-licenses.txt', 'Alle Lizenzen im Wortlaut'), '.') : null,
     h('h3', {}, 'Anbieter'),
     h('p', {}, ...legal()));
 
@@ -255,21 +256,22 @@ export function createUI(bus, options = {}) {
   const setup = h('div', { class: 'setup' }, h('span', {}, 'Du funkst'), operatorGroup, h('span', {}, 'Jahreszeit'), seasonGroup, h('span', {}, 'Wetter'), weatherGroup);
   const titleQuality = segmentQuality(), titleSound = volumeSliders(), titleMap = btn('', () => setSettings({ minimap: !settings.minimap }));
   const hintButtons = () => [btn('', () => setSettings({ hints: !settings.hints })), btn('Tipps von vorn', (e) => { hints.reset(); setSettings({ hints: true }); e.currentTarget.textContent = 'Kommen wieder'; })], titleHints = hintButtons(), pauseHints = hintButtons();
-  // The player says the message himself. Off by default; before anything is loaded it says how much, see src/speech/speech.js.
-  let speech = { state: 'off', text: '' }; const speakSwitch = () => (LANG === 'de' && options.speech ? h('div', { class: 'speak' }) : null), titleSpeak = speakSwitch(), pauseSpeak = speakSwitch();
+  // The player says the message himself. Off by default; before anything is loaded it says how much, see src/speech/switch.js.
+  let speech = { state: 'off', text: '' }, kept = false; const speakSwitch = () => (options.speech ? h('div', { class: 'speak' }, LANG === 'de' ? null : h('p', {}, 'Selbst sprechen geht vorerst nur auf Deutsch.')) : null), titleSpeak = speakSwitch(), pauseSpeak = speakSwitch(), speakRow = (box) => (box ? [h('span', {}, 'Selbst sprechen (Test)'), box] : []);
   function renderSpeech() {
-    for (const box of [titleSpeak, pauseSpeak]) { if (!box) continue; const focus = box.contains(document.activeElement), { state } = speech, set = (what) => () => bus.emit('speech:want', { what });
-      box.replaceChildren(h('div', { class: 'segment' }, ...(state === 'asked' ? [btn('Jetzt laden', set('load')), btn('Doch nicht', set('off'))] : [btn('Aus', set('off')), btn('Ein', set('on'))])), h('p', { role: 'status' }, speech.text || 'Du sprichst die Meldung selbst ins Mikrofon. Erkannt wird sie auf deinem Gerät, die Aufnahme verlässt es nicht.'));
+    if (LANG === 'de') for (const box of [titleSpeak, pauseSpeak]) { if (!box) continue; const focus = box.contains(document.activeElement), { state } = speech, set = (what) => () => bus.emit('speech:want', { what });
+      box.replaceChildren(h('div', { class: 'segment' }, ...(state === 'asked' ? [btn('Jetzt laden', set('load')), btn('Doch nicht', set('off'))] : [btn('Aus', set('off')), btn('Ein', set('on'))])), h('p', { role: 'status' }, speech.text || 'Du sprichst deine Meldungen selbst ins Mikrofon, statt nur die Taste zu halten.', ...(state === 'asked' ? [' ', link('https://oeradio.at/datenschutz/', 'Datenschutz')] : [])), ...(kept && state !== 'loading' ? [btn('Sprachdateien löschen', set('delete'))] : []));
       if (state !== 'asked') [...box.firstChild.children].forEach((b, i) => b.setAttribute('aria-pressed', String((state === 'loading' || state === 'ready') === !!i))); if (focus) box.querySelector('button').focus({ preventScroll: true }); }
   }
   on('speech:state', (e) => { const say = e.state === 'failed' && !e.quiet; speech = e; renderSpeech(); if (settings.speak !== e.keep && e.keep !== undefined) setSettings({ speak: e.keep }); if (say && !blocked()) toast(e.text); });
+  on('speech:files', (e) => { kept = e.have; renderSpeech(); });
   const titleCredits = h('div', { class: 'sheet', hidden: true });
   const back = () => btn('Zurück', () => { early = null; showLoading(); showPage('home'); }, 'back');
   const pages = {
     sure: h('nav', { class: 'menu sure', 'aria-label': 'Neues Spiel' }, h('p', {}, 'Von vorn beginnen? Dein Stand geht verloren.'), btn('Nein, zurück', () => showPage('home'), 'primary'), btn('Ja, neu beginnen', () => showPage('setup'))),
     home: h('nav', { class: 'menu', 'aria-label': 'Menü' }, continueBtn, newBtn, btn('Einstellungen', () => showPage('options')), btn('Hilfe', () => showHelp(titleCredits)), btn('Quellen und Hinweise', () => showCredits(titleCredits))),
     setup: h('div', { class: 'page', hidden: true }, setup, h('div', { class: 'go' }, startBtn, back())),
-    options: h('div', { class: 'page', hidden: true }, h('div', { class: 'setup' }, h('span', { class: 'both' }, 'Sprache · Language'), languageButtons(), h('span', {}, 'Grafik'), titleQuality, h('span', {}, 'Ton'), titleSound, h('span', {}, 'Karte und Tipps im Bild'), h('div', { class: 'segment' }, titleMap, titleHints), ...(titleSpeak ? [h('span', {}, 'Selbst sprechen (Test)'), titleSpeak] : [])), h('div', { class: 'go' }, back())),
+    options: h('div', { class: 'page', hidden: true }, h('div', { class: 'setup' }, h('span', { class: 'both' }, 'Sprache · Language'), languageButtons(), h('span', {}, 'Grafik'), titleQuality, h('span', {}, 'Ton'), titleSound, h('span', {}, 'Karte und Tipps im Bild'), h('div', { class: 'segment' }, titleMap, titleHints), ...speakRow(titleSpeak)), h('div', { class: 'go' }, back())),
   };
   const title = overlay('title', 'CQ Blackout', h('div', { class: 'title-inner' }, morse, wordmark('h1'), h('p', { class: 'tagline' }, 'Funk, bis die Lichter wieder angehen', h('span', { class: 'beta' }, 'Beta')), loadText,
     pages.home, pages.sure, pages.setup, pages.options, h('p', { class: 'legal' }, ...legal()), h('p', { class: 'build', translate: 'no' }, __BUILD__)), languageButtons('corner'), titleCredits);
@@ -308,7 +310,7 @@ export function createUI(bus, options = {}) {
   function fillPause(confirming = false) {
     pauseMenu.replaceChildren(...(confirming
       ? [h('p', {}, 'Von vorn beginnen? Dein Stand geht verloren.'), btn('Ja, neu beginnen', restart), btn('Nein, zurück', () => { fillPause(); focusFirst(pause); }, 'primary')]
-      : [btn('Weiterspielen', () => setPause(false), 'primary'), h('div', { class: 'row' }, h('span', {}, 'Grafik'), qualityGroup), pauseSound, mapBtn, h('div', { class: 'segment' }, pauseHints), ...(pauseSpeak ? [h('span', {}, 'Selbst sprechen (Test)'), pauseSpeak] : []), btn('Neu beginnen', () => { fillPause(true); focusFirst(pause); }), btn('Hilfe', () => showHelp(pauseCredits)), btn('Quellen und Hinweise', () => showCredits(pauseCredits)), help()]));
+      : [btn('Weiterspielen', () => setPause(false), 'primary'), h('div', { class: 'row' }, h('span', {}, 'Grafik'), qualityGroup), pauseSound, mapBtn, h('div', { class: 'segment' }, pauseHints), ...speakRow(pauseSpeak), btn('Neu beginnen', () => { fillPause(true); focusFirst(pause); }), btn('Hilfe', () => showHelp(pauseCredits)), btn('Quellen und Hinweise', () => showCredits(pauseCredits)), help()]));
   }
   const endBox = h('div', { class: 'box' });
   const endCredits = h('div', { class: 'sheet', hidden: true });
