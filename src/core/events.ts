@@ -49,6 +49,8 @@ export type Settings = {
   /** 1: the first evening, also when it is missing as in saves up to 0.5.1. 3: only in a test build. */ day?: 1 | 2 | 3;
 };
 
+/** Sounds that day three asks for, section 3. They are still to be made; until then nothing is heard (isSound in audio/day2-cues.ts). */
+export type Sound3 = 'clack' | 'fridges' | 'pings' | 'hum' | 'switches';
 /** A sentence without a window, story/asides.ts says what each field does. */
 export type AsideLine = {
   text: string; speaker?: string; states?: StoryState[]; when?: () => boolean;
@@ -197,9 +199,9 @@ export type Events = {
   'cover': CoverView | null;
   /** A house lights up on it. */ 'cover:click': Nothing;
   /** Day two: a sound from audio/day2-sounds.ts. at: where in the world, if not at its usual place; level 0..1. A loop goes on until sound:stop, a cut to another scene or the end. */
-  'sound:play': { name: SoundName; at?: Point; level?: number };
+  'sound:play': { name: SoundName | Sound3; at?: Point; level?: number };
   /** Without a name: all of them. */
-  'sound:stop': { name?: SoundName };
+  'sound:stop': { name?: SoundName | Sound3 };
   /** The next scene is somewhere else: black picture, the player is moved, then the world answers with scene:there. */
   'scene:go': { to: 'desk' | 'yard'; text: string };
   'scene:there': Nothing;
