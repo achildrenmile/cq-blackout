@@ -10,7 +10,7 @@ import type { Talk } from './types.ts';
 
 /** One name for each scene; it begins with the name of the section. order: at the desk. way, hut: to the transformer. needle: four times "jetzt". drop: the request goes out. hold: the windows go dark. tremble: two people ask. back: the shop. */
 export type AfternoonState3 = 'afternoon-order' | 'afternoon-way' | 'afternoon-hut' | 'afternoon-needle' | 'afternoon-drop' | 'afternoon-hold' | 'afternoon-tremble' | 'afternoon-back' | 'afternoon-hall' | 'afternoon-bars';
-export type AfternoonAction3 = 'why' | 'because' | 'linden' | 'holds' | 'rudi' | 'lift' | 'liftSent' | 'west' | 'on' | 'lamps' | 'candle' | 'needle' | 'still' | 'drop' | 'mesh' | 'few' | 'calls' | 'tremble' | 'ask' | 'sink' | 'later' | 'back' | 'cash' | 'home' | 'boss' | 'beds' | 'resch' | 'paul' | 'bars' | 'ping' | 'phones' | 'quiet' | 'glow' | 'dark';
+export type AfternoonAction3 = 'why' | 'because' | 'linden' | 'holds' | 'rudi' | 'lift' | 'liftSent' | 'west' | 'on' | 'lamps' | 'candle' | 'needle' | 'still' | 'drop' | 'mesh' | 'few' | 'calls' | 'tremble' | 'ask' | 'sink' | 'later' | 'back' | 'cash' | 'home' | 'boss' | 'beds' | 'resch' | 'paul' | 'bars' | 'ping' | 'bar' | 'phones' | 'quiet' | 'glow' | 'dark';
 export type AfternoonSpot = keyof typeof PLACES;
 /** What only this section needs in its save. */
 export type AfternoonOwn = {
@@ -131,7 +131,7 @@ export function createAfternoon3(api: SectionApi<AfternoonSpot>) {
           /** Not before both have been heard, and not while he answers them. */ sink() { if (kit.s.tx.busy || api.busy?.()) { after(0.5, 'sink'); return; } was().afternoon.rescue = own().pressed ? 'pressed' : 'waited'; push('red', SETTLES.red); kit.aside(her('drop3')); },
           later() { enter('afternoon-back'); kit.pass(Math.max(0, LATER[season()] - climate.start - (kit.s.elapsed * 6) / 60)); say('later'); }, back() { say('shop'); }, cash() { say('cash'); },
           home() { enter('afternoon-hall'); say('map'); }, boss() { say('boss'); }, beds() { pmr(); say('beds'); }, resch() { say('resch'); }, paul() { say('paul'); },
-          bars() { enter('afternoon-bars'); after(1.5, 'ping'); }, ping() { api.bus.emit('sound:play', { name: 'pings', at: api.spot('desk') }); say('bar'); }, phones() { say('phones'); },
+          bars() { enter('afternoon-bars'); after(1.5, 'ping'); }, ping() { api.bus.emit('sound:play', { name: 'pings', at: api.spot('desk') }); after(2.6, 'bar'); }, /** The first ping is heard alone. */ bar() { say('bar'); }, phones() { say('phones'); },
           quiet() { pmr(); kit.aside('end1'); after(2, 'glow'); }, /** The line was heard to its end; the hand goes up, and it is dark. */ glow() { if (api.busy?.()) { after(0.3, 'glow'); return; } own().glow = true; kit.radio(RADIO.crackle); after(1.2, 'dark'); }, dark() { kit.end(); },
         },
       };

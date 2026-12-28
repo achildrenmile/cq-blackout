@@ -54,6 +54,14 @@ Up to you:
 8. `fade` makes its change 450 ms after the call. Nothing may change before; a save in between has to work.
 9. Every German sentence has an English one in the file of your section (`node lang/check.ts`). Names used as ids that look like text go into `lang/no-text.ts`.
 
+## Sounds
+
+`src/audio/day3-sounds.ts` says how each is made, `day3-cues.ts` when it may be heard. A section asks with `bus.emit('sound:play', { name, at?, level? })`; places it does not give are in `day3-cues.ts`. A loop is only heard in the scenes listed there under `SCENES`. The summer street and the fridge of the Leuchtturm need nobody to ask.
+
+Three silences are kept there and not by the sections: `dawn-dark`, `evening-dark`, and from `evening-quiet` to the end. All loops are over, the music breaks off (`silent`), no siren begins (`still`), and generator, wind and crickets step back (`hush`).
+
+Measuring and MP3s to listen to: `CQ_SOUNDS=3 node tools/dev/day2-sounds.ts <address> <folder>`.
+
 ## Try it
 
 - `CQ_DAY3=1 npx vite build --outDir <folder>`, then `?day=3&part=forenoon&season=winter&operator=ham&forenoon.linden=guess&nodes=poor`. With `&test&power` keys 1 to 8 switch power and light; without `power` they answer in windows as always.

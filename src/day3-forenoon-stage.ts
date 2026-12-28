@@ -92,7 +92,7 @@ export function createForenoonStage(p: Parts3) {
     if (site.interior?.root && !cooker) { cooker = createCooker(site.interior.root); now = true; } cooker?.show(true); if (now) cooker?.set(own.grips); else { cooker?.update(dt, own.grips); if (own.grips > grips) sound(own.grips > 1 ? 'd3-knob' : 'd3-bowl'); } grips = own.grips;
     if (p.root && !plan) plan = createPlan(p.root); plan?.(planOf(story.state, own));
     // the hospital stays on; the Lindenviertel comes for a moment and goes again
-    if (AFTER_LIGHT.includes(story.state) && own.done.includes('spital-lit')) p.power?.set('spital', 'on', now ? 0 : 6); const tries = own.done.includes('linden-tries'); if (tries && !tried && !now) p.power?.set('linden', 'tooMuch', 5); tried = tries;
+    if (AFTER_LIGHT.includes(story.state) && own.done.includes('spital-lit')) { if (!now && p.power?.now('spital') !== 'on') sound('d3-hall-breath'); p.power?.set('spital', 'on', now ? 0 : 6); } const tries = own.done.includes('linden-tries'); if (tries && !tried && !now) p.power?.set('linden', 'tooMuch', 5); tried = tries;
   }
   const lit: Partial<PowerSave> = { quarters: { spital: 'on', linden: 'off', sonnwend: 'off', west: 'off', mitte: 'off' }, house: 'generator' }, day = { winter: 'morning', summer: 'morning' } as const;
   const spots: Record<ForenoonSpot, Point> = { hall: site.world(...IN_HALL), desk: site.world(...DESK), kitchen: site.world(-5.0, -4.6), door: before(1.3), yard: site.world(...YARD) };

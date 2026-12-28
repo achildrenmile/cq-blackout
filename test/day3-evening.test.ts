@@ -40,7 +40,7 @@ test('the switch cannot be done wrong: zero first or the generator first, both g
     const g = until(start(), 'evening-zero'); assert.equal(g.story.job, null, 'nobody is interrupted'); g.goTo('cabinet'); g.tick(1.5); assert.equal(texts(g).filter((t) => t === TEXTS.cabinet).length, 1);
     g.goTo(order2[0]); assert.deepEqual([g.story.job!.at, (g.story.job as unknown as { text: string }).text], [order2[0], order2[0] === 'cabinet' ? WORK.zero : WORK.stop]); hold(g, order2[0]); assert.equal(g.story.state, 'evening-dark'); assert.ok(texts(g).includes(TEXTS.again)); assert.ok(!g.sounds.includes('mains-on')); assert.equal(g.story.job!.at, order2[1]);
     g.tick(20); assert.equal(g.story.state, 'evening-dark', 'it waits for the player'); assert.ok(!texts(g).includes(AGAIN.silence)); hold(g, order2[1]); assert.equal(g.story.job, null, 'first it is still'); g.tick(4); assert.ok(texts(g).includes(AGAIN.silence)); g.tick(1);
-    assert.equal((g.story.job as unknown as { text: string }).text, WORK.grid); hold(g); assert.equal(g.story.state, 'evening-light'); assert.deepEqual(g.sounds.filter((s) => s.startsWith('generator')), ['generator-stop']); assert.ok(!g.sounds.includes('clap-indoors')); g.tick(2.5); assert.ok(g.sounds.includes('clap-indoors')); order(texts(g), TEXTS.again, AGAIN.silence);
+    assert.equal((g.story.job as unknown as { text: string }).text, WORK.grid); hold(g); assert.equal(g.story.state, 'evening-light'); assert.deepEqual(g.sounds.filter((s) => s.startsWith('generator')), ['generator-ends']); assert.ok(!g.sounds.includes('clap-indoors')); g.tick(2.5); assert.ok(g.sounds.includes('clap-indoors')); order(texts(g), TEXTS.again, AGAIN.silence);
   }
 });
 test('whoever speaks at a place speaks only to a player who stands there', () => {

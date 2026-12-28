@@ -5,11 +5,12 @@ import { createSection, type Job, type SectionApi } from './day3-section.ts';
 import type { Talk } from './types.ts';
 import type { Day3Memory } from './day3-memory.ts';
 import type { AsideLine } from '../core/events.ts';
+import type { Sound3 } from '../audio/day3-sounds.ts';
 import type { SoundName } from '../audio/day2-sounds.ts';
 
 /** One name for each scene; it begins with the name of the section. zero: the house is on its generator, dark: on nothing, light: on the mains. */
 export type EveningState3 = 'evening-ready' | 'evening-zero' | 'evening-dark' | 'evening-light' | 'evening-seven' | 'evening-door' | 'evening-way' | 'evening-town' | 'evening-call' | 'evening-quiet' | 'evening-vest' | 'evening-page';
-export type EveningAction3 = 'fine' | 'ready' | 'still' | 'clap' | 'wash' | 'later' | 'up' | 'view' | 'beep' | 'resch' | 'late' | 'vest' | 'black';
+export type EveningAction3 = 'crackle' | 'fine' | 'ready' | 'still' | 'clap' | 'wash' | 'later' | 'up' | 'view' | 'beep' | 'resch' | 'late' | 'vest' | 'black';
 export type EveningSpot = keyof typeof PLACES;
 /** at: how far the scene has come, 0 when it begins. zeroed, stopped: the first two grips, in any order. open: Frau Resch waits for an answer. late: she waits for a long time. */
 export type EveningOwn = { at: number; zeroed: boolean; stopped: boolean; open: boolean; late: boolean };
@@ -21,8 +22,7 @@ const ABOVE: EveningState3[] = ['evening-way', 'evening-town', 'evening-call', '
 /** Seconds. */
 const T = { still: 3, clap: 2.2, view: 5, beep: 4, quiet: 5, late: 25, zip: 1 };
 /** Sounds of this section that nobody has made yet; until then they are silent, see day2-cues.ts. */
-export const SOUNDS_TO_MAKE = ['switch-rotary', 'mains-on', 'clap-indoors', 'town-hum', 'zip'] as const;
-export const soundNow = (name: SoundName | typeof SOUNDS_TO_MAKE[number]) => ({ name: name as SoundName });
+export const soundNow = (name: SoundName | Sound3) => ({ name });
 
 const says = (name: keyof typeof WHO, line: string): AsideLine => ({ speaker: WHO[name], text: SAY[line].text, voice: SAY[line].who, keep: true, ...(SAY[line].radio ? { signal: true } : {}) }), reads = (text: string): AsideLine => ({ text, quiet: true, keep: true });
 const ASIDES: Record<string, () => AsideLine> = {
@@ -47,7 +47,7 @@ export const createEvening3 = (api: SectionApi<EveningSpot>) => createSection({
     const go = (state: EveningState3) => { own().at = 0; kit.enter(state); };
     /** What is still to be done before the mains may come, and where. Both stand side by side: whoever is closer to the generator stops it first. */
     function grip(): Job<EveningSpot> | null {
-      const o = own(), zero: Job<EveningSpot> = { text: WORK.zero, at: 'cabinet', seconds: 1.6, done() { own().zeroed = true; sound('switch-rotary'); dark(); } }, stop: Job<EveningSpot> = { text: WORK.stop, at: 'engine', seconds: 1.6, done() { own().stopped = true; sound('generator-stop'); dark(); } };
+      const o = own(), zero: Job<EveningSpot> = { text: WORK.zero, at: 'cabinet', seconds: 1.6, done() { own().zeroed = true; sound('switch-rotary'); dark(); } }, stop: Job<EveningSpot> = { text: WORK.stop, at: 'engine', seconds: 1.6, done() { own().stopped = true; sound('generator-ends'); dark(); } };
       if (o.zeroed || o.stopped) return o.zeroed ? (o.stopped ? null : stop) : zero; const p = api.playerPos(), far = (id: EveningSpot) => { const q = api.spot(id); return p ? Math.hypot(p.x - q.x, p.z - q.z) : 0; }; return far('engine') < far('cabinet') ? stop : zero;
     }
     function dark() { if (kit.s.state === 'evening-zero') { go('evening-dark'); say('again'); } if (own().zeroed && own().stopped) kit.after(T.still, 'still'); }
@@ -85,7 +85,7 @@ export const createEvening3 = (api: SectionApi<EveningSpot>) => createSection({
             if (kit.near('shop', 32) && !told(shop)) say(shop); else if (n && !told(n) && kit.near('hill', 130)) say(n); else if (kit.near('hill', 12)) o.at = 1; break;
           }
           case 'evening-town': if (o.at === 1) go('evening-call'), kit.after(T.beep, 'beep'); break;
-          case 'evening-call': if (o.at === 1) { o.at = 2; kit.after(T.quiet, 'resch'); } else if (o.at === 4) { go('evening-quiet'); kit.after(T.quiet, 'vest'); } break;
+          case 'evening-call': if (o.at === 1) { o.at = 2; kit.after(T.quiet - 1.2, 'crackle'); kit.after(T.quiet, 'resch'); } else if (o.at === 4) { go('evening-quiet'); kit.after(T.quiet, 'vest'); } break;
           case 'evening-quiet': if (o.at && here('rock', 7)) { go('evening-vest'); say('vest'); } break;
           case 'evening-vest': if (!o.at) { o.at = 1; sound('zip'); kit.after(T.zip, 'black'); } break;
         }
@@ -104,7 +104,7 @@ export const createEvening3 = (api: SectionApi<EveningSpot>) => createSection({
         wash() { kit.s.memory.evening.washed = true; own().at = 3; }, later() { kit.s.memory.evening.washed = false; own().at = 3; say('toni'); }, up() { go('evening-way'); },
         view() { own().at = 1; say('niko1', 'niko2', 'ahead'); }, beep() { own().at = 1; say('fox'); },
         /** The call comes to the right device, whatever the player has in his hand. */
-        resch() { if (kit.s.tx.busy) { kit.after(1, 'resch'); return; } const o = own(); o.at = 3; o.open = true; kit.exchange.tune('pmr'); kit.radio(RADIO.open); say('resch0'); kit.after(T.late, 'late'); },
+        /** Her radio opens before she speaks. */ crackle() { sound('radio-crackle'); }, resch() { if (kit.s.tx.busy) { kit.after(1, 'resch'); return; } const o = own(); o.at = 3; o.open = true; kit.exchange.tune('pmr'); kit.radio(RADIO.open); say('resch0'); kit.after(T.late, 'late'); },
         late() { if (own().open) { own().late = true; kit.radio(RADIO.late); } }, vest() { own().at = 1; }, black() { go('evening-page'); kit.say('radio'); },
       },
       picks: () => WHERE.map((id) => ({ id, label: LABELS[id] })), picked(_, id) { const at = WHERE.find((w) => w === id); if (at) kit.s.memory.evening.radio = at; kit.end(); },
