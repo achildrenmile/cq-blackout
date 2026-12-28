@@ -178,7 +178,7 @@ export const DIALOGS: Record<string, Talk<Day2Action>> = {
   },
   gone: { speaker: 'Niko', role: 'resident', lines: ['d2-end-heard'], choices: [{ id: 'ok', label: 'Und weg ist er.', do: 'jakobCalls' }] },
   end: { speaker: JAKOB_AIR, role: 'helper', lines: ['d2-end-0', 'd2-end-1'], choices: [{ id: 'ok', label: 'Ich komm.', do: 'pause' }] },
-  card: { speaker: 'Tag 2, Mittag', role: 'notice', lines: ['Fortsetzung folgt.'], choices: [{ id: 'ok', label: 'Zum Menü', do: 'menu' }] },
+  card: { speaker: 'Tag 2, Mittag', role: 'notice', lines: ['Der Morgen ist geschafft.'], choices: [{ id: 'ok', label: 'Weiter', do: 'menu' }] },
 };
 /** Answer of the dispatch centre to the diesel message, by what went out first. */
 export const DIESEL = { water: 'Der Krisenstab hat die erste Runde schon eingeteilt. Leuchtturm Mitte ist in der zweiten.', node: 'Der Krisenstab hat es. Leuchtturm Mitte ist in der ersten Runde für Diesel.' };

@@ -21,7 +21,9 @@ export type OperatorId = 'free' | 'ham';
 export type Day1State = 'intro' | 'request' | 'compose' | 'send1' | 'advice' | 'climb' | 'place' | 'return' | 'send2' | 'dispatch' | 'arrival' | 'done';
 /** The morning of the second day. */
 export type Day2State = 'wake' | 'lesson' | 'desk' | 'pick' | 'report' | 'way' | 'light' | 'repair' | 'live' | 'sunrise' | 'pause';
-export type StoryState = Day1State | Day2State;
+/** Midday of the second day. */
+export type MiddayState = 'down' | 'unplug' | 'question' | 'truth' | 'air' | 'eyes' | 'cut' | 'cb' | 'drive' | 'milk' | 'hose' | 'noon' | 'over';
+export type StoryState = Day1State | Day2State | MiddayState;
 /** The five answers of the form. */
 export type FieldId = 'who' | 'what' | 'where' | 'count' | 'urgency';
 /** Steps of putting up the node by hand, WORK in story/suspense.ts. */
@@ -172,8 +174,20 @@ export type Events = {
   'node:morning': { antenna: boolean; snow: boolean; on: boolean; works: boolean };
   /** Day two: who is where. niko: at the node, or gone. */
   'morning:cast': { gerti: boolean; niko: boolean; vera: boolean };
-  /** Day two is over for now. */
+  /** The morning is over, midday begins. */
   'morning:end': Nothing;
+  /** Midday: who is where. kofler: she stands with the player instead of at the drive. */
+  'midday:cast': { jakob: 'yard' | 'desk'; niko: 'gone' | 'door' | 'yard'; gerti: boolean; rudi: boolean; kofler: boolean };
+  /** The generator stops, or runs again. */
+  'midday:light': On & Restored;
+  /** Black, and some hours later. */
+  'midday:cut': { text: string };
+  /** The truck in front of the house, through the radio and the window at once. */
+  'midday:horn': Nothing;
+  /** Vera's map with the bars of the driver. glow: the place to look at, 'bars' for how well he is heard. */
+  'guide': { map: 'first' | 'fixed'; bars: number; glow: string | null; text: string } | null;
+  /** Day two is over for now. */
+  'midday:end': Nothing;
   'light:out': { restored: boolean };
   'light:on': Nothing;
   'light:battery': { what: BatteryUse; restored: boolean };

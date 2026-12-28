@@ -6,5 +6,6 @@ import radio from './radio.ts';
 import ui from './ui.ts';
 import world from './world.ts';
 import day2 from './day2.ts';
-export const parts = { story, way, radio, ui, world, day2 };
+import midday from './day2-midday.ts';
+export const parts = { story, way, radio, ui, world, day2, midday };
 export default { ...files, ...page, '*': Object.assign({}, ...Object.values(parts)) };
