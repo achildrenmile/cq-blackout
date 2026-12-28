@@ -62,5 +62,6 @@ nice $PY tools/voice/english.py design jakob 1 2 3 --out /tmp/x     # candidates
 - `voices-en.json`: sex, figure, description, seed and text of every voice; `voices-en/<name>.wav`: the invented voice the lines copy. Gerti's is approved, never make it anew.
 - `scale-en.json`: the line between men and women in English (`english.py scale`). The German one is too narrow here: an English man gets -0.1 on it.
 - `spoken-en.json`: spoken forms, German names (Whisper may hear them as anything), and words with two spellings.
+  `day2` in it holds spoken forms for the second day only, so that no line of day one counts as changed.
 - `speaker.py`: the speaker network of `timbre.py` run with torch on the card, for both languages. onnxruntime on this PC knows only the processor. Both give the same vector: `speaker.py a.wav` compares them.
 - Two of these models do not fit on the card together: look at `pgrep -af tools/voice` first.

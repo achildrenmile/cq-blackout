@@ -18,8 +18,8 @@ HERE = Path(__file__).parent; OUT = generate.ROOT / 'public/voice/en'; REF = HER
 VOICES = json.loads((HERE / 'voices-en.json').read_text()); SPOKEN = json.loads((HERE / 'spoken-en.json').read_text()); RANGE = dict(f=(170, 320), m=(70, 165))
 NAMES = set(SPOKEN['names'])
 
-def spoken(text):
-    for a, b in SPOKEN['say'].items(): text = re.sub(rf'(?<!\w){re.escape(a)}(?!\w)', b, text)
+def spoken(text, more={}):
+    for a, b in {**SPOKEN['say'], **more}.items(): text = re.sub(rf'(?<!\w){re.escape(a)}(?!\w)', b, text)
     return text
 
 # ---- hearing
@@ -90,7 +90,7 @@ def lines(): return json.loads(subprocess.run(['node', str(HERE / 'lines.ts'), '
 def judge(l, a, rate, heard):
     say = l.get('say', l['text']); errors = dist(norm(say), norm(heard)); pace = len(say) / (len(a) / rate); x = at16(a, rate); hz = pitch.pitch(x); sex = VOICES[l['voice']]['sex']; e = speaker.embed(timbre.radio(x)); w = woman(e); same = like(e, l['voice'])
     wrong = [n for n, bad in dict(words=errors, pace=not 7 < pace < 22, pitch=not RANGE[sex][0] <= hz <= RANGE[sex][1], side=(w if sex == 'f' else -w) < timbre.SIDE, stranger=same < timbre.SAME, low=sex == 'f' and pitch.low(x) > .05).items() if bad]
-    return errors + 5 * ('pace' in wrong) + 20 * ('pitch' in wrong) + 20 * ('side' in wrong) + 3 * ('stranger' in wrong) + 3 * ('low' in wrong), pace, wrong
+    return errors + 5 * ('pace' in wrong) + (20 + max(RANGE[sex][0] - hz, hz - RANGE[sex][1]) / 10) * ('pitch' in wrong) + 20 * ('side' in wrong) + 3 * ('stranger' in wrong) + 3 * ('low' in wrong), pace, wrong
 
 def speak(o):
     OUT.mkdir(parents=True, exist_ok=True); all_ = lines(); done = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}; ids = {l['id'] for l in all_}
@@ -98,7 +98,7 @@ def speak(o):
         if f.stem not in ids: f.unlink()
     todo = []
     for l in all_:
-        want = {'text': l['text'], 'spoken': spoken(l.get('say', l['text'])), 'voice': l['voice']}
+        want = {'text': l['text'], 'spoken': spoken(l.get('say', l['text']), SPOKEN['day2'] if EXTRA else {}), 'voice': l['voice']}
         if not generate.wanted(o.only, l['id']) or (o.voice and l['voice'] not in o.voice.split(',')): continue
         if not o.force and (OUT / f"{l['id']}.mp3").exists() and all(done.get(l['id'], {}).get(k) == v for k, v in want.items()): continue
         todo.append((l, want))
