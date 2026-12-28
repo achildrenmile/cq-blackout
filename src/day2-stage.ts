@@ -50,7 +50,7 @@ export function createMorning(p: Parts) {
   bus.on('morning:cast', (e) => {
     const was = cast; cast = e;
     if (e.gerti && !people?.position('gerti')) people?.spawn({ id: 'gerti', role: 'resident', model: 'woman2', look: { face: 1 }, ...site.world(...GERTI_AT), facing: site.yaw - 0.4, room: [0.95, 0.68, 0.43] }); // seen for the first time
-    if (!shown && e.niko) { people?.spawn({ id: 'niko', role: 'patrol', model: 'man4', look: { coat: 0x6d1f22, quilt: 1 }, ...niko, facing: yaw }); shown = true; }
+    if (!shown && e.niko) { people?.spawn({ id: 'niko', role: 'patrol', model: 'man4', look: climate.season === 'summer' ? {} : { coat: 0x6d1f22, quilt: 1 }, ...niko, facing: yaw }); shown = true; }
     if (was.niko && !e.niko && shown) { running = true; const home = site.front, d = Math.hypot(home.x - niko.x, home.z - niko.z) / 40; people?.walkTo('niko', niko.x + (home.x - niko.x) / d, niko.z + (home.z - niko.z) / d, () => { running = false; people.remove('niko'); }); }
   });
   bus.on('work', (w) => { if (!work?.held && w?.held) slideIn = 0; work = w; });
