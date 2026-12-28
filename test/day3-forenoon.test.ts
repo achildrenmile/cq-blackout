@@ -6,7 +6,7 @@ import '../lang/node.ts';
 import { createBus } from '../src/core/bus.ts';
 import { climate, setClimate } from '../src/core/climate.ts';
 import { AIR, CALL, DIALOGS, NAMES, NOTE, SAY, SENTENCES, TEXTS } from '../src/story/day3-forenoon-content.ts';
-import { ALL_SENTENCES, announcement, beatsOf, FORENOON_STATES, planOf, type ForenoonOwn, type Sentence } from '../src/story/day3-forenoon.ts';
+import { ALL_SENTENCES, announcement, beatsOf, createForenoon, FORENOON_STATES, planOf, type ForenoonOwn, type Sentence } from '../src/story/day3-forenoon.ts';
 import { memory3Of, type Loose3 } from '../src/story/day3-memory.ts';
 import { areaAt } from '../src/world/day3-quarters.ts';
 import { sillsAround } from '../src/world/day3-forenoon-things.ts';
@@ -76,13 +76,25 @@ test('she calls too early, whether the player presses the key or not', () => {
     let seen = ''; const { said } = run(usual, { each(g) { if (g.story.state !== 'forenoon-again' || presses) return; for (let i = 0; i < 40 && g.story.state === 'forenoon-again'; i++) g.tick(0.5); seen = g.story.state; } }); assert.equal(said.some((t) => t.startsWith('„Lindenviertel von')), presses); if (!presses) assert.equal(seen, 'forenoon-early');
   }
 });
-test('who speaks himself may say the announcement in his own words', () => {
-  const g = createGame3(); const speaks = { on: true }; g.whole.start('forenoon', memory3Of()); void speaks; const s = g.save(); Object.assign(s.story as object, { state: 'forenoon-tell' }); const h = createGame3(); assert.ok(h.whole.restore(s)); assert.ok(!h.radio.speak, 'without a microphone the key is held as always'); assert.equal(h.story.key?.free, true);
+test('who speaks himself says the announcement in his own words, whoever does not holds the key as always', () => {
+  for (const speaks of [true, false]) {
+    const g = createGame3(), bus = createBus(), said: string[] = []; g.whole.start('forenoon', memory3Of()); const save = (g.save().story as unknown) as { state: string }; save.state = 'forenoon-tell'; let radio: RadioState = null!; bus.on('radio:state', (r) => { radio = r; if (r.busy && r.text) said.push(r.text); });
+    const story = createForenoon({ bus, route: () => ({ ok: true, weakest: 1 }), playerPos: () => ({ x: 0, z: 0, yaw: 0 }), inside: () => true, spot: () => ({ x: 0, z: 0 }), signal: () => 1, speaks: () => speaks }); assert.ok(story.restore(save as never)); const go = (n: number) => { for (let i = 0; i < n * 10; i++) story.update(0.1); };
+    go(1); assert.equal(!!radio.speak, speaks); assert.equal(!!radio.free, speaks);
+    if (speaks) { bus.emit('speech:on', { on: true }); go(2); assert.equal(story.state, 'forenoon-tell', 'as long as he speaks'); bus.emit('speech:on', { on: false }); bus.emit('speech:heard', { heard: null }); } else bus.emit('radio:call', {});
+    go(9); assert.notEqual(story.state, 'forenoon-tell', `speaks: ${speaks}`); assert.equal(said.some((t) => t.startsWith(CALL.begin)), !speaks); story.dispose();
+  }
 });
-test('a reload in the middle of every step goes on with the same words', () => {
-  const p: Plan = { ...usual, fourth: true, linden: 'guess', walked: 'kofler', rumour: 'slow', easy: true, nodes: 'poor' }, whole = run(p), saves: { s: ReturnType<Game3['save']>; pos: { x: number; z: number }; inside: boolean }[] = []; run(p, { each(g) { if (g.whole.part === 'forenoon' && !g.whole.turning) saves.push({ s: g.save(), pos: { ...g.pos }, inside: g.world.inside }); } }); assert.ok(saves.length > 60);
+/** What has been heard since the last look. */
+const ears = new WeakMap<Game3, string[]>();
+function listen(g: Game3) { let l = ears.get(g); if (!l) { const fresh: string[] = []; ears.set(g, l = fresh); g.bus.on('aside:say', ({ lines }) => { fresh.push(...lines.map((x) => x.text)); }); g.bus.on('dialog', (d) => { fresh.push(...d.lines); }); } return l.splice(0); }
+/** The answers of a plan, for a game that begins in the middle. */
+function choose(g: Game3, p: { pair: Sentence[]; linden: string; walked: string }) { const c = g.dialog!.choices, want = [p.pair[0], p.linden, p.walked, 'water', 'ready'], i = c.findIndex((e) => (e.id === 'water' ? c.some((x) => x.id === 'enough') && !p.pair.length : want.includes(e.id))); if (c[i] && c[i].id === p.pair[0]) p.pair.shift(); return Math.max(0, i) / c.length + 0.001; }
+test('a reload in the middle of every step leaves out no line and changes no answer', () => {
+  const p: Plan = { ...usual, fourth: true, linden: 'guess', walked: 'kofler', rumour: 'slow', easy: true, nodes: 'poor' }, whole = run(p), all = Object.keys(SAY).filter((k) => whole.ids.includes(k)), sofar = new Set<string>(), saves: { before: Set<string>; s: ReturnType<Game3['save']>; pos: { x: number; z: number }; inside: boolean }[] = []; run(p, { each(g) { for (const t of listen(g)) sofar.add(t); if (g.whole.part === 'forenoon' && !g.whole.turning) saves.push({ before: new Set(sofar), s: g.save(), pos: { ...g.pos }, inside: g.world.inside }); } }); assert.ok(saves.length > 60);
   const states = new Set(saves.map(({ s }) => (s.story as { state: string }).state)); assert.deepEqual([...states], [...FORENOON_STATES]);
-  for (const [i, { s, pos, inside }] of saves.entries()) { const g = createGame3({ season: i % 2 ? 'winter' : 'summer' }), texts: string[] = []; Object.assign(g.pos, pos); g.world.inside = inside; g.bus.on('aside:say', ({ lines }) => { if (g.whole.part === 'forenoon') texts.push(...lines.map((l) => l.text)); }); play3(g, { save: s }); assert.equal(g.ends, 1); const m = whole.end.before; assert.equal(g.whole.sections.evening.result.memory.before.nodes, m.nodes); }
+  for (const [i, { before: known, s, pos, inside }] of saves.entries()) { const left = { ...p, pair: p.pair.filter((k) => !(s.story as unknown as { own: ForenoonOwn }).own.chosen.includes(k)) }, texts: string[] = []; let end: ReturnType<typeof memory3Of> | null = null; const g: Game3 = createGame3({ season: i % 2 ? 'winter' : 'summer', roll: () => choose(g, left) }); Object.assign(g.pos, pos); g.world.inside = inside; g.bus.on('aside:say', ({ lines }) => { if (g.whole.part === 'forenoon') texts.push(...lines.map((l) => l.text)); }); g.bus.on('dialog', (d) => { if (g.whole.part === 'forenoon') texts.push(...d.lines); }); g.bus.on('day3:end', ({ part }) => { if (part === 'forenoon') end = g.whole.sections.forenoon.result.memory; }); play3(g, { save: s }); assert.equal(g.ends, 1); assert.deepEqual((end as unknown as typeof whole.end).forenoon, whole.end.forenoon);
+    const again = new Set(texts.map((t) => spokenBy.get(t))); assert.deepEqual(all.filter((k) => !known.has(SAY[k].text) && !again.has(k)), [], `after ${(s.story as { state: string }).state}`); }
   const bad = saves[20].s; (bad.story as { own: unknown }).own = { done: 7, chosen: 'x' }; const g = createGame3(); assert.ok(g.whole.restore(bad)); assert.equal(g.story.state, 'forenoon-low', 'a broken save begins the section again');
 });
 test('Vera\'s plan says only what somebody has reported', () => {
