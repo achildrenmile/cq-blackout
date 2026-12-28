@@ -240,7 +240,7 @@ Law, radio and procedure: [facts.md](facts.md), sections 1 to 3 and 5.
 | „Wumm“ in the snow is a sign of danger | <https://www.alpenverein.de/artikel/schneearten-und-lawinenprobleme_9dd5da22-d444-410c-92bf-61af0c6557bc> and Austrian press, search results, not read in full | well known. Usually heard by somebody walking on the snow, so a boy in the garden is a stretch |
 | A brook that turns brown | my suggestion, no source found | **open**, unverified.md |
 
-**Not verified:** everything in the list of questions above.
+**Not verified:** everything in [unverified.md](unverified.md).
 
 ## Contradictions with the plan or the code
 
