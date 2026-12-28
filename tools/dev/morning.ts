@@ -56,7 +56,7 @@ while (Date.now() - T0 < 1500e3) {
   }
   if (s.dialog) {
     const line = await g.ev<string>(`document.querySelector('.dialog .line').innerText`), ids = (await g.ev<Dialog>('window.__dlg'))?.choices.map((c) => c.id) ?? [], n = await g.ev<number>(`[...document.querySelectorAll('.dialog .choices button')].filter((e)=>e.offsetParent).length`);
-    if (heard.at(-1) !== line) { heard.push(line); if (read) await sleep(700 + line.length * 66); }
+    if (heard.at(-1) !== line) { heard.push(line); if (read) await sleep(700 + (/[○✓]/.test(line) ? line.split('\n')[0] : line).length * 66); /* the note is known by then */ }
     if (n && n === ids.length && n > 1) { // a decision
       let id = want.find((e) => ids.includes(e)); if (!id && ids.some((e) => e.startsWith('ask:')) && read && asked++ < 1) id = ids[0]; if (ids.includes('write') && read && asked++ < 1) id = ids.find((e) => e.startsWith('ask:')) ?? id;
       if (ids.some((e) => e.startsWith('part:')) && !ids.includes('work')) { const labels = (await g.ev<Dialog>('window.__dlg')).choices, next = order.shift() ?? ['antenna', 'battery', 'switch'].find((p) => labels.some((c) => c.id === `part:${p}` && !c.label.includes('('))); id = `part:${next}`; await snap('box', 3); }

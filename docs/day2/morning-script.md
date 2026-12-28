@@ -1,6 +1,6 @@
 # Day two, morning: script
 
-Draft for approval. Nothing of this is in the game yet. Notes are English, everything the player reads or hears is German.
+Playable as text in a test build (see [technical-plan.md](technical-plan.md)), not in the live game. Notes are English, everything the player reads or hears is German.
 
 **In short.** Gerti goes to sleep and the player takes over. The node on the Föhrenkogel is silent. Two messages wait: water for old people on the third floor, and how much diesel is left. The player decides what comes first, walks up in the half dark, sees a light where none should be, finds Niko instead of a thief, repairs the node with him and hears a rumour that starts the next section.
 
@@ -15,7 +15,14 @@ Draft for approval. Nothing of this is in the game yet. Notes are English, every
 
 ## Scenes and time
 
-The times are estimates: about 5 seconds for a spoken line, running, with the existing shortcut on the way. Nothing has been played.
+The times in the table are the estimates from before building. **Measured since** with `tools/dev/morning.ts` (`CQ_READ=1`): a program that plays with real keys or fingers, gives each line the time it would take to speak it, thinks 3.5 seconds at each choice and runs on the way. No person has been timed yet.
+
+| | Shortcut | Whole way on foot |
+|---|---|---|
+| Day one played, no introduction | 7:07 | 8:11 |
+| Day one skipped, with introduction | 8:30 | 8:56 |
+
+Who only clicks through needs one and a half to two minutes. The two runs with the shortcut read Gerti's list again at each look into the box, which makes them about 25 seconds too long.
 
 | # | Scene | Place | Time |
 |---|---|---|---|
