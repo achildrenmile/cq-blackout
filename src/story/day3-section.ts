@@ -35,7 +35,7 @@ export type Place = { indoors: boolean; name: string; go: string };
 /** Something that is done by holding the action key. at: only there; whoever walks away lets go. */
 export type Job<Spot extends string> = { text: string; at: Spot; seconds: number; done(): void };
 /** The next step is on the radio. hint: what the panel says; says: what the player says when he presses the key. */
-export type Key = { hint: string; says: string };
+export type Key = { hint: string; says: string; /** Section 4: somebody has called and waits, whoever it is; the key says so and names nobody. */ answer?: boolean };
 
 /** The section as it is saved: plain JSON, ids and numbers, no sentences. own: what only this section needs. */
 export type SectionState<P extends Part3, St extends string, Act extends string, Dlg extends string, Own extends object> = Omit<Shared, 'timers'> & {
@@ -94,7 +94,7 @@ export function createSection<P extends Part3, St extends StateOf<P> & StoryStat
   // ---- radio and windows ------------------------------------------------
   const exchange = createExchange({
     bus, api, toast: (text) => bus.emit('toast', { text }), open: (m, front) => windows.open(m, front), say: (id) => windows.say(id), words: { passes: (text) => `Vera gibt weiter: „${text}“`, readsBack: 'Vera sagt dir, was die Leitstelle verstanden hat. Stimmt alles?', listens: 'Jakob hört dir zu …' },
-    intro: () => false, invites: () => '', helper: 'Jakob', slow: () => false, locked: () => false, occupied: () => null, order: () => 'Eins nach dem andern', callable: () => callable(), needed: () => !s.modal && (!!story.key?.() || ready().length > 0),
+    intro: () => false, invites: () => '', helper: 'Jakob', answers: () => !s.modal && !!story.key?.()?.answer, slow: () => false, locked: () => false, occupied: () => null, order: () => 'Eins nach dem andern', callable: () => callable(), needed: () => !s.modal && (!!story.key?.() || ready().length > 0),
     ears: () => (s.mode === 'pmr' ? [{ name: 'Jakob', quality: api.signal?.() ?? 1 }] : []), sending() {},
     silence() { if (s.fails >= FAILS_UNTIL_RELAY) { s.relay = true; s.fails = 0; bus.emit('toast', { text: DESK.vera }); } objective(); }, delivered(id) { story.delivered?.(id); objective(); },
   });
