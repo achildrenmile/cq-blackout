@@ -23,7 +23,9 @@ export type Day1State = 'intro' | 'request' | 'compose' | 'send1' | 'advice' | '
 export type Day2State = 'wake' | 'lesson' | 'desk' | 'pick' | 'report' | 'way' | 'light' | 'repair' | 'live' | 'sunrise' | 'pause';
 /** Its afternoon. */
 export type AfternoonState = 'crew' | 'chart' | 'carry' | 'mount' | 'cover' | 'net' | 'hat' | 'thump' | 'dusk';
-export type StoryState = Day1State | Day2State | AfternoonState;
+/** Its evening. */
+export type EveningState = 'storm' | 'order' | 'list' | 'door' | 'count' | 'quiet' | 'late' | 'finish';
+export type StoryState = Day1State | Day2State | AfternoonState | EveningState;
 /** The five answers of the form. */
 export type FieldId = 'who' | 'what' | 'where' | 'count' | 'urgency';
 /** Steps of putting up the node by hand, WORK in story/suspense.ts. */
@@ -57,6 +59,11 @@ export type CoverView = {
   size: [w: number, h: number]; streets: { name: string; line: [x: number, z: number][] }[]; houses: { id: number; street: string; x: number; z: number }[]; trees: [x: number, z: number][];
   places: { id: string; name: string; who: 'you' | 'niko'; x: number; z: number; edge?: 'right' | 'top'; n: number | null; chosen: boolean }[];
   /** Ids of the houses that are reached, null: nobody knows yet. */ reached: number[] | null; /** They light up one after the other. */ fill: boolean; home: number | null; counts: string[];
+};
+/** What lies on the desk in the evening of day two: the list of the street, or the page at the end of the day. open: it can be written on. at: the column of a house, labels: for a screen reader, one for each column. */
+export type SheetView = { kind: 'page'; lines: string[] } | {
+  kind: 'list'; open: boolean; title: string; all: string; note: string; columns: { id: string; name: string; sum: number }[];
+  rows: { id: string; name: string; who: string; note: string; n: number; at: string; pointed: boolean; labels: string[] }[];
 };
 export type Dialog = { speaker: string; role?: string; silent?: boolean; lines: string[]; choices: Choice[] };
 
@@ -187,6 +194,12 @@ export type Events = {
   /** The next scene is somewhere else: black picture, the player is moved, then the world answers with scene:there. */
   'scene:go': { to: 'desk' | 'yard'; text: string };
   'scene:there': Nothing;
+  /** Day two, evening: the sheet in the window of a dialog, null: put away. */
+  'sheet': SheetView | null;
+  /** The second day is over. */
+  'evening:end': Nothing;
+  /** The player moves a house to another column. */
+  'sheet:put': { house: string; column: string };
   /** Day two is over for now. */
   'morning:end': Nothing;
   'light:out': { restored: boolean };
