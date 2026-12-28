@@ -35,7 +35,9 @@ const done = (p: string) => { times.push(`${p} ${((Date.now() - begun) / 1000).t
 /** Goes there; coming nearer counts as getting on. Whoever is in a hurry takes the shortcut when there is one. */
 async function go(to: { x: number; z: number }, stop: number, dialogEnds = false) {
   if (hurried && await g.ev<boolean>(`!!document.querySelector('.skip')?.offsetParent`) && first(`skip ${key}`)) { g.log('SHORTCUT', key); if (mobile) await g.hit('.skip'); else await g.press('KeyG'); await sleep(2600); return 'skipped'; }
-  const p = await g.walk(to.x, to.z, { stop, max: 200, arrow: true, ...(dialogEnds ? { until: (q) => q.dialog } : {}) }); if (p.d < nearest - 3) { nearest = p.d; still = Date.now(); } return p.res;
+  // The pin on the door of the Leuchtturm: a person walks in, he does not stop on the threshold.
+  if (await g.ev<boolean>(`__cq.site.inside<0.02&&Math.hypot(${to.x}-__cq.site.door.x,${to.z}-__cq.site.door.z)<0.3`)) { const s = await g.S(); if (Math.hypot(to.x - s.x, to.z - s.z) < 2) { const i = await g.ev<{ x: number; z: number }>('(()=>{const p=__cq.site.world(0,-2.6);return{x:p.x,z:p.z}})()'); await g.walk(i.x, i.z, { stop: 0.8, max: 8, run: false }); return 'inside'; } stop = 0.9; }
+  const p = await g.walk(to.x, to.z, { stop, max: 200, arrow: true, ...(dialogEnds ? { until: (q) => q.dialog } : {}) }); if (p.d < nearest - 3) { nearest = p.d; still = Date.now(); } if (p.res === 'there') await sleep(120); return p.res;
 }
 /** Holds the talk key, with this device in the hand. */
 async function talk(mode: string | null, ms = 900) {
