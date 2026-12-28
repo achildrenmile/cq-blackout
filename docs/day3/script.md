@@ -1,6 +1,6 @@
-# Day three: script, second version
+# Day three: script, third version
 
-28 December 2026. Michael has confirmed the line of the day (first sign by radio, light without warning, dark again, second try quarter by quarter, Leuchtturm last) and the ending on the hill with the lemon-yellow vest. The wording is still a draft; nothing is built. Facts and sources: [facts.md](facts.md). Continues `docs/day2/evening-script.md`.
+28 December 2026. Michael has confirmed the line of the day (first sign by radio, light without warning, dark again, second try quarter by quarter, Leuchtturm last) and the ending on the hill with the lemon-yellow vest. The wording is still a draft; nothing is built. An independent first reading is worked in. Facts and sources: [facts.md](facts.md). Continues `docs/day2/evening-script.md`.
 
 ---
 
@@ -12,11 +12,11 @@
 
 **2. Vormittag, „Noch einmal“.** Frau Stromberger vom Netzbetreiber sagt: „Das war ich.“ Der nächste Versuch kann in Minuten kommen oder erst am Abend. Du sagst der Stadt in drei Sätzen, was zu tun ist, und der Anruf kommt zu früh, mitten hinein. *Neu: eine Durchsage, die jeder behält. „Passt schon“ gilt nicht als Ja.*
 
-**3. Nachmittag, „Der Zeiger“.** Straße für Straße, und dazwischen warten. Da fällt in den Bergen ein Kraftwerk aus. Die Weststadt muss sofort sparen, sonst ist alles wieder weg. Deine Nodes von gestern tragen die Bitte in die Häuser, und ein Fenster nach dem anderen wird finster, freiwillig. Es hält. *Neu: warten können, mit einem Zeiger.*
+**3. Nachmittag, „Der Zeiger“.** Straße für Straße, und dazwischen warten. Da fällt in den Bergen ein Kraftwerk aus. Die Weststadt muss sofort sparen, sonst ist alles wieder weg. Deine Nodes von gestern tragen die Bitte in die Häuser, und ein Fenster nach dem anderen wird finster, freiwillig. Der Zeiger zittert, zwei Leute fragen, ob sie wieder einschalten dürfen, und du lässt die Taste am besten in Ruhe. Es hält. *Neu: warten können, mit einem Zeiger.*
 
 **4. Abend, „Null“.** Der Leuchtturm kommt als Letzter dran: Generator aus, Stille, Licht. *Neu: umschalten über null.* Dann mit Niko und Jakob hinauf auf den Föhrenkogel.
 
-**Das letzte Bild.** Unten die ganze Stadt hell. Das Funkgerät knackst: „Hallo? Hört mich jemand?“ Es ist Frau Resch, 81. Du hältst die Sprechtaste und antwortest, so wie am Anfang des Spiels. Passiert ist nichts, sie wollte nur schauen, ob wer da ist. Einen Moment ist es still. Dann sagt Jakob neben dir: „Gut, jetzt kann ich die Zitronenfarbene wieder ausziehen.“ Das ist das letzte Wort im Spiel.
+**Das letzte Bild.** Unten die ganze Stadt hell. Das Funkgerät knackst: „Hallo? Hört mich jemand?“ Du hältst die Sprechtaste und antwortest, so wie am Anfang des Spiels. Dann melden sich auch Herr Petek, Frau Kofler, Toni und Gerti. Es war Frau Resch, 81. Passiert ist nichts, sie wollte nur schauen, ob wer da ist. Einen Moment ist es still. Dann sagt Jakob neben dir: „Gut, jetzt kann ich die Zitronenfarbene wieder ausziehen.“ Das ist das letzte Wort im Spiel.
 
 **Was noch offen ist**
 
@@ -27,7 +27,7 @@
 | 3 | Die Rettung am Nachmittag: Die Leute schalten freiwillig ab, damit das Spital Strom behält? | Ja. Da zahlt sich Tag 2 aus |
 | 4 | Der obere Stollenweg bleibt finster, die vierzehn schlafen beim Herrn Petek? | Ja. Sonst hätte der Hang keine Folgen |
 
-**Dauer:** geschätzt rund 25 Minuten, mit allen Umwegen rund 30, dazu die letzte Seite. **Aufnahmen:** 129 neue Sätze pro Sprache, davon 31 von Frau Stromberger.
+**Dauer:** geschätzt rund 25 Minuten, mit allen Umwegen rund 30, dazu die letzte Seite. **Aufnahmen:** 125 neue Sätze pro Sprache, davon 31 von Frau Stromberger.
 
 ---
 
@@ -48,7 +48,7 @@
 | `leak2` | yes | not used | no |
 | `petekSeen` | no | not used; he is only heard until the evening | |
 | Ploner: Petek / cake | **not in `Day2Memory` today** | not used | |
-| `operator` | ham / free | Seewalden on 2 m in the morning and at night | as chosen in the menu |
+| `operator` | ham / free | Seewalden on 2 m in the morning | as chosen in the menu |
 
 Always true: fourteen people and a dog from the upper Stollenweg slept in the Leuchtturm; Paul's box was „zuletzt gehört 19:52“ (summer 20:52); eight PMR sets were lent out; Gerti took over the night.
 
@@ -59,11 +59,11 @@ Always true: fourteen people and a dog from the upper Stollenweg slept in the Le
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
 | `d3x-001` | *Text* | Was bisher war | The story so far | new |
-| `d3x-002` | *Text* | Vor zwei Tagen ist überall der Strom ausgefallen, und mit ihm Telefon und Internet. | Two days ago the power went out everywhere, and phone and internet with it. | new |
+| `d3x-002` | *Text* | Vorgestern Abend ist überall der Strom ausgefallen, und mit ihm Telefon und Internet. | The evening before last the power went out everywhere, and phone and internet with it. | new |
 | `d3x-003` | *Text* | Im Leuchtturm Mitte gibt es Licht, Suppe und Funk. Du bist Funkbrücke 7. | In the Leuchtturm Mitte there's light, soup and radio. You are Radio Bridge 7. | new |
 | `d3x-004` | *Text* | Gestern Abend mussten vierzehn Leute aus dem Stollenweg heraus, weil der Hang nicht mehr sicher war. Der Hang ist heruntergekommen. Alle sind da. | Last night fourteen people had to leave the Stollenweg because the slope was no longer safe. The slope came down. Everybody is here. | new |
 
-**Newly remembered:** `news` true / eight / quiet; plugs pulled at the first light (0 to 3); the two chosen sentences; wording; `linden` honest / guess; who walked (`toni` / `kofler`); how often the needle was too far; who washed up; where the radio lies at the end.
+**Newly remembered:** plugs pulled at the first light (0 to 3); the two chosen sentences; `linden` honest / guess; who walked (`toni` / `kofler`); how often the needle was too far; `rescue` waited / pressed; who washed up; where the radio lies at the end.
 
 ### Where everybody stands, and whether the radio holds
 
@@ -124,7 +124,7 @@ With the rule of day two that a box also passes on to the box next door, **every
 | `d3x-005` | *Text* | PMR: kleine Funkgeräte für jeden, ein paar Straßen weit. | PMR: small radios anybody may use, good for a few streets. | section 1, scene 3 |
 | `d3x-006` | *Text* | CB: der Funk der Lkw-Fahrer, ein paar Kilometer weit. | CB: the truck drivers' radio, good for a few kilometres. | section 1, scene 3 |
 | `d3x-007` | *Text* | Amateurfunk: reicht weit, braucht eine Prüfung. 73 heißt viele Grüße. | Amateur radio: reaches far, needs an exam. 73 means best regards. | exam; section 1, scene 3 |
-| `d3x-008` | *Text* | Mesh: Kästchen, die Texte von einem zum anderen weitergeben. So schreibt uns die Leitstelle, die die Einsatzkräfte schickt. | Mesh: little boxes that pass texts from one to the next. That's how dispatch writes to us, the people who send out the emergency crews. | section 1, scene 3 |
+| `d3x-008` | *Text* | Mesh: Kästchen, die Texte von einem zum anderen weitergeben. So schreibt uns auch die Leitstelle. Sie schickt die Einsatzkräfte. | Mesh: little boxes that pass texts from one to the next. That's how dispatch writes to us, too. They send out the emergency crews. | section 1, scene 3 |
 | `d3x-009` | *Text* | So ein Kästchen heißt Node. Zwei davon stehen seit gestern im Westen. | A box like that is called a node. Two of them have been standing in the west since yesterday. | section 3, scene 4 |
 
 ---
@@ -153,11 +153,11 @@ With the rule of day two that a box also passes on to the box next door, **every
 
 | Section | Lines recorded | Handling, estimated | Usual | Long |
 |---|---|---|---|---|
-| 1, early morning | 27 | 1:20 | 4:35 | 6:05 |
-| 2, late morning | 44 | 1:40 | 7:30 | 8:40 |
-| 3, afternoon | 35 | 2:10 | 6:55 | 7:55 |
-| 4, evening | 23 | 2:45 | 6:05 | 7:15 |
-| Sum | 129 | 7:55 | **25:00** | **29:55** |
+| 1, early morning | 25 | 1:20 | 4:35 | 6:20 |
+| 2, late morning | 42 | 1:40 | 7:40 | 8:40 |
+| 3, afternoon | 37 | 2:10 | 7:10 | 8:25 |
+| 4, evening | 21 | 2:45 | 5:55 | 6:55 |
+| Sum | 125 | 7:55 | **25:20** | **30:20** |
 
 ---
 
@@ -165,7 +165,7 @@ With the rule of day two that a box also passes on to the box next door, **every
 
 **The one new task:** *Gehört oder gesehen?* Asking every report the same question, and sorting it.
 
-**Time.** Winter about 6:15, black night, snow on the roofs. Summer about 4:15, still night, warm, wet leaves. The storm is over.
+**Time.** Winter about 6:15, black night, snow on the roofs. Summer about 3:30, still night, warm, wet leaves. The storm is over.
 
 #### Scene 1: Kein Feuer
 
@@ -193,7 +193,7 @@ Beside her stands Jakob, awake in one second as always, in his yellow high-vis v
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3-vest` | Jakob | Ja, ich hab in der Zitronenfarbenen geschlafen. Die zieh ich erst aus, wenn einmal nichts mehr passiert. | Yes, I slept in the lemon-yellow one. It's not coming off until nothing happens for once. | all |
+| `d3-vest` | Jakob | Ja, ich hab in der Zitronenfarbenen geschlafen. Die zieh ich erst aus, wenn einmal nichts mehr passiert. | Yes, I slept in the lemon-yellow one. I'm not taking it off until nothing happens for once. | all |
 
 (Direct start: here the minute of radio with Jakob, skippable, +1:10.)
 
@@ -252,6 +252,7 @@ Toni comes running, apron over the pyjamas, waving last night's notice.
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
 | `d3-rudi-0` | Rudi, **Radio** | Da ist der Milchmann! Ich bring die nächste Fuhre und steh grad oben am Pass. Unten in Seewalden brennt Licht! | Milkman here! I'm bringing the next load, and I'm up on the pass right now. Down in Seewalden the lights are on! | all |
+| `d3x-181` | *Text* | Rudi fährt den Tankwagen. „Milch“ heißt Diesel, weil am Funk jeder mithört. | Rudi drives the fuel tanker. “Milk” means diesel, because everybody can listen in. | new |
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
@@ -281,7 +282,7 @@ The glow and Rudi's town lie in the same direction: two sightings that fit. The 
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3x-022` | *Button* | An die Leitstelle: Licht in Seewalden, selbst gesehen. Kommt der Strom auch zu uns? | To dispatch: light in Seewalden, seen first-hand. Is the power coming to us too? | all |
+| `d3x-022` | *Button* | An die Leitstelle: Licht in Seewalden. Unser Fahrer hat es selbst gesehen. Kommt der Strom auch zu uns? | To dispatch: light in Seewalden. Our driver saw it himself. Is the power coming to us too? | all |
 | `d3x-023` | *Text* | „Bestätigt: Seewalden hat Strom. Es kommt ein Ort nach dem anderen dran. Auenbruck: Zeitpunkt unbekannt. Auch wir erfahren es nicht vorher.“ | “Confirmed: Seewalden has power. One town after another is getting its turn. Auenbruck: time unknown. We won't be told in advance either.” | all |
 
 #### Scene 4: Das weiß ich nicht
@@ -292,19 +293,15 @@ The whole yard looks at the player.
 |---|---|---|---|---|
 | `d3x-024` | *Text* | „Und wir? Wann kommen wir dran?“ | “And us? When is it our turn?” | all |
 
-**Remembered as `news`: true / eight / quiet.**
+One very short announcement, no choice: the player holds the talk key and says what he knows.
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3x-025` | *Choice* | In Seewalden brennt Licht. Wann wir drankommen, weiß keiner. | There's light in Seewalden. When it's our turn, nobody knows. | → true |
-| `d3x-026` | *Choice* | Um acht, heißt es. | At eight, they say. | → eight |
-| `d3x-027` | *Choice* | Wir wissen noch nichts. | We don't know anything yet. | → quiet |
+| `d3x-025` | *Button* | In Seewalden brennt Licht. Wann wir drankommen, weiß keiner. | There's light in Seewalden. When it's our turn, nobody knows. | all |
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3-tell-true` | Gerti | Weißt, was am Funk der schwerste Satz ist? „Das weiß ich nicht.“ Und du hast ihn grad gesagt. | Do you know what's the hardest sentence on the radio? "I don't know." And you've just said it. | true |
-| `d3-tell-eight` | Gerti | Um acht? Na, dann hoffen wir, dass die Schwägerin recht hat. | At eight? Well, let's hope the sister-in-law is right. | eight |
-| `d3-tell-quiet` | Toni | Nichts? Da oben leuchtet der halbe Himmel! Jetzt denken sich alle selber was aus. | Nothing? Half the sky's lit up! Now they'll all make something up for themselves. | quiet |
+| `d3-tell-true` | Gerti | Weißt, was am Funk der schwerste Satz ist? „Das weiß ich nicht.“ Und du hast ihn grad gesagt. | Do you know what's the hardest sentence on the radio? "I don't know." And you've just said it. | all |
 
 Waiting. Brandstätter puts his helmet on. Paul, eight, holds up a sheet of paper.
 
@@ -312,7 +309,7 @@ Waiting. Brandstätter puts his helmet on. Paul, eight, holds up a sheet of pape
 |---|---|---|---|---|
 | `d3x-028` | *Text* | Paul hat etwas aufgeschrieben: „Und mein Kasten?“ Der ist gestern am Fensterbrett geblieben, oben im Stollenweg. | Paul has written something down: “And my box?” It stayed on the window sill yesterday, up in the Stollenweg. | all |
 | `d3-boss-1` | Brandstätter | Der Hang wird heut angeschaut. Erst wenn die Fachleute Ja sagen, gehen wir hinauf. Vorher keiner, auch ich nicht. | They're checking the slope today. We only go up when the experts say yes. Nobody before that, not even me. | all |
-| `d3-boss-box` | Brandstätter | Den bring ich mit. Der hat bis zum Schluss Dienst gemacht, das ist quasi ein Kollege. | I'll bring it back. It stayed on duty to the very end, that practically makes it a colleague. | all |
+| `d3-boss-box` | Brandstätter | Deinen Kasten bring ich mit, Paul. Der hat bis zum Schluss Dienst gemacht, das ist quasi ein Kollege. | I'll bring your box back, Paul. It stayed on duty to the very end, that practically makes it a colleague. | all |
 
 #### Scene 5: Licht (closing beat)
 
@@ -326,6 +323,8 @@ The glow has gone pale. Nobody looks up any more. Gerti folds her blanket.
 |---|---|---|---|---|
 | `d3-light-0` | Gerti | Ich leg mich jetzt hin. Das kann noch ewig dau... | I'm going to lie down now. This could take for ev... | all |
 
+*Recording:* speak the whole word „dauern“ (“ever”) and cut the sound inside it.
+
 **Sees.** The street lamp at the gate flickers and stands. Then the next. Then the whole street, the windows, house after house up the hill, as far as one can see. Nobody says a word for two seconds. **Hears.** And then a roar from the whole town. Music from an open window, a vacuum cleaner that runs on its own, a washing machine. Strangers hug each other. Toni kisses the ladle. Rudi is heard from the CB set on the radio desk, which Jakob has put in the open window at full volume: a handheld in the yard would not hear him from the fish.
 
 | ID | Speaker | Deutsch | English | When |
@@ -333,6 +332,7 @@ The glow has gone pale. Nobody looks up any more. Gerti folds her blanket.
 | `d3-light-1` | Niko, **Radio** | Licht! Licht! Die Mama tanzt im Stiegenhaus! | Light! Light! My mum's dancing on the stairs! | all |
 | `d3-light-2` | Herr Petek, **Radio** | Der Lift geht wieder! Ploner, steig ein, wir fahren! | The lift's working again! Ploner, get in, we're going for a ride! | all |
 | `d3m-rudi-0` | Rudi, **Radio** | Da ist der Rudi. Ich steh beim Kreisverkehr im Lindenviertel. Du ... der Fisch leuchtet! Von innen! Blau! | Rudi here. I'm at the roundabout in the Linden quarter. Hey ... the fish is lit up! From inside! Blue! | all |
+| `d3x-182` | *Text* | Mitten im Kreisverkehr steht ein Fisch, so groß wie ein Laster. | In the middle of the roundabout there's a fish as big as a lorry. | new |
 
 The talk key glows. It makes no difference what is chosen.
 
@@ -358,7 +358,7 @@ The lamps turn a little brown. At the gate, on the wall of the house next door, 
 |---|---|---|---|---|
 | `d3m-rudi-1` | Rudi, **Radio** | Und die Fenster! Und die Auslagen! Und das Autohaus, mit allen Scheinwerfern! Und ... oh. | And the windows! And the shops! And the car dealer, with all his spotlights! And ... oh. | all |
 
-Rudi speaks while the player pulls; his „oh“ is the bang. With each plug the lamp above him gets a shade lighter, and the street behind it a shade browner. **With the third plug in his hand, or after twelve seconds, whatever he does:** one dull bang, from far away. Then everything is gone, all at once, from the hill down to the gate. The roar breaks off. Somewhere the vacuum cleaner runs down. **Five seconds.** The plug is still in his hand.
+Rudi starts with the first plug, or after four seconds if nobody touches the reel. Two plugs come out easily; with each the lamp above gets a shade lighter, and the street behind it a shade browner. The third one sticks. **Rudi's „oh“ is the bang, in every case:** only then the third plug comes loose, if the player is pulling at it. One dull bang, from far away. Then everything is gone, all at once, from the hill down to the gate. The roar breaks off. Somewhere the vacuum cleaner runs down. **Five seconds.** The plug is still in his hand.
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
@@ -378,7 +378,7 @@ Rudi speaks while the player pulls; his „oh“ is the bang. With each plug the
 
 **The one new task:** *Drei Sätze.* An announcement so short that everybody keeps it, made while nobody knows how much time is left; and hearing from the answers whether it has arrived.
 
-**Time.** Winter about 8:30, grey. Summer about 7:00, bright. It is day, and still it feels darker than the night.
+**Time.** Winter about 8:30, grey. Summer about 8:30, bright. It is day, and still it feels darker than the night.
 
 #### Scene 1: Finsterer als vorher
 
@@ -390,7 +390,7 @@ Rudi speaks while the player pulls; his „oh“ is the bang. With each plug the
 | `d3m-low-0` | Toni | Jetzt ist es finsterer als vorher. Geht das überhaupt? | Now it's darker than before. Is that even possible? | all |
 | `d3m-low-1` | Gerti | Ja. Weil wir's jetzt schon einmal gehabt haben. | Yes. Because now we've had it once. | all |
 | `d3x-035` | *Text* | „Das Umspannwerk ist explodiert.“ „Das kommt nie wieder.“ So reden sie im Hof. | “The substation has blown up.” “It's never coming back.” That's the talk in the yard. | all |
-| `d3x-036` | *Text* | „Und acht ist es auch schon vorbei.“ | “And it's past eight, too.” | eight |
+| `d3x-036` | *Text* | „Und acht ist es auch schon vorbei.“ | “And it's past eight, too.” | all |
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
@@ -398,9 +398,9 @@ Rudi speaks while the player pulls; his „oh“ is the bang. With each plug the
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3x-180` | *Text* | Die Lifttür geht eine Handbreit auf. Dort hält Herr Petek das Funkgerät hinaus. | The lift door opens a hand's breadth. That's where Herr Petek holds the radio out. | all |
+| `d3x-180` | *Text* | Ein Lift ist ein Kasten aus Blech. Zum Glück ist die Tür einen Spalt offen geblieben. | A lift is a metal box. Luckily the door has stayed open a crack. | all |
 | `d3m-lift-0` | Herr Petek, **Radio** | Petek hier. Ich steh im Lift. Der Lift steht auch. Weit sind wir nicht gekommen. | Petek here. I'm stuck in the lift. So is the lift. We didn't get very far. | all |
-| `d3a-lift-1` | Herr Petek, **Radio** | Der Ploner ist bei mir, und der Eierlikör. Lasst euch ruhig Zeit. | Ploner's with me, and so is the egg liqueur. Take all the time you like. | all |
+| `d3a-lift-1` | Herr Petek, **Radio** | Der Ploner ist bei mir auf Besuch, und der Eierlikör ist auch da. Lasst euch ruhig Zeit. | Ploner's come to visit, and the egg liqueur's here too. Take all the time you like. | all |
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
@@ -409,15 +409,15 @@ Rudi speaks while the player pulls; his „oh“ is the bang. With each plug the
 
 #### Scene 2: Das war ich
 
-Frau Kofler comes in with a woman in work clothes, helmet under her arm, mud or snow up to her knees. The hall goes quiet.
+Frau Kofler comes in with a woman in work clothes, helmet under her arm, mud or snow up to her knees. The hall goes quiet. After the names she crouches down to the girl from scene 1 and says `d3m-why-0` to her; `d3m-strom-3` is for everybody, spoken in the room, not by radio.
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
 | `d3m-kofler-in` | Frau Kofler | Diese Dame wollt vom Umspannwerk zum Rathaus. Ich glaub, sie ist hier besser aufgehoben. | This lady was on her way from the substation to the town hall. I think she's in better hands here. | all |
-| `d3-strom-0` | Stromberger | Stromberger, vom Netzbetreiber. Sagen Sie jetzt nichts. | Stromberger, from the power grid. Strom as in electricity. Don't say a word. | all |
+| `d3-strom-0` | Stromberger | Stromberger, vom Netzbetreiber. Sagt jetzt nichts. | Stromberger, from the power grid. Strom as in electricity. Don't say a word. | all |
 | `d3-boss-0` | Brandstätter | Ich sag nichts. Brandstätter, Feuerwehr. | Not a word. Brandstätter, fire brigade. Brand as in fire. | all |
-| `d3m-why-0` | Stromberger | Das Licht vorhin, das war ich. Die Leitung hat plötzlich Strom gehabt, und ich hab euch eingeschaltet. Die ganze Stadt, in einem Zug. | The light earlier, that was me. The line suddenly had power, and I switched you on. The whole town, in one go. | all |
-| `d3m-strom-3` | Stromberger, **Radio** | Das war zu viel auf einmal. Zwei Tage ist alles gestanden, und jetzt will alles gleichzeitig laufen. Da schaltet der Schutz ab. Kaputt ist nichts. | That was too much at once. Everything stood still for two days, and now it all wants to run at the same time. So the protection cuts out. Nothing's broken. | all |
+| `d3m-why-0` | Stromberger | Du hast nichts falsch gemacht. Das war ich. Die Leitung hat plötzlich Strom gehabt, und ich hab die ganze Stadt eingeschaltet, in einem Zug. | You didn't do anything wrong. That was me. The line suddenly had power, and I switched on the whole town, in one go. | all |
+| `d3m-strom-3` | Stromberger | Das war zu viel auf einmal. Jetzt will alles gleichzeitig laufen. Da schaltet der Schutz ab. Kaputt ist nichts. | That was too much at once. It all wants to run at the same time now. So the protection cuts out. Nothing's broken. | all |
 | `d3x-178` | *Text* | Du hast noch immer den Stecker in der Hand. „Genau das“, sagt sie, „nur hunderttausendmal.“ | You're still holding the plug. “Exactly that,” she says, “only a hundred thousand times.” | pulled at least one |
 
 | ID | Speaker | Deutsch | English | When |
@@ -433,7 +433,7 @@ Frau Kofler comes in with a woman in work clothes, helmet under her arm, mud or 
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3x-042` | *Button* | Dann nehmen Sie das da. Es ist unser letztes Funkgerät. | Then take this. It's our last radio. | all |
+| `d3x-042` | *Button* | Dann nimm das da. Es ist unser letztes Funkgerät. | Then take this. It's our last radio. | all |
 
 Seven are out, this is the eighth. She turns Toni's notice over, writes on the back, and is on her way out while the ink is wet.
 
@@ -481,20 +481,7 @@ There is no wrong pair. Whoever takes a fourth sentence hears Toni repeat it:
 |---|---|---|---|---|
 | `d3-say-four` | Toni | Den Herd in den Lift, die Lampe ins Wasser, und der Boiler darf nicht fahren. Hab ich's? | Cooker in the lift, lamp in the water, and the boiler isn't allowed to ride. Got it? | asked |
 
-Then the wording:
-
-| ID | Speaker | Deutsch | English | When |
-|---|---|---|---|---|
-| `d3x-052` | *Choice* | Kurz: genau diese drei Sätze. | Short: exactly these three sentences. | all |
-| `d3x-053` | *Choice* | Es wird ersucht, vor der Wiederkehr der Versorgung sämtliche Verbraucher außer Betrieb zu nehmen. | It is requested that all consumers be taken out of operation prior to the resumption of supply. | all |
-| `d3x-054` | *Choice* | Leute, alles wird gut! | Everybody, it's all going to be fine! | all |
-
-Hold the talk key to send, or speak it in one's own words. The second and third come back, and the player chooses again:
-
-| ID | Speaker | Deutsch | English | When |
-|---|---|---|---|---|
-| `d3-echo-official` | Nachbarin, **Radio** (voice `air1`) | Weitersagen: Alle Verbraucher werden ersucht zu versorgen. Wen sollen wir versorgen? | Pass it on: all consumers are requested to supply. Who are we supposed to supply? | official wording |
-| `d3-echo-good` | Nachbarin, **Radio** (voice `air1`) | Bei mir ist angekommen: Alles wird gut. Schön. Und was soll ich tun? | What reached me is: everything will be fine. Lovely. And what am I supposed to do? | „alles wird gut“ |
+Hold the talk key to send exactly these three sentences, or speak them in one's own words. No choice of wording.
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
@@ -514,7 +501,7 @@ From the kitchen, a sound of somebody thinking:
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3x-056` | *Text* | Auf der Platte steht eine Plastikschüssel mit Keksen. Sie hat es sehr gemütlich dort. | On the hotplate stands a plastic bowl of biscuits. It looks very cosy there. | all |
+| `d3x-056` | *Text* | Der Elektroherd hängt nicht am Generator, darum ist die Platte kalt. Drauf steht eine Plastikschüssel mit Keksen. Sie hat es sehr gemütlich dort. | The electric cooker isn't on the generator, so the hotplate is cold. On it stands a plastic bowl of biscuits. It looks very cosy there. | all |
 
 #### Scene 4: Ein klares Ja
 
@@ -541,7 +528,7 @@ After the first answer Jakob shakes his head, and the question is there again:
 |---|---|---|---|---|
 | `d3m-petek-1` | Herr Petek, **Radio** | Das heißt, die Frau Winkler im zweiten Stock dreht grad den Boiler auf. Frau Winkler! Aus, hab ich gesagt! | It means Frau Winkler on the second floor is just turning on her boiler. Frau Winkler! Off, I said! | all |
 | `d3m-petek-2` | Herr Petek, **Radio** | So. Jetzt sag ich's, wie sich's gehört: Sonnwendviertel ist bereit. | Right. Now I'll say it properly: Sonnwend quarter is ready. | all |
-| `d3m-kofler-0` | Frau Kofler, **Radio** | Weststadt. Schulstraße, Zirbengasse und der untere Stollenweg: bereit. Der obere bleibt weg, dort ist der Mast umgefallen. | West side. Schulstraße, Zirbengasse and the lower Stollenweg: ready. The upper part stays off, the pole is down there. | good, medium |
+| `d3m-kofler-0` | Frau Kofler, **Radio** | Weststadt. Schulstraße, Zirbengasse und der untere Stollenweg: bereit. Der obere bleibt weg. Dort liegt der Strommast, das sieht man von unten. | West side. Schulstraße, Zirbengasse and the lower Stollenweg: ready. The upper part stays off. The power pole has come down, you can see it from below. | good, medium |
 | `d3m-kofler-poor` | Frau Kofler, **Radio** | Weststadt: noch nicht bereit. Von jedem dritten Haus hör ich nichts. Ich schick die Freiwilligen klopfen. | West side: not ready yet. I hear nothing from every third house. I'm sending the volunteers to knock. | poor |
 
 | ID | Speaker | Deutsch | English | When |
@@ -579,7 +566,7 @@ The player lifts the radio to call again. He does not get that far.
 |---|---|---|---|---|
 | `d3m-strom-2` | Stromberger, **Radio** | Spitalviertel und Wasserwerk. Drei, zwei, eins. | Hospital quarter and waterworks. Three, two, one. | all |
 | `d3m-spital-1` | Niko, **Radio** | Licht! In der ganzen Gasse! Und keiner schreit. Alle stehen nur da und schauen hinauf. | Light! All down the street! And nobody's shouting. They're all just standing there, looking up. | all |
-| `d3x-066` | *Text* | Das Spital stellt seinen Generator ab. Im Wasserwerk laufen die Pumpen an. | The hospital turns off its generator. At the waterworks the pumps start up. | all |
+| `d3x-066` | *Text* | Das Spital hängt wieder am Netz. Gerade rechtzeitig: Sein Diesel reicht nur mehr für ein paar Stunden. Im Wasserwerk laufen die Pumpen an. | The hospital is back on the grid. Just in time: it only has diesel for a few more hours. At the waterworks the pumps start up. | all |
 | `d3m-linden-h2` | Stromberger, **Radio** | Es hält. Das Lindenviertel lass ich weg, bis dort wer Ja sagt. „Keine Antwort“ war genau richtig. | It's holding. I'll leave out the Linden quarter until somebody there says yes. "No answer" was exactly right. | honest |
 | `d3m-linden-g2` | Stromberger, **Radio** | Und jetzt das Lindenviertel ... Nein. Wieder weg. Das Spital hält, Gott sei Dank. „Wird schon passen“ glaub ich dir heut nicht mehr. | And now the Linden quarter ... No. Gone again. The hospital's holding, thank goodness. I won't believe another "should be fine" from you today. | guess |
 | `d3m-hold` | Stromberger, **Radio** | Mehr gibt die Leitung grad nicht her. Die anderen müssen warten. Ich meld mich, und wieder ohne Vorwarnung. | That's all the line can give for now. The others have to wait. I'll call you, and there won't be any warning next time either. | all |
@@ -596,6 +583,7 @@ Nobody cheers this time. In the hall one person starts to breathe, then all of t
 | `d3m-toni-0` | Toni | Ich? Mich kennen sie dort. Der mit dem Gratis. ... Gut. Ich les ihnen alles vor. Auch die Rückseite. | Me? They know me there. The one with the free stuff. ... Fine. I'll read them everything. The back as well. | toni |
 | `d3m-kofler-1` | Frau Kofler, **Radio** | Mach ich. Aber dann steht an der großen Kreuzung keiner, und die Ampel ist finster. | I'll do it. But then there's nobody at the big crossing, and the traffic lights are out. | kofler |
 | `d3m-toni-cross` | Toni | Die Kreuzung nehm ich! Ich hab einen Schöpflöffel, der glänzt. | I'll take the crossing! I've got a ladle, it's nice and shiny. | kofler |
+| `d3x-187` | *Text* | Frau Kofler erklärt es ihm über Funk: Arm hoch, alle warten. Toni übt mit dem Schöpflöffel. | Frau Kofler explains it to him by radio: arm up, everybody waits. Toni practises with the ladle. | kofler |
 
 #### Scene 6: Eine Tür
 
@@ -618,7 +606,7 @@ The player goes along for the first door; whoever was chosen does the rest alone
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
 | `d3x-070` | *Choice* | Alle haben nur eine Kleinigkeit eingeschaltet. | Everybody only switched on one little thing. | all |
-| `d3x-071` | *Choice* | Die Sauna kommt als Letzte dran. | The sauna gets its turn last. | all |
+| `d3x-071` | *Choice* | Ihre Nachbarn haben auch nur was Kleines eingeschaltet. | Your neighbours only switched on something small, too. | all |
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
@@ -626,7 +614,7 @@ The player goes along for the first door; whoever was chosen does the rest alone
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3m-walk-toni` | Toni | Eine von vierzig. Die anderen mach ich allein. Mich lachen s' wenigstens an. | One out of forty. I'll do the rest on my own. At least they smile when they see me. | toni |
+| `d3m-walk-toni` | Toni | Eine von vierzig. Die anderen mach ich allein. Mich lachen sie wenigstens an. | One out of forty. I'll do the rest on my own. At least they smile when they see me. | toni |
 | `d3m-walk-kofler` | Frau Kofler | Eine von vierzig, und schon sagt der Erste: Ich war es nicht. Das kenn ich aus dem Dienst. Gehen Sie nur, ich mach weiter. | One out of forty, and the very first one says: it wasn't me. I know that from work. You go ahead, I'll carry on. | kofler |
 
 #### Scene 7: Weiße Tücher (closing beat)
@@ -635,8 +623,8 @@ The player goes along for the first door; whoever was chosen does the rest alone
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3m-gerti-0` | Gerti | Ich leg mich jetzt hin. Du brauchst mich ja nicht mehr. Weck mich, wenn's hell ist. | I'm going to lie down now. You don't need me any more. Wake me when the lights are on. | all |
-| `d3m-end-0` | Stromberger, **Radio** | Noch was, Funkbrücke 7. Wenn uns das ganze Umspannwerk umfällt, fangen wir wieder bei null an. Ab jetzt geht's langsam. | One more thing, Radio Bridge 7. If the whole substation goes down on us, we start from zero again. From now on we go slowly. | all |
+| `d3m-gerti-0` | Gerti | So, jetzt leg ich mich aber wirklich hin. Du brauchst mich ja nicht mehr. Weck mich, wenn das Licht da ist. | Right, now I really am going to lie down. You don't need me any more. Wake me when the lights are on. | all |
+| `d3m-end-0` | Stromberger, **Radio** | Noch was, Funkbrücke 7. Wenn uns alles noch einmal zusammenbricht, fangen wir wieder bei null an. Ab jetzt geht's langsam. | One more thing, Radio Bridge 7. If it all collapses again, we start from zero. From now on we go slowly. | all |
 | `d3m-end-1` | Jakob | Langsam? Da draußen stehen hunderttausend Leute mit dem Finger am Schalter! | Slowly? There are a hundred thousand people out there with a finger on the switch! | all |
 
 Everybody looks at the player. Black.
@@ -661,7 +649,7 @@ Everybody looks at the player. Black.
 |---|---|---|---|---|
 | `d3x-077` | *Text* | „Der Krisenstab hat die Reihenfolge festgelegt: 1. Spitalviertel, schon am Netz. 2. Lindenviertel. 3. Sonnwendviertel. 4. Weststadt. 5. Mitte.“ | “The crisis team has set the order: 1. Hospital quarter, already on the grid. 2. Linden quarter. 3. Sonnwend quarter. 4. West side. 5. Centre.” | all |
 | `d3-end-0` | Jakob | Fünfter? Die Mitte, das sind ja wir! Warum sind wir die Letzten? | Fifth? The centre, that's us! Why are we last? | all |
-| `d3-end-1a` | Mitzi | Weil wir als Einzige schon Licht haben, du Held. | Because we're the only ones who've already got light, you genius. | all |
+| `d3-end-1a` | Mitzi | Weil wir einen Generator haben, du Held. Die anderen nicht. | Because we've got a generator, you genius. The others haven't. | all |
 | `d3a-linden-toni` | Toni, **Radio** | Lindenviertel! Ich war an jeder Tür, und ich hab alles vorgelesen. Sogar „Bitte beidseitig drucken“. Bereit! | Linden quarter! I've been to every door, and I read out everything. Even "Please print on both sides". Ready! | toni |
 | `d3a-linden-kofler` | Frau Kofler, **Radio** | Lindenviertel: bereit. Und auf der Kreuzung steht der Toni und dirigiert, als wär's die Oper. Es funktioniert. | Linden quarter: ready. And Toni's at the crossing, conducting as if it were the opera. It works. | kofler |
 | `d3a-strom-0` | Stromberger, **Radio** | Lindenviertel ... hält. Sonnwendviertel ... hält auch. So langsam war ich in meinem ganzen Leben noch nicht. | Linden quarter ... holding. Sonnwend quarter ... holding too. I've never been this slow in all my life. | all |
@@ -671,7 +659,7 @@ Everybody looks at the player. Black.
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3a-lift-2` | Herr Petek, **Radio** | Petek noch einmal. Derselbe Lift. Er hat halt so einladend geleuchtet. | Petek again. Same lift. It was lit up so invitingly. | no lift sentence |
+| `d3a-lift-2` | Herr Petek, **Radio** | Petek noch einmal. Derselbe Lift. Er hat so einladend geleuchtet. Dann hat das Licht einmal gezuckt. | Petek again. Same lift. It was lit up so invitingly. Then the lights flickered, just once. | no lift sentence |
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
@@ -695,6 +683,7 @@ Everybody looks at the player. Black.
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
+| `d3x-183` | *Text* | Frau Kofler hält den Daumen hoch. Jetzt hat auch das letzte Haus Ja gesagt. | Frau Kofler gives a thumbs-up. Now the very last house has said yes. | poor |
 | `d3x-083` | *Button* | Weststadt ist bereit. | West side is ready. | all |
 
 A heavy clack inside the hut. A deep hum begins, so low that it is felt rather than heard.
@@ -743,7 +732,7 @@ Calls while the needle sinks, one per wait:
 |---|---|---|---|---|
 | `d3a-wait-0` | Nachbar, Schulstraße, **Radio** (voice `neighbour3`) | Schulstraße. Dürfen wir noch was? Meine Tiefkühltruhe schaut mich so traurig an. | Schulstraße. May we have a bit more? My freezer is giving me such a sad look. | all |
 | `d3a-calm` | Stromberger | Hörst, wie er ruhiger wird? Reden können viele am Funk. Warten können die wenigsten. | Hear it settling down? Plenty of people can talk on the radio. Hardly anyone can wait. | all |
-| `d3a-wait-1` | Frau Kofler, **Radio** | Stollenweg. Hier sind alle brav. Fast alle. Herr Gruber, ich seh Sie. | Stollenweg. Everybody's behaving here. Nearly everybody. Herr Gruber, I can see you. | all |
+| `d3a-wait-1` | Frau Kofler, **Radio** | Zirbengasse. Hier sind alle brav. Fast alle. Herr Gruber, ich seh Sie. | Zirbengasse. Everybody's behaving here. Nearly everybody. Herr Gruber, I can see you. | all |
 
 When the player is too quick:
 
@@ -765,7 +754,7 @@ She is still smiling when a second radio crackles on her belt, her own company's
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
 | `d3a-drop-0` | Stromberger | In den Bergen ist grad ein Kraftwerk ausgefallen. Der Strom reicht nicht mehr für alle. | A power plant up in the mountains has just failed. There isn't enough power for everybody any more. | all |
-| `d3a-drop-1` | Stromberger | Die Weststadt muss sofort herunter, auf eine Lampe pro Haus. Sonst fällt alles wieder um. Das Spital auch. | The west side has to come down right now, to one lamp per house. Or everything falls over again. The hospital too. | all |
+| `d3a-drop-1` | Stromberger | Entweder ich schalt die ganze Weststadt ab. Oder sie geht sofort herunter, auf eine Lampe pro Haus. Sonst reißt es das Spital mit. | Either I cut off the whole west side. Or it comes down right now, to one lamp per house. Otherwise it takes the hospital with it. | all |
 
 **Does.** PMR reaches the few who have a set. The nodes of day two reach the houses. Pick the way; whoever takes PMR first is offered mesh at once. One press, no typing against time. Vera's map from yesterday opens in the corner, the houses light up as the text hops from one to the next.
 
@@ -773,7 +762,7 @@ She is still smiling when a second radio crackles on her belt, her own company's
 |---|---|---|---|---|
 | `d3x-094` | *Choice* | Über Mesh, in jedes Haus | By mesh, to every house | all |
 | `d3x-095` | *Choice* | Über PMR, an Frau Kofler | By PMR, to Frau Kofler | all |
-| `d3x-096` | *Text* | Ein PMR-Gerät haben hier nur ein paar Leute. Die Nodes erreichen fast jedes Haus. | Only a few people here have a PMR radio. The nodes reach almost every house. | PMR |
+| `d3x-096` | *Text* | Ein PMR-Gerät haben hier nur ein paar Leute. Bis die es weitersagen, ist es zu spät. Die Nodes erreichen fast jedes Haus sofort. | Only a few people here have a PMR radio. By the time they've passed it on, it's too late. The nodes reach almost every house at once. | PMR |
 | `d3x-097` | *Text* | „Bitte sofort alles aus bis auf eine Lampe. Fürs Spital. Weitersagen!“ | “Please switch everything off at once, except one lamp. For the hospital. Pass it on!” | all |
 
 **Sees.** The windows of the Schulstraße. One goes dark. Then one opposite. Then three at once. A moment ago everybody waited here for light; now they put it out themselves, house by house, until in each there is a single lamp. (Summer: the fan stops, the music, the fountain.) **Hears.** The hum, still rough.
@@ -783,13 +772,23 @@ She is still smiling when a second radio crackles on her belt, her own company's
 | `d3a-drop-2` | Frau Kofler, **Radio** | Die schalten ab! Freiwillig! Ein Haus nach dem anderen! Sogar der Herr Gruber! | They're switching off! Of their own accord! One house after another! Even Herr Gruber! | all |
 | `d3a-drop-niko` | Niko, **Radio** | Da hinten sind noch ein paar Häuser voll hell, da schaut keiner aufs Kästchen! Ich lauf schon! Ich klopf! | There are still a few houses all lit up back there, nobody's looking at their box! I'm running! I'm knocking! | medium, poor |
 
-The needle stands at the red mark and trembles. Nobody can do anything now. This is the waiting he has just learned.
+The needle stands at the red mark and trembles. This is the waiting he has just learned, now in earnest. Two people call, one after the other, and want an answer. The talk key glows as always.
+
+| ID | Speaker | Deutsch | English | When |
+|---|---|---|---|---|
+| `d3a-drop-ask-0` | Nachbar, Schulstraße, **Radio** (voice `neighbour3`) | Schulstraße. Die Tiefkühltruhe hab ich auch ausgesteckt. Darf ich sie wieder einschalten? | Schulstraße. I've unplugged the freezer as well. May I switch it back on? | all |
+| `d3a-drop-ask-1` | Nachbar, Zirbengasse, **Radio** (voice `neighbour4`) | Zirbengasse. Eine Lampe haben wir. Dürften wir vielleicht eine zweite? | Zirbengasse. We've got one lamp on. Could we perhaps have a second? | all |
+| `d3x-184` | *Text* | Kaum hören sie dich, gehen drei Lampen an. Der Zeiger springt. Also noch einmal warten. | The moment they hear you, three lamps come on. The needle jumps. So you wait once more. | pressed |
+
+**The hand.** Whoever presses the key, during or after the calls, makes the needle jump into the red and has to wait a little longer (about four seconds; at most twice, after that the key only crackles). Whoever leaves it alone sees it sink. It succeeds in every case. The neighbour of the Zirbengasse stands at the corner with Frau Kofler, where the radio holds. **Remembered as `rescue`: waited / pressed**, nothing else.
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
 | `d3a-drop-3` | Stromberger | Noch nicht ... noch nicht ... Jetzt. Er geht zurück. Das Spital hat nicht einmal geflackert. | Not yet ... not yet ... Now. It's going back. The hospital didn't even flicker. | all |
 | `d3a-drop-4` | Stromberger | Ich hab schon viele Straßen abgeschaltet. Dass sich eine selber abschaltet, weil wer höflich fragt, das seh ich heut zum ersten Mal. | I've switched off plenty of streets. One that switches itself off because somebody asks politely, that's a first for me. | all |
 | `d3x-098` | *Text* | Eine Weile später läuft das Kraftwerk wieder. Die Fenster gehen an, eins nach dem anderen. Diesmal wartet jeder auf den Nachbarn. | A while later the plant is running again. The windows light up, one after the other. This time everybody waits for their neighbour. | all |
+
+The clock moves on with „Eine Weile später“: winter to about 17:15, summer to about 20:30, so that the evening follows without a jump.
 
 It is always saved, in every game. What differs is how: with good nodes the map fills in one breath; otherwise it fills in jumps, from box to box, with gaps, and Niko's torch runs through the gaps. He calls from the corner before he runs in; from the far end of the Zirbengasse nobody at the hut would hear him.
 
@@ -838,7 +837,7 @@ It gets quiet at the table of the fourteen. Then the PMR:
 | `d3a-petek-beds` | Herr Petek, **Radio** | Petek noch einmal. Ich hab im Haus gefragt. Wir haben elf Betten, zwei Sofas und eine Badewanne. Schickt sie herüber, die vom Stollenweg. | Petek again. I've asked around the building. We've got eleven beds, two sofas and a bathtub. Send them over, the Stollenweg people. | all |
 | `d3x-102` | *Text* | „Und für Funkbrücke 7 steht ein Glas da.“ | “And there's a glass waiting for Radio Bridge 7.” | `first` water |
 | `d3x-103` | *Text* | „Tragen tu ich heut aber nichts.“ | “But I'm not carrying anything today.” | `first` node |
-| `d3x-104` | *Text* | Frau Resch, 81, zieht schon den Mantel an. „Die Badewanne nehm ich nicht“, sagt sie. | Frau Resch, 81, is already putting on her coat. “I'm not having the bathtub,” she says. | all |
+| `d3x-104` | *Text* | Frau Resch, 81, zieht schon den Mantel an und räumt ihre Sachen vom Tisch in die Taschen. „Die Badewanne nehm ich nicht“, sagt sie. | Frau Resch, 81, is already putting on her coat and clearing her things from the table into the pockets. “I'm not having the bathtub,” she says. | all |
 
 Paul has taken the box out of the helmet and holds the antenna in place with two fingers.
 
@@ -940,7 +939,7 @@ She stands in the doorway with the blanket round her, exactly as yesterday. The 
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3e-gerti-0` | Gerti | Weck mich, wenn's hell ist, hab ich gesagt. So hell hätt's nicht sein müssen. | Wake me when the lights are on, I said. It didn't have to be this bright. | all |
+| `d3e-gerti-0` | Gerti | Weck mich, wenn das Licht da ist, hab ich gesagt. So viel hätt's nicht sein müssen. | Wake me when the lights are on, I said. It didn't have to be this bright. | all |
 
 The switch cannot be done wrong: from GENERATOR it always stops at 0. If the player stops the generator first, it is simply dark one grip earlier.
 
@@ -953,8 +952,8 @@ The switch cannot be done wrong: from GENERATOR it always stops at 0. If the pla
 | `d3e-water` | Mitzi | Der Kaffee ist heut besonders kräftig, gell? ... Moment. Das ist kein Kaffee. Das ist das Wasser. | The coffee's extra strong today, isn't it? ... Hang on. That's not coffee. That's the water. | no water sentence |
 | `d3e-strom-2` | Stromberger | Da, euer Funkgerät. Den ganzen Tag hat mir wer „bereit“ gesagt, und es hat gestimmt. Das kommt nicht oft vor. | Here's your radio. All day long somebody told me "ready", and it was true. That doesn't happen often. | honest |
 | `d3e-strom-2b` | Stromberger | Da, euer Funkgerät. Fast den ganzen Tag hat mir wer „bereit“ gesagt, und es hat gestimmt. Das kommt nicht oft vor. | Here's your radio. Nearly all day long somebody told me "ready", and it was true. That doesn't happen often. | guess |
-| `d3e-kofler-0` | Frau Kofler | Mein eigenes geht wieder. Ich brauch das Kleine nicht mehr. ... Haben Sie noch welche? So, für daheim? | My own one works again. I don't need the little one any more. ... Have you got any more? Just, for at home? | all |
-| `d3e-jakob-3` | Jakob | Fünf, sechs, sieben. Acht hab ich hergegeben. Wer seines verloren hat, wäscht ab! | Five, six, seven. I lent out eight. Whoever lost theirs does the washing-up! | all |
+| `d3e-kofler-0` | Frau Kofler | Mein eigenes geht wieder. Ich brauch das Kleine nicht mehr. ... Haben Sie noch welche? So, für daheim? | Mine's working again. I don't need the little one any more. ... Have you got any more? Just, for at home? | all |
+| `d3e-jakob-3` | Jakob | Fünf, sechs, und eins nimmt die Frau Kofler gleich wieder mit: sieben. Acht hab ich hergegeben. Wer seines verloren hat, wäscht ab! | Five, six, and Frau Kofler's taking one straight home again: seven. I lent out eight. Whoever lost theirs does the washing-up! | all |
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
@@ -964,7 +963,6 @@ The switch cannot be done wrong: from GENERATOR it always stops at 0. If the pla
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
 | `d3x-122` | *Text* | Toni wäscht ab. Mit dem Schöpflöffel. | Toni does the washing-up. With the ladle. | after the second |
-| `d3e-rudi-0` | Rudi, **Radio** | Der Milchmann fährt heim. Der Fisch leuchtet, und die Unterführung hat immer noch drei Meter. Pfiat euch! | The milkman's going home. The fish is shining, and the underpass is still three metres. Bye, all of you! | all |
 
 #### Scene 4: Ein besserer Platz
 
@@ -974,7 +972,7 @@ Paul stands at the door in his jacket, the box under his arm. It has a sticker n
 |---|---|---|---|---|
 | `d3x-123` | *Text* | Paul schreibt: „Ganz oben. Da sieht er unser Haus.“ | Paul writes: “Right at the top. It can see our house from there.” | all |
 | `d3e-niko-3` | Niko | Den tragen wir hinauf! Ich nehm die Taschenlampe von der Mama. Und mein Handy steck ich nirgends an, versprochen! | We'll carry it up! I'll take my mum's torch. And I won't plug my phone in anywhere, promise! | all |
-| `d3e-jakob-4` | Jakob | Ich geh mit. Sieben Funkgeräte sind da, eines fehlt. Vielleicht liegt es am Weg. | I'm coming too. Seven radios are back, one's missing. Maybe it's lying by the path. | all |
+| `d3e-jakob-4` | Jakob | Ich geh mit. Ein Funkgerät fehlt noch immer. Vielleicht liegt es am Weg. | I'm coming too. One radio's still missing. Maybe it's lying by the path. | all |
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
@@ -986,8 +984,8 @@ Paul stands at the door in his jacket, the box under his arm. It has a sticker n
 |---|---|---|---|---|
 | `d3x-125` | *Text* | Im kleinen Laden brennt Licht. An der Tür ein Zettel: „Morgen ab acht. Nur bar.“ | There's light in the little shop. A note on the door: “Tomorrow from eight. Cash only.” | `kofler` trusts |
 | `d3x-126` | *Text* | Statt der Auslage hat der kleine Laden ein Brett. Jemand hat draufgeschrieben: „Trotzdem offen.“ | The little shop has a board instead of a window. Somebody has written on it: “Open anyway.” | `kofler` honest, evasive |
-| `d3x-127` | *Text* | „Du hast mir gleich vertraut“, sagt Niko. „Das hab ich mir gemerkt.“ | “You trusted me right away,” says Niko. “I haven't forgotten that.” | `niko` kind |
-| `d3x-128` | *Text* | „Du hast mich zurückgeholt“, sagt Niko. „Das hab ich mir gemerkt.“ | “You brought me back,” says Niko. “I haven't forgotten that.” | `niko` stern |
+| `d3x-127` | *Text* | „Du hast mir gleich vertraut“, sagt Niko. „Das hab ich mir gemerkt.“ | “You trusted me right away,” says Niko. “I haven't forgotten that.” | `niko` kind, played |
+| `d3x-128` | *Text* | „Du hast mich zurückgeholt“, sagt Niko. „Das hab ich mir gemerkt.“ | “You brought me back,” says Niko. “I haven't forgotten that.” | `niko` stern, played |
 
 **On top.** (Frau Resch calls from the window of her room at Herr Petek's, Frau Kofler from hers in the Schulstraße, Toni from the yard, Gerti from the desk: all four hold up here.) The old node, green. The player sets the fox beside it.
 
@@ -1002,17 +1000,6 @@ Yellow. Green. No beep, no message yet. Then they turn round. **The view of the 
 | `d3e-niko-1` | Niko | Schön. ... Aber die Sterne sind weg. | Beautiful. ... But the stars are gone. | all |
 | `d3e-niko-2` | Niko | Vorgestern hab ich gedacht, so viele kann's gar nicht geben. | The day before yesterday I thought there can't possibly be that many. | all |
 
-**With exam**, 2 m; without exam the same by mesh:
-
-| ID | Speaker | Deutsch | English | When |
-|---|---|---|---|---|
-| `d3e-see` | Seewalden, **Radio** | OE0KTF von OE0XSW. Bei uns ist es auch hell. Danke für alles. Bis zum nächsten Mal, wenn nichts ist. 73. | OE0KTF, this is OE0XSW. We've got light too. Thanks for everything. Until next time, when nothing's wrong. 73. | exam |
-| `d3x-130` | *Text* | Seewalden schreibt: „Bei uns ist es auch hell. Danke für alles. Bis zum nächsten Mal, wenn nichts ist.“ | Seewalden writes: “We've got light too. Thanks for everything. Until next time, when nothing's wrong.” | no exam |
-
-| ID | Speaker | Deutsch | English | When |
-|---|---|---|---|---|
-| `d3x-131` | *Button* | 73, Seewalden. Bis bald. | 73, Seewalden. See you soon. | exam |
-
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
 | `d3x-132` | *Text* | „Ich geh voraus“, sagt Niko. „Die Mama hat gekocht. Mit Strom!“ | “I'll go ahead,” says Niko. “My mum's cooked. With electricity!” | all |
@@ -1021,7 +1008,13 @@ His torch goes down the path. Jakob has sat down on the rock beside the player, 
 
 #### Scene 5: Ist da wer? (the end)
 
-Five seconds of nothing. The town hums very softly. Then the PMR, a voice nobody has heard on the radio before, much too close to the microphone:
+The mesh device in the pocket beeps once. The line that ended yesterday's evening, the other way round:
+
+| ID | Speaker | Deutsch | English | When |
+|---|---|---|---|---|
+| `d3x-134` | *Text* | „Fuchs, Föhrenkogel: gerade gehört“ | “Fox, Föhrenkogel: just heard” | all |
+
+Five seconds of nothing. The town hums very softly. Then the PMR, a voice nobody has heard on the radio before, much too close to the microphone. On the screen it is called „Unbekannte Stimme, über Funk“ / “Unknown voice, on the radio”:
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
@@ -1031,11 +1024,7 @@ The eighth radio. **The talk key glows, as at the very beginning of day one.** N
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3x-133` | *Button* | Hier Funkbrücke 7. Ich hör dich gut! | This is Radio Bridge 7. I hear you loud and clear! | all |
-
-| ID | Speaker | Deutsch | English | When |
-|---|---|---|---|---|
-| `d3e-resch-1` | Frau Resch, **Radio** | Jessas, da ist wirklich wer! ... Nein, nein, passiert ist nichts. Ich wollt nur schauen, ob wer da ist. | Goodness, there really is somebody! ... No, no, nothing's happened. I just wanted to see if anyone's there. | all |
+| `d3x-133` | *Button* | Hier Funkbrücke 7. Ich hör Sie gut! | This is Radio Bridge 7. I can hear you well! | all |
 
 And then, one after the other, nobody over the other, as they learned it:
 
@@ -1049,11 +1038,11 @@ And then, one after the other, nobody over the other, as they learned it:
 |---|---|---|---|---|
 | `hail-again` (**recording of day one**) | Gerti, **Radio** | Ich bin schon noch da. Das ist das Schöne am Funk, gell? | I'm still here. That's the nice thing about radio, isn't it? | all |
 
-The mesh device in the pocket beeps once. The line that ended yesterday's evening, the other way round:
+Only now the voice gets its name on the screen:
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3x-134` | *Text* | „Fuchs, Föhrenkogel: gerade gehört“ | “Fox, Föhrenkogel: just heard” | all |
+| `d3e-resch-1` | Frau Resch, **Radio** | Jessas, da seid ja ihr alle! ... Nein, nein, passiert ist nichts. Ich wollt nur schauen, ob wer da ist. | Goodness, you're all there! ... No, no, nothing's happened. I just wanted to see if anyone's there. | all |
 
 **Five quiet seconds.** They belong to Frau Resch; no music, nobody moves. The town, the two green lamps, the dark strip. Then Jakob, beside the player, not through the radio. He looks down at himself, and finds the zip. **The last spoken words of the game, in Michael's wording:**
 
@@ -1101,7 +1090,7 @@ After the black, silent, no speech any more. Three columns on a wide screen, thr
 | `d3x-142` | *Text* | Zuerst der Node: Herr Petek hat sechs Kübel getragen. Er erwähnt es noch heute gern. | The node first: Herr Petek carried six buckets. He still likes to mention it. | `first` node |
 | `d3x-143` | *Text* | Der kleine Laden ist heil geblieben. | The little shop stayed in one piece. | `kofler` trusts |
 | `d3x-144` | *Text* | Der kleine Laden hat ein Brett statt der Auslage. Offen hat er trotzdem. | The little shop has a board instead of a window. It's open anyway. | `kofler` honest, evasive |
-| `d3x-145` | *Text* | Deine Nodes haben fast jedes Haus im Westen erreicht. Darum hat heute eine halbe Stadt rechtzeitig abgeschaltet. | Your nodes reached almost every house in the west. That's why half a town switched off in time today. | `nodes` good |
+| `d3x-145` | *Text* | Deine Nodes haben fast jedes Haus im Westen erreicht. Darum hat heute der ganze Westen rechtzeitig abgeschaltet. | Your nodes reached almost every house in the west. That's why the whole west side switched off in time today. | `nodes` good |
 | `d3x-146` | *Text* | Ein paar Häuser im Westen waren schwer zu erreichen. Darum ist Niko heute gelaufen. | A few houses in the west were hard to reach. That's why Niko ran today. | `nodes` medium, poor |
 | `d3x-147` | *Text* | Vierzehn von vierzehn. | Fourteen out of fourteen. | all |
 
@@ -1110,9 +1099,7 @@ After the black, silent, no speech any more. Three columns on a wide screen, thr
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
 | `d3x-148` | *Text* | Tag 3: Verbindung benutzt | Day 3: connection used | all |
-| `d3x-149` | *Text* | Du hast gesagt, dass du es nicht weißt. Das hat gestimmt. | You said you didn't know. That was true. | `news` true |
-| `d3x-150` | *Text* | Um acht, hast du gesagt. Die Schwägerin lässt grüßen. | At eight, you said. The sister-in-law sends her regards. | `news` eight |
-| `d3x-151` | *Text* | Du hast nichts gesagt. Dafür haben alle anderen geredet. | You said nothing. So everybody else did the talking. | `news` quiet |
+| `d3x-149` | *Text* | Du hast gesagt, dass du es nicht weißt. Das hat gestimmt. | You said you didn't know. That was true. | all |
 | `d3x-179` | *Text* | Als das Licht kam, hast du Stecker gezogen. Sonst keiner. | When the light came, you pulled plugs. Nobody else did. | pulled at least one |
 | `d3x-152` | *Text* | Vom Lift hast du nichts gesagt. Herr Petek war zweimal drin. | You didn't mention the lift. Herr Petek got stuck in it twice. | no lift sentence |
 | `d3x-153` | *Text* | Von der Lampe hast du nichts gesagt. Die Zirbengasse saß mit Strom bei der Kerze. | You didn't mention the lamp. Zirbengasse had power and sat by candlelight. | no lamp sentence |
@@ -1123,8 +1110,10 @@ After the black, silent, no speech any more. Three columns on a wide screen, thr
 | `d3x-158` | *Text* | Toni hat einen ganzen Zettel vorgelesen. | Toni read out an entire notice. | toni |
 | `d3x-159` | *Text* | Toni hat eine Kreuzung geregelt. Mit einem Schöpflöffel. | Toni directed the traffic at a crossing. With a ladle. | kofler |
 | `d3x-160` | *Text* | Viermal gewartet, kein einziges Flackern. | Waited four times, not a single flicker. | never too soon |
-| `d3x-161` | *Text* | Du warst einmal zu schnell. Dann nicht mehr. | You were too quick once. Then never again. | too soon |
-| `d3x-162` | *Text* | Eine halbe Stadt hat das Licht abgedreht, weil du gefragt hast. | Half a town turned off its lights because you asked. | all |
+| `d3x-161` | *Text* | Zuerst warst du zu schnell. Dann hast du gewartet. | At first you were too quick. Then you waited. | too soon |
+| `d3x-162` | *Text* | Ein ganzes Viertel hat das Licht abgedreht, weil du gefragt hast. | A whole quarter turned off its lights because you asked. | all |
+| `d3x-185` | *Text* | Der Zeiger hat gezittert, und du hast nichts gesagt. | The needle trembled, and you said nothing. | `rescue` waited |
+| `d3x-186` | *Text* | Zwei haben gefragt, und du hast geantwortet. Der Zeiger auch. | Two people asked, and you answered. So did the needle. | `rescue` pressed |
 | `d3x-163` | *Text* | Abgewaschen hast du. | You did the washing-up. | washed |
 | `d3x-164` | *Text* | Abgewaschen hat Toni. | Toni did the washing-up. | not washed |
 | `d3x-165` | *Text* | Vierzehn Leute schlafen im Sonnwendhof. Einer davon in der Badewanne. | Fourteen people are sleeping at the Sonnwendhof. One of them in the bathtub. | all |
@@ -1155,10 +1144,10 @@ Below, as on day one and with its existing texts: play again with other choices,
 | Single windows going out (section 3) | house by house in one street, down to one lamp each | the lit squares of `day2-cover.ts` give the order |
 | Glow behind the ridge | a pale edge in the night sky | sky exists |
 | Sorting reports (section 1) | three fields, three cards | list logic `day2-list.ts` |
-| Announcement (section 2) | pick two of four, wording | choices, talk key, speaking yourself |
+| Announcement (section 2) | pick two of four | choices, talk key, speaking yourself |
 | White cloths in windows | one flat piece per window, by quarter | like the candles (`setCandles`) |
 | Cooker | one plate, knob, bowl | canteen exists |
-| Needle (section 3) | dial, hum, four steps, two mistakes, one emergency | receiver sound for the hum |
+| Needle (section 3) | dial, hum, four steps, two mistakes, one emergency with two calls that tempt the hand | receiver sound for the hum |
 | Transformer hut | one small grey building with an open door in the Schulstraße, crate | street exists |
 | Lindenviertel | one door with a person | street and knocking from day one |
 | Cable reel at the gate (section 1) | three plugs, lamp above | unplugging in the tent, day two |
@@ -1176,35 +1165,37 @@ Frau Stromberger is new: about 50, work clothes, helmet under the arm. Toni is s
 
 A whole town cheering, near and far, **and breaking off at once**: the most important sound of the day and worth the most time. One dull bang far away; a vacuum cleaner starting and running down; washing machine, music from windows; transformer clack and hum (calm, rough, dangerous); switches clicking off along a street; fridge, fan, fountain; one phone ping, then forty; rotary switch; the generator running down for good; clapping indoors; the quiet of a lit town; **one zip**, the last sound of the game.
 
+*For the voices:* give `Netzspannungswiederkehranzeige` to the voice as „Netzspannungs-Wiederkehr-Anzeige“; listen again to „Jessas“, „Kasterl“ and „Lamperl“.
+
 ### Lines to record
 
-129 lines in German, the same number in English; besides them 175 texts and labels that are only read.
+125 lines in German, the same number in English; besides them 173 texts and labels that are only read.
 
 | Speaker | Lines |
 |---|---|
 | Stromberger | 31 |
 | Jakob | 16 |
 | Frau Kofler | 16 |
-| Toni | 12 |
-| Gerti | 11 |
+| Toni | 11 |
+| Gerti | 10 |
 | Herr Petek | 9 |
 | Niko | 7 |
-| Rudi | 6 |
 | Brandstätter | 6 |
-| Nachbarin | 5 |
+| Rudi | 5 |
+| Nachbar | 5 |
+| Nachbarin | 3 |
 | Mitzi | 3 |
-| Nachbar | 3 |
-| Seewalden | 2 |
 | Frau Resch | 2 |
+| Seewalden | 1 |
 
 Used again without recording: `d2m-dark-1`, `hail-again`, `d2-learn-0` to `-4`.
 
 ### What to drop first, if it gets too big
 
 1. The electrical shop (35 s, 3 lines).
-2. `d3-say-four`, the third wording „alles wird gut“, the cooker as handwork.
+2. `d3-say-four`, the cooker as handwork.
 3. Who walks to the Lindenviertel: only Toni (4 lines).
-4. Rudi's goodbye and the coffee (2 lines).
+4. The coffee (1 line).
 5. The way up in the evening becomes a cut to the hill (up to 1 min).
 
 Not to be cut: the light that breaks, the windows going out one by one, zero, the eighth radio, the vest (both lines or none).
@@ -1216,13 +1207,13 @@ Not to be cut: the light that breaks, the windows going out one by one, zero, th
 **1. The best moment cannot be won.** Light, cheering, bang: the player now has plugs in his hands, but it goes dark whatever he does.
 *Built in:* pulling plugs helps the one lamp above him, so he sees that he is right and that he is alone. Frau Stromberger picks it up („nur hunderttausendmal“), the street in section 3 does it together, the last page remembers it. *What remains:* somebody who does not find the reel only watches; that is allowed, and nothing blames him.
 
-**2. The rescue is one press.** The most dramatic scene of the afternoon is „send a text, then wait“, and it can never fail. A player who notices this feels the string.
-*Remedy:* the scene lives from the windows and the hum, not from the hand. Build it first as a rough test with a grey street. If it does not carry, give the player the last house: he knocks himself.
+**2. The rescue cannot fail.** A player who notices this feels the string.
+*Built in:* after the message he has something to do with his hand, or rather not to do: two people ask, the key glows, and pressing it makes the needle jump. The last page remembers whether he waited. *What remains:* it always holds. Build it first as a rough test with a grey street.
 
 **3. Section 2 is the longest and mostly talk.** It is shorter by three quarters of a minute, two of three doors are gone.
 *Remedy, if it still drags:* the next cuts are the cooker as handwork and the fourth sentence. Frau Stromberger's explanation must not grow by a single line. Play it with somebody who does not know the story and ask afterwards only: what should the people do, and why?
 
-Smaller doubts: there are still many endings in a row in section 4; scene 3 is the first place to cut. In summer the light at five in the morning is weaker than in winter and must carry on the cheering. White cloths in windows can remind people of surrender; a chequered tea towel would be friendlier. „Die Zitronenfarbene“ without „Weste“ is only clear while one sees the vest: Jakob must be in the picture both times, and in the English „the lemon-yellow one“ even more so.
+Smaller doubts: there are still several endings in a row in section 4, two fewer than before. In summer the light at half past four in the morning is weaker than in winter and must carry on the cheering. White cloths in windows can remind people of surrender; a chequered tea towel would be friendlier. „Die Zitronenfarbene“ without „Weste“ is only clear while one sees the vest: Jakob must be in the picture both times, and in the English „the lemon-yellow one“ even more so.
 
 ### What I could not verify
 
