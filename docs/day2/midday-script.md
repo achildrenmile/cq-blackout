@@ -1,6 +1,6 @@
 # Day two, midday: script
 
-Draft for approval. Nothing of this is in the game yet. Notes are English, everything the player reads or hears is German. Continues [morning-script.md](morning-script.md). Brought in line with [facts.md](facts.md) on 28 December 2026.
+Playable as text in the test build, see "Midday: what is built" in [technical-plan.md](technical-plan.md). Notes are English, everything the player reads or hears is German. Continues [morning-script.md](morning-script.md). Brought in line with [facts.md](facts.md) on 28 December 2026.
 
 **In short.** The generator coughs because everybody has plugged something in, and half the yard runs to the supermarket. The player decides what comes first, asks the dispatch centre what is true, and tells the neighbourhood. Niko reports what he sees there. Then the diesel comes, but the driver is a stranger in town: over CB the player leads him in by what he sees, past a fish, a low underpass and one church tower too many. The generator falls silent, a horn sounds in the radio and outside the window at the same time, and the light comes back. At the end the policewoman says that she cannot reach the dispatch centre from the west of the town any more.
 

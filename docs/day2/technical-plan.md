@@ -214,3 +214,22 @@ After step 4 the story can already be judged. I would show it then, before the e
 | Two saves confuse people | "Fortsetzen" names the day |
 | Frame rate with one more light on the hill | reuse the player's torch slot, no shadow |
 | The live page carries day two by accident | test on the built files, not only on the source |
+
+## Midday: what is built
+
+The whole of [midday-script.md](midday-script.md) can be played as text. It follows the morning; in a test build `?day=2&part=midday&first=water|node&niko=kind|stern` starts there directly.
+
+| File | What |
+|---|---|
+| `src/day2-day.ts` | the day as `main.ts` sees it: morning, then midday. Each part gets a gated bus and hears nothing while it is not played |
+| `src/story/day2-midday.ts`, `day2-midday-content.ts` | the story and its texts |
+| `src/story/guide.ts` | the new task: the driver's steps. He stops at places of `TRUCK_WAY`, his strength comes from `movingStation()` |
+| `src/day2-midday-stage.ts` | people, light, time cut |
+| `src/ui/vera-map.ts` | the drawn map with the bars |
+| `test/story-midday.test.ts`, `guide.test.ts`, `tools/dev/midday.ts` | all ways without a browser, and one way with real input |
+
+**The joint.** Midday starts from `SavedDay2`, the morning's last state, and keeps it in its own save (`morning`). A save of midday is loaded by building the world of the morning first. `remembered` gives later parts the rumour, the leak, Frau Kofler, when the light went out, and the two choices of the morning.
+
+**Not built yet, 3D and sound:** tank truck and its way into the yard, Rudi climbing out, horn, people running and coming back, waiting children and the queue, plugs and cables in the tent, Niko with his torch at the corner, hose and tank cap, snowfall and midday sky, thunder cloud, snow sliding from the roof. Until then each of them is a sentence to read.
+
+**For the recordings.** What Rudi says from the minigolf course is shown with gaps (`weak` in `SAY`). The voice has to be looked up by the full sentence then.
