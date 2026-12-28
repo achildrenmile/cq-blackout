@@ -4,6 +4,7 @@ import type { Events, SheetView } from '../src/core/events.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBus } from '../src/core/bus.ts';
+import { city, coverAt, terrain } from './real-map.ts';
 import { climate, setClimate } from '../src/core/climate.ts';
 import { MORNING } from '../src/story/day2-content.ts';
 import { registerHooks } from 'node:module';
@@ -24,7 +25,7 @@ function world(season: 'winter' | 'summer') {
   const lifeAll = new Proxy(life, { get: (t, k) => Reflect.get(t, k) ?? (() => {}) }); bus.on('story:cast', ({ first }) => guests.push(String(first && typeof first === 'object' ? first.arrives.how : first)));
   const car = (kind: 'tank' | 'fire') => ({ get here() { return traffic[kind]; }, moves: false, park() { traffic[kind] = true; }, arrive() { traffic[kind] = true; }, leave() { traffic[kind] = false; }, gone() { traffic[kind] = false; } });
   const more = { put(id: string, stand: { at?: [number, number] } | null) { if (stand) { shown.set(id, stand); who.add(id); } else { shown.delete(id); who.delete(id); } }, truck: car('tank'), crew: car('fire'), storm: { ask(name: unknown) { storms.push(name); }, rumble() { storms.push('rumble'); } }, brook: { flood() {} }, clean() { tidy.push(today?.part ?? ''); for (const id of [...shown.keys()]) more.put(id, null); traffic.tank = traffic.fire = false; } };
-  const parts = { more, bus, site, people, life: lifeAll, player: { pos: { x: 0, y: 0, z: 0 }, yaw: 0, place(x: number, z: number) { this.pos.x = x; this.pos.z = z; } }, net: { link: () => ({ quality: 1 }), route: () => ({ ok: true, weakest: 1 }), addNode() {}, removeNode() {} }, sky: { dim: { fog: 1 }, dawn: 0, ask(name: string, seconds?: number) { if (lights.at(-1)?.[0] !== name) lights.push([name, seconds]); } }, stage: nothing, asides: { busy: false, now: null, update() {}, clear() {} }, audio: nothing, heightAt: () => 0, roofAt: () => 5, body() {}, blocked: () => false, onward: () => false, operator: () => 'free', speaks: () => false, last: () => ({ first: 'insulin', lift: false }), rounds: () => 0, lifted: () => false, root: nothing, town: nothing,
+  const parts = { more, bus, site, people, life: lifeAll, player: { pos: { x: 0, y: 0, z: 0 }, yaw: 0, place(x: number, z: number) { this.pos.x = x; this.pos.z = z; } }, net: { link: () => ({ quality: 1 }), route: () => ({ ok: true, weakest: 1 }), addNode() {}, removeNode() {} }, sky: { dim: { fog: 1 }, dawn: 0, ask(name: string, seconds?: number) { if (lights.at(-1)?.[0] !== name) lights.push([name, seconds]); } }, stage: nothing, asides: { busy: false, now: null, update() {}, clear() {} }, audio: nothing, heightAt: () => 0, roofAt: () => 5, body() {}, blocked: () => false, onward: () => false, operator: () => 'free', speaks: () => false, last: () => ({ first: 'insulin', lift: false }), rounds: () => 0, lifted: () => false, root: nothing, town: { data: city, heightAt: terrain.heightAt, coverAt, buildingHeightAt: city.heightAt },
     outage: () => ({ on: false, start() {}, reset() {} }), fade(_: string, change: () => void) { dark = change; }, keep() { kept = JSON.parse(JSON.stringify(today.save())); }, settle(id: string) { weather.push(id); } };
   const today: Today = createToday(parts as never);
   /** The section has ended, the picture goes dark and comes back. */
@@ -76,4 +77,10 @@ test('who has gone to the Stollenweg is not in the hall, also under the eyes of 
 test('a voice on the radio is not looked at where its figure stands, in both languages', () => {
   for (const name of ['Brandstätter, über Funk', 'Rudi, über CB', 'Toni, ganz leise über PMR', 'Fuchs, über Mesh', 'Brandstätter, on the radio', 'Rudi, on CB', 'Fox, by mesh']) assert.ok(byAir(name), name);
   for (const name of ['Brandstätter', 'Brandstätter, Feuerwehr', 'Frau Kofler, Polizei', 'Frau Kofler', 'Gerti']) assert.ok(!byAir(name), name);
+});
+test('when Niko is said to be on his way he does not stand in the yard any more', () => {
+  const w = world('winter'); w.today.start(); w.next(); let dialog: Events['dialog'] | null = null; w.bus.on('dialog', (d) => { dialog = d; }); w.bus.on('dialog:close', () => { dialog = null; }); w.next(); assert.ok(w.shown.has('niko'));
+  w.site.inside = 1; const story = w.today.story as unknown as { state: string; waits: unknown; update(dt: number): void };
+  for (let n = 0; n < 200 && story.state !== 'carry'; n++) { const d = dialog as Events['dialog'] | null; if (d) w.bus.emit('dialog:choice', { id: d.choices.map((c) => c.id).find((id) => id !== 'again')! }); else if (story.waits) w.bus.emit('player:interact', { id: 'd2:jakob' }); story.update(0.1); w.today.update(0.1); }
+  assert.equal(story.state, 'carry'); w.today.update(0.1); assert.ok(!w.shown.has('niko') && w.shown.has('brandstaetter'));
 });

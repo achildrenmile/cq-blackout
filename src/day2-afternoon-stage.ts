@@ -16,7 +16,7 @@ import type { Who } from './people/day2-cast.ts';
 export type AfternoonParts = Parts & { /** The map of the town, for Vera's map. */ town: Parameters<typeof createWest>[0]; fade(text: string, change: () => void): void };
 /** Where the player sets up his node: on the street in front, the roof and the rooms are not built yet. test/day2-afternoon-map.test.ts walks there. */
 export const STANDS: Record<OwnPlace, Point> = { sonnwendhof: { x: -1447, z: 58 }, schuldach: { x: -1764, z: -139 }, bruecke: { x: -1905, z: -2 } };
-const DESK: [number, number] = [2.2, -3.5], BY_DESK: [number, number] = [1.5, -2.4], YARD: [number, number] = [0.8, 9], HANDS = 3.8, LEFT = 1.4; // site coordinates; metres
+const DESK: [number, number] = [2.2, -3.5], BY_DESK: [number, number] = [1.5, -2.4], YARD: [number, number] = [0.8, 9], NIKO_AT: [number, number] = [-1.7, 7.0], HANDS = 3.8, LEFT = 1.4; // site coordinates; metres
 /** The light of every scene (world/day2-light.ts): the storm comes nearer. */
 const LIGHT: Record<AfternoonState, LightName> = { crew: 'afternoon', chart: 'afternoon', carry: 'afternoon', mount: 'afternoon', cover: 'afternoon', net: 'gather', hat: 'gather', thump: 'dusk', dusk: 'dusk' }, SUMMER: Partial<typeof LIGHT> = { net: 'afternoon', thump: 'gather', dusk: 'gather' }; // in summer it is still long until night
 const lightOf = (s: AfternoonState) => (climate.season === 'summer' && SUMMER[s]) || LIGHT[s];
@@ -44,7 +44,7 @@ export function createAfternoonStage(p: AfternoonParts) {
   /** Who is where: the crew in the yard at the beginning and at the end, Herr Petek before his house, Toni once he has been heard. Only called while nobody sees the place. */
   function folk() {
     const m = p.more, s = story.state, crew = ['crew', 'chart', 'thump', 'dusk'].includes(s), later = ['net', 'hat', 'thump', 'dusk'].includes(s); if (!m) return;
-    place('brandstaetter', crew ? { at: [-0.4, 6.3], to: YARD } : null); place('niko', crew ? { at: [-1.7, 7.0], to: YARD } : null); place('toni', later ? { at: [-5.8, 9.4], to: [-9, 6.5] } : null); if (!crew) m.crew.gone(); else if (!m.crew.here) m.crew.park();
+    place('brandstaetter', crew ? { at: [-0.4, 6.3], to: YARD } : null); place('niko', crew ? { at: NIKO_AT, to: YARD } : null); place('toni', later ? { at: [-5.8, 9.4], to: [-9, 6.5] } : null); if (!crew) m.crew.gone(); else if (!m.crew.here) m.crew.park();
     place('petek', !crew && !later ? { on: { x: STANDS.sonnwendhof.x + 3.2, z: STANDS.sonnwendhof.z + 2.2 }, pose: 'cup' } : null);
   }
   bus.on('scene:go', ({ to, text }) => p.fade(text, () => { put(to === 'desk' ? BY_DESK : YARD); folk(); sky.ask(lightOf(story.state), 0); bus.emit('scene:there', {}); }));
@@ -69,6 +69,7 @@ export function createAfternoonStage(p: AfternoonParts) {
       if ((signalIn -= dt) < 0) { signalIn = 0.4; p.body(); signal = net.link('player', 'jakob', 'pmr')?.quality ?? 0; if (heard) { audio.setNoise(signal); bus.emit('aside:signal', { quality: signal }); } }
       asides.update(dt); const h = !!asides.now?.signal; if (h !== heard) { heard = h; if (h) signalIn = 0; else audio.squelch(); }
       sky.ask(lightOf(story.state)); if (dt && story.state !== was && dist(site.front) > 70 && !sees(p, STOPS.fire.at, 200)) { was = story.state; folk(); }
+      if (dt && story.state === 'carry' && !sees(p, NIKO_AT)) place('niko', null); // 'Der Niko ist schon unterwegs.'
       if (work?.held && (slideIn -= dt) < 0) { slideIn = 0.2; audio.node('mast', work.k); }
       stage.update(dt, player.pos, asides.now?.speaker, site.lamp, null);
     },
