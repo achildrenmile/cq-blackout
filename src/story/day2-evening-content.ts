@@ -42,7 +42,7 @@ export const SAY: Record<string, Line> = {
   // Zuletzt gehört
   'd2e-silence-0': { who: 'brandstaetter', text: 'Jetzt ist es herunten. Und keiner war dort.' },
   // Zwei Stunden
-  'd2e-kofler-1': { who: 'kofler', text: 'In der Früh hätt ich noch gefragt, ob Sie der Funk sind. Jetzt frag ich nicht mehr.' },
+  'd2e-kofler-1': { who: 'kofler', text: 'In der Früh hätt ich noch gefragt, ob Sie vom Funk sind. Jetzt frag ich nicht mehr.' },
   'd2e-gerti-1': { who: 'gerti', text: 'So. Du legst dich jetzt zwei Stunden hin. Ich übernehm.' },
   'd2e-gerti-2': { who: 'gerti', text: 'Dann weck ich zuerst die Feuerwehr. Ich weiß schon.' },
   'd2e-end-toni': { who: 'air2', radio: true, text: 'Leute! Morgen gibt\'s wieder Strom! ... Moment. Da steht noch was drunter.' },

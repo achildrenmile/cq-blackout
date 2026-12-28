@@ -25,7 +25,7 @@ export default {
   'Vierzehn!': 'Fourteen!',
   'Vierzehn. Da oben ist keiner mehr. Wir kommen heim.': "Fourteen. There's nobody left up there. We're coming home.",
   'Jetzt ist es herunten. Und keiner war dort.': "Now it's come down. And nobody was there.",
-  'In der Früh hätt ich noch gefragt, ob Sie der Funk sind. Jetzt frag ich nicht mehr.': "This morning I would still have asked if you were the radio people. I'm not asking any more.",
+  'In der Früh hätt ich noch gefragt, ob Sie vom Funk sind. Jetzt frag ich nicht mehr.': "This morning I would still have asked if you're with the radio people. I'm not asking any more.",
   'So. Du legst dich jetzt zwei Stunden hin. Ich übernehm.': "Right. You're going to lie down for two hours now. I'm taking over.",
   'Dann weck ich zuerst die Feuerwehr. Ich weiß schon.': "Then I'll wake the fire brigade first. I know.",
   "Leute! Morgen gibt's wieder Strom! ... Moment. Da steht noch was drunter.": "Everybody! The power's back tomorrow! ... Hang on. There's something else written underneath.",

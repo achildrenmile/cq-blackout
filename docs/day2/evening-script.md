@@ -197,7 +197,7 @@ Paul looks at the player. *Text only*: „Ist mein Kasten jetzt tot?“ Answers,
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2e-kofler-1` | Frau Kofler | In der Früh hätt ich noch gefragt, ob Sie der Funk sind. Jetzt frag ich nicht mehr. | all |
+| `d2e-kofler-1` | Frau Kofler | In der Früh hätt ich noch gefragt, ob Sie vom Funk sind. Jetzt frag ich nicht mehr. | all |
 | `d2e-gerti-1` | Gerti | So. Du legst dich jetzt zwei Stunden hin. Ich übernehm. | all |
 
 Answers: „Ich? Jetzt schon?“ / „Weck mich nur, wenn's brennt.“
