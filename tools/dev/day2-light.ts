@@ -12,7 +12,7 @@ const load = Date.now() - t0, spots = E.CQ_SPOTS?.split(',') ?? Object.keys(SPOT
 await b.ev(`(()=>{const c=__cq;c.bus.emit('ui:restart');c.morning.update=()=>{};const s=document.createElement('style');s.textContent='.cq-ui{display:none!important}';document.head.append(s)})()`); await sleep(2500); const out: Record<string, unknown>[] = [];
 for (const l of LIGHTS) for (const s of spots) {
   const [x, z, turn, up, height, town] = SPOTS[s];
-  await b.ev(`(()=>{const c=__cq,p=${town} ? {x:${x},z:${z}} : c.site.world(${x},${z});c.sky.ask('${l}',0);c.player.place(p.x,p.z,(${town}?0:c.site.yaw)+${turn * Math.PI / 180});c.bus.emit('input:look',{dx:0,dy:-(${up * Math.PI / 180}-c.player.pitch)/0.0024})})()`); await sleep(town ? 1800 : 700);
+  await b.ev(`(()=>{const c=__cq,p=${town} ? {x:${x},z:${z}} : c.site.world(${x},${z});c.bus.emit('dialog:close');c.sky.ask('${l}',0);c.player.place(p.x,p.z,(${town}?0:c.site.yaw)+${turn * Math.PI / 180});c.bus.emit('input:look',{dx:0,dy:-(${up * Math.PI / 180}-c.player.pitch)/0.0024})})()`); await sleep(town ? 1800 : 700);
   if (!E.CQ_MEASURE) { await b.shot(`${dir}/${season}-${q}-${l}-${s}.jpg`); continue; }
   // The work of the processor for one picture: the loop of the game is taken over for a moment
   const n = await b.ev<object>(`new Promise((done)=>{const c=__cq,at=[],raf=window.requestAnimationFrame;let last=0;window.requestAnimationFrame=(f)=>raf((t)=>{const a=performance.now();f(t);at.push(performance.now()-a);if(at.length>=240&&!last){last=1;window.requestAnimationFrame=raf;at.sort((x,y)=>x-y);done({ms:+at[120].toFixed(2),ms90:+at[216].toFixed(2),fps:c.stats.fps,calls:c.stats.calls,tris:c.stats.tris})}})})`); out.push({ l, s, ...n });
