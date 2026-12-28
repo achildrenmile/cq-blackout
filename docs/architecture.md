@@ -96,6 +96,7 @@ Way, collision and panels
 - Keys: E or F act, R radio out and away, T hold to send (opens the radio first; held on it already talks, a mesh text is only shown), 1 to 5 device, J and N answer a readback, L logbook, M map, G shortcut, Esc puts the radio away, otherwise pause.
 - The save also holds `taken` (node picked up from the radio desk).
 - `tools/dev/mission.ts` plays the whole mission with real key, mouse and touch events. Copy `tools/dev` to a scratch folder, serve a build with `serve.ts`, then `node mission.ts <tag> <w>x<h> <pc|mobile>`; `CQ_WALK=1` walks the whole way, `CQ_RELOAD=1` reloads in every state, `CQ_IN=1` visits the rooms, `CQ_Q=high` sets the quality. It ends with 1 and a plain message when nothing new comes for three minutes, at a script error, or when a text is in the wrong language (`watch.ts`).
+- `tools/dev/panel.ts <port>` puts the longest texts of real evenings (`test/fixtures/panel-states.json`) into the radio panel, in seven sizes and both languages, and ends with 1 when something has to be scrolled, is cut off or covered. Run it after every change of the panel or its texts.
 
 ## An evening on GitHub
 
