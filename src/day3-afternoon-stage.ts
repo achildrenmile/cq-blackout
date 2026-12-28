@@ -61,7 +61,7 @@ export function createAfternoon3Stage(p: Parts3) {
     ready: () => (story.state === 'afternoon-back' ? kofler === MAP.shop : !INDOORS.includes(story.state) || boss),
     focus(own) { const v = story.needle(); return v && v.steps.filter((s) => !s.done).length > 1 && dist(BEFORE) < HANDS && v.steps[0] ? [STREET_ID, NEEDLE.next] : own && ['in:board', 'in:phones'].includes(own[0]) ? own : null; },
     update(dt) {
-      time += dt; folk(fresh); light(dt, story.lights(), fresh); fresh = false; people?.setHidden('police1', true);
+      time += dt; folk(fresh); light(dt, story.lights(), fresh); fresh = false; people?.setAway(['police1']);
       const v = story.needle(); needle.show(v, time, map); hut.turn(v ? v.reading.at + 0.012 * v.reading.shake * Math.sin(time * 31) : 0.06); sound(v); torch(v);
     },
   });

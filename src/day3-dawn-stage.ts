@@ -56,7 +56,7 @@ export function createDawnStage(p: Parts3) {
   const DRESS: Record<Exclude<Who, 'brandstaetter'>, () => Pick<Spawn, 'role' | 'model' | 'look' | 'scale'>> = { gerti: () => ({ role: 'resident', model: 'woman2', look: { face: 1 } }), 'jakob-out': () => ({ role: 'helper' }), toni: () => CAST.toni, paul: CAST3.paul };
   function put(who: Who, stand: Stand | null) {
     if (stand) here.set(who, stand); else here.delete(who); if (who === 'brandstaetter') { p.more?.put(who, stand); return; }
-    if (who === 'jakob-out') { life.stands('Jakob', stand ? who : 'jakob'); people?.setHidden('jakob', !!stand); } if (!stand) { people?.remove(who); return; }
+    if (who === 'jakob-out') { life.stands('Jakob', stand ? who : 'jakob'); } if (!stand) { people?.remove(who); return; }
     const q = site.world(...stand.at!), to = stand.to && site.world(...stand.to), load = holds(who, stand.room);
     people?.spawn({ id: who, ...DRESS[who](), ...q, facing: to ? Math.atan2(to.x - q.x, to.z - q.z) : site.yaw, ...(stand.room ? { room: stand.room } : {}), ...(load ? { load } : {}) }); if (load) people?.setAction(who, 'carry');
   }
@@ -108,7 +108,7 @@ export function createDawnStage(p: Parts3) {
     leave() { for (const who of [...here.keys()]) put(who, null); for (const [id, facing] of rest) people?.face(id, facing); rest.clear(); reel?.remove(); folk?.remove(); reel = folk = null; was = null; sky3(null); p.power?.relief(null); bus.emit('sheet', null); },
     ready: () => !fresh && veil <= 0 && !open().length,
     update(dt) {
-      arrange(dt); wrap(dt); light(dt); if (here.has('jakob-out')) people?.setHidden('jakob', true); // he is in one place only
+      arrange(dt); wrap(dt); light(dt); people?.setAway(here.has('jakob-out') ? ['jakob'] : []); // he is in one place only
       for (const [who, stand] of here) { if (who !== 'brandstaetter') people?.setHidden(who, stand.room ? !site.view.rooms : !site.view.outdoors); const at = people?.position(who); if (at && Math.hypot(at.x - player.pos.x, at.z - player.pos.z) < 6) people!.face(who, Math.atan2(player.pos.x - at.x, player.pos.z - at.z)); }
     },
   });

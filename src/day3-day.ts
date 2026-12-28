@@ -23,7 +23,10 @@ export const morning3 = () => startOf(BEGINS);
 /** keep(), fade(), settle(): as in createToday of day two. */
 export function createToday3(p: Parts3 & { keep(): void; settle(id: string): void }) {
   /** Weather, and whatever of day two still moves in the world, while the picture is dark and before anybody speaks. */
-  const settle = (part: Part3) => { p.more?.clean(); p.settle(whole.sections[part].weather[season()]); };
+  const settle = (part: Part3) => {
+    p.more?.clean(); p.people?.setAway([]); p.people?.spawn({ id: 'vera', role: 'patrol', model: 'woman1', look: { face: 2, vest: 0xd2f000 }, ...p.site.world(3.02, -4.3), facing: p.site.yaw, room: [1.0, 0.87, 0.69] }); // Vera as on day two, beside the desk
+    p.settle(whole.sections[part].weather[season()]);
+  };
   const whole = createWhole3<Record<Part3, Stage3>>({
     bus: p.bus, keep: p.keep, title: (part, change) => p.fade(title3(part), () => { p.asides.clear(); settle(part); change(); }),
     make: (of) => ({ dawn: createDawnStage({ ...p, bus: of('dawn') }), forenoon: createForenoonStage({ ...p, bus: of('forenoon') }), afternoon: createAfternoon3Stage({ ...p, bus: of('afternoon') }), evening: createEvening3Stage({ ...p, bus: of('evening') }) }),

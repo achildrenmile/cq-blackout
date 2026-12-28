@@ -107,7 +107,7 @@ export function createForenoonStage(p: Parts3) {
     update(dt) {
       if (fresh) { settle(); show(0, true); fresh = false; return; } travel(); if (!cut) arrange(dt); show(dt, false);
       for (const [id, h] of here) { people?.setHidden(id, indoors(h.stand) ? !site.view.rooms : !site.view.outdoors); if (h.phase === 'here' && h.stand.on) { const q = spot(h.stand); people?.face(id, Math.atan2(player.pos.x - q.x, player.pos.z - q.z)); } }
-      if (here.has('kofler')) people?.setHidden('police1', true); if (here.has('jakob-out')) people?.setHidden('jakob', true); // each of them is in one place only
+      people?.setAway([...(here.has('kofler') ? ['police1'] : []), ...(here.has('jakob-out') ? ['jakob'] : [])]); // each of them is in one place only
     },
   });
 }

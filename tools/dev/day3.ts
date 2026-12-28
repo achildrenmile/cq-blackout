@@ -39,6 +39,10 @@ async function go(to: { x: number; z: number }, stop: number, dialogEnds = false
   if (await g.ev<boolean>(`__cq.site.inside<0.02&&Math.hypot(${to.x}-__cq.site.door.x,${to.z}-__cq.site.door.z)<0.3`)) { const s = await g.S(); if (Math.hypot(to.x - s.x, to.z - s.z) < 2) { const i = await g.ev<{ x: number; z: number }>('(()=>{const p=__cq.site.world(0,-2.6);return{x:p.x,z:p.z}})()'); await g.walk(i.x, i.z, { stop: 0.8, max: 8, run: false }); return 'inside'; } stop = 0.9; }
   const p = await g.walk(to.x, to.z, { stop, max: 200, arrow: true, ...(dialogEnds ? { until: (q) => q.dialog } : {}) }); if (p.d < nearest - 3) { nearest = p.d; still = Date.now(); } if (p.res === 'there') await sleep(120); return p.res;
 }
+/** Looks at what the pin shows, if it is not far: a step in its direction. */
+const face = async () => { const to = await g.ev<{ x: number; z: number } | null>('__cq.ui.target'); if (to) await g.walk(to.x, to.z, { stop: 0.1, max: 0.6, run: false }); };
+/** Nothing of the game may come through the last page: no captured mouse, no pause menu. */
+const free = async (where: string) => { await g.press('Escape'); await sleep(400); const s = await g.S(); if (s.lock) problems.add(`${where}: the game holds the mouse`); if (s.pause) problems.add(`${where}: the pause menu is open beneath`); if (s.dialog) problems.add(`${where}: the window of the question is to be seen`); };
 /** Holds the talk key, with this device in the hand. */
 async function talk(mode: string | null, ms = 900) {
   if (!(await g.S()).radio) { if (mobile) await g.hit('.tool-radio'); else await g.press('KeyR'); await sleep(500); }
@@ -51,8 +55,8 @@ while (true) {
   const page = await g.ev<{ text: string; asks: number; ways: number } | null>(PAGE).catch(() => null);
   if (page && !left) {
     if (key !== 'the last page') { key = 'the last page'; still = Date.now(); g.log('PAGE', page.text.replace(/\s*\n\s*/g, ' | ')); await sleep(1500); } else if (Date.now() - still > 60e3) { problems.add('the last page cannot be left'); break; }
-    if (page.asks) { await picture('evening-page'); if (E.CQ_RELOAD && first('reload page')) { await g.b.cmd('Page.reload'); await goOn('on the last page'); await sleep(800); if (!(await g.ev(PAGE))) problems.add('reload on the last page: it is gone'); continue; } await read(page.text, page.asks); await hitOne(`document.querySelectorAll('.three-days .question button')[${Math.min(page.asks - 1, answers.shift() ?? 0)}]`); await sleep(500); continue; }
-    if (page.ways) { answered = true; if (await g.ev(`!!localStorage.getItem('cq-test-save3')`)) problems.add('the day is over, but its save is still there'); await picture('evening-page-ways'); await read(page.text.slice(-600)); left = await hitOne(`[...document.querySelectorAll('.three-days .ways button')].at(-1)`); if (left) { g.log('LEFT the last page'); still = Date.now(); } await sleep(1500); continue; }
+    if (page.asks) { if (first('page')) { await sleep(3000); await free('last page'); } await picture('evening-page'); if (E.CQ_RELOAD && first('reload page')) { await g.b.cmd('Page.reload'); await goOn('on the last page'); await sleep(800); if (!(await g.ev(PAGE))) problems.add('reload on the last page: it is gone'); continue; } await read(page.text, page.asks); const i = Math.min(page.asks - 1, answers.shift() ?? 0); if (hurried && !mobile) await g.press(`Digit${i + 1}`); else await hitOne(`document.querySelectorAll('.three-days .question button')[${i}]`); await sleep(500); continue; }
+    if (page.ways) { if (first('ways')) await free('ways on'); answered = true; if (await g.ev(`!!localStorage.getItem('cq-test-save3')`)) problems.add('the day is over, but its save is still there'); await picture('evening-page-ways'); await read(page.text.slice(-600)); left = await hitOne(`[...document.querySelectorAll('.three-days .ways button')].at(-1)`); if (left) { g.log('LEFT the last page'); still = Date.now(); } await sleep(1500); continue; }
     await sleep(200); continue;
   }
   if (part === 'evening' && await g.ev<boolean>(MENU).catch(() => false)) { done(part); if (!answered) problems.add('back in the menu without the last page'); await picture('menu-after'); break; }
@@ -62,8 +66,9 @@ while (true) {
   if (n.waiting) { if (E.CQ_JOINTS && !closed.has(part)) { closed.add(part); await g.b.cmd('Page.reload'); await goOn(`while it was dark before ${part}`); const after = await now(); if (after?.part !== part) problems.add(`closed in the dark: ${part} became ${after?.part}`); } await sleep(100); still = Date.now(); continue; }
   if (n.state !== state) { state = n.state; calls = 0; g.log('STATE', state, '|', s.obj, '| fps', s.fps, `| ${((Date.now() - since) / 1000).toFixed(0)} s`); since = Date.now(); }
   key = `${n.state}-${n.modal ?? n.waits ?? 'free'}`; const at = JSON.stringify([key, n.job?.text, !!n.key, n.phase, n.busy, n.needle]);
-  if (at !== move) { move = at; still = Date.now(); nearest = 1e9; grips = 0; await sleep(400); await picture(n.state); if (n.needle) await picture(`needle-${n.needle.mood}`); if (E.CQ_WINDOWS && n.modal) await picture(key); }
+  if (at !== move) { move = at; still = Date.now(); nearest = 1e9; grips = 0; await sleep(400); if (!mobile && !s.dialog && !shots.has(n.state)) await face(); await picture(n.state); if (n.needle) await picture(`needle-${n.needle.mood}`); if (E.CQ_WINDOWS && n.modal) await picture(key); }
   else if (Date.now() - still > 60e3) { await g.shot('stuck'); problems.add(`nothing moves in ${key}: ${JSON.stringify({ s, n })}`); break; }
+  if (Date.now() - since > 3500) await picture(`${n.state}-later`);
   if (E.CQ_RELOAD && !closed.has(key)) { closed.add(key); await g.b.cmd('Page.reload'); await goOn(`in ${key}`); const b = await now(); if (b?.state !== n.state || (n.modal && b.modal !== n.modal)) problems.add(`reload in ${key}: ${b?.state} ${b?.modal}`); continue; }
   if (s.pause) { await g.hit(T('Weiterspielen', 'Keep playing')); await sleep(400); continue; }
   if (s.dialog) { const d = await g.ev<{ line: string; count: number }>(`({line:document.querySelector('.dialog .line').innerText,count:document.querySelectorAll('.dialog .choices button').length})`); await read(d.line, d.count); await hitOne(`document.querySelectorAll('.dialog .choices button')[${Math.min(d.count - 1, d.count > 1 ? answers.shift() ?? 0 : 0)}]`); await sleep(350); continue; }

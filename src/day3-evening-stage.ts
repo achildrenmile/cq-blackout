@@ -123,7 +123,7 @@ export function createEvening3Stage(p: Parts3) {
         grips(state); if (state === 'evening-page') { showPage(!live); if (black > 0 && (black -= dt) <= 0) audio.mute(true); return; }
         show(state); things?.update(dt, time); arrange();
         for (const [id, w] of here) { const q = people?.position(id); people?.setHidden(id, q && !w.on && !w.follow && site.local(q.x, q.z).z < 0 ? !site.view.rooms : !site.view.outdoors); if (state === 'evening-way' && w.follow) walk(id, w.follow); else if (w.sit && q && !q.walking) { people!.sit(id, w.sit); people!.face(id, town); } else if (!w.follow && q && !q.walking && dist(q) < 9) people!.face(id, Math.atan2(player.pos.x - q.x, player.pos.z - q.z)); }
-        for (const [id, e] of Object.entries(ELSEWHERE)) if (here.has(id as Who)) people?.setHidden(e[2], true); // each of them is in one place only
+        people?.setAway(Object.entries(ELSEWHERE).filter(([id]) => here.has(id as Who)).map(([, e]) => e[2])); // each of them is in one place only
         const above = dist(K) < 60; if (above !== hum) { hum = above; if (above) bus.emit('sound:play', { ...soundNow('town-hum'), level: 0.5 }); else bus.emit('sound:stop', { name: soundNow('town-hum').name }); }
         if (sky.dim) sky.dim.fog += ((above ? 0.12 : 1) - sky.dim.fog) * Math.min(1, dt * 0.9);
         if (state === 'evening-vest') look(dt);
