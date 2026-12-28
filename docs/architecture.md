@@ -29,7 +29,7 @@ Vite + three.js (WebGLRenderer), ES modules in TypeScript (see "TypeScript"), no
 
 ## TypeScript
 
-Everything is TypeScript: the game, `test`, `tools`, `lang` and `vite.config.ts`. A new `.js`, `.mjs`, `.cjs` or `.jsx` file makes `npm test` red (`test/typescript.test.ts`). If a tool or somebody else's code needs one, it goes into the list there, with the reason. JavaScript is left only inside other files: the first scripts in `index.html`, which run before anything is loaded, and code that a tool writes into a page as text (`tools/promo`).
+Everything is TypeScript: the game, `test`, `tools`, `lang` and `vite.config.ts`. A new `.js`, `.mjs`, `.cjs` or `.jsx` file makes `npm test` red (`test/typescript.test.ts`). If a tool or somebody else's code needs one, it goes into the list there, with the reason. JavaScript is left only inside other files: the first scripts in `index.html`, which run before anything is loaded, the scripts of the `demo.html` pages, and code that a tool writes into a page as text (`tools/promo`).
 
 `npm run typecheck` only checks (`tsconfig.json`, `strict`); GitHub runs it on every pull request. There is no build step for the types: Vite bundles the .ts files, and Node (26, as in the workflows) cuts the types out when it runs tests and tools: `node tools/evening.ts`. Imports name the real ending, Node does not guess.
 
