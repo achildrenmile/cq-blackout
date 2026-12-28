@@ -19,6 +19,8 @@ Where the game differs from the scenes below:
 - The last page has a line about Herr Ploner, and the line about the little shop tells whether Frau Kofler was told honestly.
 - A missing memory of the nodes (`null`) counts as good and has no line on the page.
 
+Measured at reading speed in the browser (`CQ_READ=1 node tools/dev/evening.ts`): 6:25 without the exam and with good nodes, 7:04 with the exam and poor nodes.
+
 Code: `story/day2-evening.ts` (scenes), `day2-list.ts` (the list), `day2-evening-content.ts` (texts), `day2-evening-memory.ts` (the joint to the sections before), `ui/day2-sheet.ts` (the paper), `day2-evening-stage.ts` (the world).
 
 ## Scenes and time

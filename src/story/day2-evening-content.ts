@@ -74,8 +74,8 @@ const news = (id: string, what: string): PlainCase => ({
   answer: { who: 'seewalden', what: id, where: 'hierher', count: 0, urgency: 'dringend' },
   options: { who: [{ id: 'seewalden', label: 'Leuchtturm Seewalden, verletzt ist niemand' }], what: [{ id, label: what }], where: [{ id: 'hierher', label: 'Zieht von Seewalden zu uns' }], urgency: [...NONE, { id: 'dringend', label: 'Dringend, noch heute Abend' }] }, questions: [],
 });
-/** The one message to the dispatch centre: the warning from the next valley. */
-export const REQUESTS: Record<'snow' | 'mud', PlainCase> = { snow: news('snow', 'Schwerer, nasser Schnee, ein Hang ist auf eine gesperrte Straße abgegangen'), mud: news('mud', 'Schweres Gewitter, Schlamm und Steine auf einer gesperrten Straße') };
+/** The one message to the dispatch centre: the warning from the next valley. PURE: so the bundler can leave it out of the normal game. */
+export const REQUESTS: Record<'snow' | 'mud', PlainCase> = { snow: /* @__PURE__ */ news('snow', 'Schwerer, nasser Schnee, ein Hang ist auf eine gesperrte Straße abgegangen'), mud: /* @__PURE__ */ news('mud', 'Schweres Gewitter, Schlamm und Steine auf einer gesperrten Straße') };
 
 /** lines: names of SAY, SEEN or TOLD, or a text that is only read. pick: the choices come from day2-evening.ts. In the windows of STEP the list can be written on. */
 export const DIALOGS: Record<string, Talk<EveningAction>> = {

@@ -23,7 +23,7 @@
 }
 @media (max-height: 340px) and (min-width: 480px) { .cq-ui .paper button { min-height: 40px; } .cq-ui .paper .house { padding: 1px 0; } }
 @media (max-width: 479px) { /* held upright: the name stands above its three boxes */
-  .cq-ui .paper { padding: 5px 8px; } .cq-ui .paper .table > div { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 6px; } .cq-ui .paper .table > div > :first-child { grid-column: 1 / -1; } .cq-ui .paper .top > b { display: none; }
+  .cq-ui .paper { padding: 5px 8px; } .cq-ui .paper .table > div { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 6px; } .cq-ui .paper .table > div > :first-child { grid-column: 1 / -1; } .cq-ui .paper :is(.top, .sum) > b:first-child { display: none; } .cq-ui .dialog[data-sheet] .line { font-size: 16px; line-height: 1.3; }
   .cq-ui [data-sheet=page] .paper { max-height: 58vh; overflow-y: auto; overscroll-behavior: contain; }
   .cq-ui .paper .who { font-size: 14px; } .cq-ui .paper .top { font-size: 13.5px; } .cq-ui .paper .sum { font-size: 14px; } .cq-ui .paper .note { font-size: 13px; line-height: 1.3; }
 }
