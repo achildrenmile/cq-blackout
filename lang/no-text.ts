@@ -2,7 +2,7 @@
 export const NO_TEXT_FILES = ['src/ui/vera-map.ts', // only drawings and styles, its words stand in day2-midday-content.ts
   'src/world/street-names.ts', // the streets of Auenbruck keep their names
   'src/ui/day3-needle.ts', // drawings and styles, its words stand in day3-afternoon-content.ts
-  'src/day3-keys.ts', ...['power', 'shader', 'lamps', 'signals'].map((f) => `src/world/day3-${f}.ts`), // keys for a test build, and shaders
+  'src/day3-keys.ts', ...['power', 'shader', 'lamps', 'signals', 'glow'].map((f) => `src/world/day3-${f}.ts`), // keys for a test build, and shaders
   ...['words', 'words-en', 'understand', 'mic', 'files', 'vosk'].map((f) => `src/speech/${f}.ts`)]; // words for recognising, each language has its own file
 export const NO_TEXT = new Set([
   // the choice of the language itself

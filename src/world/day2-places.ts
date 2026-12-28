@@ -19,7 +19,7 @@ export const WEST: Record<'schulstrasse' | 'zirbengasse' | 'stollenweg', Pt[]> =
 };
 const NEAR = 70; // m from a street
 const INSULATED = 0.4; // share of the houses with coated windows and foil in the walls. GAME
-function gap(line: Pt[], x: number, z: number) {
+export function gap(line: Pt[], x: number, z: number) {
   let best = Infinity; for (let i = 1; i < line.length; i++) { const [ax, az] = line[i - 1], ex = line[i][0] - ax, ez = line[i][1] - az, t = Math.min(1, Math.max(0, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez))); best = Math.min(best, Math.hypot(x - ax - ex * t, z - az - ez * t)); }
   return best;
 }

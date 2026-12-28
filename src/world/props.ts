@@ -1,4 +1,4 @@
-import { DAY2 } from '../core/flags.ts';
+import { DAY2, DAY3 } from '../core/flags.ts';
 import { climate } from '../core/climate.ts';
 import { pushBox, pushRound } from '../core/push.ts';
 import { inYard } from './look-ground.ts';
@@ -125,7 +125,7 @@ export function createProps(ctx: Context, terrain: Pick<Terrain, 'coverAt' | 'he
       const L: Thing[] = [], K: ParkedCar[] = [], fresh = !known.has(key), box = [1e9, 1e9, -1e9, -1e9]; known.add(key);
       for (const r of d.roads) {
         const walk = r.cls === 0 && r.lit && r.width >= 5, side = walk ? 3 : 1; // streets of the town have pavements, two metres wide
-        for (const { x, z, a } of lampsAlong(r)) if (!data.buildingAt(x, z)) L.push({ x, z, y: terrain.heightAt(x, z), a });
+        for (const { x, z, a } of lampsAlong(r)) if (!data.buildingAt(x, z)) L.push({ x, z, y: terrain.heightAt(x, z), a: DAY3 && ctx.power ? a + Math.PI : a }); // the arm of the model shows away from the street; seen only where the lamp burns
         for (let i = 1; i < r.pts.length; i++) {
           const [ax, az] = r.pts[i - 1], [bx, bz] = r.pts[i], l = Math.hypot(bx - ax, bz - az); if (l < .1) continue; const ux = (bx - ax) / l, uz = (bz - az) / l;
           if (fresh) { const m = r.width + 12; box[0] = Math.min(box[0], ax - m, bx - m); box[1] = Math.min(box[1], az - m, bz - m); box[2] = Math.max(box[2], ax + m, bx + m); box[3] = Math.max(box[3], az + m, bz + m); roads.add(ax, az, bx, bz, l, r.width, side, r.width / 2 * (r.cls === 0 ? 1 : .85) + (walk ? 2 : 0)); }
