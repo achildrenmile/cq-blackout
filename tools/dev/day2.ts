@@ -11,12 +11,15 @@ export async function sit(part: Part, known: Record<string, string | undefined>,
   const first = !seat.g, query = new URLSearchParams(Object.entries({ day: '2', part, season: E.CQ_SEASON ?? 'winter', operator: E.CQ_OPERATOR ?? 'free', lang: en ? 'en' : 'de', ...known }).filter((e): e is [string, string] => e[1] !== undefined)); if (seat.whole) query.delete('part');
   seat.hear = hear; const g = (seat.g ??= await human({ w, h, mobile, tag, url: `http://127.0.0.1:${port}/${en ? 'en.html' : ''}?${query}`, q: E.CQ_Q ?? (mobile ? 'low' : 'medium') })); if (first) await g.open(); if (hear) await g.ev(hear); return { g, first };
 }
+/** The sounds and the weather of the section, as far as they are noticed. */
+const heard = new Set<string>();
 /** The next section is played, or the picture is dark before it. */
 export async function gone(part: Part) {
   if (E.CQ_JOINTS) { // closes the page as soon as the next section is saved and before it is played, and goes on
     const joint = await seat.g!.ev<boolean>(`(()=>{const at=sessionStorage.getItem('joint');if(at){sessionStorage.removeItem('joint');return true}window.__joint??=setInterval(()=>{const s=window.__cq?.today?.save();if(s&&s.story===null&&sessionStorage.getItem('jointDone')!==s.part){sessionStorage.setItem('jointDone',s.part);sessionStorage.setItem('joint',s.part);location.reload()}},20);return false})()`).catch(() => false);
     if (joint) { const g = seat.g!; await g.ready(); if (!(await g.hit(seat.T('Fortsetzen', 'Continue')))) seat.problems.add(`no "continue" after ${part}`); await sleep(4000); if (seat.hear) await g.ev(seat.hear); const now = await g.ev<Part>('__cq.today?.part'); g.log('JOINT', part, '->', now); if (now === part) seat.problems.add(`still ${part} after a reload at its end`); return now !== part; }
   }
+  for (const n of await seat.g!.ev<string[]>(`[...(__cq.noises?.board.names??[]),'weather '+__cq.weather.state]`).catch(() => [])) heard.add(n);
   const now = await seat.g!.ev<Part>('__cq.today?.part').catch(() => part); if (now === part) return false; if (!E.CQ_FAST) await seat.g!.shot(`title-${now}`); return true;
 }
 /** Closes the page and goes on as a person does, without anything in the address that names the section. */
@@ -24,8 +27,8 @@ export async function reload(problems: Set<string>, key: string) { const g = sea
 /** The report of a section; alone it is the end. */
 export async function rise(part: Part, seconds: number, took: string, fps: number[], problems: Set<string>, note: string) {
   const g = seat.g!, sorted = fps.filter((f) => f > 0).sort((a, b) => a - b); g.log('TIME', part, `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, '0')}`, took); g.log('FPS', sorted[0], 'median', sorted[sorted.length >> 1]);
-  seat.times.push([part, seconds]); for (const p of problems) seat.problems.add(`${part}: ${p}`); console.log(part, note); if (seat.whole && part !== 'evening') return;
-  if (part === 'evening') { await sleep(2500); await g.ready(); const left = await g.ev<{ save: string | null; title: boolean }>(`({save:localStorage.getItem('cq-test-save2'),title:!!document.querySelector('.title').offsetParent})`); if (left.save) seat.problems.add('a save is left over'); if (!left.title) seat.problems.add('not back in the menu'); }
+  g.log('HEARD', part, [...heard].join(', ')); heard.clear(); seat.times.push([part, seconds]); for (const p of problems) seat.problems.add(`${part}: ${p}`); console.log(part, note); if (seat.whole && part !== 'evening') return;
+  if (part === 'evening') { await sleep(2500); await g.ready(); const left = await g.ev<{ save: string | null; title: boolean }>(`({save:localStorage.getItem('cq-save2') ?? localStorage.getItem('cq-test-save2'),title:!!document.querySelector('.title').offsetParent})`); if (left.save) seat.problems.add('a save is left over'); if (!left.title) seat.problems.add('not back in the menu'); }
   for (const e of g.b.bad) seat.problems.add(`error: ${e.slice(0, 300)}`); const all = seat.times.reduce((n, [, t]) => n + t, 0); if (seat.whole) console.log('WHOLE DAY', (all / 60).toFixed(1), 'minutes:', seat.times.map(([p, t]) => `${p} ${(t / 60).toFixed(1)}`).join(', '));
   console.log(seat.problems.size ? `PROBLEMS ${seat.problems.size}\n${[...seat.problems].join('\n')}` : 'OK'); g.close(); process.exit(seat.problems.size ? 2 : 0);
 }

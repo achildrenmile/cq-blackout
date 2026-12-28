@@ -1,6 +1,6 @@
 # Day two, morning: script
 
-Playable as text in a test build (see [technical-plan.md](technical-plan.md)), not in the live game. Notes are English, everything the player reads or hears is German.
+In the game since 0.6.0, see [technical-plan.md](technical-plan.md). Notes are English, everything the player reads or hears is German.
 
 **In short.** Gerti goes to sleep and the player takes over. The node on the Föhrenkogel is silent. Two messages wait: water for old people on the third floor, and how much diesel is left. The player decides what comes first, walks up in the half dark, sees a light where none should be, finds Niko instead of a thief, repairs the node with him and hears a rumour that starts the next section.
 

@@ -45,7 +45,7 @@ import { createReceiverSound } from './audio/receiver-sound.ts';
 import { approach } from './world/routes.ts';
 import { voiceLines } from './audio/voice-lines.ts';
 import { day2Lines } from './audio/day2-lines.ts';
-import { DAY2, SHELF } from './core/flags.ts';
+import { DAY2, SHELF, TRIAL } from './core/flags.ts';
 import { createDay2Sound } from './audio/day2-cues.ts';
 import type { Last } from './day2-stage.ts';
 import { createToday, goesOn, type SavedDay, type Today } from './day2-day.ts';
@@ -113,10 +113,10 @@ const keep = { // for the card at the end; a typed name stays in this browser
   logbook: () => logbook?.rows ?? [], collection: () => progress.collection(), evening: (summary: Summary) => ({ rows: [...(logbook?.rows ?? [])], summary, season: SEASONS[climate.season], from: clockText(climate.start), weather: weatherNow(), places: Object.values(PLACES) }),
   name: { invented: (who: string) => (who === 'ham' ? CALLS.player : day1.NAMES.player), get: () => store.get('name'), set: (text: string) => (text ? store.set('name', text) : store.drop('name')) },
 };
-const speech = __SPEECH__ ? createSwitch(bus, { streets: STREETS, request: (id) => (DAY2 && today ? today.story.script.REQUESTS[id] : story?.script.REQUESTS[id]) }) : null; let story: Day = null!, today: Today | null = null; // the player says the message himself, a test
+const speech = __SPEECH__ ? createSwitch(bus, { streets: STREETS, request: (id) => story?.script.REQUESTS[id] }) : null; let story: Day = null!, today: Today | null = null; // the player says the message himself, a test
 const ui = createUI(bus, { ...keep, speech: !!__SPEECH__, speak: !!prefs.speak, next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), linked: () => linked(), quality: quality.name, ...loud, minimap: prefs.minimap !== false, hints: prefs.hints !== false, learned: store.get('hints') ?? {}, saveLearned: (l) => store.set('hints', l), season: climate.season, weather: sky1, ...(DAY2 ? { day: second ? 2 : 1 } : {}), operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: DAY2 && second ? goesOn(saved?.story) : !!saved?.story });
 bus.on('settings', (s) => { operator = operatorOf(s.operator); store.set('settings', s); }); // from the start: the menu works while the city loads
-ui.setLoading(0); if (prefs.speak) speech?.resume(); // loaded once before
+ui.setLoading(0); if (prefs.speak && !second) speech?.resume(); // loaded once before
 
 const mark = (n: string) => performance.mark(n), test = params.has('test');
 const breathe = () => new Promise<void>((go) => setTimeout(go)); // lets the menu react between two pieces of work
@@ -197,7 +197,7 @@ async function boot() {
   const asides = createAsides({ bus, hold: () => seek?.kind === 'voice' || contact, say: (text, quality) => voice.line(text, { quality }), stop: () => voice.stop(), speaking: () => audio.speaking, blocked: () => ui.blocked || moving, state: () => play().state });
   const stage = createStage(ctx, { terrain, people: scenery.people, sound: audio, torch: player.torch });
   const moments = createMoments({ spots: { street: WAYSIDE.street, home: WAYSIDE.home, get wood() { return wood(); } }, stage, asides, last: () => store.get('way'), remember: (p) => store.set('way', p), world: () => ({ pos: player.pos, height: player.pos.y, gone: dist(site.front), signal: gerti, sees: (p) => (p.x - player.pos.x) * -Math.sin(player.yaw) + (p.z - player.pos.z) * -Math.cos(player.yaw) > 0.5 * dist(p), busy: ui.blocked || moving }) }); scenery.setQuiet(() => !!moments.now);
-  if (DAY2 && second) { const parts = { bus, site, people: scenery.people, life: scenery.life, player, net, sky, stage, asides, audio, heightAt: terrain.heightAt, body, blocked: () => ui.blocked || moving, onward: () => !!way?.skip, operator: () => operator, speaks: (id: string | null) => !!speech?.speaks(id), last: () => store.get('last'), rounds: () => progress.rounds, lifted: () => progress.seen.missions.includes('lift') }; today = createToday({ ...parts, town: { data: city.data, heightAt: terrain.heightAt, coverAt: terrain.coverAt, buildingHeightAt: city.buildingHeightAt }, settle: (id) => weather.settle(id as WeatherId), root: ui.root, roofAt: city.buildingHeightAt, outage: () => outage, fade: (text, change) => { moving = true; ui.fade(text, () => { moving = false; change(); }); }, keep: () => save() }); }
+  if (DAY2 && second) { const parts = { bus, site, people: scenery.people, life: scenery.life, player, net, sky, stage, asides, audio, heightAt: terrain.heightAt, body, blocked: () => ui.blocked || moving, onward: () => !!way?.skip, operator: () => operator, speaks: () => false /* the recogniser does not know the messages of day two: the key is held as always */, last: () => store.get('last'), rounds: () => progress.rounds, lifted: () => progress.seen.missions.includes('lift') }; today = createToday({ ...parts, town: { data: city.data, heightAt: terrain.heightAt, coverAt: terrain.coverAt, buildingHeightAt: city.buildingHeightAt }, settle: (id) => weather.settle(id as WeatherId), root: ui.root, roofAt: city.buildingHeightAt, outage: () => outage, fade: (text, change) => { moving = true; ui.fade(text, () => { moving = false; change(); }); }, keep: () => save() }); }
   const noises = DAY2 && second ? createDay2Sound({ bus, audio, ear: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), inside: () => site.inside, state: () => play().state, local: site.world, generator: site.generator, node: PLACES.kogel }) : null;
   const station = createStation({ bus, story, weather, air }); scenery.life.useStation(station);
   const outage = createOutage({ bus, sound: (what) => { if (!(DAY2 && second) /* has its own */ && dist(site.front) < 60) audio.genset(what); } });
@@ -235,7 +235,7 @@ async function boot() {
   function wake(resume: boolean) {
     audio.unlock(); playing = true; reset(); music.reset(); const s = resume ? store.get('save2') : null;
     if (s && today!.restore(s.story)) { if (s.player) player.place(s.player.x, s.player.z, s.player.yaw); logbook!.restore(s.logbook, undefined, today!.nameFor); return; }
-    const part = params.get('part'), from = !resume && isPart(part) ? part : 'morning'; // a test build can begin with any section, see memoryFrom
+    const part = params.get('part'), from = TRIAL && !resume && isPart(part) ? part : 'morning'; // a test build can begin with any section, see memoryFrom
     playing = false; ui.fade(from === 'morning' ? WAKE_UP : null, () => { playing = true; today!.start(from, memoryFrom(params, operator)); });
   }
   bus.on('ui:start', ({ continue: resume }) => {
