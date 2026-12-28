@@ -39,6 +39,7 @@ export type Settings = {
 export type AsideLine = {
   text: string; speaker?: string; states?: StoryState[]; when?: () => boolean;
   keep?: boolean; now?: boolean; quiet?: boolean; calm?: boolean;
+  wait?: number /* seconds until it is too late to say it */;
   voice?: string /* who speaks, for the recording */;
   signal?: boolean | string /* true: Gerti, or the id of a caller */; noise?: number;
   full?: string; q?: number; cut?: boolean; tone?: 'message';

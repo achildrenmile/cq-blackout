@@ -2,7 +2,8 @@
 
 import { LANG } from '../core/lang.ts';
 import { CHOICES, OTHER_FIRST, VARIANTS } from '../story/day1-content.ts';
-import { SWAPS } from '../story/seasons.ts';
+import { REPORTS, SWAPS } from '../story/seasons.ts';
+import { INCIDENTS, byGerti } from '../story/incidents.ts';
 import { spoken } from '../story/moments.ts';
 import { ANSWER, phonetic } from '../radio/callsigns.ts';
 import type { Case, Contact, Field, Snatch, Spoken, Talk } from '../story/types.ts';
@@ -40,6 +41,9 @@ export function voiceLines({ DIALOGS, REQUESTS, FIELDS, TALK = {}, DOORS = [], O
   for (const [id, d] of Object.entries(CLOSING)) d.lines.forEach((text, i) => add(`${id}-${i}`, text, who(d), d.role in VOICES));
   for (const [id, text] of Object.entries(ASIDES)) add(id, text, 'gerti', true);
   for (const l of spoken()) add(l.id, l.text, l.voice, !!l.radio, false, l.voice !== 'gerti'); // strangers share the voices behind the doors
+  const weather = (id: string, text?: string) => { const words = text && byGerti(text); if (words) add(`weather-${id}`, words, 'gerti', true); };
+  for (const [id, i] of Object.entries(INCIDENTS)) for (const k of ['warn', 'start', 'hill', 'end'] as const) weather(`${id}-${k}`, (i as Partial<Record<typeof k, string>>)[k]);
+  for (const [id, text] of Object.entries(REPORTS)) weather(id, text);
   for (const [id, r] of Object.entries(REQUESTS)) {
     const d = Object.values(DIALOGS).find((e) => e.hub === id)!;
     for (const q of r.questions ?? []) q.lines.forEach((text, i) => add(`${id}-${q.id}-${i}`, text, who(d), onAir(d)));

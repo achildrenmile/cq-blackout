@@ -157,14 +157,14 @@ Way, collision and panels
 ## Season and weather
 
 - `src/core/climate.ts`: four seasons, and for each only the weather an Alpine basin really has in the evening, with its temperature. Chosen on the title screen, saved with the settings, or `?season=summer&weather=storm`. The season is fixed before the world is built: a new choice loads the page again, so no shader pays for what is not shown.
-- `src/core/weather.ts`: the weather is alive. "Wechselhaft" (`live`) moves from state to state along the `next` weights of the season; a fixed choice stays. The shared values `air` (cloud, fall, fog, wind, thunder) and the uniform `wetness` drive sky, ground, sound and the temperature next to the clock. Gerti reports a change (`report()` in `story/seasons.ts`).
+- `src/core/weather.ts`: the weather is alive. "Wechselhaft" (`live`) moves from state to state along the `next` weights of the season; a fixed choice stays. The shared values `air` (cloud, fall, fog, wind, thunder) and the uniform `wetness` drive sky, ground, sound and the temperature next to the clock. Gerti reports a change over the radio (`REPORTS` and `report()` in `story/seasons.ts`).
 - The clock starts after dark in every season. `src/story/seasons.ts` replaces the sentences that only fit winter; the replacements have their own recordings (`…-mild.mp3`).
 - Without snow `look-ground.ts` brings its own `snowAt()` with grass, earth and leaves; `surface({ snow })` ignores snow; broadleaf trees get crowns, in spring some with blossom.
 - `src/people/wardrobe.ts` dresses the people: hat, scarf and gloves in winter, a scarf in autumn, short sleeves in summer.
 
 ## Incidents
 
-- `src/story/incidents.ts`: troubles at random on top of the mission (snow storm, hail, cloudburst, gale, fog bank, a branch on the path, generator failure), only what fits the season in Auenbruck and the chosen weather, never in the opening, in a dialog or at the end. None of them can stop the mission. `weather.burst()` lends the air to an incident and gives it back.
+- `src/story/incidents.ts`: troubles at random on top of the mission (snow storm, hail, cloudburst, gale, fog bank, a branch on the path, generator failure), only what fits the season in Auenbruck and the chosen weather, never in the opening, in a dialog or at the end. None of them can stop the mission. `weather.burst()` lends the air to an incident and gives it back. What Gerti says about them, and her weather reports, are recorded (`weather-…`) and come as asides over the radio (`weatherLine()`): they wait for a dialog, another voice and a radio contact, at most 25 s; in a long contact they are only read. Texts without a person stay notes (`toast`).
 - `src/world/fallen.ts`: the branch. `src/story/outage.ts`: the generator fails; `site.setPower(level)` darkens yard, house, halos and rim light. Three causes, found in a dialog; after a while the helpers have repaired it. Since the plan for tension the story starts it, once, after the last message. The radios run on batteries.
 
 ## On the way up
