@@ -69,9 +69,9 @@ test('the choices of the morning count: tankers first keeps the light longer, a 
   assert.deepEqual(thanks({ niko: 'kind' }), [THANKS.adler, THANKS.niko]); assert.deepEqual(thanks({ niko: 'stern' }), [THANKS.niko], 'he never said that he is called Adler');
 });
 test('the clock: before ten in the first half, later after the cut, and it never runs backwards', () => {
-  for (const [first, elapsed] of [['node', 300], ['water', 300], ['node', 1900], ['water', 4200]] as const) for (const season of ['winter', 'summer'] as const) {
+  for (const [first, elapsed] of [['node', 300], ['water', 300], ['node', 1900], ['water', 9000]] as const) for (const season of ['winter', 'summer'] as const) {
     const way: Noon = { first, elapsed, season }, g = createMiddayGame(way), times: string[] = []; g.bus.on('clock', ({ text }) => { if (g.seen.ends === 0) times.push(text); }); playMidday(g, way);
-    const minutes = times.map((t) => +t.slice(0, 2) * 60 + +t.slice(3)); for (let i = 1; i < minutes.length; i++) assert.ok(minutes[i] >= minutes[i - 1], `${times[i - 1]} -> ${times[i]}`); assert.equal(g.seen.cuts.length, 1); assert.ok([NOON[first].text, NOON.later].includes(g.seen.cuts[0]));
+    const minutes = times.map((t) => +t.slice(0, 2) * 60 + +t.slice(3)); for (let i = 1; i < minutes.length; i++) assert.ok(minutes[i] >= minutes[i - 1], `${times[i - 1]} -> ${times[i]}`); assert.equal(g.seen.cuts.length, 1); assert.equal(g.seen.cuts[0], NOON[first].text); assert.ok(minutes[0] < 9 * 60 + 25, 'people still wait for ten');
     if (elapsed === 300) { assert.equal(g.seen.cuts[0], NOON[first].text); assert.ok(minutes.some((m) => m >= NOON[first].clock && m < NOON[first].clock + 3)); assert.ok(minutes[0] < 600); }
   }
 });

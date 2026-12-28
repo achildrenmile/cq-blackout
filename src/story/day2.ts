@@ -43,6 +43,8 @@ const HANDLED = ['dialog:choice', 'form:submit', 'radio:mode', 'radio:send', 'ra
 type Handled = (typeof HANDLED)[number];
 type Incoming = { [K in Handled]: { type: K } & Events[K] }[Handled];
 
+/** After a long morning the clock waits at twenty past nine: midday speaks of ten as something to come. */
+export const LATEST = 9 * 60 + 20;
 const CLOCK_SPEED = 6, FAILS_UNTIL_RELAY = 3; // game seconds per real second; calls without an answer
 const T = { transmit: 1.6, vera: 2.5, back: 6, link: 3.4, town: 3, mama: 4, sky: 3.5 }; // seconds
 const FAR = 9, GLOW = 85, SEEN = 62, TOP = 9, BUCKET = 240, NIKO = 15, HINT = 25; // metres to the node: a light is seen, at the latest, somebody is met, Herr Petek calls; somebody can be talked to; seconds without an idea
@@ -92,7 +94,7 @@ export function createDay2(api: Day2Api) {
 
   // ---- radio and windows ------------------------------------------------
   const exchange = createExchange({
-    bus, api, toast, open: (m, front) => windows.open(m, front), say: (id) => say(id),
+    bus, api: { ...api, now: api.now ?? (() => Math.min(climate.start + (s.elapsed * CLOCK_SPEED) / 60, LATEST)) }, toast, open: (m, front) => windows.open(m, front), say: (id) => say(id),
     words: { passes: (text) => `Vera gibt weiter: „${text}“`, readsBack: 'Vera sagt dir, was die Leitstelle verstanden hat. Stimmt alles?', listens: 'Jakob hört dir zu …' },
     intro: () => s.press, invites: () => (s.mode === 'pmr' ? 'Halt die Sprechtaste, sag etwas und lass sie wieder los.' : 'Jakob hört auf PMR. Stell auf PMR.'),
     helper: 'Jakob', slow: (id) => id === 'water', locked: () => false, occupied: () => null, order: () => 'Eins nach dem andern', callable: () => callable(), needed: () => needed(),

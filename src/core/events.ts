@@ -207,7 +207,7 @@ export type Events = {
   /** The morning is over, midday begins. */
   'morning:end': Nothing;
   /** Midday: who is where. kofler: she stands with the player instead of at the drive. */
-  'midday:cast': { jakob: 'yard' | 'desk'; niko: 'gone' | 'door' | 'yard'; gerti: boolean; rudi: boolean; kofler: boolean };
+  'midday:cast': { jakob: 'yard' | 'tent' | 'desk'; vera: boolean; niko: 'gone' | 'door' | 'yard'; gerti: boolean; rudi: boolean; kofler: boolean };
   /** The generator stops, or runs again. */
   'midday:light': On & Restored;
   /** Black, and some hours later. */
