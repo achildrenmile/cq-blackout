@@ -18,4 +18,7 @@ const config = (lang?: string): UserConfig => ({
   worker: { plugins: () => [speak(lang)] },
   build: { chunkSizeWarningLimit: 900, ...(process.env.CQ_SINGLE ? { rolldownOptions: { output: { codeSplitting: false } } } : {}) },
 });
-export default defineConfig(config(process.env.CQ_LANG));
+// Vite lets only one build of a project run at a time and keeps the lock in the cache folder they share. A build into a folder outside the project, as the tests make them, keeps it there: nothing is shared, so they may run side by side.
+const ownLock: Plugin = { name: 'own-lock', apply: 'build', config({ build }) { const to = path.resolve(build?.outDir ?? 'dist'); return path.relative(import.meta.dirname, to).startsWith('..') ? { cacheDir: path.join(to, '.vite') } : undefined; } };
+const main = config(process.env.CQ_LANG);
+export default defineConfig({ ...main, plugins: [...main.plugins!, ownLock] });
