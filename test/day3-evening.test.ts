@@ -20,7 +20,7 @@ const start = (way: Way3 = {}) => { const g = game(way); g.whole.start('evening'
 function until(g: ReturnType<typeof game>, state: EveningState3, choose: Record<string, string> = {}) {
   for (let i = 0; i < 400; i++) {
     if (g.story.state === state) return g; const d = g.dialog;
-    if (d) { const c = d.choices.find((e) => Object.values(choose).includes(e.id)) ?? d.choices[0]; g.bus.emit('dialog:choice', { id: c.id }); } else if (g.story.waitsAt) g.goTo(g.story.waitsAt); else if (g.story.key && !g.radio.busy) g.talk(); else if (g.story.job) hold(g); else if (g.pin) g.goTo(g.pin); g.tick(0.5);
+    if (d) { const c = d.choices.find((e) => Object.values(choose).includes(e.id)) ?? d.choices[0]; g.bus.emit('dialog:choice', { id: c.id }); } else if (g.story.waitsAt) g.goTo(g.story.waitsAt); else if (g.story.key && !g.radio.busy) g.talk(); else if (g.story.job) hold(g); else if (g.pinned) g.goTo(g.pinned); g.tick(0.5);
   } throw new Error(`never ${state}, still ${g.story.state}`);
 }
 function hold(g: Game3, at = g.story.job!.at) { g.goTo(at); g.tick(0.1); g.bus.emit('player:interact', { id: WORK_ID }); g.tick(g.story.job!.seconds + 0.2); g.bus.emit('input:release'); }
