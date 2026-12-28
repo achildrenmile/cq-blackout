@@ -107,6 +107,7 @@ const second = DAY2 && +(params.get('day') ?? prefs.day ?? 1) === 2, afternoon =
 if (DAY2 && second) { setClimate(MORNING[climate.season] ? climate.season : climate.season === 'spring' ? 'summer' : 'winter'); Object.assign(climate, { weather: 'cloudy', start: (afternoon ? AFTERNOON : MORNING)[climate.season] }); }
 const LINES = voiceLines({ ...day1, TALK, DOORS, CONTACTS }); // all sentences, before the ones for the season are picked
 dress({ dialogs: day1.DIALOGS, requests: day1.REQUESTS, summary: day1.SUMMARY, closing: day1.CLOSING, TALK, DOORS }, climate.season);
+declare const __DAY2__: boolean; // the value itself: with DAY2 the build would still write out files that nobody loads
 const quality = pickQuality(params), bus = createBus(), saved = store.get(DAY2 && second ? 'save2' : 'save'); if (DAY2 && second) LINES.push(...day2Lines());
 let routeOnMap: () => Point[] | null = () => null, linked = () => false, operator = operatorOf(params.get('operator') ?? prefs.operator);
 const progress = createProgress(bus, store, climate); // hears the end before the end page is drawn
@@ -147,14 +148,14 @@ async function boot() {
   addEventListener('resize', resize); resize();
 
   mark('start'); post?.compile();
-  const weather = createWeather({ onChange: (e) => bus.emit('weather', e) }), daylight = DAY2 && second ? await import('./world/day2-light.ts') : null, sky = (DAY2 && daylight && (ctx.day = daylight.createDaylight(ctx)), createSky(ctx)), terrain = await loadTerrain(ctx); ctx.heightAt = terrain.heightAt; ui.setLoading(0.15); await breathe();
+  const weather = createWeather({ onChange: (e) => bus.emit('weather', e) }), daylight = __DAY2__ && second ? await import('./world/day2-light.ts') : null, sky = (DAY2 && daylight && (ctx.day = daylight.createDaylight(ctx)), createSky(ctx)), terrain = await loadTerrain(ctx); ctx.heightAt = terrain.heightAt; ui.setLoading(0.15); await breathe();
   mark('terrain');
   const rooms = prepareInterior(quality.name), city = await loadCity(ctx, terrain); await rooms; ui.setLoading(0.35); await breathe();
   mark('city'); if (loud.volume && loud.musicVolume) wakeUp(); // the music of the title, once the town has been loaded: ready for the first touch
   const site = createSite(ctx, terrain, city); await breathe();
   const scenery = await createScene(ctx, { terrain, city, site }); ui.setLoading(0.5);
   mark('scene'); const tunes = music.preload(); // the world's files are here: now the music, so that an early start does not begin silent
-  let more: Day2World | null = null; if (DAY2 && second) more = (await import('./world/day2-world.ts')).createDay2World(ctx, { site, people: scenery.people, cars: scenery.cars, path: scenery.path, heightAt: terrain.heightAt, weather }); // people, vehicles, brook and storm of day two
+  let more: Day2World | null = null; if (__DAY2__ && second) more = (await import('./world/day2-world.ts')).createDay2World(ctx, { site, people: scenery.people, cars: scenery.cars, path: scenery.path, heightAt: terrain.heightAt, weather }); // people, vehicles, brook and storm of day two
   await breathe(); const look = createLook(ctx, { terrain, city, site });
   await breathe(); const yard = createObstacles(site), player = createPlayer(ctx, { terrain: site.terrain, collide: (p, r) => { const q = site.collide(scenery.collide(site.inside > 0.3 ? p : yard.collide(p, r), r), r); return DAY2 && more ? more.collide(q, r) : q; } }); // houses last: nothing pushes through a wall
   const hand = createHand(ctx, { player, site }); if (DAY2) ctx.day?.join({ city, site, torch: player.torch });
