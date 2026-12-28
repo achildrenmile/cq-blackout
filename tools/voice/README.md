@@ -44,8 +44,8 @@ nice $PY tools/voice/generate.py --day2 --engine qwen --only d2-niko-0 --force -
 - The recordings lie in `public-day2/voice/`, not in `public/`, so that `generate.py` for one day never removes files of the other; `vite.config.ts` copies the folder into every build and the dev server serves it. Texts and measures are in `manifest-day2.json` and `manifest-day2-en.json`.
 - `recorded.ts` writes `src/audio/day2-recorded.ts`, the list of lines the game may play: recorded in both languages, with the present text. `test/day2-voice.test.ts` watches it. In a merge conflict there, take either side and run it.
 - Run `day2.sh` only on a branch that has all texts of day two: files without a line are removed.
-- Niko, Frau Kofler and Brandstätter were chosen by listening. `voices/` and `voices-en/` hold exactly these recordings: never make them anew with `design.py`. Niko's German one begins with an "Ach," that was not asked for, so it is in his `text`.
-- Rudi speaks with `driver2`, a voice of day one (`BORROWED` in `src/audio/day2-lines.ts`), Toni with `air2`.
+- Niko, Frau Kofler, Brandstätter and Rudi were chosen by listening. `voices/` and `voices-en/` hold exactly these recordings: never make them anew with `design.py`. Niko's German one begins with an "Ach," that was not asked for, so it is in his `text`.
+- Toni speaks with `air2`.
 
 ## English
 

@@ -60,5 +60,10 @@
   "text": "Brandstätter, Feuerwehr. Der Funkmast hat keinen Strom mehr. Von Gerät zu Gerät geht's noch, aber nicht bis zur Leitstelle. Also, der Reihe nach.",
   "made": "Männliche Stimme. Ein Mann um die 55, deutscher Muttersprachler, tiefe, warme, volle Männerstimme. Akzentfreies Hochdeutsch, ruhig, knapp, erfahren, freundlich. Klare Aussprache.",
   "seed": 1
+ },
+ "rudi": {
+  "text": "Ich sag dir, was ich seh. Also: ein Kreisverkehr. Und mittendrin ein Fisch, so groß wie mein Laster. Jetzt kommt eine Unterführung. Drei Meter steht drauf. Ich bin drei Meter vierzig.",
+  "made": "Männliche Stimme. Ein Mann um die 55, Lastwagenfahrer aus Österreich, warme, leicht raue Männerstimme in mittlerer bis tiefer Lage, eindeutig männlich. Deutsch mit leichter österreichischer Alltagsfärbung, gemütlich, entspannt, trocken humorvoll. Klare Aussprache.",
+  "seed": 6
  }
 }
