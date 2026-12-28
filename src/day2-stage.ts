@@ -72,7 +72,7 @@ export function createMorning(p: Parts) {
       if (story.work && dist(node) < REACH) return ['d2:node', story.work];
       if (own?.[0] === 'in:jakob') return story.state === 'desk' ? ['d2:jakob', TALK_TO] : null;
       const m = life.outside() && site.inside < 0.5 ? life.moser() : null; if (m && dist(m) < 3 && seen(m) > 0.5 && !said.has('moser')) return ['d2:yard:moser', SPEAK_TO];
-      if (own?.[0].startsWith('yard:')) { const id = own[0].slice(5), t = YARD[id]; if (t) return (said.get(id) ?? 0) < (t.again ? 2 : 1) ? [`d2:yard:${id}`, SPEAK_TO] : null; return ['power', 'small'].includes(id) ? own : null; }
+      if (own?.[0].startsWith('yard:')) { const id = own[0].slice(5), t = story.yard(id); if (id in YARD && !t) return null; if (t) return (said.get(id) ?? 0) < (t.again ? 2 : 1) ? [`d2:yard:${id}`, SPEAK_TO] : null; return ['power', 'small'].includes(id) ? own : null; }
       return own && ['in:board', 'in:phones'].includes(own[0]) ? own : null;
     },
     /** Every frame of the running game, after the world has moved its people. */
@@ -85,7 +85,7 @@ export function createMorning(p: Parts) {
       const here = people?.position('niko'), torch = here && !running && !works && ['way', 'light', 'repair'].includes(story.state);
       stage.glow(torch ? { x: node.x + 0.3 * Math.sin(back), z: node.z + 0.3 * Math.cos(back), y: p.heightAt(node.x, node.z) + 1.15 + up, k: 0.75 + 0.15 * Math.sin(performance.now() / 210) + Math.min(0.6, up / 4) - Math.max(0, 0.4 - dist(node) / 25) } : here && running ? { x: here.x + (here.x - player.pos.x) / Math.max(1, dist(here)) * 0.7, z: here.z + (here.z - player.pos.z) / Math.max(1, dist(here)) * 0.7, y: p.heightAt(here.x, here.z) + 0.8, k: 0.35 } : null);
       stage.update(dt, player.pos, asides.now?.speaker, site.lamp, dist(node) < 40 ? { ...site.front, y: p.heightAt(site.front.x, site.front.z) + 7, k: 1 } : null);
-      if (story.state === 'sunrise' && !sunward && here) { sunward = 2.6; people!.walkTo('niko', player.pos.x + SUN.x * 3.4, player.pos.z + SUN.z * 3.4); } // to where the sky gets red; whoever looks at him sees it
+      if (story.state === 'sunrise' && !sunward && here && dist(here) < 15) { sunward = 2.6; people!.walkTo('niko', player.pos.x + SUN.x * 3.4, player.pos.z + SUN.z * 3.4); } // to where the sky gets red; whoever looks at him sees it
       if (sunward > 0.01) { sunward = Math.max(0.01, sunward - dt); const to = Math.atan2(-SUN.x, -SUN.z) - player.yaw; player.turn(player.yaw + Math.atan2(Math.sin(to), Math.cos(to)) * Math.min(1, dt * 2.2), player.pitch * (1 - Math.min(1, dt * 2))); }
       if (here && !running && !(story.state === 'sunrise' && !p.blocked())) people!.face('niko', dist(niko) < 14 ? Math.atan2(player.pos.x - here.x, player.pos.z - here.z) : Math.atan2(node.x - here.x, node.z - here.z));
       if (!site.view.rooms || !cast.gerti) people?.setHidden('gerti', true); else people?.setHidden('gerti', false); if (!cast.vera) people?.setHidden('vera', true);

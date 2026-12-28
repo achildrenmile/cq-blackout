@@ -7,7 +7,7 @@ import { parseTerrain } from '../src/world/terrain-data.ts';
 import { createGuide, createRoomGuide, cityEnv } from '../src/core/guide.ts';
 import { pushBox } from '../src/core/push.ts';
 import { approach } from '../src/world/routes.ts';
-import { GLADE, PLACES, fireAt } from '../src/world/places.ts';
+import { GLADE, PLACES, WAYSIDE, fireAt } from '../src/world/places.ts';
 import { createNetwork } from '../src/radio/network.ts';
 import { MODES, type ModeId } from '../src/radio/propagation.ts';
 const load = (f: string) => { const b = fs.readFileSync(new URL('../public/data/' + f, import.meta.url)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
@@ -20,6 +20,17 @@ const net = () => {
 const yard = [[-1354, -34], [-1349, -42], [-1360, -30], [-1342, -34]];
 test('no radio path from the yard without the relay', () => {
   const n = net(); for (const [x, z] of yard) for (const mode of ['pmr', 'mesh', 'cb', 'uhf'] as const) { n.addNode({ id: 'player', x, z, h: 1.6, modes: [mode] }); const r = n.route('player', 'leitstelle', mode); assert.ok(r.weakest, mode); assert.equal(r.ok, false, `${mode} ${x},${z} margin ${r.weakest?.margin}`); }
+});
+
+test('day two, before the repair: who reaches whom from the yard, the street and the hill', () => {
+  const n = net(); n.addNode({ id: 'jakob', x: -1348, z: -48, h: 1.8, modes: ['pmr'], relay: false }); const from = (x: number, z: number, h = 1.6) => { n.addNode({ id: 'player', x, z, h, modes: Object.keys(MODES) as ModeId[] }); return (mode: ModeId, to = 'leitstelle') => n.route('player', to, mode).ok; };
+  for (const [x, z] of yard) { const ok = from(x, z); assert.ok(ok('vhf'), `2 m from ${x},${z}`); for (const mode of ['pmr', 'mesh', 'cb', 'uhf'] as const) assert.equal(ok(mode), false, mode); assert.ok(ok('pmr', 'jakob')); }
+  for (const { x, z } of WAYSIDE.street) { const ok = from(x, z); for (const mode of ['pmr', 'mesh', 'cb', 'uhf'] as const) assert.equal(ok(mode), false, `${mode} from the street`); assert.ok(ok('pmr', 'jakob')); }
+  // Somebody who passes the words on needs a roof: one near the Leuchtturm hears the yard and the dispatch centre on PMR. (The car park of the story has no place on the map.)
+  const roofs = []; for (let x = -1500; x <= -1200; x += 10) for (let z = -200; z <= 100; z += 10) { const h = city.heightAt(x, z); if (h > 9) roofs.push({ x, z, h: h + 1.6 }); }
+  const good = roofs.filter((r) => from(r.x, r.z, r.h)('pmr') && (n.addNode({ id: 'vera', ...r, modes: ['pmr'], relay: false }), yard.every(([x, z]) => from(x, z)('pmr', 'vera')))); assert.ok(good.length, `none of ${roofs.length} roofs`); n.removeNode('vera');
+  const top = from(K.x + 1, K.z); for (const mode of ['pmr', 'vhf', 'uhf'] as const) assert.ok(top(mode), `${mode} from the hill`); assert.ok(top('pmr', 'jakob'));
+  n.addNode({ id: 'kogel', x: K.x, z: K.z, h: 3, modes: ['mesh'] }); assert.ok(from(K.x + 1, K.z)('mesh')); for (const [x, z] of yard) assert.ok(from(x, z)('mesh'));
 });
 test('a node anywhere in the target area on the hill closes the gap', () => {
   const n = net(), bad = []; for (let r = 0; r <= 30; r += 6) for (let k = 0; k < 12; k++) { n.addNode({ id: 'kogel', x: K.x + r * Math.cos(k * 0.5236), z: K.z + r * Math.sin(k * 0.5236), h: 3, modes: ['mesh'] }); const q = n.route('leuchtturm', 'leitstelle', 'mesh'); if (!q.ok) bad.push([r, k, q.weakest!.margin.toFixed(1)]); }

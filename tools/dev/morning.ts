@@ -36,12 +36,13 @@ async function sizes(key: string) {
 await g.open(); if (E.CQ_PLAYED) { await g.ev(`localStorage.setItem('cq-test-last',JSON.stringify({first:'insulin',lift:true}))`); }
 if (E.CQ_SIZES) await sizes('title');
 await g.must(T('Neues Spiel', 'New game')); if (E.CQ_SIZES) { await sleep(300); await sizes('setup'); } await snap('setup'); await g.must(T('Spiel starten', 'Start game')); await sleep(1600); await g.ev(HEAR); await g.ev('window.__dlg??=null');
-let last = '', state = '', T0 = Date.now(), since = Date.now(), reloads = 0, asked = 0; const reloaded = new Set<string>(), heard: string[] = [], took: [string, number][] = [], fps: number[] = [];
+let last = '', state = '', T0 = Date.now(), since = Date.now(), reloads = 0, asked = 0, still = Date.now(); const reloaded = new Set<string>(), heard: string[] = [], took: [string, number][] = [], fps: number[] = [];
 await g.ev(`__cq.morning.story.snapshot().modal&&__cq.bus.emit('ui:none',{})`).catch(() => null);
 while (Date.now() - T0 < 1500e3) {
   const s = await g.S().catch(() => null); if (!s) { await sleep(500); continue; }
   if (await g.ev(`!__cq.morning`)) stop('day two is not on'); const st = await story(), key = `${st.state}${st.modal ? '-' + st.modal.id : s.radio ? '-radio-' + st.tx.phase : ''}`; fps.push(s.fps);
   if (st.state !== state) { if (state) took.push([state, (Date.now() - since) / 1000]); since = Date.now(); state = st.state; g.log('STATE', state, '|', s.obj, '| fps', s.fps); }
+  if (key !== last) still = Date.now(); else if (Date.now() - still > 40e3 && !read) { await g.shot('stuck'); stop(`nothing moves in ${key}: ${JSON.stringify({ ...s, tx: st.tx, radio: await radio() })}`); }
   if (key !== last) { last = key; await sleep(350); await snap(key); await sizes(key); }
   if (E.CQ_RELOAD && !reloaded.has(key) && st.state !== 'pause') { // close the page here and go on
     reloaded.add(key); const a = await g.S(); await g.b.cmd('Page.reload'); await g.ready(); if (!(await g.hit(T('Fortsetzen', 'Continue')))) stop(`no "continue" in ${key}`); await sleep(1100); await g.ev(HEAR); const b = await story(), c = await g.S(); reloads++;

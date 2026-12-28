@@ -42,7 +42,7 @@ export const SAY: Record<string, Line> = {
   'd2-water-left': { who: 'petek', radio: true, text: 'Vier Flaschen. Und einen Eierlikör, aber den geben s\' nicht her.' },
   // Was zuerst?
   'd2-pick-0': { who: 'jakob', text: 'Meine Nachricht ist der Diesel. Wie wenig wir noch haben, sag ich nicht am offenen Funk. Da hört jeder mit.' },
-  'd2-pick-1': { who: 'jakob', text: 'Das geht nur geschrieben, und dafür brauchen wir den Node. In der Früh teilen sie die Tankwagen ein.' },
+  'd2-pick-1': { who: 'jakob', text: 'Das geht nur geschrieben, und dafür brauchen wir den Node. In der Früh teilt der Krisenstab die Tankwagen ein.' },
   'd2-pick-vera': { who: 'jakob', when: 'free', text: 'Fürs Wasser könnt die Vera aufs Parkhausdach und dich weitergeben. Das dauert halt.' },
   'd2-pick-ham': { who: 'jakob', when: 'ham', text: 'Fürs Wasser kommst du mit dem Amateurfunk hinüber, grad so. Das dauert halt.' },
   'd2-pick-2': { who: 'jakob', text: 'Zuerst das Wasser oder zuerst der Node? Falsch ist keins von beiden.' },
@@ -52,13 +52,13 @@ export const SAY: Record<string, Line> = {
   'd2-pack-winter': { who: 'jakob', when: 'winter', text: 'Da, ein voller Akku und eine Kanne Tee. Den Akku innen in die Jacke, Kälte mag er nicht.' },
   'd2-pack-summer': { who: 'jakob', when: 'summer', text: 'Da, ein voller Akku und eine Flasche Saft. Der Saft ist für dich, der Akku für den Node.' },
   // Das Wasser melden
-  'd2-water-sent': { who: 'leitstelle', radio: true, text: 'Trinkwasser für zwölf Personen, verstanden. Die Feuerwehr bringt Kanister und trägt sie hinauf.' },
+  'd2-water-sent': { who: 'leitstelle', radio: true, text: 'Trinkwasser für zwölf Personen, verstanden. Die Gemeinde bringt Kanister, Helfer tragen sie hinauf.' },
   'd2-water-thanks': { who: 'petek', radio: true, text: 'So schnell? Kommen S\' einmal vorbei. Dann rücken sie den Eierlikör vielleicht doch heraus.' },
   'd2-water-late': { who: 'petek', radio: true, text: 'Na endlich. Entschuldigung, dass ich so grantig war. Sechs Kübel, drei Stock, da wird man so.' },
   'd2-slip': { who: 'jakob', radio: true, text: 'Wart kurz. Lies noch einmal Zeile für Zeile. Da ist was anders angekommen.' },
   // Der Weg hinauf
   'd2-way-winter': { who: 'jakob', radio: true, when: 'winter', text: 'Du, das Wetter dreht. Von Süden kommt Schnee, nass und schwer. Am Abend soll\'s arg werden.' },
-  'd2-way-summer': { who: 'jakob', radio: true, when: 'summer', text: 'Du, das Wetter dreht. Es ist nicht einmal fünf, und ich schwitz schon. Am Abend kracht\'s, sagt mein Knie.' },
+  'd2-way-summer': { who: 'jakob', radio: true, when: 'summer', text: 'Du, das Wetter dreht. So früh ist es noch, und ich schwitz schon. Am Abend kracht\'s, sagt mein Knie.' },
   'd2-way-window': { who: 'jakob', radio: true, text: 'Und beim Elektrohändler ist die Auslage eingeschlagen. Das hat die Polizei schon, das ist nicht unser Bier.' },
   'd2-water-bucket': { who: 'petek', radio: true, text: 'Petek. Zweiter Kübel. Ich wollt\'s nur gesagt haben.' },
   'd2-hail-0': { who: 'jakob', radio: true, text: 'Ich hör dich gut. Geh nur, ich halt da herunten die Stellung.' },
@@ -94,7 +94,7 @@ const URGENCY: Option[] = [{ id: 'normal', label: 'Normal, im Lauf des Tages' },
 /** The two messages of the morning. */
 export const REQUESTS: Record<'water' | 'diesel', PlainCase> = {
   water: {
-    title: 'Trinkwasser für den Sonnwendhof', each: 'Personen', priority: 1, vehicle: 'fire', arrive: '', result: '', helped: 12,
+    title: 'Trinkwasser für den Sonnwendhof', each: 'Personen', priority: 1, vehicle: 'car', arrive: '', result: '', helped: 12,
     arrives: { how: 'radio', from: 'sonnwendhof' }, dialogs: { ask: 'water', sent: 'waterSent' },
     write: ['Ich schreib es auf, Herr Petek.', 'Ich schreib es auf, Herr Petek.'],
     answer: { who: 'stock', what: 'wasser', where: 'dritter', count: 12, urgency: 'dringend' },
@@ -115,7 +115,7 @@ export const REQUESTS: Record<'water' | 'diesel', PlainCase> = {
     title: 'Diesel für den Leuchtturm', each: 'Personen', priority: 1, vehicle: 'car', arrive: '', result: '', helped: 43,
     arrives: { how: 'radio', from: 'leuchtturm' }, dialogs: { ask: 'pick', sent: 'dieselSent' }, write: ['', ''],
     answer: { who: 'haus', what: 'diesel', where: 'leuchtturm', count: 43, urgency: 'normal' },
-    options: { who: [{ id: 'haus', label: 'Leuchtturm Mitte' }], what: [{ id: 'diesel', label: 'Diesel, reicht bis etwa Mittag' }], where: [{ id: 'leuchtturm', label: 'Leuchtturm Mitte' }], urgency: URGENCY },
+    options: { who: [{ id: 'haus', label: 'Leuchtturm Mitte' }], what: [{ id: 'diesel', label: 'Diesel, reicht bis etwa Mittag' }], where: [{ id: 'leuchtturm', label: 'Leuchtturm Mitte' }], urgency: [{ id: 'normal', label: 'Bitte Nachschub einplanen' }] },
     questions: [],
   },
 };
@@ -150,6 +150,7 @@ export const DIALOGS: Record<string, Talk<Day2Action>> = {
   pickNode: { speaker: 'Jakob', role: 'helper', lines: ['d2-pick-node'], choices: [{ id: 'ok', label: 'Herr Petek, Sie müssen noch ein bissl warten.', do: 'tellPetek' }] },
   waterWait: { speaker: PETEK_AIR, role: 'radio-call', lines: ['d2-water-wait'], choices: [{ id: 'ok', label: 'Ich beeil mich, versprochen.', do: 'pack' }] },
   relay: { speaker: 'Jakob', role: 'helper', lines: ['Die Vera steht schon oben am Parkhausdach. Sie hört dich und die Leitstelle.'], choices: [{ id: 'ok', label: 'Danke, Vera. Ich sende.', do: 'relayOn' }] },
+  relayAir: { speaker: JAKOB_AIR, role: 'helper', lines: ['Die Leitstelle sucht dich und kommt nicht durch. Die Vera steht am Parkhausdach und gibt weiter.'], choices: [{ id: 'ok', label: 'Danke, Vera. Ich höre.', do: 'relayOn' }] },
   waterSent: { speaker: 'Leitstelle', role: 'dispatch', lines: ['d2-water-sent'], choices: [{ id: 'ok', label: 'Danke, ich sag es Herrn Petek.', do: 'waterDone' }] },
   missedSlip: { speaker: JAKOB_AIR, role: 'helper', lines: ['d2-slip'], choices: [{ id: 'ok', label: 'Ich schau noch einmal.', do: 'close' }] },
   waterThanks: { speaker: PETEK_AIR, role: 'radio-call', lines: ['d2-water-thanks'], choices: [{ id: 'ok', label: 'Das merk ich mir.', do: 'pack' }] },
@@ -180,7 +181,7 @@ export const DIALOGS: Record<string, Talk<Day2Action>> = {
   card: { speaker: 'Tag 2, Mittag', role: 'notice', lines: ['Fortsetzung folgt.'], choices: [{ id: 'ok', label: 'Zum Menü', do: 'menu' }] },
 };
 /** Answer of the dispatch centre to the diesel message, by what went out first. */
-export const DIESEL = { water: 'Notiert. Die erste Runde ist schon eingeteilt. Leuchtturm Mitte ist in der zweiten.', node: 'Notiert. Leuchtturm Mitte ist in der ersten Runde für Diesel.' };
+export const DIESEL = { water: 'Der Krisenstab hat die erste Runde schon eingeteilt. Leuchtturm Mitte ist in der zweiten.', node: 'Der Krisenstab hat es. Leuchtturm Mitte ist in der ersten Runde für Diesel.' };
 
 /** Looking at the node and working on it, see repair.ts. */
 export const BOX = {
@@ -202,7 +203,7 @@ export const MESH = {
 };
 export const LIGHT = { speaker: 'Du', text: '„Jakob, da oben ist ein weißes Licht.“' };
 export const GOALS = {
-  wake: 'Wach auf', lesson: 'Hör zu, was Jakob dir zeigt', press: 'Halt die Sprechtaste und sag etwas', desk: 'Geh zu Jakob', write: 'Schreib die Meldung', pick: 'Entscheide: Wasser oder Node?', call: 'Ruf die Leitstelle: {0}', ham: 'Nimm 2 Meter und ruf die Leitstelle: {0}', stay: 'Bleib am Funk',
+  wake: 'Wach auf', lesson: 'Hör zu, was Jakob dir zeigt', press: 'Halt die Sprechtaste und sag etwas', desk: 'Geh zu Jakob', write: 'Schreib die Meldung', pick: 'Entscheide: Wasser oder Node?', call: 'Ruf die Leitstelle: {0}', voice: 'Nimm das PMR-Gerät und ruf die Leitstelle: {0}', back: 'Die Leitstelle sucht dich. Stell auf 2 Meter', ham: 'Nimm 2 Meter und ruf die Leitstelle: {0}', stay: 'Bleib am Funk',
   way: 'Bring den Akku auf den Föhrenkogel', light: 'Schau nach, wer da oben ist', repair: 'Find heraus, warum der Node still ist', job: 'Beim Node: {0}', link: 'Warte auf die grüne Lampe', diesel: 'Nimm das Mesh-Gerät und schick Jakobs Nachricht', live: 'Bleib beim Niko', sunrise: 'Schau über die Stadt', pause: 'Fortsetzung folgt', target: 'Node', jakob: 'Jakob',
 };
 /** Said by people in the yard, only read. yesterday: the first person of day one, by case; anybody: everyone else who was helped. again: the second time. */

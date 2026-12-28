@@ -153,7 +153,7 @@ Ending: „Ich schreib es auf, Herr Petek.“ → the known form.
 | ID | Speaker | Line | When |
 |---|---|---|---|
 | `d2-pick-0` | Jakob | Meine Nachricht ist der Diesel. Wie wenig wir noch haben, sag ich nicht am offenen Funk. Da hört jeder mit. | all |
-| `d2-pick-1` | Jakob | Das geht nur geschrieben, und dafür brauchen wir den Node. In der Früh teilen sie die Tankwagen ein. | all |
+| `d2-pick-1` | Jakob | Das geht nur geschrieben, und dafür brauchen wir den Node. In der Früh teilt der Krisenstab die Tankwagen ein. | all |
 | `d2-pick-vera` | Jakob | Fürs Wasser könnt die Vera aufs Parkhausdach und dich weitergeben. Das dauert halt. | no exam |
 | `d2-pick-ham` | Jakob | Fürs Wasser kommst du mit dem Amateurfunk hinüber, grad so. Das dauert halt. | exam |
 | `d2-pick-2` | Jakob | Zuerst das Wasser oder zuerst der Node? Falsch ist keins von beiden. | all |
@@ -202,7 +202,7 @@ Existing recordings used: `leitstelle-0` („Hier Leitstelle. Senden Sie Ihre Me
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2-water-sent` | Leitstelle, **Radio** | Trinkwasser für zwölf Personen, verstanden. Die Feuerwehr bringt Kanister und trägt sie hinauf. | all; text only through Vera |
+| `d2-water-sent` | Leitstelle, **Radio** | Trinkwasser für zwölf Personen, verstanden. Die Gemeinde bringt Kanister, Helfer tragen sie hinauf. | all; text only through Vera |
 | `d2-water-thanks` | Herr Petek, **Radio** | So schnell? Kommen S' einmal vorbei. Dann rücken sie den Eierlikör vielleicht doch heraus. | W |
 | `d2-water-late` | Herr Petek, **Radio** | Na endlich. Entschuldigung, dass ich so grantig war. Sechs Kübel, drei Stock, da wird man so. | N |
 | `d2-slip` | Jakob, **Radio** | Wart kurz. Lies noch einmal Zeile für Zeile. Da ist was anders angekommen. | the player says yes to the wrong readback |
@@ -222,13 +222,17 @@ Existing recordings used: `leitstelle-0` („Hier Leitstelle. Senden Sie Ihre Me
   - Frau Moser: „Der Papa schläft. Und schnarcht. So ein schönes Geräusch hab ich noch nie gehört.“
   - anybody else (Wallner, Kern, Berger): „Guten Morgen! Gestern haben Sie uns geholfen. Heut helf ich da mit, ich kann Suppe.“
 - A neighbour, only W: „Ich bin zu Fuß da, quer durch die Stadt. Auf meine Nachricht ist die ganze Nacht nichts gekommen.“ She is why the node matters.
+- **New, not in the first draft** (written while building, please read them):
+  - Helper at the tea: „Guten Morgen! Der Tee ist von gestern. Ich sag Eistee dazu.“
+  - Neighbour on a chair: „Ich hab auf einem Sessel geschlafen. Jetzt weiß ich, wo überall Knochen sind.“
+  - Woman in front of the Leuchtturm, only `new`: „Neu am Funk? Ich bin auch erst seit gestern da. Die Suppe ist gut.“
 
 On the way, over PMR while the player walks:
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
 | `d2-way-winter` | Jakob, **Radio** | Du, das Wetter dreht. Von Süden kommt Schnee, nass und schwer. Am Abend soll's arg werden. | winter |
-| `d2-way-summer` | Jakob, **Radio** | Du, das Wetter dreht. Es ist nicht einmal fünf, und ich schwitz schon. Am Abend kracht's, sagt mein Knie. | summer |
+| `d2-way-summer` | Jakob, **Radio** | Du, das Wetter dreht. So früh ist es noch, und ich schwitz schon. Am Abend kracht's, sagt mein Knie. | summer |
 | `d2-way-window` | Jakob, **Radio** | Und beim Elektrohändler ist die Auslage eingeschlagen. Das hat die Polizei schon, das ist nicht unser Bier. | all |
 | `d2-water-bucket` | Herr Petek, **Radio** | Petek. Zweiter Kübel. Ich wollt's nur gesagt haben. | N, half way, only if the water is still open |
 
@@ -314,8 +318,8 @@ The messages of the night do not come by themselves: people send them again. *Te
 
 **Does.** One press sends Jakob's diesel message. *Text only*, dispatch centre over mesh:
 
-- N: „Notiert. Leuchtturm Mitte ist in der ersten Runde für Diesel.“
-- W: „Notiert. Die erste Runde ist schon eingeteilt. Leuchtturm Mitte ist in der zweiten.“
+- N: „Der Krisenstab hat es. Leuchtturm Mitte ist in der ersten Runde für Diesel.“
+- W: „Der Krisenstab hat die erste Runde schon eingeteilt. Leuchtturm Mitte ist in der zweiten.“
 
 Then a text for Niko. His mother is a nurse. *Text only*: „An Niko, vom Spital: Mir geht's gut, war nur viel los. Und wo ist meine Taschenlampe? Mama“
 
@@ -419,7 +423,7 @@ Checked on 28 December 2026.
 | First light at 6:50 and 4:35 | own calculation for 46.6° N, 14.3° E: 15 December sunrise 7:42, civil dawn 7:06; 15 July 5:24 and 4:46 | good to a few minutes |
 | From the hill PMR reaches the dispatch centre; from the yard only 2 m, weakly; from a high roof PMR does | the game's own radio model, run on its map | true in the game. Yard: PMR −19 dB, 2 m +3 to +5 dB. Hill: PMR +43 dB |
 
-**Not verified:** how long the diesel of a real emergency centre lasts; whether a fire brigade would carry water to a third floor on the first morning (plausible, needs somebody from the field); how tanker rounds are planned in reality.
+**Not verified:** how long the diesel of a real emergency centre lasts; how tanker rounds are planned in reality. Checked since then, see [facts.md](facts.md): water is a matter for the municipality, not for the fire brigade, and the crisis team plans the tankers.
 
 ## Contradictions with the plan
 

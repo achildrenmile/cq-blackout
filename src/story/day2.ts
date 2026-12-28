@@ -31,6 +31,8 @@ export type Day2Action = 'close' | 'wakeAlone' | 'wakeOk' | 'note' | 'awake' | '
 export type State2 = Omit<Shared, 'timers'> & {
   v: 1; day: 2; state: Day2State; started: boolean; timers: { t: number; action: Day2Action }[]; yesterday: Yesterday;
   press: boolean; pick: 'water' | 'node' | null; first: 'water' | 'node' | null; petek: 'waiting' | 'upset' | 'thankful' | 'reconciled'; niko: 'stern' | 'kind' | null; ran: boolean;
+  /** Said over the radio while the player goes on, and not heard to the end yet: names of lines, see lineOf. */ due: string[];
+  /** How often the dispatch centre has tried in vain to come back. */ waits: number;
   repair: Repair; found: Found | null; told: string[]; hails: number; missed: boolean; mama: boolean;
 };
 export type SavedDay2 = Partial<State2>;
@@ -43,7 +45,7 @@ type Incoming = { [K in Handled]: { type: K } & Events[K] }[Handled];
 
 const CLOCK_SPEED = 6, FAILS_UNTIL_RELAY = 3; // game seconds per real second; calls without an answer
 const T = { transmit: 1.6, vera: 2.5, back: 6, link: 3.4, town: 3, mama: 4, sky: 3.5 }; // seconds
-const FAR = 9, GLOW = 85, SEEN = 62, TOP = 9, BUCKET = 240, HINT = 25; // metres to the node: a light is seen, at the latest, somebody is met, Herr Petek calls; seconds without an idea
+const FAR = 9, GLOW = 85, SEEN = 62, TOP = 9, BUCKET = 240, NIKO = 15, HINT = 25; // metres to the node: a light is seen, at the latest, somebody is met, Herr Petek calls; somebody can be talked to; seconds without an idea
 const clone = <X>(v: X): X => JSON.parse(JSON.stringify(v));
 const fill = (text: string, value: string) => text.replace('{0}', value);
 
@@ -51,14 +53,14 @@ function fresh(): State2 {
   const blank = { asked: [], slipped: false };
   return {
     v: 1, day: 2, state: 'wake', started: false, operator: 'free', contacts: [], beds: false, elapsed: 0, mode: 'pmr', text: '', battery: 100, cells: {}, modal: null, queue: [], timers: [], cases: ['water', 'diesel'],
-    req: { water: { status: 'new', values: {}, ...clone(blank) }, diesel: { status: 'ready', values: { ...WRITTEN }, ...clone(blank) } }, tx: { id: null, phase: 'idle', busy: false, heard: null, hint: null },
+    req: { water: { status: 'new', values: {}, ...clone(blank) }, diesel: { status: 'new', values: { ...WRITTEN }, ...clone(blank) } }, tx: { id: null, phase: 'idle', busy: false, heard: null, hint: null },
     linked: false, relay: false, fails: 0, used: [], log: [], stats: { questions: 0, corrections: 0, missed: 0, returned: 0, noPath: 0 }, yesterday: { played: false, first: null, lift: false },
-    press: false, pick: null, first: null, petek: 'waiting', niko: null, ran: false, repair: broken(climate.snow), found: null, told: [], hails: 0, missed: false, mama: false,
+    press: false, pick: null, first: null, petek: 'waiting', niko: null, ran: false, repair: broken(climate.snow), found: null, told: [], due: [], waits: 0, hails: 0, missed: false, mama: false,
   };
 }
 
 export function createDay2(api: Day2Api) {
-  const { bus } = api, script = { REQUESTS, DIALOGS }; let s = fresh(), lastClock = '', poll = 0, held = false, idle = 0, open2 = 0;
+  const { bus } = api, script = { REQUESTS, DIALOGS }; let s = fresh(), lastClock = '', poll = 0, held = false, idle = 0, apart = false;
 
   // ---- helpers ----------------------------------------------------------
   const after = (t: number, action: Day2Action) => { if (!s.timers.some((e) => e.action === action)) s.timers.push({ t, action }); };
@@ -70,11 +72,22 @@ export function createDay2(api: Day2Api) {
   };
   /** The sentences of these names that fit this game; whatever is no name is only read. */
   const told = (names: string[]) => names.filter((n) => { const w = SAY[n]?.when; return !w || APPLIES[w](); }).map((n) => SAY[n]?.text ?? n);
-  /** Said while the player goes on. Once. */
-  function call(names: string[], more: Partial<AsideLine> = {}) {
-    const list = names.filter((n) => !s.told.includes(n)); s.told.push(...list);
-    if (list.length) bus.emit('aside:say', { lines: told(list).map((text) => ({ speaker: list[0].startsWith('d2-water') ? PETEK_AIR : JAKOB_AIR, text, signal: true, keep: true, ...more })) });
+  /** The states in which a line that is said on the way still makes sense, by the beginning of its name. */
+  const FITS: [name: string, states: Day2State[]][] = [['d2-way', ['way']], ['d2-water-bucket', ['way']], ['light', ['light']], ['d2-light', ['light']], ['d2-live', ['live']], ['town', ['live']], ['mama', ['live']]];
+  const statesOf = (name: string) => FITS.find(([n]) => name.startsWith(n))?.[1];
+  const OWN: Record<string, AsideLine> = {
+    light: { speaker: LIGHT.speaker, text: LIGHT.text, quiet: true, now: true, keep: true }, mama: { speaker: MESH.hospital, text: MESH.mama, quiet: true, keep: true, tone: 'message' },
+    town0: { speaker: MESH.everybody, text: MESH.town[0], quiet: true, tone: 'message' }, town1: { speaker: MESH.everybody, text: MESH.town[1], quiet: true, tone: 'message' },
+  };
+  const lineOf = (name: string): AsideLine => ({ ...(OWN[name] ?? { speaker: name.startsWith('d2-water') ? PETEK_AIR : JAKOB_AIR, text: SAY[name].text, signal: true, keep: true }), states: statesOf(name) });
+  /** Said while the player goes on. Once; but whoever closes the game before a line is over hears it again. */
+  function call(names: string[]) {
+    const list = names.filter((n) => !s.told.includes(n) && (!SAY[n]?.when || APPLIES[SAY[n].when!]())); if (!list.length) return;
+    s.told.push(...list); s.due.push(...list); bus.emit('aside:say', { lines: list.map(lineOf) });
   }
+  let saying: string | null = null;
+  /** A line begins, or the last one is over. */
+  function aside({ text }: { text?: string | null }) { if (saying) s.due = s.due.filter((n) => n !== saying); saying = (text && s.due.find((n) => lineOf(n).text === text)) || null; }
   const open = (id: string) => s.req[id].status !== 'done';
 
   // ---- radio and windows ------------------------------------------------
@@ -83,13 +96,13 @@ export function createDay2(api: Day2Api) {
     words: { passes: (text) => `Vera gibt weiter: „${text}“`, readsBack: 'Vera sagt dir, was die Leitstelle verstanden hat. Stimmt alles?', listens: 'Jakob hört dir zu …' },
     intro: () => s.press, invites: () => (s.mode === 'pmr' ? 'Halt die Sprechtaste, sag etwas und lass sie wieder los.' : 'Jakob hört auf PMR. Stell auf PMR.'),
     helper: 'Jakob', slow: (id) => id === 'water', locked: () => false, occupied: () => null, order: () => 'Eins nach dem andern', callable: () => callable(), needed: () => needed(),
-    /** Numbers of the Leuchtturm do not go over open radio. And water is said, so that it is read back, as long as the other text waits. */
-    fits: (id) => (id === 'diesel' ? s.mode === 'mesh' && s.linked : s.mode !== 'mesh' || (s.linked && !open('diesel'))),
+    /** Numbers of the Leuchtturm do not go over open radio. And water is said, so that it is read back. */
+    fits: (id) => (id === 'diesel' ? s.mode === 'mesh' && s.linked : s.mode !== 'mesh'),
     ears: () => (s.mode === 'pmr' ? [{ name: 'Jakob', quality: api.signal?.() ?? 1 }] : []), sending() {},
     silence() { if (s.state === 'report' && s.fails >= FAILS_UNTIL_RELAY) say('relay'); objective(); },
     delivered(id, back) {
       if (back) { after(T.back, 'comeBack'); objective(); return; }
-      s.first ??= id === 'water' ? 'water' : 'node'; if (id === 'water') bus.emit('help:dispatched', { requestId: id, vehicle: 'fire' });
+      s.first ??= id === 'water' ? 'water' : 'node'; if (id === 'water') bus.emit('help:dispatched', { requestId: id, vehicle: 'car' });
       say(id === 'water' ? 'waterSent' : 'dieselSent'); objective();
     },
   });
@@ -104,15 +117,17 @@ export function createDay2(api: Day2Api) {
   const needed = () => s.press || (['report', 'live'].includes(s.state) && (s.tx.phase !== 'idle' || (['water', 'diesel'] as const).some((id) => s.req[id].status === 'ready' && (id === 'water' || s.linked))));
 
   // ---- output -----------------------------------------------------------
+  const far = () => away('node') > NIKO, lost = () => s.waits >= FAILS_UNTIL_RELAY && s.cases.some((id) => s.req[id].status === 'checking') && !route().ok;
   function objective() {
+    if (lost()) { bus.emit('objective', { text: GOALS.back }); return; }
     const title = REQUESTS.water.title, at = (id: 'jakob' | 'node') => ({ ...api.spot(id), label: id === 'node' ? GOALS.target : GOALS.jakob });
     const table: Record<Day2State, () => Events['objective']> = {
       wake: () => ({ text: GOALS.wake }), lesson: () => ({ text: s.press ? GOALS.press : GOALS.lesson }), desk: () => (s.req.water.status === 'compose' ? { text: GOALS.write } : { text: GOALS.desk, target: at('jakob') }), pick: () => ({ text: GOALS.pick }),
       report: () => ({ text: s.req.water.status !== 'ready' ? GOALS.stay : s.operator === 'ham' && !s.relay && s.mode !== 'vhf' ? fill(GOALS.ham, title) : fill(GOALS.call, title) }),
       way: () => ({ text: GOALS.way, target: at('node') }), light: () => ({ text: GOALS.light, target: at('node') }),
       repair: () => ({ text: s.repair.on ? GOALS.link : s.repair.job ? fill(GOALS.job, BOX.jobs[s.repair.job]) : GOALS.repair, target: at('node') }),
-      live: () => ({ text: open('diesel') ? s.req.diesel.status === 'ready' ? GOALS.diesel : GOALS.stay : s.req.water.status === 'ready' ? fill(GOALS.call, title) : open('water') ? GOALS.stay : GOALS.live }),
-      sunrise: () => ({ text: GOALS.sunrise }), pause: () => ({ text: GOALS.pause }),
+      live: () => ({ text: open('diesel') ? s.req.diesel.status === 'ready' ? GOALS.diesel : GOALS.stay : s.req.water.status === 'ready' ? fill(s.mode === 'mesh' ? GOALS.voice : GOALS.call, title) : open('water') ? GOALS.stay : GOALS.live, ...(!open('diesel') && !open('water') && far() ? { target: at('node') } : {}) }),
+      sunrise: () => (far() ? { text: GOALS.live, target: at('node') } : { text: GOALS.sunrise }), pause: () => ({ text: GOALS.pause }),
     };
     bus.emit('objective', table[s.state]());
   }
@@ -120,7 +135,7 @@ export function createDay2(api: Day2Api) {
     bus.emit('node:morning', { antenna: s.repair.antenna, snow: s.repair.snow, on: s.repair.on, works: s.linked });
     bus.emit('morning:cast', { gerti: ['wake', 'lesson', 'desk', 'pick', 'report'].includes(s.state), niko: !s.ran, vera: !s.relay });
   }
-  function enter(state: Day2State) { s.state = state; idle = 0; objective(); world(); radio(); }
+  function enter(state: Day2State) { s.state = state; s.due = s.due.filter((n) => statesOf(n)?.includes(state) ?? true); idle = 0; objective(); world(); radio(); }
   const working = (d: Events['work']) => bus.emit('work', d);
 
   // ---- the node ---------------------------------------------------------
@@ -164,14 +179,18 @@ export function createDay2(api: Day2Api) {
     pack() { if (s.state === 'report' || s.state === 'pick') say('pack'); },
     leave() { enter('way'); },
     skipWay() { bus.emit('travel:skip', {}); },
-    waterDone() { s.relay = false; const late = s.petek === 'upset'; s.petek = late ? 'reconciled' : 'thankful'; world(); say(late ? 'waterLate' : 'waterThanks'); },
+    waterDone() { s.relay = false; const upset = s.petek === 'upset', late = upset && (s.told.includes('d2-water-bucket') || !['report', 'way'].includes(s.state)); s.petek = upset ? 'reconciled' : 'thankful'; world(); // he has carried buckets only if there was time for it
+      say(late ? 'waterLate' : 'waterThanks'); },
     stern() { s.niko = 'stern'; say('nikoSorry'); }, kind() { s.niko = 'kind'; say('nikoHelp'); },
     advice() { say('fix'); }, repair() { enter('repair'); },
-    linked() { s.linked = true; exchange.log('player', 'mentor', 'node', [], 'linked'); s.mode = 'mesh'; enter('live'); radio(lastWords()); call(['d2-live-0'], { states: ['live'] }); after(T.town, 'town'); },
-    town() { bus.emit('aside:say', { lines: MESH.town.map((text) => ({ speaker: MESH.everybody, text, quiet: true, tone: 'message', states: ['live'] })) }); },
-    dieselDone() { after(T.mama, 'mama'); bus.emit('aside:say', { lines: [{ speaker: MESH.hospital, text: MESH.mama, quiet: true, keep: true, tone: 'message', states: ['live'] }] }); },
-    mama() { if (s.modal || s.tx.phase !== 'idle' || s.tx.busy || api.busy?.()) after(1, 'mama'); else { s.mama = true; say('mama'); } },
-    sky() { if (s.modal || api.busy?.()) after(1, 'sky'); else say('sky'); },
+    linked() {
+      if (s.modal || s.tx.phase !== 'idle' || s.tx.busy) { after(1, 'linked'); return; } // not into a contact on the other device
+      s.linked = true; exchange.log('player', 'mentor', 'node', [], 'linked'); s.mode = 'mesh'; enter('live'); radio(lastWords()); call(['d2-live-0']); after(T.town, 'town');
+    },
+    town() { call(['town0', 'town1']); },
+    dieselDone() { after(T.mama, 'mama'); call(['mama']); },
+    mama() { if (far() || s.modal || s.tx.phase !== 'idle' || s.tx.busy || api.busy?.()) after(1, 'mama'); else { s.mama = true; say('mama'); } },
+    sky() { if (far() || s.modal || api.busy?.()) after(1, 'sky'); else say('sky'); },
     rumour() { say('rumour'); }, run() { say('run'); }, gone() { say('gone'); },
     jakobCalls() { s.ran = true; world(); say('end'); },
     pause() { enter('pause'); say('card'); },
@@ -186,7 +205,10 @@ export function createDay2(api: Day2Api) {
     },
     comeBack() {
       const id = s.cases.find((k) => s.req[k].status === 'checking'); if (!id) return;
-      if (s.modal || s.queue.length || s.tx.phase !== 'idle' || s.tx.busy || !route().ok) after(3, 'comeBack'); else { exchange.returned(id); objective(); }
+      if (s.modal || s.queue.length || s.tx.phase !== 'idle' || s.tx.busy) { after(3, 'comeBack'); return; }
+      if (route().ok) { s.waits = 0; exchange.returned(id); objective(); return; }
+      after(3, 'comeBack'); if (++s.waits < FAILS_UNTIL_RELAY) return; // out of reach by now: another device, or Vera
+      if (exchange.modes().some((m) => m !== 'mesh' && route(m).ok)) objective(); else { s.waits = 0; say('relayAir'); }
     },
   };
   /** The morning ends when both messages are out and Niko knows how his mother is. */
@@ -210,7 +232,7 @@ export function createDay2(api: Day2Api) {
   function submit(id: string, values: FormValues) {
     const m = s.modal; if (m?.kind !== 'form' || m.id !== id) return;
     s.req[id].values = Object.fromEntries((['who', 'what', 'where', 'count', 'urgency'] as const).map((f) => [f, String(values?.[f] ?? '').trim().slice(0, 60)])); s.req[id].status = 'ready'; closeModal();
-    if (exchange.amended(id)) return; if (s.state === 'desk') { enter('pick'); say('pick'); } else { objective(); radio(); }
+    if (exchange.amended(id)) return; if (s.state === 'desk') { s.req.diesel.status = 'ready'; enter('pick'); say('pick'); } else { objective(); radio(); }
   }
   function interact(id: string) {
     if (s.modal) return;
@@ -240,10 +262,10 @@ export function createDay2(api: Day2Api) {
     if (s.modal || s.queue.length) return; const d = away('node'), near = s.state === 'way' && d < SEEN; // so near, the light goes before the news
     if (api.busy?.(near)) return;
     if (s.state === 'way') {
-      const news = ['d2-way-winter', 'd2-way-summer', 'd2-way-window'].filter((n) => (!SAY[n].when || APPLIES[SAY[n].when!]()) && !s.told.includes(n)); if (!near && news.length && away('jakob') > FAR) { call(news, { states: ['way'] }); return; } // over the radio, so not while he stands in front of the player
+      const news = ['d2-way-winter', 'd2-way-summer', 'd2-way-window'].filter((n) => (!SAY[n].when || APPLIES[SAY[n].when!]()) && !s.told.includes(n)); if (!near && news.length && away('jakob') > FAR) { call(news); return; } // over the radio, so not while he stands in front of the player
       if (!s.told.includes('path') && api.onward?.()) { s.told.push('path'); say('path'); return; }
-      if (d < GLOW) { enter('light'); s.told.push('d2-light-0', 'd2-light-1'); bus.emit('aside:say', { lines: [{ speaker: LIGHT.speaker, text: LIGHT.text, quiet: true, now: true, states: ['light'] }, ...['d2-light-0', 'd2-light-1'].map((n) => ({ speaker: JAKOB_AIR, text: SAY[n].text, signal: true, states: ['light'] satisfies Day2State[], keep: true }))] }); }
-      else if (d < BUCKET && s.petek === 'upset' && s.req.water.status === 'ready') call(['d2-water-bucket'], { states: ['way'] });
+      if (d < GLOW) { enter('light'); call(['light', 'd2-light-0', 'd2-light-1']); }
+      else if (d < BUCKET && s.petek === 'upset' && s.req.water.status === 'ready') call(['d2-water-bucket']);
     }
     if (s.state === 'light' && !s.niko && d < TOP) say('niko');
   }
@@ -252,11 +274,11 @@ export function createDay2(api: Day2Api) {
     const c = clock(); if (c !== lastClock) { lastClock = c; bus.emit('clock', { text: c }); } if (s.state === 'pause') return;
     for (const t of s.timers) t.t -= dt; const due = s.timers.filter((t) => t.t <= 0); hands(dt);
     if (due.length) { s.timers = s.timers.filter((t) => t.t > 0); for (const t of due) actions[t.action](); pump(); onward(); }
-    if ((poll -= dt) > 0) return; poll = 0.4; exchange.refresh(); places();
+    if ((poll -= dt) > 0) return; poll = 0.4; exchange.refresh(); places(); const f = far(); if (f !== apart) { apart = f; if (['live', 'sunrise'].includes(s.state)) objective(); }
   }
 
   // ---- start and saves --------------------------------------------------
-  function begin() { exchange.use(s, script); windows.use(s, script); lastClock = ''; held = false; idle = 0; working(null); bus.emit('seek', null); }
+  function begin() { exchange.use(s, script); windows.use(s, script); lastClock = ''; held = false; idle = 0; saying = null; working(null); bus.emit('seek', null); }
   function start() {
     s = fresh(); s.yesterday = clone(api.yesterday()); s.operator = operatorOf(api.operator?.()); s.started = true; begin(); bus.emit('log:reset', {}); enter('wake'); radio('Bereit.'); say('wake');
   }
@@ -266,17 +288,19 @@ export function createDay2(api: Day2Api) {
     if (data?.v !== 1 || data.day !== 2 || !STATES2.includes(data.state!) || !data.req?.water || !data.req.diesel || !data.tx || !data.repair || !data.yesterday) return false;
     const known = (m: State2['modal']) => !!m && (m.kind === 'form' ? Object.hasOwn(REQUESTS, m.id) : Object.hasOwn(DIALOGS, m.id));
     s = { ...fresh(), ...clone(data), started: true } as State2; s.operator = operatorOf(s.operator); s.queue = s.queue.filter(known); if (!known(s.modal)) s.modal = s.queue.shift() ?? null; s.timers = s.timers.filter((t) => Object.hasOwn(actions, t.action));
+    if (!climate.snow) { s.repair.snow = false; if (s.repair.job === 'snow') s.repair.job = null; } // begun in winter, continued in summer
+    s.due = s.due.filter((n) => (Object.hasOwn(OWN, n) || Object.hasOwn(SAY, n)) && (statesOf(n)?.includes(s.state) ?? true));
     begin(); if (!exchange.modes().includes(s.mode)) s.mode = 'pmr'; bus.emit('log:reset', {}); for (const e of s.log) { const w = exchange.written(e); if (w) bus.emit('log:add', w); }
-    bus.emit('dialog:close', {}); exchange.replay(); objective(); world(); radio(); windows.show(); return true;
+    bus.emit('dialog:close', {}); exchange.replay(); objective(); world(); radio(); windows.show(); if (s.due.length) bus.emit('aside:say', { lines: s.due.map(lineOf) }); return true;
   }
 
-  const offs = HANDLED.map((type) => { const fn = (data: Events[Handled]) => handle({ ...data, type } as Incoming); bus.on(type, fn); return () => bus.off(type, fn); });
+  const offs = HANDLED.map((type) => { const fn = (data: Events[Handled]) => handle({ ...data, type } as Incoming); bus.on(type, fn); return () => bus.off(type, fn); }); bus.on('aside', aside); offs.push(() => bus.off('aside', aside));
   const LEVEL: Record<Day2State, number> = { wake: 0.05, lesson: 0.05, desk: 0.12, pick: 0.2, report: 0.3, way: 0.28, light: 0.62, repair: 0.3, live: 0.08, sunrise: 0.12, pause: 0 };
   return {
     get state() { return s.state; }, get operator(): OperatorId { return s.operator; }, get yesterday() { return s.yesterday; }, get script() { return script; }, get cases() { return s.cases; }, get tension() { return s.modal ? Math.min(0.3, LEVEL[s.state]) : s.repair.on && !s.linked ? 0.75 : LEVEL[s.state]; },
     /** What the action key does at the node, null: nothing. */ get work() { return s.state === 'repair' && !s.repair.on ? s.repair.job ? BOX.jobs[s.repair.job] : BOX.look : null; },
     /** What somebody in the yard says. moser: whoever stood there yesterday. */
-    yard(id: string): { name: string; text: string; again?: string } | null { if (id !== 'moser') return YARD[id] ?? null; const { played, first } = s.yesterday; return !played ? YESTERDAY.new : first === 'insulin' ? YESTERDAY.insulin : { name: '', ...YESTERDAY.anybody }; },
+    yard(id: string): { name: string; text: string; again?: string } | null { if (id !== 'moser') return id === 'q2' && s.pick !== 'water' ? null : YARD[id] ?? null; const { played, first } = s.yesterday; return !played ? YESTERDAY.new : first === 'insulin' ? YESTERDAY.insulin : { name: '', ...YESTERDAY.anybody }; },
     start, handle, update, snapshot, restore, pass(minutes: number) { s.elapsed += (minutes * 60) / CLOCK_SPEED; }, nameFor: (who?: string | null) => DIALOGS[who!]?.speaker ?? NAMES.leitstelle, dispose() { offs.forEach((f) => f()); },
   };
 }

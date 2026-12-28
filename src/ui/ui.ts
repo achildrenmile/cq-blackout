@@ -1,5 +1,6 @@
 // All DOM of the game. Talks to the rest only through the bus.
 import type { Bus, Listener } from '../core/bus.ts';
+import * as key from './talk-key.ts';
 import { DAY2, SHELF } from '../core/flags.ts';
 import { MORNING } from '../story/day2-content.ts';
 import type { AsideLine, Dialog, EventName, Events, Form, FormField, LogbookRow, OperatorId, Point, RadioState, Season, Settings, Summary, Work } from '../core/events.ts';
@@ -133,10 +134,8 @@ export function createUI(bus: Bus, options: Options = {}) {
 
   let chosen: string | null = null;
   let held: Held | null = null; // running press of the talk key
-  const canSend = () => { const r = st.radio; return !!r && !r.busy && ['idle', 'message'].includes(r.phase ?? 'idle') && (r.messages ?? [{ status: 'ready' }]).some((m) => m.status === 'ready'); };
-  /** Nothing to send, but the key is alive: somebody may be listening. */
-  const canCall = () => { const r = st.radio; return !!r && !r.busy && !!r.callable; };
-  const send = () => (canCall() && (st.radio!.callFirst || !canSend()) ? bus.emit('radio:call', {}) : sendMessage());
+  const canSend = () => key.canSend(st.radio), canCall = () => key.canCall(st.radio);
+  const send = () => (key.talkKey(st.radio) === 'call' ? bus.emit('radio:call', {}) : sendMessage());
   const sendMessage = () => bus.emit('radio:send', { messageId: chosen ?? st.radio?.current ?? null });
   function press(down: boolean) {
     if (!down) {
