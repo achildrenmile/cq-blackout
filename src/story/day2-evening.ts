@@ -14,7 +14,7 @@ import type { EveningState, EventName, Events, OperatorId, Point, SheetView, Sta
 import type { ModeId } from '../radio/propagation.ts';
 
 /** What the story asks of the world. */
-export type EveningApi = { bus: Bus; route(mode: ModeId, between: [from: string, to: string]): { ok?: boolean; weakest?: number | { quality?: number } | null } | null | undefined; playerPos(): Stand | null; /** The radio desk: there the others sit and stand. */ desk(): Point; busy?(): boolean };
+export type EveningApi = { bus: Bus; route(mode: ModeId, between: [from: string, to: string]): { ok?: boolean; weakest?: number | { quality?: number } | null } | null | undefined; playerPos(): Stand | null; /** The radio desk: there the others sit and stand. */ desk(): Point; busy?(): boolean; /** What stands on the button that goes straight on to day three; without it there is none. */ onward?: string };
 export type EveningAction = 'desk' | 'pass' | 'order' | 'boss' | 'kofler' | 'gerti' | 'sheet' | 'first' | 'again11' | 'm11' | 'plonerPetek' | 'plonerCake' | 'm5' | 'nine' | 'm9' | 'door' | 'in1' | 'whichHouse' | 'who' | 'fourteen' | 'home' | 'resch'
   | 'tea' | 'rumble' | 'last' | 'silence' | 'paul' | 'night' | 'kofler1' | 'gerti1' | 'gerti2' | 'page' | 'toni' | 'tomorrow' | 'menu' | RadioAction;
 type Missing = keyof typeof WHO;
@@ -93,7 +93,7 @@ export function createEvening(api: EveningApi) {
     delivered() { write('sent'); objective(); },
   });
   const { clock, route, ready, radio, lastWords, drain } = exchange;
-  const windows = createWindows({ bus, exchange, passes: 'Vera gibt weiter', more: () => [], picks: (id) => picks(id), told: (_, lines) => told(lines) });
+  const windows = createWindows({ bus, exchange, passes: 'Vera gibt weiter', more: (id) => (id === 'tomorrow' && api.onward ? [{ id: 'onward', label: api.onward }] : []), picks: (id) => picks(id), told: (_, lines) => told(lines) });
   const { closeModal, pump } = windows; exchange.use(s, script);
   const far = () => { const p = api.playerPos(), d = api.desk(); return !!p && Math.hypot(p.x - d.x, p.z - d.z) > DESK; };
   /** Opens a window. Whoever stands in the hall waits until the player has come back to the desk. */
@@ -181,6 +181,7 @@ export function createEvening(api: EveningApi) {
   function choose(id: string) {
     const m = s.modal; if (m?.kind !== 'dialog') return; const d = DIALOGS[m.id];
     if (d.pick) { if (!picks(m.id).some((c) => c.id === id)) return; if (m.id === 'who') missing(id as Missing); else done(); return; }
+    if (id === 'onward' && m.id === 'tomorrow' && api.onward) { closeModal(); bus.emit('evening:end', { onward: true }); return; }
     const c = d.choices!.find((e) => e.id === id); if (!c) return; closeModal(); actions[c.do]();
   }
   function handle(e: Incoming) {
@@ -227,7 +228,7 @@ export function createEvening(api: EveningApi) {
   const offs = HANDLED.map((type) => { const fn = (data: Events[Handled]) => handle({ ...data, type } as Incoming); bus.on(type, fn); return () => bus.off(type, fn); });
   const LEVEL: Record<EveningState, number> = { storm: 0.25, order: 0.2, list: 0.3, door: 0.25, count: 0.5, quiet: 0.3, late: 0.05, finish: 0 };
   return {
-    get state() { return s.state; }, get operator(): OperatorId { return s.operator; }, get script() { return script; }, get cases() { return s.cases; }, get tension() { return s.modal ? Math.min(0.3, LEVEL[s.state]) : LEVEL[s.state]; }, get result(): Result { return { memory: clone(s.memory), handed: handOver(s) }; }, get log() { return clone(s.log); }, rows: (log: LogEntry[]) => exchange.rows(log),
+    get state() { return s.state; }, get operator(): OperatorId { return s.operator; }, get script() { return script; }, get cases() { return s.cases; }, get tension() { return s.modal ? Math.min(0.3, LEVEL[s.state]) : LEVEL[s.state]; }, get result(): Result { return { memory: { ...clone(s.memory), ploner: s.ploner ?? s.memory.ploner }, handed: handOver(s) }; }, get log() { return clone(s.log); }, rows: (log: LogEntry[]) => exchange.rows(log),
     start, handle, update, snapshot, restore, pass, nameFor: (who?: string | null) => DIALOGS[who!]?.speaker ?? NAMES.leitstelle, dispose() { offs.forEach((f) => f()); },
   };
 }

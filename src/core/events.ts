@@ -4,6 +4,8 @@ import type { Case } from '../story/types.ts';
 import type { BandId } from '../radio/band.ts';
 import type { ModeId } from '../radio/propagation.ts';
 import type { SoundName } from '../audio/day2-sounds.ts';
+import type { Day3State } from '../story/day3-states.ts';
+import type { Part3 } from '../story/day3-memory.ts';
 
 /** An event that only says that something has happened. It is sent with {}. */
 type Nothing = Record<string, never>;
@@ -28,7 +30,7 @@ export type MiddayState = 'down' | 'unplug' | 'question' | 'truth' | 'air' | 'ey
 export type AfternoonState = 'crew' | 'chart' | 'carry' | 'mount' | 'cover' | 'net' | 'hat' | 'thump' | 'dusk';
 /** Its evening. */
 export type EveningState = 'storm' | 'order' | 'list' | 'door' | 'count' | 'quiet' | 'late' | 'finish';
-export type StoryState = Day1State | Day2State | MiddayState | AfternoonState | EveningState;
+export type StoryState = Day1State | Day2State | MiddayState | AfternoonState | EveningState | Day3State;
 /** The five answers of the form. */
 export type FieldId = 'who' | 'what' | 'where' | 'count' | 'urgency';
 /** Steps of putting up the node by hand, WORK in story/suspense.ts. */
@@ -44,7 +46,7 @@ export type Tone = [number, number];
 export type Settings = {
   quality: string; season: Season; weather: string /* a WeatherId or 'live' */; operator: OperatorId;
   volume: number; musicVolume: number /* percent */; minimap: boolean; hints: boolean; speak: boolean;
-  /** Only a test build knows the second day (core/flags.ts). */ day?: 1 | 2;
+  /** Only a test build knows the second day (core/flags.ts), only another one the third. */ day?: 1 | 2 | 3;
 };
 
 /** A sentence without a window, story/asides.ts says what each field does. */
@@ -203,8 +205,10 @@ export type Events = {
   'scene:there': Nothing;
   /** Day two, evening: the sheet in the window of a dialog, null: put away. */
   'sheet': SheetView | null;
-  /** The second day is over. */
-  'evening:end': Nothing;
+  /** The second day is over. onward: straight on to the third, in a test build that has it. */
+  'evening:end': { onward?: true };
+  /** A section of the third day is over; with its evening the day is. */
+  'day3:end': { part: Part3 };
   /** The afternoon is over. */
   'afternoon:end': Nothing;
   /** The player moves a house to another column. */

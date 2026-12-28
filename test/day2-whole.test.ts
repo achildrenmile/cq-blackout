@@ -60,7 +60,7 @@ test('one check for the menu and the game: old test saves, other days and broken
 test('a test build begins with any section, and goes on from there to the end', () => {
   for (const from of PARTS) for (const operator of ['free', 'ham'] as const) { const day = chance(operator === 'ham' ? 6 : 7), d = createDay({ ...day }); d.whole.start(from, { ...full(), operator }); assert.equal(d.whole.part, from); const save = saveOf(d), e = createDay(day); playDay(e, day, { save }); assert.equal(e.ends, 1, from); }
 });
-const full = (): Day2Memory => ({ operator: 'free', first: 'node', niko: 'stern', rumour: 'slow', light: 'lost', kofler: 'evasive', nodes: null, leak2: false, petekSeen: false });
+const full = (): Day2Memory => ({ operator: 'free', first: 'node', niko: 'stern', rumour: 'slow', light: 'lost', kofler: 'evasive', nodes: null, leak2: false, petekSeen: false, ploner: null });
 test('a section that cannot be read begins again, the day before it is kept', () => {
   const day = chance(9), d = createDay(day); playDay(d, day); for (const part of PARTS) { const e = createDay(day); e.whole.start(part, full()); const save = saveOf(e); (save.story as { state: string }).state = 'nowhere'; const h = createDay(day); assert.ok(h.whole.restore(save)); assert.equal(h.whole.part, part); if (part !== 'morning') assert.deepEqual(saveOf(h).memory, full()); assert.notEqual((saveOf(h).story as { state: string }).state, 'nowhere'); }
 });

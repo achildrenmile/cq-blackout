@@ -33,7 +33,7 @@ export function createToday(p: MiddayParts & AfternoonParts & { keep(): void; se
   });
   const now = () => whole.now;
   return {
-    get part() { return whole.part; }, get story(): Play { return now().story as never; }, get linked() { return now().linked; },
+    get part() { return whole.part; }, get story(): Play { return now().story as never; }, get linked() { return now().linked; }, /** What is known now; at the end of the day it goes on to day three. */ get result() { return now().result; },
     nameFor: (who?: string | null) => (['morning', 'midday', 'afternoon', 'evening'] as const).map((id) => (whole.sections[id].story.script.DIALOGS as Record<string, Talk>)[who ?? '']?.speaker).find(Boolean) ?? whole.sections.morning.story.nameFor(),
     /** from: only a test build begins in the middle of the day. */
     start(from: Part = 'morning', known?: Day2Memory) { if (from === 'midday') p.player.place(PLACES.kogel.x + 3, PLACES.kogel.z + 3, 0); settle(from); whole.start(from, known); },

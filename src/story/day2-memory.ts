@@ -12,6 +12,7 @@ export type Day2Memory = {
   /** Midday: how soon the rumour was put right; when the generator has stopped, see DarkAt; and the shop: not mentioned on open radio, or mentioned, and what the player said to Frau Kofler about it. */
   rumour: 'quick' | 'slow'; light: 'fish' | 'lost' | 'horn'; kofler: 'trusts' | 'honest' | 'evasive';
   /** Afternoon: null and false until it has been played. nodes: how many houses the two nodes reach in the end. */ nodes: Quality | null; leak2: boolean; petekSeen: boolean;
+  /** Evening, for day three: how Herr Ploner was talked into coming. */ ploner: 'petek' | 'cake' | null;
 };
 type Loose = { [K in keyof Day2Memory]?: unknown };
 const one = <T extends string>(value: unknown, known: readonly T[], or: T) => (known.includes(value as T) ? value as T : or);
@@ -20,12 +21,13 @@ export const memoryOf = (data?: Loose | null): Day2Memory => ({
   operator: data?.operator === 'ham' ? 'ham' : 'free', first: one(data?.first, ['water', 'node'], 'water'), niko: one(data?.niko, ['kind', 'stern'], 'kind'),
   rumour: one(data?.rumour, ['quick', 'slow'], 'quick'), light: one(data?.light, ['fish', 'lost', 'horn'], 'horn'), kofler: one(data?.kofler, ['trusts', 'honest', 'evasive'], 'trusts'),
   nodes: data?.nodes === 'good' || data?.nodes === 'medium' || data?.nodes === 'poor' ? data.nodes : null, leak2: data?.leak2 === true, petekSeen: data?.petekSeen === true,
+  ploner: data?.ploner === 'petek' || data?.ploner === 'cake' ? data.ploner : null,
 });
 export const freshMemory = (): Day2Memory => memoryOf();
 /** The shop was mentioned on open radio. */
 export const leaked = (m: Pick<Day2Memory, 'kofler'>) => m.kofler !== 'trusts';
 /** For a test build that begins in the middle of the day: ?part=evening&operator=ham&first=node&niko=stern&rumour=slow&light=lost&kofler=honest&nodes=poor&leak2&petek */
-export const memoryFrom = (params: URLSearchParams, operator?: string | null) => memoryOf({ ...Object.fromEntries(['first', 'niko', 'rumour', 'light', 'kofler', 'nodes'].map((k) => [k, params.get(k)])), operator: params.get('operator') ?? operator, leak2: params.has('leak2'), petekSeen: params.has('petek') });
+export const memoryFrom = (params: URLSearchParams, operator?: string | null) => memoryOf({ ...Object.fromEntries(['first', 'niko', 'rumour', 'light', 'kofler', 'nodes', 'ploner'].map((k) => [k, params.get(k)])), operator: params.get('operator') ?? operator, leak2: params.has('leak2'), petekSeen: params.has('petek') });
 
 const SECONDS = 10; // real seconds for a minute of the game
 /** What goes on through the whole day besides the memory: the clock in minutes, the batteries, and what has been used. */
