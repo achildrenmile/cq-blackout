@@ -70,7 +70,7 @@ function story(kit: Kit<'dawn', DawnState, DawnAction3, DawnSpot, Dlg, Own>, api
   function put(field: DawnField) {
     const { own } = kit.s, { card } = own; if (!card) return;
     if (field !== RIGHT[card]) { own.wrong.push(field); kit.say(field === 'own' ? 'backOwn' : 'back'); return; } // it lies there no more, so the third try is the right one at the latest
-    own.done.push(card === 'eight' ? 'eight' : 'rudi'); own.card = null; own.wrong = []; if (card === 'eight') kit.aside('added');
+    own.done.push(card === 'eight' ? 'eight' : 'rudi'); own.card = null; own.wrong = []; desk(); if (card === 'eight') kit.aside('added');
   }
   /** What lies on the desk while a card is in the hand: paper above the words of the window, also after a reload. */
   function desk() {

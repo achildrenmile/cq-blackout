@@ -14,8 +14,8 @@ import type { Quarter } from './world/day3-quarters.ts';
 const HALL: Spawn['room'] = [1.0, 0.87, 0.69], BED: Spawn['room'] = [0.5, 0.42, 0.34]; // light on somebody at the desk, and at the beds
 type At = readonly [number, number];
 // Site coordinates. The reel hangs on the low house across the street, its wall looks at the yard.
-const AT: Record<DawnSpot, At> = { bed: [5.55, -4.35], yard: [6.6, 8.0], jakob: [7.1, 9.6], toni: [4.9, 9.4], desk: [2.2, -3.5], boss: [1.6, 8.6], late: [6.2, 13.4], reel: [5.9, 22.6] };
-const WALL: At = [6.62, 23.26], AWAY: At = [-0.74, -0.67], IN_YARD: At = [8.8, 7.2], AT_GATE: At = [7.6, 11.6], TONI_IN: At = [0.9, -2.6];
+const AT: Record<DawnSpot, At> = { bed: [5.55, -4.35], yard: [6.6, 8.0], jakob: [7.1, 9.6], toni: [5.4, 10.4], desk: [2.2, -3.5], boss: [1.6, 8.6], late: [7.0, 14.4], reel: [5.9, 22.6] };
+const WALL: At = [6.72, 23.33], AWAY: At = [-0.74, -0.67], IN_YARD: At = [8.8, 7.2], AT_GATE: At = [7.6, 11.6], TONI_IN: At = [0.9, -2.6];
 const PATIENCE = 2.5, VEIL = 1.6; // as at midday: seconds until somebody comes behind a cut; how long that takes
 /** The light runs through the town: from the gate up the hill. [seconds after the first lamp, seconds until the last house] */
 const RUN: Record<Quarter, [number, number]> = { mitte: [0, 5], sonnwend: [1.4, 5], linden: [2.2, 5], spital: [3, 5], west: [3.8, 6] };
