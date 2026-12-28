@@ -24,6 +24,9 @@ export const SAY: Record<string, Line> = {
   'd2a-map-1': { who: 'niko', text: 'Einen trag ich! Dort, wo\'s steil ist. Du nimmst den anderen.' },
   'd2a-map-2': { who: 'niko', text: 'Der Hochstand im Wald, das ist es! Höher geht\'s nicht!' },
   'd2a-map-3': { who: 'jakob', text: 'Hoch ist gut. Aber schau auch, was davor steht.' },
+  // whenever the player calls him
+  'd2a-hail-0': { who: 'jakob', radio: true, text: 'Ich hör dich, klar und deutlich. Bei mir ist alles ruhig. Na ja, fast.' },
+  'd2a-hail-1': { who: 'jakob', radio: true, text: 'Bin noch da. Wenn was ist, ruf ich dich.' },
   // Zwei Kästen
   'd2a-petek-glad': { who: 'petek', text: 'Kommen S\' herein! Ein Kasten fürs Fenster? Stellen S\' ihn gleich neben den Eierlikör.' },
   'd2a-petek-gruff': { who: 'petek', text: 'Sie sind das! Tragen tu ich heut nichts mehr, mein Kreuz. Aber das Fenster mach ich Ihnen auf.' },
@@ -67,7 +70,7 @@ export const PLACES: Record<PlaceId, { name: string; note: string; way?: string;
 };
 export const OWN: OwnPlace[] = ['schuldach', 'sonnwendhof', 'bruecke'], NIKOS: NikoPlace[] = ['hochstand', 'laterne'];
 export const CHART = {
-  choice: '{0}: {1}', corner: 'Diesmal mit ALLEN Türmen. Vera.', count: '{0}: {1} von {2} Häusern', brook: 'Bach', on: 'erreicht', off: 'nicht erreicht', home: 'Hier wohnt der Fuchs',
+  choice: '{0}: {1}', corner: 'Diesmal mit ALLEN Türmen. Vera.', count: '{0}: {1} von {2} Häusern', brook: 'Bach', on: 'erreicht', off: 'nicht erreicht', home: 'Hier wohnt der Fuchs', via: 'Der Kasten vom Nachbarn gibt weiter, was er schreibt',
   aria: 'Karte vom Westen der Stadt mit drei Straßen, Häusern und Plätzen für die Nodes',
   yours: 'Deiner: {0}', nikos: 'Nikos: {0}', keep: 'So lassen, die Leute warten',
 };
@@ -135,7 +138,6 @@ export const DIALOGS: Record<string, Talk<AfternoonAction>> = {
   thump: { speaker: FOX, role: 'mesh', lines: ['thump'], choices: [{ id: 'ok', label: 'Herr Brandstätter, lesen Sie das!', do: 'listens' }] },
   listens: { speaker: BOSS, role: 'resident', lines: ['d2a-end'], choices: [{ id: 'ok', label: 'Was heißt das?', do: 'finger' }] },
   finger: { speaker: BOSS, role: 'resident', lines: ['d2a-end-0'], choices: [{ id: 'ok', label: 'Dein Finger geht den Stollenweg hinauf, bis zum vorletzten Haus.', do: 'pause' }] },
-  card: { speaker: 'Tag 2, Abend', role: 'notice', lines: ['Fortsetzung folgt.'], choices: [{ id: 'ok', label: 'Zum Menü', do: 'menu' }] },
 };
 /** What Jakob says about the map. school: the holes are in the Schulstraße. */
 export const COVER = { good: 'd2a-cover-good', medium: 'd2a-cover-medium', school: 'd2a-cover-school', poor: 'd2a-cover-poor' };
@@ -148,8 +150,9 @@ export const THUMP = {
   summer: '„Hier Fuchs. Unser Bach ist auf einmal ganz braun. In der Früh hab ich noch die Steine gesehen.“',
 };
 export const GOALS = {
-  crew: 'Sprich mit Frau Kofler', desk: 'Geh zu Jakob an den Funktisch', chart: 'Such zwei Plätze auf der Karte aus', job: 'Beim Node: {0}', link: 'Warte auf die grüne Lampe', cover: 'Schau auf die Karte', net: 'Sag, wer dran ist', mesh: 'Nimm das Mesh-Gerät und schick die Nachricht weiter', stay: 'Bleib am Funk', thump: 'Lies, was der Fuchs schreibt', dusk: 'Fortsetzung folgt', jakob: 'Jakob',
+  crew: 'Sprich mit Frau Kofler', desk: 'Geh zu Jakob an den Funktisch', chart: 'Such zwei Plätze auf der Karte aus', job: 'Beim Node: {0}', link: 'Warte auf die grüne Lampe', cover: 'Schau auf die Karte', net: 'Sag, wer dran ist', mesh: 'Nimm das Mesh-Gerät und schick die Nachricht weiter', stay: 'Bleib am Funk', thump: 'Lies, was der Fuchs schreibt', dusk: 'Schau hinauf zum Hang', jakob: 'Jakob',
 };
 /** Over the black picture between two places. */
-export const CUTS = { start: 'Tag 2, Nachmittag', desk: 'Zurück am Funktisch', yard: 'Im Hof, das Licht geht' };
+export const CUTS = { desk: 'Zurück am Funktisch', yard: 'Im Hof, das Licht geht' };
+/** Called over the radio by somebody who stands beside him. */ export const NEAR_JAKOB = 'Jakob steht gleich daneben und winkt dir mit dem Funkgerät.';
 export const NODE_LINK = 'Die Lampe ist gelb. Der Node sucht die anderen.', VERA = 'Du kommst nicht durch. Die Vera gibt deine Nachricht weiter.', REPEAT = 'Du fragst nach und wartest.';

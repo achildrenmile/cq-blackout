@@ -24,6 +24,10 @@ export type Parts = {
   last(): Last | null; rounds(): number; lifted(): boolean;
 };
 export type Morning = ReturnType<typeof createMorning>;
+/** From midday on: the node on the hill stands there and works, whoever has come from the section before or from a save. */
+export function hillWorks({ net, site }: Pick<Parts, 'net' | 'site'>) {
+  const { x, z } = PLACES.kogel; net.removeNode('kogel'); net.addNode({ id: 'kogel', x, z, h: 3, modes: ['mesh'] }); site.placeNode(x, z, Math.atan2(site.front.x - x, site.front.z - z)); site.growNode(1); site.nodeState('off', 0);
+}
 // Site coordinates: the bed where the player wakes up, where Gerti stands, and the radio desk with Jakob.
 const BED: [number, number] = [5.0, -3.4], GERTI_AT: [number, number] = [5.55, -4.35], DESK: [number, number] = [2.2, -3.5], REACH = 3.2, SUN = climate.season === 'summer' ? { x: 0.85, z: -0.53 } : { x: 0.85, z: 0.53 } /* as in world/sky.ts */, SIDE = 1.35;
 /** How far the morning has come. The light follows the story, not the clock. */
@@ -60,11 +64,14 @@ export function createMorning(p: Parts) {
     bus.emit('aside:say', { lines: [{ speaker: t.name || day1.REQUESTS[first!]?.goal?.who || YARD.q2.name, text: (n && t.again) || t.text, quiet: true, now: true }] });
   });
   /** Whoever waited yesterday stands in the yard today too. */
-  function yard() { const { first } = story.yesterday, c = first ? day1.REQUESTS[first] : null; said.clear(); if (c?.arrives.how === 'person') bus.emit('story:cast', { cases: [first!], vary: {}, first: c, restored: true }); }
+  function yard({ first } = story.yesterday) { const c = first ? day1.REQUESTS[first] : null; said.clear(); if (c?.arrives.how === 'person') bus.emit('story:cast', { cases: [first!], vary: {}, first: c, restored: true }); }
   function clean() { people?.spawn({ id: 'vera', role: 'patrol', model: 'woman1', look: { face: 2, vest: 0xd2f000 }, ...site.world(3.02, -4.3), facing: site.yaw, room: [1.0, 0.87, 0.69] }); people?.remove('niko'); people?.remove('gerti'); shown = running = false; sunward = 0; works = false; net.removeNode('kogel'); stage.glow(null); cast = { gerti: true, niko: true, vera: true }; sky.dawn = LIGHT.wake; }
 
   return {
-    story, begin, get linked() { return works; },
+    story, get linked() { return works; }, get result() { return story.result; }, get log() { return story.log; }, rows: story.rows,
+    /** For the sections after this one. */ yard: () => yard(yesterday()),
+    /** The next section is played. */
+    leave() { people?.remove('niko'); people?.remove('gerti'); running = false; stage.glow(null); sky.dim.fog = 1; },
     start() { clean(); begin(); story.start(); yard(); },
     restore(save: SavedDay2) { clean(); if (!story.restore(save)) return false; sky.dawn = LIGHT[story.state as Day2State]; yard(); return true; },
     /** What the action key does here. own: what the world offers. moser: whoever stands in the yard since yesterday. */
@@ -91,6 +98,6 @@ export function createMorning(p: Parts) {
       if (!site.view.rooms || !cast.gerti) people?.setHidden('gerti', true); else people?.setHidden('gerti', false); if (!cast.vera) people?.setHidden('vera', true);
       const fog = dist(node) < 60 ? 0.12 : 1; sky.dim.fog += (fog - sky.dim.fog) * Math.min(1, dt * 0.9); // up here the mist opens for the view
     },
-    save: () => (story.state === 'pause' ? null : story.snapshot()),
+    save: () => story.snapshot(),
   };
 }

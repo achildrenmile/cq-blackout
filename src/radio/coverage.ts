@@ -52,6 +52,18 @@ export function houseMargin(node: Antenna, house: House, land: Land, season: Sea
   return nodeMargin(node, { x, z, h: INSIDE }, open, season) - need(house);
 }
 
+/** dB that two sets have to spare from table to table: the walls of both houses, and both small antennas. 0 = works in nine of ten rooms. */
+export function neighbourMargin(a: House, b: House, land: Land, season: Season): number {
+  const { clutterAt } = land, open: Land = clutterAt ? { ...land, clutterAt: (px, pz) => (a.own?.(px, pz) || b.own?.(px, pz) ? 0 : clutterAt(px, pz)) } : land, wall = (h: House) => WALLS[h.insulated ? 'insulated' : 'traditional'];
+  return nodeMargin({ x: a.x, z: a.z, h: INSIDE }, { x: b.x, z: b.z, h: INSIDE }, open, season) - wall(a).median - wall(b).median - NINE * Math.hypot(wall(a).spread, wall(b).spread, SHADE) - 2 * SET;
+}
+/** The way of a message from a house that hears no node, from box to box, to one that does: ids of the houses, the first is `from`. Fewest boxes. null: there is none. */
+export function boxToBox(from: number, reached: ReadonlySet<number>, { houses, land, season }: District): number[] | null {
+  const ways = [[from]], seen = new Set([from]), at = (id: number) => houses.find((h) => h.id === id)!;
+  for (const way of ways) { const last = way.at(-1)!; if (reached.has(last)) return way; for (const h of houses) if (!seen.has(h.id) && neighbourMargin(at(last), h, land, season) >= 0) { seen.add(h.id); ways.push([...way, h.id]); } }
+  return null;
+}
+
 export type Quality = 'good' | 'medium' | 'poor';
 /** From this share of the houses on the net counts as good or medium. GAME */
 export const SHARE = { good: 0.87, medium: 0.72 };

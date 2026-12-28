@@ -60,7 +60,7 @@ export type AsideLine = {
 export type CoverView = {
   size: [w: number, h: number]; streets: { name: string; line: [x: number, z: number][] }[]; houses: { id: number; street: string; x: number; z: number }[]; trees: [x: number, z: number][];
   places: { id: string; name: string; who: 'you' | 'niko'; x: number; z: number; edge?: 'right' | 'top'; n: number | null; chosen: boolean }[];
-  /** Ids of the houses that are reached, null: nobody knows yet. */ reached: number[] | null; /** They light up one after the other. */ fill: boolean; home: number | null; counts: string[];
+  /** Ids of the houses that are reached, null: nobody knows yet. */ reached: number[] | null; /** They light up one after the other. */ fill: boolean; home: number | null; /** Houses whose boxes pass on what is written in `home`, when no node reaches it. */ via: number[]; counts: string[];
 };
 /** What lies on the desk in the evening of day two: the list of the street, or the page at the end of the day. open: it can be written on. at: the column of a house, labels: for a screen reader, one for each column. */
 export type SheetView = { kind: 'page'; lines: string[] } | {

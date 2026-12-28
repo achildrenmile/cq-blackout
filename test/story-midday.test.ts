@@ -5,7 +5,7 @@ import { ASKS, DIALOGS, MESH, NOON, SAY, SCENE, THANKS } from '../src/story/day2
 import { createMiddayGame, morningOf, playMidday, type MiddayGame, type Noon } from './play-midday.ts';
 import { createGame, play } from './play-day2.ts';
 import { NOON_STATES, type Remembered, type SavedMidday } from '../src/story/day2-midday.ts';
-import { gate, isMidday } from '../src/day2-day.ts';
+import { gate } from '../src/story/day2-whole.ts';
 import { createBus } from '../src/core/bus.ts';
 
 const run = (way: Noon = {}) => { const g = createMiddayGame(way), done = playMidday(g, way); return { g, done, all: g.seen.dialogs.flatMap((d) => d.lines) }; };
@@ -58,7 +58,6 @@ test('what was read half comes again after a reload, and is not lost', () => {
 test('a save holds ids and numbers, no sentence, and a broken or foreign one is refused', () => {
   const g = createMiddayGame(); playMidday(g, { tell: ['c', 'b'], each: (h) => { const { morning, ...own } = h.story.snapshot(); assert.ok(morning); assert.doesNotMatch(JSON.stringify(own), /[äöüß„“]|[a-z]+ [a-z]+ [a-z]+/); } });
   for (const bad of [null, {}, { v: 1, day: 2, state: 'way' }, { ...g.story.snapshot(), state: 'nowhere' }, { ...g.story.snapshot(), morning: undefined }, { ...g.story.snapshot(), state: 'drive', ride: null }]) assert.equal(createMiddayGame().story.restore(bad as never), false);
-  assert.ok(isMidday(g.story.snapshot())); assert.ok(!isMidday(morningOf({})));
 });
 
 test('the choices of the morning count: tankers first keeps the light longer, a scolded Niko has to be called', () => {

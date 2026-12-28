@@ -1,5 +1,5 @@
 // Plays midday of day two without a browser, for story-midday.test.ts. It begins with the state in which the morning has ended. The radio works as measured with the node on the hill: Mesh gets out everywhere.
-import { createBus } from '../src/core/bus.ts';
+import { createBus, type Bus } from '../src/core/bus.ts';
 import { climate, setClimate } from '../src/core/climate.ts';
 import { MORNING } from '../src/story/day2-content.ts';
 import { ASKS } from '../src/story/day2-midday-content.ts';
@@ -11,12 +11,12 @@ import type { Events, OperatorId } from '../src/core/events.ts';
 
 export type Noon = { season?: 'winter' | 'summer'; operator?: OperatorId; first?: 'water' | 'node'; niko?: 'kind' | 'stern'; begin?: 'generator' | 'rumour'; tell?: ('a' | 'b' | 'c')[]; kofler?: 'honest' | 'evasive'; hurt?: boolean; vhf?: boolean;
   /** Answers of the driver that are tried before the right one. */ detours?: boolean; /** Leaves the desk while Rudi drives. */ stray?: boolean; from?: SavedDay2; elapsed?: number;
-  /** Called after every step; a new save may be given back, the game then goes on from it. */ each?(g: MiddayGame): void };
+  /** The section has begun already, in a whole day. */ running?: boolean; /** Called after every step. */ each?(g: MiddayGame): void };
 export type MiddayGame = ReturnType<typeof createMiddayGame>;
 const AT: Record<Spot, { x: number; z: number }> = { desk: { x: 0, z: 0 }, yard: { x: 9, z: 12 }, tent: { x: -8, z: 12 }, rudi: { x: 9, z: 13 } };
-export function createMiddayGame(way: Noon = {}) {
+export function createMiddayGame(way: Noon = {}, on: Bus = createBus()) {
   setClimate(way.season ?? 'winter'); climate.start = MORNING[climate.season]!; // as main.ts does
-  const bus = createBus(), pos = { x: 700, z: 0 }, seen = { dialogs: [] as { id: string; speaker: string; lines: string[] }[], asides: [] as string[], said: [] as string[], goals: [] as string[], texts: [] as string[], guides: [] as NonNullable<Events['guide']>[], ends: 0, horns: 0, cuts: [] as string[], lights: [] as boolean[], logs: [] as string[] };
+  const bus = on, pos = { x: 700, z: 0 }, seen = { dialogs: [] as { id: string; speaker: string; lines: string[] }[], asides: [] as string[], said: [] as string[], goals: [] as string[], texts: [] as string[], guides: [] as NonNullable<Events['guide']>[], ends: 0, horns: 0, cuts: [] as string[], lights: [] as boolean[], logs: [] as string[] };
   let dialog: Events['dialog'] | null = null, radio: Events['radio:state'] = null!, target: Events['objective']['target'], cast: Events['midday:cast'] = null!;
   const story = createMidday({ bus, playerPos: () => ({ ...pos, yaw: 0 }), spot: (id) => AT[id], onward: () => pos.x > 100 && pos.x < 680, driver: heardLike(), route: (mode) => ({ ok: mode === 'mesh' || (mode === 'vhf' && !!way.vhf), weakest: 0.8 }) });
   bus.on('dialog', (d) => { dialog = d; seen.dialogs.push({ id: story.snapshot().modal!.id, speaker: d.speaker!, lines: d.lines }); }); bus.on('dialog:close', () => { dialog = null; }); bus.on('radio:state', (r) => { radio = r; if (r.text && seen.texts.at(-1) !== r.text) seen.texts.push(r.text); });
@@ -32,7 +32,7 @@ function heardLike() { let at = 'fish'; return { to(stop: string) { at = stop; }
 export const morningOf = (way: Noon): SavedDay2 => way.from ?? { v: 1, day: 2, state: 'pause', first: way.first ?? 'node', niko: way.niko ?? 'kind', operator: way.operator ?? 'free', elapsed: way.elapsed ?? 900, battery: 80 };
 /** To the end. -> what the player has chosen, as `dialog:answer` */
 export function playMidday(g: MiddayGame, way: Noon = {}, save?: SavedMidday) {
-  const done: string[] = [], tells = [...(way.tell ?? ['a'])]; if (save) { if (!g.story.restore(save)) throw new Error('save refused'); } else g.story.start(morningOf(way));
+  const done: string[] = [], tells = [...(way.tell ?? ['a'])]; if (save) { if (!g.story.restore(save)) throw new Error('save refused'); } else if (!way.running) g.story.start(morningOf(way));
   for (let n = 0; n < 900; n++) {
     if (g.seen.ends) return done; way.each?.(g); const { story: s, dialog: d } = g, now = s.snapshot(), m = now.modal;
     if (d) {

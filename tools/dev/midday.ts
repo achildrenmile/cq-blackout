@@ -10,7 +10,7 @@ const [tag, size, dev, port = 5420] = process.argv.slice(2), [w, h] = size.split
 const SIZES = [[844, 390], [667, 375], [568, 320], [932, 430], [390, 664], [360, 640], [768, 1024], [1280, 720]];
 const g = await human({ w, h, mobile, tag, url: `http://127.0.0.1:${port}/${en ? 'en.html' : ''}?day=2&part=midday&first=${E.CQ_FIRST ?? 'node'}&niko=${E.CQ_NIKO ?? 'kind'}&season=${E.CQ_SEASON ?? 'winter'}&operator=${E.CQ_OPERATOR ?? 'free'}&lang=${en ? 'en' : 'de'}`, q: E.CQ_Q ?? (mobile ? 'low' : 'medium') });
 const stop = (why: string): never => { console.log('FAIL', why); g.close(); process.exit(1); }, think = (s: number) => (read ? sleep(s * 1000) : null), problems = new Set<string>(), checked = new Set<string>(), shots = new Set<string>();
-const story = () => g.ev<SavedMidday>('__cq.morning.story.snapshot()'), radio = () => g.ev<Events['radio:state'] | null>('window.__rad??null'), HEAR = `(()=>{if(window.__on)return;window.__on=1;__cq.bus.on('radio:state',(r)=>{window.__rad=r})})()`;
+const story = () => g.ev<SavedMidday>('__cq.today.story.snapshot()'), radio = () => g.ev<Events['radio:state'] | null>('window.__rad??null'), HEAR = `(()=>{if(window.__on)return;window.__on=1;__cq.bus.on('radio:state',(r)=>{window.__rad=r})})()`;
 const snap = async (n: string) => { if (!shots.has(n) && !E.CQ_FAST) { shots.add(n); await g.shot(n); } };
 const button = (find: string) => g.ev(`(()=>{document.querySelectorAll('[data-want]').forEach((e)=>e.removeAttribute('data-want'));(${find})?.setAttribute('data-want','')})()`).then(() => g.hit('[data-want]'));
 /** What a person would trip over: things outside the window, a dialog under the map, a map higher than the screen, words cut off. */
@@ -43,7 +43,7 @@ while (Date.now() - begun < 1500e3) {
     else if (id === 'cough') i = E.CQ_BEGIN === 'rumour' ? 1 : 0; else if (id === 'tell') i = 'abc'.indexOf(E.CQ_TELL ?? 'b'); else if (id === 'wrong') i = 1; else if (id === 'koflerShop') i = E.CQ_KOFLER === 'evasive' ? 1 : 0;
     await think(n > 1 ? 3.5 : 0.4); if (id === 'card') { await g.hit('.dialog .choices button'); break; } if (n > 1) g.log('  choose', id, i); await button(`document.querySelectorAll('.dialog .choices button')[${i}]`); await sleep(300); continue;
   }
-  if (await g.ev<boolean>('!!__cq.morning.story.work')) { const what = state === 'unplug' ? [-7.4, 6.6] : [9.2, 8.7]; if (!s.prompt) { const p = await g.ev<{ x: number; z: number }>(`__cq.site.world(${what})`); await g.walk(p.x, p.z, { stop: 1.4, max: 60, arrow: true, run: true, until: (q) => q.prompt }); continue; }
+  if (await g.ev<boolean>('!!__cq.today.story.work')) { const what = state === 'unplug' ? [-7.4, 6.6] : [9.2, 8.7]; if (!s.prompt) { const p = await g.ev<{ x: number; z: number }>(`__cq.site.world(${what})`); await g.walk(p.x, p.z, { stop: 1.4, max: 60, arrow: true, run: true, until: (q) => q.prompt }); continue; }
     await think(1); await snap(`${key}-work`); const until = `(()=>{const t=document.querySelector('.prompt');return !t.offsetParent||t.textContent!==${JSON.stringify(s.prompt)}||document.querySelector('.dialog').offsetParent})()`; if (mobile) await g.hit('.action', until); else await g.press('KeyE', until); await sleep(250); continue; }
   const r = (await radio()) ?? { mode: st.mode, busy: st.tx!.busy }; // nothing heard yet right after a reload
   if (st.key && r && !r.busy) { const want = state === 'question' ? 'mesh' : state === 'cb' ? 'cb' : 'pmr'; if (!s.radio) { await think(1); if (mobile) await g.hit('.tool-radio'); else await g.press('KeyR'); await sleep(500); continue; }

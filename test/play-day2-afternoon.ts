@@ -1,5 +1,5 @@
 // Plays the afternoon of day two without a browser, for story-day2-afternoon.test.ts. The keys are pressed as ui.ts decides it (talkKey), and only what is offered can be chosen.
-import { createBus } from '../src/core/bus.ts';
+import { createBus, type Bus } from '../src/core/bus.ts';
 import { setClimate } from '../src/core/climate.ts';
 import { createWest } from '../src/world/day2-west.ts';
 import { city, coverAt, terrain } from './real-map.ts';
@@ -9,13 +9,13 @@ import type { Day2Memory } from '../src/story/day2-memory.ts';
 import type { CoverView, Events } from '../src/core/events.ts';
 
 export type Way = { season?: 'winter' | 'summer'; memory?: Partial<Day2Memory>; ham?: boolean; mine?: OwnPlace; niko?: NikoPlace; /** Where one node goes when it can be moved; not given: it stays. */ move?: OwnPlace | NikoPlace; order?: Teller[]; toni?: boolean; leak2?: boolean; praise?: boolean; again?: boolean; walk?: boolean; hail?: boolean; /** The mesh does not get through. */ dead?: boolean;
-  /** The world never says that the player has been moved. */ mute?: boolean; each?(g: Game): void };
+  /** The world never says that the player has been moved. */ mute?: boolean; /** The section has begun already, in a whole day. */ running?: boolean; /** Called after every step. */ each?(g: Game): void };
 export type Game = ReturnType<typeof createGame>;
 export const WEST = createWest({ data: city, heightAt: terrain.heightAt, coverAt, buildingHeightAt: city.heightAt });
 export const SPOTS: Record<'jakob' | OwnPlace, number> = { jakob: 0, sonnwendhof: 140, schuldach: 420, bruecke: 570 };
-export function createGame(way: Way = {}) {
+export function createGame(way: Way = {}, on: Bus = createBus()) {
   setClimate(way.season ?? 'winter');
-  const bus = createBus(), pos = { x: 15, z: 0 }, seen = { said: [] as string[], windows: [] as string[], toasts: [] as string[], goals: [] as string[], keys: [] as string[], ends: 0, dispatched: 0, cuts: 0 }, late: (() => void)[] = [];
+  const bus = on, pos = { x: 15, z: 0 }, seen = { said: [] as string[], windows: [] as string[], toasts: [] as string[], goals: [] as string[], keys: [] as string[], ends: 0, dispatched: 0, cuts: 0 }, late: (() => void)[] = [];
   let dialog: Events['dialog'] | null = null, cover: CoverView | null = null, radio: Events['radio:state'] = null!, work: Events['work'] = null;
   const story = createAfternoon({
     bus, reach: WEST, playerPos: () => ({ ...pos, yaw: 0 }), spot: (id) => ({ x: SPOTS[id], z: 0 }), onward: () => Math.abs(pos.x - SPOTS[story.place ?? 'jakob']) > 190, signal: () => (pos.x < 450 ? 0.8 : 0.05),
@@ -30,7 +30,7 @@ export function createGame(way: Way = {}) {
 export function press(g: Game) { const does = talkKey(g.radio); if (does) g.bus.emit(does === 'call' ? 'radio:call' : 'radio:send', (does === 'call' ? {} : { messageId: g.radio.current! }) as never); return does; }
 /** From the beginning, or from a save, to the end. -> what has been chosen */
 export function play(g: Game, way: Way = {}, save?: SavedAfternoon) {
-  const done: string[] = []; if (save) { if (!g.story.restore(save)) throw new Error('save refused'); } else g.story.start(way.memory);
+  const done: string[] = []; if (save) { if (!g.story.restore(save)) throw new Error('save refused'); } else if (!way.running) g.story.start(way.memory);
   const wishes = [way.ham && 'ham', way.move && 'move', way.move && `place:${way.move}`, way.walk ? 'walk' : 'skip', way.toni && 'toni', way.leak2 ? 'told' : 'careful', way.praise && 'praise', 'keep'].filter((w) => typeof w === 'string');
   let again = !!way.again;
   for (let n = 0; n < 500; n++) {

@@ -10,7 +10,7 @@ const want = [E.CQ_PICK ?? 'water', E.CQ_NIKO ?? 'kind', 'write', 'try', 'work',
 const think = (seconds: number) => (read ? sleep(seconds * 1000) : null), stop = (why: string): never => { console.log('FAIL', why); g.close(); process.exit(1); };
 type Dialog = { speaker: string; lines: string[]; choices: { id: string; label: string }[] }; type Story = { state: string; press: boolean; tx: { phase: string; busy: boolean }; modal: { kind: string; id: string } | null; repair: { job: string | null; on: boolean }; first: string; petek: string; timers: unknown[]; req: Record<string, { status: string }> };
 const HEAR = `(()=>{if(window.__heard)return;window.__heard=[];const b=__cq.bus;b.on('dialog',(d)=>{window.__dlg=d});b.on('radio:state',(r)=>{window.__radio=r});b.on('dialog:line',(l)=>__heard.push(l.text));b.on('aside',(l)=>l.text&&__heard.push(l.speaker+': '+l.text))})()`;
-const story = () => g.ev<Story>('__cq.morning.story.snapshot()'), radio = () => g.ev<{ mode: string; phase: string; busy: boolean; current: string | null; readback: { sent: string; heard: string }[] | null; messages: { status: string }[] } | null>('window.__radio');
+const story = () => g.ev<Story>('__cq.today.story.snapshot()'), radio = () => g.ev<{ mode: string; phase: string; busy: boolean; current: string | null; readback: { sent: string; heard: string }[] | null; messages: { status: string }[] } | null>('window.__radio');
 const shots: Record<string, number> = {}, snap = async (n: string, most = 1) => { if ((shots[n] = (shots[n] ?? 0) + 1) <= most && !E.CQ_FAST) await g.shot(n); };
 /** Presses the button that is marked: with a finger, or the mouse. */
 const hit = async (find: string, ms: number | string = 60) => { await g.ev(`(()=>{document.querySelectorAll('[data-want]').forEach((e)=>e.removeAttribute('data-want'));const e=${find};e?.setAttribute('data-want','')})()`); return g.hit('[data-want]', ms); };
@@ -37,10 +37,10 @@ await g.open(); await g.ev(HEAR); if (E.CQ_PLAYED) { await g.ev(`localStorage.se
 if (E.CQ_SIZES) await sizes('title');
 await g.must(T('Neues Spiel', 'New game')); if (E.CQ_SIZES) { await sleep(300); await sizes('setup'); } await snap('setup'); await g.must(T('Spiel starten', 'Start game')); await sleep(1600); await g.ev(HEAR); await g.ev('window.__dlg??=null');
 let last = '', state = '', T0 = Date.now(), since = Date.now(), reloads = 0, asked = 0, still = Date.now(); const reloaded = new Set<string>(), heard: string[] = [], took: [string, number][] = [], fps: number[] = [];
-await g.ev(`__cq.morning.story.snapshot().modal&&__cq.bus.emit('ui:none',{})`).catch(() => null);
+await g.ev(`__cq.today.story.snapshot().modal&&__cq.bus.emit('ui:none',{})`).catch(() => null);
 while (Date.now() - T0 < 1500e3) {
   const s = await g.S().catch(() => null); if (!s) { await sleep(500); continue; }
-  if (await g.ev(`!__cq.morning`)) stop('day two is not on'); const st = await story(), key = `${st.state}${st.modal ? '-' + st.modal.id : s.radio ? '-radio-' + st.tx.phase : ''}`; fps.push(s.fps);
+  if (await g.ev(`!__cq.today`)) stop('day two is not on'); const st = await story(), key = `${st.state}${st.modal ? '-' + st.modal.id : s.radio ? '-radio-' + st.tx.phase : ''}`; fps.push(s.fps);
   if (st.state !== state) { if (state) took.push([state, (Date.now() - since) / 1000]); since = Date.now(); state = st.state; g.log('STATE', state, '|', s.obj, '| fps', s.fps); }
   if (key !== last) still = Date.now(); else if (Date.now() - still > 40e3 && !read) { await g.shot('stuck'); stop(`nothing moves in ${key}: ${JSON.stringify({ ...s, tx: st.tx, radio: await radio() })}`); }
   if (key !== last) { last = key; await sleep(350); await snap(key); await sizes(key); }
@@ -49,7 +49,7 @@ while (Date.now() - T0 < 1500e3) {
     const same = b.state === st.state && (b.modal?.id === st.modal?.id || (!st.modal && !!st.timers.length)) /* or something that was on its way has come */ && Math.hypot(a.x - c.x, a.z - c.z) < 2; g.log('RELOAD', key, same ? 'same' : `DIFF ${b.state} ${b.modal?.id} moved ${Math.hypot(a.x - c.x, a.z - c.z).toFixed(1)}`); if (!same) problems.add(`reload in ${key}`); continue; }
   if (s.pause) { await g.hit(T('Weiterspielen', 'Keep playing')); await sleep(400); continue; }
   if (s.form) {
-    const a = await g.ev<Record<string, string | number>>(`(()=>{const r=__cq.morning.story.script.REQUESTS.water,o=(f)=>r.options[f].findIndex((e)=>e.id===r.answer[f]);return{0:o('who'),1:o('what'),2:o('where'),4:o('urgency'),count:r.answer.count}})()`); await think(4);
+    const a = await g.ev<Record<string, string | number>>(`(()=>{const r=__cq.today.story.script.REQUESTS.water,o=(f)=>r.options[f].findIndex((e)=>e.id===r.answer[f]);return{0:o('who'),1:o('what'),2:o('where'),4:o('urgency'),count:r.answer.count}})()`); await think(4);
     for (const i of [0, 1, 2, 4]) { await hit(`document.querySelectorAll('.form fieldset')[${i}].querySelectorAll('label')[${a[i]}]`); await think(2); }
     for (let k = 0; k < 40; k++) { const c = await g.ev<number>(`+document.querySelector('.form input.digits').value||0`); if (c === +a.count) break; await g.hit(c < +a.count ? T('[aria-label="Eins mehr"]', '[aria-label="One more"]') : T('[aria-label="Eins weniger"]', '[aria-label="One less"]'), 25); }
     await snap('form-full'); await g.hit(T('Meldung fertig', 'Message done')); await sleep(400); continue;
