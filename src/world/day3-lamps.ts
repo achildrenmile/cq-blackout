@@ -34,8 +34,8 @@ export function createTownLights(ctx: Context, { data, terrain }: { data: CityDa
   const own = { px: { value: 1 }, mist: { value: 0 }, day: { value: 0 } }, OFF = 'gl_Position = vec4(2.0, 2.0, 2.0, 1.0);';
   const heads = new THREE.Points(dots, new THREE.ShaderMaterial({ ...add, uniforms: { ...power, ...own },
     vertexShader: `${POWER_GLSL} attribute vec4 what; uniform float px, mist, day; varying vec3 c;
-      void main(){ vec2 s = powerOf(supply[int(what.y + 0.5)], what.x / 255.0); vec4 v = viewMatrix * vec4(position, 1.0); float d = -v.z; bool lamp = what.z < 0.5, blue = what.z > 1.5; float a = s.x * exp(-d * mist) * (1.0 - 0.45 * day);
-        if (lamp) a *= exp(-d * 0.0009); else a *= (blue ? 1.0 : 0.62) * smoothstep(${(reach * 0.45).toFixed(1)}, ${(reach * 0.8).toFixed(1)}, d) * exp(-d * 0.0005);
+      void main(){ vec2 s = powerOf(supplyAt(position.xz, int(what.y + 0.5)), what.x / 255.0); vec4 v = viewMatrix * vec4(position, 1.0); float d = -v.z; bool lamp = what.z < 0.5, blue = what.z > 1.5; float a = s.x * exp(-d * mist) * (1.0 - 0.45 * day);
+        if (lamp) a *= exp(-d * 0.0009); else a *= (blue ? 1.0 : 0.62) * smoothstep(${(reach * 0.45).toFixed(1)}, ${(reach * 0.8).toFixed(1)}, d) * exp(-d * 0.0005) * (1.0 - 0.6 * savingOf(int(what.y + 0.5), what.x / 255.0));
         if (a < 0.004 || d < 0.0) { ${OFF} gl_PointSize = 0.0; return; }
         float tone = fract(what.x * 0.618); c = lamp ? vec3(1.0, 0.70, 0.38) : blue ? vec3(0.16, 0.46, 1.6) : tone > 0.90 ? vec3(0.55, 0.72, 1.0) : mix(vec3(1.0, 0.56, 0.24), vec3(1.0, 0.80, 0.55), tone); c *= a * mix(vec3(1.0), vec3(1.0, 0.56, 0.24), min(1.0, s.y * 1.6));
         gl_PointSize = px * (lamp ? clamp(900.0 / d, 2.6, 90.0) : clamp(what.w * 160.0 / d, 1.6, blue ? 9.0 : 3.0)); gl_Position = projectionMatrix * v; }`,
@@ -45,7 +45,7 @@ export function createTownLights(ctx: Context, { data, terrain }: { data: CityDa
   pool.setAttribute('position', quad.attributes.position); pool.setIndex(quad.index); pool.setAttribute('at', at); pool.setAttribute('how', how); pool.instanceCount = 0;
   const pools = new THREE.Mesh(pool, new THREE.ShaderMaterial({ ...add, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, uniforms: { ...power, ...own },
     vertexShader: `${POWER_GLSL} attribute vec3 at; attribute vec4 how; uniform float mist, day; varying vec2 u; varying vec3 c;
-      void main(){ vec2 s = powerOf(supply[int(how.w + 0.5)], how.z); u = position.xz * 2.0; vec3 p = at + position * ${WIDE.toFixed(1)}; p.y += dot(position.xz * ${WIDE.toFixed(1)}, how.xy); vec4 v = viewMatrix * vec4(p, 1.0); float a = s.x * (1.0 - day) * exp(-length((viewMatrix * vec4(at, 1.0)).xyz) * (0.0011 + mist)); c = vec3(1.0, 0.66, 0.34) * a * mix(vec3(1.0), vec3(1.0, 0.56, 0.24), min(1.0, s.y * 1.6)); if (a < 0.004) { ${OFF} return; } gl_Position = projectionMatrix * v; }`,
+      void main(){ vec2 s = powerOf(supplyAt(at.xz, int(how.w + 0.5)), how.z); u = position.xz * 2.0; vec3 p = at + position * ${WIDE.toFixed(1)}; p.y += dot(position.xz * ${WIDE.toFixed(1)}, how.xy); vec4 v = viewMatrix * vec4(p, 1.0); float a = s.x * (1.0 - day) * exp(-length((viewMatrix * vec4(at, 1.0)).xyz) * (0.0011 + mist)); c = vec3(1.0, 0.66, 0.34) * a * mix(vec3(1.0), vec3(1.0, 0.56, 0.24), min(1.0, s.y * 1.6)); if (a < 0.004) { ${OFF} return; } gl_Position = projectionMatrix * v; }`,
     fragmentShader: 'varying vec2 u; varying vec3 c; void main(){ float r = length(u); if (r > 1.0) discard; gl_FragColor = vec4(c * 0.85 * pow(1.0 - r, 1.8), 1.0); ' + raw() + ' }' }));
   for (const o of [pools, heads]) { o.frustumCulled = false; o.renderOrder = 4; scene.add(o); } pools.name = 'pools'; heads.name = 'town lights';
   const R = quality.viewDistance * 0.95; let lx = 1e9, lz = 1e9;

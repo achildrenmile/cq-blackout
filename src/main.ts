@@ -151,7 +151,7 @@ async function boot() {
   mark('terrain');
   const rooms = prepareInterior(quality.name), city = await loadCity(ctx, terrain); await rooms; ui.setLoading(0.35); await breathe();
   mark('city'); if (loud.volume && loud.musicVolume) wakeUp(); // the music of the title, once the town has been loaded: ready for the first touch
-  const site = createSite(ctx, terrain, city); await breathe(); if (DAY3) await ctx.power?.join({ data: city.data, terrain, site });
+  const site = createSite(ctx, terrain, city); await breathe(); if (DAY3) await ctx.power?.join({ data: city.data, terrain, site, back: sky.back });
   const scenery = await createScene(ctx, { terrain, city, site }); ui.setLoading(0.5);
   mark('scene'); const tunes = music.preload(); // the world's files are here: now the music, so that an early start does not begin silent
   let more: Day2World | null = null; if (__DAY2__ && second) more = (await import('./world/day2-world.ts')).createDay2World(ctx, { site, people: scenery.people, cars: scenery.cars, path: scenery.path, heightAt: terrain.heightAt, weather }); // people, vehicles, brook and storm of day two

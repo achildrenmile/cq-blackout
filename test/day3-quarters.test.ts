@@ -2,15 +2,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { city } from './real-map.ts';
-import { AREAS, OUTLINES, QUARTERS, areaAt, areaIn, areaOfHouse, leuchtturmOf, middle, paintAreas, type Area } from '../src/world/day3-quarters.ts';
+import { AREAS, OUTLINES, QUARTERS, areaAt, areaIn, areaOfHouse, leuchtturmOf, middle, paintAreas, zirbenOf, type Area } from '../src/world/day3-quarters.ts';
 import { CROSSINGS } from '../src/world/day3-signals.ts';
 import { lampsAlong } from '../src/world/lamp-line.ts';
 import { westHouses } from '../src/world/day2-places.ts';
 
-const map = paintAreas(city), own = leuchtturmOf(city), chunks = [...city.chunks.values()].map((c) => city.read(c));
+const map = paintAreas(city), own = leuchtturmOf(city), zirben = new Set(zirbenOf(city).map((b) => b.id)), chunks = [...city.chunks.values()].map((c) => city.read(c));
 const count = (list: Area[]) => Object.fromEntries(AREAS.map((a) => [a, list.filter((b) => b === a).length])) as Record<Area, number>;
 test('no border runs through a house: all its corners lie in the area of its middle', () => {
-  const cut: string[] = []; for (const { buildings } of chunks) for (const b of buildings) { const a = areaOfHouse(b, own); if (b.pts.some((p) => areaIn(map, ...p) !== a || (a !== 'house' && areaAt(...p) !== a))) cut.push(`${a} ${middle(b).map(Math.round)}`); }
+  const cut: string[] = []; for (const { buildings } of chunks) for (const b of buildings) { const a = areaOfHouse(b, own); if (b.pts.some((p) => areaIn(map, ...p) !== (zirben.has(b.id) ? 'zirben' : a) || (a !== 'house' && areaAt(...p) !== a))) cut.push(`${a} ${middle(b).map(Math.round)}`); }
   assert.deepEqual(cut, []);
 });
 test('every quarter has its houses and its lamps, and the Leuchtturm is a house of its own', () => {

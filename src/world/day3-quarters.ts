@@ -1,16 +1,17 @@
 // Day three: the five quarters of Auenbruck, in which the power comes back one after the other. Pure data on the real map and no words for the player, so it also runs in Node. Only day three may import this.
 import { inside, type Building, type CityData, type Pt } from './city-data.ts';
+import { westHouses } from './day2-places.ts';
 import { PLACES } from './places.ts';
 
 /** upper: the upper Stollenweg, where the pole is down. It has no light on day three. */
 export const QUARTERS = ['spital', 'linden', 'sonnwend', 'west', 'mitte'] as const;
 export type Quarter = (typeof QUARTERS)[number];
-export type Area = Quarter | 'upper' | 'house';
-/** The number of an area in the picture that the shaders ask. house: the Leuchtturm itself, it hangs on its generator and not on its quarter. */
-export const AREAS: readonly Area[] = ['upper', ...QUARTERS, 'house'];
+export type Area = Quarter | 'upper' | 'house' | 'zirben';
+/** The number of an area in the picture that the shaders ask. house: the Leuchtturm itself, it hangs on its generator and not on its quarter; zirben: the houses of the Zirbengasse, part of the west, where people may sit by candlelight although they have power. */
+export const AREAS: readonly Area[] = ['upper', ...QUARTERS, 'house', 'zirben'];
 /** Borders as x, z. They run in the middle of streets; only at the wood, where nobody lives, and through the gardens below the upper Stollenweg they are straight lines.
  * Painted in this order, the later ones over the earlier ones, so only the last one that touches a border has to be exact. Lindenviertel is what is left: the east and the south-east. */
-export const OUTLINES: readonly (readonly [Exclude<Area, 'linden' | 'house'>, Pt[]])[] = [
+export const OUTLINES: readonly (readonly [Exclude<Quarter, 'linden'> | 'upper', Pt[]])[] = [
   ['spital', [[-4200, -4200], [4400, -4200], [4400, -588], [4069, -597], [3955, -605], [3897, -616], [3801, -638], [3747, -649], [3737, -650], [3715, -656], [3690, -659], [3617, -660], [3588, -658], [3542, -653], [3505, -646], [3338, -602], [3299, -589], [3269, -576], [3239, -564], [3215, -553], [3192, -541], [3103, -486], [3050, -455], [2935, -399], [2905, -385], [2878, -374], [2858, -364], [2845, -356], [2736, -304], [2542, -218], [2456, -188], [2385, -170], [2200, -137], [2164, -131], [2147, -130], [2052, -130], [2028, -133], [2016, -131], [1960, -144], [1930, -145], [1898, -143], [1751, -108], [1682, -87], [1648, -81], [1625, -81], [1609, -83], [1592, -86], [1413, -110], [1139, -152], [1039, -161], [851, -174], [778, -181], [670, -197], [617, -203], [592, -203], [553, -201], [492, -194], [468, -194], [0, -200], [-700, -250], [-1330, -150], [-1600, -200], [-4200, -200]]],
   ['sonnwend', [[-1338, -62], [-918, -80], [-902, -1], [-890, 0], [-870, 134], [-870, 146], [-863, 174], [-862, 181], [-980, 209], [-1061, 230], [-1068, 326], [-1078, 417], [-1080, 451], [-1103, 702], [-1102, 710], [-1102, 710], [-1053, 741], [-1039, 743], [-1037, 751], [-986, 752], [-969, 756], [-926, 760], [-687, 778], [-638, 783], [-537, 799], [-481, 813], [-484, 831], [-487, 891], [-487, 925], [-483, 1042], [-483, 1131], [-479, 1140], [-481, 1186], [-494, 1264], [-530, 1434], [-552, 1520], [-617, 1720], [-647, 1806], [-671, 1869], [-704, 1975], [-714, 2002], [-746, 2102], [-773, 2195], [-789, 2273], [-792, 2299], [-799, 2368], [-805, 2450], [-814, 2515], [-818, 2533], [-826, 2557], [-836, 2582], [-855, 2623], [-903, 2715], [-922, 2756], [-934, 2788], [-960, 2860], [-968, 2857], [-975, 2853], [-989, 2858], [-1001, 2858], [-1004, 2863], [-1102, 2865], [-1116, 2866], [-1147, 2871], [-1240, 2892], [-1288, 2907], [-1312, 2918], [-1369, 2952], [-1377, 2955], [-1393, 2961], [-1479, 2990], [-1447, 3176], [-1428, 3168], [-1423, 3167], [-1418, 3170], [-1413, 3176], [-1398, 3209], [-1390, 3400], [-4200, 3400], [-4200, -100]]],
   ['west', [[-1503, -334], [-1530, -336], [-1564, -330], [-1566, -324], [-1568, -299], [-1567, -289], [-1564, -280], [-1560, -273], [-1554, -267], [-1518, -245], [-1511, -239], [-1504, -231], [-1498, -220], [-1475, -107], [-1499, -102], [-1476, 32], [-1678, 75], [-1770, 90], [-1811, 98], [-1877, 115], [-1893, 116], [-1891, 124], [-1903, 125], [-1930, 132], [-1953, 141], [-1972, 150], [-1987, 159], [-2032, 190], [-2037, 196], [-2106, 188], [-2169, 178], [-2271, 167], [-2710, 120], [-2923, 97], [-2988, 88], [-3010, 81], [-3189, 44], [-3190, 49], [-3266, 45], [-3455, 17], [-3521, 12], [-3568, 9], [-4200, -9], [-4200, -600], [-2500, -600], [-1727, -430], [-1547, -397], [-1531, -395], [-1523, -388], [-1512, -377], [-1504, -361], [-1503, -334]]],
@@ -19,13 +20,19 @@ export const OUTLINES: readonly (readonly [Exclude<Area, 'linden' | 'house'>, Pt
 ];
 
 /** The area of a place on the map. A house belongs where its middle is, see areaOfHouse(). */
-export function areaAt(x: number, z: number): Exclude<Area, 'house'> {
+export function areaAt(x: number, z: number): Quarter | 'upper' {
   for (let i = OUTLINES.length - 1; i >= 0; i--) if (inside(OUTLINES[i][1], x, z)) return OUTLINES[i][0];
   return 'linden';
 }
 export const middle = (b: Pick<Building, 'pts'>): Pt => [b.pts.reduce((s, p) => s + p[0], 0) / b.pts.length, b.pts.reduce((s, p) => s + p[1], 0) / b.pts.length];
 /** PLACES.leuchtturm is a spot in its yard, a few metres beside the wall. */
 export const leuchtturmOf = (city: Pick<CityData, 'near'>): Building | null => { const { x, z } = PLACES.leuchtturm; return city.near(x, z, 12).sort((a, b) => { const [p, q] = [middle(a), middle(b)]; return Math.hypot(p[0] - x, p[1] - z) - Math.hypot(q[0] - x, q[1] - z); })[0] ?? null; };
+/** The houses of the Zirbengasse, as day two counts them, and what is built against them: a wall that two houses share can only be in one area. */
+export function zirbenOf(city: Pick<CityData, 'near'>): Building[] {
+  const ids = new Set(westHouses(city).filter((h) => h.street === 'zirbengasse').map((h) => h.id)), all = city.near(-1870, -165, 340), list = all.filter((b) => ids.has(b.id));
+  for (const a of list) for (const b of all) if (!list.includes(b) && b.pts.some(([x, z]) => outline(a.pts, 1).some(([u, v]) => Math.abs(x - u) < CELL + 1 && Math.abs(z - v) < CELL + 1))) list.push(b); // grows while it is walked
+  return list;
+}
 export const areaOfHouse = (b: Building, leuchtturm: Building | null): Area => (b === leuchtturm ? 'house' : areaAt(...middle(b)));
 
 /** The areas as a picture: one byte per square, the number from AREAS. x0, z0: its corner. */
@@ -41,7 +48,9 @@ export function paintAreas(city: Pick<CityData, 'near'>): AreaMap {
     }
   };
   for (const [area, l] of OUTLINES) fill(l, AREAS.indexOf(area));
-  const own = leuchtturmOf(city); if (own) for (const [x, z] of outline(own.pts, 1)) for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]]) data[index(x + a, z + b, { w, x0, z0, cell: CELL })] = AREAS.indexOf('house'); // every wall of it, and a metre around
+  /** Every wall of a house and a metre around it. */
+  const stamp = (b: Building, a: Area) => { for (const [x, z] of outline(b.pts, 1)) for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]]) data[index(x + u, z + v, { w, x0, z0, cell: CELL })] = AREAS.indexOf(a); };
+  for (const b of zirbenOf(city)) stamp(b, 'zirben'); const own = leuchtturmOf(city); if (own) stamp(own, 'house');
   return { data, w, h, x0, z0, cell: CELL };
 }
 /** Points along the edge of a footprint, at most `step` metres apart. */
