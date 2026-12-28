@@ -7,14 +7,15 @@ import { TALK_TO } from './story/day2-content.ts';
 import type { AfternoonState, Point, Work } from './core/events.ts';
 import type { createMorning } from './day2-stage.ts';
 import type { Day2Memory } from './story/day2-memory.ts';
+import type { LightName } from './world/day2-light.ts';
 import type { Offer } from './world/interior-life.ts';
 
 type Parts = Parameters<typeof createMorning>[0] & { /** The map of the town, for Vera's map. */ town: Parameters<typeof createWest>[0]; /** What the sections before have left behind. */ memory(): Partial<Day2Memory>; fade(text: string, change: () => void): void };
 /** Where the player sets up his node: on the street in front, the roof and the rooms are not built yet. test/day2-afternoon-map.test.ts walks there. */
 export const STANDS: Record<OwnPlace, Point> = { sonnwendhof: { x: -1447, z: 58 }, schuldach: { x: -1764, z: -139 }, bruecke: { x: -1905, z: -2 } };
 const DESK: [number, number] = [2.2, -3.5], BY_DESK: [number, number] = [1.5, -2.4], YARD: [number, number] = [0.8, 9], HANDS = 3.8, LEFT = 1.4; // site coordinates; metres
-/** How bright it still is, on the scale of the morning. In summer the storm takes the light. */
-const LIGHT: Record<AfternoonState, number> = { crew: 0.92, chart: 0.92, carry: 0.9, mount: 0.88, cover: 0.86, net: 0.74, hat: 0.66, thump: 0.36, dusk: 0.3 };
+/** The light of every scene (world/day2-light.ts): the storm comes nearer. */
+const LIGHT: Record<AfternoonState, LightName> = { crew: 'afternoon', chart: 'afternoon', carry: 'afternoon', mount: 'afternoon', cover: 'afternoon', net: 'gather', hat: 'gather', thump: 'dusk', dusk: 'dusk' };
 
 export function createAfternoonStage(p: Parts) {
   const { bus, site, life, player, net, sky, stage, asides, audio } = p, dist = (q: Point) => Math.hypot(q.x - player.pos.x, q.z - player.pos.z);
@@ -40,8 +41,8 @@ export function createAfternoonStage(p: Parts) {
 
   return {
     story, begin, linked: true,
-    start() { clean(); begin(); sky.dawn = LIGHT.crew; story.start(p.memory()); },
-    restore(save: SavedAfternoon) { clean(); if (!story.restore(save)) return false; sky.dawn = LIGHT[story.state]; show(); return true; },
+    start() { clean(); begin(); sky.ask(LIGHT.crew, 0); story.start(p.memory()); },
+    restore(save: SavedAfternoon) { clean(); if (!story.restore(save)) return false; sky.ask(LIGHT[story.state], 0); show(); return true; },
     /** What the action key does here. own: what the world offers. */
     focus(own: Offer, _seen?: (q: Point) => number): Offer {
       if (story.work && story.place && dist(STANDS[story.place]) < HANDS) return ['d2a:node', story.work];
@@ -52,7 +53,7 @@ export function createAfternoonStage(p: Parts) {
     update(dt: number) {
       if ((signalIn -= dt) < 0) { signalIn = 0.4; p.body(); signal = net.link('player', 'jakob', 'pmr')?.quality ?? 0; if (heard) { audio.setNoise(signal); bus.emit('aside:signal', { quality: signal }); } }
       asides.update(dt); const h = !!asides.now?.signal; if (h !== heard) { heard = h; if (h) signalIn = 0; else audio.squelch(); }
-      sky.dawn += Math.max(-dt * 0.03, Math.min(dt * 0.03, LIGHT[story.state] - sky.dawn));
+      sky.ask(LIGHT[story.state]);
       if (work?.held && (slideIn -= dt) < 0) { slideIn = 0.2; audio.node('mast', work.k); }
       stage.update(dt, player.pos, asides.now?.speaker, site.lamp, null);
     },

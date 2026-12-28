@@ -146,7 +146,7 @@ async function boot() {
   addEventListener('resize', resize); resize();
 
   mark('start'); post?.compile();
-  const weather = createWeather({ onChange: (e) => bus.emit('weather', e) }), sky = createSky(ctx), terrain = await loadTerrain(ctx); ctx.heightAt = terrain.heightAt; ui.setLoading(0.15); await breathe();
+  const weather = createWeather({ onChange: (e) => bus.emit('weather', e) }), daylight = DAY2 && second ? await import('./world/day2-light.ts') : null, sky = (DAY2 && daylight && (ctx.day = daylight.createDaylight(ctx)), createSky(ctx)), terrain = await loadTerrain(ctx); ctx.heightAt = terrain.heightAt; ui.setLoading(0.15); await breathe();
   mark('terrain');
   const rooms = prepareInterior(quality.name), city = await loadCity(ctx, terrain); await rooms; ui.setLoading(0.35); await breathe();
   mark('city'); if (loud.volume && loud.musicVolume) wakeUp(); // the music of the title, once the town has been loaded: ready for the first touch
@@ -155,7 +155,7 @@ async function boot() {
   mark('scene'); const tunes = music.preload(); // the world's files are here: now the music, so that an early start does not begin silent
   await breathe(); const look = createLook(ctx, { terrain, city, site });
   await breathe(); const yard = createObstacles(site), player = createPlayer(ctx, { terrain: site.terrain, collide: (p, r) => site.collide(scenery.collide(site.inside > 0.3 ? p : yard.collide(p, r), r), r) }); // houses last: nothing pushes through a wall
-  const hand = createHand(ctx, { player, site });
+  const hand = createHand(ctx, { player, site }); if (DAY2) ctx.day?.join({ city, site, torch: player.torch });
   const talk = createTalk({ player, camera, bus, speaker: scenery.life.speaker }); // who speaks is in view
   const spots = { ...PLACES, leuchtturm: { ...PLACES.leuchtturm, x: site.front.x, z: site.front.z } }; // where people meet, not the middle of the house
   const start = site.world(0.2, 18.5), begin = () => player.place(start.x, start.z, site.yaw + 0.1);
@@ -357,7 +357,7 @@ async function boot() {
       talk.update(moving ? 0 : dt); for (let left = dt; left > 0; left -= 0.05) player.update(moving ? 0 : Math.min(left, 0.05)); if (!ui.blocked || story.state !== 'done') play().update(moving ? 0 : dt); sense(); findWay(dt); if (!moving && !(DAY2 && morning)) incidents.update(dt, story.state); fallen.update(dt); outage.update(dt, dist(site.front) < 60); pulse(dt); site.setPower(outage.level * wayside(moving ? 0 : dt), outage.on && lamp ? 0.24 : 0);
       if ((saveIn -= dt) < 0) { saveIn = 5; save(); }
     }
-    if (!paused) weather.update(dt, playing); showTemp(); scenery.update(dt, time, player.pos, play().state); if (DAY2 && playing && !paused) morning?.update(moving ? 0 : dt); city.update(dt, time, player.pos, closing.wood ?? player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos);
+    if (!paused) weather.update(dt, playing); showTemp(); scenery.update(dt, time, player.pos, play().state); if (DAY2 && playing && !paused) morning?.update(moving ? 0 : dt); city.update(dt, time, player.pos, closing.wood ?? player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos); if (DAY2) ctx.day?.update(dt);
     const g = dist(site.front), hush = site.inside; if (playing) music.update(paused ? 0 : dt, closing.active ? 'done' : play().state, { outdoors: hush < 0.3, quiet: !audio.speaking && !paused, tension: tense, hold: raised?.step === 'hush' }); const sound = { rain: climate.snow ? 0 : air.fall, hail: air.hail, crickets: climate.season === 'summer' ? Math.max(0, 1 - air.fall * 4) * (1 - 0.7 * air.wind) : 0 }, gale = 0.55 + 1.1 * air.wind; audio.ambience(opening.active || closing.active ? { ...sound, ...(opening.active ? opening : closing).ambience } : { ...sound, generator: outage.level * Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: gale * (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
     ui.update({ player: { x: player.pos.x, z: player.pos.z, heading: -player.yaw }, way, marker: pin(), indoors: site.inside > 0.5 });
     hand.update(paused ? 0 : dt, { active: playing && !paused && !raised && !opening.active && !closing.active && story.state !== 'done', blocked: ui.blocked });

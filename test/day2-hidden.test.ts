@@ -24,7 +24,7 @@ const holds = (code: string, t: string) => [t, JSON.stringify(t).slice(1, -1), t
 
 test('a normal build has no menu entry, no state and no sentence of the second day', () => {
   const code = build(false); assert.ok(said.length > 100, String(said.length)); assert.deepEqual(texts.filter((t) => holds(code, t)), []);
-  for (const t of ['Zweiter Tag', 'Second day', 'Testversion', 'Test version', 'cq-test-', 'save2', 'd2-wake', 'd2:node', 'd2a-', 'd2a:node', 'cover-map', 'Stollenweg 9', 'noindex', 'Sonnwendhof, dritter']) assert.ok(!code.includes(t), t);
+  for (const t of ['Zweiter Tag', 'Second day', 'Testversion', 'Test version', 'cq-test-', 'save2', 'd2-wake', 'd2:node', 'd2a-', 'd2a:node', 'cover-map', 'Stollenweg 9', 'noindex', 'Sonnwendhof, dritter', 'wall by day', 'daySky', 'dayK', 'peakLit', 'sunup']) assert.ok(!code.includes(t), t);
 });
 test('a test build has it, says that it is one, stays away from search engines and has saves of its own', () => {
   const code = build(true); assert.deepEqual(texts.filter((t) => !holds(code, t)), []); for (const t of ['Zweiter Tag', 'Second day', 'Testversion', 'Test version', 'content="noindex', '<title>TEST ', 'cq-test-']) assert.ok(code.includes(t), t);

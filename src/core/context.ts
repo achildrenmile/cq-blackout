@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 import type { Bus } from './bus.ts';
 import type { Quality } from './quality.ts';
+import type { DayLight } from '../world/day2-light.ts';
 
 /** What every createX(ctx) gets. main.ts makes it; the optional parts come from the module named beside them, and whoever starts earlier does without. */
 export type Context = {
@@ -8,6 +9,7 @@ export type Context = {
   heightAt?: HeightAt; // world/terrain.ts
   shelter?: { value: THREE.Vector4 }; // world/sky.ts: entrance and direction of the Leuchtturm
   lamps?: Lamps; // world/look-air.ts, by way of world/scene.ts
+  day?: DayLight; // world/day2-light.ts, only on the second day
 };
 /** Height of the ground, metres. */
 export type HeightAt = (x: number, z: number) => number;
