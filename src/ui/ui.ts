@@ -1,5 +1,7 @@
 // All DOM of the game. Talks to the rest only through the bus.
 import type { Bus, Listener } from '../core/bus.ts';
+import { DAY2, SHELF } from '../core/flags.ts';
+import { MORNING } from '../story/day2-content.ts';
 import type { AsideLine, Dialog, EventName, Events, Form, FormField, LogbookRow, OperatorId, Point, RadioState, Season, Settings, Summary, Work } from '../core/events.ts';
 import type { ModeId } from '../radio/propagation.ts';
 import type { DeviceId, GroupId } from '../radio/operators.ts';
@@ -55,7 +57,7 @@ export type UI = ReturnType<typeof createUI>;
  */
 export function createUI(bus: Bus, options: Options = {}) {
   const parent = options.root ?? document.body;
-  const settings: Settings = { quality: options.quality ?? 'medium', volume: options.volume ?? 100, musicVolume: options.musicVolume ?? 100, hints: options.hints !== false, season: options.season ?? 'winter', weather: options.weather ?? LIVE, operator: options.operator ?? 'free', minimap: options.minimap !== false, speak: !!options.speak };
+  const settings: Settings = { quality: options.quality ?? 'medium', volume: options.volume ?? 100, musicVolume: options.musicVolume ?? 100, hints: options.hints !== false, season: options.season ?? 'winter', weather: options.weather ?? LIVE, operator: options.operator ?? 'free', minimap: options.minimap !== false, speak: !!options.speak, ...(DAY2 ? { day: options.day ?? 1 } : {}) };
   const offs: (() => void)[] = [];
   const on = <K extends EventName>(type: K, fn: Listener<K>) => { bus.on(type, fn); offs.push(() => bus.off(type, fn)); };
   const st: State = { player: null, way: null, needed: false, target: null, node: null, radio: null, started: false, open: null, story: null, pause: false, title: true, end: false, radioOpen: false, free: false, devTouch: matchMedia('(pointer: coarse)').matches };
@@ -284,7 +286,10 @@ export function createUI(bus: Bus, options: Options = {}) {
   const rebuild = (change: Partial<Settings>) => { if (Object.entries(change).every(([k, v]) => settings[k as keyof Settings] === v)) return; ui.setLoading(0); setSettings(change); };
   // Who you are changes the story from the next start on, not the world.
   const operatorGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wer funkt' }, (Object.entries(OPERATORS) as [OperatorId, typeof OPERATORS['free']][]).map(([id, o]) => btn(h('span', {}, o.label, h('small', {}, o.sub)), () => setSettings({ operator: id }))));
-  const setup = h('div', { class: 'setup' }, h('span', {}, 'Du funkst'), operatorGroup, h('span', {}, 'Jahreszeit'), seasonGroup, h('span', {}, 'Wetter'), weatherGroup);
+  // Only a test build has the second day. It plays in winter or summer, and its weather belongs to the story.
+  const dayGroup = DAY2 ? h('div', { class: 'segment', role: 'group', 'aria-label': 'Tag' }, btn('Erster Abend', () => rebuild({ day: 1 })), btn('Zweiter Tag', () => rebuild({ day: 2 }))) : null, morning = DAY2 && settings.day === 2;
+  if (DAY2 && morning) [...seasonGroup.children].forEach((b, i) => { (b as HTMLElement).hidden = !MORNING[Object.keys(SEASONS)[i] as Season]; });
+  const setup = h('div', { class: 'setup' }, ...(DAY2 ? [h('span', {}, 'Tag'), dayGroup] : []), h('span', {}, 'Du funkst'), operatorGroup, h('span', {}, 'Jahreszeit'), seasonGroup, ...(DAY2 && morning ? [] : [h('span', {}, 'Wetter'), weatherGroup]));
   const titleQuality = segmentQuality(), titleSound = volumeSliders(), titleMap = btn('', () => setSettings({ minimap: !settings.minimap }));
   const hintButtons = () => [btn('', () => setSettings({ hints: !settings.hints })), btn('Tipps von vorn', (e) => { hints.reset(); setSettings({ hints: true }); e.currentTarget.textContent = 'Kommen wieder'; })], titleHints = hintButtons(), pauseHints = hintButtons();
   // The player says the message himself. Off by default; before anything is loaded it says how much, see src/speech/switch.ts.
@@ -305,12 +310,12 @@ export function createUI(bus: Bus, options: Options = {}) {
     setup: h('div', { class: 'page', hidden: true }, setup, h('div', { class: 'go' }, startBtn, back())),
     options: h('div', { class: 'page', hidden: true }, h('div', { class: 'setup' }, h('span', { class: 'both' }, 'Sprache · Language'), languageButtons(), h('span', {}, 'Grafik'), titleQuality, h('span', {}, 'Ton'), titleSound, h('span', {}, 'Karte und Tipps im Bild'), h('div', { class: 'segment' }, titleMap, titleHints), ...speakRow(titleSpeak)), h('div', { class: 'go' }, back())),
   };
-  const title = overlay('title', 'CQ Blackout', h('div', { class: 'title-inner' }, morse, wordmark('h1'), h('p', { class: 'tagline' }, 'Funk, bis die Lichter wieder angehen', h('span', { class: 'beta' }, 'Beta')), loadText,
+  const title = overlay('title', 'CQ Blackout', h('div', { class: 'title-inner' }, morse, wordmark('h1'), h('p', { class: 'tagline' }, 'Funk, bis die Lichter wieder angehen', h('span', { class: 'beta' }, 'Beta'), ...(DAY2 ? [h('span', { class: 'beta test' }, 'Testversion')] : [])), loadText,
     h('p', { class: 'ai' }, h('b', {}, 'KI'), ' ', 'Alle Stimmen in diesem Spiel sind mit KI erzeugt.'), // EU AI Act, Article 50: before the first voice, to be seen without a click
     pages.home, pages.sure, pages.setup, pages.options, h('p', { class: 'legal' }, ...legal()), h('p', { class: 'build', translate: 'no' }, __BUILD__)), languageButtons('corner'), titleCredits);
   const soundHint = h('p', { class: 'sound-hint', hidden: true }, icon('sound'), h('span')), putSoundHint = () => { const top = visibleOverlay(); soundHint.lastElementChild!.textContent = st.devTouch ? 'Tippen für Ton' : 'Klick für Ton'; if (top === title) title.append(soundHint); else if (top?.querySelector('header')) top.querySelector('header')!.firstElementChild!.after(soundHint); else toasts.prepend(soundHint); }; // where nothing else stands
   let page: Page = 'home';
-  function showPage(name: Page, focus = true) { page = name; for (const [k, p] of Object.entries(pages)) p.hidden = k !== name; title.dataset.page = name; try { sessionStorage.setItem('cq-page', name); } catch { /* only for coming back after a change of season */ } if (focus) focusFirst(pages[name]); }
+  function showPage(name: Page, focus = true) { page = name; for (const [k, p] of Object.entries(pages)) p.hidden = k !== name; title.dataset.page = name; try { sessionStorage.setItem(`${SHELF}page`, name); } catch { /* only for coming back after a change of season */ } if (focus) focusFirst(pages[name]); }
 
   const dlgName = h('b');
   const dlgRole = h('span');
@@ -424,6 +429,7 @@ export function createUI(bus: Bus, options: Options = {}) {
   }
   function renderSettings() {
     for (const g of [qualityGroup, titleQuality]) [...g.children].forEach((b, i) => b.setAttribute('aria-pressed', String(QUALITY[i][0] === settings.quality)));
+    if (DAY2) [...dayGroup!.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i + 1 === (settings.day ?? 1))));
     [...operatorGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(OPERATORS)[i] === settings.operator)));
     [...seasonGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(SEASONS)[i] === settings.season)));
     [...weatherGroup.children].forEach((b, i) => b.setAttribute('aria-pressed', String(weatherChoices(settings.season)[i]?.[0] === settings.weather)));
@@ -834,7 +840,7 @@ export function createUI(bus: Bus, options: Options = {}) {
     dispose() { stayAwake(false); input.dispose(); minimap.dispose(); desk.dispose(); press(false); offs.forEach((f) => f()); root.remove(); },
   };
   ui.setCanContinue(!!options.canContinue);
-  { let was = 'home'; try { was = sessionStorage.getItem('cq-page') ?? 'home'; } catch { /* private window */ } showPage(pages[was as Page] ? was as Page : 'home', false); }
+  { let was = 'home'; try { was = sessionStorage.getItem(`${SHELF}page`) ?? 'home'; } catch { /* private window */ } showPage(pages[was as Page] ? was as Page : 'home', false); }
   for (const type of ['pointerdown', 'keydown'] as const) title.addEventListener(type, () => bus.emit('ui:awake', {}), { once: true });
   setBattery(100);
   renderSettings();

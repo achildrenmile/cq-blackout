@@ -58,6 +58,8 @@ export type Host = {
   slow(id: string | null): boolean;
   /** Somebody else is about to speak, the key waits. */
   locked(): boolean;
+  /** Which messages can go out on the device in the hand; default: all. */
+  fits?(id: string): boolean;
   occupied(): 'check' | 'call' | 'hold' | null; order(): string; callable(): boolean; needed(): boolean; ears(): RadioState['ears'];
   /** The player begins to send. */
   sending(): void;
@@ -115,7 +117,7 @@ export function createExchange(host: Host) {
 
   // ---- messages ---------------------------------------------------------
   /** In the order they go out: the person in front of you first, then as the player has decided. */
-  const ready = () => s.cases.filter((id) => s.req[id].status === 'ready');
+  const ready = () => s.cases.filter((id) => s.req[id].status === 'ready' && (host.fits?.(id) ?? true));
   const labelOf = (id: string, field: FieldId, value?: string | number | null) => {
     if (value === undefined || value === null || value === '') return 'fehlt';
     return script.REQUESTS[id].options[field]?.find((o) => o.id === value)?.label ?? String(value);
@@ -302,6 +304,14 @@ export function createExchange(host: Host) {
       s.stats.corrections += 1; tx.phase = 'question'; radio('Du schaust auf deinen Zettel.'); open({ kind: 'form', id: tx.id!, ask: 'own', problems: [] });
     } else transmit('txReadback', 'Du bittest um Wiederholung …');
   }
+  /** The dispatch centre calls: it has looked into this message, and something in it is not right. */
+  function returned(id: string) {
+    const bad = wrong(id);
+    s.req[id].status = 'ready'; s.stats.returned += 1; if (script.REQUESTS[id].questions) s.req[id].asked = script.REQUESTS[id].questions.map((q) => q.id);
+    s.tx = { id, phase: 'question', busy: true, heard: null, hint: null }; if (heardBy() !== 'mesh') radio(''); s.tx.busy = false; // a call comes in: noise first, then the voice
+    toast(`Die Leitstelle hat nachgeschaut: „${labelOf(id, bad[0], s.req[id].values[bad[0]])}“ stimmt nicht.`);
+    log('leitstelle', 'player', 'unclear', [bad], 'question'); radio(centre(questionText('unclear', bad, id))); open({ kind: 'form', id, ask: 'unclear', problems: bad });
+  }
   /** Another radio in the hand. -> true: a contact was cut off by it, null: nothing has changed */
   function tune(mode: ModeId) {
     if (!modes().includes(mode) || s.tx.busy || mode === s.mode) return null;
@@ -356,6 +366,6 @@ export function createExchange(host: Host) {
     /** The last words before the save come back, and what was read back then. */
     replay() { quality = route().quality; s.text = lastWords(); if (s.tx.phase === 'readback' && s.tx.id) s.tx.heard = understood(); },
     /** How well the dispatch centre hears the player. */ get quality() { return quality; }, set quality(q) { quality = q; },
-    actions, clock, modes, talking, heardBy, centre, calling, written, log, route, ready, labelOf, missing, wrong, reported, questionText, facts, radio, lastWords, drain, transmit, greeting, hailing, speaking, spoken, send, answerReadback, tune, amended, refresh,
+    actions, clock, modes, talking, heardBy, centre, calling, written, log, route, ready, labelOf, missing, wrong, reported, questionText, facts, radio, lastWords, drain, transmit, greeting, hailing, speaking, spoken, send, answerReadback, tune, amended, returned, refresh,
   };
 }

@@ -17,7 +17,11 @@ export type Choice = { id: string; label: string };
 export type Season = 'winter' | 'spring' | 'summer' | 'autumn';
 export type WeatherId = 'clear' | 'cloudy' | 'wet' | 'storm' | 'heavy' | 'fog';
 export type OperatorId = 'free' | 'ham';
-export type StoryState = 'intro' | 'request' | 'compose' | 'send1' | 'advice' | 'climb' | 'place' | 'return' | 'send2' | 'dispatch' | 'arrival' | 'done';
+/** The first evening. */
+export type Day1State = 'intro' | 'request' | 'compose' | 'send1' | 'advice' | 'climb' | 'place' | 'return' | 'send2' | 'dispatch' | 'arrival' | 'done';
+/** The morning of the second day. */
+export type Day2State = 'wake' | 'lesson' | 'desk' | 'pick' | 'report' | 'way' | 'light' | 'repair' | 'live' | 'sunrise' | 'pause';
+export type StoryState = Day1State | Day2State;
 /** The five answers of the form. */
 export type FieldId = 'who' | 'what' | 'where' | 'count' | 'urgency';
 /** Steps of putting up the node by hand, WORK in story/suspense.ts. */
@@ -33,6 +37,7 @@ export type Tone = [number, number];
 export type Settings = {
   quality: string; season: Season; weather: string /* a WeatherId or 'live' */; operator: OperatorId;
   volume: number; musicVolume: number /* percent */; minimap: boolean; hints: boolean; speak: boolean;
+  /** Only a test build knows the second day (core/flags.ts). */ day?: 1 | 2;
 };
 
 /** A sentence without a window, story/asides.ts says what each field does. */
@@ -106,7 +111,7 @@ export type LogbookRow = {
 export type Events = {
   // Interface -> game
   'ui:awake': Nothing;
-  'ui:start': { continue: boolean };
+  'ui:start': { continue: boolean; day?: 1 | 2 };
   'ui:restart': Nothing;
   'ui:pause': On;
   'ui:skip': Nothing;
@@ -163,6 +168,12 @@ export type Events = {
   'node:build': { step: BuildStep; k: number; held: boolean };
   'node:step': { step: BuildStep };
   'node:placed': Stand & Restored;
+  /** Day two. The node stands on the hill: faults that can be seen, and whether it works. */
+  'node:morning': { antenna: boolean; snow: boolean; on: boolean; works: boolean };
+  /** Day two: who is where. niko: at the node, or gone. */
+  'morning:cast': { gerti: boolean; niko: boolean; vera: boolean };
+  /** Day two is over for now. */
+  'morning:end': Nothing;
   'light:out': { restored: boolean };
   'light:on': Nothing;
   'light:battery': { what: BatteryUse; restored: boolean };

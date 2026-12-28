@@ -5,5 +5,6 @@ import way from './way.ts';
 import radio from './radio.ts';
 import ui from './ui.ts';
 import world from './world.ts';
-export const parts = { story, way, radio, ui, world };
+import day2 from './day2.ts';
+export const parts = { story, way, radio, ui, world, day2 };
 export default { ...files, ...page, '*': Object.assign({}, ...Object.values(parts)) };

@@ -22,7 +22,7 @@ import { createExchange } from './exchange.ts';
 import { createSuspense } from './suspense.ts';
 import { createWindows } from './windows.ts';
 import type { Bus } from '../core/bus.ts';
-import type { BatteryUse, BuildStep, EventName, Events, FormValues, OperatorId, Point, Stand, StoryState } from '../core/events.ts';
+import type { BatteryUse, BuildStep, EventName, Events, FormValues, OperatorId, Point, Stand, Day1State } from '../core/events.ts';
 import type { ModeId } from '../radio/propagation.ts';
 import type { DeviceId } from '../radio/operators.ts';
 import type { Draw } from './draw.ts';
@@ -49,7 +49,7 @@ export type Calling = { id: string; phase: 'first' | 'met' | 'lost' | 'talk' | '
 
 /** One evening. This is also what is saved, see snapshot() and restore(): plain JSON, so ids and numbers, no sentences. */
 export type State = {
-  v: 1; state: StoryState; operator: OperatorId; forAll: boolean; contacts: string[]; beds: boolean; started: boolean; elapsed: number; mode: ModeId; text: string; battery: number; cells: Partial<Record<DeviceId, number>>;
+  v: 1; state: Day1State; operator: OperatorId; forAll: boolean; contacts: string[]; beds: boolean; started: boolean; elapsed: number; mode: ModeId; text: string; battery: number; cells: Partial<Record<DeviceId, number>>;
   modal: Modal | null; queue: Modal[]; timers: { t: number; action: ActionName }[];
   cases: string[]; vary: Record<string, number>; pick: { first: string; second: string; kind: PickKind } | null; hold: 'wait' | 'over' | null; found: boolean; power: BatteryUse | null; beats: string[]; heard: string[]; build: Build | null; call: Calling | null; dark: 'none' | 'on' | 'done' | null;
   req: Record<string, CaseState>; tx: Tx;
@@ -62,7 +62,7 @@ export type State = {
 export type SavedState = Partial<State>;
 export type Day = ReturnType<typeof createDay1>;
 
-export const STATES: StoryState[] = ['intro', 'request', 'compose', 'send1', 'advice', 'climb', 'place', 'return', 'send2', 'dispatch', 'arrival', 'done'];
+export const STATES: Day1State[] = ['intro', 'request', 'compose', 'send1', 'advice', 'climb', 'place', 'return', 'send2', 'dispatch', 'arrival', 'done'];
 export const HANDLED = ['dialog:choice', 'form:submit', 'radio:mode', 'radio:send', 'radio:readback', 'player:near', 'player:interact', 'input:action', 'closing:done', 'input:release', 'radio:call', 'light:on', 'node:taken', 'speech:on', 'speech:heard', 'speech:state'] as const satisfies EventName[];
 type Handled = (typeof HANDLED)[number];
 /** An event of the bus with its name inside. */
@@ -149,7 +149,7 @@ export function createDay1(api: DayApi) {
       if (id === first() && s.forAll && s.state === 'send1') { say(s.mode === 'vhf' ? 'nodeForAll' : 'nodeForSure'); }
     },
   });
-  const { clock, modes, talking, heardBy, centre, log, written, route, ready, labelOf, missing, wrong, questionText, radio, lastWords, drain, greeting } = exchange;
+  const { clock, modes, talking, heardBy, centre, log, written, route, ready, missing, radio, lastWords, drain, greeting } = exchange;
 
 
   // ---- messages ---------------------------------------------------------
@@ -165,7 +165,7 @@ export function createDay1(api: DayApi) {
     muted = onlyMesh();
     const send = (id: string) => ({ text: `${muted || s.linked && talking() && id === s.cases[1] /* came as a text, and this is what the node is for */ ? 'Nimm das Mesh-Gerät und sende' : talking() ? 'Ruf die Leitstelle' : 'Sende an die Leitstelle'}: ${script.REQUESTS[id].title}` });
     const next = ready()[0];
-    const table: Record<StoryState, () => Events['objective']> = {
+    const table: Record<Day1State, () => Events['objective']> = {
       intro: () => ({ text: s.mode === 'pmr' ? GREETING.goal : GREETING.tune }),
       request: () => ({ text: goal1().talk, target: { ...target('leuchtturm', goal1().who), ...api.spot?.('moser') } }),
       compose: () => ({ text: 'Schreib die Meldung' }),
@@ -200,7 +200,7 @@ export function createDay1(api: DayApi) {
 
 
   // ---- states -----------------------------------------------------------
-  function enter(state: StoryState) {
+  function enter(state: Day1State) {
     // A direct path can deliver the insulin early: never fall back behind `dispatch` after that.
     if (s.req[first()].status === 'done' && STATES.indexOf(state) < STATES.indexOf('dispatch') && !(s.forAll && ['climb', 'place'].includes(state))) state = 'dispatch';
     s.state = state;
@@ -323,11 +323,7 @@ export function createDay1(api: DayApi) {
       const id = s.cases.find((k) => s.req[k].status === 'checking'); if (!id) return;
       if (s.state === 'send1' && !route().ok && !s.modal && s.tx.phase === 'idle' && !s.tx.busy) { s.req[id].status = 'ready'; after(T.noise, 'advice'); objective(); return; } // the path was only there for a moment: over the hill it is asked again
       if (s.modal || s.queue.length || s.tx.phase !== 'idle' || s.tx.busy || !route().ok) { after(3, 'comeBack'); return; }
-      const bad = wrong(id);
-      s.req[id].status = 'ready'; s.stats.returned += 1; if (script.REQUESTS[id].questions) s.req[id].asked = script.REQUESTS[id].questions.map((q) => q.id);
-      s.tx = { id, phase: 'question', busy: true, heard: null, hint: null }; if (heardBy() !== 'mesh') radio(''); s.tx.busy = false; // a call comes in: noise first, then the voice
-      toast(`Die Leitstelle hat nachgeschaut: „${labelOf(id, bad[0], s.req[id].values[bad[0]])}“ stimmt nicht.`);
-      log('leitstelle', 'player', 'unclear', [bad], 'question'); radio(centre(questionText('unclear', bad, id))); open({ kind: 'form', id, ask: 'unclear', problems: bad });
+      exchange.returned(id);
       after(T.back, 'comeBack'); // in case there is another one
     },
   };

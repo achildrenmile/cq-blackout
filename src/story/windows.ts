@@ -11,7 +11,7 @@ type Choice = { id: string; label: string };
 export type WindowHost = {
   bus: Bus; exchange: Pick<Exchange, 'heardBy' | 'facts' | 'questionText'>; /** Who stands there when somebody passes the words on. */ passes: string;
   /** Choices of a dialog that are not written in it, and further ones. */
-  picks(): Choice[]; more(id: string): Choice[];
+  picks(id: string): Choice[]; more(id: string): Choice[];
   /** Lines that are not told, or not here. */
   told(d: Talk, lines: string[]): string[];
 };
@@ -20,7 +20,7 @@ export function createWindows({ bus, exchange: { heardBy, facts, questionText },
   function dialogData(id: string): Events['dialog'] {
     const d = script.DIALOGS[id];
     let { lines } = d;
-    let choices: { id: string; label: string }[] = d.pick ? picks() : d.choices ?? [];
+    let choices: { id: string; label: string }[] = d.pick ? picks(id) : d.choices ?? [];
     if (d.hub) {
       const { asked } = s.req[d.hub];
       const last = s.modal?.answer && script.REQUESTS[d.hub].questions.find((q) => q.id === s.modal!.answer);

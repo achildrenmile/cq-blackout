@@ -23,7 +23,7 @@ const PEOPLE: [id: string, role: Role, room: keyof typeof LIGHT, x: number, z: n
   ['warm2', 'crowd', 'warm', 5.8, -0.78, P, SEAT, 'idle', { model: 'woman1' }], ['eat3', 'crowd', 'canteen', -9.0, -0.86, P, SEAT, 'idle', { model: 'woman2' }], ['wait', 'crowd', 'corridor', -5.9, -7.95, 0, SEAT, 'idle', { model: 'man2' }],
 ];
 // Name in a dialog -> who that is
-const SPEAKS = [['Moser', 'moser'], ['Wallner', 'moser'], ['Kern', 'moser'], ['Berger', 'moser'], // 'moser' is whoever waits today
+const SPEAKS: [name: string, id: string][] = [['Moser', 'moser'], ['Wallner', 'moser'], ['Kern', 'moser'], ['Berger', 'moser'], // 'moser' is whoever waits today
   ['Jakob', 'jakob'], ['Mitzi', 'mitzi'], ['Reiter', 'warm1']];
 const COUNT = { low: 7, medium: 11, high: 14 }, MOSER_SEAT = [2.35, -0.76];
 const INSIDE_STATES = ['climb', 'place', 'return', 'send2', 'dispatch'];
@@ -82,6 +82,7 @@ export function createLife(ctx: Context, { site, people, moserAt }: { site: Site
   return {
     moser: () => (moser === 'bench' ? W(MOSER_SEAT[0], -1.5) : moser === 'leaving' ? null : moserAt),
     /** heard(): a voice sounds just now. glad(): Frau Moser knows that help comes. */ setMood(heard: () => boolean, glad: () => boolean) { sounds = heard; relieved = glad; },
+    /** Somebody more who can speak: the name in a dialog, the id in people.ts. */ knows(name: string, id: string) { SPEAKS.push([name, id]); },
     /** Eyes of the person who speaks, null if it is a voice on the radio or somebody behind a wall. */
     speaker(name: string) { const id = SPEAKS.find(([n]) => name.includes(n))?.[1], e = id && people?.eyes(id); if (!e) return null; const indoors = site.local(e.x, e.z).z < 0; return indoors === site.inside > 0.5 || (state === 'arrival' && Math.hypot(e.x - me.x, e.z - me.z) < 40) ? e : null; },
     outside: () => moser === 'yard', /** Role, model and look of whoever waits. */ get figure() { return who; }, /** For the closing scene: she stands in the yard, or somebody else plays on. */ wait() { if (moser !== 'yard') seat('yard'); }, gone() { people?.remove('moser'); room.person('moser', null); walking = null; moser = 'gone'; }, useStation(v: Station) { station = v; },
