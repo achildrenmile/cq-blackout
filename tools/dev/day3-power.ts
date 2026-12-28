@@ -1,0 +1,34 @@
+// node day3-power.ts <folder> <port> [w]x[h] [pc|mobile]: pictures of the town while the power comes back, or what a picture costs. Needs a test build with CQ_DAY3=1; with CQ_DAY=1 any build. Run it from a folder for scraps.
+// Env: CQ_SEASON=winter|summer, CQ_Q=low|medium|high, CQ_DAY=1 the evening without any of it, CQ_SHOTS=hill-all,yard-all only these, CQ_MEASURE=1 numbers instead of pictures.
+import { browser, sleep } from './cdp.ts';
+import type { Quarter } from '../../src/world/day3-quarters.ts';
+import type { House } from '../../src/world/day3-grid.ts';
+import type { LightName } from '../../src/world/day2-light.ts';
+const [dir, port, size = '1280x720', dev = 'pc'] = process.argv.slice(2), [w, h] = size.split('x').map(Number), E = process.env, season = E.CQ_SEASON ?? 'winter', q = E.CQ_Q ?? 'high', day = +(E.CQ_DAY ?? 3);
+// x, z on the map, degrees to turn left from north, degrees up, metres above the ground
+type View = [x: number, z: number, turn: number, up: number, height?: number];
+const HILL: View = [-1427, -583, 178, -7, 3], EAST: View = [-1427, -583, 232, -5, 3], WEST: View = [-1427, -583, 128, -4, 12], YARD: View = [-1353, -36, 170, 1], STREET: View = [-1392, 20, 285, 2], SCHOOL: View = [-1799, -236, 190, 0], CROSS: View = [-1372, 38, 335, 3], HALL: View = [-1336, -61, 200, 2];
+type Quarters = Partial<Record<Quarter, 'on' | 'off'>>;
+const ALL: Quarters = { spital: 'on', linden: 'on', sonnwend: 'on', west: 'on', mitte: 'on' };
+/** wait: seconds after `then` was asked. */
+type Shot = { at: View; light?: LightName; on?: Quarters; house?: House; then?: [Quarter, 'on' | 'tooMuch', number]; wait?: number };
+const SHOTS: Record<string, Shot> = {
+  'hill-dark': { at: HILL }, 'hill-spital': { at: EAST, on: { spital: 'on' } }, 'hill-all': { at: HILL, on: ALL }, 'hill-east': { at: EAST, on: ALL }, 'hill-west': { at: WEST, on: ALL }, 'hill-dusk': { at: HILL, light: 'dusk', on: ALL },
+  'yard-dark': { at: YARD }, 'yard-all': { at: YARD, on: ALL }, 'yard-mains': { at: YARD, on: ALL, house: 'mains' }, 'street-dark': { at: STREET }, 'street-all': { at: STREET, on: ALL }, 'street-half': { at: STREET, on: { sonnwend: 'on' } },
+  'west-coming': { at: SCHOOL, then: ['west', 'on', 8], wait: 3.5 }, 'west-on': { at: SCHOOL, on: { west: 'on' } }, 'west-brown': { at: SCHOOL, on: { west: 'on' }, then: ['west', 'tooMuch', 4], wait: 2.5 }, 'west-noon': { at: SCHOOL, light: 'noon', on: { west: 'on' } }, 'west-afternoon': { at: SCHOOL, light: 'afternoon', on: { west: 'on' } },
+  'cross-noon': { at: CROSS, light: 'noon', on: ALL }, 'cross-noon-dark': { at: CROSS, light: 'noon' }, 'cross-night': { at: CROSS, on: ALL }, 'hall-generator': { at: HALL }, 'hall-none': { at: HALL, house: 'none' }, 'hall-mains': { at: HALL, on: ALL, house: 'mains' },
+};
+const b = await browser({ w, h, mobile: dev === 'mobile' }), t0 = Date.now(); await b.cmd('Page.navigate', { url: `http://127.0.0.1:${port}/?day=${day}&season=${season}&weather=clear&q=${q}&test` });
+for (let i = 0; !(await b.ev<boolean>('!!window.__cq?.ready').catch(() => false)); i++) { if (i > 600) { console.log('FAIL', b.errs); b.close(); process.exit(1); } await sleep(100); }
+const load = Date.now() - t0, out: Record<string, unknown>[] = [], wish = E.CQ_SHOTS?.split(','), names = Object.keys(SHOTS).filter((n) => (wish ? wish.includes(n) : true) && (day === 3 || n.endsWith('-dark')));
+await b.ev(`(()=>{const c=__cq;c.bus.emit('ui:restart');const s=document.createElement('style');s.textContent='.cq-ui,body>pre{display:none!important}';document.head.append(s);const f=c.player.update;c.eye=null;c.player.update=(dt)=>{if(!c.eye){f(dt);return}c.camera??=null}})()`); await sleep(3500);
+for (const n of names) {
+  const { at: [x, z, turn, up, height = 1.7], light = 'night', on = {}, house = 'generator', then, wait = 0 } = SHOTS[n];
+  await b.ev(`(()=>{const c=__cq;c.eye=null;c.bus.emit('dialog:close');${day === 3 ? `c.sky.ask('${light}',0);c.power.restore({quarters:${JSON.stringify(on)},house:'${house}'});` : ''}c.player.place(${x},${z},${turn * Math.PI / 180});c.bus.emit('input:look',{dx:0,dy:-(${up * Math.PI / 180}-c.player.pitch)/0.0024});c.player.update(0.001);c.player.pos.y+=${height}-1.7;c.eye=1})()`);
+  await sleep(2600); if (then) { await b.ev(`__cq.power.set('${then[0]}','${then[1]}',${then[2]})`); await sleep(wait * 1000); }
+  if (!E.CQ_MEASURE) { await b.shot(`${dir}/${season}-${q}-${n}.jpg`); console.log(n, JSON.stringify(await b.ev('({...__cq.stats,...__cq.power?.count,glow:__cq.power?.glow})'))); continue; }
+  // One picture, processor and card: the loop of the game is taken over for a moment, and reading one pixel back waits for the card.
+  out.push({ n, ...(await b.ev<object>(`new Promise((done)=>{const c=__cq,gl=c.renderer.getContext(),px=new Uint8Array(4),at=[],cpu=[],raf=window.requestAnimationFrame;let last=0;window.requestAnimationFrame=(f)=>raf((t)=>{const a=performance.now();f(t);cpu.push(performance.now()-a);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);at.push(performance.now()-a);if(at.length>=300&&!last){last=1;window.requestAnimationFrame=raf;for(const l of [at,cpu])l.sort((x,y)=>x-y);done({ms:+at[150].toFixed(2),ms90:+at[270].toFixed(2),cpu:+cpu[150].toFixed(2),calls:c.stats.calls,tris:c.stats.tris})}})})`)) });
+}
+if (E.CQ_MEASURE) { console.log(JSON.stringify({ day, season, q, size, load, bytes: b.bytes() })); console.table(out); }
+if (b.errs.length) console.log([...new Set(b.errs)].slice(0, 6)); b.close(); process.exit(0);

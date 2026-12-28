@@ -8,6 +8,7 @@ import type { BodyHead, Clip, ClipsHead } from './pack.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loadBody, loadClips, preloadPeople } from './early.ts';
 import { climate } from '../core/climate.ts';
+import { DAY3 } from '../core/flags.ts';
 import { ROOM_FACES, dressShader, headgear, coat, lookUniforms, softLight, variant, type Look, type Rgb } from './looks.ts';
 import { den } from './den.ts';
 
@@ -93,7 +94,7 @@ export function createPeople(ctx: Context, terrain: { heightAt: HeightAt }) {
     if (mat.isMeshStandardMaterial) { mat.roughness = 0.86; mat.metalness = 0; }
     // Clothes sit in the lower half of the atlas, faces and hair in the upper half; only clothes are tinted.
     const u = lookUniforms(look, { tint, room, head: m.head, joint: m.head.bindP.slice(anims.index.Head * 3, anims.index.Head * 3 + 3), shoulder: m.head.bindP[anims.index.L_UpperArm * 3], retroCloth: RETRO.has(m.name), lamps: ctx.lamps });
-    mat.onBeforeCompile = (s) => dressShader(s, u); mat.customProgramCacheKey = () => 'cq-person'; mat.userData.show = u.uShow; mat.userData.mood = u.uMood;
+    mat.onBeforeCompile = (s) => dressShader(s, u); mat.customProgramCacheKey = () => 'cq-person'; mat.userData.show = u.uShow; mat.userData.mood = u.uMood; if (DAY3) mat.userData.room = u.uRoom;
     return mat;
   }
   const gearMat = new (q().name === 'low' ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial)({ vertexColors: true, side: THREE.DoubleSide, ...(q().name === 'low' ? {} : { roughness: 0.9 }) }); gearMat.onBeforeCompile = softLight; gearMat.customProgramCacheKey = () => 'cq-gear';

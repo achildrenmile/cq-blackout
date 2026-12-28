@@ -1,0 +1,27 @@
+// The power of day three without a picture: how it comes, fails and is saved, and that the shaders it changes still say what it looks for.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createGrid } from '../src/world/day3-grid.ts';
+import { PIECES } from '../src/world/day3-shader.ts';
+
+const run = (g: ReturnType<typeof createGrid>, seconds: number, see?: () => void) => { for (let t = 0; t < seconds - 1e-9; t += .05) { g.update(.05); see?.(); } };
+test('a quarter comes on house by house, and nobody else does', () => {
+  const g = createGrid(); g.set('linden', 'on', 6); assert.equal(g.lit('linden'), 0); let last = 0; const half: number[] = []; run(g, 6.1, () => { const l = g.lit('linden'); assert.ok(l >= last); last = l; half.push(l); });
+  assert.ok(half[60] > .4 && half[60] < .6); assert.equal(g.lit('linden'), 1); assert.ok(g.steady('linden')); assert.equal(g.look('linden').band, 0); for (const q of ['spital', 'sonnwend', 'west', 'mitte'] as const) assert.equal(g.lit(q), 0); assert.equal(g.look('upper').front, 0);
+});
+test('asking in every frame changes nothing', () => { const a = createGrid(), b = createGrid(); a.set('west', 'on', 5); for (let i = 0; i < 40; i++) { b.set('west', 'on', 5); b.update(.05); a.update(.05); } assert.deepEqual(a.look('west'), b.look('west')); });
+test('too much: on, brown and shaking, then dark, and it can be tried again', () => {
+  const g = createGrid(); for (let i = 0; i < 2; i++) { let most = 0, least = 1, shake = 0; g.set('sonnwend', 'tooMuch', 5); assert.equal(g.now('sonnwend'), 'tooMuch'); run(g, 5.1, () => { const l = g.look('sonnwend'); most = Math.max(most, l.front); least = Math.min(least, l.level); shake = Math.max(shake, l.shake); }); assert.equal(most, 1); assert.ok(least < .4 && shake > .9); assert.equal(g.now('sonnwend'), 'off'); assert.equal(g.lit('sonnwend'), 0); }
+  g.set('sonnwend', 'on', 0); assert.equal(g.lit('sonnwend'), 1);
+});
+test('too much in a quarter that has power starts from there', () => { const g = createGrid(); g.set('west', 'on', 0); g.set('west', 'tooMuch', 4); assert.equal(g.look('west').front, 1); run(g, 4.1); assert.equal(g.lit('west'), 0); });
+test('a save holds what is on, and a restore shows it at once', () => {
+  const g = createGrid(); g.set('spital', 'on', 0); g.set('linden', 'on', 8); g.set('west', 'tooMuch', 4); run(g, 1); g.house = 'mains'; const s = g.snapshot(); assert.deepEqual(JSON.parse(JSON.stringify(s)), { quarters: { spital: 'on', linden: 'on', sonnwend: 'off', west: 'off', mitte: 'off' }, house: 'mains' });
+  const h = createGrid(); h.set('mitte', 'on', 0); h.restore(s); assert.equal(h.lit('linden'), 1); assert.equal(h.lit('west'), 0); assert.equal(h.lit('mitte'), 0); assert.equal(h.house, 'mains'); assert.ok(h.steady('linden')); assert.deepEqual(h.snapshot(), s);
+  for (const bad of [null, undefined, {}, JSON.parse('{"quarters":{"linden":"x"},"house":"y"}')]) { h.restore(bad); assert.equal(h.lit('linden'), 0); assert.equal(h.house, 'generator'); }
+});
+test('the shaders of the town and the rooms still have the lines that are exchanged', () => {
+  const src = (f: string) => readFileSync(new URL('../src/world/' + f, import.meta.url), 'utf8'), city = src('city.ts'), marks = src('landmarks.ts');
+  for (const k of ['wall', 'glow', 'road'] as const) assert.equal(city.split(PIECES[k]).length, 2, k); assert.ok(marks.includes(PIECES.tower)); assert.ok(['interior.ts', 'interior-surfaces.ts', 'interior-geo.ts'].some((f) => { try { return src(f).includes(PIECES.room); } catch { return false; } }), 'room');
+});
