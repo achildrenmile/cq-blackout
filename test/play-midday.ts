@@ -30,7 +30,7 @@ export function createMiddayGame(way: Noon = {}, on: Bus = createBus()) {
 export const HEARD: Record<string, number> = { fish: 0.49, underpass: 0.51, white: 0.61, golf: 0.29, 'white-again': 0.61, corner: 1, yard: 1 };
 function heardLike() { let at = 'fish'; return { to(stop: string) { at = stop; }, strength: () => HEARD[at] }; }
 /** What the morning has left behind: what is remembered, and the clock with the batteries. */
-export const morningOf = (way: Noon): [Day2Memory, Handed] => way.from ?? [{ ...freshMemory(), first: way.first ?? 'node', niko: way.niko ?? 'kind', operator: way.operator ?? 'free' }, { clock: climate.start + (way.elapsed ?? 900) / 10, mode: 'pmr', used: [], battery: 80, cells: {} }];
+export const morningOf = (way: Noon): [Day2Memory, Handed] => way.from ?? [{ ...freshMemory(), first: way.first ?? 'node', niko: way.niko ?? 'kind', operator: way.operator ?? 'free' }, { clock: climate.start + (way.elapsed ?? 900) / 10, used: [], cells: { pmr: 80 } }];
 /** To the end. -> what the player has chosen, as `dialog:answer` */
 export function playMidday(g: MiddayGame, way: Noon = {}, save?: SavedMidday) {
   const done: string[] = [], tells = [...(way.tell ?? ['a'])]; if (save) { if (!g.story.restore(save)) throw new Error('save refused'); } else if (!way.running) g.story.start(...morningOf(way));

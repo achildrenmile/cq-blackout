@@ -16,25 +16,27 @@ type Any = Pick<Section, 'start' | 'restore'> & { snapshot(): object; readonly r
 const bare = (s: unknown): Section => { const { start, restore, snapshot, rows } = s as Any, story = s as Any; return { start, restore, save: snapshot, leave() {}, rows, get result() { return story.result; }, get log() { return story.log; } }; };
 export type Whole = ReturnType<typeof createDay>;
 export function createDay(day: Day) {
-  const bus = createBus(), titles: Part[] = [], logs: string[] = [], clocks: string[] = []; let kept: SavedDay | null = null, page: string[] = [], ends = 0;
+  const bus = createBus(), titles: Part[] = [], logs: string[] = [], clocks: string[] = []; let dark: (() => void) | null = null, kept: SavedDay | null = null, page: string[] = [], ends = 0;
   bus.on('sheet', (v: SheetView | null) => { if (v?.kind === 'page') page = v.lines; }); bus.on('evening:end', () => { ends++; }); bus.on('log:reset', () => { logs.length = 0; }); bus.on('log:add', (l) => { logs.push(`${l.time} ${l.from} ${l.to} ${l.text}`); }); bus.on('clock', ({ text }) => { clocks.push(text); });
   let games: { morning: morning.Game; midday: midday.MiddayGame; afternoon: afternoon.Game; evening: evening.Game } = null!;
   const whole = createWhole({
-    bus, title: (part, change) => { titles.push(part); change(); }, keep: () => { kept = JSON.parse(JSON.stringify(whole.save())); },
+    bus, title: (part, change) => { titles.push(part); dark = change; }, keep: () => { kept = JSON.parse(JSON.stringify(whole.save())); },
     make(of) {
       games = { morning: morning.createGame(day.morning, of('morning')), midday: midday.createMiddayGame(day.midday, of('midday')), afternoon: afternoon.createGame(day.afternoon, of('afternoon')), evening: evening.createGame(day.evening, of('evening')) };
       climate.start = MORNING[climate.season]!; // as main.ts does, for the whole day
       return { morning: bare(games.morning.story), midday: bare(games.midday.story), afternoon: bare(games.afternoon.story), evening: bare(games.evening.story) };
     },
   });
-  return { bus, whole, games, titles, logs, clocks, get kept() { return kept; }, get page() { return page; }, get ends() { return ends; }, dialog: () => games[whole.part].dialog };
+  /** As ui.fade: what happens in the dark comes a moment later, and the game goes on asking meanwhile. */
+  function pass() { d.whole.update(); d.whole.update(); const change = dark; dark = null; change?.(); d.whole.update(); }
+  const d = { bus, whole, pass, games, titles, logs, clocks, get kept() { return kept; }, get page() { return page; }, get ends() { return ends; }, dialog: () => games[whole.part].dialog }; return d;
 }
 export const saveOf = (d: Whole): SavedDay => JSON.parse(JSON.stringify(d.whole.save()));
 /** From the beginning, or from where a save has put it, to the end. each: after every step. */
 export function playDay(d: Whole, day: Day, { save, each }: { save?: SavedDay; each?(d: Whole): void } = {}) {
   if (save) { if (!d.whole.restore(save)) throw new Error('save refused'); } else d.whole.start(); const step = () => each?.(d);
   for (const part of PARTS) {
-    d.whole.update(); if (d.whole.part !== part) continue; const g = d.games;
+    d.pass(); if (d.whole.part !== part) continue; const g = d.games;
     if (part === 'morning') morning.play(g.morning, { ...day.morning, running: true, each: step }); if (part === 'midday') midday.playMidday(g.midday, { ...day.midday, running: true, each: step });
     if (part === 'afternoon') afternoon.play(g.afternoon, { ...day.afternoon, running: true, each: step }); if (part === 'evening') evening.play(g.evening, { ...day.evening, running: true, each: step }); step();
   }

@@ -28,8 +28,10 @@ export const leaked = (m: Pick<Day2Memory, 'kofler'>) => m.kofler !== 'trusts';
 export const memoryFrom = (params: URLSearchParams, operator?: string | null) => memoryOf({ ...Object.fromEntries(['first', 'niko', 'rumour', 'light', 'kofler', 'nodes'].map((k) => [k, params.get(k)])), operator: params.get('operator') ?? operator, leak2: params.has('leak2'), petekSeen: params.has('petek') });
 
 const SECONDS = 10; // real seconds for a minute of the game
-/** What goes on through the whole day besides the memory: the clock in minutes, the batteries, and the device in the hand. */
-export type Handed = { clock: number; mode: ModeId; used: ModeId[] } & Pick<Shared, 'battery' | 'cells'>;
-export const handOver = (s: Shared, shift = 0): Handed => ({ clock: climate.start + s.elapsed / SECONDS + shift, mode: s.mode, used: [...s.used], battery: s.battery, cells: { ...s.cells } });
+/** What goes on through the whole day besides the memory: the clock in minutes, the batteries, and what has been used. */
+export type Handed = { clock: number; used: ModeId[] } & Pick<Shared, 'cells'>;
+export const handOver = (s: Shared, shift = 0): Handed => ({ clock: climate.start + s.elapsed / SECONDS + shift, used: [...s.used], cells: { ...s.cells } });
 /** The state a section begins with. begins: the clock at the earliest; it never goes back. */
-export const takeOver = (from: Handed | null | undefined, begins: number): Pick<Shared, 'elapsed' | 'battery' | 'cells' | 'used'> => ({ elapsed: (Math.max(begins, from?.clock ?? 0) - climate.start) * SECONDS, battery: from?.battery ?? 100, cells: { ...from?.cells }, used: [...from?.used ?? []] });
+export const takeOver = (from: Handed | null | undefined, begins: number): Pick<Shared, 'elapsed' | 'battery' | 'cells' | 'used'> => ({ elapsed: (Math.max(begins, from?.clock ?? 0) - climate.start) * SECONDS, battery: from?.cells.pmr ?? 100 /* every section begins with PMR in the hand */, cells: { ...from?.cells }, used: [...from?.used ?? []] });
+/** The clock counts from the morning of the season. A save says which one that was, so that another season leaves the clock alone. */
+export function sameClock(s: Pick<Shared, 'elapsed'>, begun: unknown) { if (typeof begun === 'number') s.elapsed += (begun - climate.start) * SECONDS; }

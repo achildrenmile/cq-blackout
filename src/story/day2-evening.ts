@@ -4,7 +4,7 @@ import { climate } from '../core/climate.ts';
 import { HANDHELD } from '../radio/operators.ts';
 import { NAMES } from './day1-content.ts';
 import { DIALOGS, EVENING, GOALS, LATER, LIST, PAGE, RADIO, REQUESTS, SAY, SEEN, SEEWALDEN, STEP, TOLD, WHO } from './day2-evening-content.ts';
-import { freshMemory, handOver, memoryOf, takeOver, type Day2Memory, type Handed } from './day2-memory.ts';
+import { freshMemory, handOver, memoryOf, sameClock, takeOver, type Day2Memory, type Handed } from './day2-memory.ts';
 import type { Result } from './day2-whole.ts';
 import { COLUMNS, freshSheet, HOUSES, isColumn, isHouse, PEOPLE, sheetOf, sums, told as written, wrongAt, type Column, type House, type Sheet } from './day2-list.ts';
 import { createExchange, type LogEntry, type RadioAction, type Shared } from './exchange.ts';
@@ -28,7 +28,8 @@ export type EveningSave = Omit<Shared, 'timers'> & {
   sheet: Sheet; /** How often the list was handed in wrong for this message. */ misses: number; call: Callee | null;
   /** What was tried when one was missing. */ tried: Missing[]; ploner: 'petek' | 'cake' | null; /** When Paul's node was heard last. */ silent: string | null;
 };
-export type SavedEvening = Partial<EveningSave>;
+/** begun: where the clock of the day has started. */
+export type SavedEvening = Partial<EveningSave> & { begun?: number };
 export type Evening = ReturnType<typeof createEvening>;
 
 export const EVENING_STATES: EveningState[] = ['storm', 'order', 'list', 'door', 'count', 'quiet', 'late', 'finish'];
@@ -210,13 +211,13 @@ export function createEvening(api: EveningApi) {
   const looks = () => bus.emit('aside:say', { lines: [{ text: SEEN.cut[season()], quiet: true, keep: true }] });
   /** memory, handed: what the sections before have left behind; nothing at all is fine too. */
   function start(memory?: Partial<Day2Memory> | null, handed?: Handed | null) { s = fresh(memoryOf(memory)); Object.assign(s, takeOver(handed, EVENING[season()][s.operator === 'ham' ? 'ham' : 'free'])); s.started = true; begin(); bus.emit('log:reset', {}); enter('storm'); radio(lastWords()); looks(); after(T.look, 'desk'); table(true); }
-  const snapshot = (): SavedEvening => { const c: SavedEvening = clone(s); delete c.text; return c; };
+  const snapshot = (): SavedEvening => { const c: SavedEvening = { ...clone(s), begun: climate.start }; delete c.text; return c; };
   /** false: this is no save of this section, or it cannot be read; then it begins again. */
   function restore(data?: SavedEvening | null) {
     if (data?.v !== 1 || data.day !== 2 || data.part !== 'evening' || !EVENING_STATES.includes(data.state!) || !data.tx || !data.memory || !data.req) return false;
     const id = CASES.find((k) => data.req![k]); if (!id) return false;
     const known = (m: EveningSave['modal']) => !!m && m.kind === 'dialog' && Object.hasOwn(DIALOGS, m.id), d = clone(data);
-    s = { ...fresh(), ...d, memory: memoryOf(d.memory), sheet: sheetOf(d.sheet), cases: [id], started: true } as EveningSave; s.operator = s.memory.operator; s.call = s.call === 'seewalden' || s.call === 'rudi' ? s.call : null; s.tried = MISSING.filter((m) => s.tried.includes(m));
+    s = { ...fresh(), ...d, memory: memoryOf(d.memory), sheet: sheetOf(d.sheet), cases: [id], started: true } as EveningSave; sameClock(s, data.begun); delete (s as SavedEvening).begun; s.operator = s.memory.operator; s.call = s.call === 'seewalden' || s.call === 'rudi' ? s.call : null; s.tried = MISSING.filter((m) => s.tried.includes(m));
     if (s.req[id].status !== 'done' && id !== freshId()) { const now = fresh(s.memory), was = s.req[id]; s.cases = now.cases; s.req = { [now.cases[0]]: { ...now.req[now.cases[0]], status: was.status } }; if (s.tx.id) { s.tx = now.tx; s.timers = s.timers.filter((t) => t.action === 'desk'); } } // begun in winter, continued in summer
     s.waits = s.waits && Object.hasOwn(DIALOGS, s.waits) ? s.waits : null; s.queue = s.queue.filter(known); if (!known(s.modal)) s.modal = s.queue.shift() ?? null; s.timers = s.timers.filter((t) => Object.hasOwn(actions, t.action));
     begin(); if (!exchange.modes().includes(s.mode)) s.mode = 'pmr'; bus.emit('log:reset', {}); for (const e of s.log) { const w = exchange.written(e); if (w) bus.emit('log:add', w); }

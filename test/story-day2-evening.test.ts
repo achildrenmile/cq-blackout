@@ -119,7 +119,7 @@ test('while the warning waits, the key on another device says which one to take'
 });
 test('the radio diary does not count anybody in a warning', () => { const logs: string[] = [], g = createGame(); g.bus.on('log:add', (l) => logs.push(l.text)); play(g, { memory: { operator: 'ham' } }); const l = logs.find((e) => e.includes('Lawine'))!; assert.ok(l); assert.ok(!/Wie viele|Anzahl/.test(l), l); assert.equal(REQUESTS.snow.each, ''); });
 test('the evening begins at its hour, or later after a slow afternoon', () => {
-  const at = (clock: number) => { const g = createGame(); g.story.start({}, { clock, mode: 'pmr', used: [], battery: 50, cells: {} }); return Math.round(g.story.result.handed.clock); }; assert.equal(at(900), EVENING.winter.free); assert.equal(at(1100), 1100);
+  const at = (clock: number) => { const g = createGame(); g.story.start({}, { clock, used: [], cells: {} }); return Math.round(g.story.result.handed.clock); }; assert.equal(at(900), EVENING.winter.free); assert.equal(at(1100), 1100);
 });
 test('the Fox writes before he leaves his box, and the house numbers are allowed', () => {
   const { g } = run({}), said = g.seen.said, at = (t: string) => said.findIndex((l) => l.includes(t)); assert.ok(at('Mein Kasten bleibt') < at(DIALOGS.m9.lines[0]) && at('Mein Kasten bleibt') > 0); assert.ok(at(text('d2e-kofler-0')) < at('Nummer elf'));

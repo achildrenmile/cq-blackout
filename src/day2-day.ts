@@ -22,11 +22,12 @@ export function createToday(p: MiddayParts & AfternoonParts & { keep(): void; se
   /** The weather, as far as the story needs it: in winter the snow gets heavier from section to section. */
   const settle = (part: Part) => p.settle(climate.snow ? { morning: 'cloudy', midday: 'cloudy', afternoon: 'wet', evening: 'heavy' }[part] : 'cloudy');
   const whole = createWhole({
-    bus: p.bus, keep: p.keep, title: (part, change) => p.fade(TITLES[part as 'midday'], () => { p.asides.clear(); change(); }),
+    bus: p.bus, keep: p.keep, title: (part, change) => p.fade(TITLES[part as 'midday'], () => { p.asides.clear(); change(); settle(whole.part); }),
     make(of) {
-      const morning = createMorning({ ...p, bus: of('morning') }), noon = createMiddayStage({ ...p, bus: of('midday') }), afternoon = createAfternoonStage({ ...p, bus: of('afternoon') }), evening = createEveningStage({ ...p, bus: of('evening') });
-      /** Yesterday's guest stands in the yard as in the morning. */
-      const midday = { ...noon, get result() { return noon.result; }, get log() { return noon.log; }, start(memory: Day2Memory, handed: Handed | null) { morning.yard(); noon.start(memory, handed); }, restore(save: Parameters<typeof noon.restore>[0]) { morning.yard(); return noon.restore(save); } };
+      const morning = createMorning({ ...p, bus: of('morning') }), midday = createMiddayStage({ ...p, bus: of('midday') }), afternoon = createAfternoonStage({ ...p, bus: of('afternoon') }), evening = createEveningStage({ ...p, bus: of('evening') });
+      for (const later of [midday, afternoon, evening]) { // yesterday's guest stands in the yard all day
+        const { start, restore } = later; later.start = (memory: Day2Memory, handed: Handed | null) => { morning.yard(); start(memory, handed); }; later.restore = (save: never) => { morning.yard(); return restore(save); };
+      }
       return { morning, midday, afternoon, evening } satisfies Record<Part, Section>;
     },
   });
@@ -38,7 +39,7 @@ export function createToday(p: MiddayParts & AfternoonParts & { keep(): void; se
     start(from: Part = 'morning', known?: Day2Memory) { if (from === 'midday') p.player.place(PLACES.kogel.x + 3, PLACES.kogel.z + 3, 0); settle(from); whole.start(from, known); },
     restore(save: SavedDay | null | undefined) { const ok = whole.restore(save); settle(whole.part); return ok; },
     focus: (own: Offer, seen: (q: Point) => number): Offer => (whole.turning ? null : now().focus(own, seen)),
-    update(dt: number) { const was = whole.part; if (whole.update()) { if (was !== whole.part) settle(whole.part); now().update(dt); } },
+    update(dt: number) { if (whole.update()) now().update(dt); },
     save: () => whole.save(),
   };
 }

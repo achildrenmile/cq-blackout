@@ -91,8 +91,8 @@ test('the boy lives in the last house but one: a node reaches it, or the box of 
   }
 });
 test('the clock never goes back: a slow midday moves the afternoon', () => {
-  const at = (clock?: number) => { const g = createGame({}); g.story.start({}, clock === undefined ? null : { clock, mode: 'pmr', used: ['cb'], battery: 61, cells: { pmr: 61 } }); return g.story.result.handed; };
-  assert.equal(at().clock, AFTERNOON.winter); assert.equal(at(700).clock, AFTERNOON.winter); assert.equal(Math.round(at(1000).clock), 1000); assert.deepEqual([at(700).battery, at(700).used], [61, ['cb']]);
+  const at = (clock?: number) => { const g = createGame({}); g.story.start({}, clock === undefined ? null : { clock, used: ['cb'], cells: { pmr: 61 } }); return g.story.result.handed; };
+  assert.equal(at().clock, AFTERNOON.winter); assert.equal(at(700).clock, AFTERNOON.winter); assert.equal(Math.round(at(1000).clock), 1000); assert.deepEqual([at(700).cells.pmr, at(700).used], [61, ['cb']]);
 });
 test('a name, an age and an address never go out by voice', () => { const g = createGame({ memory: { operator: 'ham' } }); let sent = 0; g.bus.on('radio:contact', ({ mode }) => { sent++; assert.equal(mode, 'mesh'); }); play(g, { memory: { operator: 'ham' } }); assert.equal(sent, 1); });
 test('the map shows nothing before the nodes stand, then the houses, and at last the house of the boy', () => {

@@ -12,7 +12,13 @@ export async function sit(part: Part, known: Record<string, string | undefined>,
   seat.hear = hear; const g = (seat.g ??= await human({ w, h, mobile, tag, url: `http://127.0.0.1:${port}/${en ? 'en.html' : ''}?${query}`, q: E.CQ_Q ?? (mobile ? 'low' : 'medium') })); if (first) await g.open(); if (hear) await g.ev(hear); return { g, first };
 }
 /** The next section is played, or the picture is dark before it. */
-export async function gone(part: Part) { const now = await seat.g!.ev<Part>('__cq.today?.part').catch(() => part); if (now === part) return false; if (!E.CQ_FAST) await seat.g!.shot(`title-${now}`); return true; }
+export async function gone(part: Part) {
+  if (E.CQ_JOINTS) { // closes the page as soon as the next section is saved and before it is played, and goes on
+    const joint = await seat.g!.ev<boolean>(`(()=>{const at=sessionStorage.getItem('joint');if(at){sessionStorage.removeItem('joint');return true}window.__joint??=setInterval(()=>{const s=window.__cq?.today?.save();if(s&&s.story===null&&sessionStorage.getItem('jointDone')!==s.part){sessionStorage.setItem('jointDone',s.part);sessionStorage.setItem('joint',s.part);location.reload()}},20);return false})()`).catch(() => false);
+    if (joint) { const g = seat.g!; await g.ready(); if (!(await g.hit(seat.T('Fortsetzen', 'Continue')))) seat.problems.add(`no "continue" after ${part}`); await sleep(4000); if (seat.hear) await g.ev(seat.hear); const now = await g.ev<Part>('__cq.today?.part'); g.log('JOINT', part, '->', now); if (now === part) seat.problems.add(`still ${part} after a reload at its end`); return now !== part; }
+  }
+  const now = await seat.g!.ev<Part>('__cq.today?.part').catch(() => part); if (now === part) return false; if (!E.CQ_FAST) await seat.g!.shot(`title-${now}`); return true;
+}
 /** Closes the page and goes on as a person does, without anything in the address that names the section. */
 export async function reload(problems: Set<string>, key: string) { const g = seat.g!; await g.b.cmd('Page.reload'); await g.ready(); if (!(await g.hit(seat.T('Fortsetzen', 'Continue')))) problems.add(`no "continue" in ${key}`); await sleep(1100); if (seat.hear) await g.ev(seat.hear); }
 /** The report of a section; alone it is the end. */

@@ -4,7 +4,7 @@ import { climate } from '../core/climate.ts';
 import { HANDHELD } from '../radio/operators.ts';
 import { NAMES } from './day1-content.ts';
 import { AFTERNOON, AIR, CHART, COVER, CUTS, DIALOGS, GOALS, JOBS, MOVE, NEAR_JAKOB, NIKOS, NODE_LINK, OWN, PLACES, REPEAT, REQUESTS, SAY, STREETS, TASK, THUMP, VERA, WAIT, WORD } from './day2-afternoon-content.ts';
-import { freshMemory, handOver, leaked, memoryOf, takeOver, type Day2Memory, type Handed } from './day2-memory.ts';
+import { freshMemory, handOver, leaked, memoryOf, sameClock, takeOver, type Day2Memory, type Handed } from './day2-memory.ts';
 import type { Result } from './day2-whole.ts';
 import { createExchange, type LogEntry, type RadioAction, type Shared } from './exchange.ts';
 import { createWindows } from './windows.ts';
@@ -39,7 +39,8 @@ export type AfternoonSave = Omit<Shared, 'timers'> & {
   /** Who has had the word. */ word: Teller[]; /** The black picture is on, and where it leads. */ going: 'desk' | 'yard' | null;
   told: string[]; due: string[]; hails: number;
 };
-export type SavedAfternoon = Partial<AfternoonSave>;
+/** begun: where the clock of the day has started. */
+export type SavedAfternoon = Partial<AfternoonSave> & { begun?: number };
 export type Afternoon = ReturnType<typeof createAfternoon>;
 
 export const AFTERNOON_STATES: AfternoonState[] = ['crew', 'chart', 'carry', 'mount', 'cover', 'net', 'hat', 'thump', 'dusk'];
@@ -257,12 +258,12 @@ export function createAfternoon(api: AfternoonApi) {
   function start(memory?: Partial<Day2Memory> | null, handed?: Handed | null) {
     s = fresh(memoryOf({ ...memory, nodes: null, leak2: false, petekSeen: false })); Object.assign(s, takeOver(handed, AFTERNOON[winter() ? 'winter' : 'summer']!)); s.started = true; begin(); bus.emit('log:reset', {}); enter('crew'); radio('Bereit.'); say('kofler'); table(true);
   }
-  const snapshot = (): SavedAfternoon => { const c: SavedAfternoon = clone(s); delete c.text; return c; };
+  const snapshot = (): SavedAfternoon => { const c: SavedAfternoon = { ...clone(s), begun: climate.start }; delete c.text; return c; };
   /** false: this is no save of this section, or it cannot be read; then it begins again. */
   function restore(data?: SavedAfternoon | null) {
     if (data?.v !== 1 || data.day !== 2 || data.part !== 'afternoon' || !AFTERNOON_STATES.includes(data.state!) || !data.req?.tablets || !data.tx || !data.memory) return false;
     const known = (m: AfternoonSave['modal']) => !!m && m.kind === 'dialog' && Object.hasOwn(DIALOGS, m.id);
-    const d = clone(data); s = { ...fresh(), ...d, memory: memoryOf(d.memory), started: true } as AfternoonSave; s.operator = s.memory.operator; s.mine = s.mine && isOwn(s.mine) ? s.mine : null; s.niko = s.niko && isNikos(s.niko) ? s.niko : null;
+    const d = clone(data); s = { ...fresh(), ...d, memory: memoryOf(d.memory), started: true } as AfternoonSave; sameClock(s, data.begun); delete (s as SavedAfternoon).begun; s.operator = s.memory.operator; s.mine = s.mine && isOwn(s.mine) ? s.mine : null; s.niko = s.niko && isNikos(s.niko) ? s.niko : null;
     if (!['crew', 'chart'].includes(s.state) && !(s.mine && s.niko)) return false;
     s.queue = s.queue.filter(known); if (!known(s.modal)) s.modal = s.queue.shift() ?? null; s.timers = s.timers.filter((t) => Object.hasOwn(actions, t.action)); s.due = s.state === 'mount' ? s.due.filter((n) => Object.hasOwn(SAY, n)) : [];
     begin(); if (!exchange.modes().includes(s.mode)) s.mode = 'pmr'; bus.emit('log:reset', {}); for (const e of s.log) { const w = exchange.written(e); if (w) bus.emit('log:add', w); }

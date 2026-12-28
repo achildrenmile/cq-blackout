@@ -15,7 +15,7 @@ export function createEveningStage(p: EveningParts) {
   const begin = () => { const d = site.world(...DESK); player.place(d.x, d.z, site.yaw); };
   function scene() {
     people?.remove('gerti'); people?.spawn({ id: 'gerti', role: 'resident', model: 'woman2', look: { face: 1 }, ...site.world(...GERTI_AT), facing: site.yaw, room: [1.0, 0.87, 0.69] });
-    hillWorks(p); sky.dawn = 0;
+    hillWorks(p); p.life.stands('Kofler', 'police1'); sky.dawn = 0;
   }
   return {
     story, linked: true, get result() { return story.result; }, get log() { return story.log; }, rows: story.rows,

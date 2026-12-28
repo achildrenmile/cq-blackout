@@ -43,7 +43,7 @@ for (const [seed, season, played] of [[11, 'winter', false], [4, 'summer', true]
   steps.forEach(({ save, dialog, logs, pos }, i) => {
     const d = createDay(day), why = `${i} ${save.part} ${(save.story as { state?: string } | null)?.state}`; for (const p of PARTS) Object.assign(d.games[p].pos, pos[p]); assert.ok(d.whole.restore(JSON.parse(JSON.stringify(save))), why);
     assert.equal(plain(saveOf(d)), plain(save), why); assert.deepEqual(d.logs, logs, why); if (!d.whole.turning) assert.equal(JSON.stringify(d.dialog()), dialog, why);
-    if (i % 9 && save.story) return; const e = createDay(day); for (const p of PARTS) Object.assign(e.games[p].pos, pos[p]); playDay(e, day, { save }); assert.equal(e.ends, 1, why); for (const k of ['operator', 'first', 'niko', 'kofler', 'nodes', 'petekSeen'] as const) if (PARTS.indexOf(save.part) > 1) assert.equal(e.whole.now.result.memory[k], end[k], why); if (!['toni', 'tomorrow'].includes((save.story as { modal?: { id: string } } | null)?.modal?.id ?? '')) assert.ok(e.page.length > 5, why); // else the page has been read
+    if (i % 9 && save.story) return; const e = createDay(day); for (const p of PARTS) Object.assign(e.games[p].pos, pos[p]); playDay(e, day, { save }); assert.equal(e.ends, 1, why); for (const k of ['operator', 'first', 'niko', 'rumour', 'light', 'kofler', 'nodes', 'leak2', 'petekSeen'] as const) if (PARTS.indexOf(save.part) > 1) assert.equal(e.whole.now.result.memory[k], end[k], why); if (!['toni', 'tomorrow'].includes((save.story as { modal?: { id: string } } | null)?.modal?.id ?? '')) assert.ok(e.page.length > 5, why); // else the page has been read
   });
 });
 test('the next section is saved before the picture goes dark, and is not begun twice', () => {
@@ -61,3 +61,15 @@ test('a test build begins with any section, and goes on from there to the end', 
   for (const from of PARTS) for (const operator of ['free', 'ham'] as const) { const day = chance(operator === 'ham' ? 6 : 7), d = createDay({ ...day }); d.whole.start(from, { ...full(), operator }); assert.equal(d.whole.part, from); const save = saveOf(d), e = createDay(day); playDay(e, day, { save }); assert.equal(e.ends, 1, from); }
 });
 const full = (): Day2Memory => ({ operator: 'free', first: 'node', niko: 'stern', rumour: 'slow', light: 'lost', kofler: 'evasive', nodes: null, leak2: false, petekSeen: false });
+test('a section that cannot be read begins again, the day before it is kept', () => {
+  const day = chance(9), d = createDay(day); playDay(d, day); for (const part of PARTS) { const e = createDay(day); e.whole.start(part, full()); const save = saveOf(e); (save.story as { state: string }).state = 'nowhere'; const h = createDay(day); assert.ok(h.whole.restore(save)); assert.equal(h.whole.part, part); if (part !== 'morning') assert.deepEqual(saveOf(h).memory, full()); assert.notEqual((saveOf(h).story as { state: string }).state, 'nowhere'); }
+});
+test('another season in the middle of the afternoon or the evening leaves the clock alone', () => {
+  for (const part of ['midday', 'afternoon', 'evening'] as const) for (const [from, to] of [['winter', 'summer'], ['summer', 'winter']] as const) {
+    const base = chance(12), day = (season: 'winter' | 'summer'): Day => ({ season, morning: { ...base.morning, season }, midday: { ...base.midday, season }, afternoon: { ...base.afternoon, season }, evening: { ...base.evening, season } });
+    const d = createDay(day(from)); d.whole.start(part, full()); d.games[part].tick(30); const at = d.whole.now.result.handed.clock, save = saveOf(d), e = createDay(day(to)); assert.ok(e.whole.restore(save)); assert.ok(Math.abs(e.whole.now.result.handed.clock - at) < 0.01, `${part}: ${at} became ${e.whole.now.result.handed.clock}`);
+  }
+});
+test('every section begins with PMR in the hand and with the battery of this device', () => {
+  const day = chance(14), d = createDay(day); playDay(d, day, { each: (e) => { if (e.whole.turning) { const { cells } = e.whole.now.result.handed; e.pass(); const s = e.games[e.whole.part].story.snapshot() as { mode: string; battery: number }; assert.ok(Math.abs(s.battery - (cells.pmr ?? 100)) < 0.1 || s.mode !== 'pmr', `${e.whole.part} ${s.battery} ${cells.pmr}`); } } });
+});

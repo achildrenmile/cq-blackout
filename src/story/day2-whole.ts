@@ -38,11 +38,11 @@ export function createWhole<S extends Record<Part, Section>>({ bus, make, title,
   return {
     sections, get part() { return part; }, get now() { return now(); }, /** Between two sections. */ get turning() { return next; },
     /** from: a test build can begin in the middle. */
-    start(from: Part = 'morning', known?: Day2Memory) { clear(); change(from); now().start(memoryOf(known), null); },
+    start(from: Part = 'morning', known?: Day2Memory) { clear(); memory = memoryOf(known); change(from); now().start(memory, null); },
     restore(save: unknown) {
       if (!goesOn(save)) return false; clear(); memory = memoryOf(save.memory); handed = save.handed; past = { ...save.past }; const at = save.story ? save.part : PARTS[PARTS.indexOf(save.part) - 1]; change(at);
       for (const id of PARTS) for (const row of (Array.isArray(past[id]) && sections[id].rows(past[id] as never)) || []) bus.emit('log:add', row);
-      if (save.story) return now().restore(save.story as never); next = true; return true; // it was closed while the picture was dark
+      if (save.story) { if (!now().restore(save.story as never)) now().start(memory, handed); return true; } /* a damaged section begins again, the day before it is kept */ next = true; return true; // it was closed while the picture was dark
     },
     /** true: the section is played. */
     update() { turn(); return !next; },
