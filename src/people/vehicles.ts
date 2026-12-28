@@ -65,7 +65,7 @@ export function createVehicles(ctx: Context, terrain: { heightAt: HeightAt }) {
     v.tilt = new THREE.Group(); v.tilt.add(v.body, v.decals); v.root.add(v.tilt, v.wheels);
     // Light pool on the road, contact shadow and lamp halos.
     v.pool = new THREE.Mesh(poolGeo.clone(), new THREE.MeshBasicMaterial({ map: beam, color: 0xffe2b4, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
-    v.shadow = new THREE.Mesh(poolGeo.clone(), new THREE.MeshBasicMaterial({ map: under, color: 0x000000, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    v.shadow = new THREE.Mesh(poolGeo.clone(), new THREE.MeshBasicMaterial({ map: under, side: DAY2 && ctx.day ? THREE.DoubleSide : THREE.FrontSide, color: 0x000000, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     v.pool.renderOrder = 2; v.shadow.renderOrder = 1; v.pool.frustumCulled = v.shadow.frustumCulled = false; group.add(v.pool, v.shadow);
     v.halo = halos(m, glowMap); v.tilt.add(v.halo);
     list.set(id, v); group.add(v.root); settle(v, 1); lamps(v, 0); return v.root;
@@ -136,6 +136,7 @@ export function createVehicles(ctx: Context, terrain: { heightAt: HeightAt }) {
     v.wheels.instanceMatrix.needsUpdate = true;
     drape(v.pool, v, v.m.noseZ + 7.2, 7.5, 14.5, s, co, 0.05); drape(v.shadow, v, (v.m.noseZ * 2 - v.m.length) / 2, v.m.width * 1.5, v.m.length * 1.16, s, co, 0.03);
   }
+  // This turns the plane upside down, so on day one neither the shadow nor the light on the road is seen. Day two shows the shadow from both sides.
   function drape(mesh: THREE.Mesh, v: Car, lz: number, w: number, l: number, s: number, co: number, lift: number) {
     const a0 = mesh.geometry.attributes.position; const base = poolGeo.attributes.position; if (!mesh.visible) return;
     for (let i = 0; i < a0.count; i++) { const lx = base.getX(i) * w; const z = lz - base.getZ(i) * l; const x = v.x + z * s + lx * co; const zz = v.z + z * co - lx * s; a0.setXYZ(i, x, terrain.heightAt(x, zz) + lift, zz); }
