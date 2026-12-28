@@ -8,13 +8,14 @@ import type { BodyHead, Clip, ClipsHead } from './pack.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loadBody, loadClips, preloadPeople } from './early.ts';
 import { climate } from '../core/climate.ts';
+import { DAY3 } from '../core/flags.ts';
 import { ROOM_FACES, dressShader, headgear, coat, lookUniforms, softLight, variant, type Look, type Rgb } from './looks.ts';
 import { den } from './den.ts';
 
 export type Role = 'resident' | 'helper' | 'dispatcher' | 'firefighter' | 'police' | 'medic' | 'patrol' | 'crowd';
 export type Pose = 'warm' | 'cup' | 'radio' | 'listen' | 'text' | 'fold' | 'greet';
 export type Action = 'idle' | 'walk' | 'talk' | 'carry';
-export type Load = 'box' | 'can' | 'cool' | 'crate';
+export type Load = 'box' | 'can' | 'cool' | 'crate' | THREE.Mesh; // or a thing of one's own, its middle between the hands
 export type Spawn = { id: string; role?: Role; x: number; z: number; facing?: number; room?: Rgb | null; scale?: number; model?: string | null; look?: Look | null; load?: Load };
 type Model = { name: string; head: BodyHead; geometries: THREE.BufferGeometry[]; map: THREE.Texture; inverses: THREE.Matrix4[]; sphere: THREE.Sphere; box: THREE.Box3; headForward: THREE.Vector3; plain: THREE.Material };
 type Anims = Omit<ClipsHead, 'clips'> & { clips: Record<string, Clip>; data: Int16Array; index: Record<string, number> };
@@ -93,7 +94,7 @@ export function createPeople(ctx: Context, terrain: { heightAt: HeightAt }) {
     if (mat.isMeshStandardMaterial) { mat.roughness = 0.86; mat.metalness = 0; }
     // Clothes sit in the lower half of the atlas, faces and hair in the upper half; only clothes are tinted.
     const u = lookUniforms(look, { tint, room, head: m.head, joint: m.head.bindP.slice(anims.index.Head * 3, anims.index.Head * 3 + 3), shoulder: m.head.bindP[anims.index.L_UpperArm * 3], retroCloth: RETRO.has(m.name), lamps: ctx.lamps });
-    mat.onBeforeCompile = (s) => dressShader(s, u); mat.customProgramCacheKey = () => 'cq-person'; mat.userData.show = u.uShow; mat.userData.mood = u.uMood;
+    mat.onBeforeCompile = (s) => dressShader(s, u); mat.customProgramCacheKey = () => 'cq-person'; mat.userData.show = u.uShow; mat.userData.mood = u.uMood; if (DAY3) mat.userData.room = u.uRoom;
     return mat;
   }
   const gearMat = new (q().name === 'low' ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial)({ vertexColors: true, side: THREE.DoubleSide, ...(q().name === 'low' ? {} : { roughness: 0.9 }) }); gearMat.onBeforeCompile = softLight; gearMat.customProgramCacheKey = () => 'cq-gear';
@@ -351,7 +352,7 @@ export function createPeople(ctx: Context, terrain: { heightAt: HeightAt }) {
       const seen = p.root.visible && (dist < 12 || frustum.intersectsSphere(sph));
       const every = !seen ? 10 : dist > 90 ? 6 : dist > 40 ? 3 : q().name === 'low' && dist > 14 ? 2 : 1;
       if ((frame + Math.floor(p.seed * 60)) % every === 0) { animate(p, p.acc, p.stepAcc, dist); p.acc = 0; p.stepAcc = 0; }
-      if (p.carryK > 0.02 && !p.box) { p.box = loads[p.load].clone(); p.root.add(p.box); }
+      if (p.carryK > 0.02 && !p.box) { p.box = typeof p.load === 'string' ? loads[p.load].clone() : p.load; p.root.add(p.box); }
       if (p.box) {
         p.box.visible = p.carryK > 0.3;
         if (p.box.visible) {

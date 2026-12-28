@@ -15,6 +15,8 @@ import type { Offer } from './world/interior-life.ts';
 export type Today = ReturnType<typeof createToday>;
 export type { SavedDay };
 export { goesOn };
+/** The light each later section begins with. */
+const FIRST = { midday: 'morning', afternoon: 'afternoon', evening: 'dusk' } as const;
 /** What main.ts asks of the section that is played. */
 type Play = { state: StoryState; tension: number; pass(minutes: number): void; update(dt: number): void; script: { REQUESTS: Record<string, PlainCase>; DIALOGS: Record<string, Talk> } };
 /** keep(): writes the save now. fade(): the picture goes dark, the change is made, the picture comes back. settle(): the weather of the hour. */
@@ -22,7 +24,7 @@ export function createToday(p: MiddayParts & AfternoonParts & { keep(): void; se
   /** The weather, as far as the story needs it: in winter the snow gets heavier from section to section. */
   const settle = (part: Part) => p.settle(climate.snow ? { morning: 'cloudy', midday: 'cloudy', afternoon: 'wet', evening: 'heavy' }[part] : 'cloudy');
   const whole = createWhole({
-    bus: p.bus, keep: p.keep, title: (part, change) => p.fade(TITLES[part as 'midday'], () => { p.asides.clear(); change(); settle(whole.part); }),
+    bus: p.bus, keep: p.keep, title: (part, change) => p.fade(TITLES[part as 'midday'], () => { p.asides.clear(); p.more?.clean(); settle(part); change(); }),
     make(of) {
       const morning = createMorning({ ...p, bus: of('morning') }), midday = createMiddayStage({ ...p, bus: of('midday') }), afternoon = createAfternoonStage({ ...p, bus: of('afternoon') }), evening = createEveningStage({ ...p, bus: of('evening') });
       for (const later of [midday, afternoon, evening]) { // yesterday's guest stands in the yard all day
@@ -36,8 +38,8 @@ export function createToday(p: MiddayParts & AfternoonParts & { keep(): void; se
     get part() { return whole.part; }, get story(): Play { return now().story as never; }, get linked() { return now().linked; }, /** What is known now; at the end of the day it goes on to day three. */ get result() { return now().result; },
     nameFor: (who?: string | null) => (['morning', 'midday', 'afternoon', 'evening'] as const).map((id) => (whole.sections[id].story.script.DIALOGS as Record<string, Talk>)[who ?? '']?.speaker).find(Boolean) ?? whole.sections.morning.story.nameFor(),
     /** from: only a test build begins in the middle of the day. */
-    start(from: Part = 'morning', known?: Day2Memory) { if (from === 'midday') p.player.place(PLACES.kogel.x + 3, PLACES.kogel.z + 3, 0); settle(from); whole.start(from, known); },
-    restore(save: SavedDay | null | undefined) { const ok = whole.restore(save); settle(whole.part); return ok; },
+    start(from: Part = 'morning', known?: Day2Memory) { if (from === 'midday') p.player.place(PLACES.kogel.x + 3, PLACES.kogel.z + 3, 0); settle(from); p.more?.clean(); whole.start(from, known); },
+    restore(save: SavedDay | null | undefined) { p.more?.clean(); if (!goesOn(save)) return false; settle(save.part); const ok = whole.restore(save); if (whole.turning && save.part !== 'morning') p.sky.ask(FIRST[save.part], 0); /* the page was closed between two sections */ return ok; },
     focus: (own: Offer, seen: (q: Point) => number): Offer => (whole.turning ? null : now().focus(own, seen)),
     update(dt: number) { if (whole.update()) now().update(dt); },
     save: () => whole.save(),

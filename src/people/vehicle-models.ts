@@ -10,7 +10,7 @@ type Mat = [number, number, number];
 type Quad = [number[], number[], number[], number[]];
 type Curve = (z: number) => number;
 /** A body shell: what its cross-sections look like along z. arch: height of the wheel arch; roofW: half width of the roof; paint and cap: what the j-th strip is made of. */
-type Spec = {
+export type Spec = {
   floor: number; crown: number; wheels: number[]; archR: number; wheelY: number; round?: number; tuck?: number; tuck2?: number; z: number[]; width: Curve; top: Curve; belt: Curve; roofW: Curve; arch: Curve; green?: Curve;
   paint: (z: number, j: number, y: number) => Mat; cap: (dir: number, j: number) => Mat;
 };
@@ -19,25 +19,25 @@ type Shell = Spec & { section: (z: number) => number[][]; side: (z: number, y: n
 /** Lettering on both sides, on the front (laid on the shell from lay[0] to lay[1], or flat), and the plate. */
 type Plate = { t: string; plate: true; side?: undefined; front?: undefined; lay?: undefined; h?: undefined };
 type Word = { t: string; plate?: undefined; c: string; h: number } & ({ side: true; z: number; y: number; front?: undefined; lay?: undefined } | ({ side?: undefined; front: true; mirror: boolean } & ({ lay: number[] } | { lay?: undefined; y: number; z: number; slope: number })));
-type Parts = {
+export type Parts = {
   body: Builder; shell: Shell; box?: Shell; wheels: { z: number[]; x: number; y: number; r: number; w: number; steel: number; dual?: number };
   length: number; width: number; headY: number; noseZ: number; blue: number[][]; decals?: (Plate | Word)[];
 };
 export type VehicleModel = Omit<Parts, 'body'> & { body: THREE.BufferGeometry; wheelGeo: THREE.BufferGeometry; decalGeo: THREE.BufferGeometry; decalMap: THREE.Texture };
 
-const C = {
+export const C = {
   glass: 0x0b1014, black: 0x101113, plastic: 0x1b1d20, rubber: 0x0c0c0d, chrome: 0x9a9fa4, grey: 0x5d6368, under: 0x08090a, lensW: 0xc9d2d8, lensR: 0x5e0b0c, lensB: 0x12309c, lensA: 0x9a4a08,
 };
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 // Piecewise curve through [z, value] pairs, eased where the third entry is set.
-const curve = (pts: number[][]): Curve => (z) => {
+export const curve = (pts: number[][]): Curve => (z) => {
   if (z <= pts[0][0]) return pts[0][1];
   for (let i = 1; i < pts.length; i++) if (z <= pts[i][0]) { let t = (z - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]); if (pts[i][2]) t = t * t * (3 - 2 * t); return lerp(pts[i - 1][1], pts[i][1], t); }
   return pts.at(-1)![1];
 };
 
-class Builder {
+export class Builder {
   declare p: number[]; declare c: number[]; declare g: number[];
   constructor() { this.p = []; this.c = []; this.g = []; }
   tri(a: number[], b: number[], c: number[], color: THREE.ColorRepresentation, glow = 0, gloss = 0.4) {
@@ -61,7 +61,7 @@ class Builder {
 }
 
 // Body shell: cross-sections along z, mirrored in x.
-function shell(b: Builder, s: Spec): asserts s is Shell {
+export function shell(b: Builder, s: Spec): asserts s is Shell {
   const half = (z: number) => s.width(z);
   const section = (z: number) => {
     const w = half(z); const top = s.top(z); const belt = Math.min(s.belt(z), top - 0.03); const roofW = s.roofW(z); const arch = s.arch(z); const h = top - belt; const green = s.green ? s.green(z) : clamp(h / 0.35, 0, 1);
@@ -101,12 +101,12 @@ function shell(b: Builder, s: Spec): asserts s is Shell {
   for (const wz of s.wheels) { const g = new THREE.CylinderGeometry(s.archR, s.archR, w * 1.98, 12, 1, true, -Math.PI / 2, Math.PI); g.rotateZ(Math.PI / 2); for (const t of [g, flip(g)]) b.add(t, new THREE.Matrix4().makeRotationX(-Math.PI / 2).setPosition(0, s.wheelY, wz), C.under, 0, 0); }
 }
 function flip(g: THREE.CylinderGeometry) { const n = g.toNonIndexed(); const a = n.attributes.position.array; for (let i = 0; i < a.length; i += 9) for (let k = 0; k < 3; k++) { const t = a[i + 3 + k]; a[i + 3 + k] = a[i + 6 + k]; a[i + 6 + k] = t; } return n; }
-const arcs = (wheels: number[], R: number, wy: number, n = 8) => (z: number) => { let y = -1; for (const w of wheels) { const d = Math.abs(z - w); if (d < R) y = Math.max(y, wy + Math.sqrt(R * R - d * d)); } return y; };
-const range = (a: number, b: number, step: number) => { const n = Math.max(1, Math.round((b - a) / step)); return Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n); };
-const archZ = (w: number, R: number) => [-1, -0.995, -0.94, -0.8, -0.6, -0.35, 0, 0.35, 0.6, 0.8, 0.94, 0.995, 1].map((t) => w + t * R);
+export const arcs = (wheels: number[], R: number, wy: number, n = 8) => (z: number) => { let y = -1; for (const w of wheels) { const d = Math.abs(z - w); if (d < R) y = Math.max(y, wy + Math.sqrt(R * R - d * d)); } return y; };
+export const range = (a: number, b: number, step: number) => { const n = Math.max(1, Math.round((b - a) / step)); return Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n); };
+export const archZ = (w: number, R: number) => [-1, -0.995, -0.94, -0.8, -0.6, -0.35, 0, 0.35, 0.6, 0.8, 0.94, 0.995, 1].map((t) => w + t * R);
 
 // Thin strip lying on the shell side: door gaps, stripes, handles.
-function sideStrip(b: Builder, s: Shell, z0: number, z1: number, y0: number, y1: number, color: number, glow = 0, gloss = 0.2, off = 0.008, nz = 1, ny = 1) {
+export function sideStrip(b: Builder, s: Shell, z0: number, z1: number, y0: number, y1: number, color: number, glow = 0, gloss = 0.2, off = 0.008, nz = 1, ny = 1) {
   for (const m of [1, -1]) for (let i = 0; i < nz; i++) for (let j = 0; j < ny; j++) {
     const za = lerp(z0, z1, i / nz); const zb = lerp(z0, z1, (i + 1) / nz); const ya = lerp(y0, y1, j / ny); const yb = lerp(y0, y1, (j + 1) / ny);
     const P = (z: number, y: number) => [m * (s.side(z, y) + off), y, z]; const q: Quad = [P(za, ya), P(za, yb), P(zb, yb), P(zb, ya)]; if (m < 0) q.reverse(); b.quad(...q, color, glow, gloss);
@@ -121,7 +121,7 @@ function pane(b: Builder, at: (u: number, v: number) => number[], nu: number, nv
 const screen = (b: Builder, s: Shell, z0: number, z1: number, w0: number, w1: number, dir = 1) => pane(b, (u: number, v: number) => { const t = (v + 1) / 2, z = lerp(z0, z1, t), x = u * lerp(w0, w1, t); return [x, s.over(z, Math.abs(x)) + 0.012, z + dir * 0.012]; }, 12, 8, { edge: 0.05, round: 0.05, flip: true });
 // Side window from four corners [z, y]: bottom rear, bottom front, top front, top rear.
 const sidePane = (b: Builder, s: Shell, [A, B, D, E]: [number[], number[], number[], number[]]) => { for (const m of [1, -1]) pane(b, (u: number, v: number) => { const p = (u + 1) / 2, q = (v + 1) / 2, z = lerp(lerp(A[0], B[0], p), lerp(E[0], D[0], p), q), y = lerp(lerp(A[1], B[1], p), lerp(E[1], D[1], p), q); return [m * (s.side(z, y) + 0.007), y, z]; }, 7, 5, { edge: 0.07, round: 0.05, flip: m > 0 }); };
-const gap = (b: Builder, s: Shell, z: number, y0: number, y1: number) => sideStrip(b, s, z - 0.006, z + 0.006, y0, y1, 0x050506, 0, 0, 0.005, 1, 5);
+export const gap = (b: Builder, s: Shell, z: number, y0: number, y1: number) => sideStrip(b, s, z - 0.006, z + 0.006, y0, y1, 0x050506, 0, 0, 0.005, 1, 5);
 
 function wheel(r: number, w: number, steel: number) {
   const b = new Builder(); const n = 18;
@@ -139,7 +139,7 @@ function wheel(r: number, w: number, steel: number) {
   return b.geometry(0.7);
 }
 
-function mirrors(b: Builder, z: number, y: number, x: number, h = 0.16) { for (const m of [1, -1]) { b.box(m * (x + 0.1), y, z, 0.17, h, 0.1, C.black, 0, 0.35); b.box(m * (x + 0.02), y - h * 0.3, z + 0.02, 0.1, 0.035, 0.05, C.black, 0, 0.2); b.box(m * (x + 0.1), y, z - 0.052, 0.14, h * 0.8, 0.006, 0x2a333a, 0, 1); } }
+export function mirrors(b: Builder, z: number, y: number, x: number, h = 0.16) { for (const m of [1, -1]) { b.box(m * (x + 0.1), y, z, 0.17, h, 0.1, C.black, 0, 0.35); b.box(m * (x + 0.02), y - h * 0.3, z + 0.02, 0.1, 0.035, 0.05, C.black, 0, 0.2); b.box(m * (x + 0.1), y, z - 0.052, 0.14, h * 0.8, 0.006, 0x2a333a, 0, 1); } }
 function beacon(b: Builder, x: number, y: number, z: number, r: number, h: number, glow: number) { b.add(new THREE.CylinderGeometry(r * 0.8, r, h, 12), new THREE.Matrix4().makeTranslation(x, y + h / 2, z), C.lensB, glow, 0.8); }
 
 function car(): Parts {
@@ -185,11 +185,11 @@ function headlamp(b: Builder, s: Pick<Shell, 'nose'>, m: number, x0: number, x1:
   for (let i = 0; i < 6; i++) { const u = lerp(x0 + h * 0.2, x1 - h * 0.35, i / 6), w = lerp(x0 + h * 0.2, x1 - h * 0.35, (i + 1) / 6), q: Quad = [at(u, y1 - h * 0.13, 0.022), at(w, y1 - h * 0.13, 0.022), at(w, y1 - h * 0.07, 0.022), at(u, y1 - h * 0.07, 0.022)]; if (m < 0) q.reverse(); b.quad(...q, C.lensW, GLOW.head, 0.9); }
   const o: Quad = [at(x1 - h * 0.22, y0 + h * 0.2, 0.022), at(x1 - h * 0.10, y0 + h * 0.2, 0.022), at(x1 - h * 0.10, y1 - h * 0.2, 0.022), at(x1 - h * 0.22, y1 - h * 0.2, 0.022)]; if (m < 0) o.reverse(); b.quad(...o, C.lensA, 0, 0.8);
 }
-function bumperLamp(b: Builder, m: number, x: number, y: number, z: number, w: number, h: number) { // square lamp of a truck, in the bumper
+export function bumperLamp(b: Builder, m: number, x: number, y: number, z: number, w: number, h: number) { // square lamp of a truck, in the bumper
   const flat: Pick<Shell, 'nose' | 'side'> = { nose: () => z, side: () => 9 }; headlamp(b, flat, m, x - w / 2, x + w / 2, y - h / 2, y + h / 2, 0);
 }
 function tail(b: Builder, m: number, x: number, y: number, z: number, w: number, h: number) { b.box(m * x, y, z, w, h, 0.08, C.lensR, GLOW.tail, 0.8); b.box(m * x, y - h * 0.72, z, w, h * 0.36, 0.075, C.lensA, 0, 0.8); }
-function cabin(b: Builder, z: number, y: number, x: number) { for (const m of [1, -1]) { b.box(m * x * 0.62, y + 0.25, z - 0.35, 0.44, 0.62, 0.14, 0x15171a, 0, 0); b.box(m * x * 0.62, y + 0.62, z - 0.35, 0.22, 0.16, 0.1, 0x15171a, 0, 0); } }
+export function cabin(b: Builder, z: number, y: number, x: number) { for (const m of [1, -1]) { b.box(m * x * 0.62, y + 0.25, z - 0.35, 0.44, 0.62, 0.14, 0x15171a, 0, 0); b.box(m * x * 0.62, y + 0.62, z - 0.35, 0.22, 0.16, 0.1, 0x15171a, 0, 0); } }
 
 function ambulance(): Parts {
   const wheels = [-1.7, 1.95]; const R = 0.42; const wy = 0.35; const white = 0xb9bdbd; const red = 0xa81218; const yellow = 0xb4c016;
@@ -307,10 +307,12 @@ function decals(m: Parts) {
   const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; return { geo, map };
 }
 
+/** Models from other files, which bring themselves in (day2-truck.ts). */
+export const MORE: Partial<Record<Vehicle, () => Parts>> = {};
 const cache = new Map<string, VehicleModel>();
 export function vehicleModel(kind: Vehicle): VehicleModel {
   if (!cache.has(kind)) {
-    const m: Parts = { car, ambulance, fire }[kind]?.() ?? car(); const d = decals(m);
+    const m: Parts = ({ car, ambulance, fire, ...MORE }[kind] ?? car)(); const d = decals(m);
     cache.set(kind, { ...m, body: m.body.geometry(), wheelGeo: wheel(m.wheels.r, m.wheels.w, m.wheels.steel), decalGeo: d.geo, decalMap: d.map });
   }
   return cache.get(kind)!;

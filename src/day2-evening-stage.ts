@@ -1,31 +1,64 @@
-// The evening of day two in the world: the player sits at the radio desk, Gerti beside him, the node on the hill works. The story itself is story/day2-evening.ts; main.ts only asks here. Snow in the door, the people of the Stollenweg and the swinging lamp are not built yet (docs/day2/evening-script.md).
+// The evening of day two in the world: the player sits at the radio desk, Gerti beside him, the node on the hill works. Who comes and goes in the hall, how dark it is and how hard it snows or rains follows the scene. The story itself is story/day2-evening.ts; main.ts only asks here.
+// The fourteen of the Stollenweg, their lanterns, the dog, the cake and the swinging lamp are only told: fourteen figures more in one room would cost a phone too much (docs/day2/evening-script.md).
+import { climate } from './core/climate.ts';
+import { DIALOGS } from './story/day2-evening-content.ts';
 import { createEvening, type SavedEvening } from './story/day2-evening.ts';
+import type { EveningState } from './core/events.ts';
 import type { Day2Memory, Handed } from './story/day2-memory.ts';
-import { hillWorks, type Parts } from './day2-stage.ts';
+import { hillWorks, sees, type Parts } from './day2-stage.ts';
 import { createSheet } from './ui/day2-sheet.ts';
+import { STOPS, type StormName } from './world/day2-ground.ts';
+import type { LightName } from './world/day2-light.ts';
 import type { Offer } from './world/interior-life.ts';
 import { DAY3 } from './core/flags.ts';
 import { ONWARD } from './story/day3-content.ts';
+import type { Spawn } from './people/people.ts';
+import type { Stand } from './world/day2-world.ts';
+import type { Who } from './people/day2-cast.ts';
 
 export type EveningParts = Parts & { /** The element of the interface, for the list. */ root: HTMLElement };
 // Site coordinates: the player before the desk where Jakob sits, and Gerti beside him, where Vera stood in the morning.
-const DESK: [number, number] = [2.2, -3.5], GERTI_AT: [number, number] = [3.02, -4.3];
+const DESK: [number, number] = [2.2, -3.5], GERTI_AT: [number, number] = [3.02, -4.3], HALL: Spawn['room'] = [1.0, 0.87, 0.69];
+/** Every scene: its light in winter and in summer, and how hard the storm is. */
+const AIR: Record<EveningState, [winter: LightName, summer: LightName, storm: StormName]> = {
+  storm: ['dusk', 'gather', 'first'], order: ['dusk', 'gather', 'first'], list: ['dusk', 'dusk', 'strong'], door: ['night', 'dusk', 'heavy'], count: ['night', 'night', 'heavy'], quiet: ['night', 'night', 'strong'], late: ['night', 'night', 'after'], finish: ['night', 'night', 'after'],
+};
+const at = (x: number, z: number, more: Omit<Stand, 'at' | 'room'> = {}): Stand => ({ at: [x, z], room: HALL, to: DESK, ...more });
+const BOSS = at(0.9, -2.6), KOFLER = at(0.1, -1.9), PETEK = at(3.6, -2.0, { pose: 'cup' }), NIGHT = { petek: PETEK, kofler: at(1.0, -2.5), rudi: at(2.35, -0.76, { sit: 0.45, to: [2.35, -3] }), toni: at(-3.1, -2.4, { to: [-2, -3.4] }), niko: at(-2.0, -3.4, { to: [-3.1, -2.4] }) };
+/** Who is in the hall beside those who are always there. Upstairs in the Stollenweg nobody is seen. */
+const HERE: Record<EveningState, Partial<Record<Who, Stand>>> = { storm: { brandstaetter: BOSS, kofler: KOFLER }, order: { brandstaetter: BOSS, kofler: KOFLER }, list: {}, door: {}, count: {}, quiet: { brandstaetter: BOSS, petek: PETEK }, late: NIGHT, finish: NIGHT };
+const ALL: Who[] = ['brandstaetter', 'kofler', 'petek', 'rudi', 'toni', 'niko'];
 
 export function createEveningStage(p: EveningParts) {
-  const { bus, site, people, player, net, sky } = p; createSheet(bus, p.root); p.life.knows('Gerti', 'gerti');
+  const { bus, site, people, player, net, sky, more } = p; createSheet(bus, p.root); for (const [name, id] of [['Gerti', 'gerti'], ['Brandstätter', 'brandstaetter'], ['Rudi', 'rudi'], ['Petek', 'petek'], ['Toni', 'toni'], ['Niko', 'niko']]) p.life.knows(name, id);
   const story = createEvening({ bus, ...(DAY3 ? { onward: ONWARD } : {}), route: (mode, [a, b]) => { p.body(); return net.route(a, b, mode); }, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), desk: () => site.world(...DESK), busy: () => p.blocked() || p.asides.busy });
-  const begin = () => { const d = site.world(...DESK); player.place(d.x, d.z, site.yaw); };
-  function scene() {
-    people?.remove('gerti'); people?.spawn({ id: 'gerti', role: 'resident', model: 'woman2', look: { face: 1 }, ...site.world(...GERTI_AT), facing: site.yaw, room: [1.0, 0.87, 0.69] });
-    hillWorks(p); p.life.stands('Kofler', 'police1'); sky.dawn = 0;
+  const begin = () => { const d = site.world(...DESK); player.place(d.x, d.z, site.yaw); }, now = new Map<Who, Stand>(); let truck = false;
+  /** Brings and takes away whoever belongs to the scene. unseen: only where the player does not look. */
+  function folk(unseen: boolean) {
+    if (!more) return; const s = story.state, hidden = (o?: Stand) => !unseen || !o?.at || !sees(p, o.at);
+    for (const who of ALL) { const was = now.get(who), next = HERE[s][who]; if (was === next || !hidden(was) || !hidden(next)) continue; more.put(who, next ?? null); if (next) now.set(who, next); else now.delete(who); if (who === 'kofler') p.life.stands('Kofler', next ? 'kofler' : 'police1'); }
+    const early = s === 'storm' || s === 'order', home = s === 'quiet' || s === 'late' || s === 'finish', clear = (kind: 'tank' | 'fire') => !unseen || !sees(p, STOPS[kind].at);
+    if (early || home) { if (!more.crew.here && clear('fire')) more.crew.park(); } else if (more.crew.here && !more.crew.moves) { if (unseen) more.crew.leave(); else more.crew.gone(); } // up to the Stollenweg and home again
+    if ((truck || home) && !more.truck.here && clear('tank')) more.truck.park(); // Frau Resch sits in front
   }
+  function air(seconds?: number) { const [winter, summer, storm] = AIR[story.state]; sky.ask(climate.season === 'summer' ? summer : winter, seconds); more?.storm.ask(storm, seconds === 0); more?.brook.flood(!climate.snow && AIR[story.state][1] === 'night' ? 1 : 0); }
+  function scene() {
+    people?.remove('gerti'); people?.spawn({ id: 'gerti', role: 'resident', model: 'woman2', look: { face: 1 }, ...site.world(...GERTI_AT), facing: site.yaw, room: HALL });
+    hillWorks(p); p.life.stands('Kofler', 'police1'); now.clear(); truck = false;
+  }
+  bus.on('dialog', ({ speaker, choices }) => {
+    const is = (id: 'rudiHere' | 'rumble') => speaker === DIALOGS[id].speaker && choices[0]?.label === DIALOGS[id].choices![0].label;
+    if (is('rudiHere')) truck = true; if (is('rumble')) more?.storm.rumble(player.pos); // the same moment as its sound, audio/day2-cues.ts
+  });
   return {
     story, linked: true, get result() { return story.result; }, get log() { return story.log; }, rows: story.rows,
-    leave() { p.root.removeAttribute('data-night'); people?.remove('gerti'); },
-    start(memory: Day2Memory, handed: Handed | null) { scene(); begin(); story.start(memory, handed); },
-    restore(save: SavedEvening) { scene(); return story.restore(save); },
+    leave() { p.root.removeAttribute('data-night'); people?.remove('gerti'); now.clear(); },
+    start(memory: Day2Memory, handed: Handed | null) { scene(); begin(); story.start(memory, handed); air(0); folk(false); },
+    restore(save: SavedEvening) { scene(); const ok = story.restore(save); if (ok) { air(0); folk(false); } return ok; },
     focus: (own: Offer): Offer => (own && ['in:board', 'in:phones'].includes(own[0]) ? own : null),
-    update(dt: number) { p.asides.update(dt); p.root.toggleAttribute('data-night', story.state === 'finish'); people?.setHidden('gerti', !site.view.rooms); people?.setHidden('vera', true); },
+    update(dt: number) {
+      air(); folk(true); p.asides.update(dt); p.root.toggleAttribute('data-night', story.state === 'finish'); people?.setHidden('gerti', !site.view.rooms); people?.setHidden('vera', true); if (now.has('kofler')) people?.setHidden('police1', true); // each of them is in one place only
+    },
     /** The page at the end is saved too: it goes when the player leaves it. */
     save: () => story.snapshot(),
   };

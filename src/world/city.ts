@@ -1,5 +1,6 @@
 import { climate } from '../core/climate.ts';
 import { wetness } from '../core/weather.ts';
+import { DAY2, DAY3 } from '../core/flags.ts';
 import * as THREE from 'three';
 import { builder, carShells, loadMarks, loadTown } from './crew.ts';
 import { createMesher, type Lanes, type Mesher, type MadeChunk, type Walls } from './city-mesh.ts';
@@ -216,13 +217,13 @@ const SIZES = { position: 3, normal: 3, color: 3, cell: 2, aux: 4, rd: 4, re: 3 
 export async function loadCity(ctx: Context, terrain: Terrain) {
   const [buf, shells] = await Promise.all([loadTown(), carShells()]);
   const data = parseCity(buf), group = new THREE.Group(); group.name = 'city'; ctx.scene.add(group);
-  const low = ctx.quality.name === 'low', uni = { grid: { value: new THREE.Vector4(0, 0, 0, 0) }, tapers: { value: 0 }, clock: { value: 0 } }, facade = facadeMaterial(uni, low), roadMat = roadMaterial(uni, low);
+  const low = ctx.quality.name === 'low', uni = { grid: { value: new THREE.Vector4(0, 0, 0, 0) }, tapers: { value: 0 }, clock: { value: 0 } }, facade = facadeMaterial(uni, low), roadMat = roadMaterial(uni, low); if (DAY2) ctx.day?.panes(facade, roadMat);
   const live = new Map<number, THREE.Group>(), props = createProps(ctx, terrain, data, shells), streets = createStreets(data);
   const mesh = (a: Walls | Lanes, mat: THREE.MeshStandardMaterial) => { // arrays of city-mesh.ts as a mesh
     const g = new THREE.BufferGeometry(); for (const n in SIZES) { const list = a[n as keyof typeof a] as Float32Array | undefined; if (list) g.setAttribute(n, new THREE.BufferAttribute(list, SIZES[n as keyof typeof SIZES])); } if ('index' in a) g.setIndex(new THREE.BufferAttribute(a.index, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(a.ball[0], a.ball[1], a.ball[2]), a.ball[3]);
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; if (mat === facade) m.castShadow = true; else m.renderOrder = -1; return m;
   };
-  const plots = createPlots(ctx, terrain, data, streets), { towers, signs } = await loadMarks(); createLandmarks(ctx, towers, uni); createSigns(ctx, signs);
+  const plots = createPlots(ctx, terrain, data, streets), { towers, signs } = await loadMarks(); const marks = createLandmarks(ctx, towers, uni); if (DAY3) ctx.power?.town(data, facade, roadMat, marks.material); createSigns(ctx, signs);
   const CLOSE = low ? 200 : 420, NEAR_FIRST = low ? 200 : 480; // full road profile and wall contact strips only this near
   /** Puts a finished chunk into the world. made: { houses, roads, line } from city-mesh.ts. */
   function stand(key: number, c: ChunkInfo, close: boolean, made: Finished) {

@@ -3,6 +3,8 @@ import { raw } from '../core/post.ts';
 import type { Context } from '../core/context.ts';
 import { climate } from '../core/climate.ts';
 import { air } from '../core/weather.ts';
+import { DAY2, DAY3 } from '../core/flags.ts';
+import type { LightName } from './day2-light.ts';
 import * as THREE from 'three';
 import { BASE_Y } from '../core/geo.ts';
 import { PLACES } from './places.ts';
@@ -19,18 +21,10 @@ const CLOUDS = NOISE_GLSL + `
 uniform float cover; // lower edge of the clouds: smaller means more of them
 float cloudAt(vec3 n){ vec2 p = n.xz / (max(n.y, 0.0) + 0.16); float d = fbm(p * 0.55 + vec2(3.7, 1.2)) * 0.62 + fbm(p * 1.9 + 8.0) * 0.26 + vnoise(p * 7.0) * 0.12; return smoothstep(cover, cover + 0.26, d + 0.10 * (1.0 - n.y)); }`;
 
-/** The first light of day two. The sun is still under the horizon: below it a red strip, over it the edge of the coming clouds. dir: where it will rise. */
-const DAWN = new THREE.Color(0x66717d), SUNUP: Partial<Record<Season, [number, number, number]>> = { winter: [0.85, 0, 0.53], summer: [0.85, 0, -0.53] };
-const DAWN_GLSL = `uniform float dawn; uniform vec3 sunup; vec3 morning(vec3 c, vec3 d) { vec3 n = normalize(d); float h = max(n.y, 0.0), s = max(dot(normalize(vec3(n.x, 0.0, n.z) + 1e-5), sunup), 0.0), near = s * s;
-  vec3 day = mix(vec3(0.17, 0.19, 0.22), vec3(0.07, 0.09, 0.13), smoothstep(0.0, 0.7, h)); float edge = 0.115 + 0.018 * sin(n.x * 23.0) + 0.012 * sin(n.z * 41.0 + 1.0) + 0.006 * sin(n.x * 57.0 + n.z * 31.0);
-  day = mix(day, mix(vec3(0.95, 0.20, 0.06), vec3(0.62, 0.24, 0.13), smoothstep(0.02, 0.11, h)), near * (1.0 - smoothstep(edge - 0.03, edge + 0.02, h)) * dawn); day *= 1.0 - 0.45 * near * smoothstep(edge - 0.02, edge + 0.03, h) * (1.0 - smoothstep(0.35, 0.7, h));
-  day *= 1.0 - 0.72 * dawn * smoothstep(0.35, 0.95, dot(normalize(vec3(n.x, 0.0, n.z) + 1e-5), vec3(-0.35, 0.0, 0.94))) * (1.0 - smoothstep(0.12, 0.6, h)); // the snow that comes from the south
-  return mix(c, day, dawn) + c * dawn * 0.8; }`;
-
 export type Sky = ReturnType<typeof createSky>;
 export function createSky(ctx: Context) {
   const { scene, camera, quality, rng, bus } = ctx, [snow0, snow1] = SNOWLINE[climate.season], murk = { value: 30000 }, cover = { value: 0.6 };
-  const early = climate.start <= 17 * 60, dawn = { value: 0 }; // only day two has daylight, the sky of the evening stays as it is
+  const day = DAY2 ? ctx.day : undefined; // only day two has daylight (day2-light.ts), the sky of the evening stays as it is
   const fog = scene.fog = new THREE.FogExp2(HAZE, 1.6 / quality.viewDistance);
   const hemi = new THREE.HemisphereLight(0x8b99b0, climate.snow ? 0x3f444a : 0x262a26, climate.snow ? 0.8 : 1.5); scene.add(hemi);
   const moon = new THREE.DirectionalLight(0xc6d3ea, 1.75);
@@ -75,17 +69,18 @@ export function createSky(ctx: Context) {
     if (high) { const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(back, 0, 50, 90000).texture; pm.dispose(); scene.environmentIntensity = 1.1; hemi.intensity = climate.snow ? 0.55 : 1.15; } base = hemi.intensity;
     const paint = (size: number, c: number) => { cover.value = c; const cube = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType }); new THREE.CubeCamera(50, 90000, cube).update(r, back); return { value: cube.texture }; };
     const open = paint(high ? 1536 : quality.name === 'low' ? 512 : 1024, 0.6), closed = paint(high ? 1024 : quality.name === 'low' ? 256 : 512, 0.2); r.toneMapping = old; stars.visible = true;
-    dome.material.dispose(); dome.material = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { open, closed, haze: { value: HAZE }, cloud: { value: 0 }, fog: { value: 0 }, ...(early ? { dawn, sunup: { value: new THREE.Vector3(...SUNUP[climate.season] ?? [1, 0, 0]) } } : {}) }, vertexShader: dome.material.vertexShader,
-      fragmentShader: `varying vec3 d; ${early ? DAWN_GLSL : ''} uniform samplerCube open, closed; uniform vec3 haze; uniform float cloud, fog; void main(){ vec3 c = mix(textureCube(open, d).rgb, textureCube(closed, d).rgb, cloud);${early ? ' c = morning(c, d);' : ''} c = mix(min(c, mix(vec3(9.0), haze * 2.2, fog)), haze, fog * (0.78 + 0.22 * smoothstep(0.5, 0.0, normalize(d).y))); c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.003; gl_FragColor = vec4(c, 1.0);
+    dome.material.dispose(); dome.material = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { open, closed, haze: { value: HAZE }, cloud: { value: 0 }, fog: { value: 0 } }, vertexShader: dome.material.vertexShader,
+      fragmentShader: `varying vec3 d; uniform samplerCube open, closed; uniform vec3 haze; uniform float cloud, fog; void main(){ vec3 c = mix(textureCube(open, d).rgb, textureCube(closed, d).rgb, cloud); c = mix(min(c, mix(vec3(9.0), haze * 2.2, fog)), haze, fog * (0.78 + 0.22 * smoothstep(0.5, 0.0, normalize(d).y))); c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.003; gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });
+    if (DAY2) day?.begin({ moon, hemi, back, fog, haze: HAZE, murk, veil: stars.material.uniforms.veil as { value: number }, dir: MOON_DIR, side: SIDE, upward: UPWARD }, dome.material);
     warm();
   }
 
   loadFar().then(({ position, normal, index, ball }) => {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(normal, 3)); g.setIndex(new THREE.BufferAttribute(index, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(ball[0], ball[1], ball[2]), ball[3]);
-    back.add(new THREE.Mesh(g, new THREE.ShaderMaterial({
+    const peaks = new THREE.ShaderMaterial({
       uniforms: { moon: { value: MOON_DIR }, haze: { value: HAZE }, murk },
       vertexShader: 'varying vec3 n, w; void main(){ n = normal; w = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
       fragmentShader: `varying vec3 n, w; uniform vec3 moon, haze; uniform float murk;
@@ -98,7 +93,7 @@ export function createSky(ctx: Context) {
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
-    }))); warm();
+    }); if (DAY2) day?.peaks(peaks); back.add(new THREE.Mesh(g, peaks)); warm();
   }).catch((e) => console.warn('mountain backdrop missing', e));
 
   // Snowfall: a box of flakes that wraps around the camera in the shader.
@@ -148,12 +143,14 @@ export function createSky(ctx: Context) {
       fragmentShader: 'varying vec3 c; varying float a; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(min(c, vec3(1.0)) * (1.1 - r), a * smoothstep(0.5, 0.36, r)); ' + raw() + ' }' })) as THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial> & { floorAt: THREE.Vector4 };
     hail.floorAt = floor.value; hail.frustumCulled = false; hail.renderOrder = 5; hail.visible = false; scene.add(hail);
   }
+  if (DAY2) day?.falling([flakes, rain, hail]);
   // Lightning far away: a soft double flash over everything, thunder some seconds later.
   const flash = !climate.snow ? new THREE.HemisphereLight(0xb9c8ff, 0x4a5570, 0) : null; let strike = 4, since = 9; if (flash) scene.add(flash);
 
   return {
     moon, hemi, back,
-    /** Day two: how far the morning has come, 0 night to 1 just before sunrise. */ get dawn() { return dawn.value; }, set dawn(k) { dawn.value = k; },
+    /** Day two: how far the early morning has come, 0 night to 1 just before sunrise. */ get dawn() { return (DAY2 && day?.dawn) || 0; }, set dawn(k) { if (DAY2 && day) day.dawn = k; },
+    /** Day two: asks for the light of a time of day, which comes softly within so many seconds (0 at once). */ ask(name: LightName, seconds?: number) { if (DAY2) day?.ask(name, seconds); }, get light(): LightName { return (DAY2 && day?.name) || 'night'; },
     dim: { hemi: 1, moon: 1, fog: 1, clear: 0 }, // the opening steers light and mist with these; clear 1: the clouds open and the stars come out
     get flash() { return flash?.intensity ?? 0; },
     renderBack(renderer: THREE.WebGLRenderer) {
@@ -163,10 +160,10 @@ export function createSky(ctx: Context) {
     },
     /** Light, mist and clouds for the weather of this moment. */
     live(cloud: number, fall: number, mist: number) {
-      const { dim } = this, k = Math.max(0, (cloud - 0.1) / 0.9) * (1 - dim.clear), low = quality.viewDistance; HAZE.copy(NIGHT).lerp(MIST, mist); if (dawn.value) HAZE.lerp(DAWN, dawn.value * 0.85); fog.color.copy(HAZE); cover.value = lerp(0.6, 0.2, k);
+      const { dim } = this, k = Math.max(0, (cloud - 0.1) / 0.9) * (1 - dim.clear), low = quality.viewDistance; HAZE.copy(NIGHT).lerp(MIST, mist); fog.color.copy(HAZE); cover.value = lerp(0.6, 0.2, k);
       const thin = lerp(1.6, 2.2, fall) / low; fog.density = lerp(thin, Math.max(thin, 0.028 + 0.022 * flakes.material.uniforms.gust.value), mist ** 1.6) * (mist > 0.2 ? dim.fog : 1); murk.value = 1 / lerp(1 / 30000, 1 / 9000, fall) * lerp(1, 0.08, mist);
-      moon.intensity = 1.75 * (climate.snow ? 1 : 1.5) * lerp(1.1, 0.2, k) * lerp(1, 0.4, mist) * dim.moon; hemi.intensity = base * lerp(0.85, 1.25, Math.max(k, mist)) * dim.hemi * (1 + 3.4 * dawn.value); moon.intensity *= 1 - 0.85 * dawn.value; if (dawn.value) scene.environmentIntensity = 1.1 + 2 * dawn.value; // clouds and fog spread what the moon gives
-      stars.material.uniforms.veil.value = Math.max(mist, k * k) - 3.4 * dim.clear; const d = dome.material.uniforms; d.cloud.value = k; d.fog.value = mist;
+      moon.intensity = 1.75 * (climate.snow ? 1 : 1.5) * lerp(1.1, 0.2, k) * lerp(1, 0.4, mist) * dim.moon; hemi.intensity = base * lerp(0.85, 1.25, Math.max(k, mist)) * dim.hemi; // clouds and fog spread what the moon gives
+      stars.material.uniforms.veil.value = Math.max(mist, k * k) - 3.4 * dim.clear; const d = dome.material.uniforms; d.cloud.value = k; d.fog.value = mist; if (DAY3 && ctx.power) { const k = ctx.power.glow; HAZE.lerp(ctx.power.warm, 0.42 * k); fog.color.copy(HAZE); hemi.intensity *= 1 + 0.25 * k; stars.material.uniforms.veil.value = Math.max(stars.material.uniforms.veil.value, 0.72 * k); } if (DAY2) day?.paint(fall, mist);
     },
     update(dt: number, t: number, p: THREE.Vector3Like) {
       // Snap to texels so shadows do not shimmer while walking.
@@ -174,7 +171,7 @@ export function createSky(ctx: Context) {
       moon.target.position.set(p.x, p.y, p.z).addScaledVector(SIDE, Math.round(a / s) * s - a).addScaledVector(UPWARD, Math.round(b / s) * s - b); moon.position.copy(moon.target.position).addScaledVector(MOON_DIR, 200);
       const u = flakes.material.uniforms; u.t.value = t; u.eye.value.copy(camera.position); u.px.value = ctx.renderer.getPixelRatio(); camera.getWorldDirection(u.look.value); u.look.value.y -= .1;
       const k = air.cloud, wet = air.fall, mist = Math.min(1, air.fog); this.live(k, wet, mist);
-      if (quality.name === 'low') { const top = 1 - Math.min(1, Math.max(0, (Math.hypot(p.x - PLACES.kogel.x, p.z - PLACES.kogel.z) - 30) / 150)); moon.intensity *= 1 + 0.8 * top; hemi.intensity *= 1 + 0.6 * top; } // on a phone the hilltop would be nearly black
+      if (quality.name === 'low' && !(DAY2 && day?.day)) { const top = 1 - Math.min(1, Math.max(0, (Math.hypot(p.x - PLACES.kogel.x, p.z - PLACES.kogel.z) - 30) / 150)); moon.intensity *= 1 + 0.8 * top; hemi.intensity *= 1 + 0.6 * top; } // on a phone the hilltop would be nearly black
       u.fall.value += dt * (climate.snow ? 1 + air.wind : 1); u.slant.value = climate.snow ? 0 : 0.5 + air.wind * 2.9; u.drift.value += dt * (climate.snow ? 0.4 + air.wind * 2.4 + 7 * u.gust.value : u.slant.value); u.gust.value = Math.min(1, Math.max(0, air.wind * wet - 0.5) * 2);
       if (climate.snow) flakes.geometry.setDrawRange(0, Math.round(N * wet)); else rain!.geometry.setDrawRange(0, Math.round(rain!.geometry.attributes.end.count / 2 * wet) * 2);
       if (hail && (hail.visible = air.hail > 0.02)) { hail.geometry.setDrawRange(0, Math.round(hail.geometry.attributes.position.count * air.hail)); const e = 2, h = ctx.heightAt; if (h) hail.floorAt.set(h(p.x, p.z), (h(p.x + e, p.z) - h(p.x - e, p.z)) / 4, (h(p.x, p.z + e) - h(p.x, p.z - e)) / 4, 0); }

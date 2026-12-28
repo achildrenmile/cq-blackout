@@ -4,6 +4,7 @@ import type { World } from './scene.ts';
 import { climate } from '../core/climate.ts';
 import { fireAt } from './places.ts';
 import { air } from '../core/weather.ts';
+import { DAY2 } from '../core/flags.ts';
 import * as THREE from 'three';
 // What hangs in the cold air: halos around lamps, the beam of the flood light, breath. Additive quads, two draw calls.
 const HALO = 24, PUFFS = 48;
@@ -31,6 +32,7 @@ export function createAir(ctx: Context, { site, terrain }: Pick<World, 'site' | 
   const puffs = Array.from({ length: PUFFS }, () => ({ age: 9, x: 0, y: 0, z: 0, vx: 0, vz: 0 })), dummy = new THREE.Object3D(), soft = document.createElement('canvas'); soft.width = soft.height = 64;
   { const c = soft.getContext('2d')!, f = c.createRadialGradient(32, 32, 0, 32, 32, 32); f.addColorStop(0, 'rgba(255,255,255,.8)'); f.addColorStop(.4, 'rgba(255,255,255,.32)'); f.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = f; c.fillRect(0, 0, 64, 64); }
   const breath = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(soft), color: 0x8d949c, transparent: true, depthWrite: false, opacity: 0 }) /* unlit: under a lamp it would hide the face */, PUFFS); breath.frustumCulled = false; breath.renderOrder = 7; breath.visible = false; if (climate.season !== 'summer') scene.add(breath);
+  if (DAY2) ctx.day?.air({ halo: halo.material, cone: cone.material, breath: breath.material });
   let live = 1; const power = (k: number) => { live = k; for (const i of [0, 1, 3]) { const [p, s, c] = lamps[i], q = c.map((v) => v * k) as Rgb; put(i, p.x, p.y, p.z, s, ...q); lampColor.value[i].setRGB(...q); } cone.visible = k > 0.5; };
   const heads = new WeakMap<THREE.Object3D, { b: THREE.Object3D; at: number }>(), v = new THREE.Vector3(); let next = 0, folk: THREE.Object3D | null | undefined = null;
   return { halo, update(dt: number, time: number) {

@@ -101,7 +101,7 @@ test('the wrong device never ends anything: it says where to call, as often as h
 test('when no text gets out from the desk, Vera passes the warning on', () => { const { end, g } = run({ memory: { operator: 'ham' }, deaf: true }); assert.equal(end.state, 'finish'); assert.ok(g.seen.toasts.includes(RADIO.vera)); });
 test('whatever is missing in the memory becomes the harmless answer', () => {
   const m = memoryOf(null); assert.deepEqual([m.niko, m.rumour, m.light, m.nodes, m.kofler], ['kind', 'quick', 'horn', null, 'trusts']); assert.equal(run({ memory: {} }).end.state, 'finish');
-  const p = memoryFrom(new URLSearchParams('part=evening&first=node&kofler=evasive&leak2&nodes=poor&niko=stern&rumour=slow&light=lost&petek'), 'ham'); assert.deepEqual(p, { operator: 'ham', first: 'node', kofler: 'evasive', nodes: 'poor', leak2: true, petekSeen: true, niko: 'stern', rumour: 'slow', light: 'lost' });
+  const p = memoryFrom(new URLSearchParams('part=evening&first=node&kofler=evasive&leak2&nodes=poor&niko=stern&rumour=slow&light=lost&petek'), 'ham'); assert.deepEqual(p, { operator: 'ham', first: 'node', kofler: 'evasive', nodes: 'poor', leak2: true, petekSeen: true, niko: 'stern', rumour: 'slow', light: 'lost', ploner: null });
 });
 test('whoever sits or stands at the desk waits for the player, also after a reload; what comes over the radio does not', () => {
   for (const operator of ['free', 'ham'] as const) {
