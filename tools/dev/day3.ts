@@ -52,6 +52,17 @@ async function turn(to: { x: number; z: number }) {
 }
 /** Nothing of the game may come through the last page: no captured mouse, no pause menu. */
 const free = async (where: string) => { await g.press('Escape'); await sleep(400); const s = await g.S(); if (s.lock) problems.add(`${where}: the game holds the mouse`); if (s.pause) problems.add(`${where}: the pause menu is open beneath`); if (s.dialog) problems.add(`${where}: the window of the question is to be seen`); };
+/** CQ_LAST: every way to answer the last page. The save is put back after each, and the page opened again. */
+async function everyAnswer() {
+  const save = await g.ev<string>('JSON.stringify({...localStorage})'), heard = new Map<string, string>();
+  for (const [how, i, mouse] of [['key 1', 0, false], ['key 2', 1, false], ['key 3', 2, false], ['mouse on 1', 0, true], ['mouse on 2', 1, true], ['mouse on 3', 2, true]] as const) {
+    if (mouse) await hitOne(`document.querySelectorAll('.three-days .question button')[${i}]`); else await g.press(`Digit${i + 1}`);
+    await sleep(1200); const said = await g.ev<string>(`document.querySelector('.three-days .said')?.textContent??''`), saved = await g.ev<boolean>(`!!localStorage.getItem('cq-test-save3')`); g.log('ANSWER', how, '|', said); await picture(`last-${how.replaceAll(' ', '-')}`);
+    if (!said) problems.add(`last page: ${how} does nothing`); if (saved) problems.add(`last page: ${how}: the save is still there`); if (mouse && heard.get(`key ${i + 1}`) !== said) problems.add(`last page: ${how} says something else than the key`); heard.set(how, said);
+    await g.b.cmd('Page.reload'); await g.ready(); await g.ev(`(()=>{const s=${save};localStorage.clear();for(const k in s)localStorage.setItem(k,s[k])})()`); await g.b.cmd('Page.reload'); await goOn(`on the last page after ${how}`);
+    for (const t = Date.now(); !(await g.ev<{ asks: number } | null>(PAGE).catch(() => null))?.asks;) { if (Date.now() - t > 20e3) { problems.add(`last page: it does not come back after ${how}`); return; } await sleep(300); } await sleep(3200);
+  }
+}
 /** Holds the talk key, with this device in the hand. */
 async function talk(mode: string | null, ms = 900) {
   if (!(await g.S()).radio) { if (mobile) await g.hit('.tool-radio'); else await g.press('KeyR'); await sleep(500); }
@@ -64,7 +75,7 @@ while (true) {
   const page = await g.ev<{ text: string; asks: number; ways: number } | null>(PAGE).catch(() => null);
   if (page && !left) {
     if (key !== 'the last page') { key = 'the last page'; still = Date.now(); g.log('PAGE', page.text.replace(/\s*\n\s*/g, ' | ')); await sleep(1500); } else if (Date.now() - still > 60e3) { problems.add('the last page cannot be left'); break; }
-    if (page.asks) { if (first('page')) { await sleep(3000); await free('last page'); } await picture('evening-page'); if (E.CQ_RELOAD && first('reload page')) { await g.b.cmd('Page.reload'); await goOn('on the last page'); await sleep(800); if (!(await g.ev(PAGE))) problems.add('reload on the last page: it is gone'); continue; } await read(page.text, page.asks); const i = Math.min(page.asks - 1, answers.shift() ?? 0); if (hurried && !mobile) await g.press(`Digit${i + 1}`); else await hitOne(`document.querySelectorAll('.three-days .question button')[${i}]`); await sleep(500); continue; }
+    if (page.asks) { if (first('page')) { await sleep(3000); await free('last page'); } await picture('evening-page'); if (E.CQ_LAST && first('every answer')) await everyAnswer(); if (E.CQ_RELOAD && first('reload page')) { await g.b.cmd('Page.reload'); await goOn('on the last page'); await sleep(800); if (!(await g.ev(PAGE))) problems.add('reload on the last page: it is gone'); continue; } await read(page.text, page.asks); const i = Math.min(page.asks - 1, answers.shift() ?? 0); if (hurried && !mobile) await g.press(`Digit${i + 1}`); else await hitOne(`document.querySelectorAll('.three-days .question button')[${i}]`); await sleep(500); continue; }
     if (page.ways) { if (first('ways')) await free('ways on'); answered = true; if (await g.ev(`!!localStorage.getItem('cq-test-save3')`)) problems.add('the day is over, but its save is still there'); await picture('evening-page-ways'); await read(page.text.slice(-600)); left = await hitOne(`[...document.querySelectorAll('.three-days .ways button')].at(-1)`); if (left) { g.log('LEFT the last page'); still = Date.now(); } await sleep(1500); continue; }
     await sleep(200); continue;
   }
