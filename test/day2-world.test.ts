@@ -18,19 +18,19 @@ function world(season: 'winter' | 'summer') {
   setClimate(season); climate.start = MORNING[season]!;
   const nothing: unknown = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? [][Symbol.iterator] : nothing), apply: () => nothing, construct: () => nothing as object, set: () => true });
   const page = globalThis as { document?: unknown; Node?: unknown; ResizeObserver?: unknown }; page.document ??= nothing; page.Node ??= class {}; page.ResizeObserver ??= nothing;
-  const bus = createBus(), weather: string[] = [], lights: [string, number | undefined][] = [], tidy: string[] = [], away: string[] = [], shown = new Map<string, { at?: readonly [number, number]; room?: unknown }>(), traffic = { tank: false, fire: false }, storms: unknown[] = [], speaks: Record<string, string> = {}, guests: string[] = [], who = new Set<string>(); let dark: (() => void) | null = null, kept: SavedDay | null = null;
+  const bus = createBus(), weather: string[] = [], lights: [string, number | undefined][] = [], tidy: string[] = [], puts: string[] = [], away: string[] = [], shown = new Map<string, { at?: readonly [number, number]; room?: unknown }>(), traffic = { tank: false, fire: false }, storms: unknown[] = [], speaks: Record<string, string> = {}, guests: string[] = [], who = new Set<string>(); let dark: (() => void) | null = null, kept: SavedDay | null = null;
   const people = { spawn({ id }: { id: string }) { who.add(id); }, remove(id: string) { who.delete(id); }, has: (id: string) => who.has(id), position: () => ({ x: 0, z: 0 }), face() {}, setHidden() {}, setAway(ids: string[]) { away.splice(0, 9, ...ids); }, setAction() {}, walkTo() {} };
   const site = { inside: 0, view: { rooms: false, outdoors: true }, world: (x: number, z: number) => ({ x, z }), local: (x: number, z: number) => ({ x, z }), front: { x: 0, z: 2 }, door: { x: 0, z: 1 }, yaw: 0, lamp: nothing, node: { visible: true }, placeNode() {}, growNode() {}, nodeState() {} };
   const life = { knows(name: string, id: string) { speaks[name] ??= id; }, stands(name: string, id: string) { speaks[name] = id; }, };
   const lifeAll = new Proxy(life, { get: (t, k) => Reflect.get(t, k) ?? (() => {}) }); bus.on('story:cast', ({ first }) => guests.push(String(first && typeof first === 'object' ? first.arrives.how : first)));
   const car = (kind: 'tank' | 'fire') => ({ get here() { return traffic[kind]; }, moves: false, park() { traffic[kind] = true; }, arrive() { traffic[kind] = true; }, leave() { traffic[kind] = false; }, gone() { traffic[kind] = false; } });
-  const more = { put(id: string, stand: { at?: [number, number] } | null) { if (stand) { shown.set(id, stand); who.add(id); } else { shown.delete(id); who.delete(id); } }, truck: car('tank'), crew: car('fire'), storm: { ask(name: unknown) { storms.push(name); }, rumble() { storms.push('rumble'); } }, brook: { flood() {} }, clean() { tidy.push(today?.part ?? ''); for (const id of [...shown.keys()]) more.put(id, null); traffic.tank = traffic.fire = false; } };
+  const more = { put(id: string, stand: { at?: [number, number] } | null) { puts.push(`${id} ${stand ? 'on' : 'off'}`); if (stand) { shown.set(id, stand); who.add(id); } else { shown.delete(id); who.delete(id); } }, truck: car('tank'), crew: car('fire'), storm: { ask(name: unknown) { storms.push(name); }, rumble() { storms.push('rumble'); } }, brook: { flood() {} }, clean() { tidy.push(today?.part ?? ''); for (const id of [...shown.keys()]) more.put(id, null); traffic.tank = traffic.fire = false; } };
   const parts = { more, bus, site, people, life: lifeAll, player: { pos: { x: 0, y: 0, z: 0 }, yaw: 0, place(x: number, z: number) { this.pos.x = x; this.pos.z = z; } }, net: { link: () => ({ quality: 1 }), route: () => ({ ok: true, weakest: 1 }), addNode() {}, removeNode() {} }, sky: { dim: { fog: 1 }, dawn: 0, ask(name: string, seconds?: number) { if (lights.at(-1)?.[0] !== name) lights.push([name, seconds]); } }, stage: nothing, asides: { busy: false, now: null, update() {}, clear() {} }, audio: nothing, heightAt: () => 0, roofAt: () => 5, body() {}, blocked: () => false, onward: () => false, operator: () => 'free', speaks: () => false, last: () => ({ first: 'insulin', lift: false }), rounds: () => 0, lifted: () => false, root: nothing, town: { data: city, heightAt: terrain.heightAt, coverAt, buildingHeightAt: city.heightAt },
     outage: () => ({ on: false, start() {}, reset() {} }), fade(_: string, change: () => void) { dark = change; }, keep() { kept = JSON.parse(JSON.stringify(today.save())); }, settle(id: string) { weather.push(id); } };
   const today: Today = createToday(parts as never);
   /** The section has ended, the picture goes dark and comes back. */
   function next() { bus.emit(`${today.part}:end` as 'morning:end', {}); for (let i = 0; i < 4; i++) today.update(0.1); const change = dark; dark = null; change!(); today.update(0.1); }
-  return { bus, today, who, shown, traffic, storms, lights, tidy, away, site, player: parts.player, weather, speaks, guests, next, get kept() { return kept!; } };
+  return { bus, today, who, shown, traffic, storms, lights, tidy, puts, away, site, player: parts.player, weather, speaks, guests, next, get kept() { return kept!; } };
 }
 test('the weather comes with the section, while the picture is dark, also when the day is played in one go', () => {
   for (const [season, want] of [['winter', ['cloudy', 'cloudy', 'wet', 'heavy']], ['summer', ['cloudy', 'cloudy', 'cloudy', 'cloudy']]] as const) {
@@ -83,4 +83,17 @@ test('when Niko is said to be on his way he does not stand in the yard any more'
   w.site.inside = 1; const story = w.today.story as unknown as { state: string; waits: unknown; update(dt: number): void };
   for (let n = 0; n < 200 && story.state !== 'carry'; n++) { const d = dialog as Events['dialog'] | null; if (d) w.bus.emit('dialog:choice', { id: d.choices.map((c) => c.id).find((id) => id !== 'again')! }); else if (story.waits) w.bus.emit('player:interact', { id: 'd2:jakob' }); story.update(0.1); w.today.update(0.1); }
   assert.equal(story.state, 'carry'); w.today.update(0.1); assert.ok(!w.shown.has('niko') && w.shown.has('brandstaetter'));
+});
+/** The afternoon has come to this scene. */
+const scene = (w: ReturnType<typeof world>, state: string) => Object.defineProperty(w.today.story, 'state', { value: state, configurable: true });
+test('in the afternoon nobody jumps, and the fire engine only leaves when it is not seen', () => {
+  const w = world('winter'); w.today.start(); w.next(); w.next(); assert.ok(w.traffic.fire); w.puts.length = 0;
+  Object.assign(w.player.pos, { x: 0, z: 120 }); w.player.yaw = 0; scene(w, 'carry'); w.today.update(0.1); assert.ok(w.traffic.fire && w.shown.has('brandstaetter'), 'he looks at it from 100 m');
+  w.player.yaw = Math.PI; w.today.update(0); assert.ok(w.traffic.fire, 'not while the picture is dark'); w.today.update(0.1); assert.ok(!w.traffic.fire && !w.shown.has('brandstaetter'));
+  for (const state of ['mount', 'cover', 'net', 'hat']) { scene(w, state); w.today.update(0.1); }
+  for (const who of ['petek', 'toni']) assert.equal(w.puts.filter((p) => p === `${who} on`).length, 1, who);
+});
+test('an afternoon begun anew does not remember the scene of the one before', () => {
+  const w = world('winter'); w.today.start('afternoon'); const { story } = w.today; Object.assign(w.player.pos, { x: 0, z: 120 }); w.player.yaw = Math.PI; scene(w, 'net'); w.today.update(0.1); assert.ok(!w.traffic.fire); Reflect.deleteProperty(story, 'state');
+  scene(w, 'crew'); w.today.start('afternoon'); Object.assign(w.player.pos, { x: 0, z: 120 }); w.player.yaw = Math.PI; assert.ok(w.traffic.fire); w.puts.length = 0; w.traffic.fire = false; w.today.update(0.1); assert.ok(!w.traffic.fire, 'nobody is set up a second time'); assert.deepEqual(w.puts, []);
 });
