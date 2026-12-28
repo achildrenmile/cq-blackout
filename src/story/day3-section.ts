@@ -28,7 +28,7 @@ export type SectionApi<Spot extends string> = {
   bus: Bus; route(mode: ModeId, between: [from: string, to: string]): { ok?: boolean; weakest?: number | { quality?: number } | null } | null | undefined;
   playerPos(): Stand | null; /** The player is in the house. */ inside(): boolean; spot(id: Spot): Point;
   /** Where the arrow points instead, as long as a wall is in between. */ door?(id: Spot): (Point & { label: string }) | null;
-  /** A window, a black picture, or somebody speaks. */ busy?(): boolean; /** Everybody stands where he belongs. */ ready?(): boolean; /** How well Jakob is heard on PMR, 0..1. */ signal?(): number; /** The player may say it himself, with 'gerti' in any words (speech/speech.ts). */ speaks?(id: string | null): boolean;
+  /** A window, a black picture, or somebody speaks. */ busy?(): boolean; /** Only the first two, or the map: nobody can see what happens now. */ covered?(): boolean; /** Everybody stands where he belongs. */ ready?(): boolean; /** How well Jakob is heard on PMR, 0..1. */ signal?(): number; /** The player may say it himself, with 'gerti' in any words (speech/speech.ts). */ speaks?(id: string | null): boolean;
 };
 /** A place of the section. name: on the pin, go: the goal while somebody waits there. */
 export type Place = { indoors: boolean; name: string; go: string };
@@ -116,8 +116,8 @@ export function createSection<P extends Part3, St extends StateOf<P> & StoryStat
   // ---- said in passing --------------------------------------------------
   const lineOf = (name: string): AsideLine | undefined => plan.asides?.[name]?.();
   function aside(name: string) { const l = lineOf(name); if (!l || s.told.includes(name)) return; s.told.push(name); s.due.push(name); bus.emit('aside:say', { lines: [l] }); }
-  /** Whoever closes the game before it was over hears it again. A window only hides it. */
-  function passing({ text }: { text?: string | null }) { if (reading && !s.modal) s.due = s.due.filter((n) => n !== reading); reading = (text && s.due.find((n) => lineOf(n)?.text === text)) || null; }
+  /** Whoever closes the game before it was over hears it again. A window or the map only hides it. */
+  function passing({ text }: { text?: string | null }) { if (reading && !s.modal && !api.covered?.()) s.due = s.due.filter((n) => n !== reading); reading = (text && s.due.find((n) => lineOf(n)?.text === text)) || null; }
 
   // ---- output -----------------------------------------------------------
   const pin = (id: Spot) => ({ target: api.door?.(id) ?? { ...api.spot(id), label: plan.places[id].name } });

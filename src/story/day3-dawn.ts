@@ -86,6 +86,7 @@ function story(kit: Kit<'dawn', DawnState, DawnAction3, DawnSpot, Dlg, Own>, api
     if (kit.s.state !== 'dawn-plugs') return; const { dawn } = kit.s.memory; if (dawn.plugs === 2 && kit.s.k > 0) dawn.plugs = 3; // only now it comes loose
     kit.s.timers = kit.s.timers.filter((t) => t.action !== 'rudi' && t.action !== 'bang'); kit.enter('dawn-dark'); kit.after(TIME.silence, 'quiet');
   }
+  /** The map lies over the picture: the light waits, and then he hears Gerti begin her sentence first. */ let hidden = false;
   /** Nobody hears him, but the key never does nothing. */
   const deaf = (text: string) => { kit.toast(text); return true; };
 
@@ -96,9 +97,9 @@ function story(kit: Kit<'dawn', DawnState, DawnAction3, DawnSpot, Dlg, Own>, api
       vest() { if (known()) { kit.enter('dawn-note'); kit.say('note'); } else { kit.enter('dawn-learn'); kit.say('learn'); } },
       practise() { kit.s.own.practise = true; }, more() { kit.say('learnMore'); }, learned() { kit.enter('dawn-note'); kit.say('note'); },
       note() { kit.aside('small'); }, sort() { kit.s.own.open = true; }, askEight() { take('eightCard'); }, askRudi() { take('rudiCard'); }, seen() { kit.s.own.done.push('see'); },
-      tell() { kit.enter('dawn-tell'); }, hour, light() { kit.enter('dawn-light'); kit.after(TIME.hush, 'cheer'); },
-      cheer() { for (const name of ['niko', 'petek', 'fish', ...(known() ? [] : ['what'])]) kit.aside(name); }, shout() { kit.aside('loud'); }, brown() { if (kit.s.state !== 'dawn-light') return; if (kit.s.modal || kit.s.waits.length || kit.s.tx.busy) kit.after(2, 'brown'); else brown(); },
-      rudi() { if (kit.s.state === 'dawn-plugs') kit.aside('oh'); }, bang, quiet() { if (kit.s.memory.dawn.plugs) kit.aside('lost'); kit.aside('dark'); },
+      tell() { kit.enter('dawn-tell'); }, hour, light() { if (api.covered?.()) { hidden = true; kit.after(0.5, 'light'); return; } if (hidden) { hidden = false; kit.after(TIME.light, 'light'); return; } kit.enter('dawn-light'); kit.after(TIME.hush, 'cheer'); },
+      cheer() { for (const name of ['niko', 'petek', 'fish', ...(known() ? [] : ['what'])]) kit.aside(name); }, shout() { kit.aside('loud'); }, brown() { if (kit.s.state !== 'dawn-light') return; if (kit.s.modal || kit.s.waits.length || kit.s.tx.busy || api.busy?.()) kit.after(2, 'brown'); else brown(); },
+      rudi() { if (kit.s.state === 'dawn-plugs') kit.aside('oh'); }, /** By itself, never under the map or into Rudi's words. */ bang() { if (kit.s.state === 'dawn-plugs' && api.busy?.()) kit.after(0.5, 'bang'); else bang(); }, quiet() { if (kit.s.memory.dawn.plugs) kit.aside('lost'); kit.aside('dark'); },
     },
     goals: {
       'dawn-wake': () => ({ text: GOALS['dawn-wake'], at: 'bed' }), 'dawn-glow': () => ({ text: GOALS['dawn-glow'], at: 'yard' }), 'dawn-learn': () => ({ text: GOALS['dawn-learn'], at: 'jakob' }), 'dawn-note': () => ({ text: GOALS['dawn-note'], at: 'toni' }), 'dawn-sort': () => ({ text: GOALS['dawn-sort'], at: 'desk' }),

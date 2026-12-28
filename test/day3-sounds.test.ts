@@ -17,7 +17,8 @@ function setup(o: { speaking?: () => boolean } = {}) {
 }
 /** The cues beside a story. */
 function listen(bus: Bus, state: () => string, inside = 0) {
-  const { w, plug } = setup(), day = createDay3Sound({ bus, audio: { plug: () => plug as ReturnType<ReturnType<typeof createAudio>['plug']>, speaking: false }, ear: () => ({ x: 0, z: 0, yaw: 0 }), inside: () => inside, state, local: (x, z) => ({ x, z }) });
+  let engine = true; bus.on('sound:play', ({ name }) => { if (name === 'generator-ends') engine = false; }); // as the hands do it in world/day3-power.ts
+  const { w, plug } = setup(), day = createDay3Sound({ bus, audio: { plug: () => plug as ReturnType<ReturnType<typeof createAudio>['plug']>, speaking: false }, ear: () => ({ x: 0, z: 0, yaw: 0 }), inside: () => inside, engine: () => engine, state, local: (x, z) => ({ x, z }) });
   return { w, day, names: () => [...day.board.names].sort(), run(seconds: number) { for (let t = 0; t < seconds; t += 0.1) { w.go(w.c.currentTime + 0.1); day.update(0.1); } } };
 }
 const roar = (bus: Bus) => { for (const name of ['town-cheers', 'music-window', 'vacuum', 'washing-machine'] as const) bus.emit('sound:play', { name, level: 0.5 }); };
@@ -73,4 +74,8 @@ test('a pause ends all of it, a new game and the end of a section too', () => {
 });
 test('the whole day in one go: nothing sounds on from one section into the next', () => {
   for (const season of ['winter', 'summer'] as const) { const g = createGame3({ season }), e = listen(g.bus, () => g.story.state); play3(g, { each: () => { if (g.whole.turning) { e.run(3); assert.equal(e.w.alive.length, 0, `after ${g.whole.part}`); } else e.run(0.5); } }); e.run(4); assert.equal(e.w.alive.length, 0); assert.deepEqual(e.w.bad, []); }
+});
+test('no siren far away in a silence, nor in the scene before one; the generator is asked, not remembered', () => {
+  let state = 'evening-ready'; const e = listen(createBus(), () => state); assert.ok(!e.day.still); for (state of ['dawn-light', 'dawn-plugs', 'dawn-dark', 'evening-zero', 'evening-dark', 'evening-town', 'evening-call', 'evening-quiet', 'evening-vest', 'evening-page']) assert.ok(e.day.still, state);
+  const bus = createBus(), after = listen(bus, () => 'evening-dark'); bus.emit('sound:play', { name: 'generator-ends' }); bus.emit('ui:start', { continue: true }); assert.ok(after.day.hush < 0.5, 'a reload does not start it');
 });

@@ -42,11 +42,14 @@ export const createEvening3 = (api: SectionApi<EveningSpot>) => createSection({
   own: (): EveningOwn => ({ at: 0, zeroed: false, stopped: false, open: false, late: false }), fits: (own) => typeof own.at === 'number' && ['zeroed', 'stopped', 'open', 'late'].every((k) => typeof own[k as 'open'] === 'boolean'),
   story(kit) {
     const own = () => kit.s.own, sound = (name: Parameters<typeof soundNow>[0]) => api.bus.emit('sound:play', soundNow(name)), here = (spot: EveningSpot, metres?: number) => kit.near(spot, metres) && (api.ready?.() ?? true);
+    /** She has just called, and nothing on the screen says what to do. After a reload or with another device in the hand that would only be an empty panel. */ let quiet = false; kit.on('radio:mode', () => { quiet = false; });
     const say = (...names: string[]) => { for (const n of names) kit.aside(n); };
     /** The next scene, from its beginning. */
     const go = (state: EveningState3) => { own().at = 0; kit.enter(state); };
     /** What is still to be done before the mains may come, and where. Both stand side by side: whoever is closer to the generator stops it first. */
-    function grip(): Job<EveningSpot> | null {
+    function grip(): Job<EveningSpot> | null { const j = hold(); if (j && at && j.at !== at) kit.s.k = 0; /* half a grip at the other one does not count here */ at = j?.at ?? null; return j; }
+    let at: EveningSpot | null = null;
+    function hold(): Job<EveningSpot> | null {
       const o = own(), zero: Job<EveningSpot> = { text: WORK.zero, at: 'cabinet', seconds: 1.6, done() { own().zeroed = true; sound('switch-rotary'); dark(); } }, stop: Job<EveningSpot> = { text: WORK.stop, at: 'engine', seconds: 1.6, done() { own().stopped = true; sound('generator-ends'); dark(); } };
       if (o.zeroed || o.stopped) return o.zeroed ? (o.stopped ? null : stop) : zero; const p = api.playerPos(), far = (id: EveningSpot) => { const q = api.spot(id); return p ? Math.hypot(p.x - q.x, p.z - q.z) : 0; }; return far('engine') < far('cabinet') ? stop : zero;
     }
@@ -63,7 +66,7 @@ export const createEvening3 = (api: SectionApi<EveningSpot>) => createSection({
       },
       key() {
         const { state } = kit.s, o = own(); if (state === 'evening-ready' && !o.at) return { hint: RADIO.calls, says: RADIO.here, answer: true };
-        return state === 'evening-call' && o.open ? { hint: o.late ? RADIO.late : '', says: RADIO.hear, answer: true } : null; // on the hill nobody tells the player what to do
+        return state === 'evening-call' && o.open ? { hint: o.late || !quiet ? RADIO.late : '', says: RADIO.hear, answer: true } : null; // on the hill nobody tells the player what to do
       },
       hailed(mode) {
         const { state } = kit.s, o = own(); if (mode !== 'pmr') return false;
@@ -104,7 +107,7 @@ export const createEvening3 = (api: SectionApi<EveningSpot>) => createSection({
         wash() { kit.s.memory.evening.washed = true; own().at = 3; }, later() { kit.s.memory.evening.washed = false; own().at = 3; say('toni'); }, up() { go('evening-way'); },
         view() { own().at = 1; say('niko1', 'niko2', 'ahead'); }, beep() { own().at = 1; say('fox'); },
         /** The call comes to the right device, whatever the player has in his hand. */
-        /** Her radio opens before she speaks. */ crackle() { sound('radio-crackle'); }, resch() { if (kit.s.tx.busy) { kit.after(1, 'resch'); return; } const o = own(); o.at = 3; o.open = true; kit.exchange.tune('pmr'); kit.radio(RADIO.open); say('resch0'); kit.after(T.late, 'late'); },
+        /** Her radio opens before she speaks. */ crackle() { sound('radio-crackle'); }, resch() { if (kit.s.tx.busy) { kit.after(1, 'resch'); return; } const o = own(); o.at = 3; o.open = quiet = true; kit.exchange.tune('pmr'); kit.radio(RADIO.open); say('resch0'); kit.after(T.late, 'late'); },
         late() { if (own().open) { own().late = true; kit.radio(RADIO.late); } }, vest() { own().at = 1; }, black() { go('evening-page'); kit.say('radio'); },
       },
       picks: () => WHERE.map((id) => ({ id, label: LABELS[id] })), picked(_, id) { const at = WHERE.find((w) => w === id); if (at) kit.s.memory.evening.radio = at; kit.end(); },

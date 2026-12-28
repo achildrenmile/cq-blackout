@@ -92,7 +92,7 @@ export function createForenoon(api: SectionApi<ForenoonSpot>) {
     own: (): ForenoonOwn => ({ done: [], chosen: [], settled: false, four: false, easy: false, grips: 0, knocked: false }),
     fits: (o) => Array.isArray(o.done) && Array.isArray(o.chosen) && o.chosen.length < 3 && o.chosen.every((k) => ALL_SENTENCES.includes(k)) && typeof o.grips === 'number',
     story: (k: OwnKit) => {
-      kit = k; const goal = (state: ForenoonState, at?: ForenoonSpot) => () => { const b = beat(); if (b && whereOf(b) === 'air' && !heard()) return { text: WEAK, at: 'desk' as const }; return { text: GOALS[state], ...(at ? { at } : {}) }; };
+      kit = k; const goal = (state: ForenoonState, at?: ForenoonSpot) => () => { const b = beat(), air = b ? whereOf(b) === 'air' : state === 'forenoon-tell' || state === 'forenoon-again'; /* what comes next comes by radio, or goes out */ if (air && !heard()) return { text: WEAK, at: 'desk' as const }; return { text: GOALS[state], ...(at ? { at } : {}) }; };
       return {
         begin() { kit.enter('forenoon-low'); },
         goals: {

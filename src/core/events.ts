@@ -211,6 +211,7 @@ export type Events = {
   'evening:end': { onward?: true };
   /** A section of the third day is over; with its evening the day is. */
   'day3:end': { part: Part3 };
+  /** Day three, section 4: the last page lies over everything. asks: its question is open, or was answered; before that it only comes up. */ 'day3:page': { asks: boolean };
   /** Day three, section 4: the last page is left, for the menu. What was chosen there stands in it. */ 'day3:leave': { day?: 1; season?: Season; operator?: OperatorId }; /** The sources, as on the page of day one, into this sheet. */ 'day3:credits': { into: HTMLElement };
   /** The afternoon is over. */
   'afternoon:end': Nothing;

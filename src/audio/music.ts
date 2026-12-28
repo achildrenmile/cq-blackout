@@ -28,7 +28,7 @@ export function createMusic(bus: Pick<Bus, 'on'>, audio: Pick<Sound, 'play'>, { 
     playing = name ? audio.play(file(name), { level: on ? level : 0, fade, loop: LOOP[name] }).then((p) => { if (mine !== turn) p?.stop(0.3); else if (!p) now = null; /* not loaded: the next call tries again */ return p; }) : null;
   }
   let state: StoryState | null = null, singles: Promise<Piece | null>[] = [], tight = false, still = false; // tight: it gets dark although the scene is hopeful; still: the music holds its breath
-  const follow = (fade: number) => { const [name, level] = SCORE[state as keyof typeof SCORE] ?? (DAY3 && score3(state!)) ?? []; if (still) bed(now, 0.015, 1.2); else if (tight && name) bed('dark', Math.min(0.62, level + 0.18), 2.5); else bed(name ?? null, level, fade); };
+  const follow = (fade: number) => { const [name, level] = SCORE[state as keyof typeof SCORE] ?? (DAY3 ? score3(state!) : undefined) ?? []; if (still) bed(now, 0.015, 1.2); else if (tight && name) bed('dark', Math.min(0.62, level + 0.18), 2.5); else bed(name ?? null, level, fade); };
   return {
     preload: () => Promise.all(['before', 'hit', 'siren', 'title', 'dark'].map(file)).then(() => file('hope')),
     bed,

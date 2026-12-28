@@ -67,6 +67,7 @@ while (true) {
   if (s.dialog) { const d = await g.ev<{ line: string; count: number }>(`({line:document.querySelector('.dialog .line').innerText,count:document.querySelectorAll('.dialog .choices button').length})`); await read(d.line, d.count); await hitOne(`document.querySelectorAll('.dialog .choices button')[${Math.min(d.count - 1, d.count > 1 ? answers.shift() ?? 0 : 0)}]`); await sleep(350); continue; }
   if (n.busy) { await sleep(200); continue; }
   const to = await g.ev<{ x: number; z: number } | null>('__cq.ui.target'), far = to ? Math.hypot(to.x - s.x, to.z - s.z) : 0;
+  if (n.waits && to && far < 3 && Date.now() - still > 10e3 && first(`late ${key}`)) { await g.shot(`late-${n.waits}`); problems.add(`nobody comes to ${n.waits} in ${key} for 10 s: stuck at a door?`); }
   if (n.waits) { if (to) await go(to, 1.5, true); else await sleep(200); continue; }
   if (n.phase === 'readback') { const same = await g.ev<boolean>(`[...document.querySelectorAll('.readback tbody tr')].every((r)=>r.children[1].textContent===r.children[2].textContent)`); await read('', 2); await g.hit(same ? T('Stimmt alles', 'All correct') : T('Nein, berichtigen', 'No, correct it')); await sleep(400); continue; }
   if (n.state === 'afternoon-needle' && n.needle) { // Frau Stromberger: one street after the other, and only when the needle stands still

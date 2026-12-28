@@ -46,7 +46,7 @@ type Options = Partial<Settings> & {
 /** What is on the screen. story: what the story has opened, open: what the player has opened. free: the mouse belongs to the player, not to the view. */
 type State = {
   player: Point & { heading?: number } | null; way: Way | null; needed: boolean; target: Goal | null; node: Point | null; radio: RadioState | null; started: boolean; open: 'log' | 'map' | null; story: 'dialog' | 'form' | null;
-  pause: boolean; title: boolean; end: boolean; radioOpen: boolean; free: boolean; devTouch: boolean; cinema?: boolean; work?: Work | null;
+  pause: boolean; title: boolean; end: boolean; radioOpen: boolean; free: boolean; /** The last page of day three: 1 it comes up, 2 it asks or has been answered. */ last: 0 | 1 | 2; devTouch: boolean; cinema?: boolean; work?: Work | null;
 };
 /** The talk key while it is down. speak: the player says it himself. */
 type Held = { speak: true; at: number; timer?: undefined; sent?: undefined } | { speak?: undefined; sent: boolean; timer: ReturnType<typeof setTimeout> };
@@ -63,7 +63,7 @@ export function createUI(bus: Bus, options: Options = {}) {
   const settings: Settings = { quality: options.quality ?? 'medium', volume: options.volume ?? 100, musicVolume: options.musicVolume ?? 100, hints: options.hints !== false, season: options.season ?? 'winter', weather: options.weather ?? LIVE, operator: options.operator ?? 'free', minimap: options.minimap !== false, speak: !!options.speak, ...(DAY2 ? { day: options.day ?? 1 } : {}) };
   const offs: (() => void)[] = [];
   const on = <K extends EventName>(type: K, fn: Listener<K>) => { bus.on(type, fn); offs.push(() => bus.off(type, fn)); };
-  const st: State = { player: null, way: null, needed: false, target: null, node: null, radio: null, started: false, open: null, story: null, pause: false, title: true, end: false, radioOpen: false, free: false, devTouch: matchMedia('(pointer: coarse)').matches };
+  const st: State = { player: null, way: null, needed: false, target: null, node: null, radio: null, started: false, open: null, story: null, pause: false, title: true, end: false, radioOpen: false, free: false, last: 0, devTouch: matchMedia('(pointer: coarse)').matches };
 
   // ---- HUD --------------------------------------------------------------
   const objText = h('p', { class: 'obj-text' });
@@ -375,8 +375,8 @@ export function createUI(bus: Bus, options: Options = {}) {
     sheet.hidden = false;
     focusFirst(sheet);
   }
-  const visibleOverlay = () => [title, pause, end, form, dialog, logPanel, mapPanel].find((o) => !o.hidden);
-  const blocked = () => st.title || st.cinema || st.pause || st.end || !!st.story || !!st.open;
+  const visibleOverlay = () => (st.last ? root.querySelector<HTMLElement>('.three-days') : null) ?? [title, pause, end, form, dialog, logPanel, mapPanel].find((o) => !o.hidden);
+  const blocked = () => st.title || st.cinema || st.pause || st.end || !!st.story || !!st.open || st.last > 1;
   const focusables = (el: Element) => [...el.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input')].filter((e) => !e.disabled && e.offsetParent !== null);
   const focusFirst = (el: HTMLElement) => { (focusables(el).find((e) => e.classList.contains('primary')) ?? focusables(el)[0])?.focus({ preventScroll: true }); };
   // The opening is 50 seconds without a touch and many phones go dark after 30: keep the screen on while somebody plays, at most five minutes after the last touch.
@@ -396,7 +396,7 @@ export function createUI(bus: Bus, options: Options = {}) {
     pause.hidden = !st.pause;
     end.hidden = !st.end || st.title;
     form.hidden = st.story !== 'form';
-    dialog.hidden = st.story !== 'dialog';
+    dialog.hidden = st.story !== 'dialog' || !!st.last; // the last page asks for it
     for (const [k, p] of Object.entries(panels)) p.hidden = st.open !== k;
     const b = blocked();
     hud.inert = b;
@@ -419,7 +419,7 @@ export function createUI(bus: Bus, options: Options = {}) {
     if (st.open === 'log') (contacts.hidden ? logList : contacts.querySelector('.log'))?.lastElementChild?.scrollIntoView({ block: 'end' });
   }
   function setPause(value: boolean) {
-    if (value === st.pause || st.title || st.cinema || (value && st.end)) return;
+    if (value === st.pause || st.title || st.cinema || (value && (st.end || st.last))) return;
     st.pause = value;
     pauseCredits.hidden = true;
     if (value) { pauseHints[1].textContent = 'Tipps von vorn'; fillPause(); renderSettings(); }
@@ -443,7 +443,7 @@ export function createUI(bus: Bus, options: Options = {}) {
   function setSettings(change: Partial<Settings>) { Object.assign(settings, change); hints.enabled = settings.hints; renderSettings(); bus.emit('settings', { ...settings }); }
   function clearGame() {
     if (st.cinema) showCinema(false);
-    Object.assign(st, { story: null, open: null, end: false, pause: false, target: null, way: null, node: null, needed: false, radio: null });
+    Object.assign(st, { story: null, open: null, end: false, pause: false, last: 0, target: null, way: null, node: null, needed: false, radio: null });
     later = []; toasts.replaceChildren(soundHint, aside); aside.hidden = seek.hidden = true; root.classList.remove('seeking');
     logList.replaceChildren();
     logEmpty.hidden = false;
@@ -647,7 +647,7 @@ export function createUI(bus: Bus, options: Options = {}) {
         else setPause(true);
         break;
       }
-      case 'focusClick': document.activeElement?.closest?.('.overlay')?.contains(document.activeElement) ? (document.activeElement as HTMLElement).click() : st.cinema ? bus.emit('ui:skip', {}) : focusFirst(visibleOverlay()!); break;
+      case 'focusClick': document.activeElement?.closest?.('.overlay, .three-days')?.contains(document.activeElement) ? (document.activeElement as HTMLElement).click() : st.cinema ? bus.emit('ui:skip', {}) : focusFirst(visibleOverlay()!); break;
       case 'focusMove': moveFocus(arg); break;
       case 'focusSide': { const e = document.activeElement as HTMLInputElement | null; if (e?.type !== 'range') { moveFocus(arg); break; } if (arg > 0) e.stepUp(); else e.stepDown(); e.dispatchEvent(new Event('input')); break; }
       case 'modalKey': return modalKey(arg);
@@ -664,7 +664,7 @@ export function createUI(bus: Bus, options: Options = {}) {
   }
   function modalKey(e: KeyboardEvent) {
     if (st.cinema) { if (!e.repeat && ['Space', 'Enter', 'KeyE'].includes(e.code)) bus.emit('ui:skip', {}); return true; }
-    if (st.pause || st.title || st.end) return false;
+    if (st.pause || st.title || st.end || st.last) return false;
     if (st.open && ((st.open === 'log' && e.code === 'KeyL') || (st.open === 'map' && e.code === 'KeyM'))) { if (!e.repeat) toggle(st.open); return true; }
     if (st.story !== 'dialog') return false;
     if (desk.key(e)) return true;
@@ -749,7 +749,7 @@ export function createUI(bus: Bus, options: Options = {}) {
 
   // ---- bus --------------------------------------------------------------
   on('objective', (o) => { objText.textContent = o.text; st.target = o.target ?? null; objective.hidden = false; wayKey = ''; renderWay(); });
-  on('dialog', showDialog);
+  on('dialog', showDialog); if (DAY3) on('day3:page', ({ asks }) => { st.last = asks || st.last > 1 ? 2 : 1; if (st.open) st.open = null; sync(); });
   on('dialog:close', () => { if (st.story === 'dialog') endStory(); });
   on('form:open', showForm);
   on('form:submit', () => { if (st.story === 'form') endStory(); });

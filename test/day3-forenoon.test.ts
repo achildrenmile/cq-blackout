@@ -5,7 +5,7 @@ import { registerHooks } from 'node:module';
 import '../lang/node.ts';
 import { createBus } from '../src/core/bus.ts';
 import { climate, setClimate } from '../src/core/climate.ts';
-import { AIR, CALL, DIALOGS, NAMES, NOTE, SAY, SENTENCES, TEXTS } from '../src/story/day3-forenoon-content.ts';
+import { AIR, CALL, DIALOGS, NAMES, NOTE, SAY, SENTENCES, TEXTS, WEAK } from '../src/story/day3-forenoon-content.ts';
 import { ALL_SENTENCES, announcement, beatsOf, createForenoon, FORENOON_STATES, planOf, type ForenoonOwn, type Sentence } from '../src/story/day3-forenoon.ts';
 import { memory3Of, type Loose3 } from '../src/story/day3-memory.ts';
 import { areaAt } from '../src/world/day3-quarters.ts';
@@ -151,4 +151,7 @@ test('everybody has room to stand', () => {
 test('what the player reports early is what he has just heard: the west only when it has answered', () => {
   for (const [nodes, id] of [['poor', 'early'], ['medium', 'earlyWest'], ['good', 'earlyWest']] as const) assert.deepEqual(beatsOf('forenoon-early', { done: [], chosen: [], settled: false, four: false, easy: false, grips: 0, knocked: false }, memory3Of({ before: { nodes } }))[0], { ask: id, at: 'air' });
   assert.ok(!DIALOGS.early.choices[0].label.includes('Weststadt')); assert.ok(DIALOGS.earlyWest.choices[0].label.includes('Weststadt'));
+});
+test('out of reach before a call: the goal says so', () => {
+  const g = createGame3(); let seen = false; try { play3(g, { from: 'forenoon', each: (e) => { if (e.story.state !== 'forenoon-tell' || seen) return; seen = true; e.world.signal = 0; e.tick(1); assert.equal(e.goals.at(-1), WEAK); e.world.signal = 1; e.tick(1); assert.notEqual(e.goals.at(-1), WEAK); throw new Error('enough'); } }); } catch (e) { if ((e as Error).message !== 'enough') throw e; } assert.ok(seen);
 });

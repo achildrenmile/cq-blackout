@@ -89,10 +89,10 @@ export function createEvening3Stage(p: Parts3) {
   function results() { const last = p.last?.(); if (!last?.cases?.length) return null; const { REQUESTS } = tell(last.cases as typeof CASES, last.vary ?? {}); return last.cases.flatMap((id) => (REQUESTS[id] ? [REQUESTS[id].result] : [])); }
   const memory = () => stage!.story.result.memory as Day3Memory;
   function showPage(atOnce: boolean) {
-    if (!page) { page = createLastPage(bus, p.root, { now: { season: season(), operator: memory().operator }, choose(id) { bus.emit('dialog:choice', { id }); page?.answer(lastLine(id)); } }); }
+    if (!page) { page = createLastPage(bus, p.root, { now: { season: season(), operator: memory().operator }, line: lastLine }); bus.emit('day3:page', { asks: false }); }
     if (!page.open) { page.show(pageOf(memory(), results()), atOnce); black = atOnce ? 0.1 : 1.8; } if (asked) { page.ask(asked.question, asked.choices); asked = null; }
   }
-  bus.on('dialog', (d) => { if (stage?.story.state === 'evening-page') asked = { question: d.lines.join(' '), choices: d.choices }; });
+  bus.on('dialog', (d) => { if (stage?.story.state === 'evening-page') { asked = { question: d.lines.join(' '), choices: d.choices }; bus.emit('day3:page', { asks: true }); /* in the same moment, so that the window itself is never seen */ } });
   // Gerti comes to the door only when it is really still; she wears the night around her
   bus.on('aside', ({ text }) => { if (text === AGAIN.silence) people?.setPose('gerti', 'fold'); });
 

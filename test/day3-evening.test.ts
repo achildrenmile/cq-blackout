@@ -63,7 +63,7 @@ test('the end word for word: beep, quiet, the unknown voice, the key as on day o
 });
 test('Frau Resch is not lost: another device, a call in the wrong place, a walk away, or a transmission at that moment', () => {
   const g = called(); g.tick(3.8); g.bus.emit('radio:mode', { mode: 'cb' }); g.talk(); g.tick(4); assert.equal(g.radio.mode, 'pmr'); assert.equal(g.heard.at(-1)!.text, SAY['d3e-resch-0'].text);
-  g.bus.emit('radio:mode', { mode: 'cb' }); g.talk(); g.tick(4); assert.equal(g.heard.at(-1)!.text, SAY['d3e-resch-0'].text); assert.ok(g.own().open); g.away(); g.tick(60); assert.ok(g.own().open); g.bus.emit('radio:mode', { mode: 'pmr' }); g.talk(); g.tick(4); assert.ok(texts(g).includes(SAY['d3e-resch-1'].text));
+  g.bus.emit('radio:mode', { mode: 'cb' }); g.talk(); g.tick(4); assert.equal(g.heard.at(-1)!.text, SAY['d3e-resch-0'].text); assert.ok(g.own().open); g.away(); g.tick(60); assert.ok(g.own().open); g.bus.emit('radio:mode', { mode: 'pmr' }); assert.ok(g.radio.text.endsWith(RADIO.late), 'no empty panel after another device'); g.talk(); g.tick(4); assert.ok(texts(g).includes(SAY['d3e-resch-1'].text));
   until(g, 'evening-quiet'); g.away(); g.tick(30); assert.equal(g.story.state, 'evening-quiet', 'Jakob does not speak to nobody'); assert.equal(g.goals.at(-1), PLACES.rock.go); g.goTo('rock'); g.tick(1); assert.equal(g.heard.at(-1)!.text, SAY['d3e-vest-end'].text);
 });
 test('a reload at every step goes on from there, also between the grips and with the call open', () => {
@@ -98,3 +98,7 @@ test('the script and the game say the same, line by line', () => {
   for (const [id, { text }] of Object.entries(SAY)) assert.ok(german.has(id), id); if (!german.has('d3e-rudi-0')) for (const [id, { text }] of Object.entries(SAY)) assert.equal(text, german.get(id), id); // the script in the branch is the version before the first reading until it is merged
 });
 test('only the section itself: a story without a player does nothing', () => { const g = createGame3(); const s = createEvening3({ bus: g.bus, route: () => null, playerPos: () => null, inside: () => false, spot: () => ({ x: 0, z: 0 }) }); s.start(); s.update(1); assert.equal(s.state, 'evening-ready'); });
+test('a reload while she waits says that she waits; half a grip at the switch is none at the generator', () => {
+  const g = called(); g.tick(6); assert.equal(g.radio.text, RADIO.open); const h = game(); Object.assign(h.pos, g.pos); assert.ok(h.whole.restore(g.save())); assert.equal(h.radio.text, RADIO.late);
+  const z = until(start(), 'evening-zero'); z.goTo('cabinet'); z.tick(1.5); z.bus.emit('player:interact', { id: WORK_ID }); z.tick(1); z.bus.emit('input:release'); const k = () => (z.whole.save().story as { k: number }).k; assert.ok(k() > 0.4); z.goTo('engine'); z.tick(0.1); assert.equal(k(), 0);
+});
