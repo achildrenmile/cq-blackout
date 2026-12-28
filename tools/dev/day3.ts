@@ -41,9 +41,9 @@ async function go(to: { x: number; z: number }, stop: number, dialogEnds = false
   const p = await g.walk(to.x, to.z, { stop, max: 200, arrow: true, ...(dialogEnds ? { until: (q) => q.dialog } : {}) }); if (p.d < nearest - 3) { nearest = p.d; still = Date.now(); } if (p.res === 'there') await sleep(120); return p.res;
 }
 /** Where a scene happens, if that is not where the pin is: in metres of the yard, or due west. */
-const VIEW: Record<string, [number, number] | 'west'> = { 'dawn-glow': 'west', 'dawn-light': [5.9, 25.7], 'dawn-plugs': [5.9, 22.6], 'dawn-dark': [5.9, 25.7], 'evening-town': [0, 0] };
+const VIEW: Record<string, [number, number] | 'west' | 'hut'> = { 'afternoon-needle': 'hut', 'afternoon-hold': 'hut', 'afternoon-tremble': 'hut', 'dawn-glow': 'west', 'dawn-light': [5.9, 25.7], 'dawn-plugs': [5.9, 22.6], 'dawn-dark': [5.9, 25.7], 'evening-town': [0, 0] };
 /** Looks there, or at what the pin shows. */
-const face = async (state: string) => { const v = VIEW[state], to = await g.ev<{ x: number; z: number } | null>(v === 'west' ? '({x:__cq.player.pos.x-50,z:__cq.player.pos.z})' : v ? `(()=>{const p=__cq.site.world(${v});return{x:p.x,z:p.z}})()` : '__cq.ui.target'); if (to) await turn(to); };
+const face = async (state: string) => { const v = VIEW[state], to = await g.ev<{ x: number; z: number } | null>(v === 'hut' ? '({x:-1796.9,z:-232.5})' : v === 'west' ? '({x:__cq.player.pos.x-50,z:__cq.player.pos.z})' : v ? `(()=>{const p=__cq.site.world(${v});return{x:p.x,z:p.z}})()` : '__cq.ui.target'); if (to) await turn(to); };
 /** Turns on the spot, with the mouse alone. */
 let mx = w / 2, my = h / 2; const moved = g.move; g.move = (x, y) => { my = y; return moved(x, y); }; // the height stays where it was: only the way sideways turns him
 async function turn(to: { x: number; z: number }) {
