@@ -9,6 +9,7 @@ import { createStage3, type Parts3 } from './day3-stage.ts';
 import { TEXT } from './story/day3-dawn-content.ts';
 import { createDawn, TIME, type DawnSpot, type DawnState } from './story/day3-dawn.ts';
 import { createSheet } from './ui/day2-sheet.ts';
+import { climate } from './core/climate.ts';
 import type { SoundName } from './audio/day2-sounds.ts';
 import type { Look } from './people/looks.ts';
 import type { Spawn } from './people/people.ts';
@@ -32,6 +33,8 @@ const WRAPPED: { model: string; look: Look; tall: number }[] = [
 ], wrappedId = (i: number) => `d3w:${i}`;
 /** Those who stand in the yard on every day (world/scene.ts), without the helpers and the police. */
 const NEIGHBOURS = ['q1', 'q2', 'q3', 'q4', 'q5', 'f1', 'f2', 'f3', 'w1', 'w2', 'c1', 'c2'], LOOK_WEST: DawnState[] = ['dawn-glow', 'dawn-learn', 'dawn-note'];
+/** In summer nobody needs a blanket at half past three in the morning: they stand there without. */
+const warm = () => climate.season === 'summer';
 const PATIENCE = 2.5, VEIL = 1.6; // as at midday: seconds until somebody comes behind a cut; how long that takes
 /** Seconds until the light is up the hill, it begins with the lamp at the gate. */
 const RUN = 8, ALL = { quarters: { mitte: 'on', sonnwend: 'on', linden: 'on', spital: 'on', west: 'on' }, house: 'generator' } as const;
@@ -58,7 +61,7 @@ export function createDawnStage(p: Parts3) {
   }
   const same = (a?: Stand | null, b?: Stand | null) => String(a?.at) === String(b?.at), open = () => EVERYBODY.filter((who) => !same(here.get(who), wanted(who)));
   /** What somebody has in his hands. */
-  const holds = (who: Who, room: Spawn['room']) => (who === 'toni' ? handful('notice', room) : who === 'paul' ? handful('paul') : who === 'gerti' && LATER.includes(state()) ? handful('blanket') : null);
+  const holds = (who: Who, room: Spawn['room']) => (who === 'toni' ? handful('notice', room) : who === 'paul' ? handful('paul') : who === 'gerti' && LATER.includes(state()) && !warm() ? handful('blanket') : null);
   const DRESS: Record<Exclude<Who, 'brandstaetter'>, () => Pick<Spawn, 'role' | 'model' | 'look' | 'scale'>> = { gerti: () => ({ role: 'resident', model: 'woman2', look: { face: 1 } }), 'jakob-out': () => ({ role: 'helper' }), toni: () => CAST.toni, paul: CAST3.paul };
   function put(who: Who, stand: Stand | null) {
     if (stand) here.set(who, stand); else here.delete(who); if (who === 'brandstaetter') { p.more?.put(who, stand); return; }
@@ -90,7 +93,7 @@ export function createDawnStage(p: Parts3) {
   }
   function wrap(dt: number) {
     const s = state(), west = LOOK_WEST.includes(s), later = LATER.includes(s); for (const id of NEIGHBOURS) { const q = people?.position(id); if (!q) continue; if (west) { if (!rest.has(id)) rest.set(id, q.facing); people!.face(id, -Math.PI / 2); } else if (rest.has(id)) { people!.face(id, rest.get(id)!); rest.delete(id); } }
-    if (!folk) return; time += dt; folk.see(site.view.outdoors || (here.has('toni') && !!here.get('toni')!.room && site.view.rooms)); folk.capes.visible = site.view.outdoors; if (stood === 'street' && !hugging && cheers()) hug();
+    if (!folk) return; time += dt; folk.see(site.view.outdoors || (here.has('toni') && !!here.get('toni')!.room && site.view.rooms)); folk.capes.visible = site.view.outdoors && !warm(); if (stood === 'street' && !hugging && cheers()) hug();
     const wrapped = WRAPPED.map((_, i) => wrappedId(i)).filter((id) => people?.position(id)); if (site.view.outdoors && site.inside < 0.02) for (const id of wrapped) { const q = people!.position(id)!, dx = player.pos.x - q.x, dz = player.pos.z - q.z, d = Math.hypot(dx, dz); if (d < 0.6) player.nudge(dx / (d || 1), dz / (d || 1), 0.6 - d); } // nobody walks through them
     const covered = [...wrapped, ...NEIGHBOURS, ...(here.has('gerti') && !here.get('gerti')!.room && !later ? ['gerti'] : [])]; folk.cover(covered.flatMap((id) => { const b = inYard(id); if (!b) return []; if (time < 3 || time < settled || !tall.has(id)) { const e = people!.eyes(id); if (e) tall.set(id, e.y - site.group.position.y - b.y); } return [{ ...b, eyes: tall.get(id) ?? 1.7 }]; }));
     const t = here.get('toni'); folk.tie(t && (t.room ? site.view.rooms : site.view.outdoors) ? inYard('toni') : null, t?.room ?? null);
