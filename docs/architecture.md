@@ -26,6 +26,7 @@ Vite + three.js (WebGLRenderer), ES modules in TypeScript (see "TypeScript"), no
 | `ui/day2-cover.ts` | `cover` | Vera's map of the west with the houses the nodes reach, from `world/day2-west.ts` |
 | `audio/audio.ts` | `createAudio()` | `unlock()`, `setNoise(quality)`, `squelch()`, `ptt(on)`, `beep(kind)`, `ambience(opts)`, `step(surface)`, `setVolume(all, music)` (percent, see `volume.ts`), `say(bytes, {radio})` (one line, stops the previous one, ducks the ambience, resolves when it is over), `hush()` |
 | `audio/day2-sounds.ts`, `day2-cues.ts` | `createSoundboard()`, `createDay2Sound(scene)` | the sounds of day two, test build only: how each is made, and when it is heard. `sound:play {name, at, level}` and `sound:stop {name}` for what has no event of its own; see "Sounds" in `docs/day2/technical-plan.md` |
+| `audio/day3-sounds.ts`, `day3-cues.ts` | `SOUNDS3`, `createDay3Sound(scene)` | the sounds of day three on the same soundboard, and its three silences; see "Sounds" in `docs/day3/technical-plan.md` |
 | `audio/voice.ts` | `createVoice(bus, audio, {lines})` | plays the recorded line for what is on screen; `voice-lines.ts` lists every line with id, speaker and radio or face to face |
 | `story/day1.ts` | `createDay1(api)` | data-driven state machine, no DOM, no three.js; testable in Node |
 | `ui/ui.ts` | `createUI(bus)` | all DOM: HUD, dialogs, message form, radio panel, logbook, map, touch controls, pause, credits |

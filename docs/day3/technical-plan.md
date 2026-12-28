@@ -54,6 +54,23 @@ Up to you:
 8. `fade` makes its change 450 ms after the call. Nothing may change before; a save in between has to work.
 9. Every German sentence has an English one in the file of your section (`node lang/check.ts`). Names used as ids that look like text go into `lang/no-text.ts`.
 
+## Sounds
+
+`src/audio/day3-sounds.ts` says how each is made, `day3-cues.ts` when it may be heard. A section asks with `bus.emit('sound:play', { name, at?, level? })`; places it does not give are in `day3-cues.ts`. A loop is only heard in the scenes listed there under `SCENES`. The summer street and the fridge of the Leuchtturm need nobody to ask.
+
+Three silences are kept there and not by the sections: `dawn-dark`, `evening-dark`, and from `evening-quiet` to the end. All loops are over, the music breaks off (`silent`), no siren begins (`still`), and generator, wind and crickets step back (`hush`).
+
+Not hooked in yet:
+
+| Sound | Where | Line |
+|---|---|---|
+| `generator-ends` | `day3-evening.ts`, job `stop` | `sound('generator-ends')` in place of `'generator-stop'`, and the name in `SOUNDS_TO_MAKE` |
+| `radio-crackle` | `day3-evening.ts`, `evening-call`, `o.at === 1` | also `kit.after(T.quiet - 1.2, 'crackle')`, and an action `crackle() { sound('radio-crackle'); }` |
+| `d3-hall-breath` | `day3-forenoon-stage.ts`, when the hospital quarter has its light | `sound('d3-hall-breath')` |
+| `pings` | `day3-afternoon.ts`, action `ping` | it is there, but Jakob speaks over the first one: `after(2.6, 'bar')` in place of `say('bar')`, and an action `bar() { say('bar'); }` |
+
+Measuring and MP3s to listen to: `CQ_SOUNDS=3 node tools/dev/day2-sounds.ts <address> <folder>`.
+
 ## Try it
 
 - `CQ_DAY3=1 npx vite build --outDir <folder>`, then `?day=3&part=forenoon&season=winter&operator=ham&forenoon.linden=guess&nodes=poor`. With `&test` keys 1 to 8 switch power and light.
