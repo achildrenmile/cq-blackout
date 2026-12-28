@@ -769,5 +769,788 @@
    "woman": -0.6
   },
   "heard": "Und du? Der Generator hat gerade gehustet. Komm bitte herunter."
+ },
+ "d2m-gen-0": {
+  "text": "Da bist du! Drei Wasserkocher, vierzehn Handys und ein Waffeleisen. Da tät ich auch husten.",
+  "spoken": "Da bist du! Drei Wasserkocher, vierzehn Handys und ein Waffeleisen. Da tät ich auch husten.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 6,
+  "pitch": 116,
+  "low": 0.78,
+  "timbre": {
+   "woman": -0.45
+  },
+  "heard": "Da bist du. Drei Wasserkocher, 14 Handys und ein Waffeleisen. Da tät' ich auch Husten."
+ },
+ "d2m-gen-1": {
+  "text": "Wenn wir abstecken, was geht, kommen wir länger aus. Zu zweit sind wir gleich fertig.",
+  "spoken": "Wenn wir abstecken, was geht, kommen wir länger aus. Zu zweit sind wir gleich fertig.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 115,
+  "low": 0.875,
+  "timbre": {
+   "woman": -0.65
+  },
+  "heard": "Wenn wir abstecken, was geht, kommen wir länger aus. Zu zweit sind wir gleich fertig."
+ },
+ "d2m-gen-2": {
+  "text": "Und draußen rennen alle zum Supermarkt. Das mit dem Gratis glaub ich erst, wenn's die Leitstelle sagt.",
+  "spoken": "Und draußen rennen alle zum Supermarkt. Das mit dem Gratis glaub ich erst, wenn's die Leitstelle sagt.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 111,
+  "low": 0.921,
+  "timbre": {
+   "woman": -0.87
+  },
+  "heard": "Und draußen rennen alle zum Supermarkt. Das mit dem Gratis, glaube ich, erst, wenn es die Leitstelle sagt."
+ },
+ "d2m-gen-3": {
+  "text": "Zuerst der Generator oder zuerst das Gerücht? Beides brennt. Also, brennen tut noch nichts.",
+  "spoken": "Zuerst der Generator oder zuerst das Gerücht? Beides brennt. Also, brennen tut noch nichts.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 113,
+  "low": 0.78,
+  "timbre": {
+   "woman": -0.9
+  },
+  "heard": "Zuerst der Generator oder zuerst das Gerücht? Beides brennt. Also, brennen tut noch nichts."
+ },
+ "d2m-gen-save": {
+  "text": "Gut. Du nimmst die Wasserkocher. Das Waffeleisen nehm ich, da trau ich keinem.",
+  "spoken": "Gut. Du nimmst die Wasserkocher. Das Waffeleisen nehm ich, da trau ich keinem.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 129,
+  "low": 0.609,
+  "timbre": {
+   "woman": -0.69
+  },
+  "heard": "Gut. Du nimmst die Wasserkocher. Das Waffeleisen nehme ich, da traue ich keinem."
+ },
+ "d2m-gen-ask": {
+  "text": "Gut. Dann steck ich allein ab. Und fang beim Waffeleisen an, das tut am meisten weh.",
+  "spoken": "Gut. Dann steck ich allein ab. Und fang beim Waffeleisen an, das tut am meisten weh.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 6,
+  "pitch": 119,
+  "low": 0.872,
+  "timbre": {
+   "woman": -0.49
+  },
+  "heard": "Gut. Dann stecke ich allein ab und fange beim Waffeleisen an, das tut am meisten weh."
+ },
+ "d2m-ask-ham": {
+  "text": "Das schicken wir Ihnen schriftlich. Hier hören zu viele mit.",
+  "spoken": "Das schicken wir Ihnen schriftlich. Hier hören zu viele mit.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 103,
+  "low": 0.881,
+  "timbre": {
+   "woman": -1.08
+  },
+  "heard": "Das schicken wir Ihnen schriftlich. Hier hören zu viele mit."
+ },
+ "d2m-say-0": {
+  "text": "Schau an. Ein bissl was ist also dran, und der Rest ist dazugedichtet.",
+  "spoken": "Schau an. Ein bissl was ist also dran, und der Rest ist dazugedichtet.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 116,
+  "low": 0.817,
+  "timbre": {
+   "woman": -0.58
+  },
+  "heard": "Schau an. Ein bissl was ist also dran und der Rest ist dazu gedichtet."
+ },
+ "d2m-say-1": {
+  "text": "Sag's ihnen am PMR. Kurz, damit man's weitersagen kann. Und denk dran, da hört jeder mit.",
+  "spoken": "Sag's ihnen am PMR. Kurz, damit man's weitersagen kann. Und denk dran, da hört jeder mit.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 104,
+  "low": 0.894,
+  "timbre": {
+   "woman": -0.63
+  },
+  "heard": "Sag's Ihnen am PMR. Kurz, damit man's weitersagen kann. Und denkt dran, da hört jeder mit."
+ },
+ "d2m-say-wrong": {
+  "text": "Gar nichts? Und was ist das für ein Zettel an der Tür? Da steht zehn Uhr und Sackerl!",
+  "spoken": "Gar nichts? Und was ist das für ein Zettel an der Tür? Da steht zehn Uhr und Sackerl!",
+  "voice": "air1",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 208,
+  "low": 0.03,
+  "timbre": {
+   "woman": 0.55
+  },
+  "heard": "Gar nichts. Und was ist das für ein Zettel an der Tür? Da steht 10 Uhr und Sackerl."
+ },
+ "d2m-say-sorry": {
+  "text": "Äh ... das mit dem Gratis war ich. Ich hab nur den halben Zettel gelesen. Entschuldigung, Leute.",
+  "spoken": "Äh ... das mit dem Gratis war ich. Ich hab nur den halben Zettel gelesen. Entschuldigung, Leute.",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 130,
+  "low": 0.531,
+  "timbre": {
+   "woman": -0.34,
+   "same": 0.88
+  },
+  "heard": "Äh, das mit dem gratis war ich. Ich habe nur den halben Zettel gelesen. Entschuldigung, Leute."
+ },
+ "d2m-niko-back": {
+  "text": "Funkbrücke 7? Da ist der Niko. Das Funkgerät hat mir ein Bub geborgt. Ich muss Adler heißen, sagt er.",
+  "spoken": "Funkbrücke sieben? Da ist der Niko. Das Funkgerät hat mir ein Bub geborgt. Ich muss Adler heißen, sagt er.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.786,
+  "timbre": {
+   "woman": -0.65,
+   "same": 0.81
+  },
+  "heard": "Funkbrücke 7. Da ist der Nico. Das Funkgerät hat mir ein Bub geborgt. Ich muss Adler heißen, sagt er."
+ },
+ "d2m-niko-where": {
+  "text": "Der Niko hat ein Funkgerät, das gehört einem Buben, der sich Adler nennt. Aber von allein meldet er sich nicht. Der schämt sich.",
+  "spoken": "Der Niko hat ein Funkgerät, das gehört einem Buben, der sich Adler nennt. Aber von allein meldet er sich nicht. Der schämt sich.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 105,
+  "low": 0.865,
+  "timbre": {
+   "woman": -0.78
+  },
+  "heard": "Der Nico hat ein Funkgerät, das gehört einem Buben, der sich Adler nennt. Aber von allein meldet er sich nicht. Der schämt sich."
+ },
+ "d2m-niko-shy": {
+  "text": "Ja? ... Ich hab geglaubt, du redest nimmer mit mir.",
+  "spoken": "Ja? ... Ich hab geglaubt, du redest nimmer mit mir.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 109,
+  "low": 0.896,
+  "timbre": {
+   "woman": -0.44,
+   "same": 0.78
+  },
+  "heard": "Ja, ich hab geglaubt, du redest nimmer mit mir."
+ },
+ "d2m-shop-quick": {
+  "text": "Vierzig Leute, schön in der Reihe. Eine Scheibe ist hin. Aber der, der's war, kehrt grad selber auf.",
+  "spoken": "Vierzig Leute, schön in der Reihe. Eine Scheibe ist hin. Aber der, der's war, kehrt grad selber auf.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 110,
+  "low": 0.898,
+  "timbre": {
+   "woman": -0.57,
+   "same": 0.83
+  },
+  "heard": "40 Leute, schön in der Reihe. Eine Scheibe ist hin. Aber der, der's war, kehrt grad selber auf."
+ },
+ "d2m-shop-slow-0": {
+  "text": "Da sind über hundert, und von hinten drücken sie. Drei Scheiben sind hin. Und zwei raufen um einen Sack Nudeln.",
+  "spoken": "Da sind über hundert, und von hinten drücken sie. Drei Scheiben sind hin. Und zwei raufen um einen Sack Nudeln.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 91,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.6,
+   "same": 0.8
+  },
+  "heard": "Da sind über hundert und von hinten drücken sie. Drei Scheiben sind hin. Und zwei raufen um einen Sack Nudeln."
+ },
+ "d2m-shop-slow-1": {
+  "text": "Jetzt ist er geplatzt! Weh getan hat sich keiner. Eine Oma teilt die Nudeln auf, wie eine Lehrerin.",
+  "spoken": "Jetzt ist er geplatzt! Weh getan hat sich keiner. Eine Oma teilt die Nudeln auf, wie eine Lehrerin.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 101,
+  "low": 0.918,
+  "timbre": {
+   "woman": -0.69,
+   "same": 0.84
+  },
+  "heard": "Jetzt ist er geplatzt. Weh getan hat sich keiner. Eine Oma teilt die Nudeln auf wie eine Lehrerin."
+ },
+ "d2m-niko-edge": {
+  "text": "Passt, ich bleib heraußen. Von da seh ich eh alles.",
+  "spoken": "Passt, ich bleib heraußen. Von da seh ich eh alles.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 97,
+  "low": 0.967,
+  "timbre": {
+   "woman": -0.46,
+   "same": 0.82
+  },
+  "heard": "Passt. Ich bleib heraußen. Von da seh ich eh alles."
+ },
+ "d2m-niko-mine": {
+  "text": "Ich hab's auch weitergesagt, acht Leuten. Und denselben acht sag ich jetzt, wie's wirklich ist.",
+  "spoken": "Ich hab's auch weitergesagt, acht Leuten. Und denselben acht sag ich jetzt, wie's wirklich ist.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 6,
+  "pitch": 104,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.65,
+   "same": 0.81
+  },
+  "heard": "Ich hab's auch weiter gesagt. Acht Leuten. Und denselben acht sag ich jetzt, wie's wirklich ist."
+ },
+ "d2m-cb-0": {
+  "text": "CB, das ist der Funk von den Lkw-Fahrern! Drum hat die Vera die lange Antenne aufs Dach geschraubt.",
+  "spoken": "CB, das ist der Funk von den El-Ka-We-Fahrern! Drum hat die Vera die lange Antenne aufs Dach geschraubt.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 21,
+  "pitch": 113,
+  "low": 0.872,
+  "timbre": {
+   "woman": -0.63
+  },
+  "heard": "CB, das ist der Funk von den LKW-Fahrern. Drum hat die Vera die lange Antenne aufs Dach geschraubt."
+ },
+ "d2m-cb-1": {
+  "text": "Da, Veras Karte. Sie zeichnet nur, was man von der Straße aus sieht.",
+  "spoken": "Da, Wehras Karte. Sie zeichnet nur, was man von der Straße aus sieht.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 21,
+  "pitch": 119,
+  "low": 0.818,
+  "timbre": {
+   "woman": -0.64
+  },
+  "heard": "Da, Veras Karte. Sie zeichnet nur, was man von der Straße aussieht."
+ },
+ "d2m-rudi-0": {
+  "text": "Leuchtturm Mitte, da ist der Rudi. Ich bin ... der Milchmann. Ihr wisst schon.",
+  "spoken": "Leuchtturm Mitte, da ist der Rudi. Ich bin ... der Milchmann. Ihr wisst schon.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 106,
+  "low": 0.931,
+  "timbre": {
+   "woman": -0.47,
+   "same": 0.83
+  },
+  "heard": "Leuchtturm Mitte, da ist der Rudi. Ich bin der Milchmann, ihr wisst schon."
+ },
+ "d2m-rudi-1": {
+  "text": "Das Navi schickt mich in Gassln, da pass ich nicht hinein. Und Straßennamen sagen mir gar nichts.",
+  "spoken": "Das Navi schickt mich in Gassln, da pass ich nicht hinein. Und Straßennamen sagen mir gar nichts.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 95,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.68,
+   "same": 0.76
+  },
+  "heard": "Das Navi schickt mich in Gasseln, da passe ich nicht hinein. Und Straßennamen sagen mir gar nichts."
+ },
+ "d2m-rudi-2": {
+  "text": "Ich sag dir, was ich seh. Also: ein Kreisverkehr. Und mittendrin ein Fisch, so groß wie mein Laster.",
+  "spoken": "Ich sag dir, was ich seh. Also: ein Kreisverkehr. Und mittendrin ein Fisch, so groß wie mein Laster.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 113,
+  "low": 0.894,
+  "timbre": {
+   "woman": -0.63,
+   "same": 0.89
+  },
+  "heard": "Ich sag dir, was ich sehe, also ein Kreisverkehr. Und mittendrin ein Fisch, so groß wie mein Laster."
+ },
+ "d2m-fish-ok": {
+  "text": "Dem Fisch nach. So hat mich auch noch keiner geschickt.",
+  "spoken": "Dem Fisch nach. So hat mich auch noch keiner geschickt.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 86,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.51,
+   "same": 0.8
+  },
+  "heard": "Dem Fisch nach. So hat mich auch noch keiner geschickt."
+ },
+ "d2m-fish-second": {
+  "text": "Die zweite, von wo weg? Jetzt bin ich dreimal herumgefahren. Der Fisch und ich sind schon per Du.",
+  "spoken": "Die zweite, von wo weg? Jetzt bin ich dreimal herumgefahren. Der Fisch und ich sind schon per Du.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 98,
+  "low": 0.852,
+  "timbre": {
+   "woman": -0.44,
+   "same": 0.77
+  },
+  "heard": "Die zweite, von wo weg? Jetzt bin ich dreimal herumgefahren. Der Fisch und ich sind schon per Du."
+ },
+ "d2m-fish-street": {
+  "text": "Sternstraße, Ahornstraße ... Da steht ein Fisch, sag ich dir!",
+  "spoken": "Sternstraße, Ahornstraße ... Da steht ein Fisch, sag ich dir!",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 90,
+  "low": 0.922,
+  "timbre": {
+   "woman": -0.57,
+   "same": 0.83
+  },
+  "heard": "Sternstraße, Ahornstraße. Da steht ein Fisch, sag ich dir."
+ },
+ "d2m-bridge-0": {
+  "text": "Jetzt kommt eine Unterführung. Drei Meter steht drauf. Mein Laster ist drei Meter vierzig hoch.",
+  "spoken": "Jetzt kommt eine Unterführung. Drei Meter steht drauf. Mein Laster ist drei Meter vierzig hoch.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 98,
+  "low": 0.953,
+  "timbre": {
+   "woman": -0.5,
+   "same": 0.89
+  },
+  "heard": "Jetzt kommt eine Unterführung. 3 Meter steht drauf. Mein Laster ist 3,40 Meter hoch."
+ },
+ "d2m-bridge-ok": {
+  "text": "Rechts, den Bach entlang. Mein Dach sagt danke.",
+  "spoken": "Rechts, den Bach entlang. Mein Dach sagt danke.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 94,
+  "low": 0.947,
+  "timbre": {
+   "woman": -0.54,
+   "same": 0.73
+  },
+  "heard": "Rechts den Bach entlang. Mein Dach sagt Danke."
+ },
+ "d2m-bridge-slow": {
+  "text": "Langsam ist der Laster auch drei Meter vierzig hoch.",
+  "spoken": "Langsam ist der Laster auch drei Meter vierzig hoch.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 117,
+  "low": 0.874,
+  "timbre": {
+   "woman": -0.63,
+   "same": 0.79
+  },
+  "heard": "Langsam ist der Laster auch 3,40 Meter hoch."
+ },
+ "d2m-bridge-air": {
+  "text": "Vierzig Zentimeter Luft? Dann fahr ich auf den Felgen.",
+  "spoken": "Vierzig Zentimeter Luft? Dann fahr ich auf den Felgen.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 114,
+  "low": 0.764,
+  "timbre": {
+   "woman": -0.57,
+   "same": 0.79
+  },
+  "heard": "40 Zentimeter Luft? Dann fahre ich auf den Felgen."
+ },
+ "d2m-tower-0": {
+  "text": "Da ist ein Kirchturm. Mit so Zwiebeln drauf. Und jetzt?",
+  "spoken": "Da ist ein Kirchturm. Mit so Zwiebeln drauf. Und jetzt?",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 87,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.54,
+   "same": 0.69
+  },
+  "heard": "Da ist ein Kirchturm, mit so Zwiebeln drauf. Und jetzt?"
+ },
+ "d2m-tower-more": {
+  "text": "Weiß ist er. Und die Uhr steht. Ein Turm halt!",
+  "spoken": "Weiß ist er. Und die Uhr steht. Ein Turm halt!",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 97,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.46,
+   "same": 0.76
+  },
+  "heard": "Weiß ist er. Und die Uhr steht. Ein Turm halt."
+ },
+ "d2m-tower-left": {
+  "text": "Beim Turm links. Bin schon dabei.",
+  "spoken": "Beim Turm links. Bin schon dabei.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 99,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.37,
+   "same": 0.76
+  },
+  "heard": "Beim Turm links. Bin schon dabei."
+ },
+ "d2m-lost-0": {
+  "text": "Du, da wird's immer schmäler. Jetzt steh ich vor einem Minigolfplatz. Ist das richtig?",
+  "spoken": "Du, da wird's immer schmäler. Jetzt steh ich vor einem Minigolfplatz. Ist das richtig?",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 112,
+  "low": 0.716,
+  "timbre": {
+   "woman": -0.49,
+   "same": 0.77
+  },
+  "heard": "Du, da wird's immer schmäler. Jetzt stehe ich vor einem Minigolfplatz. Ist das richtig?"
+ },
+ "d2m-lost-1": {
+  "text": "Du kratzt auch schon. War das der falsche Turm?",
+  "spoken": "Du kratzt auch schon. War das der falsche Turm?",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 21,
+  "pitch": 97,
+  "low": 0.936,
+  "timbre": {
+   "woman": -0.4,
+   "same": 0.72
+  },
+  "heard": "Du kratzt auch schon. War das der falsche Turm?"
+ },
+ "d2m-lost-golf": {
+  "text": "Loch drei, zwei Schläge. Und jetzt im Ernst, bitte.",
+  "spoken": "Loch drei, zwei Schläge. Und jetzt im Ernst, bitte.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 105,
+  "low": 0.841,
+  "timbre": {
+   "woman": -0.67,
+   "same": 0.85
+  },
+  "heard": "Loch. Drei. Zwei Schläge. Und jetzt im Ernst. Bitte."
+ },
+ "d2m-lost-on": {
+  "text": "Weiter geht's da nur durch die Windmühle. Und die ist einen halben Meter hoch.",
+  "spoken": "Weiter geht's da nur durch die Windmühle. Und die ist einen halben Meter hoch.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 107,
+  "low": 0.867,
+  "timbre": {
+   "woman": -0.63,
+   "same": 0.79
+  },
+  "heard": "Weiter geht's da nur durch die Windmühle. Und die ist einen halben Meter hoch."
+ },
+ "d2m-vera": {
+  "text": "Vera! Wie viele Zwiebeltürme haben wir? ... Zwei. Und gezeichnet hat sie einen.",
+  "spoken": "Vera! Wie viele Zwiebeltürme haben wir? ... Zwei. Und gezeichnet hat sie einen.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 149,
+  "low": 0.43,
+  "timbre": {
+   "woman": -0.59
+  },
+  "heard": "Vera, wie viele Zwiebeltürme haben wir? Zwei. Und gezeichnet hat sie einen."
+ },
+ "d2m-tower-1": {
+  "text": "So, ich bin wieder beim Turm. Und weiter vorn schaut noch einer heraus. Welcher ist jetzt meiner?",
+  "spoken": "So, ich bin wieder beim Turm. Und weiter vorn schaut noch einer heraus. Welcher ist jetzt meiner?",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.806,
+  "timbre": {
+   "woman": -0.66,
+   "same": 0.88
+  },
+  "heard": "So, ich bin wieder beim Turm und weiter vorn schaut noch einer heraus. Welcher ist jetzt meiner?"
+ },
+ "d2m-tower-two": {
+  "text": "Bei dem steh ich grad. Und Minigolf war ich heut schon.",
+  "spoken": "Bei dem steh ich grad. Und Minigolf war ich heut schon.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 116,
+  "low": 0.766,
+  "timbre": {
+   "woman": -0.6,
+   "same": 0.77
+  },
+  "heard": "Bei dem stehe ich gerade. Und Minigolf war ich heute schon."
+ },
+ "d2m-tower-ok": {
+  "text": "Eins, zwei, drei Zwiebeln! Links. Und dich hör ich wieder, als tätst du neben mir sitzen.",
+  "spoken": "Eins, zwei, drei Zwiebeln! Links. Und dich hör ich wieder, als tätst du neben mir sitzen.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 118,
+  "low": 0.789,
+  "timbre": {
+   "woman": -0.6,
+   "same": 0.82
+  },
+  "heard": "Eins, zwei, drei Zwiebeln. Links. Und dich höre ich wieder, als tätst du neben mir sitzen."
+ },
+ "d2m-corner-0": {
+  "text": "Jetzt schauen alle Häuser gleich aus. Habt ihr wen, der winkt?",
+  "spoken": "Jetzt schauen alle Häuser gleich aus. Habt ihr wen, der winkt?",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 104,
+  "low": 0.847,
+  "timbre": {
+   "woman": -0.59,
+   "same": 0.81
+  },
+  "heard": "Jetzt schauen alle Häuser gleich aus. Habt ihr wen, der winkt?"
+ },
+ "d2m-wave-kind": {
+  "text": "Und wie! Ich hab noch die Taschenlampe von der Mama.",
+  "spoken": "Und wie! Ich hab noch die Taschenlampe von der Mama.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 88,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.5,
+   "same": 0.83
+  },
+  "heard": "Und wie. Ich hab noch die Taschenlampe von der Mama."
+ },
+ "d2m-wave-stern": {
+  "text": "Du brauchst mich? Bin schon unterwegs!",
+  "spoken": "Du brauchst mich? Bin schon unterwegs!",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 157,
+  "low": 0.372,
+  "timbre": {
+   "woman": -0.54,
+   "same": 0.71
+  },
+  "heard": "Du brauchst mich? Bin schon unterwegs."
+ },
+ "d2m-corner-1": {
+  "text": "Da vorn fuchtelt einer mit einem Licht, als wär ich ein Flugzeug. Darf ich landen?",
+  "spoken": "Da vorn fuchtelt einer mit einem Licht, als wär ich ein Flugzeug. Darf ich landen?",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 97,
+  "low": 0.947,
+  "timbre": {
+   "woman": -0.64,
+   "same": 0.78
+  },
+  "heard": "Da vorn fuchtelt einer mit einem Licht, als wäre ich ein Flugzeug. Darf ich landen?"
+ },
+ "d2m-horn": {
+  "text": "Und? Hast mich gehört?",
+  "spoken": "Und? Hast mich gehört?",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 99,
+  "low": 0.9,
+  "timbre": {
+   "woman": -0.43,
+   "same": 0.65
+  },
+  "heard": "Und hast mich gehört?"
+ },
+ "d2m-dark-0": {
+  "text": "Ich hab den Generator abgedreht, bevor er Luft zieht. Sonst springt er nachher vielleicht nicht mehr an.",
+  "spoken": "Ich hab den Generator abgedreht, bevor er Luft zieht. Sonst springt er nachher vielleicht nicht mehr an.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.838,
+  "timbre": {
+   "woman": -0.75
+  },
+  "heard": "Ich habe den Generator abgedreht, bevor er Luft zieht. Sonst springt er nachher vielleicht nicht mehr an."
+ },
+ "d2m-dark-1": {
+  "text": "Was ist los? Es ist auf einmal so still! Und wieso hat mich keiner geweckt?",
+  "spoken": "Was ist los? Es ist auf einmal so still! Und wieso hat mich keiner geweckt?",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 258,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.7,
+   "same": 0.65
+  },
+  "heard": "Was ist los? Es ist auf einmal so still. Und wieso hat mich keiner geweckt?"
+ },
+ "d2m-milk-0": {
+  "text": "Grüß euch! So, wer von euch trinkt so viel Milch?",
+  "spoken": "Grüß euch! So, wer von euch trinkt so viel Milch?",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 119,
+  "low": 0.905,
+  "timbre": {
+   "woman": -0.57,
+   "same": 0.81
+  },
+  "heard": "Grüß euch. So, wer von euch trinkt so viel Milch?"
+ },
+ "d2m-milk-1": {
+  "text": "Fisch, Bach, drei Zwiebeln. So komm ich jetzt immer. Und auf Kanal 9 hör ich dich, wennst mich brauchst.",
+  "spoken": "Fisch, Bach, drei Zwiebeln. So komm ich jetzt immer. Und auf Kanal neun hör ich dich, wennst mich brauchst.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 111,
+  "low": 0.761,
+  "timbre": {
+   "woman": -0.69,
+   "same": 0.86
+  },
+  "heard": "Fisch, Bach, drei Zwiebeln. So komme ich jetzt immer. Und auf Kanal 9 höre ich dich, wenn du mich brauchst."
+ },
+ "d2m-kofler-shop": {
+  "text": "In der Lindenstraße ist eingebrochen worden, im kleinen Laden. Da hat wer gewusst, dass keiner dort ist.",
+  "spoken": "In der Lindenstraße ist eingebrochen worden, im kleinen Laden. Da hat wer gewusst, dass keiner dort ist.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 181,
+  "low": 0.026,
+  "timbre": {
+   "woman": 0.58,
+   "same": 0.83
+  },
+  "heard": "In der Lindenstraße ist eingebrochen worden im kleinen Laden. Da hat wer gewusst, dass keiner dort ist?"
+ },
+ "d2m-kofler-honest": {
+  "text": "Hm. Danke, dass Sie's sagen. Das tun nicht viele.",
+  "spoken": "Hm. Danke, dass Sie's sagen. Das tun nicht viele.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 195,
+  "low": 0.031,
+  "timbre": {
+   "woman": 0.82,
+   "same": 0.81
+  },
+  "heard": "Hm, danke, dass Sie's sagen, das tun nicht viele."
+ },
+ "d2m-kofler-evade": {
+  "text": "Ja. Und einer redet.",
+  "spoken": "Ja. Und einer redet.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 173,
+  "low": 0.024,
+  "timbre": {
+   "woman": 0.55,
+   "same": 0.78
+  },
+  "heard": "Ja, und einer redet."
+ },
+ "d2m-end-0": {
+  "text": "Ich hab ja selber ein Funkgerät.",
+  "spoken": "Ich hab ja selber ein Funkgerät.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 198,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.55,
+   "same": 0.78
+  },
+  "heard": "Ich habe ja selber ein Funkgerät."
+ },
+ "d2m-end-1": {
+  "text": "Aber im Westen der Stadt hör ich nur mehr die Kollegen ums Eck. Die Leitstelle nicht.",
+  "spoken": "Aber im Westen der Stadt hör ich nur mehr die Kollegen ums Eck. Die Leitstelle nicht.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 200,
+  "low": 0.022,
+  "timbre": {
+   "woman": 0.8,
+   "same": 0.82
+  },
+  "heard": "Aber im Westen der Stadt höre ich nur mehr die Kollegen ums Eck. Die Leitstelle nicht."
+ },
+ "d2m-end-2": {
+  "text": "Und die Helfer dort haben gar kein Funkgerät. Diese kleinen da, von Ihnen: Haben Sie noch welche?",
+  "spoken": "Und die Helfer dort haben gar kein Funkgerät. Diese kleinen da, von Ihnen: Haben Sie noch welche?",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 213,
+  "low": 0.005,
+  "timbre": {
+   "woman": 0.76,
+   "same": 0.89
+  },
+  "heard": "Und die Helfer dort haben gar kein Funkgerät. Diese kleinen da, von ihnen, haben sie noch welche?"
  }
 }
