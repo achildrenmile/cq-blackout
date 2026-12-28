@@ -15,7 +15,6 @@ const ANSWERS = {
   },
   forenoon: {
     /** The sentences of the announcement. Two of the four are chosen. */ heat: [true, false], lamp: [true, false], lift: [false, true], water: [false, true],
-    /** The wording that was tried first. */ wording: ['short', 'official', 'fine'],
     /** The quarter without an answer. */ linden: ['honest', 'guess'], /** Who has walked there with the player. */ walked: ['toni', 'kofler'],
   },
   afternoon: {

@@ -35,7 +35,7 @@ export function createStage3<Spot extends string, St extends StoryState>(p: Part
   const story = create({
     bus, route: (mode, [a, b]) => { p.body(); return net.route(a, b, mode); }, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), inside: () => site.inside > 0.5, spot: (id) => scene.spots[id],
     door: (id) => (site.inside < 0.02 && site.local(scene.spots[id].x, scene.spots[id].z).z < 0 && Math.hypot(scene.spots[id].x - site.door.x, scene.spots[id].z - site.door.z) < 16 ? { x: site.door.x, z: site.door.z, label: 'Tür zum Leuchtturm' } : null),
-    busy: () => p.blocked() || asides.busy, ready: () => scene.ready?.() ?? true, signal: () => signal,
+    busy: () => p.blocked() || asides.busy, ready: () => scene.ready?.() ?? true, signal: () => signal, speaks: p.speaks,
   });
   const now = () => scene.light[story.state][season()];
   function enter() { hillWorks(p); stage.glow(null); scene.enter?.(); }
