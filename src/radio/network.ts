@@ -10,7 +10,7 @@ export type Route = { ok: boolean; path: string[]; weakest: Weakest | null; atte
 
 /**
  * env: see propagation.ts. opts: {maxHops}
- * Node: {id, x, z, h = 1.5, modes = ['pmr','mesh'], relay = true}
+ * Node: {id, x, z, h = 1.5, modes = ['pmr','mesh'], relay = true, gain?}. gain (dBi) counts for all modes of the node: a station with several antennas needs a node for each.
  */
 export function createNetwork(env: Surroundings, { maxHops = DEFAULT_MAX_HOPS }: { maxHops?: number } = {}) {
   const nodes = new Map<string, NetNode>();
@@ -21,9 +21,9 @@ export function createNetwork(env: Surroundings, { maxHops = DEFAULT_MAX_HOPS }:
     for (const [key, entry] of cache) if (entry.a === id || entry.b === id) cache.delete(key);
   }
 
-  function addNode({ id, x, z, h = 1.5, modes = ['pmr', 'mesh'], relay = true }: { id: string; x: number; z: number } & Partial<NetNode>) {
+  function addNode({ id, x, z, h = 1.5, modes = ['pmr', 'mesh'], relay = true, gain }: { id: string; x: number; z: number } & Partial<NetNode>) {
     invalidate(id);
-    nodes.set(id, { id, x, z, h, modes: [...modes], relay });
+    nodes.set(id, { id, x, z, h, modes: [...modes], relay, ...(gain === undefined ? {} : { gain }) });
   }
 
   function updateNode(id: string, patch: Partial<NetNode>) {
