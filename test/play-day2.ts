@@ -1,5 +1,5 @@
 // Plays the morning of day two without a browser, for story-day2.test.ts and day2 checks. The radio works as measured on the real map: from the yard only 2 m gets out, from the hill everything.
-import { createBus } from '../src/core/bus.ts';
+import { createBus, type Bus } from '../src/core/bus.ts';
 import { setClimate } from '../src/core/climate.ts';
 import { createDay2, type SavedDay2, type Yesterday } from '../src/story/day2.ts';
 import { talkKey } from '../src/ui/talk-key.ts';
@@ -7,12 +7,12 @@ import { REQUESTS } from '../src/story/day2-content.ts';
 import type { Events, FormValues, OperatorId } from '../src/core/events.ts';
 
 export type Way = { season?: 'winter' | 'summer'; operator?: OperatorId; yesterday?: Yesterday; pick?: 'water' | 'node'; niko?: 'stern' | 'kind'; ask?: boolean; walk?: boolean; early?: boolean; ready?: boolean; slip?: boolean; wrong?: FormValues; order?: ('antenna' | 'battery' | 'switch')[]; skipLesson?: boolean;
-  /** Called after every step; a new save may be given back, the game then goes on from it. */ each?(g: Game): void };
+  /** The section has begun already, in a whole day. */ running?: boolean; /** Called after every step. */ each?(g: Game): void };
 export type Game = ReturnType<typeof createGame>;
 const JAKOB = { x: 0, z: 0 }, NODE = { x: 700, z: 0 };
-export function createGame(way: Way = {}) {
+export function createGame(way: Way = {}, on: Bus = createBus()) {
   setClimate(way.season ?? 'winter');
-  const bus = createBus(), pos = { x: 2, z: 0 }, seen: { said: string[]; toasts: string[]; goals: string[]; ends: number; placed: number; dispatched: number } = { said: [], toasts: [], goals: [], ends: 0, placed: 0, dispatched: 0 };
+  const bus = on, pos = { x: 2, z: 0 }, seen: { said: string[]; toasts: string[]; goals: string[]; ends: number; placed: number; dispatched: number } = { said: [], toasts: [], goals: [], ends: 0, placed: 0, dispatched: 0 };
   let dialog: Events['dialog'] | null = null, form: Events['form:open'] | null = null, radio: Events['radio:state'] = null!, linked = false, target: Events['objective']['target'];
   const story = createDay2({
     bus, operator: () => way.operator, yesterday: () => way.yesterday ?? { played: false, first: null, lift: false }, playerPos: () => ({ ...pos, yaw: 0 }), spot: (id) => (id === 'node' ? NODE : JAKOB), onward: () => pos.x > 20 && pos.x < 500, signal: () => 0.8,
@@ -26,7 +26,7 @@ export function createGame(way: Way = {}) {
 }
 /** From the beginning, or from a save, to the end. -> what the player has done, as a list of words */
 export function play(g: Game, way: Way = {}, save?: SavedDay2) {
-  const done: string[] = []; if (save) { if (!g.story.restore(save)) throw new Error('save refused'); } else g.story.start();
+  const done: string[] = []; if (save) { if (!g.story.restore(save)) throw new Error('save refused'); } else if (!way.running) g.story.start();
   const talk = () => { const does = talkKey(g.radio); if (!does) return false; g.bus.emit(does === 'call' ? 'radio:call' : 'radio:send', (does === 'call' ? {} : { messageId: g.radio.current! }) as never); return true; }; // the key, as in ui.ts
   const order = [...(way.order ?? ['antenna', 'battery', 'switch'])]; let wrongs = way.wrong ? 1 : 0;
   for (let n = 0; n < 600; n++) {

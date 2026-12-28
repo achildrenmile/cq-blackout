@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import { ASKS, DIALOGS, MESH, NOON, SAY, SCENE, THANKS } from '../src/story/day2-midday-content.ts';
 import { createMiddayGame, morningOf, playMidday, type MiddayGame, type Noon } from './play-midday.ts';
 import { createGame, play } from './play-day2.ts';
-import { NOON_STATES, type Remembered, type SavedMidday } from '../src/story/day2-midday.ts';
-import { gate, isMidday } from '../src/day2-day.ts';
+import { NOON_STATES, type SavedMidday } from '../src/story/day2-midday.ts';
+import type { Day2Memory } from '../src/story/day2-memory.ts';
+import { gate } from '../src/story/day2-whole.ts';
 import { createBus } from '../src/core/bus.ts';
 
 const run = (way: Noon = {}) => { const g = createMiddayGame(way), done = playMidday(g, way); return { g, done, all: g.seen.dialogs.flatMap((d) => d.lines) }; };
@@ -17,13 +18,12 @@ const WAYS: Noon[] = [
   [{ tell: ['a'] }, { tell: ['b'] }, { tell: ['c', 'a'] }, { tell: ['c', 'b'] }] as Noon[], [{ kofler: 'honest' }, { kofler: 'evasive' }] as Noon[], [{ detours: false }, { detours: true, hurt: true, stray: true }] as Noon[],
 ].reduce<Noon[]>((all, more) => cross(all, more), [{}]);
 
-test('every way through midday reaches the end card, and is remembered as it was played', () => {
+test('every way through midday reaches the end, and is remembered as it was played', () => {
   const heard = new Set<string>(), names = new Map(Object.entries(SAY).map(([id, l]) => [l.text, id])); assert.equal(WAYS.length, 768);
   for (const way of WAYS) {
-    const at = JSON.stringify(way), { g, done } = run(way), r = g.story.remembered!, points = +(way.first === 'node') + +(way.begin === 'generator'), leak = way.tell!.at(-1) === 'b'; assert.equal(g.seen.ends, 1, at);
-    const want: Remembered = { rumour: way.begin === 'generator' || way.tell![0] === 'c' ? 'slow' : 'quick', leak, kofler: leak ? way.kofler! : 'trusts', light: (['fish', 'lost', 'horn'] as const)[points], niko: way.niko!, first: way.first! }; assert.deepEqual(r, want, at);
-    assert.deepEqual(g.seen.lights, [true, false, true], `${at}: the light goes out once and comes back`); assert.equal(g.seen.horns, 1, at); assert.equal(done.at(-1), 'card:ok'); assert.equal(done.filter((d) => d.startsWith('koflerShop')).length, +leak, at);
-    assert.deepEqual(g.seen.dialogs.at(-1), { id: 'card', speaker: 'Tag 2, Nachmittag', lines: ['Fortsetzung folgt.'] });
+    const at = JSON.stringify(way), { g, done } = run(way), r = g.story.result.memory, points = +(way.first === 'node') + +(way.begin === 'generator'), leak = way.tell!.at(-1) === 'b'; assert.equal(g.seen.ends, 1, at);
+    const want: Day2Memory = { ...morningOf(way)[0], rumour: way.begin === 'generator' || way.tell![0] === 'c' ? 'slow' : 'quick', kofler: leak ? way.kofler! : 'trusts', light: (['fish', 'lost', 'horn'] as const)[points], niko: way.niko!, first: way.first! }; assert.deepEqual(r, want, at);
+    assert.deepEqual(g.seen.lights, [true, false, true], `${at}: the light goes out once and comes back`); assert.equal(g.seen.horns, 1, at); assert.equal(done.at(-1), 'end:ok'); assert.equal(done.filter((d) => d.startsWith('koflerShop')).length, +leak, at);
     for (const l of g.seen.dialogs.flatMap((d) => d.lines)) { const id = names.get(l); if (id) heard.add(id); }
   }
   const weak = Object.keys(SAY).filter((id) => SAY[id].weak); assert.deepEqual(Object.keys(SAY).filter((id) => !heard.has(id)), weak, 'only what is said far away is never complete');
@@ -41,14 +41,14 @@ test('a save goes on at once from every single moment, in the same place, and st
   const states = new Set<string>(), windows = new Set<string>(); let n = 0;
   for (const way of [{ first: 'node', niko: 'kind', begin: 'generator', tell: ['c', 'b'], detours: true, hurt: true }, { first: 'water', niko: 'stern', begin: 'rumour', tell: ['b'], kofler: 'evasive', operator: 'ham', vhf: true, season: 'summer' }, { first: 'water', niko: 'kind', begin: 'generator', tell: ['a'], stray: true }] as Noon[]) {
     const saves: { save: SavedMidday; x: number; z: number; was: ReturnType<typeof place>; dialog: string | null }[] = [], g = createMiddayGame(way);
-    playMidday(g, { ...way, each: () => saves.push({ save: JSON.parse(JSON.stringify(g.story.snapshot())), ...g.pos, was: place(g), dialog: g.dialog && JSON.stringify([g.dialog.speaker, g.dialog.lines, g.dialog.choices]) }) }); const end = g.story.remembered;
+    playMidday(g, { ...way, each: () => saves.push({ save: JSON.parse(JSON.stringify(g.story.snapshot())), ...g.pos, was: place(g), dialog: g.dialog && JSON.stringify([g.dialog.speaker, g.dialog.lines, g.dialog.choices]) }) }); const end = g.story.result.memory;
     for (const { save, x, z, was, dialog } of saves) {
       n++; states.add(save.state!); if (save.modal) windows.add(save.modal.id); const h = createMiddayGame(way); Object.assign(h.pos, { x, z }); assert.ok(h.story.restore(save), save.state);
       assert.deepEqual(place(h), was); assert.equal(h.dialog && JSON.stringify([h.dialog.speaker, h.dialog.lines, h.dialog.choices]), dialog); assert.equal(h.seen.lights.at(-1), save.light !== 'off'); if (save.state === 'drive') assert.ok(h.seen.guides.length, 'the map lies there again'); assert.equal(h.seen.logs.length, save.notes!.length);
-      const i = createMiddayGame(way); Object.assign(i.pos, { x, z }); playMidday(i, way, save); assert.equal(i.seen.ends, 1); if (['noon', 'over'].includes(save.state!)) assert.deepEqual(i.story.remembered, end);
+      const i = createMiddayGame(way); Object.assign(i.pos, { x, z }); playMidday(i, way, save); assert.equal(i.seen.ends, 1); if (['noon', 'over'].includes(save.state!)) assert.deepEqual(i.story.result.memory, end);
     }
   }
-  assert.deepEqual(NOON_STATES.filter((s) => !states.has(s)), []); assert.ok(n > 150, String(n)); assert.ok(windows.size > 35, String(windows.size));
+  assert.deepEqual(NOON_STATES.filter((s) => !states.has(s)), ['over']); assert.ok(n > 150, String(n)); assert.ok(windows.size > 35, String(windows.size));
 });
 test('what was read half comes again after a reload, and is not lost', () => {
   const g = createMiddayGame({ begin: 'rumour' }), again: string[] = []; let save: SavedMidday | null = null;
@@ -56,9 +56,8 @@ test('what was read half comes again after a reload, and is not lost', () => {
   const h = createMiddayGame(); h.bus.on('aside:say', ({ lines }) => again.push(...lines.map((l) => l.text))); h.story.restore(save); assert.deepEqual(again, [MESH.euro]); assert.deepEqual(h.story.snapshot().due, [], 'read to the end, so it is done');
 });
 test('a save holds ids and numbers, no sentence, and a broken or foreign one is refused', () => {
-  const g = createMiddayGame(); playMidday(g, { tell: ['c', 'b'], each: (h) => { const { morning, ...own } = h.story.snapshot(); assert.ok(morning); assert.doesNotMatch(JSON.stringify(own), /[äöüß„“]|[a-z]+ [a-z]+ [a-z]+/); } });
-  for (const bad of [null, {}, { v: 1, day: 2, state: 'way' }, { ...g.story.snapshot(), state: 'nowhere' }, { ...g.story.snapshot(), morning: undefined }, { ...g.story.snapshot(), state: 'drive', ride: null }]) assert.equal(createMiddayGame().story.restore(bad as never), false);
-  assert.ok(isMidday(g.story.snapshot())); assert.ok(!isMidday(morningOf({})));
+  const g = createMiddayGame(); playMidday(g, { tell: ['c', 'b'], each: (h) => { assert.doesNotMatch(JSON.stringify(h.story.snapshot()), /[äöüß„“]|[a-z]+ [a-z]+ [a-z]+/); } });
+  for (const bad of [null, {}, { v: 1, day: 2, state: 'way' }, { ...g.story.snapshot(), state: 'nowhere' }, { ...g.story.snapshot(), memory: undefined }, { ...g.story.snapshot(), state: 'drive', ride: null }]) assert.equal(createMiddayGame().story.restore(bad as never), false);
 });
 
 test('the choices of the morning count: tankers first keeps the light longer, a scolded Niko has to be called', () => {
@@ -69,9 +68,9 @@ test('the choices of the morning count: tankers first keeps the light longer, a 
   assert.deepEqual(thanks({ niko: 'kind' }), [THANKS.adler, THANKS.niko]); assert.deepEqual(thanks({ niko: 'stern' }), [THANKS.niko], 'he never said that he is called Adler');
 });
 test('the clock: before ten in the first half, later after the cut, and it never runs backwards', () => {
-  for (const [first, elapsed] of [['node', 300], ['water', 300], ['node', 1900], ['water', 4200]] as const) for (const season of ['winter', 'summer'] as const) {
+  for (const [first, elapsed] of [['node', 300], ['water', 300], ['node', 1900], ['water', 9000]] as const) for (const season of ['winter', 'summer'] as const) {
     const way: Noon = { first, elapsed, season }, g = createMiddayGame(way), times: string[] = []; g.bus.on('clock', ({ text }) => { if (g.seen.ends === 0) times.push(text); }); playMidday(g, way);
-    const minutes = times.map((t) => +t.slice(0, 2) * 60 + +t.slice(3)); for (let i = 1; i < minutes.length; i++) assert.ok(minutes[i] >= minutes[i - 1], `${times[i - 1]} -> ${times[i]}`); assert.equal(g.seen.cuts.length, 1); assert.ok([NOON[first].text, NOON.later].includes(g.seen.cuts[0]));
+    const minutes = times.map((t) => +t.slice(0, 2) * 60 + +t.slice(3)); for (let i = 1; i < minutes.length; i++) assert.ok(minutes[i] >= minutes[i - 1], `${times[i - 1]} -> ${times[i]}`); assert.equal(g.seen.cuts.length, 1); assert.equal(g.seen.cuts[0], NOON[first].text); assert.ok(minutes[0] < 9 * 60 + 25, 'people still wait for ten');
     if (elapsed === 300) { assert.equal(g.seen.cuts[0], NOON[first].text); assert.ok(minutes.some((m) => m >= NOON[first].clock && m < NOON[first].clock + 3)); assert.ok(minutes[0] < 600); }
   }
 });
@@ -94,8 +93,7 @@ test('the police say "vom Funk", and nobody names the load on the air', () => {
 });
 test('midday begins with what the morning really leaves behind', () => {
   for (const way of [{ pick: 'water', niko: 'stern' }, { pick: 'node', niko: 'kind' }] as const) {
-    const m = createGame(way); play(m, way); assert.equal(m.story.state, 'pause'); const from = m.story.snapshot(), g = createMiddayGame(); playMidday(g, { from }); assert.equal(g.seen.ends, 1); assert.equal(g.story.remembered!.first, way.pick); assert.equal(g.story.remembered!.niko, way.niko);
-    const again = createGame(way); assert.ok(again.story.restore(g.story.snapshot().morning), 'the world of the morning can be built from the save of midday'); assert.equal(again.dialog, null);
+    const m = createGame(way); play(m, way); assert.equal(m.story.state, 'pause'); const { memory, handed } = m.story.result, from: [typeof memory, typeof handed] = [memory, handed], g = createMiddayGame(); playMidday(g, { from }); assert.equal(g.seen.ends, 1); assert.equal(g.story.result.memory.first, way.pick); assert.equal(g.story.result.memory.niko, way.niko);
   }
 });
 test('a part that is not played hears nothing', () => {

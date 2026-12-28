@@ -25,14 +25,15 @@ export const SAY: Record<string, MiddayLine> = {
   'd2m-say-sorry': { who: 'air2', radio: true, text: 'Äh ... das mit dem Gratis war ich. Ich hab nur den halben Zettel gelesen. Entschuldigung, Leute.' },
   // Augen vor Ort
   'd2m-niko-back': { who: 'niko', radio: true, text: 'Funkbrücke 7? Da ist der Niko. Das Funkgerät hat mir ein Bub geborgt. Ich muss Adler heißen, sagt er.' },
-  'd2m-niko-where': { who: 'jakob', text: 'Der Niko hat ein Funkgerät mit. Aber von allein meldet er sich nicht. Der schämt sich.' },
+  'd2m-niko-where': { who: 'jakob', text: 'Der Niko hat ein Funkgerät, das gehört einem Buben, der sich Adler nennt. Aber von allein meldet er sich nicht. Der schämt sich.' },
   'd2m-niko-shy': { who: 'niko', radio: true, text: 'Ja? ... Ich hab geglaubt, du redest nimmer mit mir.' },
-  'd2m-shop-quick': { who: 'niko', radio: true, text: 'Vierzig Leute, schön in der Reihe. Eine Scheibe ist hin. Aber der das war, kehrt grad selber auf.' },
-  'd2m-shop-slow-0': { who: 'niko', radio: true, text: 'Da sind über hundert, und von hinten drücken sie. Drei Scheiben sind hin, und zwei raufen um einen Sack Nudeln.' },
+  'd2m-shop-quick': { who: 'niko', radio: true, text: 'Vierzig Leute, schön in der Reihe. Eine Scheibe ist hin. Aber der, der\'s war, kehrt grad selber auf.' },
+  'd2m-shop-slow-0': { who: 'niko', radio: true, text: 'Da sind über hundert, und von hinten drücken sie. Drei Scheiben sind hin. Und zwei raufen um einen Sack Nudeln.' },
   'd2m-shop-slow-1': { who: 'niko', radio: true, text: 'Jetzt ist er geplatzt! Weh getan hat sich keiner. Eine Oma teilt die Nudeln auf, wie eine Lehrerin.' },
-  'd2m-niko-mine': { who: 'niko', radio: true, text: 'Ich hab\'s auch weitergesagt, zu acht Leuten. Denselben acht sag ich jetzt, wie\'s wirklich ist.' },
+  'd2m-niko-edge': { who: 'niko', radio: true, text: 'Passt, ich bleib heraußen. Von da seh ich eh alles.' },
+  'd2m-niko-mine': { who: 'niko', radio: true, text: 'Ich hab\'s auch weitergesagt, acht Leuten. Und denselben acht sag ich jetzt, wie\'s wirklich ist.' },
   // Der Milchmann
-  'd2m-cb-0': { who: 'jakob', text: 'CB! Drum hat die Vera die lange Antenne aufs Dach geschraubt. Mit einem Handgerät käm man nicht weit.' },
+  'd2m-cb-0': { who: 'jakob', text: 'CB, das ist der Funk von den Lkw-Fahrern! Drum hat die Vera die lange Antenne aufs Dach geschraubt.' },
   'd2m-cb-1': { who: 'jakob', text: 'Da, Veras Karte. Sie zeichnet nur, was man von der Straße aus sieht.' },
   'd2m-rudi-0': { who: 'rudi', radio: true, text: 'Leuchtturm Mitte, da ist der Rudi. Ich bin ... der Milchmann. Ihr wisst schon.' },
   'd2m-rudi-1': { who: 'rudi', radio: true, text: 'Das Navi schickt mich in Gassln, da pass ich nicht hinein. Und Straßennamen sagen mir gar nichts.' },
@@ -54,15 +55,15 @@ export const SAY: Record<string, MiddayLine> = {
   'd2m-vera': { who: 'jakob', text: 'Vera! Wie viele Zwiebeltürme haben wir? ... Zwei. Und gezeichnet hat sie einen.' },
   'd2m-tower-1': { who: 'rudi', radio: true, text: 'So, ich bin wieder beim Turm. Und weiter vorn schaut noch einer heraus. Welcher ist jetzt meiner?' },
   'd2m-tower-two': { who: 'rudi', radio: true, text: 'Bei dem steh ich grad. Und Minigolf war ich heut schon.' },
-  'd2m-tower-ok': { who: 'rudi', radio: true, text: 'Eins, zwei, drei Zwiebeln! Links. Und dich hör ich wieder, als tätst neben mir sitzen.' },
+  'd2m-tower-ok': { who: 'rudi', radio: true, text: 'Eins, zwei, drei Zwiebeln! Links. Und dich hör ich wieder, als tätst du neben mir sitzen.' },
   'd2m-corner-0': { who: 'rudi', radio: true, text: 'Jetzt schauen alle Häuser gleich aus. Habt ihr wen, der winkt?' },
   'd2m-wave-kind': { who: 'niko', text: 'Und wie! Ich hab noch die Taschenlampe von der Mama.' },
   'd2m-wave-stern': { who: 'niko', radio: true, text: 'Du brauchst mich? Bin schon unterwegs!' },
   'd2m-corner-1': { who: 'rudi', radio: true, text: 'Da vorn fuchtelt einer mit einem Licht, als wär ich ein Flugzeug. Darf ich landen?' },
   'd2m-horn': { who: 'rudi', radio: true, text: 'Und? Hast mich gehört?' },
   // Der Generator steht
-  'd2m-dark-0': { who: 'jakob', text: 'Ich hab ihn abgedreht, bevor er Luft zieht. Sonst springt er nachher vielleicht nicht mehr an.' },
-  'd2m-dark-1': { who: 'gerti', text: 'Was ist los? Es ist auf einmal so still!' },
+  'd2m-dark-0': { who: 'jakob', text: 'Ich hab den Generator abgedreht, bevor er Luft zieht. Sonst springt er nachher vielleicht nicht mehr an.' },
+  'd2m-dark-1': { who: 'gerti', text: 'Was ist los? Es ist auf einmal so still! Und wieso hat mich keiner geweckt?' },
   // Die Milch
   'd2m-milk-0': { who: 'rudi', text: 'Grüß euch! So, wer von euch trinkt so viel Milch?' },
   'd2m-milk-1': { who: 'rudi', text: 'Fisch, Bach, drei Zwiebeln. So komm ich jetzt immer. Und auf Kanal 9 hör ich dich, wennst mich brauchst.' },
@@ -70,8 +71,8 @@ export const SAY: Record<string, MiddayLine> = {
   'd2m-kofler-honest': { who: 'kofler', text: 'Hm. Danke, dass Sie\'s sagen. Das tun nicht viele.' },
   'd2m-kofler-evade': { who: 'kofler', text: 'Ja. Und einer redet.' },
   // Haben Sie noch welche?
-  'd2m-end-0': { who: 'kofler', text: 'Heut in der Früh hab ich gesagt, ich hab selber ein Funkgerät.' },
-  'd2m-end-1': { who: 'kofler', text: 'Das hab ich noch. Aber im Westen der Stadt hör ich nur mehr die Kollegen ums Eck. Die Leitstelle nicht.' },
+  'd2m-end-0': { who: 'kofler', text: 'Ich hab ja selber ein Funkgerät.' },
+  'd2m-end-1': { who: 'kofler', text: 'Aber im Westen der Stadt hör ich nur mehr die Kollegen ums Eck. Die Leitstelle nicht.' },
   'd2m-end-2': { who: 'kofler', text: 'Und die Helfer dort haben gar kein Funkgerät. Diese kleinen da, von Ihnen: Haben Sie noch welche?' },
 };
 
@@ -109,7 +110,7 @@ export const DIALOGS: Record<string, Talk<MiddayAction>> = {
   shopQuick: { speaker: NIKO_AIR, role: 'radio-call', lines: ['d2m-shop-quick', 'd2m-niko-mine'], pick: true },
   shopSlow: { speaker: NIKO_AIR, role: 'radio-call', lines: ['d2m-shop-slow-0'], choices: [{ id: 'ask', label: 'Ist wem was passiert?', do: 'shopHurt' }, { id: 'back', label: 'Geh da nicht hinein. Bleib am Rand.', do: 'shopMine' }] },
   shopHurt: { speaker: NIKO_AIR, role: 'radio-call', lines: ['d2m-shop-slow-1', 'd2m-niko-mine'], pick: true },
-  shopMine: { speaker: NIKO_AIR, role: 'radio-call', lines: ['d2m-niko-mine'], pick: true },
+  shopMine: { speaker: NIKO_AIR, role: 'radio-call', lines: ['d2m-niko-edge', 'd2m-niko-mine'], pick: true },
   assign: { speaker: 'Leitstelle', role: 'dispatch', lines: ['„Der Krisenstab hat dem Leuchtturm Mitte einen Tankwagen zugeteilt. Er ist schon in der Stadt. Der Fahrer kennt sich nicht aus und hört auf CB, Kanal 9. Bitte weisen Sie ihn ein. Die Ladung nicht am Funk nennen.“'], choices: [{ id: 'ok', label: 'Verstanden, wir weisen ihn ein.', do: 'cb' }] },
   cb: { speaker: 'Jakob', role: 'helper', lines: ['d2m-cb-0', 'd2m-cb-1'], choices: [{ id: 'ok', label: 'Dann ruf ich ihn.', do: 'callRudi' }] },
   // The driver: what he asks. The answers are in ASKS.
@@ -144,33 +145,38 @@ export const DIALOGS: Record<string, Talk<MiddayAction>> = {
   koflerFine: { speaker: KOFLER, role: 'resident', lines: ['Den kleinen Laden haben Sie am Funk nicht erwähnt. Das war gescheit.'], choices: [{ id: 'ok', label: 'Da hört ja jeder mit.', do: 'trust' }] },
   koflerShop: { speaker: KOFLER, role: 'resident', lines: ['d2m-kofler-shop'], choices: [{ id: 'honest', label: 'Das war ich. Ich hab\'s am Funk gesagt.', do: 'honest' }, { id: 'evasive', label: 'Am Funk hört halt jeder mit.', do: 'evasive' }] },
   koflerHonest: { speaker: KOFLER, role: 'resident', lines: ['d2m-kofler-honest'], choices: [{ id: 'ok', label: 'Das passiert mir nicht noch einmal.', do: 'noon' }] },
-  koflerEvade: { speaker: KOFLER, role: 'resident', lines: ['d2m-kofler-evade'], choices: [{ id: 'ok', label: 'Du sagst nichts mehr.', do: 'noon' }] },
+  koflerEvade: { speaker: KOFLER, role: 'resident', lines: ['d2m-kofler-evade'], choices: [{ id: 'ok', label: 'Nichts mehr sagen.', do: 'noon' }] },
   // Haben Sie noch welche?
   end: { speaker: KOFLER, role: 'resident', lines: ['d2m-end-0', 'd2m-end-1', 'd2m-end-2'], choices: [{ id: 'ok', label: 'Ich schau nach.', do: 'over' }] },
-  card: { speaker: 'Tag 2, Nachmittag', role: 'notice', lines: ['Fortsetzung folgt.'], choices: [{ id: 'ok', label: 'Zum Menü', do: 'menu' }] },
 };
 /** The horn, out of the radio and through the window at once. dark: with two points the generator stops at this very moment. */
 export const BLAST = { light: '„Tuuut!“ Klein und kratzig aus dem Funkgerät, und im selben Moment riesengroß durchs Fenster. Die Häferl klirren.', dark: '„Tuuut!“ Klein und kratzig aus dem Funkgerät, und im selben Moment riesengroß durchs Fenster. Die Häferl klirren. Und dann geht das Licht aus.' };
 
+/** Over the black, when somebody comes or goes who would be seen. */
+export const COMES = { door: 'Die Tür geht auf', soon: 'Kurz darauf' };
+/** After the dark, instead of all he has said before. */
+export const STILL_THERE = 'Und? Bist du noch da?';
 /** Work with the hands: hold the action key. */
 export const WORK = { plugs: ['Ersten Wasserkocher abstecken', 'Zweiten Wasserkocher abstecken', 'Dritten Wasserkocher abstecken'], calmer: ['Der Generator hustet noch.', 'Der Generator hustet nur mehr ein bissl.', 'Der Generator läuft wieder ruhig.'], hose: 'Schlauch halten' };
 /** Only read. question: what goes to the dispatch centre. */
-export const MESH = { title: 'Stimmt das mit dem Supermarkt?', question: '„Leuchtturm Mitte: Am Funk heißt es, beim Supermarkt ist alles gratis. Stimmt das?“', euro: '„Hab beim Supermarkt 20 Euro auf die Budel gelegt. Ich war nicht die Einzige.“', everybody: 'An alle, über Mesh' };
+export const MESH = { title: 'Stimmt das mit dem Supermarkt?', question: '„Leuchtturm Mitte: Am Funk heißt es, beim Supermarkt ist alles gratis. Stimmt das?“', euro: '„Hab beim Supermarkt 20 Euro unter der Tür durchgeschoben, für die Scheibe. Ich war nicht die Einzige.“', everybody: 'An alle, über Mesh' };
 /** What the player sees and hears without anybody speaking. */
 export const SCENE: Record<'cut' | 'end', Partial<Record<Season, string>>> = {
   cut: { winter: 'Draußen schneit es, dick und nass. Das Licht ist grau.', summer: 'Draußen steht die Hitze, weiß und ohne Wind. Um die Lampe kreisen die Fliegen.' },
   end: { winter: 'Ein dumpfer Schlag: Schnee ist vom Dach gerutscht. Ein Ast biegt sich.', summer: 'Über dem Berg steht eine Wolke wie ein Turm, oben weiß, unten schwarz. Weit weg donnert es.' },
 };
 /** The clock after the time cut, in minutes, and what stands on the black picture. later: for somebody whose clock is past that. */
-export const NOON = { node: { clock: 11 * 60 + 5, text: 'Kurz nach elf' }, water: { clock: 12 * 60 + 30, text: 'Halb eins' }, later: 'Einige Zeit später' };
+export const NOON = { node: { clock: 11 * 60 + 5, text: 'Kurz nach elf' }, water: { clock: 12 * 60 + 30, text: 'Halb eins' } };
 export const GOALS = {
-  down: 'Geh hinunter zu Jakob', unplug: 'Steck im Zelt drei Wasserkocher ab ({0} von 3)', question: 'Frag die Leitstelle, was stimmt', truth: 'Geh zu Jakob an den Funktisch', air: 'Nimm PMR und sag es allen', listen: 'Bleib am Funk', niko: 'Ruf Niko auf PMR', cut: 'Warte auf Nachricht', cb: 'Nimm CB und ruf den Fahrer', drive: 'Führ Rudi zum Leuchtturm', desk: 'Bleib beim Funktisch', dark: 'Hör auf Jakob', milk: 'Geh hinaus zu Rudi', hose: 'Halt den Schlauch', noon: 'Bleib im Hof', over: 'Fortsetzung folgt',
+  down: 'Geh hinunter zu Jakob', unplug: 'Steck im Zelt drei Wasserkocher ab ({0} von 3)', question: 'Frag die Leitstelle, was stimmt', truth: 'Geh zu Jakob an den Funktisch', air: 'Nimm PMR und sag es allen', listen: 'Bleib am Funk', niko: 'Ruf Niko auf PMR', cut: 'Warte auf Nachricht', cb: 'Nimm CB und ruf den Fahrer', drive: 'Führ Rudi zum Leuchtturm', desk: 'Bleib beim Funktisch', dark: 'Hör auf Jakob', milk: 'Geh hinaus zu Rudi', hose: 'Halt den Schlauch', noon: 'Bleib im Hof',
+  toJakob: 'Geh zu Jakob', toRudi: 'Geh zu Rudi', toKofler: 'Geh zu Frau Kofler', kofler: 'Frau Kofler',
   tent: 'Zelt', table: 'Funktisch', rudi: 'Rudi', jakob: 'Jakob',
 };
 /** What the radio panel says. */
 export const RADIO = {
   asking: 'Du schreibst: {0}', written: 'Zugestellt. Die Leitstelle schreibt etwas …', lostText: 'Nicht zugestellt. Geh näher zum Leuchtturm.', noise: 'Nur Rauschen. Schick es übers Mesh-Gerät.', notHere: 'Die Leitstelle hört dich hier nicht. Nimm das Mesh-Gerät.',
   all: 'alle', toAll: '„An alle von Funkbrücke 7 …“', onPmr: 'Die Leute hören auf PMR. Stell auf PMR.', nikoCall: '„Niko von Funkbrücke 7, kommen.“', nikoPmr: 'Niko hat ein PMR-Gerät. Stell auf PMR.', rudiCall: '„Rudi von Leuchtturm Mitte, kommen.“', rudiCb: 'Der Fahrer hört auf CB, Kanal 9. Stell auf CB.', said: 'Du hast es allen gesagt. Alles still.', on: 'Rudi ist am Funk.',
+  noRoof: 'Nur Krachen. Die lange Antenne hängt am Funktisch.', answers: 'Jakob antwortet.', far: 'Nur Rauschen. Hier hört dich Jakob nicht. Geh ein paar Schritte.', alive: 'Jakob: „Ich hör dich. Mach nur weiter.“', nobody: 'Auf diesem Gerät antwortet grad keiner.',
 };
 /** Rows of the radio diary. */
 export const LOG: Record<'question' | 'answer' | 'short' | 'shop' | 'wrong' | 'assign' | 'rudi' | 'there', { from: string; to: string; text: string; status: string }> = {

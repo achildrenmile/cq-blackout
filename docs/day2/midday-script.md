@@ -135,21 +135,21 @@ Niko has borrowed a toy radio from the two children who played „Adler“ and �
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2m-niko-where` | Jakob | Der Niko hat ein Funkgerät mit. Aber von allein meldet er sich nicht. Der schämt sich. | stern |
+| `d2m-niko-where` | Jakob | Der Niko hat ein Funkgerät, das gehört einem Buben, der sich Adler nennt. Aber von allein meldet er sich nicht. Der schämt sich. | stern |
 | `d2m-niko-shy` | Niko, **Radio** | Ja? ... Ich hab geglaubt, du redest nimmer mit mir. | stern, called |
 
 Answer for both, one button: „Ich brauch deine Augen. Wie schaut's dort aus?“ With `slow` the player can ask once more: „Ist wem was passiert?“
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2m-shop-quick` | Niko, **Radio** | Vierzig Leute, schön in der Reihe. Eine Scheibe ist hin. Aber der das war, kehrt grad selber auf. | quick |
-| `d2m-shop-slow-0` | Niko, **Radio** | Da sind über hundert, und von hinten drücken sie. Drei Scheiben sind hin, und zwei raufen um einen Sack Nudeln. | slow |
+| `d2m-shop-quick` | Niko, **Radio** | Vierzig Leute, schön in der Reihe. Eine Scheibe ist hin. Aber der, der's war, kehrt grad selber auf. | quick |
+| `d2m-shop-slow-0` | Niko, **Radio** | Da sind über hundert, und von hinten drücken sie. Drei Scheiben sind hin. Und zwei raufen um einen Sack Nudeln. | slow |
 | `d2m-shop-slow-1` | Niko, **Radio** | Jetzt ist er geplatzt! Weh getan hat sich keiner. Eine Oma teilt die Nudeln auf, wie eine Lehrerin. | slow, asked |
-| `d2m-niko-mine` | Niko, **Radio** | Ich hab's auch weitergesagt, zu acht Leuten. Denselben acht sag ich jetzt, wie's wirklich ist. | all |
+| `d2m-niko-mine` | Niko, **Radio** | Ich hab's auch weitergesagt, acht Leuten. Und denselben acht sag ich jetzt, wie's wirklich ist. | all |
 
 Closing button: „Danke, Adler.“ / „Danke, Niko. Das ist viel wert.“ (no difference)
 
-*Text only*, passes by on the mesh device, only `quick`: „Hab beim Supermarkt 20 Euro auf die Budel gelegt. Ich war nicht die Einzige.“
+*Text only*, passes by on the mesh device, only `quick`: „Hab beim Supermarkt 20 Euro unter der Tür durchgeschoben, für die Scheibe. Ich war nicht die Einzige.“
 
 ## Scene 4: Der Milchmann (the new task)
 
@@ -161,7 +161,7 @@ Closing button: „Danke, Adler.“ / „Danke, Niko. Das ist viel wert.“ (no 
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2m-cb-0` | Jakob | CB! Drum hat die Vera die lange Antenne aufs Dach geschraubt. Mit einem Handgerät käm man nicht weit. | all |
+| `d2m-cb-0` | Jakob | CB, das ist der Funk von den Lkw-Fahrern! Drum hat die Vera die lange Antenne aufs Dach geschraubt. | all |
 | `d2m-cb-1` | Jakob | Da, Veras Karte. Sie zeichnet nur, was man von der Straße aus sieht. | all |
 
 **Veras Karte** (picture, drawn by hand; as text for the text version):
@@ -278,7 +278,7 @@ Nobody did anything wrong: the player read the map correctly, the map was wrong.
 | ID | Speaker | Line | When |
 |---|---|---|---|
 | `d2m-tower-two` | Rudi, **Radio** | Bei dem steh ich grad. Und Minigolf war ich heut schon. | asked |
-| `d2m-tower-ok` | Rudi, **Radio** | Eins, zwei, drei Zwiebeln! Links. Und dich hör ich wieder, als tätst neben mir sitzen. | all |
+| `d2m-tower-ok` | Rudi, **Radio** | Eins, zwei, drei Zwiebeln! Links. Und dich hör ich wieder, als tätst du neben mir sitzen. | all |
 
 ### 4d: Die Landung
 
@@ -318,8 +318,8 @@ The motor runs down, the lamps go out, somebody says „Oh“. Then real silence
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2m-dark-0` | Jakob | Ich hab ihn abgedreht, bevor er Luft zieht. Sonst springt er nachher vielleicht nicht mehr an. | all |
-| `d2m-dark-1` | Gerti | Was ist los? Es ist auf einmal so still! | all |
+| `d2m-dark-0` | Jakob | Ich hab den Generator abgedreht, bevor er Luft zieht. Sonst springt er nachher vielleicht nicht mehr an. | all |
+| `d2m-dark-1` | Gerti | Was ist los? Es ist auf einmal so still! Und wieso hat mich keiner geweckt? | all |
 
 Gerti stands in the door of the warm room with a blanket round her. The noise never woke her, the silence does.
 
@@ -371,13 +371,13 @@ Frau Kofler turns to go, stops, and comes back. She looks at the radio on her sh
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2m-end-0` | Frau Kofler | Heut in der Früh hab ich gesagt, ich hab selber ein Funkgerät. | all |
-| `d2m-end-1` | Frau Kofler | Das hab ich noch. Aber im Westen der Stadt hör ich nur mehr die Kollegen ums Eck. Die Leitstelle nicht. | all |
+| `d2m-end-0` | Frau Kofler | Ich hab ja selber ein Funkgerät. | all |
+| `d2m-end-1` | Frau Kofler | Aber im Westen der Stadt hör ich nur mehr die Kollegen ums Eck. Die Leitstelle nicht. | all |
 | `d2m-end-2` | Frau Kofler | Und die Helfer dort haben gar kein Funkgerät. Diese kleinen da, von Ihnen: Haben Sie noch welche? | all |
 
 She gives no reason and no hours. Why it happened is told in the afternoon.
 
-Cut to black. *Text only*, card in the test build: „Tag 2, Nachmittag. Fortsetzung folgt.“
+Cut to black. *Text only*, over the black picture: „Tag 2, Nachmittag“. The afternoon begins.
 
 ## Variants at a glance
 
@@ -395,8 +395,7 @@ Cut to black. *Text only*, card in the test build: „Tag 2, Nachmittag. Fortset
 | What | Values | Used |
 |---|---|---|
 | Rumour | `quick` / `slow` | end of the day: what the decisions did |
-| Unguarded shop | `leak` / not | end of the day |
-| Frau Kofler | trusts / respects honesty / is cool | afternoon: her first sentences, how soon she relies on the player |
+| Frau Kofler | `trusts` (the shop was not named) / `honest` / `evasive` | the page at the end of the day; afternoon: her first sentences, how soon she relies on the player |
 | Light | went out early, in the middle, at the end | end of the day |
 | Niko | friend again in both cases | afternoon: he carries a node |
 | Rudi | reachable on CB, channel 9 | evening: a possible helper on the road. Only an offer, nothing depends on it |

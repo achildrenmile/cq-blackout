@@ -103,8 +103,8 @@ Jakob walks round the corner. The player holds the talk key and lets go. Any wor
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2-learn-2` | Jakob, **Radio** | Ich hör dich! Immer kurz drücken, dann reden. Sonst fehlt das erste Wort. | new |
-| `d2-learn-3` | Jakob | Und das da schreibt. Die Nachricht hüpft von Kasten zu Kasten, ganz ohne Handynetz. Das heißt Mesh. | new |
+| `d2-learn-2` | Jakob, **Radio** | Ich hör dich! Immer zuerst drücken, kurz warten, dann reden. Sonst fehlt das erste Wort. | new |
+| `d2-learn-3` | Jakob | Und das da schreibt. Die Nachricht hüpft von Kasten zu Kasten, ganz ohne Handynetz. So ein Kasten heißt Node, und alle zusammen heißen Mesh. | new |
 | `d2-learn-4` | Jakob | Losgeschickt wird niemand von uns. Wir geben weiter, und die Leitstelle entscheidet. | new |
 
 ## Scene 3: Zwei Nachrichten
@@ -151,7 +151,7 @@ Ending: „Ich schreib es auf, Herr Petek.“ → the known form.
 | Wie viele | 12 Personen | number |
 | Wie dringend | Dringend, so schnell wie möglich | Normal, im Lauf des Tages |
 
-*Text only*, Jakob's own message, already written on the mesh device: „Leuchtturm Mitte: 43 Personen. Diesel reicht bis etwa Mittag. Bitte Nachschub einplanen.“
+*Text only*, Jakob's own message, already written on the mesh device: „Leuchtturm Mitte: 43 Personen. Diesel reicht nur mehr ein paar Stunden. Bitte Nachschub einplanen.“
 
 ## Scene 4: Was zuerst?
 
@@ -159,9 +159,9 @@ Ending: „Ich schreib es auf, Herr Petek.“ → the known form.
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2-pick-0` | Jakob | Meine Nachricht ist der Diesel. Wie wenig wir noch haben, sag ich nicht am offenen Funk. Da hört jeder mit. | all |
+| `d2-pick-0` | Jakob | In meiner Nachricht geht's um den Diesel. Wie wenig wir noch haben, sag ich nicht am offenen Funk. Da hört jeder mit. | all |
 | `d2-pick-1` | Jakob | Das geht nur geschrieben, und dafür brauchen wir den Node. In der Früh teilt der Krisenstab die Tankwagen ein. | all |
-| `d2-pick-vera` | Jakob | Fürs Wasser könnt die Vera aufs Parkhausdach und dich weitergeben. Das dauert halt. | no exam |
+| `d2-pick-vera` | Jakob | Fürs Wasser könnt die Vera aufs Parkhausdach gehen und weitersagen, was du sagst. Das dauert halt. | no exam |
 | `d2-pick-ham` | Jakob | Fürs Wasser kommst du mit dem Amateurfunk hinüber, grad so. Das dauert halt. | exam |
 | `d2-pick-2` | Jakob | Zuerst das Wasser oder zuerst der Node? Falsch ist keins von beiden. | all |
 
@@ -169,7 +169,7 @@ Ending: „Ich schreib es auf, Herr Petek.“ → the known form.
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2-pick-water` | Jakob | Gut. Dann muss der Diesel sparsam sein, bis du oben bist. | W |
+| `d2-pick-water` | Jakob | Gut. Dann sparen wir halt beim Diesel, bis du oben bist. | W |
 
 **Choice N: „Zuerst der Node.“**
 
@@ -224,7 +224,7 @@ Existing recordings used: `leitstelle-0` („Hier Leitstelle. Senden Sie Ihre Me
 
 *Text only*, in the yard, short and optional:
 
-- **Frau Kofler**, the policewoman, now with a name: „Kofler, Polizei. Sie sind vom Funk? Na gut. Ich hab selber eins.“ Second time: „Beim Elektrohändler sind Batterien weg. Auf der Budel liegt ein Zettel: Zahl ich, wenn wieder Strom ist. Mit Telefonnummer.“
+- **Frau Kofler**, the policewoman, now with a name: „Kofler, Polizei. Sie sind vom Funk? Na gut. Ich hab selber ein Funkgerät.“ Second time: „Beim Elektrohändler sind Batterien weg. Auf der Budel liegt ein Zettel: Zahl ich, wenn wieder Strom ist. Mit Telefonnummer.“
 - Yesterday's first person, only `played`, by yesterday's case:
   - Frau Moser: „Der Papa schläft. Und schnarcht. So ein schönes Geräusch hab ich noch nie gehört.“
   - anybody else (Wallner, Kern, Berger): „Guten Morgen! Gestern haben Sie uns geholfen. Heut helf ich da mit, ich kann Suppe.“
@@ -248,7 +248,7 @@ If the player calls Jakob without a message:
 | ID | Speaker | Line | When |
 |---|---|---|---|
 | `d2-hail-0` | Jakob, **Radio** | Ich hör dich gut. Geh nur, ich halt da herunten die Stellung. | first call |
-| `d2-hail-1` | Jakob, **Radio** | Immer noch da. Die Gerti auch, die hört man bis ins Stiegenhaus. | later calls |
+| `d2-hail-1` | Jakob, **Radio** | Immer noch da. Und die Gerti schnarcht, das hört man bis ins Stiegenhaus. | later calls |
 
 ## Scene 7: Das weiße Licht
 
@@ -366,7 +366,7 @@ He is already running down the hill. His light gets small between the trees.
 
 Behind Jakob's voice the generator stumbles once, and catches itself. Cut to black.
 
-*Text only*, card in the test build: „Tag 2, Mittag. Fortsetzung folgt.“ In the finished game midday begins here.
+*Text only*, over the black picture: „Tag 2, Vormittag“. Midday begins.
 
 ## Variants at a glance
 

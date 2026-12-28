@@ -3,10 +3,10 @@
 import { climate } from '../core/climate.ts';
 import { HANDHELD } from '../radio/operators.ts';
 import { NAMES } from './day1-content.ts';
-import { SAY as MORNING_SAY } from './day2-content.ts';
-import { AIR, CHART, COVER, CUTS, DIALOGS, GOALS, JOBS, MOVE, NIKOS, NODE_LINK, OWN, PLACES, REPEAT, REQUESTS, SAY, STREETS, TASK, THUMP, VERA, WAIT, WORD } from './day2-afternoon-content.ts';
-import { freshMemory, memoryOf, type Day2Memory } from './day2-memory.ts';
-import { createExchange, type RadioAction, type Shared } from './exchange.ts';
+import { AFTERNOON, AIR, CHART, COVER, CUTS, DIALOGS, GOALS, JOBS, MOVE, NEAR_JAKOB, NIKOS, NODE_LINK, OWN, PLACES, REPEAT, REQUESTS, SAY, STREETS, TASK, THUMP, VERA, WAIT, WORD } from './day2-afternoon-content.ts';
+import { freshMemory, handOver, leaked, memoryOf, sameClock, takeOver, type Day2Memory, type Handed } from './day2-memory.ts';
+import type { Result } from './day2-whole.ts';
+import { createExchange, type LogEntry, type RadioAction, type Shared } from './exchange.ts';
 import { createWindows } from './windows.ts';
 import type { Bus } from '../core/bus.ts';
 import type { AfternoonState, AsideLine, CoverView, EventName, Events, OperatorId, Point, Stand } from '../core/events.ts';
@@ -19,7 +19,7 @@ export type PlaceId = OwnPlace | NikoPlace;
 /** The three who press the key at the same moment. */
 export type Teller = 'kofler' | 'boss' | 'toni';
 /** houses: ids. streets: share of the houses of each street, 0..1. */
-export type Reached = { houses: number[]; streets: Record<string, number>; quality: Quality };
+export type Reached = { houses: number[]; streets: Record<string, number>; quality: Quality; /** How the boy's words get out: his house, and the houses whose boxes pass them on until one is reached. */ way: number[] };
 /** The west of the town as Vera has drawn it, world/day2-west.ts. home: where the boy lives. */
 export type Reach = Pick<CoverView, 'size' | 'houses' | 'trees'> & { streets: { id: string; line: [x: number, z: number][] }[]; places: Record<PlaceId, { x: number; z: number; edge?: 'right' | 'top' }>; home: number; reached(ids: PlaceId[]): Reached };
 /** What the story asks of the world. spot: where Jakob is, and the places where the player can set up a node. The rest is as in day2.ts. */
@@ -29,7 +29,7 @@ export type AfternoonApi = {
   onward?(): boolean; signal?(): number; busy?(talk?: boolean): boolean;
 };
 export type AfternoonAction = 'close' | 'boss' | 'volunteers' | 'sets' | 'bossHam' | 'map' | 'map1' | 'map3' | 'mine' | 'carry' | 'skipWay' | 'mount' | 'waited' | 'ready' | 'lit' | 'judge' | 'move' | 'toDesk' | 'net' | 'nextWord' | 'push' | 'netDone' | 'empty' | 'careful' | 'leaked' | 'west' | 'repeat' | 'again' | 'pass' | 'fox' | 'hat'
-  | 'toYard' | 'listens' | 'finger' | 'pause' | 'menu' | 'arrived' | RadioAction;
+  | 'toYard' | 'listens' | 'finger' | 'pause' | 'arrived' | RadioAction;
 
 /** The afternoon as it is saved: plain JSON, ids and numbers, no sentences. */
 export type AfternoonSave = Omit<Shared, 'timers'> & {
@@ -39,7 +39,8 @@ export type AfternoonSave = Omit<Shared, 'timers'> & {
   /** Who has had the word. */ word: Teller[]; /** The black picture is on, and where it leads. */ going: 'desk' | 'yard' | null;
   told: string[]; due: string[]; hails: number;
 };
-export type SavedAfternoon = Partial<AfternoonSave>;
+/** begun: where the clock of the day has started. */
+export type SavedAfternoon = Partial<AfternoonSave> & { begun?: number };
 export type Afternoon = ReturnType<typeof createAfternoon>;
 
 export const AFTERNOON_STATES: AfternoonState[] = ['crew', 'chart', 'carry', 'mount', 'cover', 'net', 'hat', 'thump', 'dusk'];
@@ -49,7 +50,7 @@ type Incoming = { [K in Handled]: { type: K } & Events[K] }[Handled];
 
 const CLOCK_SPEED = 6, FAILS_UNTIL_RELAY = 3;
 const T = { transmit: 1.6, link: 3, repeat: 2.5, cut: 6 }; // seconds. cut: if the world does not answer, the story goes on without it
-const THERE = 7, HANDS = 4; // metres to the place: it is reached, the node can be worked on
+const THERE = 7, HANDS = 4, BESIDE = 12; // metres to the place: it is reached, the node can be worked on; to Jakob: no radio is needed
 const PASSED = { move: 15, desk: 12, yard: 25, near: 6, far: 12 }; // minutes that go by unseen
 const TELLERS: Teller[] = ['kofler', 'boss', 'toni'], SPEAKS: Record<Teller, string> = { kofler: 'wordKofler', boss: 'wordBoss', toni: 'wordToni' };
 /** Windows in which the map lies on the table. */
@@ -68,7 +69,7 @@ function fresh(memory: Day2Memory = freshMemory()): AfternoonSave {
 }
 
 export function createAfternoon(api: AfternoonApi) {
-  const { bus, reach } = api, script = { REQUESTS, DIALOGS }; let s = fresh(), lastClock = '', poll = 0, held = false, shown = '';
+  const { bus } = api, script = { REQUESTS, DIALOGS }; let s = fresh(), lastClock = '', poll = 0, held = false, shown = '';
 
   // ---- helpers ----------------------------------------------------------
   const after = (t: number, action: AfternoonAction) => { if (!s.timers.some((e) => e.action === action)) s.timers.push({ t, action }); };
@@ -78,10 +79,10 @@ export function createAfternoon(api: AfternoonApi) {
   const winter = () => climate.season === 'winter', nodes = () => [s.mine, s.niko].filter((id) => id !== null);
   /** Lines that depend on what has happened: the name in a dialog, and which sentence it is today. */
   const TODAY: Record<string, () => string> = {
-    'd2a-kofler': () => { const { leak, answer } = s.memory; return SAY[!leak ? 'd2a-kofler-good' : answer === 'evasive' ? 'd2a-kofler-cool' : 'd2a-kofler-honest'].text; },
+    'd2a-kofler': () => SAY[{ trusts: 'd2a-kofler-good', honest: 'd2a-kofler-honest', evasive: 'd2a-kofler-cool' }[s.memory.kofler]].text,
     'd2a-petek': () => SAY[s.memory.first === 'water' ? 'd2a-petek-glad' : 'd2a-petek-gruff'].text,
     'd2a-end': () => SAY[winter() ? 'd2a-end-winter' : 'd2a-end-summer'].text, thump: () => THUMP[winter() ? 'winter' : 'summer'],
-    'd2a-cover': () => { const { quality: q, streets } = reach.reached(nodes()); return SAY[q !== 'medium' ? COVER[q] : streets.schulstrasse < streets.zirbengasse ? COVER.school : COVER.medium].text; }, // the street that has the most holes
+    'd2a-cover': () => { const { quality: q, streets } = api.reach.reached(nodes()); return SAY[q !== 'medium' ? COVER[q] : streets.schulstrasse < streets.zirbengasse ? COVER.school : COVER.medium].text; }, // the street that has the most holes
     plan: () => [fill(CHART.yours, PLACES[s.mine ?? 'schuldach'].name), fill(CHART.nikos, PLACES[s.niko ?? 'hochstand'].name)].join('\n'),
   };
   const lineOf = (name: string): AsideLine => ({ speaker: AIR.niko, text: SAY[name].text, signal: true, keep: true, states: ['mount'] });
@@ -100,12 +101,12 @@ export function createAfternoon(api: AfternoonApi) {
   });
   const { clock, route, ready, radio, lastWords, drain } = exchange;
   const windows = createWindows({ bus, exchange, passes: 'Vera gibt weiter', more: () => [], picks: (id) => picks(id), told: (_, lines) => lines.map((l) => TODAY[l]?.() ?? SAY[l]?.text ?? l) });
-  const { say, closeModal, pump } = windows;
+  const { say, closeModal, pump } = windows; exchange.use(s, script);
   /** The key calls Jakob, unless a message waits on the device in the hand. */
   const callable = () => !['crew', 'dusk'].includes(s.state) && !s.going && s.tx.phase === 'idle' && !ready().length;
 
   // ---- the map ----------------------------------------------------------
-  const quality = (): Quality => reach.reached(nodes()).quality;
+  const quality = (): Quality => api.reach.reached(nodes()).quality;
   const offer = (ids: PlaceId[]) => ids.map((id) => ({ id: `place:${id}`, label: fill(CHART.choice, PLACES[id].name, PLACES[id].note) }));
   /** The places a node could still go to, once. */
   const others = (): PlaceId[] => [...OWN.filter((id) => id !== s.mine), ...NIKOS.filter((id) => id !== s.niko)];
@@ -121,11 +122,11 @@ export function createAfternoon(api: AfternoonApi) {
   }
   function view(): CoverView | null {
     const m = s.modal; if (m?.kind !== 'dialog' || !WITH_MAP.includes(m.id)) return null; const lit = s.state === 'cover' || m.id === 'finger', open = m.id === 'mine' || m.id === 'nikos' || m.id === 'move' ? picks(m.id).map((c) => c.id) : [];
-    const reached = lit ? reach.reached(nodes()).houses : null, on = new Set(reached);
+    const reached = lit ? api.reach.reached(nodes()).houses : null, on = new Set(reached);
     return {
-      size: reach.size, trees: reach.trees, streets: reach.streets.map(({ id, line }) => ({ name: STREETS[id], line })), houses: reach.houses, reached, fill: m.id === 'fill', home: m.id === 'finger' ? reach.home : null,
-      places: [...OWN, ...NIKOS].map((id) => ({ id, name: PLACES[id].name, who: isOwn(id) ? 'you' as const : 'niko' as const, ...reach.places[id], n: open.indexOf(`place:${id}`) + 1 || null, chosen: id === s.mine || id === s.niko })),
-      counts: reached ? reach.streets.map(({ id }) => { const all = reach.houses.filter((h) => h.street === id); return fill(CHART.count, STREETS[id], all.filter((h) => on.has(h.id)).length, all.length); }) : [],
+      size: api.reach.size, trees: api.reach.trees, streets: api.reach.streets.map(({ id, line }) => ({ name: STREETS[id], line })), houses: api.reach.houses, reached, fill: m.id === 'fill', home: m.id === 'finger' ? api.reach.home : null, via: m.id === 'finger' ? api.reach.reached(nodes()).way.slice(1) : [],
+      places: [...OWN, ...NIKOS].map((id) => ({ id, name: PLACES[id].name, who: isOwn(id) ? 'you' as const : 'niko' as const, ...api.reach.places[id], n: open.indexOf(`place:${id}`) + 1 || null, chosen: id === s.mine || id === s.niko })),
+      counts: reached ? api.reach.streets.map(({ id }) => { const all = api.reach.houses.filter((h) => h.street === id); return fill(CHART.count, STREETS[id], all.filter((h) => on.has(h.id)).length, all.length); }) : [],
     };
   }
   /** Tells the interface what lies on the table, when it has changed. */
@@ -177,19 +178,19 @@ export function createAfternoon(api: AfternoonApi) {
     net() { say('net'); },
     nextWord() { say(s.word.length < TELLERS.length ? 'word' : 'whoHelps'); },
     push() { say('push'); }, netDone() { say('netDone'); }, empty() { say('empty'); },
-    careful() { s.memory.leak2 = false; say(s.memory.leak ? 'learned' : 'gscheit'); },
-    leaked() { s.memory.leak2 = true; say(s.memory.leak ? 'leakAgain' : 'leakNew'); },
+    careful() { s.memory.leak2 = false; say(leaked(s.memory) ? 'learned' : 'gscheit'); },
+    leaked() { s.memory.leak2 = true; say(leaked(s.memory) ? 'leakAgain' : 'leakNew'); },
     west() { enter('hat'); say(s.memory.nodes === 'poor' ? 'holes' : 'resch'); },
     repeat() { toast(REPEAT); after(T.repeat, 'again'); }, again() { if (s.modal || s.tx.busy) after(1, 'again'); else say('resch'); },
     pass() { s.req.tablets.status = 'ready'; if (!s.tx.busy) s.mode = 'mesh'; objective(); radio(lastWords()); },
     fox() { say('fox'); }, hat() { say('hat'); },
     listens() { say('listens'); }, finger() { say('finger'); },
-    pause() { enter('dusk'); say('card'); },
-    menu() { bus.emit('afternoon:end', {}); },
+    /** The end of the afternoon. */
+    pause() { enter('dusk'); bus.emit('afternoon:end', {}); },
     /** The key was pressed without a message. */
     hailed() {
       s.tx.busy = false;
-      if (s.mode === 'pmr') { if ((api.signal?.() ?? 1) < 0.1) { radio('Nur Rauschen. Hier hört dich Jakob nicht. Geh ein paar Schritte.'); return; } const id = `d2-hail-${Math.min(1, s.hails++)}`; bus.emit('aside:say', { lines: [{ speaker: AIR.jakob, text: MORNING_SAY[id].text, signal: true, now: true }] }); radio('Jakob antwortet.'); return; }
+      if (s.mode === 'pmr') { if ((api.signal?.() ?? 1) < 0.1) { radio('Nur Rauschen. Hier hört dich Jakob nicht. Geh ein paar Schritte.'); return; } if (away('jakob') < BESIDE) { radio(NEAR_JAKOB); return; } const id = `d2a-hail-${Math.min(1, s.hails++)}`; bus.emit('aside:say', { lines: [{ speaker: AIR.jakob, text: SAY[id].text, signal: true, now: true }] }); radio('Jakob antwortet.'); return; }
       const r = route(); exchange.quality = r.quality;
       radio(s.mode === 'cb' ? 'Nur Krachen. Jakob hört auf PMR.' : s.mode === 'mesh' ? r.ok ? 'Der Node hat dich gehört. Die Leitstelle schreibt: „Wir lesen mit.“' : 'Kein anderer Node in Reichweite. Niemand hat es gelesen.' : r.ok ? exchange.centre('Wir hören Sie gut, kommen.') : 'Nur Rauschen. Auf dieser Frequenz hört dich hier niemand.');
     },
@@ -254,15 +255,15 @@ export function createAfternoon(api: AfternoonApi) {
   // ---- start and saves --------------------------------------------------
   function begin() { exchange.use(s, script); windows.use(s, script); lastClock = ''; held = false; saying = null; working(null); bus.emit('seek', null); }
   /** memory: what the sections before have left behind; nothing at all is fine too. */
-  function start(memory?: Partial<Day2Memory> | null) {
-    s = fresh(memoryOf({ ...memory, nodes: null, leak2: false, petekSeen: false })); s.started = true; begin(); bus.emit('log:reset', {}); enter('crew'); radio('Bereit.'); say('kofler'); table(true);
+  function start(memory?: Partial<Day2Memory> | null, handed?: Handed | null) {
+    s = fresh(memoryOf({ ...memory, nodes: null, leak2: false, petekSeen: false })); Object.assign(s, takeOver(handed, AFTERNOON[winter() ? 'winter' : 'summer']!)); s.started = true; begin(); bus.emit('log:reset', {}); enter('crew'); radio('Bereit.'); say('kofler'); table(true);
   }
-  const snapshot = (): SavedAfternoon => { const c: SavedAfternoon = clone(s); delete c.text; return c; };
+  const snapshot = (): SavedAfternoon => { const c: SavedAfternoon = { ...clone(s), begun: climate.start }; delete c.text; return c; };
   /** false: this is no save of this section, or it cannot be read; then it begins again. */
   function restore(data?: SavedAfternoon | null) {
     if (data?.v !== 1 || data.day !== 2 || data.part !== 'afternoon' || !AFTERNOON_STATES.includes(data.state!) || !data.req?.tablets || !data.tx || !data.memory) return false;
     const known = (m: AfternoonSave['modal']) => !!m && m.kind === 'dialog' && Object.hasOwn(DIALOGS, m.id);
-    const d = clone(data); s = { ...fresh(), ...d, memory: memoryOf(d.memory), started: true } as AfternoonSave; s.operator = s.memory.operator; s.mine = s.mine && isOwn(s.mine) ? s.mine : null; s.niko = s.niko && isNikos(s.niko) ? s.niko : null;
+    const d = clone(data); s = { ...fresh(), ...d, memory: memoryOf(d.memory), started: true } as AfternoonSave; sameClock(s, data.begun); delete (s as SavedAfternoon).begun; s.operator = s.memory.operator; s.mine = s.mine && isOwn(s.mine) ? s.mine : null; s.niko = s.niko && isNikos(s.niko) ? s.niko : null;
     if (!['crew', 'chart'].includes(s.state) && !(s.mine && s.niko)) return false;
     s.queue = s.queue.filter(known); if (!known(s.modal)) s.modal = s.queue.shift() ?? null; s.timers = s.timers.filter((t) => Object.hasOwn(actions, t.action)); s.due = s.state === 'mount' ? s.due.filter((n) => Object.hasOwn(SAY, n)) : [];
     begin(); if (!exchange.modes().includes(s.mode)) s.mode = 'pmr'; bus.emit('log:reset', {}); for (const e of s.log) { const w = exchange.written(e); if (w) bus.emit('log:add', w); }
@@ -273,7 +274,7 @@ export function createAfternoon(api: AfternoonApi) {
   const LEVEL: Record<AfternoonState, number> = { crew: 0.1, chart: 0.1, carry: 0.15, mount: 0.25, cover: 0.1, net: 0.3, hat: 0.12, thump: 0.55, dusk: 0.4 };
   return {
     get state() { return s.state; }, get operator(): OperatorId { return s.operator; }, get script() { return script; }, get cases() { return s.cases; }, get tension() { return s.modal ? Math.min(0.3, LEVEL[s.state]) : LEVEL[s.state]; },
-    /** For the evening: what was known before, and what this section has added. */ get memory(): Day2Memory { return clone(s.memory); },
+    /** For the evening: what was known before, and what this section has added. */ get result(): Result { return { memory: clone(s.memory), handed: handOver(s) }; }, get log() { return clone(s.log); }, rows: (log: LogEntry[]) => exchange.rows(log),
     /** Where the player's node stands or will stand. */ get place() { return s.mine; },
     /** What the action key does at the node, null: nothing. */ get work() { return s.state === 'mount' && s.job < JOBS.length ? JOBS[s.job].label : null; },
     /** Jakob waits with the map. */ get waits() { return s.state === 'chart' && !s.modal; },

@@ -28,8 +28,8 @@ export const SAY: Record<string, Line> = {
   // Funk in einer Minute
   'd2-learn-0': { who: 'jakob', text: 'Servus, ich bin der Jakob. Eine Minute, dann kannst du funken.' },
   'd2-learn-1': { who: 'jakob', text: 'Mit dem da redest du. Taste halten, sprechen, loslassen. Probier\'s, ich geh kurz ums Eck.' },
-  'd2-learn-2': { who: 'jakob', radio: true, text: 'Ich hör dich! Immer kurz drücken, dann reden. Sonst fehlt das erste Wort.' },
-  'd2-learn-3': { who: 'jakob', text: 'Und das da schreibt. Die Nachricht hüpft von Kasten zu Kasten, ganz ohne Handynetz. Das heißt Mesh.' },
+  'd2-learn-2': { who: 'jakob', radio: true, text: 'Ich hör dich! Immer zuerst drücken, kurz warten, dann reden. Sonst fehlt das erste Wort.' },
+  'd2-learn-3': { who: 'jakob', text: 'Und das da schreibt. Die Nachricht hüpft von Kasten zu Kasten, ganz ohne Handynetz. So ein Kasten heißt Node, und alle zusammen heißen Mesh.' },
   'd2-learn-4': { who: 'jakob', text: 'Losgeschickt wird niemand von uns. Wir geben weiter, und die Leitstelle entscheidet.' },
   // Zwei Nachrichten
   'd2-desk-0': { who: 'jakob', text: 'Gut, dass du da bist. Der Node am Föhrenkogel ist seit drei in der Früh still.' },
@@ -41,12 +41,12 @@ export const SAY: Record<string, Line> = {
   'd2-water-stairs': { who: 'petek', radio: true, text: 'Drei Stock, mit dem Rollator? Und der Lift ist auch nur noch ein Kasten.' },
   'd2-water-left': { who: 'petek', radio: true, text: 'Vier Flaschen. Und einen Eierlikör, aber den geben s\' nicht her.' },
   // Was zuerst?
-  'd2-pick-0': { who: 'jakob', text: 'Meine Nachricht ist der Diesel. Wie wenig wir noch haben, sag ich nicht am offenen Funk. Da hört jeder mit.' },
+  'd2-pick-0': { who: 'jakob', text: 'In meiner Nachricht geht\'s um den Diesel. Wie wenig wir noch haben, sag ich nicht am offenen Funk. Da hört jeder mit.' },
   'd2-pick-1': { who: 'jakob', text: 'Das geht nur geschrieben, und dafür brauchen wir den Node. In der Früh teilt der Krisenstab die Tankwagen ein.' },
-  'd2-pick-vera': { who: 'jakob', when: 'free', text: 'Fürs Wasser könnt die Vera aufs Parkhausdach und dich weitergeben. Das dauert halt.' },
+  'd2-pick-vera': { who: 'jakob', when: 'free', text: 'Fürs Wasser könnt die Vera aufs Parkhausdach gehen und weitersagen, was du sagst. Das dauert halt.' },
   'd2-pick-ham': { who: 'jakob', when: 'ham', text: 'Fürs Wasser kommst du mit dem Amateurfunk hinüber, grad so. Das dauert halt.' },
   'd2-pick-2': { who: 'jakob', text: 'Zuerst das Wasser oder zuerst der Node? Falsch ist keins von beiden.' },
-  'd2-pick-water': { who: 'jakob', text: 'Gut. Dann muss der Diesel sparsam sein, bis du oben bist.' },
+  'd2-pick-water': { who: 'jakob', text: 'Gut. Dann sparen wir halt beim Diesel, bis du oben bist.' },
   'd2-pick-node': { who: 'jakob', text: 'Gut. Aber sag\'s dem Herrn Petek selber. Das gehört sich.' },
   'd2-water-wait': { who: 'petek', radio: true, text: 'Warten? Na servas. Dann trag ich halt Kübel. Mit meinem Kreuz!' },
   'd2-pack-winter': { who: 'jakob', when: 'winter', text: 'Da, ein voller Akku und eine Kanne Tee. Den Akku innen in die Jacke, Kälte mag er nicht.' },
@@ -62,7 +62,7 @@ export const SAY: Record<string, Line> = {
   'd2-way-window': { who: 'jakob', radio: true, text: 'Und beim Elektrohändler ist die Auslage eingeschlagen. Das hat die Polizei schon, das ist nicht unser Bier.' },
   'd2-water-bucket': { who: 'petek', radio: true, text: 'Petek. Zweiter Kübel. Ich wollt\'s nur gesagt haben.' },
   'd2-hail-0': { who: 'jakob', radio: true, text: 'Ich hör dich gut. Geh nur, ich halt da herunten die Stellung.' },
-  'd2-hail-1': { who: 'jakob', radio: true, text: 'Immer noch da. Die Gerti auch, die hört man bis ins Stiegenhaus.' },
+  'd2-hail-1': { who: 'jakob', radio: true, text: 'Immer noch da. Und die Gerti schnarcht, das hört man bis ins Stiegenhaus.' },
   // Das weiße Licht
   'd2-light-0': { who: 'jakob', radio: true, text: 'Weiß? Unsere Lampe ist grün. Dann ist da oben wer.' },
   'd2-light-1': { who: 'jakob', radio: true, text: 'Geh langsam hin. Und wenn\'s dir komisch vorkommt, dreh um.' },
@@ -115,7 +115,7 @@ export const REQUESTS: Record<'water' | 'diesel', PlainCase> = {
     title: 'Diesel für den Leuchtturm', each: 'Personen', priority: 1, vehicle: 'car', arrive: '', result: '', helped: 43,
     arrives: { how: 'radio', from: 'leuchtturm' }, dialogs: { ask: 'pick', sent: 'dieselSent' }, write: ['', ''],
     answer: { who: 'haus', what: 'diesel', where: 'leuchtturm', count: 43, urgency: 'normal' },
-    options: { who: [{ id: 'haus', label: 'Leuchtturm Mitte' }], what: [{ id: 'diesel', label: 'Diesel, reicht bis etwa Mittag' }], where: [{ id: 'leuchtturm', label: 'Leuchtturm Mitte' }], urgency: [{ id: 'normal', label: 'Bitte Nachschub einplanen' }] },
+    options: { who: [{ id: 'haus', label: 'Leuchtturm Mitte' }], what: [{ id: 'diesel', label: 'Diesel, reicht nur mehr ein paar Stunden' }], where: [{ id: 'leuchtturm', label: 'Leuchtturm Mitte' }], urgency: [{ id: 'normal', label: 'Bitte Nachschub einplanen' }] },
     questions: [],
   },
 };
@@ -178,7 +178,6 @@ export const DIALOGS: Record<string, Talk<Day2Action>> = {
   },
   gone: { speaker: 'Niko', role: 'resident', lines: ['d2-end-heard'], choices: [{ id: 'ok', label: 'Und weg ist er.', do: 'jakobCalls' }] },
   end: { speaker: JAKOB_AIR, role: 'helper', lines: ['d2-end-0', 'd2-end-1'], choices: [{ id: 'ok', label: 'Ich komm.', do: 'pause' }] },
-  card: { speaker: 'Tag 2, Mittag', role: 'notice', lines: ['Der Morgen ist geschafft.'], choices: [{ id: 'ok', label: 'Weiter', do: 'menu' }] },
 };
 /** Answer of the dispatch centre to the diesel message, by what went out first. */
 export const DIESEL = { water: 'Der Krisenstab hat die erste Runde schon eingeteilt. Leuchtturm Mitte ist in der zweiten.', node: 'Der Krisenstab hat es. Leuchtturm Mitte ist in der ersten Runde für Diesel.' };
@@ -204,14 +203,16 @@ export const MESH = {
 export const LIGHT = { speaker: 'Du', text: '„Jakob, da oben ist ein weißes Licht.“' };
 export const GOALS = {
   wake: 'Wach auf', lesson: 'Hör zu, was Jakob dir zeigt', press: 'Halt die Sprechtaste und sag etwas', desk: 'Geh zu Jakob', write: 'Schreib die Meldung', pick: 'Entscheide: Wasser oder Node?', call: 'Ruf die Leitstelle: {0}', voice: 'Nimm das PMR-Gerät und ruf die Leitstelle: {0}', back: 'Die Leitstelle sucht dich. Stell auf 2 Meter', ham: 'Nimm 2 Meter und ruf die Leitstelle: {0}', stay: 'Bleib am Funk',
-  way: 'Bring den Akku auf den Föhrenkogel', light: 'Schau nach, wer da oben ist', repair: 'Find heraus, warum der Node still ist', job: 'Beim Node: {0}', link: 'Warte auf die grüne Lampe', diesel: 'Nimm das Mesh-Gerät und schick Jakobs Nachricht', live: 'Bleib beim Niko', sunrise: 'Schau über die Stadt', pause: 'Tag 2, Mittag', target: 'Node', jakob: 'Jakob',
+  way: 'Bring den Akku auf den Föhrenkogel', light: 'Schau nach, wer da oben ist', repair: 'Find heraus, warum der Node still ist', job: 'Beim Node: {0}', link: 'Warte auf die grüne Lampe', diesel: 'Nimm das Mesh-Gerät und schick Jakobs Nachricht', live: 'Bleib beim Niko', sunrise: 'Schau über die Stadt', pause: 'Geh zu Jakob', target: 'Node', jakob: 'Jakob',
 };
 /** Said by people in the yard, only read. yesterday: the first person of day one, by case; anybody: everyone else who was helped. again: the second time. */
 /** Over the black picture before the morning. */
 export const WAKE_UP = 'Tag 2, früh am Morgen';
+/** Over the black picture between two sections of the day. */
+export const TITLES = { midday: 'Tag 2, Vormittag', afternoon: 'Tag 2, Nachmittag', evening: 'Tag 2, Abend' };
 export const TALK_TO = 'Mit Jakob sprechen', SPEAK_TO = 'Ansprechen';
 export const YARD: Record<string, { name: string; text: string; again?: string }> = {
-  police1: { name: 'Frau Kofler, Polizei', text: 'Kofler, Polizei. Sie sind vom Funk? Na gut. Ich hab selber eins.', again: 'Beim Elektrohändler sind Batterien weg. Auf der Budel liegt ein Zettel: Zahl ich, wenn wieder Strom ist. Mit Telefonnummer.' },
+  police1: { name: 'Frau Kofler, Polizei', text: 'Kofler, Polizei. Sie sind vom Funk? Na gut. Ich hab selber ein Funkgerät.', again: 'Beim Elektrohändler sind Batterien weg. Auf der Budel liegt ein Zettel: Zahl ich, wenn wieder Strom ist. Mit Telefonnummer.' },
   helper1: { name: 'Helfer beim Tee', text: 'Guten Morgen! Der Tee ist von gestern. Ich sag Eistee dazu.' },
   f1: { name: 'Nachbar', text: 'Ich hab auf einem Sessel geschlafen. Jetzt weiß ich, wo überall Knochen sind.' },
   q2: { name: 'Frau aus der Siedlung', text: 'Ich bin zu Fuß da, quer durch die Stadt. Auf meine Nachricht ist die ganze Nacht nichts gekommen.' },

@@ -5,7 +5,9 @@ import { HANDHELD, operatorOf } from '../radio/operators.ts';
 import { NAMES } from './day1-content.ts';
 import { BOX, DIALOGS, DIESEL, GOALS, JAKOB_AIR, LIGHT, MESH, NOTE, PETEK_AIR, REQUESTS, SAY, WRITTEN, YARD, YESTERDAY, type When } from './day2-content.ts';
 import { broken, look, next, work, type Found, type Part, type Repair } from './repair.ts';
-import { createExchange, type RadioAction, type Shared } from './exchange.ts';
+import { freshMemory, handOver } from './day2-memory.ts';
+import { createExchange, type LogEntry, type RadioAction, type Shared } from './exchange.ts';
+import type { Result } from './day2-whole.ts';
 import { createWindows } from './windows.ts';
 import type { Bus } from '../core/bus.ts';
 import type { AsideLine, Day2State, EventName, Events, FormValues, OperatorId, Point, Stand } from '../core/events.ts';
@@ -24,7 +26,7 @@ export type Day2Api = {
   onward?(): boolean; signal?(): number; busy?(talk?: boolean): boolean;
 };
 export type Day2Action = 'close' | 'wakeAlone' | 'wakeOk' | 'note' | 'awake' | 'practise' | 'more' | 'learned' | 'petek' | 'pickWater' | 'pickNode' | 'report' | 'tellPetek' | 'relayOn' | 'pack' | 'leave' | 'skipWay' | 'waterDone' | 'stern' | 'kind' | 'advice' | 'repair'
-  | 'dieselDone' | 'rumour' | 'run' | 'gone' | 'jakobCalls' | 'pause' | 'menu'
+  | 'dieselDone' | 'rumour' | 'run' | 'gone' | 'jakobCalls' | 'pause'
   | RadioAction | 'vera' | 'comeBack' | 'linked' | 'town' | 'mama' | 'sky';
 
 /** The morning as it is saved: plain JSON, ids and numbers, no sentences. pick: what the player decided. first: which message really went out first. */
@@ -43,6 +45,8 @@ const HANDLED = ['dialog:choice', 'form:submit', 'radio:mode', 'radio:send', 'ra
 type Handled = (typeof HANDLED)[number];
 type Incoming = { [K in Handled]: { type: K } & Events[K] }[Handled];
 
+/** After a long morning the clock waits at twenty past nine: midday speaks of ten as something to come. */
+export const LATEST = 9 * 60 + 20;
 const CLOCK_SPEED = 6, FAILS_UNTIL_RELAY = 3; // game seconds per real second; calls without an answer
 const T = { transmit: 1.6, vera: 2.5, back: 6, link: 3.4, town: 3, mama: 4, sky: 3.5 }; // seconds
 const FAR = 9, GLOW = 85, SEEN = 62, TOP = 9, BUCKET = 240, NIKO = 15, HINT = 25; // metres to the node: a light is seen, at the latest, somebody is met, Herr Petek calls; somebody can be talked to; seconds without an idea
@@ -92,7 +96,7 @@ export function createDay2(api: Day2Api) {
 
   // ---- radio and windows ------------------------------------------------
   const exchange = createExchange({
-    bus, api, toast, open: (m, front) => windows.open(m, front), say: (id) => say(id),
+    bus, api: { ...api, now: api.now ?? (() => Math.min(climate.start + (s.elapsed * CLOCK_SPEED) / 60, LATEST)) }, toast, open: (m, front) => windows.open(m, front), say: (id) => say(id),
     words: { passes: (text) => `Vera gibt weiter: „${text}“`, readsBack: 'Vera sagt dir, was die Leitstelle verstanden hat. Stimmt alles?', listens: 'Jakob hört dir zu …' },
     intro: () => s.press, invites: () => (s.mode === 'pmr' ? 'Halt die Sprechtaste, sag etwas und lass sie wieder los.' : 'Jakob hört auf PMR. Stell auf PMR.'),
     helper: 'Jakob', slow: (id) => id === 'water', locked: () => false, occupied: () => null, order: () => 'Eins nach dem andern', callable: () => callable(), needed: () => needed(),
@@ -106,7 +110,7 @@ export function createDay2(api: Day2Api) {
       say(id === 'water' ? 'waterSent' : 'dieselSent'); objective();
     },
   });
-  const { clock, route, ready, radio, lastWords, drain, talking } = exchange;
+  const { clock, route, ready, radio, lastWords, drain, talking } = exchange; exchange.use(s, script);
   const windows = createWindows({
     bus, exchange, passes: 'Vera gibt weiter', more: () => [], picks: () => boxChoices(),
     told: (d, lines) => (d === DIALOGS.note as Talk ? [Object.values(NOTE).join('\n')] : d === DIALOGS.box as Talk ? [boxText()] : d === DIALOGS.dieselSent as Talk ? [DIESEL[s.first ?? 'node']] : told(lines)),
@@ -193,8 +197,8 @@ export function createDay2(api: Day2Api) {
     sky() { if (far() || s.modal || api.busy?.()) after(1, 'sky'); else say('sky'); },
     rumour() { say('rumour'); }, run() { say('run'); }, gone() { say('gone'); },
     jakobCalls() { s.ran = true; world(); say('end'); },
-    pause() { enter('pause'); say('card'); },
-    menu() { bus.emit('morning:end', {}); },
+    /** The end of the morning. */
+    pause() { enter('pause'); bus.emit('morning:end', {}); },
     /** The key was pressed without a message: Jakob answers, or it says why not. */
     hailed() {
       s.tx.busy = false; s.tx.listening = false;
@@ -297,7 +301,7 @@ export function createDay2(api: Day2Api) {
   const offs = HANDLED.map((type) => { const fn = (data: Events[Handled]) => handle({ ...data, type } as Incoming); bus.on(type, fn); return () => bus.off(type, fn); }); bus.on('aside', aside); offs.push(() => bus.off('aside', aside));
   const LEVEL: Record<Day2State, number> = { wake: 0.05, lesson: 0.05, desk: 0.12, pick: 0.2, report: 0.3, way: 0.28, light: 0.62, repair: 0.3, live: 0.08, sunrise: 0.12, pause: 0 };
   return {
-    get state() { return s.state; }, get operator(): OperatorId { return s.operator; }, get yesterday() { return s.yesterday; }, get script() { return script; }, get cases() { return s.cases; }, get tension() { return s.modal ? Math.min(0.3, LEVEL[s.state]) : s.repair.on && !s.linked ? 0.75 : LEVEL[s.state]; },
+    get state() { return s.state; }, get operator(): OperatorId { return s.operator; }, get yesterday() { return s.yesterday; }, /** What the morning hands on. */ get result(): Result { return { memory: { ...freshMemory(), operator: s.operator, first: s.first ?? 'node', niko: s.niko ?? 'kind' }, handed: handOver(s) }; }, get log() { return clone(s.log); }, rows: (log: LogEntry[]) => exchange.rows(log), get script() { return script; }, get cases() { return s.cases; }, get tension() { return s.modal ? Math.min(0.3, LEVEL[s.state]) : s.repair.on && !s.linked ? 0.75 : LEVEL[s.state]; },
     /** What the action key does at the node, null: nothing. */ get work() { return s.state === 'repair' && !s.repair.on ? s.repair.job ? BOX.jobs[s.repair.job] : BOX.look : null; },
     /** What somebody in the yard says. moser: whoever stood there yesterday. */
     yard(id: string): { name: string; text: string; again?: string } | null { if (id !== 'moser') return id === 'q2' && s.pick !== 'water' ? null : YARD[id] ?? null; const { played, first } = s.yesterday; return !played ? YESTERDAY.new : first === 'insulin' ? YESTERDAY.insulin : { name: '', ...YESTERDAY.anybody }; },

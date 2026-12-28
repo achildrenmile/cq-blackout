@@ -1,40 +1,45 @@
-// The second day as a whole: the morning, then midday. main.ts only knows this file. Each part hears the game only while it is played, so neither has to know of the other;
-// a save of midday carries the end of the morning with it, because the world is built from both.
-import { createMorning } from './day2-stage.ts';
+// The second day in the world: its four stages, one after the other. main.ts only knows this file. Which one is played and what goes from one to the next: story/day2-whole.ts.
+import { climate } from './core/climate.ts';
+import { createMorning, hillWorks, type Parts } from './day2-stage.ts';
 import { createMiddayStage, type MiddayParts } from './day2-midday-stage.ts';
+import { createAfternoonStage, type AfternoonParts } from './day2-afternoon-stage.ts';
+import { createEveningStage } from './day2-evening-stage.ts';
+import { createWhole, goesOn, type Part, type SavedDay, type Section } from './story/day2-whole.ts';
+import type { Day2Memory, Handed } from './story/day2-memory.ts';
+import { TITLES } from './story/day2-content.ts';
 import { PLACES } from './world/places.ts';
-import type { Bus, Listener } from './core/bus.ts';
-import type { EventName, Point } from './core/events.ts';
-import type { SavedDay2 } from './story/day2.ts';
-import type { SavedMidday } from './story/day2-midday.ts';
+import type { Point, StoryState } from './core/events.ts';
+import type { PlainCase, Talk } from './story/types.ts';
 import type { Offer } from './world/interior-life.ts';
 
-export type SavedSecond = SavedDay2 | SavedMidday;
-export type Second = ReturnType<typeof createSecond>;
-/** The same bus, but what is registered here is silent while active() is false. */
-export function gate(bus: Bus, active: () => boolean): Bus {
-  const gated = new Map<unknown, unknown>(), of = <K extends EventName>(fn: Listener<K>) => { if (!gated.has(fn)) gated.set(fn, ((data) => { if (active()) fn(data); }) as Listener<K>); return gated.get(fn) as Listener<K>; };
-  return { on: (type, fn) => bus.on(type, of(fn)), off: (type, fn) => bus.off(type, of(fn)), emit: bus.emit };
-}
-export const isMidday = (s: SavedSecond): s is SavedMidday => 'part' in s && s.part === 'midday';
-/** keep(): writes the save now. */
-export function createSecond(p: MiddayParts & { keep(): void }) {
-  let part: 'morning' | 'midday' = 'morning', next = false; const { bus } = p;
-  const morning = createMorning({ ...p, bus: gate(bus, () => part === 'morning') }), midday = createMiddayStage({ ...p, bus: gate(bus, () => part === 'midday') }), now = () => (part === 'morning' ? morning : midday);
-  bus.on('morning:end', () => { next = true; }); // not at once: the same key press would reach midday too
-  const back = () => { next = false; if (part === 'midday') midday.leave(); part = 'morning'; };
-  const go = (from: SavedDay2) => { next = false; part = 'midday'; midday.start(from); p.keep(); };
-  return {
-    get story() { return now().story; }, get script() { return morning.story.script; }, get linked() { return morning.linked; },
-    start() { back(); morning.start(); },
-    restore(save: SavedSecond) { back(); if (!isMidday(save)) return morning.restore(save); if (!save.morning || !morning.restore(save.morning)) return false; part = 'midday'; if (midday.restore(save)) return true; back(); return false; },
-    /** For tests: straight to midday, as if the morning had ended like this. */
-    skip(first: 'water' | 'node', niko: 'kind' | 'stern') {
-      back(); morning.start(); const s = morning.story.snapshot(), from: SavedDay2 = { ...s, state: 'pause', first, pick: first, niko, linked: true, modal: null, queue: [], timers: [], due: [], elapsed: 900, repair: { ...s.repair!, antenna: true, snow: false, on: true, job: null } };
-      morning.restore(from); p.player.place(PLACES.kogel.x + 3, PLACES.kogel.z + 3, 0); go(from);
+export type Today = ReturnType<typeof createToday>;
+export type { SavedDay };
+export { goesOn };
+/** What main.ts asks of the section that is played. */
+type Play = { state: StoryState; tension: number; pass(minutes: number): void; update(dt: number): void; script: { REQUESTS: Record<string, PlainCase>; DIALOGS: Record<string, Talk> } };
+/** keep(): writes the save now. fade(): the picture goes dark, the change is made, the picture comes back. settle(): the weather of the hour. */
+export function createToday(p: MiddayParts & AfternoonParts & { keep(): void; settle(id: string): void }) {
+  /** The weather, as far as the story needs it: in winter the snow gets heavier from section to section. */
+  const settle = (part: Part) => p.settle(climate.snow ? { morning: 'cloudy', midday: 'cloudy', afternoon: 'wet', evening: 'heavy' }[part] : 'cloudy');
+  const whole = createWhole({
+    bus: p.bus, keep: p.keep, title: (part, change) => p.fade(TITLES[part as 'midday'], () => { p.asides.clear(); change(); settle(whole.part); }),
+    make(of) {
+      const morning = createMorning({ ...p, bus: of('morning') }), midday = createMiddayStage({ ...p, bus: of('midday') }), afternoon = createAfternoonStage({ ...p, bus: of('afternoon') }), evening = createEveningStage({ ...p, bus: of('evening') });
+      for (const later of [midday, afternoon, evening]) { // yesterday's guest stands in the yard all day
+        const { start, restore } = later; later.start = (memory: Day2Memory, handed: Handed | null) => { morning.yard(); start(memory, handed); }; later.restore = (save: never) => { morning.yard(); return restore(save); };
+      }
+      return { morning, midday, afternoon, evening } satisfies Record<Part, Section>;
     },
-    focus: (own: Offer, seen: (q: Point) => number): Offer => (part === 'morning' ? morning.focus(own, seen) : midday.focus(own)),
-    update(dt: number) { if (next) go(morning.story.snapshot()); now().update(dt); },
-    save: (): SavedSecond | null => now().save(),
+  });
+  const now = () => whole.now;
+  return {
+    get part() { return whole.part; }, get story(): Play { return now().story as never; }, get linked() { return now().linked; },
+    nameFor: (who?: string | null) => (['morning', 'midday', 'afternoon', 'evening'] as const).map((id) => (whole.sections[id].story.script.DIALOGS as Record<string, Talk>)[who ?? '']?.speaker).find(Boolean) ?? whole.sections.morning.story.nameFor(),
+    /** from: only a test build begins in the middle of the day. */
+    start(from: Part = 'morning', known?: Day2Memory) { if (from === 'midday') p.player.place(PLACES.kogel.x + 3, PLACES.kogel.z + 3, 0); settle(from); whole.start(from, known); },
+    restore(save: SavedDay | null | undefined) { const ok = whole.restore(save); settle(whole.part); return ok; },
+    focus: (own: Offer, seen: (q: Point) => number): Offer => (whole.turning ? null : now().focus(own, seen)),
+    update(dt: number) { if (whole.update()) now().update(dt); },
+    save: () => whole.save(),
   };
 }

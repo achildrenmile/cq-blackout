@@ -4,13 +4,14 @@ import '../lang/node.ts';
 import { createGame, play, talk, type Way } from './play-day2-evening.ts';
 import { DIALOGS, PAGE, SAY, SEEN, TOLD, WHO, RADIO } from '../src/story/day2-evening-content.ts';
 import { EVENING_STATES, dayPage, type SavedEvening } from '../src/story/day2-evening.ts';
-import { eveningMemoryFrom, eveningMemoryOf, type EveningMemory } from '../src/story/day2-evening-memory.ts';
+import { memoryFrom, memoryOf, type Day2Memory } from '../src/story/day2-memory.ts';
+import { EVENING, GOALS, REQUESTS } from '../src/story/day2-evening-content.ts';
 import { freshSheet, sheetOf, STEPS, sums, told, wrongAt } from '../src/story/day2-list.ts';
 
 const text = (id: string) => SAY[id].text, run = (way: Way, save?: SavedEvening) => { const g = createGame(way), done = play(g, way, save); return { g, done, end: g.story.snapshot(), said: g.seen.said.join('\n') }; };
-/** Everything that can be remembered, 3072 days. */
-const memories: EveningMemory[] = [];
-for (const operator of ['free', 'ham'] as const) for (const first of ['water', 'node'] as const) for (const [leak, answer] of [[false, null], [true, 'honest'], [true, 'evasive'], [true, null]] as const) for (const nodes of ['good', 'medium', 'poor', null] as const) for (const leak2 of [false, true]) for (const petekSeen of [false, true]) for (const niko of ['kind', 'stern'] as const) for (const rumour of ['quick', 'slow'] as const) for (const light of ['fish', 'lost', 'horn'] as const) memories.push({ operator, first, leak, answer, nodes, leak2, petekSeen, niko, rumour, light });
+/** Everything that can be remembered, 2304 days. */
+const memories: Day2Memory[] = [];
+for (const operator of ['free', 'ham'] as const) for (const first of ['water', 'node'] as const) for (const kofler of ['trusts', 'honest', 'evasive'] as const) for (const nodes of ['good', 'medium', 'poor', null] as const) for (const leak2 of [false, true]) for (const petekSeen of [false, true]) for (const niko of ['kind', 'stern'] as const) for (const rumour of ['quick', 'slow'] as const) for (const light of ['fish', 'lost', 'horn'] as const) memories.push({ operator, first, kofler, nodes, leak2, petekSeen, niko, rumour, light });
 const pageOf = (g: ReturnType<typeof createGame>) => { let lines: string[] = []; g.bus.on('sheet', (v) => { if (v?.kind === 'page') lines = v.lines; }); return () => lines; };
 
 test('every day that can be remembered reaches the end in winter and summer, and its page tells exactly its choices', () => {
@@ -19,10 +20,9 @@ test('every day that can be remembered reaches the end in winter and summer, and
     const way: Way = { season, memory, ploner: n % 2 ? 'petek' : 'cake', tries: tries[n % 5], paul: n % 3 ? 'brave' : 'new', bed: n % 7 < 4 ? 'now' : 'wake', wrong: n % 11 === 0, sharp: n % 4 === 0 }, g = createGame(way), page = pageOf(g); n++; play(g, way); const name = JSON.stringify(way), l = page().join('\n');
     assert.equal(g.seen.ends, 1, name); assert.equal(g.story.state, 'finish', name); assert.deepEqual(g.story.snapshot().sheet, { h3: 'here', h5: 'here', h9: 'here', h11: 'here' }, name);
     assert.ok(l.includes(PAGE.first[memory.first]) && l.includes(PAGE.niko[memory.niko]) && l.includes(PAGE.rumour[memory.rumour]) && l.includes(PAGE.all) && l.includes(PAGE.ploner[way.ploner!]), name);
-    assert.equal(l.includes(PAGE.shop.safe), !memory.leak, name); assert.equal(l.includes(PAGE.leak2), memory.leak2, name); assert.equal(l.includes(PAGE.light.horn), memory.light === 'horn', name); assert.equal(l.includes(PAGE.nodes.good), memory.nodes === 'good', name); assert.equal(l.includes(PAGE.nodes.gaps), memory.nodes === 'medium' || memory.nodes === 'poor', name);
-    if (memory.leak) assert.ok(l.includes(PAGE.shop[memory.answer ?? 'honest']), name);
+    assert.equal(l.includes(PAGE.shop[memory.kofler]), true, name); assert.equal(l.includes(PAGE.leak2), memory.leak2, name); assert.equal(l.includes(PAGE.light.horn), memory.light === 'horn', name); assert.equal(l.includes(PAGE.nodes.good), memory.nodes === 'good', name); assert.equal(l.includes(PAGE.nodes.gaps), memory.nodes === 'medium' || memory.nodes === 'poor', name);
   }
-  assert.equal(n, 3072 * 2);
+  assert.equal(n, 2304 * 2);
 });
 const short: Way[] = []; for (const season of ['winter', 'summer'] as const) for (const operator of ['free', 'ham'] as const) for (const nodes of ['good', 'medium', 'poor'] as const) for (const ploner of ['petek', 'cake'] as const) short.push({ season, memory: { operator, nodes }, ploner });
 test('each answer in each combination of season, exam and nodes leads on', () => {
@@ -51,12 +51,12 @@ test('the text that Paul\'s node has sent last carries the time on the clock, al
 });
 test('a save from every step goes on in the same place and to the end', () => {
   const states = new Set<string>(), ids = new Set<string>();
-  for (const way of [{ memory: { operator: 'ham', nodes: 'poor', leak: true, answer: 'evasive', leak2: true, niko: 'stern', rumour: 'slow', light: 'lost', first: 'node', petekSeen: true }, tries: ['nine', 'ploner'], ploner: 'petek', wrong: true }, { season: 'summer', memory: { nodes: 'medium' }, tries: ['ploner'], ploner: 'cake' }, { season: 'summer', memory: { operator: 'ham' }, sharp: true }] as Way[]) {
+  for (const way of [{ memory: { operator: 'ham', nodes: 'poor', kofler: 'evasive', leak2: true, niko: 'stern', rumour: 'slow', light: 'lost', first: 'node', petekSeen: true }, tries: ['nine', 'ploner'], ploner: 'petek', wrong: true }, { season: 'summer', memory: { nodes: 'medium' }, tries: ['ploner'], ploner: 'cake' }, { season: 'summer', memory: { operator: 'ham' }, sharp: true }] as Way[]) {
     const saves: { save: SavedEvening; dialog: unknown; sheet: unknown; goal: string; radio: unknown }[] = []; const full = run({ ...way, each: (g) => { states.add(g.story.state); if (g.id) ids.add(g.id); saves.push(JSON.parse(JSON.stringify({ save: g.story.snapshot(), dialog: g.dialog, sheet: g.sheet, goal: g.seen.goals.at(-1), radio: g.radio?.mode }))); } });
     for (const { save, dialog, sheet, goal, radio } of saves) {
       const g = createGame(way), why = `${save.state} ${save.modal?.id}`; g.story.restore(save); assert.deepEqual(JSON.parse(JSON.stringify(g.dialog)), dialog, why); assert.equal(g.seen.goals.at(-1), goal, why); assert.equal(g.radio.mode, radio, why);
       const strip = (v: unknown) => JSON.stringify(v, (k, e) => (k === 'note' || k === 'pointed' ? undefined : e)); assert.equal(strip(g.sheet), strip(sheet), why); // only Gerti's pencil is not saved
-      assert.deepEqual(JSON.parse(JSON.stringify(g.story.snapshot())), save, why); const h = createGame(way), page = pageOf(h); play(h, { ...way, tries: way.tries?.filter((t) => !save.tried!.includes(t)), wrong: false }, save); assert.deepEqual(h.story.memory, full.g.story.memory, why); if (!['toni', 'tomorrow'].includes(save.modal?.id ?? '')) assert.deepEqual(page(), dayPage(full.g.story.memory, full.end.ploner!), why);
+      assert.deepEqual(JSON.parse(JSON.stringify(g.story.snapshot())), save, why); const h = createGame(way), page = pageOf(h); play(h, { ...way, tries: way.tries?.filter((t) => !save.tried!.includes(t)), wrong: false }, save); assert.deepEqual(h.story.result.memory, full.g.story.result.memory, why); if (!['toni', 'tomorrow'].includes(save.modal?.id ?? '')) assert.deepEqual(page(), dayPage(full.g.story.result.memory, full.end.ploner!), why);
     }
   }
   assert.deepEqual([...states], EVENING_STATES); assert.deepEqual(Object.keys(DIALOGS).filter((d) => !ids.has(d) && !['news'].includes(d) && !ids.has(d)), []);
@@ -100,11 +100,32 @@ test('the wrong device never ends anything: it says where to call, as often as h
 });
 test('when no text gets out from the desk, Vera passes the warning on', () => { const { end, g } = run({ memory: { operator: 'ham' }, deaf: true }); assert.equal(end.state, 'finish'); assert.ok(g.seen.toasts.includes(RADIO.vera)); });
 test('whatever is missing in the memory becomes the harmless answer', () => {
-  const m = eveningMemoryOf(null); assert.deepEqual([m.niko, m.rumour, m.light, m.nodes, m.leak], ['kind', 'quick', 'horn', null, false]); assert.equal(run({ memory: {} }).end.state, 'finish');
-  const p = eveningMemoryFrom(new URLSearchParams('part=evening&first=node&leak=evasive&leak2&nodes=poor&niko=stern&rumour=slow&light=lost&petek'), 'ham'); assert.deepEqual(p, { operator: 'ham', first: 'node', leak: true, answer: 'evasive', nodes: 'poor', leak2: true, petekSeen: true, niko: 'stern', rumour: 'slow', light: 'lost' });
+  const m = memoryOf(null); assert.deepEqual([m.niko, m.rumour, m.light, m.nodes, m.kofler], ['kind', 'quick', 'horn', null, 'trusts']); assert.equal(run({ memory: {} }).end.state, 'finish');
+  const p = memoryFrom(new URLSearchParams('part=evening&first=node&kofler=evasive&leak2&nodes=poor&niko=stern&rumour=slow&light=lost&petek'), 'ham'); assert.deepEqual(p, { operator: 'ham', first: 'node', kofler: 'evasive', nodes: 'poor', leak2: true, petekSeen: true, niko: 'stern', rumour: 'slow', light: 'lost' });
+});
+test('whoever sits or stands at the desk waits for the player, also after a reload; what comes over the radio does not', () => {
+  for (const operator of ['free', 'ham'] as const) {
+    const g = createGame(), waited: string[] = [], where: string[] = []; g.bus.on('dialog', (d) => { if (g.pos.x > 6) where.push(d.role ?? ''); }); play(g, { memory: { operator }, strays: true, each: (e) => { const s = e.story.snapshot(); if (!s.waits) return; if (waited.at(-1) !== s.waits) waited.push(s.waits); assert.equal(e.seen.goals.at(-1), GOALS.desk); const h = createGame(); h.pos.x = 40; h.story.restore(s); h.tick(3); assert.equal(h.dialog, null); assert.equal(h.seen.goals.at(-1), GOALS.desk); h.pos.x = 2; h.tick(1); assert.equal(h.id, s.waits); } });
+    assert.ok(waited.includes('boss') && waited.includes('fourteen'), waited.join()); assert.deepEqual(where.filter((r) => ['resident', 'helper', 'notice'].includes(r)), []);
+  }
+});
+test('the season is changed before the warning is out: the message says what Seewalden says', () => {
+  const g = until({ memory: { operator: 'ham' } }, 'warn'); g.choose('ok'); const save = g.story.snapshot(); assert.deepEqual(save.cases, ['snow']); const h = createGame({ season: 'summer' }); assert.ok(h.story.restore(save)); assert.deepEqual(h.story.snapshot().cases, ['mud']); assert.equal(h.radio.current, 'mud'); assert.equal(play(h, {}, h.story.snapshot()).length > 10, true); assert.equal(h.story.snapshot().req!.mud.status, 'done');
+  const done = run({ memory: { operator: 'ham' } }).end, i = createGame({ season: 'summer' }); assert.ok(i.story.restore(done)); assert.deepEqual(i.story.snapshot().cases, ['snow'], 'what is out stays as it was');
+});
+test('while the warning waits, the key on another device says which one to take', () => {
+  const g = until({ memory: { operator: 'ham' } }, 'warn'); g.choose('ok'); for (const mode of ['pmr', 'cb', 'vhf'] as const) { g.bus.emit('radio:mode', { mode }); assert.equal(talk(g), 'call'); g.tick(2); assert.ok(g.radio.text.includes(RADIO.asText), g.radio.text); }
+  g.bus.emit('radio:mode', { mode: 'mesh' }); assert.equal(talk(g), 'send');
+});
+test('the radio diary does not count anybody in a warning', () => { const logs: string[] = [], g = createGame(); g.bus.on('log:add', (l) => logs.push(l.text)); play(g, { memory: { operator: 'ham' } }); const l = logs.find((e) => e.includes('Lawine'))!; assert.ok(l); assert.ok(!/Wie viele|Anzahl/.test(l), l); assert.equal(REQUESTS.snow.each, ''); });
+test('the evening begins at its hour, or later after a slow afternoon', () => {
+  const at = (clock: number) => { const g = createGame(); g.story.start({}, { clock, used: [], cells: {} }); return Math.round(g.story.result.handed.clock); }; assert.equal(at(900), EVENING.winter.free); assert.equal(at(1100), 1100);
+});
+test('the Fox writes before he leaves his box, and the house numbers are allowed', () => {
+  const { g } = run({}), said = g.seen.said, at = (t: string) => said.findIndex((l) => l.includes(t)); assert.ok(at('Mein Kasten bleibt') < at(DIALOGS.m9.lines[0]) && at('Mein Kasten bleibt') > 0); assert.ok(at(text('d2e-kofler-0')) < at('Nummer elf'));
 });
 test('the evening in English: the same story, no German sentence', async () => {
   const content: typeof import('../src/story/day2-evening-content.ts') = await import('../src/story/day2-evening-content.ts?lang=en' as string); for (const id in SAY) { assert.notEqual(content.SAY[id].text, text(id), id); assert.equal(content.SAY[id].who, SAY[id].who); }
   const { createEvening }: typeof import('../src/story/day2-evening.ts') = await import('../src/story/day2-evening.ts?lang=en' as string), { createBus } = await import('../src/core/bus.ts'), bus = createBus(), said: string[] = []; bus.on('dialog', (d) => said.push(...d.lines, ...d.choices!.map((c) => c.label))); bus.on('sheet', (v) => { if (v) said.push(JSON.stringify(v)); }); bus.on('objective', ({ text: t }) => said.push(t));
-  const e = createEvening({ bus, route: () => ({ ok: true, weakest: 1 }) }); e.start({ operator: 'ham', nodes: 'poor' }); const s = e.snapshot(); for (const id of Object.keys(DIALOGS)) { bus.emit('dialog:close', {}); e.restore({ ...s, modal: { kind: 'dialog', id }, queue: [] }); } assert.ok(said.length > 150); for (const t of said) assert.doesNotMatch(t.replaceAll('Brandstätter', ''), /[äöüß„]|\b(der|die|das|und|ist|nicht|Liste)\b/, t);
+  const e = createEvening({ bus, route: () => ({ ok: true, weakest: 1 }), playerPos: () => null, desk: () => ({ x: 0, z: 0 }) }); e.start({ operator: 'ham', nodes: 'poor' }); const s = e.snapshot(); for (const id of Object.keys(DIALOGS)) { bus.emit('dialog:close', {}); e.restore({ ...s, modal: { kind: 'dialog', id }, queue: [] }); } assert.ok(said.length > 150); for (const t of said) assert.doesNotMatch(t.replaceAll('Brandstätter', ''), /[äöüß„]|\b(der|die|das|und|ist|nicht|Liste)\b/, t);
 });

@@ -21,7 +21,11 @@ Where the game differs from the scenes below:
 
 Measured at reading speed in the browser (`CQ_READ=1 node tools/dev/evening.ts`): 6:25 without the exam and with good nodes, 7:04 with the exam and poor nodes.
 
-Code: `story/day2-evening.ts` (scenes), `day2-list.ts` (the list), `day2-evening-content.ts` (texts), `day2-evening-memory.ts` (the joint to the sections before), `ui/day2-sheet.ts` (the paper), `day2-evening-stage.ts` (the world).
+Code: `story/day2-evening.ts` (scenes), `day2-list.ts` (the list), `day2-evening-content.ts` (texts), `day2-memory.ts` (what the day remembers), `day2-whole.ts` (the joint of the four sections), `ui/day2-sheet.ts` (the paper), `day2-evening-stage.ts` (the world).
+
+- Whoever sits or stands at the desk waits until the player is there, the goal shows him the way back. The radio and the mesh device reach him everywhere.
+- Fox writes his last words before number nine sets out, not after he has left his box.
+- Frau Kofler says why house numbers may be named tonight: she stands at the bottom of the road and lets nobody up.
 
 ## Scenes and time
 
@@ -47,8 +51,8 @@ Code: `story/day2-evening.ts` (scenes), `day2-list.ts` (the list), `day2-evening
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2e-warn-winter` | Seewalden, **Radio** | OE0KTF von OE0XSW. Bei uns schneit es seit Mittag, nass und schwer. Ein Hang ist schon auf die Straße gekommen. Sie war gesperrt. | exam, winter |
-| `d2e-warn-summer` | Seewalden, **Radio** | OE0KTF von OE0XSW. Das Gewitter war grad bei uns. Der Bach hat Schlamm und Steine auf die Straße gelegt. Sie war gesperrt. | exam, summer |
+| `d2e-warn-winter` | Seewalden, **Radio** | OE0KTF von OE0XSW. Bei uns schneit es seit Mittag, nass und schwer. Eine Lawine ist auf die Straße abgegangen. Die Straße war gesperrt, verletzt ist niemand. | exam, winter |
+| `d2e-warn-summer` | Seewalden, **Radio** | OE0KTF von OE0XSW. Das Gewitter war grad bei uns. Der Hang ist abgerutscht, Schlamm und Steine liegen auf der Straße. Die war gesperrt, verletzt ist niemand. | exam, summer |
 | `d2e-warn-over` | Seewalden, **Radio** | Jetzt zieht es zu euch hinüber. Passt auf euch auf. 73. | exam |
 
 One press sends it on to the dispatch centre.
@@ -66,12 +70,12 @@ Then for everybody, *text only*, dispatch centre over mesh:
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2e-boss-0` | Brandstätter | Also. Vier Häuser, vierzehn Leute. Wir gehen von Tür zu Tür. | all |
+| `d2e-boss-0` | Brandstätter | Also. Das obere Ende, vier Häuser, vierzehn Leute. Wir gehen von Tür zu Tür. | all |
 | `d2e-boss-winter` | Brandstätter | Wir räumen nicht, weil was passiert ist. Wir räumen, damit nichts passiert. | winter |
 | `d2e-boss-summer` | Brandstätter | Jetzt haben wir noch Zeit. Wenn der Schlamm kommt, haben wir keine mehr. | summer |
 | `d2e-boss-1` | Brandstätter | Du führst die Liste. Fertig ist einer erst, wenn er da bei euch durch die Tür geht. | all |
-| `d2e-kofler-0` | Frau Kofler | Ich steh unten an der Straße. Hinauf kommt mir keiner mehr. Auch nicht wegen der Katze. | all |
-| `d2e-gerti-0` | Gerti | Und ich setz mich neben dich. Aber das Netz ist deins. | all |
+| `d2e-kofler-0` | Frau Kofler | Ich steh unten an der Straße. Hinauf kommt mir keiner mehr, auch nicht wegen der Katze. Drum dürfen Sie die Hausnummern heut am Funk sagen. | all |
+| `d2e-gerti-0` | Gerti | Und ich setz mich neben dich. Aber reden tust du. | all |
 
 Jakob stands at the door with a pencil. **The list**, one sheet:
 
@@ -121,7 +125,7 @@ Button: „Liste liegt bereit. Funkbrücke 7 hört.“
 |---|---|---|---|
 | `d2e-ploner-petek` | Herr Petek, **Radio** | Ploner, alter Sturkopf! Ich komm auch hinüber, mit dem Eierlikör. Wennst nicht da bist, trink ich deinen mit! | Petek |
 
-- „Sagen Sie ihm, wir haben ein Bett am Fenster. Und Torte.“
+- „Sag ihm, wir haben ein Bett am Fenster. Und Torte.“
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
@@ -152,7 +156,7 @@ The music stops. The list lies open, everybody in the hall is quiet.
 
 **Choice**
 
-- „Halt, bleiben Sie herunten! Frau Resch fährt mit Rudi. Kanal 9!“ → right
+- „Halt, bleib herunten! Frau Resch fährt mit Rudi. Kanal 9!“ → right
 - „Nummer neun, bitte.“ → he looks into the list of his own crew before he moves; nobody goes up for nothing
 - „Herr Ploner fehlt!“
 
@@ -167,7 +171,7 @@ The player takes the CB microphone: „Rudi, wo bist du? Hast du Frau Resch?“
 |---|---|---|---|
 | `d2e-rudi-1` | Rudi, **Radio** | Ja freilich! Wir stehen schon bei euch im Hof. Sie erzählt mir nur noch die Geschichte fertig. | all |
 | `d2e-count-2` | Jakob | Vierzehn! | all |
-| `d2e-boss-2` | Brandstätter, **Radio** | Vierzehn. Die Straße ist leer. Wir kommen heim. | all |
+| `d2e-boss-2` | Brandstätter, **Radio** | Vierzehn. Da oben ist keiner mehr. Wir kommen heim. | all |
 
 People clap. Frau Resch walks in on Rudi's arm and asks who all these people are waiting for.
 
@@ -185,7 +189,7 @@ The mesh device beeps. *Text only*, like the message that began the day:
 
 Paul looks at the player. *Text only*: „Ist mein Kasten jetzt tot?“ Answers, both kind: „Er hat bis zum Schluss aufgepasst.“ / „Du kriegst einen neuen. Und du bist jetzt beim Funk.“
 
-*Text only*, dispatch centre: „Alle in Sicherheit, verstanden. Bis zur Beurteilung morgen früh geht niemand hinauf.“
+*Text only*, first sentence of the next window: „Bis morgen früh geht niemand hinauf.“
 
 ## Scene 6: Zwei Stunden
 
@@ -193,16 +197,16 @@ Paul looks at the player. *Text only*: „Ist mein Kasten jetzt tot?“ Answers,
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2e-kofler-1` | Frau Kofler | In der Früh hab ich gefragt, ob Sie vom Funk sind. Jetzt frag ich nicht mehr. | all |
+| `d2e-kofler-1` | Frau Kofler | In der Früh hätt ich noch gefragt, ob Sie vom Funk sind. Jetzt frag ich nicht mehr. | all |
 | `d2e-gerti-1` | Gerti | So. Du legst dich jetzt zwei Stunden hin. Ich übernehm. | all |
 
 Answers: „Ich? Jetzt schon?“ / „Weck mich nur, wenn's brennt.“
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2e-gerti-2` | Gerti | Dann weck ich zuerst die Feuerwehr. Ich weiß schon. | all |
+| `d2e-gerti-2` | Gerti | Und wenn's brennt, weck ich zuerst die Feuerwehr. Ich weiß schon. | all |
 
-The player lies in the bed of the morning and looks at the same ceiling. The generator hums. Black.
+The player lies in the bed of the morning, the generator hums. Told at the top of the page that follows.
 
 **The day's end** (page, *text only*): „Tag 2 ist geschafft. Der Strom ist noch weg. Aber alle sind da.“ Then one line for each choice:
 
