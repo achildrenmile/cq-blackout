@@ -27,8 +27,8 @@ export function sillsAround(city: Pick<CityData, 'near'>, at: Point, metres: num
   return out.sort((p, q) => p.far - q.far).slice(0, most);
 }
 
-/** A tea towel over a sill: a short piece on it, a long one in front, with a fold. */
-function towel() { const g = new THREE.PlaneGeometry(0.5, 0.62, 6, 4).translate(0, -0.29, 0.09), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + 0.018 * Math.sin(p.getX(i) * 22) * Math.min(1, -p.getY(i) * 2)); g.computeVertexNormals(); return mergeGeometries([g, new THREE.PlaneGeometry(0.5, 0.12).rotateX(-Math.PI / 2).translate(0, 0.02, 0.03)]); }
+/** A white cloth over a sill, wide as the window, so that it is seen from the yard: a short piece on the sill, a long one in front, with folds. */
+function towel() { const g = new THREE.PlaneGeometry(0.95, 1.2, 12, 6).translate(0, -0.58, 0.1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + 0.03 * Math.sin(p.getX(i) * 20) * Math.min(1, -p.getY(i) * 2)); g.computeVertexNormals(); return mergeGeometries([g, new THREE.PlaneGeometry(0.95, 0.12).rotateX(-Math.PI / 2).translate(0, 0.02, 0.03)]); }
 /** The cloths of the town. show(): who is ready hangs his out, one after the other. */
 export function createCloths(scene: THREE.Object3D, most: number) {
   const mesh = new THREE.InstancedMesh(towel(), new THREE.MeshLambertMaterial({ color: 0xf2f1ea, side: THREE.DoubleSide, emissive: 0x2a2a28 }), most), M = new THREE.Matrix4(); mesh.frustumCulled = false; mesh.count = 0; mesh.visible = false; scene.add(mesh); let list: Sill[] = [], out = 0, perSecond = 0;
