@@ -214,7 +214,7 @@ export function createUI(bus: Bus, options: Options = {}) {
     const ok = canSend(), call = canCall();
     earsBox.hidden = !r.ears?.length; earsBox.replaceChildren(...(r.ears ?? []).map((e) => h('span', { class: e.quality < 0.1 ? 'gone' : undefined }, e.name, h('i', { class: 'heard', 'aria-hidden': 'true' }, Array.from({ length: 5 }, (_, i) => h('i', { class: i < Math.round(e.quality * 5) ? 'on' : undefined }))), h('em', {}, e.quality < 0.1 ? 'nicht zu hören' : e.quality < 0.45 ? 'schwach' : 'gut'))));
     ptt.setAttribute('aria-disabled', String(!ok && !call));
-    pttLabel.textContent = r.speaking ? (live ? 'Sprich jetzt …' : 'Moment, das Mikrofon geht auf …') : r.speak && !r.busy ? (r.free && !r.reply ? 'Halten: Leitstelle selbst rufen' : 'Halten und selbst sprechen') : r.busy ? (r.listening ? (mesh ? 'Warten …' : 'Horchen …') : mesh ? 'Wird gesendet …' : 'Auf Sendung …') : call && (r.callFirst || !ok) ? ({ pmr: DAY2 && r.helper ? (r.reply ? `Halten: ${r.helper} antworten` : `Halten: ${r.helper} rufen`) : r.reply ? 'Halten: Gerti antworten' : 'Halten: Gerti rufen', cb: 'Halten: in den Kanal rufen', mesh: 'An alle: Ist da wer?' } as Partial<Record<ModeId, string>>)[r.mode] ?? 'Halten: Leitstelle rufen' : !ok ? 'Keine Meldung bereit'
+    pttLabel.textContent = r.speaking ? (live ? 'Sprich jetzt …' : 'Moment, das Mikrofon geht auf …') : r.speak && !r.busy ? (r.free && !r.reply ? 'Halten: Leitstelle selbst rufen' : 'Halten und selbst sprechen') : r.busy ? (r.listening ? (mesh ? 'Warten …' : 'Horchen …') : mesh ? 'Wird gesendet …' : 'Auf Sendung …') : call && (r.callFirst || !ok) ? ({ pmr: DAY2 && r.helper ? (r.answer ? 'Halten: antworten' : r.reply ? `Halten: ${r.helper} antworten` : `Halten: ${r.helper} rufen`) : r.reply ? 'Halten: Gerti antworten' : 'Halten: Gerti rufen', cb: 'Halten: in den Kanal rufen', mesh: 'An alle: Ist da wer?' } as Partial<Record<ModeId, string>>)[r.mode] ?? 'Halten: Leitstelle rufen' : !ok ? 'Keine Meldung bereit'
       : r.phase === 'message' ? (mesh ? 'Meldung senden' : 'Halten: Meldung durchgeben') : mesh ? 'Text an die Leitstelle' : 'Halten: Leitstelle rufen';
     showNow();
     radioTool.classList.toggle('badge', open.length > 0 && !st.radioOpen);
@@ -777,6 +777,7 @@ export function createUI(bus: Bus, options: Options = {}) {
     if (d) { root.style.setProperty('--work', d.k.toFixed(3)); prompt.classList.toggle('urgent', d.urgent); prompt.classList.toggle('held', d.held); }
   });
   on('clock', (c) => { clock.textContent = c.text; });
+  if (DAY3) on('day3:credits', ({ into }) => showCredits(into));
   on('temperature', (t) => { temp.textContent = t.text; temp.title = t.label; temp.setAttribute('aria-label', `${t.label}, ${t.text}`); });
   on('prompt', (p) => { if (p?.text && st.devTouch) putOff(); if (p?.id === 'kogel' && st.devTouch && st.radioOpen) toggleRadio(false); // the button lies under the radio
     prompt.hidden = !p?.text; promptText.textContent = p?.text ?? ''; actionBtn.classList.toggle('ready', !!p?.text); });

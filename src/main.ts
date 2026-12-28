@@ -242,7 +242,7 @@ async function boot() {
   bus.on('seek', (d) => { const was = seek; seek = d; if (d?.kind === 'voice' && !was) plead = d.said; if (was?.kind === 'voice' && !d) { audio.squelch(); voice.stop(); } if (d?.kind === 'voice' && d.said !== plead) { plead = d.said; voice.line(d.said, { quality: d.quality }); } });
   bus.on('radio:state', (r) => { contact = r.busy || r.listening || r.speaking || r.phase !== 'idle'; }); // on the air, or waiting for an answer: nobody talks into it
   bus.on('work', (d) => { if (!work?.held && d?.held) slideIn = 0; work = d; });
-  if (DAY2) bus.on('end', ({ summary }) => store.set('last', { first: summary.cases[0], lift: summary.cases.includes('lift') }));
+  if (DAY2) bus.on('end', ({ summary }) => store.set('last', { first: summary.cases[0], lift: summary.cases.includes('lift'), ...(DAY3 ? { cases: summary.cases, vary: summary.vary } : {}) }));
   /** Day three: from its save, or with what day two has left behind. */
   function wake3(day: Today3, resume: boolean) {
     audio.unlock(); playing = true; reset(); music.reset(); const s = resume ? store.get('save3') : null;
@@ -274,7 +274,8 @@ async function boot() {
   bus.on('ui:skip', () => { opening.skip(); closing.skip(); });
   bus.on('closing:start', (e) => { incidents.reset(); outage.reset(); site.setPower(1); begin(); way = guide = null; closing.start(e).then(() => bus.emit('closing:done', {})); });
   if (DAY2) bus.on('evening:end', ({ onward: straight }) => { if (DAY3 && today && !day3) handOn((today as Today).result, !!straight); store.drop('save2'); playing = false; location.reload(); });
-  if (DAY3) bus.on('day3:end', ({ part }) => { if (part === 'evening') { store.drop('save3'); playing = false; location.reload(); } });
+  if (DAY3) bus.on('day3:end', ({ part }) => { if (part === 'evening') { store.drop('save3'); playing = false; } }); /* section 4: its page stays until the player leaves it */
+  if (DAY3) bus.on('day3:leave', (wish) => { store.set('settings', { ...store.get('settings'), ...wish }); for (const k of ['day', 'part', 'season', 'operator']) params.delete(k); history.replaceState(null, '', location.pathname + (params.size ? `?${params}` : '')); location.reload(); });
   bus.on('ui:restart', () => { if (DAY2 && today) { store.drop(DAY3 && day3 ? 'save3' : 'save2'); wake(false); return; } store.drop('save'); reset(); begin(); playing = true; story.start(); });
   bus.on('ui:pause', ({ on }) => { paused = on; });
   bus.on('end', () => store.drop('save'));

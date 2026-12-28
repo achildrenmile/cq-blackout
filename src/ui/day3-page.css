@@ -1,0 +1,22 @@
+/* The page about the three days: three columns on a wide screen, three blocks on a phone. It lies over everything, also over the window that asks its question. */
+.cq-ui .three-days { position: absolute; inset: 0; z-index: 60; background: #060708; color: var(--text); overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; }
+.cq-ui .three-days[hidden] { display: none; }
+.cq-ui .three-days.soft { animation: cq-black 1.4s ease-in both; } .cq-ui .three-days.soft .all { animation: cq-black 1.2s 2.4s ease-out both; }
+@keyframes cq-black { from { opacity: 0; } to { opacity: 1; } }
+.cq-ui .three-days .all { max-width: 1120px; margin: 0 auto; padding: calc(var(--t, 0px) + 22px) calc(var(--r, 0px) + 22px) calc(var(--b, 0px) + 22px) calc(var(--l, 0px) + 22px); }
+.cq-ui .three-days h2 { font: 700 clamp(28px, 4vw, 46px)/1.05 'CQ Schild', system-ui, sans-serif; color: #ffcf8a; outline: none; }
+.cq-ui .three-days .last { margin-top: 4px; font-size: 18px; }
+.cq-ui .three-days .days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; margin: 20px 0; }
+.cq-ui .three-days section h3 { font-size: 17px; color: #ffcf8a; padding-bottom: 6px; border-bottom: 1px solid var(--edge); }
+.cq-ui .three-days section ul { list-style: none; padding: 0; } .cq-ui .three-days section li { padding: 7px 0; font-size: 16px; line-height: 1.35; } .cq-ui .three-days section li + li { border-top: 1px solid var(--line); }
+.cq-ui .three-days .question { border-top: 1px solid var(--edge); padding-top: 16px; } .cq-ui .three-days .question p { font-size: 20px; margin-bottom: 10px; }
+.cq-ui .three-days .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .cq-ui .three-days .choices button { min-height: 52px; padding: 8px 12px; font-size: 17px; }
+.cq-ui .three-days .radio { border-top: 1px solid var(--edge); padding-top: 16px; font-size: 20px; outline: none; }
+.cq-ui .three-days .on { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 26px; } .cq-ui .three-days .ways { padding: 0; border: 0; } .cq-ui .three-days .way { min-height: 48px; }
+.cq-ui .three-days .learned { padding-left: 18px; margin-top: 6px; display: grid; gap: 5px; font-size: 15px; } .cq-ui .three-days .small { margin-top: 8px; font-size: 14px; color: var(--muted); } .cq-ui .three-days .small a { color: #ffcf8a; }
+@media (max-width: 760px) {
+  .cq-ui .three-days .days { grid-template-columns: 1fr; gap: 18px; margin: 14px 0; } .cq-ui .three-days .on { grid-template-columns: 1fr; gap: 18px; }
+  .cq-ui .three-days section li { padding: 5px 0; } .cq-ui .three-days .question p, .cq-ui .three-days .radio { font-size: 18px; }
+}
+@media (max-width: 479px) { .cq-ui .three-days .choices { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .cq-ui .three-days.soft, .cq-ui .three-days.soft .all { animation-duration: .01s; } }

@@ -4,7 +4,7 @@ import { h } from './dom.ts';
 import { ISSUES } from './help.ts';
 import { TEXT } from './keepsake-texts.ts';
 // The page after the closing scene: what was achieved, and three ways to play on.
-const HOBBY = [
+export const HOBBY = [
   'PMR und CB darf jeder benutzen, ohne Prüfung. Zwei einfache Geräte reichen für den Anfang.',
   'Mesh: ein kleines LoRa-Gerät und freie Software. Mit dem zweiten Gerät wird ein Netz daraus.',
   'Amateurfunk braucht eine Prüfung und reicht um die ganze Welt. Funkklubs in deiner Nähe helfen dir.',

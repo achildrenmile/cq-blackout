@@ -35,7 +35,7 @@ export default {
   'nicht zu hören': "can't be heard",
   'Warten …': 'Waiting…',
   'Horchen …': 'Listening…',
-  'Halten: Gerti antworten': 'Hold: answer Gerti',
+  'Halten: Gerti antworten': 'Hold: answer Gerti', 'Halten: antworten': 'Hold: answer',
   'Halten: Gerti rufen': 'Hold: call Gerti',
   'Halten: in den Kanal rufen': 'Hold: call on the channel',
   'An alle: Ist da wer?': 'To everyone: is anybody there?',
