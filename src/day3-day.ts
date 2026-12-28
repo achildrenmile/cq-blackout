@@ -11,6 +11,7 @@ import { TITLE as EVENING } from './story/day3-evening-content.ts';
 import { PARTS3, type Day3Memory, type Part3 } from './story/day3-memory.ts';
 import { season } from './story/day3-section.ts';
 import { createWhole3, goesOn3, type SavedDay3 } from './story/day3-whole.ts';
+import { CAST3 } from './people/day3-cast.ts';
 import type { Point } from './core/events.ts';
 import type { Handed } from './story/day2-memory.ts';
 import type { Offer } from './world/interior-life.ts';
@@ -25,6 +26,7 @@ export function createToday3(p: Parts3 & { keep(): void; settle(id: string): voi
   /** Weather, and whatever of day two still moves in the world, while the picture is dark and before anybody speaks. */
   const settle = (part: Part3) => {
     p.more?.clean(); p.people?.setAway([]); p.people?.spawn({ id: 'vera', role: 'patrol', model: 'woman1', look: { face: 2, vest: 0xd2f000 }, ...p.site.world(3.02, -4.3), facing: p.site.yaw, room: [1.0, 0.87, 0.69] }); // Vera as on day two, beside the desk
+    p.people?.spawn({ id: 'mitzi', ...CAST3.mitzi(), ...p.site.world(-6.55, -5.2), facing: p.site.yaw, room: [0.98, 0.77, 0.54] }); // in the kitchen, and nobody's double
     p.settle(whole.sections[part].weather[season()]);
   };
   const whole = createWhole3<Record<Part3, Stage3>>({

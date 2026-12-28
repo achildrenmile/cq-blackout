@@ -22,7 +22,7 @@ type Who = 'jakob-out' | 'gerti' | 'niko' | 'paul' | 'stromberger' | 'kofler' | 
 type Where = { at?: readonly [number, number]; room?: true; follow?: number; on?: Point; sit?: number };
 const HALL: Spawn['room'] = [1.0, 0.87, 0.69], LOST = 13; // metres until somebody who walks along is simply behind the player again: nobody walks as fast as he does
 const LOOK: Record<Who, Pick<Spawn, 'role' | 'model' | 'look' | 'scale'>> = {
-  'jakob-out': { role: 'helper' }, gerti: { role: 'resident', model: 'woman2', look: { face: 1 } }, niko: CAST.niko, kofler: CAST.kofler, 'mitzi-out': { role: 'crowd', model: 'woman1' },
+  'jakob-out': { role: 'helper' }, gerti: { role: 'resident', model: 'woman2', look: { face: 1 } }, niko: CAST.niko, kofler: CAST.kofler, 'mitzi-out': CAST3.mitzi(),
   paul: CAST3.paul(), stromberger: CAST3.stromberger(),
 };
 /** The same person stands somewhere else on ordinary days, see scene.ts. */
