@@ -4,6 +4,8 @@ import type { Day2Memory, Handed } from './story/day2-memory.ts';
 import { hillWorks, type Parts } from './day2-stage.ts';
 import { createSheet } from './ui/day2-sheet.ts';
 import type { Offer } from './world/interior-life.ts';
+import { DAY3 } from './core/flags.ts';
+import { ONWARD } from './story/day3-content.ts';
 
 export type EveningParts = Parts & { /** The element of the interface, for the list. */ root: HTMLElement };
 // Site coordinates: the player before the desk where Jakob sits, and Gerti beside him, where Vera stood in the morning.
@@ -11,7 +13,7 @@ const DESK: [number, number] = [2.2, -3.5], GERTI_AT: [number, number] = [3.02, 
 
 export function createEveningStage(p: EveningParts) {
   const { bus, site, people, player, net, sky } = p; createSheet(bus, p.root); p.life.knows('Gerti', 'gerti');
-  const story = createEvening({ bus, route: (mode, [a, b]) => { p.body(); return net.route(a, b, mode); }, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), desk: () => site.world(...DESK), busy: () => p.blocked() || p.asides.busy });
+  const story = createEvening({ bus, ...(DAY3 ? { onward: ONWARD } : {}), route: (mode, [a, b]) => { p.body(); return net.route(a, b, mode); }, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), desk: () => site.world(...DESK), busy: () => p.blocked() || p.asides.busy });
   const begin = () => { const d = site.world(...DESK); player.place(d.x, d.z, site.yaw); };
   function scene() {
     people?.remove('gerti'); people?.spawn({ id: 'gerti', role: 'resident', model: 'woman2', look: { face: 1 }, ...site.world(...GERTI_AT), facing: site.yaw, room: [1.0, 0.87, 0.69] });

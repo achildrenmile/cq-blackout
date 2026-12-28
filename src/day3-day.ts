@@ -1,0 +1,43 @@
+// The third day in the world: its four stages, one after the other. main.ts only knows this file, as it knows day2-day.ts of the second day. What goes from one section to the next: story/day3-whole.ts.
+import { createDawnStage } from './day3-dawn-stage.ts';
+import { createForenoonStage } from './day3-forenoon-stage.ts';
+import { createAfternoon3Stage } from './day3-afternoon-stage.ts';
+import { createEvening3Stage } from './day3-evening-stage.ts';
+import { startOf, type Parts3, type Stage3 } from './day3-stage.ts';
+import { BEGINS, TITLE as DAWN } from './story/day3-dawn-content.ts';
+import { TITLE as FORENOON } from './story/day3-forenoon-content.ts';
+import { TITLE as AFTERNOON } from './story/day3-afternoon-content.ts';
+import { TITLE as EVENING } from './story/day3-evening-content.ts';
+import { PARTS3, type Day3Memory, type Part3 } from './story/day3-memory.ts';
+import { season } from './story/day3-section.ts';
+import { createWhole3, goesOn3, type SavedDay3 } from './story/day3-whole.ts';
+import type { Point } from './core/events.ts';
+import type { Handed } from './story/day2-memory.ts';
+import type { Offer } from './world/interior-life.ts';
+
+export type Today3 = ReturnType<typeof createToday3>;
+export { goesOn3, type SavedDay3 };
+export const title3 = (part: Part3) => ({ dawn: DAWN, forenoon: FORENOON, afternoon: AFTERNOON, evening: EVENING })[part];
+/** The clock of the day begins here, before anything is built. */
+export const morning3 = () => startOf(BEGINS);
+/** keep(), fade(), settle(): as in createToday of day two. */
+export function createToday3(p: Parts3 & { keep(): void; settle(id: string): void }) {
+  /** Weather, and whatever of day two still moves in the world, while the picture is dark and before anybody speaks. */
+  const settle = (part: Part3) => { (p as { more?: { clean(): void } | null }).more?.clean(); p.settle(whole.sections[part].weather[season()]); };
+  const whole = createWhole3<Record<Part3, Stage3>>({
+    bus: p.bus, keep: p.keep, title: (part, change) => p.fade(title3(part), () => { p.asides.clear(); settle(part); change(); }),
+    make: (of) => ({ dawn: createDawnStage({ ...p, bus: of('dawn') }), forenoon: createForenoonStage({ ...p, bus: of('forenoon') }), afternoon: createAfternoon3Stage({ ...p, bus: of('afternoon') }), evening: createEvening3Stage({ ...p, bus: of('evening') }) }),
+  });
+  p.bus.on('day3:end', () => p.bus.emit('sound:stop', {})); // the next section brings its own sounds
+  const now = () => whole.now;
+  return {
+    get part() { return whole.part; }, get story() { return now().story; }, get linked() { return now().linked; },
+    nameFor: (who?: string | null) => PARTS3.map((id) => whole.sections[id].story.script.DIALOGS[who ?? '']?.speaker).find(Boolean) ?? now().story.nameFor(),
+    /** from: only a test build begins in the middle of the day. */
+    start(from: Part3, known: Day3Memory, handed: Handed | null) { settle(from); whole.start(from, known, handed); },
+    restore(save: SavedDay3 | null | undefined) { if (!goesOn3(save)) return false; settle(save.part); return whole.restore(save); },
+    focus: (own: Offer, seen: (q: Point) => number): Offer => (whole.turning ? null : now().focus(own, seen)),
+    update(dt: number) { if (whole.update()) now().update(dt); },
+    save: () => whole.save(),
+  };
+}

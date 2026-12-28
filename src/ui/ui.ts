@@ -1,7 +1,8 @@
 // All DOM of the game. Talks to the rest only through the bus.
 import type { Bus, Listener } from '../core/bus.ts';
 import * as key from './talk-key.ts';
-import { DAY2, SHELF } from '../core/flags.ts';
+import { DAY2, DAY3, SHELF } from '../core/flags.ts';
+import { DAY_NAME as THIRD } from '../story/day3-content.ts';
 import { MORNING } from '../story/day2-content.ts';
 import type { AsideLine, Dialog, EventName, Events, Form, FormField, LogbookRow, OperatorId, Point, RadioState, Season, Settings, Summary, Work } from '../core/events.ts';
 import type { ModeId } from '../radio/propagation.ts';
@@ -287,7 +288,7 @@ export function createUI(bus: Bus, options: Options = {}) {
   // Who you are changes the story from the next start on, not the world.
   const operatorGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wer funkt' }, (Object.entries(OPERATORS) as [OperatorId, typeof OPERATORS['free']][]).map(([id, o]) => btn(h('span', {}, o.label, h('small', {}, o.sub)), () => setSettings({ operator: id }))));
   // Only a test build has the second day. It plays in winter or summer, and its weather belongs to the story.
-  const dayGroup = DAY2 ? h('div', { class: 'segment', role: 'group', 'aria-label': 'Tag' }, btn('Erster Abend', () => rebuild({ day: 1 })), btn('Zweiter Tag', () => rebuild({ day: 2 }))) : null, morning = DAY2 && settings.day === 2;
+  const dayGroup = DAY2 ? h('div', { class: 'segment', role: 'group', 'aria-label': 'Tag' }, btn('Erster Abend', () => rebuild({ day: 1 })), btn('Zweiter Tag', () => rebuild({ day: 2 })), ...(DAY3 ? [btn(THIRD, () => rebuild({ day: 3 }))] : [])) : null, morning = DAY2 && (settings.day ?? 1) > 1;
   if (DAY2 && morning) [...seasonGroup.children].forEach((b, i) => { (b as HTMLElement).hidden = !MORNING[Object.keys(SEASONS)[i] as Season]; });
   const setup = h('div', { class: 'setup' }, ...(DAY2 ? [h('span', {}, 'Tag'), dayGroup] : []), h('span', {}, 'Du funkst'), operatorGroup, h('span', {}, 'Jahreszeit'), seasonGroup, ...(DAY2 && morning ? [] : [h('span', {}, 'Wetter'), weatherGroup]));
   const titleQuality = segmentQuality(), titleSound = volumeSliders(), titleMap = btn('', () => setSettings({ minimap: !settings.minimap }));
@@ -830,6 +831,8 @@ export function createUI(bus: Bus, options: Options = {}) {
       loading = { on: progress < 1, done: progress }; startBtn.disabled = continueBtn.disabled = !!text; if (text) early = null;
       showLoading(text); if (!loading.on && early !== null && st.title) { const resume = early; early = null; begin(resume); }
     },
+    /** Begins by itself as soon as the world stands: day three after day two. */
+    ...(DAY3 ? { startSoon() { early = false; showLoading(); } } : {}),
     /** The sound is asleep until the next touch: say so. */
     soundWaits(on: boolean) { putSoundHint(); soundHint.hidden = !on; },
     setCanContinue(v: boolean) { continueBtn.hidden = !v; newBtn.classList.toggle('primary', !v); },
