@@ -146,7 +146,7 @@ export const WHO = { nine: 'Nummer neun, bitte.', ploner: 'Herr Ploner fehlt!', 
 export const STEP: Record<string, Step> = { m3: 'm3', m11: 'm11', m5: 'm5', m9: 'm9', in1: 'in1', in2: 'in2' };
 
 export const GOALS = {
-  storm: 'Hör zu, was da kommt', fetch: 'Nimm 2 Meter und antworte Seewalden', pass: 'Schick die Warnung über Mesh an die Leitstelle', order: 'Hör zu, was zu tun ist', list: 'Führ die Liste: Wer ist wo?', door: 'Zähl mit, wer hereinkommt', count: 'Finde heraus, wer fehlt', rudi: 'Nimm das CB-Gerät und ruf Rudi', quiet: 'Bleib bei den anderen', late: 'Der Tag ist fast vorbei', finish: 'Tag 3 folgt',
+  storm: 'Hör zu, was da kommt', fetch: 'Nimm 2 Meter und antworte Seewalden', pass: 'Schick die Warnung über Mesh an die Leitstelle', order: 'Hör zu, was zu tun ist', list: 'Führ die Liste: Wer ist wo?', door: 'Zähl mit, wer hereinkommt', count: 'Finde heraus, wer fehlt', rudi: 'Nimm das CB-Gerät und ruf Rudi', quiet: 'Bleib bei den anderen', late: 'Der Tag ist fast vorbei', finish: 'Schlaf gut',
 };
 /** What the radio says of itself while somebody is to be called. */
 export const RADIO = {

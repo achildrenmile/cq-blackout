@@ -15,7 +15,7 @@ export function createSheet(bus: Bus, ui: HTMLElement) {
   let view: SheetView | null = null, cells: HTMLButtonElement[][] = [], sums: HTMLElement[] = [], rows: HTMLElement[] = [], note: HTMLElement | null = null;
   function build(v: List) {
     rows = v.rows.map((r) => h('div', { class: 'house', role: 'row' }, h('span', { class: 'who', role: 'rowheader' }, h('b', {}, r.name), h('span', {}, r.who, ...(r.note ? [h('i', {}, `, ${r.note}`)] : []))),
-      ...v.columns.map((c, i) => h('span', { class: 'cell', role: 'cell' }, h('button', { type: 'button', 'aria-label': r.labels[i], onclick: () => { if (view?.kind === 'list' && view.open) bus.emit('sheet:put', { house: r.id, column: c.id }); } })))));
+      ...v.columns.map((c, i) => h('span', { class: 'entry', role: 'cell' }, h('button', { type: 'button', 'aria-label': r.labels[i], onclick: () => { if (view?.kind === 'list' && view.open) bus.emit('sheet:put', { house: r.id, column: c.id }); } })))));
     cells = rows.map((r) => [...r.querySelectorAll('button')]); sums = v.columns.map(() => h('b', { role: 'cell' })); note = h('p', { class: 'note', 'aria-live': 'polite' });
     root.replaceChildren(h('div', { class: 'table', role: 'table', 'aria-label': v.title }, h('div', { class: 'top', role: 'row' }, h('b', { role: 'columnheader' }, v.title), ...v.columns.map((c) => h('span', { role: 'columnheader' }, c.name))), ...rows, h('div', { class: 'sum', role: 'row' }, h('b', { role: 'rowheader' }, v.all), ...sums)), note);
   }
