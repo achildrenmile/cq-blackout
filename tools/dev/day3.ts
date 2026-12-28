@@ -1,35 +1,90 @@
-// node day3.ts <tag> <w>x<h> <pc|mobile> [port]: plays day three with real input, in a test build (CQ_DAY3=1). It does what the game tells it: walks to the arrow, answers, presses the talk key, holds the action key.
+// node day3.ts <tag> <w>x<h> <pc|mobile> [port]: plays day three with real input, in a test build (CQ_DAY3=1). It does what the game tells it: walks to the arrow, answers, presses the talk key, holds the action key, watches the needle, reads the last page and leaves it for the menu.
+// One picture per scene, and an error of the page is written down with the scene in which it came. The sizes to look at: 1280x720 pc, 844x390 mobile, 568x320 mobile.
 // Env: CQ_LANG=de|en, CQ_SEASON=winter|summer, CQ_OPERATOR=free|ham, CQ_PART=dawn|forenoon|afternoon|evening where to begin, CQ_END=<section> stops when it is over, CQ_DAY='nodes=poor&dawn.news=eight' what is remembered, CQ_CHOICE=0,1,.. which answers, in turn (default the first),
-// CQ_ONWARD=1 begins at the end of day two and goes straight on, CQ_READ=1 takes the time a person needs, CQ_RELOAD=1 closes the page in every scene, CQ_JOINTS=1 closes it while the picture is dark, CQ_FAST=1 no pictures, CQ_Q=low|medium|high.
+// CQ_PACE=hurried takes every shortcut, says "jetzt" too early once and presses the talk key while the west holds on; CQ_PACE=reading takes the time a person needs to read; without it he is quick but patient.
+// CQ_ONWARD=1 begins at the end of day two and goes straight on, CQ_RELOAD=1 closes the page in every scene, CQ_JOINTS=1 closes it while the picture is dark, CQ_WINDOWS=1 a picture of every window as well, CQ_FAST=1 no pictures, CQ_Q=low|medium|high.
 import { human, sleep } from './human.ts';
 import type { Part3 } from '../../src/story/day3-memory.ts';
 const E = process.env, [tag, size = '1280x720', dev, port = 5500] = process.argv.slice(2), [w, h] = size.split('x').map(Number), mobile = dev === 'mobile', en = E.CQ_LANG === 'en', T = (de: string, e: string) => (en ? e : de);
 const query = new URLSearchParams({ day: E.CQ_ONWARD ? '2' : '3', season: E.CQ_SEASON ?? 'winter', operator: E.CQ_OPERATOR ?? 'free', lang: en ? 'en' : 'de', ...(E.CQ_ONWARD ? { part: 'evening' } : E.CQ_PART ? { part: E.CQ_PART } : {}), ...Object.fromEntries(new URLSearchParams(E.CQ_DAY ?? '')) });
 const g = await human({ w, h, mobile, tag, url: `http://127.0.0.1:${port}/${en ? 'en.html' : ''}?${query}`, q: E.CQ_Q ?? (mobile ? 'low' : 'medium') }), problems = new Set<string>(), answers = (E.CQ_CHOICE ?? '').split(',').filter(Boolean).map(Number), times: string[] = [], fps: number[] = [], closed = new Set<string>(), shots = new Set<string>();
-type Now = { part: Part3; waiting: boolean; state: string; job: { text: string; at: string } | null; key: object | null; modal: string | null; waits: string | null; mode: string; busy: boolean };
-const NOW = `(()=>{const t=__cq.today,s=t.save(),y=s.story;return{part:y?t.part:s.part,waiting:!y,state:t.story.state,job:t.story.job,key:t.story.key,modal:y?.modal?.id??null,waits:t.story.waitsAt,mode:y?.mode??'',busy:!!y?.tx.busy}})()`, now = () => g.ev<Now>(NOW).catch(() => null);
+const hurried = E.CQ_PACE === 'hurried', reading = E.CQ_PACE === 'reading'; if (E.CQ_PACE && !hurried && !reading) throw new Error(`CQ_PACE=${E.CQ_PACE}: hurried or reading`);
+type Now = { part: Part3; waiting: boolean; state: string; job: { text: string; at: string } | null; key: object | null; modal: string | null; waits: string | null; mode: string; phase: string; busy: boolean; needle: { mood: 'high' | 'sinks' | 'still'; open: number; done: number } | null };
+const NOW = `(()=>{const t=__cq.today,s=t.save(),y=s.story,o=t.story,v=o.needle?.()??null;return{part:y?t.part:s.part,waiting:!y,state:o.state,job:o.job?{text:o.job.text,at:o.job.at}:null,key:o.key,modal:y?.modal?.id??null,waits:o.waitsAt??o.awaits??null,mode:y?.mode??'',phase:y?.tx.phase??'',busy:!!y?.tx.busy,needle:v&&{mood:v.reading.mood,open:v.steps.filter((e)=>!e.done).length,done:v.steps.filter((e)=>e.done).length}}})()`, now = () => g.ev<Now>(NOW).catch(() => null);
 const goOn = async (why: string) => { await g.ready(); if (!(await g.hit(T('Fortsetzen', 'Continue')))) problems.add(`no "continue" ${why}`); await sleep(1200); };
+/** Presses one element that only the page can name, scrolled into view. */
+const hitOne = async (find: string) => { if (!(await g.ev<boolean>(`(()=>{document.querySelectorAll('[data-want]').forEach((e)=>e.removeAttribute('data-want'));const e=${find};if(!e)return false;e.setAttribute('data-want','');e.scrollIntoView({block:'nearest'});return true})()`))) return false; await sleep(80); return g.hit('[data-want]'); };
+/** The time a person needs for these words, and to make up his mind. */
+const read = (text: string, choices = 1) => (reading ? sleep(700 + text.length * 66 + (choices > 1 ? 4000 : 0)) : null);
+/** What the needle and the last page must not do on a small screen: stand outside, lie under something, scroll sideways. The page itself may scroll downwards. */
+const AUDIT = `(()=>{const bad=[],W=innerWidth,H=innerHeight,seen=(e)=>e.offsetParent&&getComputedStyle(e).visibility!=='hidden',name=(e)=>(e.className||e.tagName)+' "'+(e.textContent||'').trim().slice(0,30)+'"';if(document.documentElement.scrollWidth>W)bad.push('the page scrolls sideways');
+ const n=document.querySelector('.needle');if(n&&seen(n)){for(const e of [n,...n.querySelectorAll('button')]){if(!seen(e))continue;const r=e.getBoundingClientRect();if(r.left<-1||r.top<-1||r.right>W+1||r.bottom>H+1)bad.push('outside: '+name(e));if(e!==n&&!e.disabled){const t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(!e.contains(t))bad.push('covered: '+name(e)+' by '+(t?.className||t?.tagName))}}
+ const a=n.getBoundingClientRect();for(const s of ['.radio','.ptt','.action','.objective']){const e=document.querySelector(s);if(!e||!seen(e))continue;const b=e.getBoundingClientRect();if(a.left<b.right-2&&b.left<a.right-2&&a.top<b.bottom-2&&b.top<a.bottom-2)bad.push('the needle and '+s+' lie on each other')}}
+ const p=document.querySelector('.three-days');if(p&&seen(p))for(const e of [p,...p.querySelectorAll('*')]){if(!seen(e))continue;const r=e.getBoundingClientRect();if(r.left<-1||r.right>W+1)bad.push('sticks out: '+name(e))}return bad})()`;
+const audit = async (where: string) => { for (const e of await g.ev<string[]>(AUDIT).catch(() => [])) problems.add(`${where} at ${size}: ${e}`); };
+/** One picture of each. */
+const picture = async (name: string) => { if (shots.has(name)) return; shots.add(name); await audit(name); if (!E.CQ_FAST) await g.shot(name); };
+let noted = 0; const errors = (where: string) => { for (; noted < g.b.bad.length; noted++) { const e = g.b.bad[noted].slice(0, 300); g.log('ERROR', where, '|', e); problems.add(`error in ${where}: ${e}`); } };
+const MENU = `!!document.querySelector('.title')?.offsetParent&&!localStorage.getItem('cq-test-save3')`, PAGE = `(()=>{const p=document.querySelector('.three-days');if(!p||p.hidden)return null;return{text:p.innerText,asks:p.querySelectorAll('.question button').length,ways:p.querySelectorAll('.ways button').length}})()`;
+/** The device a scene wants; in all others the one in the hand first, then one after the other. */
+const DEVICE: Record<string, string> = { 'dawn-learn': 'pmr', 'dawn-ask': 'mesh', 'dawn-tell': 'pmr', 'forenoon-tell': 'pmr', 'forenoon-again': 'pmr', 'afternoon-needle': 'pmr', 'afternoon-drop': 'mesh', 'afternoon-tremble': 'pmr', 'evening-ready': 'pmr', 'evening-call': 'pmr' }, ALL = ['pmr', 'mesh', 'vhf', 'cb'];
 await g.open(); await g.must(T('Neues Spiel', 'New game')); await g.must(T('Spiel starten', 'Start game')); await sleep(1800);
 if (E.CQ_ONWARD) { await g.ev(`void setTimeout(()=>__cq.bus.emit('evening:end',{onward:true}),50)`); await sleep(1500); await g.ready(); const s = await g.ev<{ third: string; season: string; day: number }>(`({third:__cq.today.part,season:__cq.climate.season,day:JSON.parse(localStorage.getItem('cq-test-settings')).day})`); if (s.third !== 'dawn' || s.day !== 3 || s.season !== (E.CQ_SEASON ?? 'winter')) problems.add(`day three did not follow: ${JSON.stringify(s)}`); await sleep(2500); if (await g.ev(`!!document.querySelector('.title')?.offsetParent`)) problems.add('the menu is in the way after day two'); }
-let state = '', part = '', key = '', since = Date.now(), still = Date.now(), begun = Date.now(), held = 0; const T0 = Date.now();
-const done = (p: string) => { times.push(`${p} ${((Date.now() - begun) / 1000).toFixed(0)} s`); begun = Date.now(); };
+let state = '', part = '', key = '', move = '', since = Date.now(), still = Date.now(), begun = Date.now(), calls = 0, grips = 0, nearest = 1e9, answered = false, left = false; const T0 = Date.now(), once = new Set<string>();
+const done = (p: string) => { times.push(`${p} ${((Date.now() - begun) / 1000).toFixed(0)} s`); begun = Date.now(); }, first = (what: string) => !once.has(what) && !!once.add(what);
+/** Goes there; coming nearer counts as getting on. Whoever is in a hurry takes the shortcut when there is one. */
+async function go(to: { x: number; z: number }, stop: number, dialogEnds = false) {
+  if (hurried && await g.ev<boolean>(`!!document.querySelector('.skip')?.offsetParent`) && first(`skip ${key}`)) { g.log('SHORTCUT', key); if (mobile) await g.hit('.skip'); else await g.press('KeyG'); await sleep(2600); return 'skipped'; }
+  const p = await g.walk(to.x, to.z, { stop, max: 200, arrow: true, ...(dialogEnds ? { until: (q) => q.dialog } : {}) }); if (p.d < nearest - 3) { nearest = p.d; still = Date.now(); } return p.res;
+}
+/** Holds the talk key, with this device in the hand. */
+async function talk(mode: string | null, ms = 900) {
+  if (!(await g.S()).radio) { if (mobile) await g.hit('.tool-radio'); else await g.press('KeyR'); await sleep(500); }
+  if (mode && (await now())?.mode !== mode) { await hitOne(`document.querySelector('.radio [data-mode=${mode}]')`); await sleep(300); }
+  if (mobile) await g.hit('.ptt', ms); else await g.press('KeyT', ms);
+}
 while (true) {
-  if (Date.now() - T0 > 2400e3) { problems.add('never ended'); break; } const s = await g.S().catch(() => null), n = s && await now(); if (!s || !n) { if (part === 'evening' && await g.ev(`!!document.querySelector('.title')?.offsetParent&&!localStorage.getItem('cq-test-save3')`).catch(() => false)) { done(part); break; } if (Date.now() - still > 60e3) { problems.add(`the page is gone in ${key}`); break; } await sleep(200); continue; }
-  if (await g.ev(`!!document.querySelector('.title')?.offsetParent&&!localStorage.getItem('cq-test-save3')`)) { if (part === 'evening') { done(part); break; } }
+  errors(key || 'the menu'); if (Date.now() - T0 > (reading ? 5400e3 : 2400e3)) { problems.add('never ended'); break; }
+  // The last page: it is no window of the game, and the save is gone as soon as it is answered.
+  const page = await g.ev<{ text: string; asks: number; ways: number } | null>(PAGE).catch(() => null);
+  if (page && !left) {
+    if (key !== 'the last page') { key = 'the last page'; still = Date.now(); g.log('PAGE', page.text.replace(/\s*\n\s*/g, ' | ')); await sleep(1500); } else if (Date.now() - still > 60e3) { problems.add('the last page cannot be left'); break; }
+    if (page.asks) { await picture('evening-page'); if (E.CQ_RELOAD && first('reload page')) { await g.b.cmd('Page.reload'); await goOn('on the last page'); await sleep(800); if (!(await g.ev(PAGE))) problems.add('reload on the last page: it is gone'); continue; } await read(page.text, page.asks); await hitOne(`document.querySelectorAll('.three-days .question button')[${Math.min(page.asks - 1, answers.shift() ?? 0)}]`); await sleep(500); continue; }
+    if (page.ways) { answered = true; if (await g.ev(`!!localStorage.getItem('cq-test-save3')`)) problems.add('the day is over, but its save is still there'); await picture('evening-page-ways'); await read(page.text.slice(-600)); left = await hitOne(`[...document.querySelectorAll('.three-days .ways button')].at(-1)`); if (left) { g.log('LEFT the last page'); still = Date.now(); } await sleep(1500); continue; }
+    await sleep(200); continue;
+  }
+  if (part === 'evening' && await g.ev<boolean>(MENU).catch(() => false)) { done(part); if (!answered) problems.add('back in the menu without the last page'); await picture('menu-after'); break; }
+  const s = await g.S().catch(() => null), n = s && await now();
+  if (!s || !n || left) { if (Date.now() - still > 60e3) { problems.add(`the page is gone in ${key}`); break; } await sleep(200); continue; }
   if (n.part !== part) { if (part) { done(part); if (E.CQ_END === part) break; } part = n.part; } fps.push(s.fps);
   if (n.waiting) { if (E.CQ_JOINTS && !closed.has(part)) { closed.add(part); await g.b.cmd('Page.reload'); await goOn(`while it was dark before ${part}`); const after = await now(); if (after?.part !== part) problems.add(`closed in the dark: ${part} became ${after?.part}`); } await sleep(100); still = Date.now(); continue; }
-  if (n.state !== state) { state = n.state; g.log('STATE', state, '|', s.obj, '| fps', s.fps, `| ${((Date.now() - since) / 1000).toFixed(0)} s`); since = Date.now(); }
-  const at = `${n.state}-${n.modal ?? n.waits ?? 'free'}`; if (at !== key) { key = at; still = Date.now(); await sleep(400); if (!E.CQ_FAST && !shots.has(at)) { shots.add(at); await g.shot(at); } } else if (Date.now() - still > 60e3) { await g.shot('stuck'); problems.add(`nothing moves in ${key}: ${JSON.stringify({ s, n })}`); break; }
-  if (E.CQ_RELOAD && !closed.has(at)) { closed.add(at); await g.b.cmd('Page.reload'); await goOn(`in ${at}`); const b = await now(); if (b?.state !== n.state || (n.modal && b.modal !== n.modal)) problems.add(`reload in ${at}: ${b?.state} ${b?.modal}`); continue; }
+  if (n.state !== state) { state = n.state; calls = 0; g.log('STATE', state, '|', s.obj, '| fps', s.fps, `| ${((Date.now() - since) / 1000).toFixed(0)} s`); since = Date.now(); }
+  key = `${n.state}-${n.modal ?? n.waits ?? 'free'}`; const at = JSON.stringify([key, n.job?.text, !!n.key, n.phase, n.busy, n.needle]);
+  if (at !== move) { move = at; still = Date.now(); nearest = 1e9; grips = 0; await sleep(400); await picture(n.state); if (n.needle) await picture(`needle-${n.needle.mood}`); if (E.CQ_WINDOWS && n.modal) await picture(key); }
+  else if (Date.now() - still > 60e3) { await g.shot('stuck'); problems.add(`nothing moves in ${key}: ${JSON.stringify({ s, n })}`); break; }
+  if (E.CQ_RELOAD && !closed.has(key)) { closed.add(key); await g.b.cmd('Page.reload'); await goOn(`in ${key}`); const b = await now(); if (b?.state !== n.state || (n.modal && b.modal !== n.modal)) problems.add(`reload in ${key}: ${b?.state} ${b?.modal}`); continue; }
   if (s.pause) { await g.hit(T('Weiterspielen', 'Keep playing')); await sleep(400); continue; }
-  if (s.dialog) { const line = await g.ev<string>(`document.querySelector('.dialog .line').innerText`), count = await g.ev<number>(`document.querySelectorAll('.dialog .choices button').length`); if (E.CQ_READ) await sleep(700 + line.length * 66 + (count > 1 ? 4000 : 0)); const i = Math.min(count - 1, count > 1 ? answers.shift() ?? 0 : 0); await g.ev(`(()=>{document.querySelectorAll('[data-want]').forEach((e)=>e.removeAttribute('data-want'));document.querySelectorAll('.dialog .choices button')[${i}]?.setAttribute('data-want','')})()`); await g.hit('[data-want]'); await sleep(350); continue; }
+  if (s.dialog) { const d = await g.ev<{ line: string; count: number }>(`({line:document.querySelector('.dialog .line').innerText,count:document.querySelectorAll('.dialog .choices button').length})`); await read(d.line, d.count); await hitOne(`document.querySelectorAll('.dialog .choices button')[${Math.min(d.count - 1, d.count > 1 ? answers.shift() ?? 0 : 0)}]`); await sleep(350); continue; }
   if (n.busy) { await sleep(200); continue; }
-  const to = await g.ev<{ x: number; z: number } | null>('__cq.ui.target');
-  if (n.waits) { if (to) await g.walk(to.x, to.z, { stop: 1.5, max: 120, arrow: true, until: (q) => q.dialog }); else await sleep(200); continue; }
-  if (n.key || await g.ev(`__cq.today.save().story?.tx.phase==='message'`)) { if (!s.radio) { if (mobile) await g.hit('.tool-radio'); else await g.press('KeyR'); await sleep(500); continue; } const want = ['pmr', 'mesh', 'vhf', 'cb'][held++ % 4]; if (n.key && held > 1) { await g.ev(`document.querySelector('.radio [data-mode=${want}]')?.setAttribute('data-want','')`); await g.hit(`.radio [data-mode=${want}]`); await sleep(300); } if (mobile) await g.hit('.ptt', 900); else await g.press('KeyT', 900); await sleep(2200); continue; }
-  held = 0;
-  if (n.job && to) { const p = await g.walk(to.x, to.z, { stop: 1.8, max: 200, arrow: true }); if (p.res === 'there') { const over = `!__cq.today.story.job||__cq.today.story.state!==${JSON.stringify(n.state)}`; if (mobile) await g.hit('.action', over); else await g.press('KeyE', over); await sleep(300); } continue; }
-  if (to) await g.walk(to.x, to.z, { stop: 1.5, max: 200, arrow: true, until: (q) => q.dialog }); else await sleep(300);
+  const to = await g.ev<{ x: number; z: number } | null>('__cq.ui.target'), far = to ? Math.hypot(to.x - s.x, to.z - s.z) : 0;
+  if (n.waits) { if (to) await go(to, 1.5, true); else await sleep(200); continue; }
+  if (n.phase === 'readback') { const same = await g.ev<boolean>(`[...document.querySelectorAll('.readback tbody tr')].every((r)=>r.children[1].textContent===r.children[2].textContent)`); await read('', 2); await g.hit(same ? T('Stimmt alles', 'All correct') : T('Nein, berichtigen', 'No, correct it')); await sleep(400); continue; }
+  if (n.state === 'afternoon-needle' && n.needle) { // Frau Stromberger: one street after the other, and only when the needle stands still
+    if (far > 3 && to) { await go(to, 1.5); continue; }
+    if (n.needle.open > 1 && first(`street ${n.needle.done}`)) { if (mobile) await hitOne(`[...document.querySelectorAll('.needle .streets button:not([disabled])')].at(-1)`); else await g.press('KeyE'); await sleep(300); continue; } // another street than the one it offers
+    if (!n.key || (n.needle.mood !== 'still' && !(hurried && n.needle.done === 1 && first('too early')))) { await sleep(150); continue; }
+    g.log('NOW', n.needle.mood, 'done', n.needle.done); await talk('pmr'); await audit('needle with the radio open'); await sleep(800); continue;
+  }
+  if (n.state === 'afternoon-tremble' && !(hurried && n.key && first('rescue'))) { await sleep(200); continue; } // the right thing is to leave the key alone
+  if (n.key || n.phase === 'message') {
+    if (to && far > 3 && first(`near ${key} ${calls}`)) { await go(to, 1.5); continue; }
+    const mode = DEVICE[n.state] ?? (calls ? ALL[(calls - 1) % ALL.length] : null); calls++; await talk(mode, n.state === 'forenoon-tell' && reading ? 6000 : 900); await sleep(2200); continue;
+  }
+  if (n.job && to) { // the cable reel, the cooker, the switch and the generator: the pin goes on by itself, and what does not give way is taken from nearer
+    if (await go(to, Math.max(0.7, 1.8 - grips * 0.4)) !== 'there' && !grips) continue;
+    grips++; const over = `__cq.today.story.job?.text!==${JSON.stringify(n.job.text)}||__cq.today.story.state!==${JSON.stringify(n.state)}`; if (mobile) await g.hit('.action', over); else await g.press('KeyE', over); await sleep(300); continue;
+  }
+  if (to && far > 1.5) await go(to, 1.5, true); else await sleep(300);
 }
-const sorted = fps.filter((f) => f > 0).sort((a, b) => a - b); g.log('TIME', times.join(', ')); g.log('FPS', sorted[0], 'median', sorted[sorted.length >> 1]); for (const e of g.b.bad) problems.add(`error: ${e.slice(0, 300)}`);
+errors(key); const sorted = fps.filter((f) => f > 0).sort((a, b) => a - b); g.log('TIME', times.join(', ')); g.log('FPS', sorted[0], 'median', sorted[sorted.length >> 1]); g.log('SEEN', shots.size, [...shots].join(' '));
 console.log(problems.size ? `PROBLEMS ${problems.size}\n${[...problems].join('\n')}` : 'OK'); g.close(); process.exit(problems.size ? 2 : 0);
