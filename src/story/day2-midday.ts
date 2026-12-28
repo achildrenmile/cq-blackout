@@ -6,7 +6,8 @@ import { HANDHELD, operatorOf } from '../radio/operators.ts';
 import { garble } from '../radio/band.ts';
 import { DIALOGS as MORNING, REQUESTS } from './day2-content.ts';
 import { ASKS, BLAST, DIALOGS, GOALS, LOG, MAP_TEXT, MESH, NOON, RADIO, SAY, SCENE, THANKS, WORK, YARD } from './day2-midday-content.ts';
-import { barsOf, drive, madeUpStation, placeOf, roll, setOut, stop, STEPS, type Moving, type Ride, type Step } from './guide.ts';
+import { barsOf } from '../radio/moving.ts';
+import { drive, heardAt, roll, setOut, stop, STEPS, type Moving, type Ride, type Step } from './guide.ts';
 import { createExchange, type RadioAction, type Shared } from './exchange.ts';
 import { createWindows } from './windows.ts';
 import type { Bus } from '../core/bus.ts';
@@ -14,10 +15,10 @@ import type { AsideLine, EventName, Events, MiddayState, OperatorId, Point, Radi
 import type { ModeId } from '../radio/propagation.ts';
 import type { SavedDay2 } from './day2.ts';
 
-/** What the story asks of the world. route, onward, busy: as in day2.ts. spot: where somebody is met or something is done. driver: the station of the tank truck at a place on its route, see guide.ts; without it a made up one. */
+/** What the story asks of the world. route, onward, busy: as in day2.ts. spot: where somebody is met or something is done. driver: the tank truck, heard at the radio desk. */
 export type MiddayApi = {
   bus: Bus; route(mode: ModeId, between: [from: string, to: string]): { ok?: boolean; weakest?: number | { quality?: number } | null } | null | undefined;
-  playerPos(): Stand | null; spot(id: Spot): Point; driver?(at: () => number): Moving; onward?(): boolean; busy?(): boolean;
+  playerPos(): Stand | null; spot(id: Spot): Point; driver: Moving; onward?(): boolean; busy?(): boolean;
 };
 /** yard: Jakob at the generator. desk: the radio desk. tent: the plugs. rudi: the truck, and the generator that gets its diesel. */
 export type Spot = 'yard' | 'desk' | 'tent' | 'rudi';
@@ -63,7 +64,6 @@ function fresh(): StateNoon {
 
 export function createMidday(api: MiddayApi) {
   const { bus } = api, script = { REQUESTS, DIALOGS }; let s = fresh(), lastClock = '', poll = 0, held = false, idle = 0, shown = '';
-  const station = (api.driver ?? madeUpStation)(() => (s.ride ? placeOf(s.ride) : 0));
 
   // ---- helpers ----------------------------------------------------------
   const after = (t: number, action: MiddayAction) => { if (!s.timers.some((e) => e.action === action)) s.timers.push({ t, action }); };
@@ -77,7 +77,7 @@ export function createMidday(api: MiddayApi) {
   const now = () => (s.cut ? minutes() : Math.min(minutes(), Math.max(s.from, BEFORE_TEN)));
   /** 0 to 2: tankers of the first round, and plugs pulled in time. Each point keeps the light on longer. */
   const darkAt = (): DarkAt => (['fish', 'lost', 'horn'] as const)[+(s.first === 'node') + +(s.work === 'generator')];
-  const rumour = () => (s.work === 'generator' || s.denied ? 'slow' : 'quick'), strength = () => (s.state === 'drive' && s.ride ? station.strength() : 0);
+  const rumour = () => (s.work === 'generator' || s.denied ? 'slow' : 'quick'), strength = () => (s.state === 'drive' && s.ride ? heardAt(s.ride, api.driver) : null);
   const note = (id: keyof typeof LOG) => { const time = exchange.clock(); s.notes.push({ time, id }); bus.emit('log:add', { time, ...LOG[id] }); };
   const met = (who: string, place = '') => bus.emit('radio:contact', { time: exchange.clock(), place, name: DIALOGS[who].speaker, who, mode: s.mode });
 
@@ -97,7 +97,7 @@ export function createMidday(api: MiddayApi) {
     bus: panel, api: { route: api.route, now }, toast, open: (m, front) => windows.open(m, front), say: (id) => say(id), words: { passes: (text) => text, readsBack: '', listens: '' },
     intro: () => false, invites: () => '', slow: () => false, locked: () => false, occupied: () => null, order: () => '', sending() {}, silence() {}, delivered() {},
     /** Who answers the key. */ get helper() { return s.state === 'eyes' ? 'Niko' : 'Jakob'; }, callable: () => s.key && s.state !== 'question', needed: () => s.key,
-    ears: () => (s.mode === 'cb' && s.state === 'drive' ? [{ name: MAP_TEXT.name, quality: strength() }] : []),
+    ears: () => { const quality = s.mode === 'cb' ? strength() : null; return quality === null ? [] : [{ name: MAP_TEXT.name, quality }]; },
   });
   const { clock, radio, drain } = exchange;
   const windows = createWindows({
@@ -126,7 +126,7 @@ export function createMidday(api: MiddayApi) {
   }
   /** The map, only when something on it has changed. */
   function map() {
-    const open = s.state === 'drive' || (s.state === 'cb' && (s.key || s.modal?.id === 'cb')), id = s.modal?.id as Step, ask = !!s.modal && ASKS[id], bars = barsOf(strength()), state = s.state !== 'drive' ? MAP_TEXT.waits : s.ride!.to ? MAP_TEXT.drives : MAP_TEXT.stands;
+    const open = s.state === 'drive' || (s.state === 'cb' && (s.key || s.modal?.id === 'cb')), id = s.modal?.id as Step, ask = !!s.modal && ASKS[id], heard = strength(), bars = heard === null ? null : barsOf(heard), state = s.state !== 'drive' ? MAP_TEXT.waits : s.ride!.to ? MAP_TEXT.drives : MAP_TEXT.stands;
     const next: Events['guide'] = open ? { map: s.map, bars, glow: ask && idle > GLOW ? ask.map : null, text: state } : null, key = JSON.stringify(next); if (key === shown) return; shown = key; bus.emit('guide', next);
   }
   function enter(state: MiddayState, key = false) { s.state = state; s.key = key; idle = 0; objective(); world(); radio(); map(); }

@@ -84,7 +84,7 @@ test('nothing is dead on the way: a wrong device says so, a wrong answer goes, a
 test('while he drives nobody has to stay, but he only asks at the desk, and the map helps after a while', () => {
   const way: Noon = { stray: true }, g = createMiddayGame(way); playMidday(g, way); assert.ok(g.seen.goals.includes('Bleib beim Funktisch'));
   const h = createMiddayGame(); let glow: string | null = null; playMidday(h, { each: (i) => { if (i.story.snapshot().modal?.id === 'bridge' && !glow) { assert.equal(i.seen.guides.at(-1)!.glow, null); i.tick(27); glow = i.seen.guides.at(-1)!.glow; } } }); assert.equal(glow, 'bridge');
-  assert.deepEqual([...new Set(h.seen.guides.map((e) => e.map))], ['first', 'fixed']); assert.ok(h.seen.guides.some((e) => e.bars === 1) && h.seen.guides.some((e) => e.bars === 3));
+  assert.deepEqual([...new Set(h.seen.guides.map((e) => e.map))], ['first', 'fixed']); assert.ok(h.seen.guides.some((e) => e.bars === 1) && h.seen.guides.some((e) => e.bars === 3)); assert.ok(h.seen.guides.some((e) => e.bars === null && /fährt/.test(e.text)), 'no bars while he drives');
 });
 test('his words have gaps where he is far away, and the scenes fit the season', () => {
   const { all, g } = run({ season: 'summer' }); assert.equal(all.filter((l) => l.includes('·')).length, 2, 'the question at the minigolf course and his answer'); for (const s of ['cut', 'end'] as const) { assert.ok(g.seen.asides.includes(SCENE[s].summer!)); assert.ok(!g.seen.asides.includes(SCENE[s].winter!)); }

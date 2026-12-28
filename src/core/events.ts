@@ -184,8 +184,8 @@ export type Events = {
   'midday:cut': { text: string };
   /** The truck in front of the house, through the radio and the window at once. */
   'midday:horn': Nothing;
-  /** Vera's map with the bars of the driver. glow: the place to look at, 'bars' for how well he is heard. */
-  'guide': { map: 'first' | 'fixed'; bars: number; glow: string | null; text: string } | null;
+  /** Vera's map with the bars of the driver, null while he drives. glow: the place to look at, 'bars' for how well he is heard. */
+  'guide': { map: 'first' | 'fixed'; bars: number | null; glow: string | null; text: string } | null;
   /** Day two is over for now. */
   'midday:end': Nothing;
   'light:out': { restored: boolean };

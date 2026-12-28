@@ -2,6 +2,8 @@
 import { PLACES } from './world/places.ts';
 import { createMidday, type SavedMidday, type Spot } from './story/day2-midday.ts';
 import { SPEAK_TO } from './story/day2-content.ts';
+import { CB_ANTENNA, DESK_NOISE, movingStation } from './radio/moving.ts';
+import { ROOF, TRUCK_WAY } from './world/day2-places.ts';
 import { createVeraMap } from './ui/vera-map.ts';
 import type { Events, Point } from './core/events.ts';
 import type { Parts } from './day2-stage.ts';
@@ -10,7 +12,7 @@ import type { Spawn } from './people/people.ts';
 import type { createOutage } from './story/outage.ts';
 import type { Offer } from './world/interior-life.ts';
 
-export type MiddayParts = Parts & { /** Made after the stage. */ outage(): ReturnType<typeof createOutage>; fade(text: string, change: () => void): void; /** Where the interface stands. */ root: HTMLElement };
+export type MiddayParts = Parts & { /** Made after the stage. */ outage(): ReturnType<typeof createOutage>; fade(text: string, change: () => void): void; /** Where the interface stands. */ root: HTMLElement; roofAt(x: number, z: number): number };
 // Site coordinates. The truck will stand at the drive; until it is there Rudi waits beside the generator he has come for.
 const AT: Record<Spot, [number, number]> = { yard: [7.2, 6.6], desk: [2.2, -3.5], tent: [-7.4, 6.6], rudi: [7.4, 7.4] };
 const HALL: Spawn['room'] = [1.0, 0.87, 0.69];
@@ -23,7 +25,9 @@ const LOOK: Record<string, Pick<Spawn, 'role' | 'model' | 'look'>> = {
 export function createMiddayStage(p: MiddayParts) {
   const { bus, site, people, life, player, net, sky, stage, asides, audio } = p, dist = (q: Point) => Math.hypot(q.x - player.pos.x, q.z - player.pos.z), spot = (id: Spot) => site.world(...AT[id]);
   let cast: Events['midday:cast'] = { jakob: 'desk', niko: 'gone', gerti: false, rudi: false, kofler: false }; const here = new Map<string, Where>(), said = new Set<string>();
-  const story = createMidday({ bus, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), spot, onward: p.onward, busy: () => p.blocked() || asides.busy, route: (mode, [a, b]) => { p.body(); return net.route(a, b, mode); } });
+  // heard at the desk with the long antenna on the roof, wherever the player walks meanwhile
+  const driver = movingStation(TRUCK_WAY, { env: { groundAt: p.heightAt, clutterAt: p.roofAt }, ear: { ...ROOF, h: p.roofAt(ROOF.x, ROOF.z) + CB_ANTENNA.roof.mast, gain: CB_ANTENNA.roof.gain }, noise: DESK_NOISE });
+  const story = createMidday({ bus, driver, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), spot, onward: p.onward, busy: () => p.blocked() || asides.busy, route: (mode, [a, b]) => { p.body(); return net.route(a, b, mode); } });
   for (const [name, id] of [['Kofler', 'kofler'], ['Rudi', 'rudi']]) life.knows(name, id); createVeraMap(bus, p.root);
 
   function put(id: string, where: Where | null) {

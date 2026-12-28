@@ -38,7 +38,7 @@ export function createVeraMap(bus: Bus, root: HTMLElement) {
   bus.on('guide', (g: Events['guide']) => {
     el.hidden = !g; root.classList.toggle('guiding', !!g); if (!g) return;
     if (drawn !== g.map) { drawn = g.map; list.replaceChildren(...MAP[g.map].map(place)); }
-    [...bars.children].forEach((b, i) => b.classList.toggle('on', i < g.bars)); bars.dataset.n = String(g.bars); bars.setAttribute('aria-label', `${MAP_TEXT.name}: ${MAP_TEXT.bars[g.bars]}`); state.textContent = g.text;
+    bars.hidden = g.bars === null; const n = g.bars ?? 0; [...bars.children].forEach((b, i) => b.classList.toggle('on', i < n)); bars.dataset.n = String(n); bars.setAttribute('aria-label', `${MAP_TEXT.name}: ${MAP_TEXT.bars[n]}`); state.textContent = g.text;
     bars.classList.toggle('glow', g.glow === 'bars'); for (const li of list.children) li.classList.toggle('glow', (li as HTMLElement).dataset.id === g.glow); measure();
   });
 }
