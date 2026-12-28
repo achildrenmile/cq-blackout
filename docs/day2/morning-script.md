@@ -102,15 +102,14 @@ Jakob walks round the corner. The player holds the talk key and lets go. Any wor
 
 ## Scene 3: Zwei Nachrichten
 
+From sitting down at the desk to the choice in scene 4 a player hears **nine lines**: two from Jakob, three from Herr Petek, four from Jakob. The limit is ten. The weather and the broken window are told on the way up instead (scene 6).
+
 **Place.** Radio desk. **Sees.** Jakob with two pens behind his ears, Vera beside him. On the map a green pin is turned round. The mesh device says *„Föhrenkogel: zuletzt gehört 03:04“*.
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
 | `d2-desk-0` | Jakob | Gut, dass du da bist. Der Node am Föhrenkogel ist seit drei in der Früh still. | all |
-| `d2-desk-winter` | Jakob | Und das Wetter dreht. Von Süden kommt Schnee, nass und schwer. Am Abend soll's arg werden. | winter |
-| `d2-desk-summer` | Jakob | Und das Wetter dreht. Es ist nicht einmal fünf, und ich schwitz schon. Am Abend kracht's, sagt mein Knie. | summer |
-| `d2-desk-1` | Jakob | Beim Elektrohändler ist die Auslage eingeschlagen. Das hat die Polizei schon, das ist nicht unser Bier. | all |
-| `d2-desk-2` | Jakob | Zwei Nachrichten warten. Eine hab ich da. Und die andere ruft dich gerade. | all |
+| `d2-desk-1` | Jakob | Zwei Nachrichten warten. Eine hab ich da. Und die andere ruft dich gerade. | all |
 
 The radio on the desk crackles.
 
@@ -212,7 +211,9 @@ Existing recordings used: `leitstelle-0` („Hier Leitstelle. Senden Sie Ihre Me
 
 **Sees.** Yard, street and hill of day one, now in the first grey light. Winter: heavy, wet snow on the branches, low cloud from the south. Summer: haze, no wind, the sky already dull. The sky gets lighter with each part of the story, not with the clock.
 
-**Can do.** Walk, talk with people in the yard, call Jakob, take the shortcut („Weg abkürzen“) once outside the yard.
+**Can do.** Walk, talk with people in the yard, call Jakob, take the shortcut.
+
+**The shortcut is offered, not hidden.** As soon as the player is outdoors with the pack, a window asks once: „Der Weg zum Föhrenkogel. Zu Fuß sind es gut 700 Meter durch die Siedlung und den Wald hinauf.“ First answer: „Weg abkürzen“. Second: „Den ganzen Weg gehen (1 bis 2 Minuten länger)“. Who walks still has the known button on the screen all the way.
 
 *Text only*, in the yard, short and optional:
 
@@ -222,10 +223,13 @@ Existing recordings used: `leitstelle-0` („Hier Leitstelle. Senden Sie Ihre Me
   - anybody else (Wallner, Kern, Berger): „Guten Morgen! Gestern haben Sie uns geholfen. Heut helf ich da mit, ich kann Suppe.“
 - A neighbour, only W: „Ich bin zu Fuß da, quer durch die Stadt. Auf meine Nachricht ist die ganze Nacht nichts gekommen.“ She is why the node matters.
 
-On the way:
+On the way, over PMR while the player walks:
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
+| `d2-way-winter` | Jakob, **Radio** | Du, das Wetter dreht. Von Süden kommt Schnee, nass und schwer. Am Abend soll's arg werden. | winter |
+| `d2-way-summer` | Jakob, **Radio** | Du, das Wetter dreht. Es ist nicht einmal fünf, und ich schwitz schon. Am Abend kracht's, sagt mein Knie. | summer |
+| `d2-way-window` | Jakob, **Radio** | Und beim Elektrohändler ist die Auslage eingeschlagen. Das hat die Polizei schon, das ist nicht unser Bier. | all |
 | `d2-water-bucket` | Herr Petek, **Radio** | Petek. Zweiter Kübel. Ich wollt's nur gesagt haben. | N, half way, only if the water is still open |
 
 If the player calls Jakob without a message:
@@ -262,7 +266,7 @@ At the top a young man kneels at the box, torch in his mouth, phone on a cable. 
 |---|---|---|---|
 | `d2-niko-sorry` | Niko | Das hab ich nicht gewusst. Ehrlich. Kann ich's wieder gutmachen? | stern |
 
-- Winter „Ja. Da, trink einen Tee. Und dann hilfst mir.“ / summer „Ja. Da, trink einen Saft. Und dann hilfst mir.“
+- „Ja. Da, trink einen Schluck. Und dann hilfst mir.“
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
@@ -359,7 +363,7 @@ Behind Jakob's voice the generator stumbles once, and catches itself. Cut to bla
 |---|---|
 | Day one played | Gerti's first line; yesterday's person in the yard; Herr Petek remembers the lift, if it was played |
 | Day one skipped | Gerti's other first line, scene 2 |
-| Winter / summer | one line about the weather, one with the pack, snow on the antenna, the drink, sky and sounds |
+| Winter / summer | one line about the weather, one with the pack, snow on the antenna, sky and sounds |
 | Exam / no exam | one line in scene 4; W goes out on 2 m or by Vera. The diesel message needs the node in both cases |
 | Water first / node first | see "What the choice costs" |
 
