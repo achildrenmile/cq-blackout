@@ -13,7 +13,8 @@ What changed against the plan below. How it works: [architecture.md](architectur
 - All four seasons with their weather are built, not only winter. The licence-free set is PMR, CB and LoRa mesh; with the amateur radio exam 2 m, 70 cm and the radio desk (repeater, DMR, shortwave, QO-100, digital modes, SSTV) are added.
 - Fire service, police and ambulance appear, but the player only passes messages on; the dispatch centre decides. Their point of view was reviewed in a simulation by an AI. No member of these services has checked it.
 - All voices are made on a computer.
-- Not built: walkable dispatch centre, days 2 and 3, English (comes as the first update).
+- Day 2 is built since version 0.6.0: [day2/technical-plan.md](day2/technical-plan.md).
+- Not built: walkable dispatch centre, day 3, English (comes as the first update).
 - Tried briefly on an iPhone and on an older Android phone (Samsung Galaxy S9), speaking a message included. Not tested: Safari on a Mac, Firefox. The test with five people and the one at a radio event are still to come.
 
 ## Goal

@@ -15,12 +15,12 @@ function chance(seed: number): Way3 {
   return { season: pick('winter', 'summer'), roll, strays: yes(), clumsy: yes(), memory: { operator: pick('free', 'ham'), played: { one: yes(), two: yes() }, before: { first: pick('water', 'node'), niko: pick('kind', 'stern'), rumour: pick('quick', 'slow'), light: pick('fish', 'lost', 'horn'), kofler: pick('trusts', 'honest', 'evasive'), nodes: pick('good', 'medium', 'poor', null), leak2: yes(), petekSeen: yes(), ploner: pick('petek', 'cake', null) } } };
 }
 test(`${DAYS} days by chance reach the end, and the clock never goes back`, () => {
-  const news = new Set<string>();
+  const linden = new Set<string>();
   for (let i = 1; i <= DAYS; i++) {
-    const way = chance(i), g = createGame3(way); play3(g); assert.equal(g.ends, 1); assert.deepEqual(g.titles, PARTS3.slice(1)); const { memory } = g.whole.now.result; news.add(memory.dawn.news); assert.deepEqual(memory.before, memory3Of(way.memory).before, 'nobody changes what day two has decided');
+    const way = chance(i), g = createGame3(way); play3(g); assert.equal(g.ends, 1); assert.deepEqual(g.titles, PARTS3.slice(1)); const { memory } = g.whole.now.result; linden.add(memory.forenoon.linden); assert.deepEqual(memory.before, memory3Of(way.memory).before, 'nobody changes what day two has decided');
     const t = g.clocks.map(minutes); for (let k = 1; k < t.length; k++) assert.ok(t[k] >= t[k - 1], `day ${i}: from ${g.clocks[k - 1]} to ${g.clocks[k]}`);
   }
-  assert.deepEqual([...news].sort(), ['eight', 'quiet', 'true']);
+  assert.deepEqual([...linden].sort(), ['guess', 'honest']);
 });
 /** The day with a save at every step. */
 function steps(way: () => Way3) { const all: { save: ReturnType<Game3['save']>; dialog: string; logs: string[]; pos: { x: number; z: number }; inside: boolean }[] = []; const g = createGame3(way()); play3(g, { each: (e) => { all.push({ save: e.save(), dialog: JSON.stringify(e.whole.turning ? null : e.dialog), logs: [...e.logs], pos: { ...e.pos }, inside: e.world.inside }); } }); return all; }
@@ -76,8 +76,8 @@ test('day three knows what was decided on day two, the night charges the batteri
   const g = createGame3(); g.whole.start('dawn', m, overnight({ clock: 22 * 60, used: ['cb'], cells: { pmr: 40 } })); const { handed, memory } = g.whole.now.result; assert.ok(Math.abs(handed.clock - climate.start) < 1); assert.deepEqual(handed.used, ['cb']); assert.equal((g.save().story as { battery: number }).battery, 100); assert.deepEqual(memory.before, m.before);
 });
 test('a direct start, a damaged memory and the address of a test build', () => {
-  const m = memory3Of(); assert.deepEqual(m.played, { one: false, two: false }); assert.deepEqual(m.dawn, { news: 'true', plugs: 0 }); assert.equal(m.forenoon.heat && m.forenoon.lamp && !m.forenoon.lift && !m.forenoon.water, true, 'two sentences');
-  assert.deepEqual(memory3Of({ dawn: { news: 'never', plugs: 7 }, before: { nodes: 'gold' }, evening: 5 } as Loose3), m); assert.deepEqual(memory3Of(JSON.parse(JSON.stringify(m))), m);
-  const f = memory3From(new URLSearchParams('operator=ham&nodes=poor&leak2&forenoon.linden=guess&forenoon.lift=true&afternoon.hasty=2&dawn.news=nonsense'), m); assert.equal(f.operator, 'ham'); assert.equal(f.before.nodes, 'poor'); assert.equal(f.before.leak2, true); assert.equal(f.forenoon.linden, 'guess'); assert.equal(f.forenoon.lift, true); assert.equal(f.afternoon.hasty, 2); assert.equal(f.dawn.news, 'true');
+  const m = memory3Of(); assert.deepEqual(m.played, { one: false, two: false }); assert.deepEqual(m.dawn, { plugs: 0 }); assert.equal(m.forenoon.heat && m.forenoon.lamp && !m.forenoon.lift && !m.forenoon.water, true, 'two sentences');
+  assert.deepEqual(memory3Of({ dawn: { plugs: 7 }, before: { nodes: 'gold' }, evening: 5 } as Loose3), m); assert.deepEqual(memory3Of(JSON.parse(JSON.stringify(m))), m);
+  const f = memory3From(new URLSearchParams('operator=ham&nodes=poor&leak2&forenoon.linden=guess&forenoon.lift=true&afternoon.hasty=2&dawn.plugs=nonsense'), m); assert.equal(f.operator, 'ham'); assert.equal(f.before.nodes, 'poor'); assert.equal(f.before.leak2, true); assert.equal(f.forenoon.linden, 'guess'); assert.equal(f.forenoon.lift, true); assert.equal(f.afternoon.hasty, 2); assert.equal(f.dawn.plugs, 0);
   const part: Part3 = 'evening'; assert.ok(PARTS3.includes(part));
 });

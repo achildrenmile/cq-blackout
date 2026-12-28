@@ -1,8 +1,8 @@
-// node evening.ts <tag> <w>x<h> <pc|mobile> [port]: plays the evening of day two with real input, in a test build (CQ_DAY2=1).
+// node evening.ts <tag> <w>x<h> <pc|mobile> [port]: plays the evening of day two with real input, in a test build (CQ_TEST=1) or the normal one.
 // Env: CQ_LANG=de|en, CQ_SEASON=winter|summer, CQ_OPERATOR=free|ham, CQ_DAY='first=node&kofler=honest&nodes=poor' what is remembered, CQ_PLONER=petek|cake, CQ_TRIES=nine,ploner, CQ_WRONG=1 hands in a wrong list first, CQ_KEYS=1 fills the list with the keyboard,
 // CQ_READ=1 takes the time a person needs, CQ_RELOAD=1 closes the page in every scene, CQ_SIZES=1 looks at every window on all SIZES, CQ_FAST=1 no pictures.
 import { sleep } from './human.ts';
-import { gone, reload, rise, seat, sit, SIZES } from './day2.ts';
+import { gone, notice, reload, rise, seat, sit, SIZES } from './day2.ts';
 const { w, h, mobile, T, read } = seat, E = process.env;
 const think = (seconds: number) => (read ? sleep(seconds * 1000) : null), problems = new Set<string>(), checked = new Set<string>(), tries = (E.CQ_TRIES ?? '').split(',').filter(Boolean);
 type Story = { state: string; call: string | null; waits: string | null; modal: { id: string } | null; sheet: Record<string, string>; tx: { busy: boolean }; mode: string };
@@ -28,6 +28,7 @@ while (Date.now() - T0 < 1200e3 && !over) {
   const s = await g.S().catch(() => null), st = s && await story().catch(() => null); if (!s || !st) { await sleep(300); continue; } fps.push(s.fps);
   const key = `${st.state}-${st.modal?.id ?? st.call ?? 'radio'}`; if (st.state !== state) { if (state) took.push(`${state} ${((Date.now() - since) / 1000).toFixed(0)}`); since = Date.now(); state = st.state; g.log('STATE', state, '|', s.obj, '| fps', s.fps); }
   if (key !== last) { last = key; still = Date.now(); await sleep(250); if (!E.CQ_FAST && !shots.has(key)) { shots.add(key); await g.shot(key); } await sizes(key); } else if (Date.now() - still > 45e3) { await g.shot('stuck'); console.log('FAIL nothing moves in', key, JSON.stringify({ s, st })); g.close(); process.exit(1); }
+  await notice();
   if (E.CQ_RELOAD && !reloaded.has(key)) { reloaded.add(key); await reload(problems, key); const b = await story(); reloads++; if (b.state !== st.state || b.modal?.id !== st.modal?.id || JSON.stringify(b.sheet) !== JSON.stringify(st.sheet)) problems.add(`reload in ${key}: ${b.state} ${b.modal?.id}`); continue; }
   if (s.pause) { await g.hit(T('Weiterspielen', 'Keep playing')); await sleep(400); continue; }
   if (s.dialog && st.modal) {

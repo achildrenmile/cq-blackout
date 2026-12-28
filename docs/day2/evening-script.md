@@ -1,6 +1,6 @@
 # Day two, evening: script
 
-Built, playable as text (`?day=2&part=evening` in a test build). Michael decided that nobody from the emergency services reads it beforehand; what proves wrong is put right later. The open questions stand in `unverified.md`, collected with those of the afternoon. Continues [afternoon-script.md](afternoon-script.md); law and facts: [facts.md](facts.md). New IDs begin with `d2e-`.
+In the game since 0.6.0 (`?day=2&part=evening` begins there in a test build). Michael decided that nobody from the emergency services reads it beforehand; what proves wrong is put right later. The open questions stand in `unverified.md`, collected with those of the afternoon. Continues [afternoon-script.md](afternoon-script.md); law and facts: [facts.md](facts.md). New IDs begin with `d2e-`.
 
 **The one new task:** *Die Liste führen*. Four houses, fourteen people, three columns: „noch oben“, „unterwegs“, „da“. Each message moves people. In the end the numbers must agree, and they do not.
 

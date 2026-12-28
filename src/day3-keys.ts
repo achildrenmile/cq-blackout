@@ -1,4 +1,4 @@
-// Day three, for a test build with ?day=3&test only: switches the power by key, to look at it. The story of the third day is not here.
+// Day three, for a test build with ?day=3&test&power only, because it takes the number keys away from the answers: switches the power by key, to look at it. The story of the third day is not here.
 import { QUARTERS } from './world/day3-quarters.ts';
 import { PLACES } from './world/places.ts';
 import type { Power } from './world/day3-power.ts';

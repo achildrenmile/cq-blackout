@@ -15,7 +15,7 @@
 > **"Can anybody hear me?"**
 >
 > No power. No phone. No internet. The town of Auenbruck has gone dark, and a voice is calling into the night.
-> You have a radio in your hand. It is your first evening.
+> You have a radio in your hand. It is your first evening. Tomorrow morning the power will still be off.
 >
 > *Hold the key. Answer her.*
 
@@ -30,7 +30,7 @@ In the game every call for help becomes a message with five answers. So here is 
 | **Who** | You, new in an invented emergency radio team, with Gerti as your mentor on the air |
 | **What** | A 3D radio adventure: listen, write it down, get it through, check the readback |
 | **Where** | Auenbruck, a town that does not exist, on terrain that does |
-| **How many** | One evening, three emergencies. Twelve are waiting, and every new game draws again |
+| **How many** | A first evening with three emergencies, drawn from twelve with every new game, and a second day from dawn to night |
 | **How urgent** | The first time, a woman's father needs his insulin tonight |
 
 *Readback correct? Then over to you.*
@@ -90,10 +90,13 @@ The first evening is always the same one, because it explains best: insulin, bla
 | Insulin for a father | Blankets, in summer drinking water | A lift with three people in it |
 | Oxygen for a wife | Diesel for a care home | A bus between two fallen trees |
 | A mother who has gone missing | Cool boxes from the pharmacy (not in winter) | A farm where 42 cows want to be milked |
+| An ambulance for a daughter: Herr Berger is about to become a grandad | A family from Poland whom nobody understands | Water in the cellar of the Sonnwendhof (not in winter) |
 
 If one comes back, its numbers or addresses have usually changed. Knowing the answer by heart does not help.
 
 Twice you decide. Two messages are ready and the channel is busy: which one goes first? Later the light goes out and one full battery is left: for the radio desk or for the lamp in the hall? There is no wrong button. Everybody gets help, but the evening ends a little differently.
+
+Then comes the second day, about half an hour from early morning into the night. The node on the hill is silent, a rumour runs faster than you do, a tanker driver steers by what he sees, and the west of town has to be reached before the weather turns. What you decide in the morning still counts in the evening. You choose the day in the menu, in winter or in summer.
 
 Four seasons, each with the weather that belongs to it: snow storms, hail, cloudbursts, fog, a branch on the path. You choose before the start, or let the weather do what it wants.
 
@@ -111,7 +114,7 @@ At the start you choose who you are. The rules shown are the Austrian ones.
 - **Contacts run as they do on the air:** both callsigns, a report, the message, the readback, 73. All callsigns are invented, OE0 and three letters. PMR, CB and mesh have none.
 - **At the desk you really tune.** On 80 metres and over the satellite you turn the dial until the noise becomes a voice.
 - **Spoken is not written.** The dispatch centre reads a spoken message back, and it may have heard wrong. You compare. A mesh text arrives exactly as you typed it.
-- **You can say it yourself.** With “Speak yourself (test)” in the settings you call dispatch and pass on the message with your own voice, in your own words. Dispatch says what it has understood and asks once if something is missing. The game loads about 50 MB for it once. Your voice is turned into text on your own device; nothing is stored or sent.
+- **You can say it yourself.** With “Speak yourself (test)” in the settings you call dispatch and pass on the message with your own voice, in your own words. Dispatch says what it has understood and asks once if something is missing. The game loads about 50 MB for it once. Your voice is turned into text on your own device; nothing is stored or sent. So far it works on the first evening only.
 
 ## Who does what
 
@@ -134,7 +137,7 @@ One promise: **help arrives.** There is tension, but no violence, no zombies and
 You need neither code nor a licence. Really.
 
 - 🎮 **Play and tell us how it was:** [feedback form](https://github.com/achildrenmile/cq-blackout/issues/new?template=rueckmeldung.yml), device and browser included. This helps most.
-- 💡 **Send an idea:** [which emergency is missing, what should happen on day 2?](https://github.com/achildrenmile/cq-blackout/issues/new?template=idee.yml)
+- 💡 **Send an idea:** [which emergency is missing, what should happen on day 3?](https://github.com/achildrenmile/cq-blackout/issues/new?template=idee.yml)
 - 📻 **You know radio?** Tell us what we got wrong.
 - 🛠️ **You build things?** Code, models, sound: start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -180,7 +183,7 @@ A red `test` means nothing was uploaded. A red `deploy` means the upload or the 
 
 The Cloudflare token is a secret of the GitHub environment `production`, which only `main` may use. Pull requests never see it.
 
-**Status: beta.** Day 1 is playable from start to end, in German and English. The days after day 1 are still to be built.
+**Status: beta.** The first evening and the second day are playable from start to end, in German and English. Day 3 is still to be built.
 
 What we do not know yet: how it runs in Safari on a Mac and in Firefox. So far it has mostly been played in Chromium, the phone as an emulation on a PC. On an iPhone and on an older Android phone (Samsung Galaxy S9) the game and speaking a message have been tried briefly. If you try one of them, tell us, good or bad.
 

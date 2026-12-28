@@ -105,6 +105,8 @@ Compared and not used: Piper `thorsten-high` and `kerstin-medium` (CC0, clearly 
 
 `public/music/*.mp3` is composed and rendered by `tools/music/make.py` for this game: no samples, no model, MIT like the code.
 
+The sounds of the second day (generator, truck, storm, stream, crowd and others) are made in the browser by `src/audio/day2-sounds.ts`: no recordings, no samples, MIT like the code.
+
 ## Not used
 
 Mixamo files and the three.js example models: their terms do not clearly allow redistribution as files in a public repository.
