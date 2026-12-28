@@ -48,10 +48,10 @@ export default {
     'J': 'Y',
     'Ton': 'Sound',
   },
-  'src/world/gensets.js': {
+  'src/world/gensets.ts': {
     'EIN': 'ON',
   },
-  'src/world/interior-papers.js': {
+  'src/world/interior-papers.ts': {
     'Wer': 'Who',
     'Was': 'What',
     'Wo': 'Where',

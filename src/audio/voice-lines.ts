@@ -18,7 +18,7 @@ export const PENDING: string[] = [];
 
 /** pending: not recorded yet. stranger: may share a voice with somebody else. say: how it is spelled for the recording. door: heard through wood. */
 export type VoiceLine = { id: string; text: string; voice: string; radio: boolean; door?: boolean; stranger?: boolean; pending?: boolean; say?: string };
-/** What day1-content.ts offers, and what people say in the street (world/talk.js). */
+/** What day1-content.ts offers, and what people say in the street (world/talk.ts). */
 export type Script = {
   DIALOGS: Record<string, Talk>; REQUESTS: Record<string, Case>; FIELDS: Field[];
   OPENING?: { call: string[] }; CLOSING?: Record<string, Spoken>; ASIDES?: Record<string, string>; HAIL?: Record<string, string>; NIGHT?: Record<string, string>;

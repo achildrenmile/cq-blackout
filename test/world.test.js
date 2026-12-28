@@ -2,12 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { parseCity, collideCity, inside } from '../src/world/city-data.js';
-import { parseTerrain } from '../src/world/terrain-data.js';
+import { parseCity, collideCity, inside } from '../src/world/city-data.ts';
+import { parseTerrain } from '../src/world/terrain-data.ts';
 import { createGuide, createRoomGuide, cityEnv } from '../src/core/guide.ts';
 import { pushBox } from '../src/core/push.ts';
-import { approach } from '../src/world/routes.js';
-import { GLADE, PLACES, fireAt } from '../src/world/places.js';
+import { approach } from '../src/world/routes.ts';
+import { GLADE, PLACES, fireAt } from '../src/world/places.ts';
 import { createNetwork } from '../src/radio/network.ts';
 import { MODES } from '../src/radio/propagation.ts';
 const load = (f) => { const b = fs.readFileSync(new URL('../public/data/' + f, import.meta.url)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
@@ -65,7 +65,7 @@ test('the way out of a room goes around a table', () => {
 
 test('nobody makes a fire near the fuel, and the Kogelhof stands on flat, empty ground', () => {
   const [x, z] = fireAt('winter'); for (const [a, b, what] of [[7.8, 5.9, 'canisters'], [9.5, 5, 'generator'], [-4.75, 3.15, 'canister of the small generator'], [-5.5, 3.3, 'small generator'], [-9, 6.5, 'tent']]) assert.ok(Math.hypot(x - a, z - b) > (what === 'tent' ? 8 : 10), `${what} is too near`);
-  const farm = fs.readFileSync(new URL('../src/world/farm.js', import.meta.url), 'utf8').match(/FARM = \{ x: (-?\d+), z: (-?\d+)/).slice(1).map(Number); let low = 1e9, high = -1e9;
+  const farm = fs.readFileSync(new URL('../src/world/farm.ts', import.meta.url), 'utf8').match(/FARM = \{ x: (-?\d+), z: (-?\d+)/).slice(1).map(Number); let low = 1e9, high = -1e9;
   for (let i = -14; i <= 14; i += 2) for (let j = -14; j <= 16; j += 2) { const h = terrain.heightAt(farm[0] + i, farm[1] + j); low = Math.min(low, h); high = Math.max(high, h); assert.equal(city.buildingAt(farm[0] + i, farm[1] + j), null); }
   assert.ok(high - low < 1.2, `the yard of the farm leans by ${high - low} m`);
   for (const [a, b] of [[-8.4, 0], [8.4, 0], [-8.4, -9], [8.4, -9], [-1.6, 15.6], [-9.6, 5.4]]) assert.ok(Math.hypot(farm[0] + a - GLADE[0], farm[1] + b - GLADE[1]) < GLADE[2] - 4, `a tree may stand at ${a}, ${b} of the farm`); // stable, camera, fire engine

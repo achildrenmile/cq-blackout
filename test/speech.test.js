@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { REQUESTS } from '../src/story/day1-content.ts';
-import { NAMES } from '../src/world/street-names.js';
+import { NAMES } from '../src/world/street-names.ts';
 import { tell, versions } from '../src/story/draw.ts';
 import { understanding } from '../src/speech/understand.ts';
 import * as WORDS from '../src/speech/words.ts';

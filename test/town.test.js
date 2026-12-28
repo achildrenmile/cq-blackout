@@ -3,11 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from 'three';
-import { parseCity } from '../src/world/city-data.js';
-import { createMesher, rgb } from '../src/world/city-mesh.js';
-import { layTowers } from '../src/world/landmarks-mesh.js';
-import { packRooms } from '../src/world/rooms-pack.js';
-import { parcels } from '../src/world/jobs.js';
+import { parseCity } from '../src/world/city-data.ts';
+import { createMesher, rgb } from '../src/world/city-mesh.ts';
+import { layTowers } from '../src/world/landmarks-mesh.ts';
+import { packRooms } from '../src/world/rooms-pack.ts';
+import { parcels } from '../src/world/jobs.ts';
 const b = fs.readFileSync(new URL('../public/data/city.bin', import.meta.url)), data = parseCity(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
 const views = (v, out = []) => { if (ArrayBuffer.isView(v)) out.push(v); else if (v && typeof v === 'object') for (const e of Object.values(v)) views(e, out); return out; };
 test('colours are those of three.js', () => {

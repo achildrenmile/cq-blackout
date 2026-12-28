@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createYardGuide } from '../src/world/obstacles.js';
+import { createYardGuide } from '../src/world/obstacles.ts';
 import { pushBox } from '../src/core/push.ts';
 
 test('the arrow in the yard leads around a table to somebody behind it, and leaves the rest to the streets', () => {

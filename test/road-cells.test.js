@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { parseCity } from '../src/world/city-data.js';
-import { createRoadCells } from '../src/world/road-cells.js';
+import { parseCity } from '../src/world/city-data.ts';
+import { createRoadCells } from '../src/world/road-cells.ts';
 const b = fs.readFileSync(new URL('../public/data/city.bin', import.meta.url)), city = parseCity(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
 
 test('road squares and the way to the kerb agree with a plain search', () => {

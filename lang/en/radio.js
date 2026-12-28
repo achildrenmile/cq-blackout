@@ -191,7 +191,7 @@ export default {
   ' Später {0} möglich.': ' Later {0} possible.',
   ' oder ': ' or ',
   'Auenbruck: {0}, {1} Grad.{2}': 'Auenbruck: {0}, {1} degrees.{2}',
-  // src/world/station.js
+  // src/world/station.ts
   'Zurück': 'Back',
   'Funkgerät weglegen': 'Put the radio down',
   'Abbrechen': 'Cancel',

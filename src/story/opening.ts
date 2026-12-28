@@ -4,7 +4,9 @@ import { air } from '../core/weather.ts';
 import * as THREE from 'three';
 import { OPENING } from './day1-content.ts';
 import type { Sound } from '../audio/audio.ts';
-import type { Hum, SceneContext, SceneWorld, Site } from './types.ts';
+import type { Context } from '../core/context.ts';
+import type { Site } from '../world/site.ts';
+import type { Hum, SceneWorld } from './types.ts';
 import type { Point } from '../core/events.ts';
 // The opening, three quarters of a minute: the last evening with light, the moment it goes, and Gerti calling into the dark.
 // One take on the real city. The camera ends where the player stands, so the game goes on without a cut.
@@ -16,7 +18,7 @@ const titleShot = (site: Pick<Site, 'world'>, a: number, r: number, aside: numbe
 /** Every direction the title looks in, for the city: that part is built first. -> [{ x, z, dx, dz }], dx, dz of length 1 */
 export const titleViews = (site: Pick<Site, 'world'>, wide = innerWidth > innerHeight) => [[.14, 58, -19], [.30, 58, -19], [.46, 58, -19], [-.05, 27, -8], [.09, 27, -8]].map(([a, r, aside]) => { const [p, f] = titleShot(site, a, r, wide ? aside : 0), l = Math.hypot(f.x - p.x, f.z - p.z); return { x: p.x, z: p.z, dx: (f.x - p.x) / l, dz: (f.z - p.z) / l }; });
 
-export function createOpening(ctx: SceneContext, { site, city, terrain, sky, audio, music, voice, ui, start, torch }: SceneWorld & { audio: Pick<Sound, 'setNoise' | 'squelch'>; start: Point; torch: THREE.Light }) {
+export function createOpening(ctx: Context, { site, city, terrain, sky, audio, music, voice, ui, start, torch }: SceneWorld & { audio: Pick<Sound, 'setNoise' | 'squelch'>; start: Point; torch: THREE.Light }) {
   type Shot = keyof typeof SHOTS;
   /** Where the camera stands in a street and which way it runs. k: so many lamps ahead. */
   type Street = Point & { dx: number; dz: number; k: number };

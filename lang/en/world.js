@@ -11,24 +11,24 @@ export default {
   'FEUERWEHR': 'FEUERWEHR',
   // src/people/vehicles.ts
   'Der Wagen will vorbei. Geh einen Schritt zur Seite.': 'The vehicle needs to get past. Take a step to the side.',
-  // src/world/devices.js
+  // src/world/devices.ts
   'QWERTZUIOP': 'QWERTYUIOP',
   'YXCVBNM': 'ZXCVBNM',
-  // src/world/doors.js
+  // src/world/doors.ts
   'Tür probieren': 'Try the door',
   'Klopfen': 'Knock',
   'Abgesperrt. Heute arbeitet hier niemand.': 'Locked. Nobody is working here today.',
   'Hinter der Tür: „{0}“': 'Behind the door: “{0}”',
-  // src/world/gensets.js
+  // src/world/gensets.ts
   'NOTSTROM': 'EMERGENCY',
-  // src/world/hand-screen.js
+  // src/world/hand-screen.ts
   'Gerti gibt weiter:': 'Gerti passes on:',
   'Noch keine Nachricht': 'No messages yet',
   'Nachricht …': 'Message…',
   'Leitstelle:': 'Dispatch:',
   'Du gibst': "You're",
   'Gelesen: {0}. Stimmt das?': 'Read: {0}. Is that right?',
-  // src/world/interior-life.js
+  // src/world/interior-life.ts
   'Tür zum Leuchtturm': 'Door to the Leuchtturm',
   'Mitzi': 'Mitzi',
   'Reiter': 'Reiter',
@@ -64,7 +64,7 @@ export default {
   'Gut zu wissen.': 'Good to know.',
   'Kleines Aggregat ansehen': 'Look at the small generator',
   'Ein tragbares Aggregat mit Benzinmotor. Es reicht für das Licht am Zelt und das Teewasser.': "A portable generator with a petrol engine. It's enough for the light in the tent and the water for the tea.",
-  // src/world/interior-papers.js
+  // src/world/interior-papers.ts
   'Ruheraum': 'Quiet room',
   'Wärmeraum': 'Warm room',
   'zu Fuß 10 min': '10 min on foot',
@@ -137,13 +137,13 @@ export default {
   '{0}: HEARTBEAT JN77': '{0}: HEARTBEAT JN77',
   '{0}: HEARTBEAT JN66': '{0}: HEARTBEAT JN66',
   'Vorrat': 'Supplies',
-  // src/world/moment-stage.js
+  // src/world/moment-stage.ts
   'Mann': 'Man',
-  // src/world/scene.js
+  // src/world/scene.ts
   '„Servus! Du bist vom Funk? Geh nur weiter, der Weg ist frei.“': "“Evening! You're from the radio team? Go ahead, the way is clear.”",
   '„Servus! In der Siedlung ist alles ruhig. Ich hab an jede Tür geklopft.“': '“Evening! All quiet in the housing estate. I knocked on every door.”',
   '„Griaß di! Schau hinunter: Das eine helle Haus, das ist der Leuchtturm.“': "“Hello there! Look down: that one bright house, that's the Leuchtturm.”",
-  // src/world/site.js
+  // src/world/site.ts
   'TRINKWASSER': 'DRINKING WATER',
   'Auskunft · Bitte hier anstellen': 'Information · Please queue here',
   'HEISSER TEE · DECKEN': 'HOT TEA · BLANKETS',

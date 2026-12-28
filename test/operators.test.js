@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { HANDHELD, OPERATORS, operatorOf } from '../src/radio/operators.ts';
 import { MODES } from '../src/radio/propagation.ts';
 import { CONTACTS, GROUPS, forecast } from '../src/story/station.ts';
-import { createStation } from '../src/world/station.js';
+import { createStation } from '../src/world/station.ts';
 import { INCIDENTS } from '../src/story/incidents.ts';
 import { LIVE, WEATHER, setClimate } from '../src/core/climate.ts';
 import { createWeather } from '../src/core/weather.ts';

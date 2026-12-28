@@ -12,7 +12,7 @@ export type Stand = Point & { yaw?: number };
 type On = { on: boolean };
 /** Sent again from a save: the world shows it at once, without the scene. */
 type Restored = { restored?: boolean };
-type Choice = { id: string; label: string };
+export type Choice = { id: string; label: string };
 
 export type Season = 'winter' | 'spring' | 'summer' | 'autumn';
 export type WeatherId = 'clear' | 'cloudy' | 'wet' | 'storm' | 'heavy' | 'fog';

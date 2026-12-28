@@ -14,7 +14,7 @@ import { createBus } from '../src/core/bus.ts';
 
 const load = async (lang) => {
   const at = (file) => import(`../src/${file}${lang === 'de' ? '' : `?lang=${lang}`}`);
-  const [day1, content, station, talk, lines, climate, seasons, call, core, draw, logbook, card, words, desk, yard] = await Promise.all(['story/day1.ts', 'story/day1-content.ts', 'story/station.ts', 'world/talk.js', 'audio/voice-lines.ts', 'core/climate.ts', 'story/seasons.ts', 'radio/callsigns.ts', 'core/lang.ts', 'story/draw.ts', 'radio/logbook.ts', 'ui/card-data.js', 'ui/keepsake-texts.js', 'story/desk-text.ts', 'world/yard-talk.js'].map(at));
+  const [day1, content, station, talk, lines, climate, seasons, call, core, draw, logbook, card, words, desk, yard] = await Promise.all(['story/day1.ts', 'story/day1-content.ts', 'story/station.ts', 'world/talk.ts', 'audio/voice-lines.ts', 'core/climate.ts', 'story/seasons.ts', 'radio/callsigns.ts', 'core/lang.ts', 'story/draw.ts', 'radio/logbook.ts', 'ui/card-data.js', 'ui/keepsake-texts.js', 'story/desk-text.ts', 'world/yard-talk.ts'].map(at));
   return { day1, content, station, talk, lines, climate, seasons, call, LANG: core.LANG, draw, logbook, card, words, desk, yard };
 };
 const de = await load('de'), en = await load('en');
@@ -168,7 +168,7 @@ test('the radio log, the card and the radio desk in English', () => {
   for (const [i, r] of b.rows.entries()) { const x = en.logbook.explain(r), y = de.logbook.explain(a.rows[i]); assert.deepEqual([x.got, x.gave, x.call, x.own], [y.got, y.gave, y.call, y.own], r.id ?? r.name); english(en.card.nameOf(r), r.id); english(en.card.wayName(r), r.id); assert.doesNotMatch(en.card.nameOf(r), /OE0/); }
   const summary = { title: en.content.SUMMARY.title, time: '20:30', closing: en.content.SUMMARY.closing, stats: { corrections: 1 }, decisions: [en.content.CHOICES.power.lamp.end] }, season = { label: 'Winter', month: 'January' };
   for (const rows of [b.rows, b.rows.slice(0, 2)]) for (const t of strings(en.card.cardData({ rows, summary, season, from: '17:30', weather: { label: 'Snow', temperature: -3 }, places: [] }, 'Kim'))) english(t, 'the card');
-  for (const f of Object.values(en.desk.DESK)) for (const t of strings(f)) english(t, 'the radio desk'); for (const t of strings(en.yard.YARD)) english(t, 'yard-talk.js');
+  for (const f of Object.values(en.desk.DESK)) for (const t of strings(f)) english(t, 'the radio desk'); for (const t of strings(en.yard.YARD)) english(t, 'yard-talk.ts');
   assert.equal(en.words.far(3400), '3.4 km'); assert.equal(de.words.far(3400), '3,4 km'); assert.equal(en.words.far(230000), 'about 230 km');
 });
 

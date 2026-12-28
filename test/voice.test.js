@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createBus } from '../src/core/bus.ts';
 import * as day1 from '../src/story/day1-content.ts';
-import { DOORS, TALK } from '../src/world/talk.js';
+import { DOORS, TALK } from '../src/world/talk.ts';
 import { CONTACTS } from '../src/story/station.ts';
 import { GENDER, PHRASES, PITCH, voiceLines } from '../src/audio/voice-lines.ts';
 import { createVoice } from '../src/audio/voice.ts';

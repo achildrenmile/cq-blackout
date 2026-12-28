@@ -7,9 +7,9 @@ const read = (f) => fs.readFileSync(new URL(`../src/${f}`, import.meta.url), 'ut
 test('nobody is there twice: model and face are unique in the rooms, in the yard and on the rounds', () => {
   const faces = Object.fromEntries([...read('people/looks.ts').match(/ROOM_FACES = \{(.*?)\}/)[1].matchAll(/(\w+): (\d)/g)].map((m) => [m[1], +m[2]])), seen = new Map();
   const add = (id, model, face) => { const k = `${model}/${face}`; assert.ok(!seen.has(k), `${id} looks like ${seen.get(k)}: ${k}`); seen.set(k, id); };
-  const rooms = [...read('world/interior-life.js').matchAll(/\['(\w+)', 'crowd', '\w+',[^\]]*?\{ model: '(\w+)' \}\]/g)]; assert.ok(rooms.length >= 11);
+  const rooms = [...read('world/interior-life.ts').matchAll(/\['(\w+)', 'crowd', '\w+',[^\]]*?\{ model: '(\w+)' \}\]/g)]; assert.ok(rooms.length >= 11);
   for (const [, id, model] of rooms) { assert.ok(id in faces, `${id} has no face`); add(id, model, faces[id]); }
-  const yard = [...read('world/scene.js').matchAll(/\['(\w+)', 'crowd',.*?\{ model: '(\w+)', look: \{ face: (\d) \} \}\]/g)]; assert.ok(yard.length >= 11); for (const [, id, model, face] of yard) add(id, model, face);
+  const yard = [...read('world/scene.ts').matchAll(/\['(\w+)', 'crowd',.*?\{ model: '(\w+)', look: \{ face: (\d) \} \}\]/g)]; assert.ok(yard.length >= 11); for (const [, id, model, face] of yard) add(id, model, face);
   const rounds = [...read('people/patrol.ts').matchAll(/id: '(v\d)', model: '(\w+)', look: \{[^}]*face: (\d) \}/g)]; assert.equal(rounds.length, 3); for (const [, id, model, face] of rounds) add(id, model, face);
   const variants = Object.fromEntries([...read('people/looks.ts').matchAll(/^ {2}(\w+): (\[\{.*\]),$/gm)].map((m) => [m[1], (m[2].match(/\{/g) ?? []).length])); for (const k of seen.keys()) { const [m, f] = k.split('/'); assert.ok(+f < variants[m], k); }
 });

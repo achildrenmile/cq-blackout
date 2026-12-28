@@ -5,7 +5,7 @@ import { createBus } from '../src/core/bus.ts';
 import { createDay1 } from '../src/story/day1.ts';
 import { REQUESTS } from '../src/story/day1-content.ts';
 import { createSpeech } from '../src/speech/speech.ts';
-import { NAMES } from '../src/world/street-names.js';
+import { NAMES } from '../src/world/street-names.ts';
 
 const soon = () => new Promise((go) => setTimeout(go, 5));
 /** The evening up to the moment in which the message is due, over PMR from the hill. */

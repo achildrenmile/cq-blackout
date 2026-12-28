@@ -2,8 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { parseCity, inside } from '../src/world/city-data.js';
-import { smoothUp, around } from '../src/world/lists.js';
+import { parseCity, inside } from '../src/world/city-data.ts';
+import { smoothUp, around } from '../src/world/lists.ts';
 const b = fs.readFileSync(new URL('../public/data/city.bin', import.meta.url)), city = parseCity(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), { size, x0, z0 } = city;
 function slow(x, z, r) { const m = r + 60, out = []; for (let cz = Math.floor((z - m - z0) / size); cz <= Math.floor((z + m - z0) / size); cz++) for (let cx = Math.floor((x - m - x0) / size); cx <= Math.floor((x + m - x0) / size); cx++) { const c = cx >= 0 && cz >= 0 && city.at(cx, cz); if (c) for (const h of city.read(c).buildings) if (x > h.box[0] - r && x < h.box[2] + r && z > h.box[1] - r && z < h.box[3] + r) out.push(h); } return out; }
 test('houses near a point are the same as in a walk over all chunks', () => {

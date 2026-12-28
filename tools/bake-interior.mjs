@@ -1,9 +1,9 @@
 // Bakes the light of the Leuchtturm rooms: node tools/bake-interior.mjs [samples]  ->  public/data/interior.bin
-// Small path tracer over the vertices of src/world/interior-geo.js: lamps with soft shadows plus two bounces.
+// Small path tracer over the vertices of src/world/interior-geo.ts: lamps with soft shadows plus two bounces.
 // Run it after every change of the geometry. 3 bytes per vertex, sqrt(light / 4).
 import fs from 'node:fs'; import os from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
-import { buildInterior, LAMPS, K } from '../src/world/interior-geo.js';
+import { buildInterior, LAMPS, K } from '../src/world/interior-geo.ts';
 const N = Number((isMainThread ? process.argv[2] : workerData.n) ?? 96), { solid, paper } = buildInterior(), nS = solid.p.length / 3, nP = paper.p.length / 3, total = nS + nP;
 if (isMainThread) {
   const jobs = Math.max(1, os.cpus().length - 1), out = new Float32Array(total * 3), t0 = Date.now();

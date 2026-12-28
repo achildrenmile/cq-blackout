@@ -53,7 +53,7 @@ export function createPatrol(people: People, { world, facing, count, centre, cle
     road = add('road', WALKERS[no++ % WALKERS.length], side, false); road.stop = 0.01;
   }
   return {
-    list, positions: () => list.map((g) => people.position(g.id)).filter(Boolean),
+    list, positions: () => list.map((g) => people.position(g.id)).filter((p) => !!p),
     update(dt: number, me: Point, home: number, seen: boolean) {
       if (!dt || !me) return; for (const g of [...list]) { if (g.yard) people.setHidden(g.id, !seen); if (g.yard ? home < 160 && seen : !hello(g, dt, me)) step(g, dt, me); }
       const last = trail.at(-1); if (!last || Math.hypot(last.x - me.x, last.z - me.z) > 5) { if (last && Math.hypot(last.x - me.x, last.z - me.z) > 30) trail.length = 0; trail.push({ x: me.x, z: me.z }); if (trail.length > 14) trail.shift(); }

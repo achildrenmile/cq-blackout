@@ -4,7 +4,7 @@ import { LIVE, SEASONS, STATES, WEATHER, blackoutTime, climate, setClimate, weat
 import { air, createWeather, wetness } from '../src/core/weather.ts';
 import { SWAPS, dress, report } from '../src/story/seasons.ts';
 import * as day1 from '../src/story/day1-content.ts';
-import { DOORS, TALK } from '../src/world/talk.js';
+import { DOORS, TALK } from '../src/world/talk.ts';
 import { voiceLines } from '../src/audio/voice-lines.ts';
 import { createRng } from '../src/core/rng.ts';
 

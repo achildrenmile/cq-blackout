@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ahead, atRim, contours, frame, leaves, settle } from '../src/ui/sheet.js';
-import { PLACES } from '../src/world/places.js';
+import { PLACES } from '../src/world/places.ts';
 
 test('player, Leuchtturm and hill fit on the big map on a PC and on a phone', () => {
   for (const [w, h, pad] of [[1040, 620, 62], [820, 316, 34], [360, 700, 62]]) {

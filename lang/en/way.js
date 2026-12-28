@@ -84,7 +84,7 @@ export default {
   'Funkstation': 'Radio station',
   '{0} weitere': '{0} more',
   'Zwischenfälle': 'Incidents',
-  // src/world/talk.js
+  // src/world/talk.ts
   'Servus! Ich bin der Jakob. Wer hereinkommt, meldet sich bei mir.': "Hello! I'm Jakob. Everyone who comes in checks in with me.",
   'Du bist vom Funk? Gut. Die Frau Moser steht draußen vor der Tür und wartet auf dich.': "You're from the radio team? Good. Frau Moser is standing outside the door, waiting for you.",
   'Der Node steht drüben am Funktisch. Nimm ihn nur mit.': 'The node is over there on the radio desk. Go ahead and take it.',
@@ -113,7 +113,7 @@ export default {
   '{0} Minuten Fußweg später …': 'After a {0}-minute walk…',
   'Unten in der Siedlung blinkt ein kleines Licht: lang kurz lang kurz. Die Kleine ruft CQ, und sie meint dich.': 'Down in the housing estate a small light is flashing: long short long short. The little girl is calling CQ, and she means you.',
   'Das Spiel konnte nicht geladen werden. Der Browser braucht WebGL 2 und eine Verbindung.': 'The game could not be loaded. The browser needs WebGL 2 and a connection.',
-  // src/world/yard-talk.js
+  // src/world/yard-talk.ts
   'Helfer beim Tee': 'Helper serving tea',
   'Magst was Warmes? Der Kessel steht auf Gas, der geht auch ohne Strom.': "Fancy something warm? The kettle's on a gas ring, that works without electricity too.",
   'Der Jakob sagt, du bringst den Node auf den Berg. Pass auf dich auf!': "Jakob says you're taking the node up the hill. Take care of yourself!",

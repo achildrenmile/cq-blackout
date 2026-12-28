@@ -2,8 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { parseCity } from '../src/world/city-data.js';
-import { hipRoof, crosses, area, clean, square } from '../src/world/roof.js';
+import { parseCity } from '../src/world/city-data.ts';
+import { hipRoof, crosses, area, clean, square } from '../src/world/roof.ts';
 const b = fs.readFileSync(new URL('../public/data/city.bin', import.meta.url)), city = parseCity(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
 test('no roof of the city has a reversed or crossing outline', () => {
   let hips = 0, flat = 0, small = 0; const bad = [];

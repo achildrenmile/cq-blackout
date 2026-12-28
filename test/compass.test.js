@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bearing, compass, compassArrow, wayWords } from '../src/ui/compass.js';
 import { nearestOn } from '../src/ui/sheet.js';
-import { PLACES } from '../src/world/places.js';
+import { PLACES } from '../src/world/places.ts';
 
 const hill = { ...PLACES.kogel, label: 'Föhrenkogel' }, yard = { x: -1355, z: -37 };
 test('the word is the direction to the target, the arrow the one to the next step', () => {

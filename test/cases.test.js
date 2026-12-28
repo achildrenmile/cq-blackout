@@ -13,7 +13,7 @@ import { understanding } from '../src/speech/understand.ts';
 import * as WORDS from '../src/speech/words.ts';
 import { SWAPS, dress } from '../src/story/seasons.ts';
 import { cardData } from '../src/ui/card-data.js';
-import { DOORS, TALK } from '../src/world/talk.js';
+import { DOORS, TALK } from '../src/world/talk.ts';
 const { understand } = understanding(WORDS);
 
 const { CASES, CHOICES, FIELDS, OTHER_FIRST, REQUESTS, VARIANTS } = day1, seasons = Object.keys(SEASONS), HOME = { x: 0, z: 0 }, HILL = { x: -1500, z: -900 };
@@ -151,7 +151,7 @@ test('everything that is said has a line with the right voice, and strangers hav
 
 test('nobody who waits or comes along looks like somebody else in the yard or the rooms', () => {
   const read = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8'), faces = Object.fromEntries([...read('people/looks.ts').match(/ROOM_FACES = \{(.*?)\}/)[1].matchAll(/(\w+): (\d)/g)].map((m) => [m[1], +m[2]])), used = new Set();
-  for (const [, id, model] of read('world/interior-life.js').matchAll(/\['(\w+)', 'crowd', '\w+',[^\]]*?\{ model: '(\w+)' \}\]/g)) used.add(`${model}/${faces[id]}`); for (const f of ['world/scene.js', 'people/patrol.ts']) for (const [, model, face] of read(f).matchAll(/model: '(\w+)', look: \{[^}]*?face: (\d)/g)) used.add(`${model}/${face}`);
+  for (const [, id, model] of read('world/interior-life.ts').matchAll(/\['(\w+)', 'crowd', '\w+',[^\]]*?\{ model: '(\w+)' \}\]/g)) used.add(`${model}/${faces[id]}`); for (const f of ['world/scene.ts', 'people/patrol.ts']) for (const [, model, face] of read(f).matchAll(/model: '(\w+)', look: \{[^}]*?face: (\d)/g)) used.add(`${model}/${face}`);
   for (const [id, r] of Object.entries(REQUESTS)) for (const p of [r.arrives.figure, r.arrives.brings]) if (p) { const k = `${p.model}/${p.look.face}`; assert.ok(!used.has(k), `${id}: ${k}`); used.add(k); }
 });
 

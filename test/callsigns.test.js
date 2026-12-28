@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { ANSWER, CALLS, phonetic } from '../src/radio/callsigns.ts';
 import { CONTACTS } from '../src/story/station.ts';
 import * as day1 from '../src/story/day1-content.ts';
-import { TALK } from '../src/world/talk.js';
+import { TALK } from '../src/world/talk.ts';
 import { voiceLines } from '../src/audio/voice-lines.ts';
 import { morseUnits } from '../src/audio/audio.ts';
 

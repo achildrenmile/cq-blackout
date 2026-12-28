@@ -2,14 +2,15 @@ import * as THREE from 'three';
 import { climate } from '../core/climate.ts';
 import { CASES, CHOICES } from './day1-content.ts';
 import { tell } from './draw.ts';
-import { createFarm, farmAt as inFarm } from '../world/farm.js';
+import { createFarm, farmAt } from '../world/farm.ts';
 import type { Sound } from '../audio/audio.ts';
-import type { Events } from '../core/events.ts';
-import type { Hum, Person, SceneContext, SceneWorld, Scenery, Spot } from './types.ts';
+import type { Events, Vehicle } from '../core/events.ts';
+import type { Context } from '../core/context.ts';
+import type { Action, Load, Pose, Spawn } from '../people/people.ts';
+import type { Hum, SceneWorld, Scenery, Spot } from './types.ts';
 // The closing scene: the ambulance comes, Frau Moser says thank you and drives to her father, the other two get their help,
 // and from above candle after candle appears in the dark windows. The power stays off, day 1 is over.
 // The opening ends with a flight down to the one lit house. This one flies up again from there.
-const farmAt = inFarm as (p: Spot) => Spot; // metres of the farm to metres of the world; farm.js has no types yet
 const ease = (k: number) => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); }, mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const RISE = 13; // seconds of the flight up, the end page comes before it is over
 // Yard, in metres of the site. The road runs from the lower right to the upper left.
@@ -18,16 +19,16 @@ const COME: Spot[] = [[17.9, 52.2], [13.9, 48.9], [5.3, 41.2], [-0.6, 33.6]], ST
 type Neighbour = [x: number, z: number, model: string, face: number];
 const SONN: Record<'cam' | 'look' | 'truck' | 'petek' | 'fire', Spot> & { heading: number; folk: Neighbour[]; neighbours: Neighbour[] } = { cam: [-1454.4, 51.6], look: [-1446.6, 56.4], truck: [-1441.2, 51.7], heading: -1.39, folk: [[-1449.6, 57.6, 'woman1', 0], [-1448.5, 57.0, 'man2', 3], [-1450.6, 57.0, 'man1', 0]], neighbours: [[-1449.6, 57.6, 'woman2', 4], [-1448.5, 57.0, 'man2', 0], [-1450.6, 57.0, 'man1', 0]], petek: [-1446.7, 57.6], fire: [-1445.6, 55.6] };
 
-// The Kogelhof (world/farm.js), in metres of the farm: fire engine, farmer, his wife, fire fighter
+// The Kogelhof (world/farm.ts), in metres of the farm: fire engine, farmer, his wife, fire fighter
 const HOF: Record<'cam' | 'look' | 'truck' | 'to' | 'farmer' | 'wife' | 'fire', Spot> & { crew: [Spot, Spot] } = { cam: [-1.6, 15.6], look: [-.7, 0], truck: [-9.6, 5.4], to: [0, 4.0], farmer: [1.5, 4.0], wife: [-1.3, 2.6], fire: [.35, 4.7], crew: [[7.35, 1.35], [-3.6, 3.4]] };
 
 // Who is seen in which picture of TELL. On phones hardly anybody of them has been in the yard before.
 const FACES: Record<string, string[]> = { car: ['man3', 'woman2'], nurse: ['woman2'], boxes: ['woman1', 'man2', 'man3'], guests: ['man1', 'man2', 'man4', 'woman1', 'woman2'], farm: ['man3', 'woman2'], interpreter: ['woman1', 'man4', 'woman2'], cellar: ['man1', 'man2', 'woman1', 'woman2'], fire: ['man1', 'man2', 'man3', 'woman1'] };
 
-export function createClosing(ctx: SceneContext, { site, city, terrain, sky, scenery, audio, music, voice, ui, compile = () => {} }: SceneWorld & { scenery: Scenery; audio: Pick<Sound, 'squelch' | 'door'>; compile?: () => void }) {
+export function createClosing(ctx: Context, { site, city, terrain, sky, scenery, audio, music, voice, ui, compile = () => {} }: SceneWorld & { scenery: Scenery; audio: Pick<Sound, 'squelch' | 'door'>; compile?: () => void }) {
   type Shot = keyof typeof SHOTS;
   /** to: walks there, then: what he does when he has arrived. */
-  type Act = { action?: string | null; pose?: string | null; to?: Spot; then?: () => void; load?: string };
+  type Act = { action?: Action | null; pose?: Pose | null; to?: Spot; then?: () => void; load?: Load };
   const { scene, camera, bus } = ctx, { people, cars, life, stage } = scenery, W = site.world, ground = (x: number, z: number) => terrain.heightAt(x, z);
   const eye = new THREE.Vector3(), aim = new THREE.Vector3(), quat = new THREE.Quaternion(), m4 = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
   let t = 0, shot: Shot | null = null, shotAt = 0, waiting: { when: number; go: () => void }[] = [], run = 0, done: (() => void) | null = null, active = false, wide = 68, hum: Hum = { generator: 0.3, wind: 0.2, inside: 0 }, script = tell(); const cast = new Set<string>(), farm = createFarm(ctx, terrain); let atFarm = false;
@@ -59,7 +60,7 @@ export function createClosing(ctx: SceneContext, { site, city, terrain, sky, sce
   };
 
   // ---- actors ----
-  function act(id: string, spec: Partial<Person>, [x, z]: Spot, [lx, lz]: Spot, { action, pose, to, then }: Act = {}) { // looks at a point; `to`: walks there
+  function act(id: string, spec: Partial<Spawn>, [x, z]: Spot, [lx, lz]: Spot, { action, pose, to, then }: Act = {}) { // looks at a point; `to`: walks there
     if (!people) return; const name = `end:${id}`; cast.add(name); people.spawn({ id: name, ...spec, x, z, facing: Math.atan2(lx - x, lz - z) }); if (action) people.setAction(name, action); if (pose) people.setPose(name, pose); if (to) people.walkTo(name, to[0], to[1], then);
   }
   const w = ([x, z]: Spot): Spot => { const p = W(x, z); return [p.x, p.z]; };
@@ -68,9 +69,9 @@ export function createClosing(ctx: SceneContext, { site, city, terrain, sky, sce
   function clear() { farm.hide(); for (const id of cast) people?.remove(id); cast.clear(); for (const id of ['end:ambulance', 'end:fire', 'end:car']) cars?.remove(id); }
   // What is not in the town yet is fetched as soon as the ambulance is on its way. One of each vehicle stands far outside until a new game begins:
   // so the shaders are there before the scene, and stay when a vehicle of the scene goes.
-  const STOCK = ['ambulance', 'fire']; bus.on('story:cast', ({ cases }) => { tonight = cases; atFarm = cases.some((id) => script.REQUESTS[id]?.picture === 'farm'); });
+  const STOCK: Vehicle[] = ['ambulance', 'fire']; bus.on('story:cast', ({ cases }) => { tonight = cases; atFarm = cases.some((id) => script.REQUESTS[id]?.picture === 'farm'); });
   const faces = (cases: string[]) => { for (const id of cases) { const r = script.REQUESTS[id]; if (r) people?.prepare([...(FACES[r.picture ?? r.vehicle] ?? []), ...(r.arrives.brings?.model ? [r.arrives.brings.model] : [])]); } }; let tonight: string[] = [];
-  bus.on('help:dispatched', ({ vehicle }) => { if (vehicle !== 'ambulance' || !people || cast.size) return; faces(tonight); const p = W(0, 3); for (const [id, role] of [['medic', 'medic'], ['fire', 'firefighter']]) { act(id, { role }, [p.x, p.z], [p.x, p.z + 1]); people.setHidden(`end:${id}`, true); }
+  bus.on('help:dispatched', ({ vehicle }) => { if (vehicle !== 'ambulance' || !people || cast.size) return; faces(tonight); const p = W(0, 3); for (const [id, role] of [['medic', 'medic'], ['fire', 'firefighter']] as const) { act(id, { role }, [p.x, p.z], [p.x, p.z + 1]); people.setHidden(`end:${id}`, true); }
     STOCK.forEach((kind, i) => cars?.spawn({ id: `stock:${kind}`, kind, ...W(i * 12, 700) })); if (atFarm) farm.prepare(); compile(); });
 
   const cut = (name: Shot) => { shot = name; shotAt = t; city.setRoads(name !== 'farm'); /* paths draw lines on the empty slope behind it */ sky.dim.fog = name === 'rise' ? 0.12 : 0.5; light(name === 'lift' ? 1.45 : name === 'farm' ? 1.35 : 1); };
@@ -84,7 +85,7 @@ export function createClosing(ctx: SceneContext, { site, city, terrain, sky, sce
   const near = () => { stage.at = null; farm.hide(); hum.generator = 0.18; hum.wind = 0.2; drop('c1', 'c2', 'g0', 'g1', 'g2', 'g3', 'g4', 'fire', 'fire2', 'fire3', 'wife', 'petek', 'lift0', 'lift1', 'lift2'); cars?.remove('end:fire'); };
   const gear = () => people?.setHidden('end:fire', false);
   /** The colleagues of the first fire fighter: two more, one on phones. [place, looks at, options] */
-  const CREW: Person['look'][] = [{ beard: 0.9, beardCol: 0x4a2e1c }, { tache: 1, beardCol: 0x231a14 }], crew = (...at: [place: Spot, looks: Spot, options?: Act][]) => at.slice(0, ctx.quality.name === 'low' ? 1 : 2).forEach(([a, b, o], i) => act(`fire${i + 2}`, { role: 'firefighter', look: CREW[i], load: o?.load }, a, b, o));
+  const CREW: Spawn['look'][] = [{ beard: 0.9, beardCol: 0x4a2e1c }, { tache: 1, beardCol: 0x231a14 }], crew = (...at: [place: Spot, looks: Spot, options?: Act][]) => at.slice(0, ctx.quality.name === 'low' ? 1 : 2).forEach(([a, b, o], i) => act(`fire${i + 2}`, { role: 'firefighter', look: CREW[i], load: o?.load }, a, b, o));
   /** What is told about the other cases: `picture` of the case, or its vehicle. A new kind of help needs its picture here. */
   type On = () => boolean;
   const TELL: Record<string, (on: On, line: string) => Promise<void>> & { fire(on: On, line: string, cellar?: boolean): Promise<void> } = {

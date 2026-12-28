@@ -51,7 +51,7 @@ Ambulance, fire engine and passenger car are built in code (`src/people/vehicle-
 
 ## Clothing, helpers and yard
 
-All built in code: vests, caps, glasses, beards and winter jackets (`src/people/looks.ts`), rounds (`src/people/patrol.ts`), tent, benches, leads and signs (`src/world/site.js`, `src/world/gensets.js`), the radio in the hand (`src/world/hand.js`). "HELFER", "FUNK" and "ERSTE HILFE" name no organisation, and nobody wears an emblem. The farm, its tractor and the painted cows (`src/world/farm.js`) are built in code too. The beard texture is derived at run time from the `man3` avatar.
+All built in code: vests, caps, glasses, beards and winter jackets (`src/people/looks.ts`), rounds (`src/people/patrol.ts`), tent, benches, leads and signs (`src/world/site.ts`, `src/world/gensets.ts`), the radio in the hand (`src/world/hand.ts`). "HELFER", "FUNK" and "ERSTE HILFE" name no organisation, and nobody wears an emblem. The farm, its tractor and the painted cows (`src/world/farm.ts`) are built in code too. The beard texture is derived at run time from the `man3` avatar.
 
 - Klagenfurt has "Leuchttürme" at fire stations for emergency calls in a blackout: https://www.klagenfurt.at/fileadmin/user_upload/Stadt_Klagenfurt/01-StadtSERVICE/Sicherheit/Zivil-___Katastrophenschutz/2026-Infoblatt_Blackout_Barrierefrei.pdf. "Leuchtturm Mitte" and its building are invented.
 - Callsigns: the digit after OE stands for the state, 1 to 9 (Amateurfunkverordnung, https://gesetzefinden.at/bundesrecht/verordnungen/afv); OE0 has only been used for special events (https://www.qsl.net/oe4whg). The X after the digit for relays, beacons and club stations: BGBl. II 390/2008, https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2008_II_390/BGBLA_2008_II_390.pdf. None of the callsigns in the game was found in a web search on 2026-12-25.
@@ -138,7 +138,7 @@ Barlow Condensed 600 and 700 by Jeremy Tribby, latin subset, SIL Open Font Licen
 
 ## What grows and parks in the game: sources
 
-Only facts were taken from these pages, no pictures and no files. Checked on 2026-12-25. Trees, grass, leaves and parked cars are built in code (`src/world/trees.js`, `grass.js`, `cars.js`), MIT like the rest.
+Only facts were taken from these pages, no pictures and no files. Checked on 2026-12-25. Trees, grass, leaves and parked cars are built in code (`src/world/trees.ts`, `grass.ts`, `cars.ts`), MIT like the rest.
 
 | Subject | What the source says | Source |
 |---|---|---|
@@ -157,9 +157,9 @@ The game calls the town Auenbruck, the hill Föhrenkogel, and has invented stree
 
 No file was taken over and no photograph copied. The buildings are generated in code; the sources below gave positions, sizes and looks. Read on 2026-12-25.
 
-**OpenStreetMap** (© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright, through the Overpass API): footprints and roads as before, plus corners and house numbers (the street names are invented) in `src/world/street-names.js`, and the places of the landmarks: St. Egid (way 43473643, tower part way 914158116), cathedral (way 30266001), Landhaus (way 43596350), church on the Kreuzbergl (way 320598062), Lindwurm fountain (node 5911751906).
+**OpenStreetMap** (© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright, through the Overpass API): footprints and roads as before, plus corners and house numbers (the street names are invented) in `src/world/street-names.ts`, and the places of the landmarks: St. Egid (way 43473643, tower part way 914158116), cathedral (way 30266001), Landhaus (way 43596350), church on the Kreuzbergl (way 320598062), Lindwurm fountain (node 5911751906).
 
-| Landmark (`src/world/landmarks.js`) | Height in the game | Where the height comes from |
+| Landmark (`src/world/landmarks.ts`) | Height in the game | Where the height comes from |
 |---|---|---|
 | St. Egid, tower | 91.7 m | kaernten.at, "Stadtpfarrturm Klagenfurt": 91.7 m; OSM: 92 m |
 | Cathedral, tower | 69.2 m | de.wikipedia.org/wiki/Klagenfurter_Dom: "almost 70 m" |
@@ -169,11 +169,11 @@ No file was taken over and no photograph copied. The buildings are generated in 
 
 Looks (only looked at, on Wikimedia Commons): categories "Stadthauptpfarrkirche hl. Egid, Klagenfurt", "Klagenfurt Cathedral", "Landhaus Klagenfurt"; files "Klagenfurt Landhaus Grundriss.png" (place of the two towers), "Kreuzberglkirche, Klagenfurt 1.jpg", "Klagenfurt - Lindwurm-2.jpg", and photographs of Alter Platz and of street signs in Klagenfurt (dark blue enamel, white letters, white line). Also de.wikipedia.org/wiki/Landhaus_Klagenfurt and /Kreuzberglkirche.
 
-House types (`src/world/stock.js`) are a rule, not a survey: footprint, height and distance to Neuer Platz decide between old town front, plain block and villa. The colour of a single house is not the real one, except for the landmarks. The Leuchtturm is invented and carries no number.
+House types (`src/world/stock.ts`) are a rule, not a survey: footprint, height and distance to Neuer Platz decide between old town front, plain block and villa. The colour of a single house is not the real one, except for the landmarks. The Leuchtturm is invented and carries no number.
 
 ## Radio devices
 
-Built in code (`src/world/devices.js`, `src/world/hand-mesh.js`, props in `src/world/interior-geo.js` and `src/people/people.ts`). They are no copies of a product and carry no names or logos. Only sizes and the usual layout come from real devices; no picture or model was taken over.
+Built in code (`src/world/devices.ts`, `src/world/hand-mesh.ts`, props in `src/world/interior-geo.ts` and `src/people/people.ts`). They are no copies of a product and carry no names or logos. Only sizes and the usual layout come from real devices; no picture or model was taken over.
 
 | Device | Size in the game (mm) | Orientation for the size |
 |---|---|---|

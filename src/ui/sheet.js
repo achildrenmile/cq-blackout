@@ -1,7 +1,7 @@
 // The printed town map: one drawing for the small map in the corner and for the big one. Nobody has a network, so it is paper.
 // Data is optional: { places: [{id,name,x,z}], heightAt(x,z), town: { near(x,z,r) -> footprints, roadsIn([x0,z0,x1,z1]), coverAt(x,z) } }.
 export const INK = { ink: '#2a251d', halo: '#ece3cd', way: '#c23c12', goal: '#f0a232', house: '#9d8f79', wall: '#6d6150', street: '#fbf6e9', kerb: '#a2947a', path: '#8f7b5b', contour: '#a87c49', link: '#0b5f73' };
-const PAPER = [217, 207, 183], COVER = { 1: [212, 207, 176], 2: [222, 212, 180], 3: [173, 188, 146], 4: [150, 182, 194], 5: [214, 205, 188], 6: [190, 203, 160] }; // classes: src/world/grass.js
+const PAPER = [217, 207, 183], COVER = { 1: [212, 207, 176], 2: [222, 212, 180], 3: [173, 188, 146], 4: [150, 182, 194], 5: [214, 205, 188], 6: [190, 203, 160] }; // classes: src/world/grass.ts
 const STEP = 10; // metres between two contour lines
 
 /** What part of the world fits into w x h: { x, z, k } with k in pixels per metre. At least `span` metres are shown. */
