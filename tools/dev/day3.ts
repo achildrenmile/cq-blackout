@@ -32,11 +32,12 @@ await g.open(); await g.must(T('Neues Spiel', 'New game')); await g.must(T('Spie
 if (E.CQ_ONWARD) { await g.ev(`void setTimeout(()=>__cq.bus.emit('evening:end',{onward:true}),50)`); await sleep(1500); await g.ready(); const s = await g.ev<{ third: string; season: string; day: number }>(`({third:__cq.today.part,season:__cq.climate.season,day:JSON.parse(localStorage.getItem('cq-test-settings')).day})`); if (s.third !== 'dawn' || s.day !== 3 || s.season !== (E.CQ_SEASON ?? 'winter')) problems.add(`day three did not follow: ${JSON.stringify(s)}`); await sleep(2500); if (await g.ev(`!!document.querySelector('.title')?.offsetParent`)) problems.add('the menu is in the way after day two'); }
 let state = '', part = '', key = '', move = '', since = Date.now(), still = Date.now(), begun = Date.now(), calls = 0, grips = 0, nearest = 1e9, answered = false, left = false; const T0 = Date.now(), once = new Set<string>();
 const done = (p: string) => { times.push(`${p} ${((Date.now() - begun) / 1000).toFixed(0)} s`); begun = Date.now(); }, first = (what: string) => !once.has(what) && !!once.add(what);
+const door = (to: { x: number; z: number }) => g.ev<boolean>(`Math.hypot(${to.x}-__cq.site.door.x,${to.z}-__cq.site.door.z)<0.3`);
 /** Goes there; coming nearer counts as getting on. Whoever is in a hurry takes the shortcut when there is one. */
 async function go(to: { x: number; z: number }, stop: number, dialogEnds = false) {
   if (hurried && await g.ev<boolean>(`!!document.querySelector('.skip')?.offsetParent`) && first(`skip ${key}`)) { g.log('SHORTCUT', key); if (mobile) await g.hit('.skip'); else await g.press('KeyG'); await sleep(2600); return 'skipped'; }
   // The pin on the door of the Leuchtturm: a person walks in, he does not stop on the threshold.
-  if (await g.ev<boolean>(`__cq.site.inside<0.02&&Math.hypot(${to.x}-__cq.site.door.x,${to.z}-__cq.site.door.z)<0.3`)) { const s = await g.S(); if (Math.hypot(to.x - s.x, to.z - s.z) < 2) { const i = await g.ev<{ x: number; z: number }>('(()=>{const p=__cq.site.world(0,-2.6);return{x:p.x,z:p.z}})()'); await g.walk(i.x, i.z, { stop: 0.8, max: 8, run: false }); return 'inside'; } stop = 0.9; }
+  if (await door(to)) { const s = await g.S(); if (Math.hypot(to.x - s.x, to.z - s.z) < 2) { const i = await g.ev<{ x: number; z: number }>('(()=>{const p=__cq.site.world(0,-2.6);return{x:p.x,z:p.z}})()'); await g.walk(i.x, i.z, { stop: 0.8, max: 8, run: false }); return 'inside'; } stop = 0.9; }
   const p = await g.walk(to.x, to.z, { stop, max: 200, arrow: true, ...(dialogEnds ? { until: (q) => q.dialog } : {}) }); if (p.d < nearest - 3) { nearest = p.d; still = Date.now(); } if (p.res === 'there') await sleep(120); return p.res;
 }
 /** Looks at what the pin shows, if it is not far: a step in its direction. */
@@ -92,7 +93,7 @@ while (true) {
     if (await go(to, Math.max(0.7, 1.8 - grips * 0.4)) !== 'there' && !grips) continue;
     grips++; const over = `__cq.today.story.job?.text!==${JSON.stringify(n.job.text)}||__cq.today.story.state!==${JSON.stringify(n.state)}`; if (mobile) await g.hit('.action', over); else await g.press('KeyE', over); await sleep(300); continue;
   }
-  if (to && far > 1.5) await go(to, 1.5, true); else await sleep(300);
+  if (to && (far > 1.5 || await door(to))) await go(to, 1.5, true); else await sleep(300);
 }
 errors(key); const sorted = fps.filter((f) => f > 0).sort((a, b) => a - b); g.log('TIME', times.join(', ')); g.log('FPS', sorted[0], 'median', sorted[sorted.length >> 1]); g.log('SEEN', shots.size, [...shots].join(' '));
 console.log(problems.size ? `PROBLEMS ${problems.size}\n${[...problems].join('\n')}` : 'OK'); g.close(); process.exit(problems.size ? 2 : 0);
