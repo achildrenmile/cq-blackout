@@ -152,6 +152,7 @@ export function createSection<P extends Part3, St extends StateOf<P> & StoryStat
   listen('dialog:choice', (e) => choose(e.id), true);
   listen('radio:mode', (e) => { if (exchange.tune(e.mode) !== null) radio([HANDHELD[e.mode].about, story.key?.()?.hint].filter(Boolean).join(' ')); });
   listen('radio:send', (e) => exchange.send(e.messageId)); listen('radio:readback', (e) => exchange.answerReadback(!!e.ok)); listen('radio:call', press);
+  listen('speech:on', (e) => exchange.speaking(!!e.on)); listen('speech:heard', (e) => exchange.spoken(e.heard, e.short)); listen('speech:state', (e) => { if (e.state !== 'loading' && s.tx.phase === 'idle' && !s.tx.busy) radio(words()); });
   listen('player:interact', (e) => { const j = story.job?.(); if (e.id === WORK_ID && j && !s.modal && near(j.at, REACH)) held = true; }); listen('input:release', () => { held = false; });
   { const fn = (e: Events['aside']) => passing(e); bus.on('aside', fn); offs.push(() => bus.off('aside', fn)); }
 

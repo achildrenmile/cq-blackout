@@ -30,7 +30,7 @@ const load = async (lang: string) => {
 type Modules = Awaited<ReturnType<typeof load>>;
 const de = await load('de'), en = await load('en');
 const GERMAN = /[„äüÄÜ]|ß(?!e\b)|ö(?!hrenkogel)|\b(?:der|das|und|oder|nicht|ist|sind|ein|eine|wir|ich|mit|auf|dem|bei|noch|nach|wird|Leitstelle|Funk\w*|Strom|Meldung|Decken|Uhr|kommen)\b/;
-const english = (text: unknown, where: string) => assert.doesNotMatch(String(text).replace('Südhang', '').replaceAll('Brandstätter', '') /* names */, GERMAN, `German in ${where}: ${text}`);
+const english = (text: unknown, where: string) => assert.doesNotMatch(String(text).replace('Südhang', '').replaceAll('Brandstätter', '').replace('Strom as in electricity', '') /* names, and Frau Stromberger explains hers */, GERMAN, `German in ${where}: ${text}`);
 
 test('every German text has an English one, and no English one is left over', () => {
   assert.equal(report('en'), '');
