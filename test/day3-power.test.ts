@@ -17,7 +17,7 @@ test('too much: on, brown and shaking, then dark, and it can be tried again', ()
 });
 test('too much in a quarter that has power starts from there', () => { const g = createGrid(); g.set('west', 'on', 0); g.set('west', 'tooMuch', 4); assert.equal(g.look('west').front, 1); run(g, 4.1); assert.equal(g.lit('west'), 0); });
 test('a save holds what is on, and a restore shows it at once', () => {
-  const g = createGrid(); g.set('spital', 'on', 0); g.set('linden', 'on', 8); g.set('west', 'tooMuch', 4); run(g, 1); g.house = 'mains'; const s = g.snapshot(); assert.deepEqual(JSON.parse(JSON.stringify(s)), { quarters: { spital: 'on', linden: 'on', sonnwend: 'off', west: 'off', mitte: 'off' }, saving: { spital: 0, linden: 0, sonnwend: 0, west: 0, mitte: 0 }, streets: { schulstrasse: true, zirbengasse: true, stollenweg: true }, candles: false, house: 'mains' });
+  const g = createGrid(); g.set('spital', 'on', 0); g.set('linden', 'on', 8); g.set('west', 'tooMuch', 4); run(g, 1); g.house = 'mains'; const s = g.snapshot(); assert.deepEqual(JSON.parse(JSON.stringify(s)), { quarters: { spital: 'on', linden: 'on', sonnwend: 'off', west: 'off', mitte: 'off' }, saving: { spital: 0, linden: 0, sonnwend: 0, west: 0, mitte: 0 }, streets: { schulstrasse: true, zirbengasse: true, stollenweg: true }, candles: false, house: 'mains', engine: true });
   const h = createGrid(); h.set('mitte', 'on', 0); h.restore(s); assert.equal(h.lit('linden'), 1); assert.equal(h.lit('west'), 0); assert.equal(h.lit('mitte'), 0); assert.equal(h.house, 'mains'); assert.ok(h.steady('linden')); assert.deepEqual(h.snapshot(), s);
   for (const bad of [null, undefined, {}, JSON.parse('{"quarters":{"linden":"x"},"house":"y"}')]) { h.restore(bad); assert.equal(h.lit('linden'), 0); assert.equal(h.house, 'generator'); }
 });
@@ -36,6 +36,10 @@ test('streets of the west come one after the other, and the station failing make
   const g = createGrid(); g.street('schulstrasse', false); g.street('zirbengasse', false); g.set('west', 'on', 0); assert.equal(g.look('west').front, 1); assert.equal(g.look('schulstrasse').front, 0); assert.equal(g.look('schulstrasse lamps').front, 0); g.street('schulstrasse', true, 2); run(g, 2.1); assert.equal(g.look('schulstrasse').front, 1); assert.equal(g.look('zirbengasse').front, 0);
   const h = createGrid(); h.restore(JSON.parse(JSON.stringify(g.snapshot()))); assert.equal(h.look('zirbengasse').front, 0); assert.equal(h.look('schulstrasse').front, 1);
   g.sag('all', .35, 1); g.saving('west', 1, 4); run(g, 60); assert.ok(g.look('schulstrasse').level < .8 && g.look('schulstrasse').level > .7); assert.equal(g.look('spital').front, 0); g.sag('all', 0, 2); run(g, 2.1); assert.equal(g.look('west').level, 1);
+});
+test('switch and generator are two things, in either order', () => {
+  const g = createGrid(); g.house = 'none'; assert.equal(g.feed, 'none'); assert.ok(g.engine, 'it still hums outside'); g.engine = false; assert.equal(g.feed, 'none'); g.house = 'mains'; assert.equal(g.feed, 'mains');
+  const h = createGrid(); h.engine = false; assert.equal(h.feed, 'none', 'dark one grip earlier'); assert.equal(h.house, 'generator'); const s = h.snapshot(); h.restore(null); assert.equal(h.feed, 'generator'); h.restore(s); assert.equal(h.feed, 'none'); h.restore({ house: 'mains' }); assert.equal(h.engine, false);
 });
 test('the shaders of the town and the rooms still have the lines that are exchanged', () => {
   const src = (f: string) => readFileSync(new URL('../src/world/' + f, import.meta.url), 'utf8'), city = src('city.ts'), marks = src('landmarks.ts');

@@ -16,7 +16,8 @@
 | No lamp switched on in the Zirbengasse | `power.candles(true)`; `power.candles(false, 5)` when they do |
 | The power station fails: a shade darker, steadily | `power.sag('all', 0.35)`, and `power.sag('all', 0, 3)` when it is over |
 | People switch off themselves, one lamp stays | `power.saving('west', 1, 20)`, back with `power.saving('west', 0, 15)`. Other quarters stay as they are |
-| Leuchtturm: generator, zero, mains | `power.house = 'generator'`, `'none'`, `'mains'` (ceiling lamps, no engine) |
+| Switch of the Leuchtturm: generator, zero, mains | `power.house = 'generator'`, `'none'`, `'mains'` (ceiling lamps). The generator goes on running |
+| Generator stopped or started | `power.engine = false` or `true`: hum and exhaust. Stopped before the switch is on zero, the house is dark as well. A save without `engine` lets it run only if the house hangs on it |
 | Upper Stollenweg | always dark |
 
 `power.lit(quarter)` is the share of light, `power.steady(quarter)` says when it is done, `power.snapshot()` and `power.restore()` are for saves; brown, relief, `ridge` and `dawn` are not in them.

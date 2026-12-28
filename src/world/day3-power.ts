@@ -32,9 +32,10 @@ export type Power = {
   /** What a quarter is at. tooMuch only until it has cut out, then off. */ now(quarter: Quarter): Supply;
   /** Nothing changes there any more. */ steady(quarter: Quarter): boolean;
   /** Share of the light that burns there, 0..1. */ lit(quarter: Quarter): number;
-  /** What the Leuchtturm hangs on: its generator, nothing, or the mains, then with the ceiling lights. */ house: House;
-  /** For the lamps of the yard: 0 while nothing feeds the house. */ readonly feed: number; /** Whether the generator may be heard, 0 or 1. */ readonly engine: number;
-  /** For saves. */ snapshot(): PowerSave; /** At once, without coming on again. With nothing: everything dark, the house on its generator. */ restore(save?: Partial<PowerSave> | null): void;
+  /** Where the switch of the Leuchtturm stands: on its generator, on zero, or on the mains, then with the ceiling lights. It does not touch the generator. */ house: House;
+  /** Whether the generator runs, to be heard and seen by its exhaust, whatever hangs on it. Stopped while the switch is on it: the house is dark as well. */ engine: boolean;
+  /** For the lamps of the yard: 0 while nothing feeds the house. */ readonly feed: number;
+  /** For saves. */ snapshot(): PowerSave; /** At once, without coming on again. With nothing: everything dark, the house on its generator. Without `engine` it runs only if the house hangs on it. */ restore(save?: Partial<PowerSave> | null): void;
   /** Light over the town, 0..1, for the sky: fewer stars and a warm haze. */ readonly glow: number; readonly warm: THREE.Color;
   /** Lamps and houses of the town, pools of light here. */ readonly count: { lamps: number; houses: number; pools: number } | null;
   /** From loadCity(), before anything is compiled. */ town(data: CityData, wall: THREE.Material, road: THREE.Material, towers: THREE.Material): void;
@@ -72,7 +73,7 @@ export function createPower(ctx: Context): Power {
   return {
     set(where, want, seconds, from) { if (want !== 'off') uniforms.wave.value.set(from?.x ?? 0, from?.z ?? 0, WAVE, from ? 1 : 0); grid.set(where, want, seconds); }, sag: grid.sag, saving: grid.saving, street: grid.street, candles: grid.candles, relief(at, k = 1, radius = 14) { uniforms.relief.value.set(at?.x ?? 0, at?.z ?? 0, radius, at ? k : 0); }, get ridge() { return ridge; }, set ridge(k) { ridge = Math.min(1, Math.max(0, k)); shine?.set(ridge); }, get dawn() { return dawn; }, set dawn(k) { dawn = Math.min(1, Math.max(0, k)); line?.set(dawn); },
     now: grid.now, steady: grid.steady, lit: grid.lit, get house() { return grid.house; }, set house(h) { grid.house = h; },
-    get feed() { return grid.house === 'none' ? 0 : 1; }, get engine() { return grid.house === 'generator' ? 1 : 0; }, snapshot: grid.snapshot, restore(save) { grid.restore(save); write(); }, get count() { return lights?.count ?? null; }, warm: WARM,
+    get feed() { return grid.feed === 'none' ? 0 : 1; }, get engine() { return grid.engine; }, set engine(on) { grid.engine = on; }, snapshot: grid.snapshot, restore(save) { grid.restore(save); write(); }, get count() { return lights?.count ?? null; }, warm: WARM,
     get glow() { return (Object.keys(NEAR) as Quarter[]).reduce((s, q) => s + NEAR[q] * grid.lit(q), 0); },
     town(data, wall, road, towers) {
       const m: AreaMap = paintAreas(data), map = new THREE.DataTexture(m.data, m.w, m.h, THREE.RedFormat, THREE.UnsignedByteType); map.unpackAlignment = 1; map.needsUpdate = true; uniforms.areaMap.value = map; uniforms.areaBox.value.set(m.x0, m.z0, m.w * m.cell, m.h * m.cell); write();
@@ -88,7 +89,7 @@ export function createPower(ctx: Context): Power {
     },
     update(dt, t, p) {
       grid.update(dt); write(); uniforms.powerClock.value = t % 2400; const day = ctx.day?.day ?? 0; uniforms.dayGlow.value = 1 + 1.6 * day;
-      if (grid.house !== shown || (grid.house !== 'generator' && (look -= dt) < 0)) { shown = grid.house; look = 1; dress(shown); } if (site && grid.house === 'mains') site.power.run(0); // the engine stands still, the lamps burn
+      const { feed, engine } = grid, own = feed === 'generator'; if (feed !== shown || (!own && (look -= dt) < 0)) { if (own) site?.power.run(1); shown = feed; look = 1; dress(shown); } if (!own) site?.power.run(+engine); // the yard thinks that the engine stops with the lamps
       const out = site?.view.outdoors ?? true; lights?.update(p, day, out); signals?.update(p, t, out);
     },
   };

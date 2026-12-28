@@ -9,7 +9,7 @@ export type House = 'generator' | 'none' | 'mains';
 export type Where = Quarter | 'all';
 /** The numbers for the shaders. front: share of the houses whose turn has come; level: voltage 0..1, lamps get brown below 1; shake: how much they flicker; band: how long a house takes to come on, as a share of all; saving: share of the houses that are down to one lamp. */
 export type Look = { front: number; level: number; shake: number; band: number; saving: number };
-export type PowerSave = { quarters: Record<Quarter, 'on' | 'off'>; saving: Record<Quarter, number>; streets: Record<Street, boolean>; candles: boolean; house: House };
+export type PowerSave = { quarters: Record<Quarter, 'on' | 'off'>; saving: Record<Quarter, number>; streets: Record<Street, boolean>; candles: boolean; house: House; engine: boolean };
 type State = { want: Supply; t: number; span: number; from: number; look: Look; sag: Glide; saving: Glide };
 /** A number on its way to another one. */
 type Glide = { now: number; from: number; to: number; t: number; span: number };
@@ -28,7 +28,7 @@ const share = (v: unknown) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : 0
 
 export function createGrid() {
   const state = Object.fromEntries(QUARTERS.map((q) => [q, { want: 'off', t: 1, span: 0, from: 0, look: fixed(false), sag: still(0), saving: still(0) }])) as unknown as Record<Quarter, State>;
-  const lamps = still(1), open = Object.fromEntries(STREETS.map((s) => [s, still(1)])) as Record<Street, Glide>; let house: House = 'generator'; // lamps: share of the houses of the Zirbengasse that have one switched on
+  const lamps = still(1), open = Object.fromEntries(STREETS.map((s) => [s, still(1)])) as Record<Street, Glide>; let house: House = 'generator', engine = true; // lamps: share of the houses of the Zirbengasse that have one switched on
   const each = (w: Where) => (w === 'all' ? QUARTERS : [w]);
   /** The numbers t seconds after set(). */
   function lookAt({ want, t, span, from, sag, saving }: State): Look {
@@ -58,7 +58,9 @@ export function createGrid() {
     steady: (quarter: Quarter) => { const s = state[quarter]; return [s, s.sag, s.saving].every((g) => g.t >= g.span); },
     /** Share of the light that burns there, 0..1. */
     lit: (quarter: Quarter) => { const l = state[quarter].look; return l.front * l.level * (1 - 0.4 * l.shake) * (1 - 0.35 * l.saving); },
-    get house() { return house; }, set house(h) { house = h; },
+    get house() { return house; }, set house(h) { house = h; }, get engine() { return engine; }, set engine(on) { engine = on; },
+    /** What really feeds the house: a switch on the generator is no use when that stands still. */
+    get feed(): House { return house === 'generator' && !engine ? 'none' : house; },
     /** For the shaders. */
     look(area: Area): Look { const street = STREETS.find((s) => area === s || area === `${s} lamps`); if (street) { const l = state.west.look, k = Math.min(open[street].now, area === 'zirbengasse' ? lamps.now : 1); return k >= 1 ? l : { ...l, front: Math.min(l.front, k), band: Math.max(l.band, 0.1) }; }
       return area === 'upper' ? fixed(false) : area === 'house' ? fixed(house === 'mains') : state[area as Quarter].look; },
@@ -66,12 +68,12 @@ export function createGrid() {
     looks() { return AREAS.map((a) => this.look(a)); },
     update(dt: number) { glide(lamps, dt); for (const s of STREETS) glide(open[s], dt); for (const q of QUARTERS) { const s = state[q]; glide(s.sag, dt); glide(s.saving, dt); if (s.t < s.span) s.t += dt; show(s); } },
     /** A quarter that is just falling dark is saved as dark, one that is saving as far as it was asked to; brown lamps are a moment and not saved. */
-    snapshot(): PowerSave { return { quarters: Object.fromEntries(QUARTERS.map((q) => [q, state[q].want === 'on' ? 'on' : 'off'])) as PowerSave['quarters'], saving: Object.fromEntries(QUARTERS.map((q) => [q, state[q].saving.to])) as PowerSave['saving'], streets: Object.fromEntries(STREETS.map((s) => [s, open[s].to === 1])) as PowerSave['streets'], candles: lamps.to === 0, house }; },
+    snapshot(): PowerSave { return { quarters: Object.fromEntries(QUARTERS.map((q) => [q, state[q].want === 'on' ? 'on' : 'off'])) as PowerSave['quarters'], saving: Object.fromEntries(QUARTERS.map((q) => [q, state[q].saving.to])) as PowerSave['saving'], streets: Object.fromEntries(STREETS.map((s) => [s, open[s].to === 1])) as PowerSave['streets'], candles: lamps.to === 0, house, engine }; },
     /** At once, without coming on again. A save may be old or changed by somebody: what is not known is dark. */
     restore(save: Partial<PowerSave> | null | undefined) {
       for (const q of QUARTERS) { const s = state[q]; Object.assign(s, { want: save?.quarters?.[q] === 'on' ? 'on' : 'off', t: 1, span: 0, from: 0, sag: still(0), saving: still(share(save?.saving?.[q])) }); show(s); }
       for (const s of STREETS) Object.assign(open[s], still(save?.streets?.[s] === false ? 0 : 1));
-      Object.assign(lamps, still(save?.candles === true ? 0 : 1)); house = save?.house === 'mains' || save?.house === 'none' ? save.house : 'generator';
+      Object.assign(lamps, still(save?.candles === true ? 0 : 1)); house = save?.house === 'mains' || save?.house === 'none' ? save.house : 'generator'; engine = typeof save?.engine === 'boolean' ? save.engine : house === 'generator';
     },
   };
 }
