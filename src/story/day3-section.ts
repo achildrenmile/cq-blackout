@@ -129,6 +129,7 @@ export function createSection<P extends Part3, St extends StateOf<P> & StoryStat
   const pass = (minutes: number) => { s.elapsed += (minutes * 60) / CLOCK_SPEED; };
   const on: Kit<P, St, Act, Spot, Dlg, Own>['on'] = (type, does) => listen(type, (data) => { does(data); });
 
+  const offs: (() => void)[] = []; // before story(), which may listen too
   const story: Story<St, Act, Spot> = plan.story({ get s() { return s; }, api, exchange, say, enter, after, pass, aside, toast: (text) => bus.emit('toast', { text }), radio, near, on, end });
 
   // ---- the talk key -----------------------------------------------------
@@ -146,7 +147,6 @@ export function createSection<P extends Part3, St extends StateOf<P> & StoryStat
     if (d.pick) { if (!story.picks?.(m.id).some((c) => c.id === id)) return; windows.closeModal(); story.picked?.(m.id, id); }
     else { const c = d.choices?.find((e) => e.id === id); if (!c) return; windows.closeModal(); does(c.do); } radio();
   }
-  const offs: (() => void)[] = [];
   function listen<K extends EventName>(type: K, fn: (data: Events[K]) => void, asked = false) { const heard = (data: Events[K]) => { if (!s.started || s.over) return; fn(data); next(asked); objective(); }; bus.on(type, heard); offs.push(() => bus.off(type, heard)); }
   listen('dialog:choice', (e) => choose(e.id), true);
   listen('radio:mode', (e) => { if (exchange.tune(e.mode) !== null) radio([HANDHELD[e.mode].about, story.key?.()?.hint].filter(Boolean).join(' ')); });
