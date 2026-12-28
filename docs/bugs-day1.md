@@ -40,5 +40,6 @@ Found by playing with real key, mouse and touch events (`tools/dev/mission.ts`).
 ## Open
 - A radio call can cut off a chat with Jakob or another helper in the rooms.
 - A vehicle waits as long as the player stands in its way; a hint says so. After 90 s the arrival dialog comes even if the ambulance is still waiting.
+- On high quality single pictures take 30 to 50 ms, on the way up the hill too. It is the quality, not the hill: handing a picture over (about 400 draw calls) takes 10 of the 16.7 ms on high and 5.6 on medium, so on high anything on top costs a picture. Measured 2026-12-28 at 1920x1080 on an RX 6900 XT while the processor was busy with other work: pictures over 25 ms on the way up 45 on high, 16 on medium, none on medium at 1280x720. Moon shadows only in every second picture, as on medium, did not help. The longest picture (57 to 103 ms, after "Weg abkürzen") falls into the dark.
 - Below 20 fps the game runs slower than real time (time step is capped).
 - Two-finger zoom of the page is gone; there is no setting for larger text.
