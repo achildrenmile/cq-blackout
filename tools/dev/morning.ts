@@ -1,12 +1,10 @@
 // node morning.ts <tag> <w>x<h> <pc|mobile> [port]: plays the morning of day two with real input, in a test build (CQ_DAY2=1).
 // Env: CQ_LANG=de|en, CQ_SEASON=winter|summer, CQ_OPERATOR=free|ham, CQ_PICK=water|node, CQ_NIKO=stern|kind, CQ_PLAYED=1 (day one lies behind the player), CQ_WALK=1 never takes the shortcut, CQ_ORDER=switch,battery,antenna what he looks at first at the node,
 // CQ_READ=1 takes the time a person needs: every sentence as long as it would be spoken, and time to think (otherwise it only hurries), CQ_RELOAD=1 closes the page in every scene and goes on, CQ_SIZES=1 looks at the interface on all SIZES in every scene, CQ_FAST=1 no pictures, CQ_Q quality.
-import { human, sleep } from './human.ts';
-const [tag, size, dev, port = 5400] = process.argv.slice(2), [w, h] = size.split('x').map(Number), mobile = dev === 'mobile', E = process.env, lang = E.CQ_LANG ?? 'de', en = lang === 'en', T = (de: string, e: string) => (en ? e : de);
-/** Phones held both ways, from the smallest on, tablets and a PC. */
-const SIZES = [[844, 390], [667, 375], [740, 360], [568, 320], [932, 430], [844, 340], [390, 664], [360, 640], [1024, 768], [768, 1024], [1280, 720]];
-const g = await human({ w, h, mobile, tag, url: `http://127.0.0.1:${port}/${en ? 'en.html' : ''}?day=2&season=${E.CQ_SEASON ?? 'winter'}&operator=${E.CQ_OPERATOR ?? 'free'}&lang=${lang}`, q: E.CQ_Q ?? (mobile ? 'low' : 'medium') });
-const want = [E.CQ_PICK ?? 'water', E.CQ_NIKO ?? 'kind', 'write', 'try', 'work', ...(E.CQ_WALK ? ['walk'] : []), 'skip'], order = (E.CQ_ORDER ?? 'antenna,battery,switch').split(','), read = !!E.CQ_READ;
+import { sleep } from './human.ts';
+import { gone, reload, rise, seat, sit, SIZES } from './day2.ts';
+const { w, h, mobile, T, read } = seat, E = process.env;
+const want = [E.CQ_PICK ?? 'water', E.CQ_NIKO ?? 'kind', 'write', 'try', 'work', ...(E.CQ_WALK ? ['walk'] : []), 'skip'], order = (E.CQ_ORDER ?? 'antenna,battery,switch').split(',');
 const think = (seconds: number) => (read ? sleep(seconds * 1000) : null), stop = (why: string): never => { console.log('FAIL', why); g.close(); process.exit(1); };
 type Dialog = { speaker: string; lines: string[]; choices: { id: string; label: string }[] }; type Story = { state: string; press: boolean; tx: { phase: string; busy: boolean }; modal: { kind: string; id: string } | null; repair: { job: string | null; on: boolean }; first: string; petek: string; timers: unknown[]; req: Record<string, { status: string }> };
 const HEAR = `(()=>{if(window.__heard)return;window.__heard=[];const b=__cq.bus;b.on('dialog',(d)=>{window.__dlg=d});b.on('radio:state',(r)=>{window.__radio=r});b.on('dialog:line',(l)=>__heard.push(l.text));b.on('aside',(l)=>l.text&&__heard.push(l.speaker+': '+l.text))})()`;
@@ -33,19 +31,19 @@ async function sizes(key: string) {
   }
   await g.b.cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: mobile ? 2 : 1, mobile }); await sleep(350);
 }
-await g.open(); await g.ev(HEAR); if (E.CQ_PLAYED) { await g.ev(`localStorage.setItem('cq-test-last',JSON.stringify({first:'insulin',lift:true}))`); }
+const { g } = await sit('morning', {}, HEAR); if (E.CQ_PLAYED) { await g.ev(`localStorage.setItem('cq-test-last',JSON.stringify({first:'insulin',lift:true}))`); }
 if (E.CQ_SIZES) await sizes('title');
 await g.must(T('Neues Spiel', 'New game')); if (E.CQ_SIZES) { await sleep(300); await sizes('setup'); } await snap('setup'); await g.must(T('Spiel starten', 'Start game')); await sleep(1600); await g.ev(HEAR); await g.ev('window.__dlg??=null');
 let last = '', state = '', T0 = Date.now(), since = Date.now(), reloads = 0, asked = 0, still = Date.now(); const reloaded = new Set<string>(), heard: string[] = [], took: [string, number][] = [], fps: number[] = [];
 await g.ev(`__cq.today.story.snapshot().modal&&__cq.bus.emit('ui:none',{})`).catch(() => null);
 while (Date.now() - T0 < 1500e3) {
-  const s = await g.S().catch(() => null); if (!s) { await sleep(500); continue; }
+  if (await gone('morning')) { state = 'pause'; break; } const s = await g.S().catch(() => null); if (!s) { await sleep(500); continue; }
   if (await g.ev(`!__cq.today`)) stop('day two is not on'); const st = await story(), key = `${st.state}${st.modal ? '-' + st.modal.id : s.radio ? '-radio-' + st.tx.phase : ''}`; fps.push(s.fps);
   if (st.state !== state) { if (state) took.push([state, (Date.now() - since) / 1000]); since = Date.now(); state = st.state; g.log('STATE', state, '|', s.obj, '| fps', s.fps); }
   if (key !== last) still = Date.now(); else if (Date.now() - still > 40e3 && !read) { await g.shot('stuck'); stop(`nothing moves in ${key}: ${JSON.stringify({ ...s, tx: st.tx, radio: await radio() })}`); }
   if (key !== last) { last = key; await sleep(350); await snap(key); await sizes(key); }
   if (E.CQ_RELOAD && !reloaded.has(key) && st.state !== 'pause') { // close the page here and go on
-    reloaded.add(key); const a = await g.S(); await g.b.cmd('Page.reload'); await g.ready(); await g.ev(HEAR); if (!(await g.hit(T('Fortsetzen', 'Continue')))) stop(`no "continue" in ${key}`); await sleep(1100); const b = await story(), c = await g.S(); reloads++;
+    reloaded.add(key); const a = await g.S(); await reload(problems, key); const b = await story(), c = await g.S(); reloads++;
     const same = b.state === st.state && (b.modal?.id === st.modal?.id || (!st.modal && !!st.timers.length)) /* or something that was on its way has come */ && Math.hypot(a.x - c.x, a.z - c.z) < 2; g.log('RELOAD', key, same ? 'same' : `DIFF ${b.state} ${b.modal?.id} moved ${Math.hypot(a.x - c.x, a.z - c.z).toFixed(1)}`); if (!same) problems.add(`reload in ${key}`); continue; }
   if (s.pause) { await g.hit(T('Weiterspielen', 'Keep playing')); await sleep(400); continue; }
   if (s.form) {
@@ -60,8 +58,8 @@ while (Date.now() - T0 < 1500e3) {
     if (n && n === ids.length && n > 1) { // a decision
       let id = want.find((e) => ids.includes(e)); if (!id && ids.some((e) => e.startsWith('ask:')) && read && asked++ < 1) id = ids[0]; if (ids.includes('write') && read && asked++ < 1) id = ids.find((e) => e.startsWith('ask:')) ?? id;
       if (ids.some((e) => e.startsWith('part:')) && !ids.includes('work')) { const labels = (await g.ev<Dialog>('window.__dlg')).choices, next = order.shift() ?? ['antenna', 'battery', 'switch'].find((p) => labels.some((c) => c.id === `part:${p}` && !c.label.includes('('))); id = `part:${next}`; await snap('box', 3); }
-      await think(3.5); g.log('  choose', id ?? ids[0], 'of', ids.join()); await hit(`document.querySelectorAll('.dialog .choices button')[${Math.max(0, ids.indexOf(id ?? ids[0]))}]`); if (st.state === 'pause') break;
-    } else { await think(0.4); if (st.state === 'pause' && n === 1) { await snap('end'); await g.hit('.dialog .choices button'); break; } if (n) await g.hit('.dialog .choices button'); else if (mobile) await g.hit('.dialog .box'); else await g.press('Space'); }
+      await think(3.5); g.log('  choose', id ?? ids[0], 'of', ids.join()); await hit(`document.querySelectorAll('.dialog .choices button')[${Math.max(0, ids.indexOf(id ?? ids[0]))}]`);
+    } else { await think(0.4); if (n) await g.hit('.dialog .choices button'); else if (mobile) await g.hit('.dialog .box'); else await g.press('Space'); }
     await sleep(300); continue;
   }
   const r = await radio();
@@ -80,6 +78,4 @@ while (Date.now() - T0 < 1500e3) {
 }
 took.push([state, (Date.now() - since) / 1000]); const total = (Date.now() - T0) / 1000;
 if (state !== 'pause') { await g.shot('failed'); stop(`ended in ${state}: ${JSON.stringify(await story())}`); }
-g.log('TIME', `${Math.floor(total / 60)}:${String(Math.round(total % 60)).padStart(2, '0')}`, took.map(([n, t]) => `${n} ${t.toFixed(0)}`).join(', ')); g.log('FPS', Math.min(...fps.filter((f) => f > 0)), 'median', fps.sort((a, b) => a - b)[fps.length >> 1]);
-await sleep(2500); await g.ready(); g.log('AFTER', await g.ev(`JSON.stringify({save:localStorage.getItem('cq-test-save2'),title:!!document.querySelector('.title').offsetParent,badge:document.querySelector('.beta.test')?.textContent,own:Object.keys(localStorage)})`));
-for (const e of g.b.bad) problems.add(`error: ${e.slice(0, 300)}`); console.log(problems.size ? `PROBLEMS ${problems.size}\n${[...problems].join('\n')}` : `OK ${reloads} reloads, ${checked.size} scenes on ${SIZES.length} sizes`); g.close(); process.exit(problems.size ? 2 : 0);
+await rise('morning', total, took.map(([n, t]) => `${n} ${t.toFixed(0)}`).join(', '), fps, problems, `${reloads} reloads, ${checked.size} scenes on ${SIZES.length} sizes`);

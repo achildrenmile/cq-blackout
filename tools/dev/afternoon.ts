@@ -1,10 +1,9 @@
 // node afternoon.ts <tag> <w>x<h> <pc|mobile> [port]: plays the afternoon of day two with real input, in a test build (CQ_DAY2=1).
-// Env: CQ_LANG=de|en, CQ_SEASON=winter|summer, CQ_OPERATOR=free|ham, CQ_FIRST=water|node, CQ_LEAK=honest|evasive, CQ_MINE=schuldach|sonnwendhof|bruecke, CQ_NIKO=hochstand|laterne, CQ_MOVE=<place> moves a node there, CQ_WANT=toni,told,ham,praise other answers,
+// Env: CQ_LANG=de|en, CQ_SEASON=winter|summer, CQ_OPERATOR=free|ham, CQ_FIRST=water|node, CQ_KOFLER=honest|evasive, CQ_MINE=schuldach|sonnwendhof|bruecke, CQ_NIKOS=hochstand|laterne, CQ_MOVE=<place> moves a node there, CQ_WANT=toni,told,ham,praise other answers,
 // CQ_MAP=1 takes the places on the map and not with the buttons, CQ_KEYS=1 answers with the number keys, CQ_READ=1 takes the time a person needs, CQ_RELOAD=1 closes the page in every scene and goes on, CQ_SIZES=1 looks at the interface on all SIZES in every scene, CQ_FAST=1 no pictures.
-import { human, sleep } from './human.ts';
-const [tag, size, dev, port = 5430] = process.argv.slice(2), [w, h] = size.split('x').map(Number), mobile = dev === 'mobile', E = process.env, lang = E.CQ_LANG ?? 'de', en = lang === 'en', T = (de: string, e: string) => (en ? e : de), read = !!E.CQ_READ;
-const SIZES = [[844, 390], [667, 375], [740, 360], [568, 320], [932, 430], [844, 340], [390, 664], [360, 640], [1024, 768], [768, 1024], [1280, 720]];
-const g = await human({ w, h, mobile, tag, url: `http://127.0.0.1:${port}/${en ? 'en.html' : ''}?day=2&part=afternoon&first=${E.CQ_FIRST ?? 'water'}&leak=${E.CQ_LEAK ?? 'no'}&season=${E.CQ_SEASON ?? 'winter'}&operator=${E.CQ_OPERATOR ?? 'free'}&lang=${lang}`, q: E.CQ_Q ?? (mobile ? 'low' : 'medium') });
+import { sleep } from './human.ts';
+import { gone, reload, rise, seat, sit, SIZES } from './day2.ts';
+const { w, h, mobile, T, read } = seat, E = process.env;
 type Dialog = { speaker: string; lines: string[]; choices: { id: string; label: string }[] }; type Story = { state: string; tx: { phase: string; busy: boolean }; modal: { id: string } | null; job: number; going: string | null; mine: string; memory: object; req: Record<string, { status: string }> };
 const HEAR = `(()=>{if(window.__heard)return;window.__heard=[];const b=__cq.bus;b.on('dialog',(d)=>{window.__dlg=d});b.on('radio:state',(r)=>{window.__radio=r})})()`;
 const story = () => g.ev<Story>('__cq.today.story.snapshot()'), stop = (why: string): never => { console.log('FAIL', why); g.close(); process.exit(1); }, think = (s: number) => (read ? sleep(s * 1000) : null);
@@ -25,15 +24,15 @@ async function sizes(key: string) {
   }
   await g.b.cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: mobile ? 2 : 1, mobile }); await sleep(300);
 }
-const want = [`place:${E.CQ_MINE ?? 'schuldach'}`, `place:${E.CQ_NIKO ?? 'hochstand'}`, ...(E.CQ_WANT ?? '').split(',').filter(Boolean), E.CQ_WALK ? 'walk' : 'skip', 'go', 'keep', 'boss', 'careful'];
-await g.open(); await g.ev(HEAR); await g.must(T('Neues Spiel', 'New game')); await g.must(T('Spiel starten', 'Start game')); await sleep(1600);
-let last = '', state = '', since = Date.now(), still = Date.now(), reloads = 0; const T0 = Date.now(), took: [string, number][] = [], fps: number[] = []; let memory: object = {};
+const want = [`place:${E.CQ_MINE ?? 'schuldach'}`, `place:${E.CQ_NIKOS ?? 'hochstand'}`, ...(E.CQ_WANT ?? '').split(',').filter(Boolean), E.CQ_WALK ? 'walk' : 'skip', 'go', 'keep', 'boss', 'careful'];
+const { g, first } = await sit('afternoon', { first: E.CQ_FIRST ?? 'water', kofler: E.CQ_KOFLER }, HEAR); if (first) { await g.must(T('Neues Spiel', 'New game')); await g.must(T('Spiel starten', 'Start game')); await sleep(1600); }
+let last = '', state = '', since = Date.now(), still = Date.now(), reloads = 0; const T0 = Date.now(), took: [string, number][] = [], fps: number[] = [];
 while (Date.now() - T0 < 900e3) {
-  const s = await g.S().catch(() => null); if (!s) { await sleep(500); continue; } const st = await story(), key = `${st.state}${st.modal ? '-' + st.modal.id : ''}`; fps.push(s.fps); memory = st.memory;
+  if (await gone('afternoon')) { state = 'dusk'; break; } const s = await g.S().catch(() => null); if (!s) { await sleep(500); continue; } const st = await story(), key = `${st.state}${st.modal ? '-' + st.modal.id : ''}`; fps.push(s.fps);
   if (st.state !== state) { if (state) took.push([state, (Date.now() - since) / 1000]); since = Date.now(); state = st.state; g.log('STATE', state, '|', s.obj, '| fps', s.fps); }
   if (key !== last) { last = key; still = Date.now(); await sleep(st.modal?.id === 'fill' ? 700 : 350); await snap(key); if (st.modal?.id === 'fill') { await sleep(2700); await snap('fill-done'); } await sizes(key); } else if (Date.now() - still > 90e3) { await g.shot('stuck'); stop(`nothing moves in ${key}: ${JSON.stringify(s)}`); }
   if (E.CQ_RELOAD && !reloaded.has(key) && st.state !== 'dusk' && !st.going) {
-    reloaded.add(key); const a = await g.S(); await g.b.cmd('Page.reload'); await g.ready(); await g.ev(HEAR); if (!(await g.hit(T('Fortsetzen', 'Continue')))) stop(`no "continue" in ${key}`); await sleep(1100); const b = await story(), c = await g.S(); reloads++;
+    reloaded.add(key); const a = await g.S(); await reload(problems, key); const b = await story(), c = await g.S(); reloads++;
     if (b.state !== st.state || b.modal?.id !== st.modal?.id || Math.hypot(a.x - c.x, a.z - c.z) > 2) { problems.add(`reload in ${key}: ${b.state} ${b.modal?.id}`); g.log('RELOAD DIFF', key); } continue;
   }
   if (s.pause) { await g.hit(T('Weiterspielen', 'Keep playing')); await sleep(400); continue; }
@@ -43,7 +42,7 @@ while (Date.now() - T0 < 900e3) {
       const moved = E.CQ_MOVE && st.modal?.id === 'move' ? `place:${E.CQ_MOVE}` : null, id = moved ?? (E.CQ_MOVE && ids.includes('move') ? 'move' : want.find((e) => ids.includes(e)) ?? ids[0]), i = ids.indexOf(id); await think(3.5); g.log('  choose', id, 'of', ids.join());
       if (E.CQ_MAP && id.startsWith('place:')) { await g.shot(`map-${id.slice(6)}`); const p = await g.ev<{ x: number; y: number }>(`(()=>{const r=document.querySelector('.cover-map .place[data-n="${i + 1}"] .plate').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}})()`); await (mobile ? g.tap(p.x, p.y) : g.click(p.x, p.y)); }
       else if (E.CQ_KEYS) await g.press(`Digit${i + 1}`); else await mark(`document.querySelectorAll('.dialog .choices button')[${i}]`);
-    } else { await think(0.4); if (st.state === 'dusk') { await g.hit('.dialog .choices button'); break; } if (n) await g.hit('.dialog .choices button'); }
+    } else { await think(0.4); if (n) await g.hit('.dialog .choices button'); }
     await sleep(320); continue;
   }
   if (st.state === 'chart') {
@@ -58,6 +57,4 @@ while (Date.now() - T0 < 900e3) {
   await sleep(250);
 }
 took.push([state, (Date.now() - since) / 1000]); const total = (Date.now() - T0) / 1000; if (state !== 'dusk') { await g.shot('failed'); stop(`ended in ${state}`); }
-g.log('TIME', `${Math.floor(total / 60)}:${String(Math.round(total % 60)).padStart(2, '0')}`, took.map(([n, t]) => `${n} ${t.toFixed(0)}`).join(', ')); g.log('FPS median', fps.sort((a, b) => a - b)[fps.length >> 1], 'MEMORY', JSON.stringify(memory));
-await sleep(2500); await g.ready(); g.log('AFTER', await g.ev(`JSON.stringify({save:localStorage.getItem('cq-test-save2'),title:!!document.querySelector('.title').offsetParent})`));
-for (const e of g.b.bad) problems.add(`error: ${e.slice(0, 300)}`); console.log(problems.size ? `PROBLEMS ${problems.size}\n${[...problems].join('\n')}` : `OK ${reloads} reloads, ${checked.size} windows on ${SIZES.length} sizes`); g.close(); process.exit(problems.size ? 2 : 0);
+await rise('afternoon', total, took.map(([n, t]) => `${n} ${t.toFixed(0)}`).join(', '), fps, problems, `${reloads} reloads, ${checked.size} windows on ${SIZES.length} sizes`);
