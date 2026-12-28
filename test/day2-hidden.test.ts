@@ -30,7 +30,7 @@ const holds = (code: string, t: string) => [t, JSON.stringify(t).slice(1, -1), t
 
 test('a normal build has the whole second day in both languages, and nothing that is for a test build only', () => {
   const code = build(false); assert.ok(said.length > 100, String(said.length)); assert.deepEqual(texts.filter((t) => !holds(code, t)), []);
-  for (const t of ['Zweiter Tag', 'Second day', 'save2', 'd2-wake', 'd2m:', 'd2a-', 'd2e-', 'sheet:put', 'storm-snow']) assert.ok(code.includes(t), t);
+  for (const t of ['Zweiter Tag', 'Second day', 'save2', 'd2-wake', 'd2m:', 'd2a-', 'd2e-', 'sheet:put', 'storm-snow', 'wall by day', 'd2:tank']) assert.ok(code.includes(t), t);
   assert.deepEqual([...trial, ...hidden].filter((t) => code.includes(t)), []);
 });
 test('a test build says that it is one, stays away from search engines and has saves of its own', () => {

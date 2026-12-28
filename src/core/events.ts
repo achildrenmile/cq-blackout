@@ -33,7 +33,7 @@ export type StoryState = Day1State | Day2State | MiddayState | AfternoonState | 
 export type FieldId = 'who' | 'what' | 'where' | 'count' | 'urgency';
 /** Steps of putting up the node by hand, WORK in story/suspense.ts. */
 export type BuildStep = 'stand' | 'mast' | 'on' | 'link' | 'gust' | 'hush';
-export type Vehicle = 'ambulance' | 'car' | 'fire';
+export type Vehicle = 'ambulance' | 'car' | 'fire' | 'tank';
 /** One full battery while the light is out: for the radio desk or for the lamp. */
 export type BatteryUse = 'radio' | 'lamp';
 /** What a contact at the radio desk sends, played by audio.signal(). */

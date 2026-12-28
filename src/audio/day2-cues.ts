@@ -4,6 +4,7 @@ import { climate } from '../core/climate.ts';
 import { DIALOGS as MIDDAY, SCENE } from '../story/day2-midday-content.ts';
 import { DIALOGS as AFTERNOON } from '../story/day2-afternoon-content.ts';
 import { DIALOGS as EVENING } from '../story/day2-evening-content.ts';
+import { STOPS } from '../world/day2-ground.ts';
 import { createSoundboard, isLoop, isSound, type SoundName } from './day2-sounds.ts';
 import type { Bus } from '../core/bus.ts';
 import type { Point, Stand, StoryState } from '../core/events.ts';
@@ -18,7 +19,7 @@ const CROWD: Partial<Record<StoryState, number>> = { down: 1, unplug: 1, questio
 
 export function createDay2Sound({ bus, audio, ear, inside, state, local, generator, node }: Scene) {
   const board = createSoundboard({ plug: () => audio.plug(), ear, speaking: () => audio.speaking }), winter = () => climate.season === 'winter';
-  const at = { desk: local(2.2, -4.3), eaves: local(-2.5, 1.2), roof: local(3, -1), street: local(-4, 30), tree: local(-14, 16), door: local(0, 0.4), drive: local(11, 14) };
+  const at = { desk: local(2.2, -4.3), eaves: local(-2.5, 1.2), roof: local(3, -1), street: local(-4, 30), tree: local(-14, 16), door: local(0, 0.4), drive: local(...STOPS.tank.at) };
   const from: Partial<Record<SoundName, Point>> = { 'far-radio': at.desk, 'roof-drops': at.eaves, blackbird: at.tree, 'node-wakes': node, 'mesh-storm': node, 'generator-stumble': generator, 'generator-stop': generator, 'generator-start': generator, crowd: at.street, 'truck-comes': at.drive, 'truck-idle': at.drive, 'truck-reverse': at.drive, 'air-brake': at.drive, horn: at.drive, 'hose-pump': generator, 'door-people': at.door, 'roof-snow': at.roof };
   let truck = false, pumping = false, water = false, light: boolean | null = null, on: boolean | null = null, works = false, shown = '', yard = false, over = false, thunderIn = 14;
   const asked = new Map<SoundName, { at: Point | null; level: number }>(), own = new Set<SoundName>();
