@@ -1,5 +1,6 @@
 // Animated people. Models: Microsoft Rocketbox (MIT), converted by tools/build-models.ts, see docs/assets.md.
 // One skinned mesh, one atlas texture and one draw call per person; all levels of detail share the vertex buffers.
+import { DAY2 } from '../core/flags.ts';
 import * as THREE from 'three';
 import type { Context, HeightAt } from '../core/context.ts';
 import type { Point } from '../core/events.ts';
@@ -54,7 +55,7 @@ export function createPeople(ctx: Context, terrain: { heightAt: HeightAt }) {
   const rng = ctx.rng ? mulberry(Math.floor(ctx.rng() * 2 ** 31)) : mulberry(7);
   const group = new THREE.Group(); group.name = 'people'; scene.add(group);
   const people = new Map<string, Person>();
-  const models = new Map<string, Promise<Model>>(), here = new Set<string>();
+  let gone: readonly string[] = []; const models = new Map<string, Promise<Model>>(), here = new Set<string>();
   let anims: Anims = null!; /* there before the first body is built */ let frame = 0; let crowdNo = 0; let disposed = false;
 
   const animReady = loadClips().then(({ head, data }) => {
@@ -251,6 +252,8 @@ export function createPeople(ctx: Context, terrain: { heightAt: HeightAt }) {
   }
   function walkTo(id: string, x: number, z: number, onDone?: () => void) { const p = people.get(id); if (!p) return; p.target = { x, z }; p.onDone = onDone ?? null; }
   function sit(id: string, height: number) { const p = people.get(id); if (p) p.sit = height; }
+  /** Day two: who is somewhere else for now, whatever the rooms and the yard say about him. The whole list each time. */
+  function setAway(ids: readonly string[]) { gone = ids; }
   function setHidden(id: string, on: boolean) { const p = people.get(id); if (p) p.hidden = on; }
   /** 'warm', 'cup', 'radio' (PMR set at the mouth), 'listen' (broadcast receiver), 'text' (phone with a mesh tag), 'fold', 'greet' or null. */
   function setPose(id: string, pose: Pose | null) { const p = people.get(id); if (p) p.wish = ARMS[pose!] ? pose : null; }
@@ -337,7 +340,7 @@ export function createPeople(ctx: Context, terrain: { heightAt: HeightAt }) {
       const step = move(p, dt); placeRoot(p);
       const dist = Math.hypot(camera.position.x - p.x, camera.position.y - p.y - 1, camera.position.z - p.z);
       const far = q().viewDistance * 0.45;
-      p.root.visible = dist < far && !p.hidden; if (p.hidden) continue;
+      const off = p.hidden || (DAY2 && gone.includes(p.id)); p.root.visible = dist < far && !off; if (off) continue;
       if (p.show! < 1) show(p, Math.min(1, p.show! + dt / 0.8));
       if (p.ready && !(p.show! < 0.5) && nb < blobs.instanceMatrix.count - 3 && dist < 60) {
         setBlob(blobs, nb++, p, terrain, p.x, p.z, 1.0, 0.85); // wide and soft under the body, small and dark under each shoe
@@ -368,7 +371,7 @@ export function createPeople(ctx: Context, terrain: { heightAt: HeightAt }) {
   // The first scene needs these two; everybody else is on the way as well (or long here, if preloadPeople() ran early).
   preloadPeople(q().name); const ready = Promise.all(['resident', 'helper'].map(loadModel)).then(() => {});
   return {
-    ready, group, spawn, prepare, setAction, setPose, hold, walkTo, face, lookAt, attend, mood, sit, setHidden, remove, update,
+    ready, group, spawn, prepare, setAction, setPose, hold, walkTo, face, lookAt, attend, mood, sit, setHidden, setAway, remove, update,
     position: (id: string) => { const p = people.get(id); return p && { x: p.x, y: p.y, z: p.z, facing: p.facing, walking: !!p.target }; },
     /** Where the eyes are, also of somebody who sits. */
     eyes(id: string) { const p = people.get(id); if (!p) return null; const b = p.ready && p.bones[anims.index.Head]; if (!b) return { x: p.x, y: p.y + (p.sit ? 1.2 : 1.6) * p.scale, z: p.z }; p.root.updateMatrixWorld(true); va.setFromMatrixPosition(b.matrixWorld); return { x: va.x, y: va.y + 0.08, z: va.z }; },

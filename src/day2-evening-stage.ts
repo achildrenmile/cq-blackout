@@ -57,7 +57,7 @@ export function createEveningStage(p: EveningParts) {
     restore(save: SavedEvening) { scene(); const ok = story.restore(save); if (ok) { air(0); folk(false); } return ok; },
     focus: (own: Offer): Offer => (own && ['in:board', 'in:phones'].includes(own[0]) ? own : null),
     update(dt: number) {
-      air(); folk(true); p.asides.update(dt); p.root.toggleAttribute('data-night', story.state === 'finish'); people?.setHidden('gerti', !site.view.rooms); people?.setHidden('vera', true); if (now.has('kofler')) people?.setHidden('police1', true); // each of them is in one place only
+      air(); folk(true); p.asides.update(dt); p.root.toggleAttribute('data-night', story.state === 'finish'); people?.setHidden('gerti', !site.view.rooms); people?.setAway(now.has('kofler') ? ['vera', 'police1'] : ['vera']); // each of them is in one place only
     },
     /** The page at the end is saved too: it goes when the player leaves it. */
     save: () => story.snapshot(),
