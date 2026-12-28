@@ -12,7 +12,7 @@ export async function sit(part: Part, known: Record<string, string | undefined>,
   seat.hear = hear; const g = (seat.g ??= await human({ w, h, mobile, tag, url: `http://127.0.0.1:${port}/${en ? 'en.html' : ''}?${query}`, q: E.CQ_Q ?? (mobile ? 'low' : 'medium') })); if (first) await g.open(); if (hear) await g.ev(hear); return { g, first };
 }
 /** The next section is played, or the picture is dark before it. */
-export const gone = async (part: Part) => (await seat.g!.ev<string>('__cq.today?.part').catch(() => part)) !== part;
+export async function gone(part: Part) { const now = await seat.g!.ev<Part>('__cq.today?.part').catch(() => part); if (now === part) return false; if (!E.CQ_FAST) await seat.g!.shot(`title-${now}`); return true; }
 /** Closes the page and goes on as a person does, without anything in the address that names the section. */
 export async function reload(problems: Set<string>, key: string) { const g = seat.g!; await g.b.cmd('Page.reload'); await g.ready(); if (!(await g.hit(seat.T('Fortsetzen', 'Continue')))) problems.add(`no "continue" in ${key}`); await sleep(1100); if (seat.hear) await g.ev(seat.hear); }
 /** The report of a section; alone it is the end. */
