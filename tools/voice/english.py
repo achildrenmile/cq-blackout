@@ -83,7 +83,7 @@ class Qwen:
         import torch
         torch.manual_seed(seed)
         if voice not in self.prompts: self.prompts[voice] = self.model.create_voice_clone_prompt(ref_audio=str(REF / f'{voice}.wav'), ref_text=spoken(VOICES[voice]['text']))
-        wavs, self.rate = self.model.generate_voice_clone(text=texts, language=['English'] * len(texts), voice_clone_prompt=self.prompts[voice] * len(texts), max_new_tokens=15 * 16); torch.cuda.empty_cache(); return wavs
+        wavs, self.rate = self.model.generate_voice_clone(text=texts, language=['English'] * len(texts), voice_clone_prompt=self.prompts[voice] * len(texts), max_new_tokens=generate.room(texts, 15 * 16)); torch.cuda.empty_cache(); return wavs
 
 EXTRA = []  # ['day2']: the lines of the second day
 def lines(): return json.loads(subprocess.run(['node', str(HERE / 'lines.ts'), 'en', *EXTRA], capture_output=True, text=True, check=True).stdout)
@@ -97,7 +97,9 @@ def speak(o):
     for f in OUT.glob('*.mp3'):
         if f.stem not in ids: f.unlink()
     todo = []
+    if new := sorted({l['voice'] for l in all_} - set(VOICES)): print('left out, no English voice yet:', *new)
     for l in all_:
+        if l['voice'] not in VOICES: continue
         want = {'text': l['text'], 'spoken': spoken(l.get('say', l['text']), SPOKEN['day2'] if EXTRA else {}), 'voice': l['voice']}
         if not generate.wanted(o.only, l['id']) or (o.voice and l['voice'] not in o.voice.split(',')): continue
         if not o.force and (OUT / f"{l['id']}.mp3").exists() and all(done.get(l['id'], {}).get(k) == v for k, v in want.items()): continue

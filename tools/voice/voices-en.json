@@ -180,5 +180,12 @@
   "made": "Male voice. A man of about fifty-five, deep, warm, full masculine voice, calm, brief, experienced, friendly. Native speaker, standard southern British English, clear pronunciation.",
   "text": "Brandstätter, fire service. The radio mast has no power. From one radio to the next it still works, but not as far as the dispatch centre. So, one thing at a time.",
   "seed": 1
+ },
+ "rudi": {
+  "sex": "m",
+  "seen": "lorry driver at the door (day two)",
+  "made": "Male voice. A lorry driver of about fifty-five, warm, slightly gravelly masculine voice in a medium to low register, clearly male, relaxed, friendly, dry humour. Native speaker, plain everyday British English, clear pronunciation.",
+  "text": "I'll tell you what I see. Right: a roundabout. And in the middle there's a fish, as big as my lorry. Now there's an underpass coming. It says three metres. I'm three metres forty.",
+  "seed": 1
  }
 }

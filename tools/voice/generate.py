@@ -52,9 +52,13 @@ class Qwen:
         import torch
         torch.manual_seed(seed)
         if voice not in self.prompts: self.prompts[voice] = self.model.create_voice_clone_prompt(ref_audio=str(HERE / 'voices' / f'{voice}.wav'), ref_text=self.voices[voice]['text'])
-        wavs, self.rate = self.model.generate_voice_clone(text=texts, language=['German'] * len(texts), voice_clone_prompt=self.prompts[voice] * len(texts), max_new_tokens=12 * 16)
+        wavs, self.rate = self.model.generate_voice_clone(text=texts, language=['German'] * len(texts), voice_clone_prompt=self.prompts[voice] * len(texts), max_new_tokens=room(texts, 12 * 16))
         torch.cuda.empty_cache()  # else the card fills up after long groups and everything becomes very slow
         return wavs
+
+def room(texts, least):
+    """Steps the model may take, 12.5 a second: enough for a long sentence spoken slowly."""
+    return max(least, int(1.4 * max(map(len, texts))))
 
 def trim(a, rate, floor=0.01, pad=0.06):
     n = int(rate * 0.02); level = np.array([np.sqrt((a[i:i + n] ** 2).mean()) for i in range(0, len(a) - n, n)])
