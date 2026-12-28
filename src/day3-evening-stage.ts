@@ -5,6 +5,7 @@ import { createLastPage, type LastPage } from './ui/day3-page.ts';
 import { createThings, type Things } from './world/day3-evening-things.ts';
 import { ease } from './core/talk.ts';
 import { CAST } from './people/day2-cast.ts';
+import { CAST3 } from './people/day3-cast.ts';
 import { PLACES } from './world/places.ts';
 import { CASES } from './story/day1-content.ts';
 import { tell } from './story/draw.ts';
@@ -22,7 +23,7 @@ type Where = { at?: readonly [number, number]; room?: true; follow?: number; on?
 const HALL: Spawn['room'] = [1.0, 0.87, 0.69], LOST = 13; // metres until somebody who walks along is simply behind the player again: nobody walks as fast as he does
 const LOOK: Record<Who, Pick<Spawn, 'role' | 'model' | 'look' | 'scale'>> = {
   'jakob-out': { role: 'helper' }, gerti: { role: 'resident', model: 'woman2', look: { face: 1 } }, niko: CAST.niko, kofler: CAST.kofler, 'mitzi-out': { role: 'crowd', model: 'woman1' },
-  paul: { role: 'patrol', model: 'man2', look: { coat: 0x2f4a4d, quilt: .5 }, scale: .88 }, stromberger: { role: 'patrol', model: 'woman1', look: { hair: 0x857f78, vest: 0xff5a0a } },
+  paul: CAST3.paul(), stromberger: CAST3.stromberger(),
 };
 /** The same person stands somewhere else on ordinary days, see scene.ts. */
 const ELSEWHERE: Partial<Record<Who, readonly [number, number, string]>> = { 'jakob-out': [2.2, -4.28, 'jakob'], kofler: [-4.5, 14.4, 'police1'], 'mitzi-out': [-6.55, -5.2, 'mitzi'] };
@@ -103,6 +104,8 @@ export function createEvening3Stage(p: Parts3) {
     if (!things) return; const o = kept, mains = state !== 'evening-ready'; things.dial(['evening-ready', 'evening-zero'].includes(state) ? 'generator' : state === 'evening-dark' ? (o.zeroed ? 'zero' : 'generator') : 'grid', mains);
     things.fox(ON_HILL.includes(state) ? ground(FOX) : null, town, state === 'evening-town' && since < 3 ? 'seek' : 'on');
   }
+  /** The rotary switch and the generator are two things: whoever stops the generator first is in the dark one grip earlier. */
+  function grips(state: EveningState3) { if (!p.power) return; const before = state === 'evening-ready' || state === 'evening-zero', dark = state === 'evening-dark'; p.power.house = before || (dark && !kept.zeroed) ? 'generator' : dark ? 'none' : 'mains'; p.power.engine = before || (dark && !kept.stopped); }
   function make(): Stage3 {
     const night = { winter: 'night', summer: 'dusk' } as const, late = { winter: 'night', summer: 'night' } as const, first: Partial<PowerSave> = { quarters: { ...TOWN, mitte: 'off' }, house: 'generator' }, beside: Partial<PowerSave> = { quarters: { ...TOWN, mitte: 'on' }, house: 'generator' };
     return createStage3<EveningSpot, EveningState3>(p, createEvening3, {
@@ -115,9 +118,9 @@ export function createEvening3Stage(p: Parts3) {
       update(dt) {
         const state = stage!.story.state as EveningState3, live = was !== null; time += dt; since += dt; if ((peek -= dt) < 0 || state !== was) { peek = 0.2; kept = own(); }
         if (state !== was) { // the light follows what has just been done; after a reload it is there already
-          since = live ? 0 : 9; if (live) { if (state === 'evening-zero') p.power?.set('mitte', 'on', 4); if (p.power) p.power.house = state === 'evening-ready' || state === 'evening-zero' ? 'generator' : state === 'evening-dark' ? 'none' : 'mains'; } else settle(); was = state;
+          since = live ? 0 : 9; if (live) { if (state === 'evening-zero') p.power?.set('mitte', 'on', 4); } else settle(); was = state;
         }
-        if (state === 'evening-page') { showPage(!live); if (black > 0 && (black -= dt) <= 0) audio.mute(true); return; }
+        grips(state); if (state === 'evening-page') { showPage(!live); if (black > 0 && (black -= dt) <= 0) audio.mute(true); return; }
         show(state); things?.update(dt, time); arrange();
         for (const [id, w] of here) { const q = people?.position(id); people?.setHidden(id, q && !w.on && !w.follow && site.local(q.x, q.z).z < 0 ? !site.view.rooms : !site.view.outdoors); if (state === 'evening-way' && w.follow) walk(id, w.follow); else if (w.sit && q && !q.walking) { people!.sit(id, w.sit); people!.face(id, town); } else if (!w.follow && q && !q.walking && dist(q) < 9) people!.face(id, Math.atan2(player.pos.x - q.x, player.pos.z - q.z)); }
         for (const [id, e] of Object.entries(ELSEWHERE)) if (here.has(id as Who)) people?.setHidden(e[2], true); // each of them is in one place only

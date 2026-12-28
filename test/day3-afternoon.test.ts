@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import '../lang/node.ts';
 import { DIALOGS, LATER, NOTES, SAY, STEPS } from '../src/story/day3-afternoon-content.ts';
 import { read, RED, restOf, SETTLES } from '../src/story/day3-afternoon-needle.ts';
-import { ONE_LAMP, STREET_ID, type createAfternoon3 } from '../src/story/day3-afternoon.ts';
+import { STREET_ID, type createAfternoon3 } from '../src/story/day3-afternoon.ts';
 import { memory3Of } from '../src/story/day3-memory.ts';
 import { createGame3, type Game3, type Way3 } from './play-day3.ts';
 
@@ -48,7 +48,7 @@ test('every combination of what was decided before reaches the end, and hears th
 });
 test('too soon: the first time it is only put right, the second time the west starts again, after that never more', () => {
   for (const [hasty, noted] of [[0, 0], [1, 1], [2, 2], [3, 2], [6, 2]]) {
-    let dark = 0, was = 1; const g = play({ hasty }, (e) => { if (e.whole.part !== 'afternoon' || e.whole.turning || story(e).state !== 'afternoon-needle') return; const { share } = story(e).lights().west; if (share < was) dark++; was = share; }), said = g.passing, count = (id: string) => said.filter((t) => t === SAY[id].text).length;
+    let dark = 0, was = 1; const g = play({ hasty }, (e) => { if (e.whole.part !== 'afternoon' || e.whole.turning || story(e).state !== 'afternoon-needle') return; const share = +story(e).lights().quarters.west.on; if (share < was) dark++; was = share; }), said = g.passing, count = (id: string) => said.filter((t) => t === SAY[id].text).length;
     assert.equal(g.whole.now.result.memory.afternoon.hasty, noted, `${hasty}`); assert.equal(dark, hasty > 1 ? 1 : 0); assert.equal(count('d3a-fast-1'), hasty > 1 ? 1 : 0); assert.equal(count('d3a-fast-0'), hasty - (hasty > 1 ? 1 : 0));
   }
 });
@@ -71,8 +71,8 @@ test('another device, or far away: the key answers, nothing is counted, and she 
 test('the rescue: the houses go down to one lamp, the hospital never flickers, better nodes are faster', () => {
   const took: Record<string, number> = {};
   for (const nodes of ['good', 'medium', 'poor'] as const) for (const presses of [0, 1, 2, 5]) {
-    let t = 0, trembled = 0, low = 1; const g = play({ presses, memory: { before: { nodes } } }, (e) => { if (e.whole.part !== 'afternoon' || e.whole.turning) return; const s = story(e), l = s.lights(); assert.equal(l.spital.share, 1); assert.equal(l.mitte.share, 0); if (s.state === 'afternoon-hold') { t += 0.5; low = l.west.share; } if (s.state === 'afternoon-tremble' && s.key) trembled += 0.5; });
-    assert.equal(low, ONE_LAMP); assert.equal(g.whole.now.result.memory.afternoon.rescue, presses ? 'pressed' : 'waited'); took[nodes] = t; took[`${nodes}${presses}`] = trembled;
+    let t = 0, trembled = 0, low = 0; const g = play({ presses, memory: { before: { nodes } } }, (e) => { if (e.whole.part !== 'afternoon' || e.whole.turning) return; const s = story(e), l = s.lights(); assert.equal(l.quarters.spital.on, true); assert.equal(l.quarters.mitte.on, false); if (s.state !== 'afternoon-tremble') assert.equal(l.town > 0, ['afternoon-drop', 'afternoon-hold'].includes(s.state), s.state); if (s.state === 'afternoon-hold') { t += 0.5; low = Math.max(low, l.saving.now); assert.equal(l.saving.to, 1); } if (s.state === 'afternoon-tremble' && s.key) trembled += 0.5; });
+    assert.ok(low > 0.9); assert.equal(g.whole.now.result.memory.afternoon.rescue, presses ? 'pressed' : 'waited'); took[nodes] = t; took[`${nodes}${presses}`] = trembled;
   }
   assert.ok(took.good < took.medium && took.medium < took.poor); assert.ok(took.good1 > took.good0 + 2 && took.good5 < took.good0 + 14, JSON.stringify(took));
 });

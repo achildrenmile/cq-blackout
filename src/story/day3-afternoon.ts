@@ -18,8 +18,15 @@ export type AfternoonOwn = {
   /** Who has got his "jetzt", and who is next. */ done: StepId[]; pick: StepId; push: Push; /** How many seconds this push takes. */ all: number; /** The lamps went brown with it. */ brown: boolean;
   /** Too soon so far, all of them; pressed while the needle trembled, 2 at most. */ fast: number; pressed: number; /** The talk key glows, for a moment, at the very end. */ glow: boolean;
 };
-/** What a quarter should look like. share: of the houses with light; seconds: until it is so. brown: the lamps sag. */
-export type Wish = { share: number; seconds: number; brown?: boolean };
+/** A quarter with power or without. seconds: until it is so. */
+export type Wish = { on: boolean; seconds: number };
+/** What the town should look like. Asked in every frame. */
+export type Lights = {
+  quarters: Record<'spital' | 'linden' | 'sonnwend' | 'west' | 'mitte', Wish>;
+  /** Too little for everybody: how brown the lamps of the whole town are, 0..1, and those of the west alone. */ town: number; west: number;
+  /** Share of the houses in the west that are down to one lamp: now, where it goes, and seconds until then. */ saving: { now: number; to: number; seconds: number };
+  /** The Zirbengasse has power and sits by candlelight. */ candles: boolean;
+};
 /** What is on the screen while the needle matters. */
 export type NeedleView = { reading: Reading; steps: { id: StepId; label: string; done: boolean; picked: boolean }[]; /** How far the request has come, 0..1, null: it is not on its way. */ spread: number | null };
 
@@ -27,9 +34,8 @@ export type NeedleView = { reading: Reading; steps: { id: StepId; label: string;
 export const STREET_ID = 'd3:street';
 /** Seconds until all houses are down to one lamp, by the nodes of day two: in one breath, or from box to box. */
 export const SPREAD = { good: 9, medium: 15, poor: 19 };
-export const ONE_LAMP = 0.22;
 const STATES: AfternoonState3[] = ['afternoon-order', 'afternoon-way', 'afternoon-hut', 'afternoon-needle', 'afternoon-drop', 'afternoon-hold', 'afternoon-tremble', 'afternoon-back', 'afternoon-hall', 'afternoon-bars'];
-const BROWN = 3.4, ALMOST = 0.6, NOT_YET = 0.85; // seconds the lamps are brown; so near to still is still; share of the west that has light before the Zirbengasse does
+const BROWN = 3.4, ALMOST = 0.6, SHADE = 0.35, DEEP = 0.6; // seconds the lamps are brown; so near to still is still; how brown: the power station has failed, and too soon
 const LONGER = 4, TWICE = 2, AT_HER = 9; // seconds more for whoever pressed the key, and how often; metres in which she is heard without a radio
 export const nodesOf = (m: Day3Memory) => m.before.nodes ?? 'good';
 
@@ -38,7 +44,7 @@ const line = (id: string, speaker: string, more: Partial<AsideLine> = {}) => ():
 const both = (name: string, id: string, now = false) => ({ [name]: line(id, VOICES.strom, { now }), [`${name}Air`]: line(id, VOICES.stromAir, { now, signal: true }) });
 
 export function createAfternoon3(api: SectionApi<AfternoonSpot>) {
-  let needle!: () => NeedleView | null, lights!: () => Record<'spital' | 'linden' | 'sonnwend' | 'west' | 'mitte', Wish>; // set by story() below
+  let needle!: () => NeedleView | null, lights!: () => Lights; // set by story() below
   const section = createSection({
     part: 'afternoon', states: STATES, begins: BEGINS, dialogs: DIALOGS as Record<keyof typeof DIALOGS, Talk<AfternoonAction3>>, say: SAY, places: PLACES,
     tension: { 'afternoon-order': 0.1, 'afternoon-way': 0.15, 'afternoon-hut': 0.2, 'afternoon-needle': 0.35, 'afternoon-drop': 0.8, 'afternoon-hold': 0.7, 'afternoon-tremble': 0.9, 'afternoon-back': 0.1, 'afternoon-hall': 0.1, 'afternoon-bars': 0.05 },
@@ -77,14 +83,14 @@ export function createAfternoon3(api: SectionApi<AfternoonSpot>) {
         return { reading: reading(), steps: at('afternoon-needle') ? steps.map((id) => ({ id, label: STEPS[id][season()], done: o.done.includes(id), picked: o.pick === id && open().includes(id) })) : [], spread: at('afternoon-hold') ? 1 - left('tremble') / SPREAD[nodesOf(was())] : at('afternoon-tremble') ? 1 : null };
       };
       lights = () => {
-        const o = own(), full: Wish = { share: 1, seconds: 8 }, none: Wish = { share: 0, seconds: 0 }, age = o.all - left('still');
-        const west = (): Wish => {
-          if (!o.west) return none; if (at('afternoon-back', 'afternoon-hall', 'afternoon-bars')) return { share: 1, seconds: 16 };
-          if (at('afternoon-hold')) return { share: ONE_LAMP, seconds: SPREAD[nodesOf(was())] }; if (at('afternoon-tremble')) return { share: ONE_LAMP + 0.04 * o.pressed, seconds: 1.5 };
-          if (o.push === 'gone' && age < DARK) return none; if (o.brown && o.push === 'up' && age < BROWN) return { share: 1, seconds: BROWN * 1.4, brown: true };
-          return !was().forenoon.lamp && !o.candle ? { share: NOT_YET, seconds: 8 } : { share: 1, seconds: 5 };
+        const o = own(), on = (seconds = 8): Wish => ({ on: true, seconds }), off: Wish = { on: false, seconds: 0 }, age = o.all - left('still'), hold = at('afternoon-hold'), tremble = at('afternoon-tremble'), wait = left('tremble');
+        const short = at('afternoon-drop') || hold || (tremble && !o.all), one = 1 - 0.08 * o.pressed; // until the needle sinks; whoever hears an answer switches a second lamp on
+        return {
+          quarters: { spital: on(), linden: o.lit ? on() : off, sonnwend: o.lit ? on(14) : off, west: !o.west || (o.push === 'gone' && age < DARK) ? off : on(), mitte: off },
+          town: short ? SHADE : 0, west: at('afternoon-needle') && o.brown && o.push === 'up' && age < BROWN ? DEEP : 0,
+          saving: hold ? { now: Math.max(0, 1 - wait / SPREAD[nodesOf(was())]), to: 1, seconds: wait } : tremble ? { now: one, to: one, seconds: 1.5 } : { now: 0, to: 0, seconds: 15 },
+          candles: o.west && !was().forenoon.lamp && !o.candle,
         };
-        return { spital: full, linden: o.lit ? full : none, sonnwend: o.lit ? { share: 1, seconds: 14 } : none, west: west(), mitte: none };
       };
       const step = () => { const o = own(), list = open(); if (list.length > 1) o.pick = list[(list.indexOf(o.pick) + 1) % list.length]; };
       kit.on('player:interact', ({ id }) => { if (!at('afternoon-needle')) return; if (id === STREET_ID) step(); else { const to = open().find((e) => id === `${STREET_ID}:${e}`); if (!to) return; own().pick = to; } kit.radio(NEEDLE.hint); });

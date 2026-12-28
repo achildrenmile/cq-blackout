@@ -7,7 +7,6 @@ import { createBus } from '../src/core/bus.ts';
 import { climate, setClimate } from '../src/core/climate.ts';
 import { BEGINS } from '../src/story/day3-dawn-content.ts';
 import { memory3Of, type Loose3 } from '../src/story/day3-memory.ts';
-import { ONE_LAMP } from '../src/story/day3-afternoon.ts';
 import { createGrid } from '../src/world/day3-grid.ts';
 import { city, terrain, coverAt } from './real-map.ts';
 import type { Events, Point, RadioState } from '../src/core/events.ts';
@@ -35,12 +34,12 @@ function world(season: 'winter' | 'summer') {
   };
 }
 for (const [season, memory] of [['winter', { before: { nodes: 'poor' }, forenoon: { lamp: false, heat: false } }], ['summer', { before: { nodes: 'good' } }]] as ['winter' | 'summer', Loose3][]) test(`the whole section in ${season}: the west goes down to one lamp in a house and comes back, the hospital stays lit, nobody vanishes in sight`, () => {
-  const w = world(season), saves: { state: string; save: string; here: string[]; west: number }[] = []; w.stage.start(memory3Of(memory), null); let low = 1, seen = '';
+  const w = world(season), saves: { state: string; save: string; here: string[]; west: number }[] = []; w.stage.start(memory3Of(memory), null); let low = 0, candles = false, seen = '';
   for (let n = 0; n < 2500 && !w.ended; n++) {
-    w.act(); w.tick(0.5); assert.equal(w.power.lit('spital'), 1); assert.equal(w.power.lit('mitte'), 0); const { state } = w.story; if (state === 'afternoon-tremble') low = Math.min(low, w.power.lit('west'));
+    w.act(); w.tick(0.5); assert.equal(w.power.now('spital'), 'on'); assert.ok(w.power.lit('spital') > 0.7); assert.equal(w.power.lit('mitte'), 0); const { state } = w.story; candles ||= w.power.now('west') === 'on' && w.power.snapshot().candles; if (state === 'afternoon-tremble') low = Math.max(low, w.power.look('west').saving);
     if (state !== seen) { seen = state; w.tick(12); saves.push({ state, save: JSON.stringify(w.stage.save()), here: [...w.here.keys()].sort(), west: w.power.lit('west') }); }
   }
-  assert.ok(w.ended, seen); assert.ok(Math.abs(low - ONE_LAMP) < 0.06, `${low}`); assert.equal(w.power.lit('west'), 1); assert.equal(w.power.lit('linden'), 1); assert.equal(w.power.lit('sonnwend'), 1); assert.deepEqual(w.jumped, []); for (const s of ['clack', 'fridges', 'hum', 'switches', 'pings']) assert.ok(w.sounds.includes(s), s);
+  assert.ok(w.ended, seen); assert.equal(low, 1, 'one lamp in every house'); assert.equal(candles, memory.forenoon?.lamp === false, 'candles where nobody was told about the lamp'); assert.equal(w.power.snapshot().candles, false); assert.equal(w.power.look('west').saving, 0); assert.equal(w.power.lit('west'), 1); assert.equal(w.power.lit('linden'), 1); assert.equal(w.power.lit('sonnwend'), 1); assert.deepEqual(w.jumped, []); for (const s of ['clack', 'fridges', 'hum', 'switches', 'pings']) assert.ok(w.sounds.includes(s), s);
   for (const { state, save, west } of saves) { const again = world(season); assert.ok(again.stage.restore(JSON.parse(save) as never), state); again.tick(0.1); if (!['afternoon-hold', 'afternoon-tremble', 'afternoon-needle'].includes(state)) assert.ok(Math.abs(again.power.lit('west') - west) < 0.2, `${state}: ${again.power.lit('west')} instead of ${west}`); assert.ok(again.here.has('kofler') && again.here.has('stromberger')); for (let n = 0; n < 2500 && !again.ended; n++) { again.act(); again.tick(0.5); } assert.ok(again.ended, state); }
 });
 test('nobody walks through the hut, and it is gone with the section', () => {

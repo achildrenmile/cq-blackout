@@ -3,6 +3,7 @@
 import { createStage3, type Parts3 } from './day3-stage.ts';
 import { sees } from './day2-stage.ts';
 import { CAST } from './people/day2-cast.ts';
+import { CAST3, type Dress } from './people/day3-cast.ts';
 import { climate } from './core/climate.ts';
 import { createForenoon, planOf, type ForenoonOwn, type ForenoonSpot, type ForenoonState } from './story/day3-forenoon.ts';
 import { CUTS, NAMES } from './story/day3-forenoon-content.ts';
@@ -19,12 +20,11 @@ export const DOOR = { x: -882.7, z: -68.5, nx: -0.1847, nz: -0.9828 };
 /** Metres in front of the door, and to the right of whoever looks at it. */
 export const before = (out: number, side = 0): Point => ({ x: DOOR.x + DOOR.nx * out + DOOR.nz * side, z: DOOR.z + DOOR.nz * out - DOOR.nx * side });
 export type ForenoonWho = 'toni' | 'gerti' | 'brandstaetter' | 'girl' | 'kofler' | 'stromberger' | 'neighbour' | 'jakob-out';
-type Dress = Pick<Spawn, 'role' | 'model' | 'look' | 'scale'>;
 const cold = () => climate.season === 'winter' || climate.season === 'autumn';
 /** How somebody looks. Frau Stromberger is also seen in the afternoon: work clothes, grey hair, orange vest without a word on it. */
 export const LOOKS: Record<ForenoonWho, () => Dress> = {
   toni: () => CAST.toni, brandstaetter: () => CAST.brandstaetter, kofler: () => CAST.kofler, gerti: () => ({ role: 'resident', model: 'woman2', look: { face: 1 } }), 'jakob-out': () => ({ role: 'helper' }),
-  girl: () => ({ role: 'crowd', model: 'woman1', look: { face: 2 }, scale: 0.74 }), stromberger: () => ({ role: 'patrol', model: 'woman2', look: { hair: 0x857f78, vest: 0xc7731a, word: '', ...(cold() ? { coat: 0x24384f, quilt: 0.4 } : {}) } }),
+  girl: () => ({ role: 'crowd', model: 'woman1', look: { face: 2 }, scale: 0.74 }), stromberger: CAST3.stromberger,
   neighbour: () => ({ role: 'resident', model: 'man1', look: { beard: 0.6, beardCol: 0x857f78, coat: 0xe9e6dc, quilt: 0 } }), // the bathrobe is a long pale coat
 };
 /** at: metres of the yard, inside when z is negative. on: a place of the town. to: he looks there. comes: in through the door, on foot. */
