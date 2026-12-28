@@ -9,7 +9,7 @@ import type { Point } from '../core/events.ts';
 
 const HIGH = .42, SEEN = 230; // metres: how high the walls are, how far one sees them
 export function createBrook(ctx: Context, heightAt: HeightAt) {
-  ctx.bare = (x, z) => { const q = brookBlocks({ x, z }, .8); return q.x !== x || q.z !== z; }; // no tree of the map in the water
+  ctx.bare = (x, z) => { const q = brookBlocks({ x, z }, 1.1); return q.x !== x || q.z !== z; }; // no tree and no hedge of the map in the water
   const stone: THREE.BufferGeometry[] = [], P: number[] = [], U: number[] = [], snow = climate.snow, greys = ['#5b5a55', '#66645d', '#514f4b', '#6d6a62'], o = BRIDGE, oy = heightAt(o.x, o.z); let n = 0;
   for (const part of BROOK) {
     const at: { x: number; z: number; nx: number; nz: number; y: number; s: number }[] = []; let s = 0;

@@ -1,5 +1,5 @@
 import { LIVE, climate } from '../core/climate.ts';
-import type { Season, StoryState, WeatherId } from '../core/events.ts';
+import type { AsideLine, Season, StoryState, WeatherId } from '../core/events.ts';
 import type { Burst, Weather } from '../core/weather.ts';
 // What goes wrong on top of the mission: at random, and only what fits the season in Auenbruck. Nothing here can stop the mission.
 // `air` replaces the weather for `time` seconds; `lead` comes before it with the words `warn`: the wind rises; `fixed` names the chosen weather in which it may still happen; `when(world)` limits the place; `story`: not by chance, the story brings it (suspense.ts).
@@ -17,6 +17,10 @@ export const INCIDENTS: Record<IncidentId, Incident> = {
   branch: { seasons: ['winter', 'spring', 'summer', 'autumn'], when: (w) => w.outdoors && w.wayAhead > 60, start: 'Vor dir ist ein Ast auf den Weg gefallen. Zieh ihn zur Seite.' },
   outage: { story: true, seasons: ['winter', 'spring', 'summer', 'autumn'], when: (w) => w.powered && w.fromHouse < 60, start: 'Das Notstromaggregat ist ausgefallen! Es steht rechts vom Eingang.' },
 };
+/** The words of Gerti in `Gerti: „…“`, or null when nobody says it. They are recorded (audio/voice-lines.ts) and heard over the radio (main.ts). */
+export const byGerti = (text: string) => /^Gerti: [„“](.+)[“”]$/.exec(text)?.[1] ?? null;
+/** What she says about the weather, as a line on the way (asides.ts): it waits for whoever speaks, for a dialog and for a contact on the radio, but not until the storm is over. */
+export const weatherLine = (text: string): AsideLine | null => { const words = byGerti(text); return words === null ? null : { speaker: 'Gerti, über Funk', text: words, voice: 'gerti', signal: true, keep: true, calm: true, wait: 25 }; };
 const LEAD = 45; // seconds of rising wind before a storm
 const FIRST: [number, number] = [45, 90], GAP: [number, number] = [75, 140], STATES: StoryState[] = ['request', 'climb', 'place', 'return', 'send2', 'dispatch', 'arrival'];
 

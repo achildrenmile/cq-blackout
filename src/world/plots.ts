@@ -4,6 +4,7 @@ import { climate } from '../core/climate.ts';
 import { NOISE_GLSL } from './glsl.ts';
 import { surface } from './look-materials.ts';
 import { LEN, hash, layLine, type LaidPlot } from './plot-line.ts';
+import { DAY2 } from '../core/flags.ts';
 import type { Context } from '../core/context.ts';
 import type { Point } from '../core/events.ts';
 import type { ChunkInfo, CityData } from './city-data.ts';
@@ -51,7 +52,7 @@ export function createPlots(ctx: Context, terrain: Pick<Terrain, 'coverAt' | 'he
   function flush(p: Point) {
     lx = p.x; lz = p.z; dirty = false; const n = [0, 0, 0];
     for (const c of chunks.values()) if (Math.hypot(Math.max(0, c.ox - p.x, p.x - c.ox - data.size), Math.max(0, c.oz - p.z, p.z - c.oz - data.size)) < R + 30) for (const o of (c.line ??= lineOf(c))) { // laid out when the player comes near: farther away nobody sees them
-      const i = n[o.kind]; if (i >= CAP || (o.x - p.x) ** 2 + (o.z - p.z) ** 2 > R * R) continue; n[o.kind]++; const m = meshes[o.kind], t = o.kind ? 1 : 1 + (o.seed - .5) * .5; // hedges grow to different heights
+      const i = n[o.kind]; if (i >= CAP || (o.x - p.x) ** 2 + (o.z - p.z) ** 2 > R * R || (DAY2 && ctx.bare?.(o.x, o.z))) continue; n[o.kind]++; const m = meshes[o.kind], t = o.kind ? 1 : 1 + (o.seed - .5) * .5; // hedges grow to different heights
       M.set(o.ux, 0, -o.uz, o.x, o.tilt, t, 0, o.y, o.uz, 0, o.ux, o.z, 0, 0, 0, 1); m.setMatrixAt(i, M); const c = TONES[o.kind]; m.setColorAt(i, col.set(c[(o.seed * 255 | 0) % c.length]));
     }
     meshes.forEach((m, i) => { m.count = n[i]; m.visible = n[i] > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });

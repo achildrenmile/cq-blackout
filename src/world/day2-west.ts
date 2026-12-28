@@ -1,6 +1,6 @@
 // The west of the town for the afternoon of day two: Vera's map of the three streets, and which houses two nodes reach there. Calculated by radio/coverage.ts on the real map, docs/day2/radio.md.
 import { climate } from '../core/climate.ts';
-import { reachedHouses, type Spot } from '../radio/coverage.ts';
+import { boxToBox, reachedHouses, type Spot } from '../radio/coverage.ts';
 import { HILL, spotAt, WEST, westHouses, woodland, type SpotId } from './day2-places.ts';
 import type { HeightAt } from '../core/context.ts';
 import type { PlaceId, Reach, Reached } from '../story/day2-afternoon.ts';
@@ -21,7 +21,7 @@ export function createWest(town: { data: Pick<CityData, 'near'>; heightAt: Heigh
     houses: houses.map((h) => { const [x, z] = at(h.x, h.z); return { id: h.id, street: h.street, x, z }; }), home: upper[1].id, // the last but one
     reached(ids) {
       const season = climate.season === 'winter' ? 'winter' : 'summer', key = [season, ...[...ids].sort()].join(), was = known.get(key); if (was) return was;
-      const spots: Spot[] = ids.map((id) => spotAt(SPOT[id], land)), { houses: list, streets, quality } = reachedHouses([HILL, ...spots], { houses, land, season }), now = { houses: list.map((h) => h.id), streets, quality }; known.set(key, now); return now;
+      const spots: Spot[] = ids.map((id) => spotAt(SPOT[id], land)), { houses: list, streets, quality } = reachedHouses([HILL, ...spots], { houses, land, season }), heard = list.map((h) => h.id), now = { houses: heard, streets, quality, way: boxToBox(upper[1].id, new Set(heard), { houses, land, season }) ?? [] }; known.set(key, now); return now;
     },
   };
 }

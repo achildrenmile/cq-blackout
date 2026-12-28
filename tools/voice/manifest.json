@@ -1922,6 +1922,342 @@
   },
   "low": 0.96
  },
+ "weather-blizzard-warn": {
+  "text": "Der Wind wird stärker. Da kommt gleich ein Schneesturm.",
+  "spoken": "Der Wind wird stärker. Da kommt gleich ein Schneesturm.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 232,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.97,
+   "same": 0.73
+  },
+  "heard": "Der Wind wird stärker. Da kommt gleich ein Schneesturm."
+ },
+ "weather-blizzard-start": {
+  "text": "Schneesturm! Kopf runter, bleib am Weg.",
+  "spoken": "Schneesturm! Kopf runter, bleib am Weg.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 213,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.86,
+   "same": 0.64
+  },
+  "heard": "Schneesturm. Kopf runter, bleib am Weg."
+ },
+ "weather-blizzard-hill": {
+  "text": "Schneesturm! Dort oben siehst du gleich nichts mehr. Bleib am Weg.",
+  "spoken": "Schneesturm! Dort oben siehst du gleich nichts mehr. Bleib am Weg.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 205,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.87,
+   "same": 0.72
+  },
+  "heard": "Schneesturm. Dort oben siehst du gleich nichts mehr. Bleib am Weg."
+ },
+ "weather-blizzard-end": {
+  "text": "Der Schneesturm ist durch.",
+  "spoken": "Der Schneesturm ist durch.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 12,
+  "pitch": 219,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.73,
+   "same": 0.63
+  },
+  "heard": "Der Schneesturm ist durch."
+ },
+ "weather-hail-warn": {
+  "text": "Der Wind frischt auf, und im Westen ist es ganz schwarz. Da kommt was.",
+  "spoken": "Der Wind frischt auf, und im Westen ist es ganz schwarz. Da kommt was.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 225,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.93,
+   "same": 0.76
+  },
+  "heard": "Der Wind frischt auf und im Westen ist es ganz schwarz. Da kommt was."
+ },
+ "weather-hail-start": {
+  "text": "Hagel! Stell dich unter, wenn du kannst.",
+  "spoken": "Hagel! Stell dich unter, wenn du kannst.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 211,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.83,
+   "same": 0.66
+  },
+  "heard": "Hagel, stell dich unter, wenn du kannst."
+ },
+ "weather-hail-hill": {
+  "text": "Hagel! Weg von den hohen Bäumen und Kopf schützen.",
+  "spoken": "Hagel! Weg von den hohen Bäumen und Kopf schützen.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 250,
+  "low": 0.01,
+  "timbre": {
+   "woman": 0.81,
+   "same": 0.66
+  },
+  "heard": "Hagel, Weg von den hohen Bäumen und Kopfschützen."
+ },
+ "weather-hail-end": {
+  "text": "Der Hagel ist vorbei. Schau, ob die Antennen noch stehen.",
+  "spoken": "Der Hagel ist vorbei. Schau, ob die Antennen noch stehen.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 237,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.72,
+   "same": 0.62
+  },
+  "heard": "Der Hagel ist vorbei. Schau, ob die Antennen noch stehen."
+ },
+ "weather-cloudburst-warn": {
+  "text": "Der Wind frischt auf. Gleich schüttet es.",
+  "spoken": "Der Wind frischt auf. Gleich schüttet es.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 200,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.8,
+   "same": 0.63
+  },
+  "heard": "Der Wind frischt auf. Gleich schüttet es."
+ },
+ "weather-cloudburst-start": {
+  "text": "Wolkenbruch! Die Unterführungen laufen voll, bleib auf der Straße.",
+  "spoken": "Wolkenbruch! Die Unterführungen laufen voll, bleib auf der Straße.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 246,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.01,
+   "same": 0.66
+  },
+  "heard": "Wolkenbruch. Die Unterführungen laufen voll. Bleib auf der Straße."
+ },
+ "weather-cloudburst-hill": {
+  "text": "Wolkenbruch! Bleib am Weg, daneben wird alles rutschig.",
+  "spoken": "Wolkenbruch! Bleib am Weg, daneben wird alles rutschig.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 229,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.81,
+   "same": 0.64
+  },
+  "heard": "\"Wolkenbruch. Bleib am Weg, daneben wird alles rutschig.\""
+ },
+ "weather-cloudburst-end": {
+  "text": "Es lässt nach. Die Feuerwehr pumpt noch.",
+  "spoken": "Es lässt nach. Die Feuerwehr pumpt noch.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 213,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.55,
+   "same": 0.67
+  },
+  "heard": "Es lässt nach. Die Feuerwehr pumpt noch."
+ },
+ "weather-gale-warn": {
+  "text": "Hörst du den Wind? Er wird stärker.",
+  "spoken": "Hörst du den Wind? Er wird stärker.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 222,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.0,
+   "same": 0.61
+  },
+  "heard": "Hörst du den Wind? Er wird stärker."
+ },
+ "weather-gale-start": {
+  "text": "Sturmböen! Pass auf herabfallende Äste auf.",
+  "spoken": "Sturmböen! Pass auf herabfallende Äste auf.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 239,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.78,
+   "same": 0.7
+  },
+  "heard": "Sturmböen. Pass auf herabfallende Äste auf."
+ },
+ "weather-gale-end": {
+  "text": "Der Wind lässt nach.",
+  "spoken": "Der Wind lässt nach.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 50,
+  "pitch": 211,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.72,
+   "same": 0.65
+  },
+  "heard": "Der Wind lässt nach."
+ },
+ "weather-fogbank-start": {
+  "text": "Vom See zieht Nebel herein. Leucht auf den Weg.",
+  "spoken": "Vom See zieht Nebel herein. Leucht auf den Weg.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 215,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.97,
+   "same": 0.7
+  },
+  "heard": "Vom See zieht Nebel herein. Leucht auf den Weg."
+ },
+ "weather-fogbank-end": {
+  "text": "Der Nebel reißt auf.",
+  "spoken": "Der Nebel reißt auf.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 213,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.73,
+   "same": 0.64
+  },
+  "heard": "Der Nebel reißt auf."
+ },
+ "weather-storm-hill": {
+  "text": "Gewitter! Weg vom Gipfel und von hohen Bäumen, gleich hinunter. Der Node kann warten.",
+  "spoken": "Gewitter! Weg vom Gipfel und von hohen Bäumen, gleich hinunter. Der Nowd kann warten.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 11,
+  "pitch": 229,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.7,
+   "same": 0.74
+  },
+  "heard": "Gewitter. Weg vom Gipfel und von hohen Bäumen, gleich hinunter. Der Naut kann warten."
+ },
+ "weather-storm": {
+  "text": "Im Westen blitzt es. Das Gewitter kommt zu uns herein.",
+  "spoken": "Im Westen blitzt es. Das Gewitter kommt zu uns herein.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 262,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.69,
+   "same": 0.64
+  },
+  "heard": "Im Westen blitzt es. Das Gewitter kommt zu uns herein."
+ },
+ "weather-storm-over": {
+  "text": "Das Ärgste vom Gewitter ist durch.",
+  "spoken": "Das Ärgste vom Gewitter ist durch.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 239,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.76,
+   "same": 0.64
+  },
+  "heard": "Das Ärgste vom Gewitter ist durch."
+ },
+ "weather-heavy": {
+  "text": "Jetzt schneit es richtig. Pass auf Äste auf, der Schnee ist schwer.",
+  "spoken": "Jetzt schneit es richtig. Pass auf Äste auf, der Schnee ist schwer.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 212,
+  "low": 0.03,
+  "timbre": {
+   "woman": 0.71,
+   "same": 0.63
+  },
+  "heard": "Jetzt schneit es richtig. Pass auf Äste auf, der Schnee ist schwer."
+ },
+ "weather-fog": {
+  "text": "Der Nebel zieht ein. Bleib auf dem Weg.",
+  "spoken": "Der Nebel zieht ein. Bleib auf dem Weg.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 4,
+  "pitch": 216,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.89,
+   "same": 0.66
+  },
+  "heard": "Der Nebel zieht ein. Bleib auf dem Weg."
+ },
+ "weather-snow": {
+  "text": "Es fängt zu schneien an. Dem Funk macht das nichts.",
+  "spoken": "Es fängt zu schneien an. Dem Funk macht das nichts.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 219,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.75,
+   "same": 0.76
+  },
+  "heard": "Es fängt zu schneien an. Dem Funk macht das nichts."
+ },
+ "weather-rain": {
+  "text": "Es fängt zu regnen an. Dem Funk macht das nichts.",
+  "spoken": "Es fängt zu regnen an. Dem Funk macht das nichts.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 200,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.0,
+   "same": 0.62
+  },
+  "heard": "Es fängt zu regnen an. Dem Funk macht das nichts."
+ },
  "insulin-who-0": {
   "text": "Für meinen Vater. Karl Moser, achtundsiebzig ist er.",
   "spoken": "Für meinen Vater. Karl Moser, achtundsiebzig ist er.",

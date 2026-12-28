@@ -11,9 +11,9 @@ export const AFTERNOON: Partial<Record<Season, number>> = { winter: 15 * 60 + 20
 /** Every spoken line under the name of its recording. */
 export const SAY: Record<string, Line> = {
   // Brandstätter, wirklich
-  'd2a-kofler-good': { who: 'kofler', text: 'Kommen Sie mit. Wer am Funk vorher nachdenkt, den kann ich brauchen.' },
-  'd2a-kofler-honest': { who: 'kofler', text: 'Kommen Sie mit. Sie haben einen Fehler gemacht und ihn gleich zugegeben. Das reicht mir.' },
-  'd2a-kofler-cool': { who: 'kofler', text: 'Kommen Sie mit. Und bitte: Was Sie nicht sagen, kann keiner hören.' },
+  'd2a-kofler-good': { who: 'kofler', text: 'Da bin ich wieder. Kommen Sie mit. Wer am Funk vorher nachdenkt, den kann ich brauchen.' },
+  'd2a-kofler-honest': { who: 'kofler', text: 'Da bin ich wieder. Kommen Sie mit. Sie haben einen Fehler gemacht und ihn gleich zugegeben. Das reicht mir.' },
+  'd2a-kofler-cool': { who: 'kofler', text: 'Da bin ich wieder. Kommen Sie mit. Und bitte: Was Sie nicht sagen, kann keiner hören.' },
   'd2a-boss-0': { who: 'brandstaetter', text: 'Brandstätter, Feuerwehr. Ja, ich heiß wirklich so.' },
   'd2a-boss-1': { who: 'brandstaetter', text: 'Der Funkmast im Westen hat keinen Strom mehr. Von Gerät zu Gerät geht\'s noch, aber nicht bis zur Leitstelle.' },
   'd2a-kofler-0': { who: 'kofler', text: 'Und zwanzig Freiwillige gehen dort von Haus zu Haus. Die haben gar kein Funkgerät.' },
@@ -23,7 +23,10 @@ export const SAY: Record<string, Line> = {
   'd2a-map-0': { who: 'jakob', text: 'Zwei Nodes haben wir noch. Drinnen in den Häusern im Westen kommt fast nichts an.' },
   'd2a-map-1': { who: 'niko', text: 'Einen trag ich! Dort, wo\'s steil ist. Du nimmst den anderen.' },
   'd2a-map-2': { who: 'niko', text: 'Der Hochstand im Wald, das ist es! Höher geht\'s nicht!' },
-  'd2a-map-3': { who: 'jakob', text: 'Hoch ist gut. Aber schau auch, was davor steht.' },
+  'd2a-map-3': { who: 'jakob', text: 'Hoch ist gut. Aber schau auch, was davor steht. Und wenn\'s kracht, kommst sofort herunter, Niko!' },
+  // whenever the player calls him
+  'd2a-hail-0': { who: 'jakob', radio: true, text: 'Ich hör dich, klar und deutlich. Bei mir ist alles ruhig. Na ja, fast.' },
+  'd2a-hail-1': { who: 'jakob', radio: true, text: 'Bin noch da. Wenn was ist, ruf ich dich.' },
   // Zwei Kästen
   'd2a-petek-glad': { who: 'petek', text: 'Kommen S\' herein! Ein Kasten fürs Fenster? Stellen S\' ihn gleich neben den Eierlikör.' },
   'd2a-petek-gruff': { who: 'petek', text: 'Sie sind das! Tragen tu ich heut nichts mehr, mein Kreuz. Aber das Fenster mach ich Ihnen auf.' },
@@ -38,14 +41,14 @@ export const SAY: Record<string, Line> = {
   'd2a-net-kofler': { who: 'kofler', radio: true, text: 'Bei der Schule steht ein Lieferwagen quer. Die Rettung kommt nicht vorbei, und vom Fahrer fehlt jede Spur.' },
   'd2a-net-boss': { who: 'brandstaetter', radio: true, text: 'Wir stehen beim Bach, zwei Mann und eine Seilwinde. Was brauchst du?' },
   'd2a-net-toni': { who: 'air2', radio: true, text: 'Da ist der Toni. Der mit dem ... na ja, mit dem Gratis. Ich hab vierzig Suppen in der Schubkarre!' },
-  'd2a-net-push': { who: 'air2', radio: true, text: 'Ich probier\'s! ... Nein. Aber jetzt ist die Suppe verschüttet. Neununddreißig.' },
-  'd2a-net-done': { who: 'brandstaetter', radio: true, text: 'Wagen steht gerade, die Rettung ist durch. So geht das, wenn einer nach dem andern redet.' },
+  'd2a-net-push': { who: 'air2', radio: true, text: 'Ich probier\'s! ... Nein. Aber jetzt ist eine Suppe verschüttet. Neununddreißig.' },
+  'd2a-net-done': { who: 'brandstaetter', radio: true, text: 'Der Wagen ist weg, die Rettung ist durch. So geht das, wenn einer nach dem andern redet.' },
   'd2a-net-empty': { who: 'air2', radio: true, text: 'Und welche Häuser im Stollenweg sind leer? Dann stell ich dort keine Suppe hin.' },
   'd2a-leak-learned': { who: 'kofler', radio: true, text: 'Gut gemacht. Beim ersten Mal ist\'s ein Fehler, beim zweiten Mal wär\'s eine Gewohnheit.' },
   'd2a-leak-new': { who: 'kofler', radio: true, text: 'Das war jetzt eine Einladung für die Falschen. Ich schau, dass dort wer steht.' },
   'd2a-leak-again': { who: 'kofler', radio: true, text: 'Das haben wir heut schon einmal gehabt. Ich stell wen hin. Schon wieder.' },
   // Hut ab
-  'd2a-boss-hat': { who: 'brandstaetter', radio: true, text: 'Ich hab grad mit der Leitstelle geschrieben. Mit so einem Kästchen! Hut ab. Und der sitzt fest, der Helm.' },
+  'd2a-boss-hat': { who: 'brandstaetter', radio: true, text: 'Ich hab grad mit der Leitstelle geschrieben. Mit so einem Kästchen! Hut ab. Und bei mir heißt das: Helm ab.' },
   // Wumm
   'd2a-end-winter': { who: 'brandstaetter', text: 'Wumm? ... Das ist kein Adler. Das ist der Schnee am Hang.' },
   'd2a-end-summer': { who: 'brandstaetter', text: 'Braun? Bei uns hat\'s noch keinen Tropfen geregnet. Oben schon.' },
@@ -67,7 +70,7 @@ export const PLACES: Record<PlaceId, { name: string; note: string; way?: string;
 };
 export const OWN: OwnPlace[] = ['schuldach', 'sonnwendhof', 'bruecke'], NIKOS: NikoPlace[] = ['hochstand', 'laterne'];
 export const CHART = {
-  choice: '{0}: {1}', corner: 'Diesmal mit ALLEN Türmen. Vera.', count: '{0}: {1} von {2} Häusern', brook: 'Bach', on: 'erreicht', off: 'nicht erreicht', home: 'Hier wohnt der Fuchs',
+  choice: '{0}: {1}', corner: 'Diesmal mit ALLEN Türmen. Vera.', count: '{0}: {1} von {2} Häusern', brook: 'Bach', on: 'erreicht', off: 'nicht erreicht', home: 'Hier wohnt der Fuchs', via: 'Der Kasten vom Nachbarn gibt weiter, was er schreibt',
   aria: 'Karte vom Westen der Stadt mit drei Straßen, Häusern und Plätzen für die Nodes',
   yours: 'Deiner: {0}', nikos: 'Nikos: {0}', keep: 'So lassen, die Leute warten',
 };
@@ -104,7 +107,7 @@ export const DIALOGS: Record<string, Talk<AfternoonAction>> = {
   nikos: { speaker: MAP, role: 'notice', lines: ['Und wohin geht der Niko?'], pick: true },
   sure: { speaker: MAP, role: 'notice', lines: ['plan'], choices: [{ id: 'go', label: 'So machen wir es.', do: 'carry' }, { id: 'again', label: 'Noch einmal wählen', do: 'mine' }] },
   path: { speaker: 'Der Weg in den Westen', role: 'notice', lines: ['Zu Fuß sind es ein paar Minuten durch die Stadt. Der Niko ist schon unterwegs.'], choices: [{ id: 'skip', label: 'Weg abkürzen', do: 'skipWay' }, { id: 'walk', label: 'Den ganzen Weg gehen', do: 'close' }] },
-  schuldach: { speaker: 'Schuldach', role: 'notice', lines: ['Auf dem Dach liegt ein Fußball. Darauf steht mit Filzstift: 3B. Du schießt ihn hinunter. Irgendwer jubelt.'], choices: [{ id: 'ok', label: 'Jetzt der Kasten.', do: 'mount' }] },
+  schuldach: { speaker: 'Schuldach', role: 'notice', lines: ['In der Dachrinne steckt ein Fußball. Darauf steht mit Filzstift: 3B. Du wirfst ihn hinunter. Irgendwer jubelt.'], choices: [{ id: 'ok', label: 'Jetzt der Kasten.', do: 'mount' }] },
   bruecke: { speaker: 'Brücke am Bach', role: 'notice', lines: ['Unter dir rinnt der Bach. Man sieht jeden Stein.'], choices: [{ id: 'ok', label: 'Jetzt der Kasten.', do: 'mount' }] },
   sonnwendhof: { speaker: 'Herr Petek', role: 'resident', lines: ['d2a-petek'], choices: [{ id: 'ok', label: 'Danke, Herr Petek. Es dauert nicht lang.', do: 'mount' }] },
   wait: { speaker: 'Ein paar Minuten später', role: 'notice', lines: ['Der Niko hat den weiteren Weg. Du richtest alles her und wartest, bis er dort ist.'], choices: [{ id: 'ok', label: 'Er ist dort. Los geht\'s.', do: 'waited' }] },
@@ -130,12 +133,11 @@ export const DIALOGS: Record<string, Talk<AfternoonAction>> = {
   holes: { speaker: WEST, role: 'mesh', lines: ['„Frau R…, 81, hat ihre … nur mehr bis …“'], choices: [{ id: 'ok', label: 'Bitte noch einmal.', do: 'repeat' }] },
   resch: { speaker: WEST, role: 'mesh', lines: ['„Stollenweg 9: Frau Resch, 81, hat ihre Herztabletten nur mehr bis heute Abend. Sonst geht es uns gut.“'], choices: [{ id: 'ok', label: 'Das geb ich gleich weiter.', do: 'pass' }] },
   reschSent: { speaker: 'Leitstelle', role: 'dispatch', lines: ['Verstanden. Die Rettung bringt sie mit, sie ist schon in der Schulstraße.'], choices: [{ id: 'ok', label: 'Danke, verstanden.', do: 'fox' }] },
-  fox: { speaker: FOX, role: 'mesh', lines: ['„Hier Fuchs. Ich bin 8. Mein Kasten kann SCHREIBEN! Ist der Adler bei euch?“'], choices: [{ id: 'eagle', label: 'Adler ist hier und winkt.', do: 'hat' }, { id: 'praise', label: 'Fuchs, hier Funkbrücke 7. Du schreibst sehr gut.', do: 'hat' }] },
-  hat: { speaker: BOSS_AIR, role: 'radio-call', lines: ['d2a-boss-hat'], choices: [{ id: 'ok', label: 'Kommen Sie herein, Ihr Gerät braucht Strom.', do: 'toYard' }] },
-  thump: { speaker: FOX, role: 'mesh', lines: ['thump'], choices: [{ id: 'ok', label: 'Herr Brandstätter, lesen Sie das!', do: 'listens' }] },
+  fox: { speaker: FOX, role: 'mesh', lines: ['„Hier Fuchs. Ich bin 8. Mein Kasten kann SCHREIBEN! Ist der Adler bei euch?“'], choices: [{ id: 'eagle', label: 'Adler hat uns sein Funkgerät geborgt. Damit hilft er uns.', do: 'hat' }, { id: 'praise', label: 'Fuchs, hier Funkbrücke 7. Du schreibst sehr gut.', do: 'hat' }] },
+  hat: { speaker: BOSS_AIR, role: 'radio-call', lines: ['d2a-boss-hat'], choices: [{ id: 'ok', label: 'Komm herein, dein Gerät braucht Strom.', do: 'toYard' }] },
+  thump: { speaker: FOX, role: 'mesh', lines: ['thump'], choices: [{ id: 'ok', label: 'Brandstätter, lies das!', do: 'listens' }] },
   listens: { speaker: BOSS, role: 'resident', lines: ['d2a-end'], choices: [{ id: 'ok', label: 'Was heißt das?', do: 'finger' }] },
   finger: { speaker: BOSS, role: 'resident', lines: ['d2a-end-0'], choices: [{ id: 'ok', label: 'Dein Finger geht den Stollenweg hinauf, bis zum vorletzten Haus.', do: 'pause' }] },
-  card: { speaker: 'Tag 2, Abend', role: 'notice', lines: ['Fortsetzung folgt.'], choices: [{ id: 'ok', label: 'Zum Menü', do: 'menu' }] },
 };
 /** What Jakob says about the map. school: the holes are in the Schulstraße. */
 export const COVER = { good: 'd2a-cover-good', medium: 'd2a-cover-medium', school: 'd2a-cover-school', poor: 'd2a-cover-poor' };
@@ -148,8 +150,9 @@ export const THUMP = {
   summer: '„Hier Fuchs. Unser Bach ist auf einmal ganz braun. In der Früh hab ich noch die Steine gesehen.“',
 };
 export const GOALS = {
-  crew: 'Sprich mit Frau Kofler', desk: 'Geh zu Jakob an den Funktisch', chart: 'Such zwei Plätze auf der Karte aus', job: 'Beim Node: {0}', link: 'Warte auf die grüne Lampe', cover: 'Schau auf die Karte', net: 'Sag, wer dran ist', mesh: 'Nimm das Mesh-Gerät und schick die Nachricht weiter', stay: 'Bleib am Funk', thump: 'Lies, was der Fuchs schreibt', dusk: 'Fortsetzung folgt', jakob: 'Jakob',
+  crew: 'Sprich mit Frau Kofler', desk: 'Geh zu Jakob an den Funktisch', chart: 'Such zwei Plätze auf der Karte aus', job: 'Beim Node: {0}', link: 'Warte auf die grüne Lampe', cover: 'Schau auf die Karte', net: 'Sag, wer dran ist', mesh: 'Nimm das Mesh-Gerät und schick die Nachricht weiter', stay: 'Bleib am Funk', thump: 'Lies, was der Fuchs schreibt', dusk: 'Schau hinauf zum Hang', jakob: 'Jakob',
 };
 /** Over the black picture between two places. */
-export const CUTS = { start: 'Tag 2, Nachmittag', desk: 'Zurück am Funktisch', yard: 'Im Hof, das Licht geht' };
+export const CUTS = { desk: 'Zurück am Funktisch', yard: 'Im Hof, das Licht geht' };
+/** Called over the radio by somebody who stands beside him. */ export const NEAR_JAKOB = 'Jakob steht gleich daneben und winkt dir mit dem Funkgerät.';
 export const NODE_LINK = 'Die Lampe ist gelb. Der Node sucht die anderen.', VERA = 'Du kommst nicht durch. Die Vera gibt deine Nachricht weiter.', REPEAT = 'Du fragst nach und wartest.';

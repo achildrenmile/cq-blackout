@@ -22,8 +22,10 @@ Vite + three.js (WebGLRenderer), ES modules in TypeScript (see "TypeScript"), no
 | `radio/propagation.ts` | `link(a, b, env, opts)` | pure. `a,b = {x,z,h,gain?}` (antenna metres above ground; `gain` in dBi only for stations that are no handheld), `env = {groundAt, clutterAt}`. Returns `{ distance, rssi, margin, quality 0..1, los, fresnel 0..1, worst:{x,z,excess}, ok }` |
 | `radio/network.ts` | `createNetwork(env)` | nodes and routes: `addNode`, `removeNode`, `route(fromId,toId,mode)` -> `{ok, path, weakest}` |
 | `radio/moving.ts`, `radio/coverage.ts` | `movingStation(route, opts)`, `reachedHouses(nodes, district)` | pure, day two only: a truck heard on CB, and the houses that mesh nodes reach through trees and walls. See [day2/radio.md](day2/radio.md) |
-| `story/day2-afternoon.ts` | `createAfternoon(api)` | the afternoon of day two, test build only (`?day=2&part=afternoon&first=water\|node&leak=honest\|evasive`). `start(memory)` takes what the sections before remember (`story/day2-memory.ts`), `memory` gives it to the evening. Vera's map: event `cover`, `world/day2-west.ts`, `ui/day2-cover.ts` |
+| `story/day2-whole.ts` | `createWhole(...)` | day two, test build only: joins `day2.ts`, `day2-midday.ts`, `day2-afternoon.ts` and `day2-evening.ts` into one day with one save (`goesOn(save)` is the only check). Each section has `start(memory, handed)`, `restore`, `snapshot`, `result`, `log`. What is remembered: one type, `story/day2-memory.ts`. In the world: `day2-day.ts`. To begin with a section: `?day=2&part=morning\|midday\|afternoon\|evening&season=&operator=&first=water\|node&niko=kind\|stern&rumour=quick\|slow&light=fish\|lost\|horn&kofler=trusts\|honest\|evasive&nodes=good\|medium\|poor&leak2&petek` |
+| `ui/day2-cover.ts` | `cover` | Vera's map of the west with the houses the nodes reach, from `world/day2-west.ts` |
 | `audio/audio.ts` | `createAudio()` | `unlock()`, `setNoise(quality)`, `squelch()`, `ptt(on)`, `beep(kind)`, `ambience(opts)`, `step(surface)`, `setVolume(all, music)` (percent, see `volume.ts`), `say(bytes, {radio})` (one line, stops the previous one, ducks the ambience, resolves when it is over), `hush()` |
+| `audio/day2-sounds.ts`, `day2-cues.ts` | `createSoundboard()`, `createDay2Sound(scene)` | the sounds of day two, test build only: how each is made, and when it is heard. `sound:play {name, at, level}` and `sound:stop {name}` for what has no event of its own; see "Sounds" in `docs/day2/technical-plan.md` |
 | `audio/voice.ts` | `createVoice(bus, audio, {lines})` | plays the recorded line for what is on screen; `voice-lines.ts` lists every line with id, speaker and radio or face to face |
 | `story/day1.ts` | `createDay1(api)` | data-driven state machine, no DOM, no three.js; testable in Node |
 | `ui/ui.ts` | `createUI(bus)` | all DOM: HUD, dialogs, message form, radio panel, logbook, map, touch controls, pause, credits |
@@ -100,6 +102,7 @@ Way, collision and panels
 - Keys: E or F act, R radio out and away, T hold to send (opens the radio first; held on it already talks, a mesh text is only shown), 1 to 5 device, J and N answer a readback, L logbook, M map, G shortcut, Esc puts the radio away, otherwise pause.
 - The save also holds `taken` (node picked up from the radio desk).
 - `tools/dev/mission.ts` plays the whole mission with real key, mouse and touch events. Copy `tools/dev` to a scratch folder, serve a build with `serve.ts`, then `node mission.ts <tag> <w>x<h> <pc|mobile>`; `CQ_WALK=1` walks the whole way, `CQ_RELOAD=1` reloads in every state, `CQ_IN=1` visits the rooms, `CQ_Q=high` sets the quality. It ends with 1 and a plain message when nothing new comes for three minutes, at a script error, or when a text is in the wrong language (`watch.ts`).
+- `tools/dev/panel.ts <port>` puts the longest texts of real evenings (`test/fixtures/panel-states.json`) into the radio panel, in seven sizes and both languages, and ends with 1 when something has to be scrolled, is cut off or covered. Run it after every change of the panel or its texts.
 
 ## An evening on GitHub
 
@@ -160,14 +163,14 @@ Way, collision and panels
 ## Season and weather
 
 - `src/core/climate.ts`: four seasons, and for each only the weather an Alpine basin really has in the evening, with its temperature. Chosen on the title screen, saved with the settings, or `?season=summer&weather=storm`. The season is fixed before the world is built: a new choice loads the page again, so no shader pays for what is not shown.
-- `src/core/weather.ts`: the weather is alive. "Wechselhaft" (`live`) moves from state to state along the `next` weights of the season; a fixed choice stays. The shared values `air` (cloud, fall, fog, wind, thunder) and the uniform `wetness` drive sky, ground, sound and the temperature next to the clock. Gerti reports a change (`report()` in `story/seasons.ts`).
+- `src/core/weather.ts`: the weather is alive. "Wechselhaft" (`live`) moves from state to state along the `next` weights of the season; a fixed choice stays. The shared values `air` (cloud, fall, fog, wind, thunder) and the uniform `wetness` drive sky, ground, sound and the temperature next to the clock. Gerti reports a change over the radio (`REPORTS` and `report()` in `story/seasons.ts`).
 - The clock starts after dark in every season. `src/story/seasons.ts` replaces the sentences that only fit winter; the replacements have their own recordings (`…-mild.mp3`).
 - Without snow `look-ground.ts` brings its own `snowAt()` with grass, earth and leaves; `surface({ snow })` ignores snow; broadleaf trees get crowns, in spring some with blossom.
 - `src/people/wardrobe.ts` dresses the people: hat, scarf and gloves in winter, a scarf in autumn, short sleeves in summer.
 
 ## Incidents
 
-- `src/story/incidents.ts`: troubles at random on top of the mission (snow storm, hail, cloudburst, gale, fog bank, a branch on the path, generator failure), only what fits the season in Auenbruck and the chosen weather, never in the opening, in a dialog or at the end. None of them can stop the mission. `weather.burst()` lends the air to an incident and gives it back.
+- `src/story/incidents.ts`: troubles at random on top of the mission (snow storm, hail, cloudburst, gale, fog bank, a branch on the path, generator failure), only what fits the season in Auenbruck and the chosen weather, never in the opening, in a dialog or at the end. None of them can stop the mission. `weather.burst()` lends the air to an incident and gives it back. What Gerti says about them, and her weather reports, are recorded (`weather-…`) and come as asides over the radio (`weatherLine()`): they wait for a dialog, another voice and a radio contact, at most 25 s; in a long contact they are only read. Texts without a person stay notes (`toast`).
 - `src/world/fallen.ts`: the branch. `src/story/outage.ts`: the generator fails; `site.setPower(level)` darkens yard, house, halos and rim light. Three causes, found in a dialog; after a while the helpers have repaired it. Since the plan for tension the story starts it, once, after the last message. The radios run on batteries.
 
 ## On the way up

@@ -1,5 +1,6 @@
 // What looks like a text for lang/check.ts but is none, or is the same in every language.
-export const NO_TEXT_FILES = ['src/world/street-names.ts', // the streets of Auenbruck keep their names
+export const NO_TEXT_FILES = ['src/ui/vera-map.ts', // only drawings and styles, its words stand in day2-midday-content.ts
+  'src/world/street-names.ts', // the streets of Auenbruck keep their names
   ...['words', 'words-en', 'understand', 'mic', 'files', 'vosk'].map((f) => `src/speech/${f}.ts`)]; // words for recognising, each language has its own file
 export const NO_TEXT = new Set([
   // the choice of the language itself
@@ -18,5 +19,5 @@ export const NO_TEXT = new Set([
   'CQ CQ CQ TEST K', 'R R TNX UR RST 579 579 BK', 'QRL? QRL?', 'VVV VVV = 73 73 E E', '{0}…', '…', 'node {0} {1}', 'CQ SSTV', '{0} DE {1} = 73 SK', '{0} …', '–', '{0}  DE {1}', '{0} DE {1}', 'done decided', 'KeyF', 'Winlink', 'CQ BLACKOUT', 'cqblackout.oeradio.at', 'log contacts', 'air calls', 'credits collection', 'way keepsake', 'AbortError', 'no picture', 'BUTTON', 'ArrowLeft', 'ArrowRight', 'speech-licenses.txt', 'NotAllowedError', 'SecurityError', 'segment tabs', 'readback crib', 'float a = max(0.0, 1.0 - length(u)); a *= a;',
   // day two
   'Brandstätter', 'Toni', 'daylight: a shader has changed, not found:', '{0} uniform samplerCube open', 'float d = length(w.xz);', 'wall by day', '), sky, up); }', '), mix(sky, paneSky, dayK), up) * (1.0 - dayK * (1.0 - up)) + paneLow * dayK * (1.0 - up); }',
-  'd2:yard:', 'd2:yard:moser', 'd2:yard:{0}', 'beta test', 'Kofler', 'xMidYMid meet', 'place {0} {1}',
+  'd2:yard:', 'd2:yard:moser', 'd2:yard:{0}', 'd2m:yard:', 'd2m:yard:{0}', 'beta test', 'Kofler', 'xMidYMid meet', 'place {0} {1}',
 ]);

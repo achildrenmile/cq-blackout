@@ -214,3 +214,38 @@ After step 4 the story can already be judged. I would show it then, before the e
 | Two saves confuse people | "Fortsetzen" names the day |
 | Frame rate with one more light on the hill | reuse the player's torch slot, no shadow |
 | The live page carries day two by accident | test on the built files, not only on the source |
+
+## Midday: what is built
+
+The whole of [midday-script.md](midday-script.md) can be played as text. It follows the morning; in a test build `?day=2&part=midday&first=water|node&niko=kind|stern` starts there directly.
+
+| File | What |
+|---|---|
+| `src/day2-day.ts` | the day as `main.ts` sees it: morning, then midday. Each part gets a gated bus and hears nothing while it is not played |
+| `src/story/day2-midday.ts`, `day2-midday-content.ts` | the story and its texts |
+| `src/story/guide.ts` | the new task: the driver's steps. He stops at places of `TRUCK_WAY`, his strength comes from `movingStation()` |
+| `src/day2-midday-stage.ts` | people, light, time cut |
+| `src/ui/vera-map.ts` | the drawn map with the bars |
+| `test/story-midday.test.ts`, `guide.test.ts`, `tools/dev/midday.ts` | all ways without a browser, and one way with real input |
+
+**The joint.** `src/story/day2-whole.ts` plays the four sections one after the other; the one save of the day (`SavedDay`) holds the section, what the day remembers (`Day2Memory`), what is handed over (`Handed`: clock, devices used, batteries), the diary rows of the sections before and the section's own save. At its end a section says `X:end`: the next one is saved first (`story: null`), then the picture goes dark, and in the dark the sections change and the weather of the hour is set (`createToday`). `ui.fade` makes this change a moment later, so nothing may be read right after `whole.update()`. A section's save says from which morning its clock counts (`begun`), so another season leaves the clock alone. A section that cannot be read begins again with what the day remembers. Tests: `test/day2-whole.test.ts` (stories), `test/day2-world.test.ts` (stages).
+
+**Not built yet, 3D and sound:** tank truck and its way into the yard, Rudi climbing out, horn, people running and coming back, waiting children and the queue, plugs and cables in the tent, Niko with his torch at the corner, hose and tank cap, snowfall and midday sky, thunder cloud, snow sliding from the roof. Until then each of them is a sentence to read.
+
+**For the recordings.** What Rudi says from the minigolf course is shown with gaps (`weak` in `SAY`). The voice has to be looked up by the full sentence then.
+
+## Sounds
+
+Made by code in `src/audio/day2-sounds.ts` (`SOUNDS`), 27 of them. `src/audio/day2-cues.ts` decides when they are heard, from events that were there already, so the stories know nothing of it. Loops belong to a state of the story and to being near the Leuchtturm; single sounds to a moment. All of them go through the graph of `audio.ts` (`plug()`): volume, limiter, walls, silence while the key is held or the own microphone is open. While somebody speaks they step back to 22 %, like the ambience.
+
+A section asks for more with one line; `at` only if it is not at its usual place, and a loop ends with `sound:stop`, a cut to another scene or the end of the section:
+
+```ts
+bus.emit('sound:play', { name: 'winch' });
+```
+
+`winch` (the choice "Brandstätter für Kofler") and `truck-reverse` (before the hose) are asked for this way. `truck-comes` still comes with the window `gate`; better when he really drives the last bit: take `MIDDAY.gate` out of `moments` in `day2-cues.ts` and ask for it where `roll()` begins the last leg. The end of a section stops everything, the next one brings its own.
+
+A window is recognised by its speaker and its answers. Whoever changes those changes both at once, because `day2-cues.ts` reads the same `DIALOGS`; if a window goes away its sound stays silent and `test/day2-sounds.test.ts` turns red.
+
+`tools/dev/day2-sounds.ts` renders, measures and makes the MP3 files. Spoken lines are at about -13 LUFS; background sounds are set to -32 to -21 LUFS, moments to -25 to -17, and no peak is above -4.5 dBFS.

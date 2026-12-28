@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { HORN } from '../people/day2-truck.ts';
 import { box, tube } from './site.ts';
 import { createBrook } from './day2-brook.ts';
-import { brookBlocks } from './day2-ground.ts';
+import { STOPS, brookBlocks } from './day2-ground.ts';
 import { CAST, type Who } from '../people/day2-cast.ts';
 import { createStorm } from './day2-storm.ts';
 import type { Context, HeightAt } from '../core/context.ts';
@@ -15,13 +15,11 @@ import type { Weather } from '../core/weather.ts';
 import type { Site } from './site.ts';
 
 /** Where they stand and what they do. at: metres of the yard; on: a place of the map instead. */
-export type Stand = { at?: readonly [number, number]; on?: Point; /** Looks at this place of the yard. */ to?: readonly [number, number]; room?: Spawn['room']; pose?: Pose | null; action?: Action };
-/** Where a vehicle stops: metres of the yard, and the direction it stands in there (radians, 0 away from the house). */
-export const STOPS: Record<'tank' | 'fire', { at: [number, number]; turn: number }> = { tank: { at: [1.2, 22.5], turn: Math.PI / 2 }, fire: { at: [-8.5, 22.5], turn: Math.PI / 2 } };
+export type Stand = { at?: readonly [number, number]; on?: Point; /** Looks at this place of the yard. */ to?: readonly [number, number]; room?: Spawn['room']; pose?: Pose | null; action?: Action; /** Height of the seat, if he sits; he looks at the door side then. */ sit?: number };
 
 export type Day2World = ReturnType<typeof createDay2World>;
 export function createDay2World(ctx: Context, { site, people, cars, path, heightAt, weather }: { site: Site; people: People | undefined; cars: Vehicles | undefined; /** Streets to the house, from far away. */ path: Point[]; heightAt: HeightAt; weather: Weather }) {
-  const brook = createBrook(ctx, heightAt), storm = createStorm(ctx, { rooms: site.interior.root, weather }), here = new Set<Who>();
+  const brook = createBrook(ctx, heightAt), storm = createStorm(ctx, { rooms: site.interior.root, weather }), here = new Map<Who, Stand>();
   let barrow: THREE.Mesh | null = null; const wheels = new Set<Vehicle>();
 
   /** A vehicle of its own: comes along the street, stands, leaves. */
@@ -29,8 +27,8 @@ export function createDay2World(ctx: Context, { site, people, cars, path, height
     const id = `d2:${kind}`, stop = STOPS[kind], end = () => site.world(...stop.at), heading = () => site.yaw + stop.turn, before = () => { const p = end(), h = heading(); return { x: p.x - Math.sin(h) * 9, z: p.z - Math.cos(h) * 9 }; };
     const self = {
       id, get here() { return !!cars?.position(id); }, get moves() { return !!cars?.position(id)?.driving; }, position: () => cars?.position(id),
-      /** Comes from round the corner; then() when it stands. blue: with blue light. */
-      arrive(then?: () => void, blue = false) { if (!cars || path.length < 2) { self.park(); then?.(); return; } cars.spawn({ id, kind, ...path[0], heading: Math.atan2(path[1].x - path[0].x, path[1].z - path[0].z) }); wheels.add(kind); cars.lights(id, blue); cars.drive(id, [...path.filter((q) => Math.hypot(q.x - end().x, q.z - end().z) > 14), before(), end()], () => { cars.lights(id, false); cars.headlights(id, false); then?.(); }); },
+      /** Comes from round the corner; then() when it stands. blue: with blue light. from: metres away at most, for a short way. */
+      arrive(then?: () => void, blue = false, from = 999) { const way = path.filter((q) => Math.hypot(q.x - end().x, q.z - end().z) < from), path0 = way.length > 1 ? way : path; if (!cars || path.length < 2) { self.park(); then?.(); return; } cars.spawn({ id, kind, ...path0[0], heading: Math.atan2(path0[1].x - path0[0].x, path0[1].z - path0[0].z) }); wheels.add(kind); cars.lights(id, blue); cars.drive(id, [...path0.filter((q) => Math.hypot(q.x - end().x, q.z - end().z) > 14), before(), end()], () => { cars.lights(id, false); cars.headlights(id, false); then?.(); }); },
       /** Stands there already, after a cut or in a saved game. */
       park() { cars?.spawn({ id, kind, ...end(), heading: heading() }); cars?.headlights(id, false); wheels.add(kind); },
       leave(then?: () => void) { const p = cars?.position(id); if (!cars || !p) { then?.(); return; } const on = { x: p.x + Math.sin(p.heading) * 8, z: p.z + Math.cos(p.heading) * 8 }; cars.headlights(id, true); cars.drive(id, [on, ...[...path].reverse().filter((q) => Math.hypot(q.x - on.x, q.z - on.z) > 12)], () => { self.gone(); then?.(); }); },
@@ -46,15 +44,15 @@ export function createDay2World(ctx: Context, { site, people, cars, path, height
   /** Brings somebody or puts him somewhere else, null takes him away. */
   function put(who: Who, stand: Stand | null) {
     if (!stand) { here.delete(who); people?.remove(who); return; }
-    const p = stand.on ?? site.world(...(stand.at ?? [0, 9])), to = stand.to && site.world(...stand.to), facing = to ? Math.atan2(to.x - p.x, to.z - p.z) : site.yaw; here.add(who);
-    people?.spawn({ id: who, ...CAST[who], x: p.x, z: p.z, facing, ...(stand.room ? { room: stand.room } : {}), ...(who === 'toni' ? { load: (barrow ??= wheelbarrow()) } : {}) }); people?.setAction(who, stand.action ?? (who === 'toni' ? 'carry' : 'idle')); if (stand.pose) people?.setPose(who, stand.pose);
+    const p = stand.on ?? site.world(...(stand.at ?? [0, 9])), to = stand.to && site.world(...stand.to), facing = to ? Math.atan2(to.x - p.x, to.z - p.z) : site.yaw; here.set(who, stand);
+    people?.spawn({ id: who, ...CAST[who], x: p.x, z: p.z, facing, ...(stand.room ? { room: stand.room } : {}), ...(who === 'toni' ? { load: (barrow ??= wheelbarrow()) } : {}) }); people?.setAction(who, stand.action ?? (who === 'toni' && !stand.room ? 'carry' : 'idle')); if (stand.sit) people?.sit(who, stand.sit); if (stand.pose) people?.setPose(who, stand.pose);
   }
   return {
     put, truck, crew: vehicle('fire'), storm, brook, has: (who: Who) => here.has(who),
     /** Everything away that a section has asked for: at its beginning. */
-    clean() { for (const who of [...here]) put(who, null); for (const kind of [...wheels]) { cars?.remove(`d2:${kind}`); wheels.delete(kind); } storm.ask(null); storm.cup(false); },
+    clean() { for (const who of [...here.keys()]) put(who, null); for (const kind of [...wheels]) { cars?.remove(`d2:${kind}`); wheels.delete(kind); } storm.ask(null); brook.flood(0); },
     collide: brookBlocks,
-    update(dt: number, t: number, p: Point) { brook.update(t, p); storm.update(dt, t); const seen = site.view.outdoors; for (const who of here) if (who === 'toni') people?.setHidden(who, !seen); },
+    update(dt: number, t: number, p: Point) { brook.update(t, p); storm.update(dt, t); for (const [who, stand] of here) people?.setHidden(who, stand.room ? !site.view.rooms : !site.view.outdoors); },
   };
 }
 

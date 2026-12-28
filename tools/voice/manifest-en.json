@@ -1832,6 +1832,318 @@
   },
   "heard": "There she is. You old rascal, we're going home now."
  },
+ "weather-blizzard-warn": {
+  "text": "The wind is getting stronger. There's a snowstorm on its way.",
+  "spoken": "The wind is getting stronger. There's a snowstorm on its way.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 276,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.03,
+   "same": 0.81
+  },
+  "heard": "The wind is getting stronger. There's a snowstorm on its way."
+ },
+ "weather-blizzard-start": {
+  "text": "Snowstorm! Keep your head down and stay on the path.",
+  "spoken": "Snowstorm! Keep your head down and stay on the path.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 276,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.01,
+   "same": 0.78
+  },
+  "heard": "Snowstorm, keep your head down and stay on the path."
+ },
+ "weather-blizzard-hill": {
+  "text": "Snowstorm! You won't see a thing up there in a minute. Stay on the path.",
+  "spoken": "Snowstorm! You won't see a thing up there in a minute. Stay on the path.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 246,
+  "low": 0.017,
+  "timbre": {
+   "woman": 0.95,
+   "same": 0.8
+  },
+  "heard": "Snowstorm. You won't see a thing up there in a minute. Stay on the path."
+ },
+ "weather-blizzard-end": {
+  "text": "The snowstorm is over.",
+  "spoken": "The snowstorm is over.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 296,
+  "low": 0.026,
+  "timbre": {
+   "woman": 0.71,
+   "same": 0.64
+  },
+  "heard": "The snowstorm is over."
+ },
+ "weather-hail-warn": {
+  "text": "The wind is picking up, and it's all black in the west. Something's coming.",
+  "spoken": "The wind is picking up, and it's all black in the west. Something's coming.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 237,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.03,
+   "same": 0.79
+  },
+  "heard": "The wind is picking up, and it's all black in the west. Something's coming."
+ },
+ "weather-hail-start": {
+  "text": "Hail! Take cover if you can.",
+  "spoken": "Hail! Take cover if you can.",
+  "voice": "gerti",
+  "seed": 3,
+  "pitch": 278,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.95,
+   "same": 0.83
+  },
+  "heard": "Hail, take cover if you can."
+ },
+ "weather-hail-hill": {
+  "text": "Hail! Get away from the tall trees and protect your head.",
+  "spoken": "Hail! Get away from the tall trees and protect your head.",
+  "voice": "gerti",
+  "seed": 2,
+  "pitch": 211,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.06,
+   "same": 0.85
+  },
+  "heard": "Hale, get away from the tall trees and protect your head."
+ },
+ "weather-hail-end": {
+  "text": "The hail has stopped. Check that the aerials are still up.",
+  "spoken": "The hail has stopped. Check that the aerials are still up.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.026,
+  "timbre": {
+   "woman": 0.75,
+   "same": 0.75
+  },
+  "heard": "The hail has stopped. Check that the aerials are still up."
+ },
+ "weather-cloudburst-warn": {
+  "text": "The wind is picking up. It's about to pour.",
+  "spoken": "The wind is picking up. It's about to pour.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 260,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.97,
+   "same": 0.76
+  },
+  "heard": "The wind is picking up. It's about to pour."
+ },
+ "weather-cloudburst-start": {
+  "text": "Cloudburst! The underpasses are flooding, stay on the road.",
+  "spoken": "Cloudburst! The underpasses are flooding, stay on the road.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 258,
+  "low": 0.009,
+  "timbre": {
+   "woman": 0.91,
+   "same": 0.7
+  },
+  "heard": "Cloudburst, the underpasses are flooding, stay on the road."
+ },
+ "weather-cloudburst-hill": {
+  "text": "Cloudburst! Stay on the path, everything beside it is getting slippery.",
+  "spoken": "Cloudburst! Stay on the path, everything beside it is getting slippery.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.018,
+  "timbre": {
+   "woman": 0.98,
+   "same": 0.81
+  },
+  "heard": "Cloudburst, stay on the path. Everything beside it is getting slippery."
+ },
+ "weather-cloudburst-end": {
+  "text": "It's easing off. The fire brigade is still pumping.",
+  "spoken": "It's easing off. The fire brigade is still pumping.",
+  "voice": "gerti",
+  "seed": 11,
+  "pitch": 250,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.96,
+   "same": 0.81
+  },
+  "heard": "It's easing off. The fire brigade is still pumping."
+ },
+ "weather-gale-warn": {
+  "text": "Can you hear the wind? It's getting stronger.",
+  "spoken": "Can you hear the wind? It's getting stronger.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 281,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.95,
+   "same": 0.85
+  },
+  "heard": "Can you hear the wind? It's getting stronger."
+ },
+ "weather-gale-start": {
+  "text": "Strong gusts! Watch out for falling branches.",
+  "spoken": "Strong gusts! Watch out for falling branches.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 258,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.08,
+   "same": 0.82
+  },
+  "heard": "Strong gusts. Watch out for falling branches."
+ },
+ "weather-gale-end": {
+  "text": "The wind is dropping.",
+  "spoken": "The wind is dropping.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 229,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.77,
+   "same": 0.75
+  },
+  "heard": "The wind is dropping."
+ },
+ "weather-fogbank-start": {
+  "text": "There's fog coming in from the lake. Shine your torch on the path.",
+  "spoken": "There's fog coming in from the lake. Shine your torch on the path.",
+  "voice": "gerti",
+  "seed": 13,
+  "pitch": 281,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.04,
+   "same": 0.76
+  },
+  "heard": "There's fog coming in from the lake. Shine your torch on the path."
+ },
+ "weather-fogbank-end": {
+  "text": "The fog is lifting.",
+  "spoken": "The fog is lifting.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 239,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.72,
+   "same": 0.68
+  },
+  "heard": "The fog is lifting."
+ },
+ "weather-storm-hill": {
+  "text": "Thunderstorm! Get off the top, away from tall trees, and come straight down. The node can wait.",
+  "spoken": "Thunderstorm! Get off the top, away from tall trees, and come straight down. The node can wait.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 222,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.01,
+   "same": 0.8
+  },
+  "heard": "Thunderstorm. Get off the top, away from tall trees, and come straight down. The node can wait."
+ },
+ "weather-storm": {
+  "text": "There's lightning in the west. The storm is heading our way.",
+  "spoken": "There's lightning in the west. The storm is heading our way.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 246,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.94,
+   "same": 0.77
+  },
+  "heard": "There's lightning in the west. The storm is heading our way."
+ },
+ "weather-storm-over": {
+  "text": "The worst of the storm is over.",
+  "spoken": "The worst of the storm is over.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 276,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.75,
+   "same": 0.63
+  },
+  "heard": "The worst of the storm is over."
+ },
+ "weather-heavy": {
+  "text": "Now it's really snowing. Watch out for branches, the snow is heavy.",
+  "spoken": "Now it's really snowing. Watch out for branches, the snow is heavy.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.009,
+  "timbre": {
+   "woman": 0.86,
+   "same": 0.72
+  },
+  "heard": "Now it's really snowing. Watch out for branches, the snow is heavy."
+ },
+ "weather-fog": {
+  "text": "The fog is coming in. Stay on the path.",
+  "spoken": "The fog is coming in. Stay on the path.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 291,
+  "low": 0.014,
+  "timbre": {
+   "woman": 0.94,
+   "same": 0.78
+  },
+  "heard": "The fog is coming in. Stay on the path."
+ },
+ "weather-snow": {
+  "text": "It's starting to snow. The radio doesn't mind.",
+  "spoken": "It's starting to snow. The radio doesn't mind.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 250,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.77,
+   "same": 0.8
+  },
+  "heard": "It's starting to snow. The radio doesn't mind."
+ },
+ "weather-rain": {
+  "text": "It's starting to rain. The radio doesn't mind.",
+  "spoken": "It's starting to rain. The radio doesn't mind.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 281,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.72,
+   "same": 0.81
+  },
+  "heard": "It's starting to rain. The radio doesn't mind."
+ },
  "insulin-who-0": {
   "text": "It's for my father. Karl Moser, he's seventy-eight.",
   "spoken": "It's for my father. Karl Moser, he's seventy-eight.",

@@ -47,14 +47,13 @@ import { approach } from './world/routes.ts';
 import { voiceLines } from './audio/voice-lines.ts';
 import { day2Lines } from './audio/day2-lines.ts';
 import { DAY2, SHELF } from './core/flags.ts';
-import { createMorning, type Last, type Morning } from './day2-stage.ts';
-import { createAfternoonStage } from './day2-afternoon-stage.ts';
-import { AFTERNOON, CUTS } from './story/day2-afternoon-content.ts';
+import { createDay2Sound } from './audio/day2-cues.ts';
+import type { Last } from './day2-stage.ts';
+import { createToday, goesOn, type SavedDay, type Today } from './day2-day.ts';
 import { memoryFrom } from './story/day2-memory.ts';
-import type { SavedAfternoon } from './story/day2-afternoon.ts';
-import type { PlainCase } from './story/types.ts';
+import { isPart } from './story/day2-whole.ts';
 import { MORNING, WAKE_UP } from './story/day2-content.ts';
-import type { SavedDay2 } from './story/day2.ts';
+import type { Case } from './story/types.ts';
 import * as day1 from './story/day1-content.ts';
 import { TALK, DOORS } from './world/talk.ts';
 import { createDay1, type Day, type SavedState } from './story/day1.ts';
@@ -63,7 +62,7 @@ import type { Draw } from './story/draw.ts';
 import { CONTACTS } from './story/station.ts';
 import { createMusic } from './audio/music.ts';
 import { volumesOf } from './audio/volume.ts';
-import { createIncidents } from './story/incidents.ts';
+import { createIncidents, weatherLine } from './story/incidents.ts';
 import { createOutage } from './story/outage.ts';
 import { createAsides } from './story/asides.ts';
 import { createMoments, woodSpot, type Meeting, type Plan } from './story/moments.ts';
@@ -82,7 +81,7 @@ import { createSwitch } from './speech/switch.ts';
 type Shelf = {
   settings: Partial<Settings>; progress: Kept; name: string; hints: Record<string, number | boolean | undefined>; way: Plan; draw: Partial<Draw>; view: { key: string; src: FileReader['result'] };
   save: { story: SavedState; player?: Point & { yaw: number }; taken?: boolean; weather?: WeatherId; moments?: Parameters<Moments['restore']>[0]; logbook?: LogbookRow[] };
-  /** Day two: the save, and what is known about the evening before. */ save2: { story: SavedDay2 | SavedAfternoon; player?: Point & { yaw: number }; logbook?: LogbookRow[] }; last: Last;
+  /** Day two: the save, and what is known about the evening before. */ save2: { story: SavedDay; player?: Point & { yaw: number }; logbook?: LogbookRow[] }; last: Last;
 };
 type Moments = ReturnType<typeof createMoments>;
 /** The way on foot. goal: what the pin stands on, if that is not the next step. */
@@ -103,8 +102,8 @@ const store = { // private mode or blocked storage must not break the game
 const prefs = store.get('settings') ?? {}, loud = volumesOf(prefs);
 if (!params.has('q') && LEVELS[prefs.quality as QualityName]) params.set('q', prefs.quality!);
 setClimate(params.get('season') ?? prefs.season, params.get('weather') ?? prefs.weather);
-const second = DAY2 && +(params.get('day') ?? prefs.day ?? 1) === 2, afternoon = DAY2 && second && params.get('part') === 'afternoon' /* until the sections are joined, a test build begins there */, sky1 = climate.weather; // the second day begins in the early morning, in winter or summer, and its weather is part of the story
-if (DAY2 && second) { setClimate(MORNING[climate.season] ? climate.season : climate.season === 'spring' ? 'summer' : 'winter'); Object.assign(climate, { weather: 'cloudy', start: (afternoon ? AFTERNOON : MORNING)[climate.season] }); }
+const second = DAY2 && +(params.get('day') ?? prefs.day ?? 1) === 2, sky1 = climate.weather; // the second day begins in the early morning, in winter or summer, and its weather is part of the story
+if (DAY2 && second) { setClimate(MORNING[climate.season] ? climate.season : climate.season === 'spring' ? 'summer' : 'winter'); Object.assign(climate, { weather: 'cloudy', start: MORNING[climate.season] }); }
 const LINES = voiceLines({ ...day1, TALK, DOORS, CONTACTS }); // all sentences, before the ones for the season are picked
 dress({ dialogs: day1.DIALOGS, requests: day1.REQUESTS, summary: day1.SUMMARY, closing: day1.CLOSING, TALK, DOORS }, climate.season);
 declare const __DAY2__: boolean; // the value itself: with DAY2 the build would still write out files that nobody loads
@@ -116,8 +115,8 @@ const keep = { // for the card at the end; a typed name stays in this browser
   logbook: () => logbook?.rows ?? [], collection: () => progress.collection(), evening: (summary: Summary) => ({ rows: [...(logbook?.rows ?? [])], summary, season: SEASONS[climate.season], from: clockText(climate.start), weather: weatherNow(), places: Object.values(PLACES) }),
   name: { invented: (who: string) => (who === 'ham' ? CALLS.player : day1.NAMES.player), get: () => store.get('name'), set: (text: string) => (text ? store.set('name', text) : store.drop('name')) },
 };
-const speech = __SPEECH__ ? createSwitch(bus, { streets: STREETS, request: (id) => (DAY2 && morning ? (morning.story.script.REQUESTS as Record<string, PlainCase>)[id] : story?.script.REQUESTS[id]) }) : null; let story: Day = null!, morning: Morning | ReturnType<typeof createAfternoonStage> | null = null; // the player says the message himself, a test
-const ui = createUI(bus, { ...keep, speech: !!__SPEECH__, speak: !!prefs.speak, next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), linked: () => linked(), quality: quality.name, ...loud, minimap: prefs.minimap !== false, hints: prefs.hints !== false, learned: store.get('hints') ?? {}, saveLearned: (l) => store.set('hints', l), season: climate.season, weather: sky1, ...(DAY2 ? { day: second ? 2 : 1 } : {}), operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: !!saved?.story && (!DAY2 || !second || ('part' in saved.story && saved.story.part === 'afternoon') === afternoon) });
+const speech = __SPEECH__ ? createSwitch(bus, { streets: STREETS, request: (id) => (DAY2 && today ? today.story.script.REQUESTS[id] : story?.script.REQUESTS[id]) }) : null; let story: Day = null!, today: Today | null = null; // the player says the message himself, a test
+const ui = createUI(bus, { ...keep, speech: !!__SPEECH__, speak: !!prefs.speak, next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), linked: () => linked(), quality: quality.name, ...loud, minimap: prefs.minimap !== false, hints: prefs.hints !== false, learned: store.get('hints') ?? {}, saveLearned: (l) => store.set('hints', l), season: climate.season, weather: sky1, ...(DAY2 ? { day: second ? 2 : 1 } : {}), operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: DAY2 && second ? goesOn(saved?.story) : !!saved?.story });
 bus.on('settings', (s) => { operator = operatorOf(s.operator); store.set('settings', s); }); // from the start: the menu works while the city loads
 ui.setLoading(0); if (prefs.speak) speech?.resume(); // loaded once before
 
@@ -195,25 +194,28 @@ async function boot() {
   story = createDay1({ bus, speaks: (id) => !!speech?.speaks(id), stormy: () => performance.now() - blew < 60000, operator: () => operator, places: spots, spot: (id) => { if (id === 'node') return scenery.life.nodeAt(); const m = id === 'generator' ? site.generator : scenery.moser(); return m && { x: m.x, z: m.z }; }, sees: () => (dist(site.front) < 90 || dist(PLACES.kogel) < 40) && site.inside < 0.3 && /* also from the hill: the one light goes out */ ((site.front.x - player.pos.x) * -Math.sin(player.yaw) + (site.front.z - player.pos.z) * -Math.cos(player.yaw)) > 0.75 * dist(site.front), playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: raised?.yaw ?? (dist(PLACES.kogel) < 20 ? viewYaw(player.pos) : player.yaw) }), hasFocus: () => !!focus(), blocked: () => ui.blocked || moving,
     survey: () => lookout.survey(player.pos), bestSpot: () => lookout.spot(), signal: (id, late) => hearing.quality(id, late), clearer: (id, late) => hearing.clearer(id, late), light: () => true, draw: () => ({ ...nextDraw(), again: progress.rounds > 0 }), busy: () => ui.blocked || moving || asides.busy || !!moments.now || moments.soon, route: (mode, [a, b]) => { body(); return net.route(a, b, mode); } });
   /** The day that is played. The story of the other one is never started, so it does nothing. */
-  const play = () => (DAY2 && morning ? morning.story : story);
+  const play = () => (DAY2 && today ? today.story : story);
   const sound = createRadioSound(bus, audio);
   const voice = createVoice(bus, audio, { lines: LINES }); createReceiverSound(bus, audio, voice);
-  const asides = createAsides({ bus, hold: () => seek?.kind === 'voice', say: (text, quality) => voice.line(text, { quality }), stop: () => voice.stop(), speaking: () => audio.speaking, blocked: () => ui.blocked || moving, state: () => play().state });
+  const asides = createAsides({ bus, hold: () => seek?.kind === 'voice' || contact, say: (text, quality) => voice.line(text, { quality }), stop: () => voice.stop(), speaking: () => audio.speaking, blocked: () => ui.blocked || moving, state: () => play().state });
   const stage = createStage(ctx, { terrain, people: scenery.people, sound: audio, torch: player.torch });
   const moments = createMoments({ spots: { street: WAYSIDE.street, home: WAYSIDE.home, get wood() { return wood(); } }, stage, asides, last: () => store.get('way'), remember: (p) => store.set('way', p), world: () => ({ pos: player.pos, height: player.pos.y, gone: dist(site.front), signal: gerti, sees: (p) => (p.x - player.pos.x) * -Math.sin(player.yaw) + (p.z - player.pos.z) * -Math.cos(player.yaw) > 0.5 * dist(p), busy: ui.blocked || moving }) }); scenery.setQuiet(() => !!moments.now);
-  if (DAY2 && second) { const parts = { bus, site, people: scenery.people, life: scenery.life, player, net, sky, stage, asides, audio, heightAt: terrain.heightAt, body, blocked: () => ui.blocked || moving, onward: () => !!way?.skip, operator: () => operator, speaks: (id: string | null) => !!speech?.speaks(id), last: () => store.get('last'), rounds: () => progress.rounds, lifted: () => progress.seen.missions.includes('lift') }; morning = afternoon ? createAfternoonStage({ ...parts, town: { data: city.data, heightAt: terrain.heightAt, coverAt: terrain.coverAt, buildingHeightAt: city.buildingHeightAt }, memory: () => memoryFrom(params, operator), fade: ui.fade, more }) : createMorning(parts); }
+  if (DAY2 && second) { const parts = { bus, site, people: scenery.people, life: scenery.life, player, net, sky, stage, asides, audio, heightAt: terrain.heightAt, body, blocked: () => ui.blocked || moving, onward: () => !!way?.skip, operator: () => operator, speaks: (id: string | null) => !!speech?.speaks(id), last: () => store.get('last'), rounds: () => progress.rounds, lifted: () => progress.seen.missions.includes('lift') }; today = createToday({ ...parts, town: { data: city.data, heightAt: terrain.heightAt, coverAt: terrain.coverAt, buildingHeightAt: city.buildingHeightAt }, settle: (id) => weather.settle(id as WeatherId), root: ui.root, roofAt: city.buildingHeightAt, outage: () => outage, fade: (text, change) => { moving = true; ui.fade(text, () => { moving = false; change(); }); }, keep: () => save(), more }); }
+  const noises = DAY2 && second ? createDay2Sound({ bus, audio, ear: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), inside: () => site.inside, state: () => play().state, local: site.world, generator: site.generator, node: PLACES.kogel }) : null;
   const station = createStation({ bus, story, weather, air }); scenery.life.useStation(station);
-  const outage = createOutage({ bus, sound: (what) => { if (dist(site.front) < 60) audio.genset(what); } });
+  const outage = createOutage({ bus, sound: (what) => { if (!(DAY2 && second) /* has its own */ && dist(site.front) < 60) audio.genset(what); } });
   let beyond = 0; // metres left to the target once the fallen branch lies behind the player
+  /** Gerti's words are heard over the radio, everything else is a note to read. */
+  const tell = (text: string, when?: () => boolean) => { const line = weatherLine(text); if (line) bus.emit('aside:say', { lines: [line] }); else bus.emit('toast', { text, wait: true, when }); };
   const incidents = createIncidents({
     world: () => ({ outdoors: site.inside < 0.2, onHill: dist(PLACES.kogel) < 60, wayAhead: guide && way ? way.length : 0, fromHouse: dist(site.front), powered: !outage.on, busy: ui.blocked || moving || story.tension > 0.6 || // one thing at a time
          asides.busy || !!moments.now || moments.soon }),
-    act: { seen: (id) => bus.emit('incident', { id }), say: (text, when) => bus.emit('toast', { text, wait: true, when }), ahead: () => { const p = fallen.at; return !!p && dist(p) < 45 && (way?.length ?? 0) > beyond; }, weather: (what, seconds) => weather.burst(what, seconds), outage: () => outage.start(), branch() {
+    act: { seen: (id) => bus.emit('incident', { id }), say: tell, ahead: () => { const p = fallen.at; return !!p && dist(p) < 45 && (way?.length ?? 0) > beyond; }, weather: (what, seconds) => weather.burst(what, seconds), outage: () => outage.start(), branch() {
       const path = guide?.field.path(player.pos) ?? []; let far = 0; for (let i = 1; i < path.length; i++) { const [a, b] = [path[i - 1], path[i]], d = Math.hypot(b.x - a.x, b.z - a.z); if ((far += d) > 24 && d > 0.1) { fallen.place(b.x, b.z, (b.x - a.x) / d, (b.z - a.z) / d); beyond = (way?.length ?? 0) - far; audio.crack(); return true; } } return false; } } });
   opening = createOpening(ctx, { site, city, terrain, sky, audio, music, voice, ui, start, torch: player.torch });
   const closing = createClosing(ctx, { site, city, terrain, sky, scenery, audio, music, voice, ui, compile: () => compileAhead(renderer, scene, camera, post) });
 
-  let paused = false, nodeUp = false, near: string | null = null, promptText: string | null = null, saveIn = 3, guide: Guide | null = null, way: Walk | null = null, wayIn = 0, aimed: typeof ui.target = null, moving = false, raised: Raised | null = null, gerti = 0, gertiIn = 0, hears = false, hello = 99, wave = false, flood = 1, seek: Seek | null = null, work: Work | null = null, tickIn = 0, slideIn = 0, beatIn = 0, tense = 0, gustIn = 0, plead = '';
+  let paused = false, nodeUp = false, near: string | null = null, promptText: string | null = null, saveIn = 3, guide: Guide | null = null, way: Walk | null = null, wayIn = 0, aimed: typeof ui.target = null, moving = false, raised: Raised | null = null, gerti = 0, gertiIn = 0, hears = false, hello = 99, wave = false, flood = 1, seek: Seek | null = null, work: Work | null = null, tickIn = 0, slideIn = 0, beatIn = 0, tense = 0, gustIn = 0, plead = '', contact = false;
   const reset = () => { closing.reset(); nodeUp = false; raised = null; hello = 99; wave = false; moments.reset(); stage.reset(); inWood = null; incidents.reset(); outage.reset(); fallen.clear(); lookout.reset(); hearing.reset(); seek = null; work = null; gustIn = 0; net.removeNode('kogel'); site.node.visible = false; scenery.reset(); };
   const NODE = 2.8; // metres in front of the player
   bus.on('node:placed', ({ x, z, yaw = player.yaw, restored }) => { net.addNode({ id: 'kogel', x, z, h: 3, modes: ['mesh'] }); site.placeNode(x + NODE * -Math.sin(yaw), z + NODE * -Math.cos(yaw), yaw); nodeUp = net.route('leuchtturm', 'leitstelle', 'mesh').ok;
@@ -229,16 +231,18 @@ async function boot() {
   for (const t of ['light:on', 'log:reset', 'closing:start'] as const) bus.on(t, () => { lamp = false; });
   bus.on('light:out', ({ restored }) => { incidents.reset(); outage.start('fuel', { seconds: 110, restored }); });
   bus.on('seek', (d) => { const was = seek; seek = d; if (d?.kind === 'voice' && !was) plead = d.said; if (was?.kind === 'voice' && !d) { audio.squelch(); voice.stop(); } if (d?.kind === 'voice' && d.said !== plead) { plead = d.said; voice.line(d.said, { quality: d.quality }); } });
+  bus.on('radio:state', (r) => { contact = r.busy || r.listening || r.speaking || r.phase !== 'idle'; }); // on the air, or waiting for an answer: nobody talks into it
   bus.on('work', (d) => { if (!work?.held && d?.held) slideIn = 0; work = d; });
   if (DAY2) bus.on('end', ({ summary }) => store.set('last', { first: summary.cases[0], lift: summary.cases.includes('lift') }));
   /** Day two has no opening and no closing scene yet. */
   function wake(resume: boolean) {
     audio.unlock(); playing = true; reset(); music.reset(); const s = resume ? store.get('save2') : null;
-    if (s && morning!.restore(s.story as never)) { if (s.player) player.place(s.player.x, s.player.z, s.player.yaw); logbook!.restore(s.logbook, s.story as never, morning!.story.nameFor); return; }
-    playing = false; ui.fade(afternoon ? CUTS.start : WAKE_UP, () => { playing = true; morning!.start(); });
+    if (s && today!.restore(s.story)) { if (s.player) player.place(s.player.x, s.player.z, s.player.yaw); logbook!.restore(s.logbook, undefined, today!.nameFor); return; }
+    const part = params.get('part'), from = !resume && isPart(part) ? part : 'morning'; // a test build can begin with any section, see memoryFrom
+    playing = false; ui.fade(from === 'morning' ? WAKE_UP : null, () => { playing = true; today!.start(from, memoryFrom(params, operator)); });
   }
   bus.on('ui:start', ({ continue: resume }) => {
-    if (DAY2 && morning) { wake(resume); return; }
+    if (DAY2 && today) { wake(resume); return; }
     audio.unlock(); playing = true; reset(); const s = resume ? store.get('save') : null;
     scenery.life.resume(s?.taken); if (climate.weather === LIVE && s?.weather) weather.settle(s.weather); if (s?.player) player.place(s.player.x, s.player.z, s.player.yaw); else begin();
     music.reset();
@@ -247,15 +251,15 @@ async function boot() {
   });
   bus.on('ui:skip', () => { opening.skip(); closing.skip(); });
   bus.on('closing:start', (e) => { incidents.reset(); outage.reset(); site.setPower(1); begin(); way = guide = null; closing.start(e).then(() => bus.emit('closing:done', {})); });
-  if (DAY2) bus.on('morning:end', () => { store.drop('save2'); playing = false; location.reload(); });
-  bus.on('ui:restart', () => { if (DAY2 && morning) { store.drop('save2'); wake(false); return; } store.drop('save'); reset(); begin(); playing = true; story.start(); });
+  if (DAY2) bus.on('evening:end', () => { store.drop('save2'); playing = false; location.reload(); });
+  bus.on('ui:restart', () => { if (DAY2 && today) { store.drop('save2'); wake(false); return; } store.drop('save'); reset(); begin(); playing = true; story.start(); });
   bus.on('ui:pause', ({ on }) => { paused = on; });
   bus.on('end', () => store.drop('save'));
   bus.on('player:step', () => audio.step(site.inside > 0.4 || terrain.coverAt(player.pos.x, player.pos.z) === 5 ? 'asphalt' : climate.snow ? 'snow' : 'grass'));
   bus.on('weather:thunder', ({ delay }) => { if (playing || opening.active) audio.thunder(delay); });
-  bus.on('weather', (e) => { const text = playing && report(e, climate.season, dist(PLACES.kogel) < 60); if (text) bus.emit('toast', { text, wait: true }); });
+  bus.on('weather', (e) => { const text = playing && report(e, climate.season, dist(PLACES.kogel) < 60); if (text) tell(text); });
   let shown: string | null = null; const showTemp = () => { const text = site.inside > 0.5 ? '' : `${String(weather.temperature).replace('-', '−')} °C`; if (text !== shown) { shown = text; bus.emit('temperature', { text, label: weather.label }); } };
-  save = () => { if (DAY2 && morning) { const s = playing && morning.save(); if (s) store.set('save2', { story: s, player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, logbook: logbook!.snapshot() }); return; } if (playing && !['intro', 'done'].includes(story.state)) store.set('save', { story: story.snapshot(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, taken: scenery.life.taken, weather: weather.state, moments: moments.snapshot(), logbook: logbook!.snapshot() }); };
+  save = () => { if (DAY2 && today) { const s = playing && today.save(); if (s) store.set('save2', { story: s, player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, logbook: logbook!.snapshot() }); return; } if (playing && !['intro', 'done'].includes(story.state)) store.set('save', { story: story.snapshot(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, taken: scenery.life.taken, weather: weather.state, moments: moments.snapshot(), logbook: logbook!.snapshot() }); };
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); save(); });
   canvas.addEventListener('webglcontextrestored', () => location.reload()); // the save brings the player back
   addEventListener('pagehide', () => save()); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
@@ -264,7 +268,7 @@ async function boot() {
   function focus(): [id: string, label: string] | null { // what the action button does here
     const m = scenery.moser(), own = scenery.focus(player.pos, player.yaw);
     const seen = (p: Point) => { const d = dist(p) || 1; return ((p.x - player.pos.x) * -Math.sin(player.yaw) + (p.z - player.pos.z) * -Math.cos(player.yaw)) / d; };
-    if (DAY2 && morning) return morning.focus(own, seen);
+    if (DAY2 && today) return today.focus(own, seen);
     const reach = m && dist(m) < 3.4 && (dist(m) < 0.8 || seen(m) > 0.3) && (scenery.life.outside() ? site.inside < 0.5 : site.inside > 0.5 && (!own || seen(m) > 0.9)); // not through the wall, and indoors the thing in view comes first
     if (reach && !['intro', 'done'].includes(story.state) && !(story.state === 'arrival' && (story.told || outage.on)) /* while it is dark the goal is the generator, she waits */) return ['moser', story.goal.prompts[story.state === 'arrival' && story.known ? 1 : 0]];
     if (moments.offer && dist(stage.at(moments.now)!) < 9) return ['moment', moments.offer];
@@ -304,14 +308,14 @@ async function boot() {
     return d < 1.6 || flag.z > 1 || Math.abs(flag.x) > 1 || Math.abs(flag.y) > 1 ? null : { x: (flag.x + 1) / 2 * innerWidth, y: (1 - flag.y) / 2 * innerHeight };
   };
   bus.on('travel:skip', () => {
-    const door = DAY2 && morning ? way?.out : null; if (!(way?.skip || door) || moving || !guide) return; const to = guide.field.before(door ?? player.pos, guide.goal.x === PLACES.kogel.x ? 150 : 34), minutes = Math.max(1, Math.round(way!.length / 75)); if (!to) return; // day two asks in a dialog, which may be answered in the doorway
+    const door = DAY2 && today ? way?.out : null; if (!(way?.skip || door) || moving || !guide) return; const to = guide.field.before(door ?? player.pos, guide.goal.x === PLACES.kogel.x ? 150 : 34), minutes = Math.max(1, Math.round(way!.length / 75)); if (!to) return; // day two asks in a dialog, which may be answered in the doorway
     pace.skip(performance.now(), 5000);
-    moving = true; ui.fade(`${minutes} Minuten Fußweg später …`, () => {
+    moving = true; voice.stop(); ui.fade(`${minutes} Minuten Fußweg später …`, () => {
       const g = guide!.goal; player.place(to.x, to.z, Math.atan2(to.x - g.x, to.z - g.z)); play().pass(minutes); moving = false; wayIn = 0; near = null; if (story.state === 'climb') moments.skipped(); save();
     });
   });
   routeOnMap = () => (guide && dist(guide.goal) > 14 ? way?.out ? [{ x: player.pos.x, z: player.pos.z }, ...guide.field.path(way.out)] : guide.field.path(player.pos) : null);
-  linked = () => (DAY2 && morning ? morning.linked : nodeUp);
+  linked = () => (DAY2 && today ? today.linked : nodeUp);
   scenery.setWay(() => routeOnMap()); scenery.life.setMood(() => audio.speaking, () => story.told);
   ui.setMapData({ places: Object.values(PLACES), heightAt: terrain.heightAt, town: env, supply: () => approach(city.data, site.front.x, site.front.z, 620) });
 
@@ -322,7 +326,7 @@ async function boot() {
   }
   // Small things on the way: what Gerti's radio sounds like here, the meetings, and Jakob's greeting with the flood light.
   function wayside(dt: number) {
-    if (DAY2 && morning) return 1; // its own small things: morning.update()
+    if (DAY2 && today) return 1; // its own small things: today.update()
     hearing.update(dt); const line = asides.now, late = story.lost;
     if ((gertiIn -= dt) < 0 && (hears || story.state === 'climb')) { gertiIn = 0.4; body(); gerti = net.link('player', 'gerti', 'pmr')?.quality ?? 0; if (hears) { const q = line?.noise ?? line?.q ?? (typeof line?.signal === 'string' ? hearing.quality(line.signal, late) : gerti); audio.setNoise(q); bus.emit('aside:signal', { quality: q }); } }
     if (seek?.kind === 'voice' && !hears) audio.setNoise(seek.quality);
@@ -357,10 +361,11 @@ async function boot() {
     else if (!playing) { player.update(0); opening.behindTitle(Math.min(0.1, raw), ui.titlePage); }
     if (closing.active) { player.update(0); ui.cinema.hold(closing.playing && audio.asleep); closing.update(closing.playing && audio.asleep ? 0 : Math.min(0.25, raw)); }
     else if (playing && !paused) {
-      talk.update(moving ? 0 : dt); for (let left = dt; left > 0; left -= 0.05) player.update(moving ? 0 : Math.min(left, 0.05)); if (!ui.blocked || story.state !== 'done') play().update(moving ? 0 : dt); sense(); findWay(dt); if (!moving && !(DAY2 && morning)) incidents.update(dt, story.state); fallen.update(dt); outage.update(dt, dist(site.front) < 60); pulse(dt); site.setPower(outage.level * wayside(moving ? 0 : dt), outage.on && lamp ? 0.24 : 0);
+      talk.update(moving ? 0 : dt); for (let left = dt; left > 0; left -= 0.05) player.update(moving ? 0 : Math.min(left, 0.05)); if (!ui.blocked || story.state !== 'done') play().update(moving ? 0 : dt); sense(); findWay(dt); if (!moving && !(DAY2 && today)) incidents.update(dt, story.state); fallen.update(dt); outage.update(dt, dist(site.front) < 60); pulse(dt); site.setPower(outage.level * wayside(moving ? 0 : dt), outage.on && lamp ? 0.24 : 0);
       if ((saveIn -= dt) < 0) { saveIn = 5; save(); }
     }
-    if (!paused) weather.update(dt, playing); showTemp(); scenery.update(dt, time, player.pos, play().state); if (DAY2 && playing && !paused) morning?.update(moving ? 0 : dt); city.update(dt, time, player.pos, closing.wood ?? player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos); if (DAY2) { ctx.day?.update(dt); more?.update(dt, time, player.pos); }
+    if (!paused) weather.update(dt, playing); showTemp(); scenery.update(dt, time, player.pos, play().state); if (DAY2 && playing && !paused) today?.update(moving ? 0 : dt); city.update(dt, time, player.pos, closing.wood ?? player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos); if (DAY2) { ctx.day?.update(dt); more?.update(dt, time, player.pos); }
+    if (DAY2 && playing) noises?.update(dt, !paused && !moving);
     const g = dist(site.front), hush = site.inside; if (playing) music.update(paused ? 0 : dt, closing.active ? 'done' : play().state, { outdoors: hush < 0.3, quiet: !audio.speaking && !paused, tension: tense, hold: raised?.step === 'hush' }); const sound = { rain: climate.snow ? 0 : air.fall, hail: air.hail, crickets: climate.season === 'summer' ? Math.max(0, 1 - air.fall * 4) * (1 - 0.7 * air.wind) : 0 }, gale = 0.55 + 1.1 * air.wind; audio.ambience(opening.active || closing.active ? { ...sound, ...(opening.active ? opening : closing).ambience } : { ...sound, generator: outage.level * Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: gale * (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
     ui.update({ player: { x: player.pos.x, z: player.pos.z, heading: -player.yaw }, way, marker: pin(), indoors: site.inside > 0.5 });
     hand.update(paused ? 0 : dt, { active: playing && !paused && !raised && !opening.active && !closing.active && story.state !== 'done', blocked: ui.blocked });
@@ -370,6 +375,6 @@ async function boot() {
   await Promise.all([city.props.ready, terrain.pictures, look.ready, hand.ready, site.interior.ready]); mark('foliage'); // painted by workers, the trees are empty before
   frame(last, false); await warmUp({ renderer, scene, camera, post, draw, onProgress: (p) => ui.setLoading(0.8 + 0.2 * p) }).catch(console.warn); mark('warm'); // only saves time later, so a failure here stops nothing
   last = performance.now(); frame(last); reveal(canvas, store); pace.skip(last); renderer.setAnimationLoop((now) => { if (pace.due(now, ui.still)) frame(now); }); ui.setLoading(1); mark('ready'); tunes.then(() => voice.preload());
-  if (test) window.__cq = { ready: true, ...(DAY2 ? { morning, sky, more } : {}), renderer, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, closing, progress, climate, weather, incidents, outage, fallen, air, hearing, lookout, get seek() { return seek; }, get work() { return work; }, get tense() { return tense; }, flash: () => sky.flash, get stats() { const r = renderer.info.render; return { fps: +pace.fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio: pace.ratio, state: play().state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
+  if (test) window.__cq = { ready: true, ...(DAY2 ? { today, sky, noises, more } : {}), renderer, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, closing, progress, climate, weather, incidents, outage, fallen, air, hearing, lookout, get seek() { return seek; }, get work() { return work; }, get tense() { return tense; }, flash: () => sky.flash, get stats() { const r = renderer.info.render; return { fps: +pace.fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio: pace.ratio, state: play().state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
 }
 boot().catch((e) => { console.error(e); ui.setLoading(0, 'Das Spiel konnte nicht geladen werden. Der Browser braucht WebGL 2 und eine Verbindung.'); });

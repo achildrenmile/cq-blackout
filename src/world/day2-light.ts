@@ -79,7 +79,7 @@ export type DayLight = {
   /** From sky.ts, before anything is compiled. old: the sky as it is without daylight. */ begin(made: Made, old: THREE.ShaderMaterial): void;
   /** Snow, rain and hail. */ falling(all: ({ material: THREE.ShaderMaterial } | null)[]): void;
   /** The mountains around the basin. */ peaks(m: THREE.ShaderMaterial): void;
-  /** Walls of the town: what their panes mirror. */ panes(wall: THREE.MeshStandardMaterial): void;
+  /** Walls of the town: what their panes mirror. And the streets: under a closed cloud nothing shines on wet asphalt but the sky. */ panes(wall: THREE.MeshStandardMaterial, road: THREE.MeshStandardMaterial): void;
   /** Halos, beam and breath, from look-air.ts. */ air(a: { halo: THREE.ShaderMaterial; cone: THREE.ShaderMaterial; breath: THREE.MeshBasicMaterial }): void;
   /** The town, the yard and the player are there. Before the first picture. */ join(world: Place): void;
   /** From Sky.live(), after it has set the light of the night for this weather. fall: rain or snow, mist: 0..1. */ paint(fall: number, mist: number): void;
@@ -89,7 +89,7 @@ export function createDaylight(ctx: Context): DayLight {
   const { scene, renderer, quality } = ctx, high = quality.name === 'high', season = climate.season, hue = new THREE.Color(), rgb = () => ({ value: new THREE.Color() }), put = (u: { value: THREE.Color }, c: Rgb, k = 1) => u.value.setRGB(c[0] * k, c[1] * k, c[2] * k);
   const DAWN = new THREE.Color(0x66717d), sunAt = { value: new THREE.Vector3(0, 1, 0) }, dayK = { value: 0 }, sunup = { value: season === 'summer' ? new THREE.Vector3(.85, 0, -.53) : new THREE.Vector3(.85, 0, .53) };
   const dome = { dawn: { value: 0 }, dayK, sunup, sunAt, cover: { value: 0 }, front: { value: 0 }, sunCol: rgb(), zenith: rgb(), rim: rgb(), lit: rgb(), shade: rgb(), storm: rgb(), heap: { value: null as THREE.CubeTexture | null } };
-  const peak = { dayK, sunAt, peakLit: rgb(), peakSun: rgb() }, pane = { dayK, paneSky: rgb(), paneLow: rgb() }, fallen = { fallLit: rgb(), torchK: { value: 1 } }, lampK = { value: 1 }; fallen.fallLit.value.setRGB(1, 1, 1);
+  const peak = { dayK, sunAt, peakLit: rgb(), peakSun: rgb() }, pane = { dayK, paneSky: rgb(), paneLow: rgb() }, fallen = { fallLit: rgb(), torchK: { value: 1 } }, lampK = { value: 1 }, dullK = { value: 0 }; fallen.fallLit.value.setRGB(1, 1, 1);
 
   // Where the light is now, where it came from and where it goes. day: how much of it is daylight, 0 the night and the early morning.
   type State = { dawn: number; day: number; tone: Tone }; let now: State = { dawn: 0, day: 0, tone: toneOf('morning', season) }, from = now, to = now, u = 1, span = 1, name: LightName = 'night', step = 0, shown = -1, was = false;
@@ -117,7 +117,8 @@ export function createDaylight(ctx: Context): DayLight {
     },
     falling(all) { for (const f of all) if (f) { const m = f.material; Object.assign(m.uniforms, fallen); m.vertexShader = 'uniform float torchK; uniform vec3 fallLit; ' + swap(m.vertexShader, 'c += vec3(1.0, 0.93, 0.82) *', 'c += torchK * vec3(1.0, 0.93, 0.82) *').replace(/(\bc = vec3\([\d., ]+\));/, '$1 * fallLit;'); } },
     peaks(m) { Object.assign(m.uniforms, peak, { moon: { value: night.dir } }); m.fragmentShader = 'uniform float dayK; uniform vec3 sunAt, peakLit, peakSun; ' + swap(swap(m.fragmentShader, 'haze * 1.', 'air * 1.'), 'float d = length(w.xz);', 'vec3 air = haze * (1.0 - 0.17 * dayK); if (dayK > 0.0) c = mix(c, mix(vec3(0.10, 0.125, 0.12), vec3(0.78, 0.82, 0.88), snow) * (peakLit + peakSun * max(dot(N, sunAt), 0.0)), dayK); float d = length(w.xz);'); },
-    panes(wall) {
+    panes(wall, road) {
+      const flat = road.onBeforeCompile; road.customProgramCacheKey = () => 'street by day'; road.onBeforeCompile = (s, r) => { flat.call(road, s, r); s.uniforms.dullK = dullK; s.fragmentShader = 'uniform float dullK; ' + swap(s.fragmentShader, 'float roughnessFactor = gRough;', 'float roughnessFactor = mix(gRough, max(gRough, 0.82), dullK);'); };
       const before = wall.onBeforeCompile; wall.customProgramCacheKey = () => 'wall by day';
       wall.onBeforeCompile = (s, r) => { before.call(wall, s, r); Object.assign(s.uniforms, pane); s.fragmentShader = swap(swap(s.fragmentShader, 'vec3 streetGlow(vec3 r){', 'uniform float dayK; uniform vec3 paneSky, paneLow; vec3 streetGlow(vec3 r){'), '), sky, up); }', '), mix(sky, paneSky, dayK), up) * (1.0 - dayK * (1.0 - up)) + paneLow * dayK * (1.0 - up); }'); };
     },
@@ -147,7 +148,7 @@ export function createDaylight(ctx: Context): DayLight {
       if (u < 1) { u = Math.min(1, u + dt / span); const e = ease(u); now = u === 1 ? to : { dawn: lerp(from.dawn, to.dawn, e), day: lerp(from.day, to.day, e), tone: from.tone === to.tone ? to.tone : blend(from.tone, to.tone, e) }; step = Math.floor(u * 6); }
       const { day: k, tone: t } = now; if (!k && !was) return; if (step !== shown || (!k && was)) { shown = step; reflect(); } was = k > 0;
       const live = site?.live ?? 1, on = lerp(1, t.lamps, k), white = lerp(1, Math.min(2, .5 + .6 * t.soft), k); lampK.value = on; fallen.torchK.value = lerp(1, t.torch, k); fallen.fallLit.value.setScalar(lerp(1, .55 + .7 * t.soft, k));
-      put(pane.paneSky, t.cover > .8 ? t.lit : t.rim, .9); put(pane.paneLow, t.haze, .55); city?.setCandles(-3 * k * (1 - t.lamps));
+      dullK.value = k * Math.min(1, t.cover * 1.1); put(pane.paneSky, t.cover > .8 ? t.lit : t.rim, .9); put(pane.paneLow, t.haze, .55); city?.setCandles(-3 * k * (1 - t.lamps));
       for (const [l, full] of lamps) l.intensity = full * live * on; if (fire) fire.intensity *= lerp(1, .35 + .65 * t.lamps, k); for (const [m, c] of glass) m.color.copy(c).multiplyScalar((.015 + .985 * live) * lerp(1, .12 + .88 * t.lamps, k)); for (const [m, c] of paper) m.color.copy(c).multiplyScalar(white);
       yard.forEach((c, i) => lampColor.value[i].copy(c).multiplyScalar(on * (i === 2 ? 1 : live))); if (far) far.material.opacity *= on; breath?.color.set(0x8d949c).multiplyScalar(white); if (torch) torch.intensity = 11 * lerp(1, t.torch, k); renderer.toneMappingExposure = lerp(renderer.toneMappingExposure, t.expose, k);
     },

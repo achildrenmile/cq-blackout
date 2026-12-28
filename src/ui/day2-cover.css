@@ -9,6 +9,7 @@
 .cq-ui .cover-map .corner { font: italic 500 10.5px/1 Georgia, serif; text-anchor: start; }
 .cq-ui .cover-map .house rect { fill: none; stroke: #6d665a; stroke-width: 1; stroke-dasharray: 2 1.6; } .cq-ui .cover-map .house path { display: none; }
 .cq-ui .cover-map .house.on rect { fill: #ffbe3d; stroke: #3a2a08; stroke-width: 1.5; stroke-dasharray: none; } .cq-ui .cover-map .house.on path { display: block; stroke: #3a2a08; stroke-width: 1.7; fill: none; }
+.cq-ui .cover-map .via { fill: none; stroke: #b3261e; stroke-width: 2.5; stroke-dasharray: 4 3; }
 .cq-ui .cover-map .home { fill: none; stroke: #b3261e; stroke-width: 3; }
 .cq-ui .cover-map .place .plate { fill: #fffaf0; stroke: #33302a; stroke-width: 1.6; } .cq-ui .cover-map .place .hit { fill: transparent; }
 .cq-ui .cover-map .place text { paint-order: stroke; stroke: #efe6cf; stroke-width: 3px; } .cq-ui .cover-map .place .no { stroke: none; font-size: 13px; font-weight: 750; }
@@ -17,7 +18,7 @@
 .cq-ui .cover-map .place:is(.aim, .open:hover) .plate { stroke: #b3261e; stroke-width: 4; } .cq-ui .cover-map .place.idle { opacity: .75; }
 .cq-ui .cover-map .legend { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 6px 0 0; font-size: 14px; color: var(--muted); } .cq-ui .cover-map .legend b { color: var(--text); font-weight: 600; }
 .cq-ui .cover-map .legend :is(.is-on, .is-off, .is-home)::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; border: 1.5px dashed #a9a08c; text-align: center; font: 800 10px/9px system-ui, sans-serif; }
-.cq-ui .cover-map .legend .is-on::before { content: '\2713'; background: #ffbe3d; border: 1.5px solid #ffe2a8; color: #3a2a08; } .cq-ui .cover-map .legend .is-home::before { border: 2.5px solid #ff7a70; border-radius: 50%; }
+.cq-ui .cover-map .legend .is-on::before { content: '\2713'; background: #ffbe3d; border: 1.5px solid #ffe2a8; color: #3a2a08; } .cq-ui .cover-map .legend .is-home::before { border: 2.5px solid #ff7a70; border-radius: 50%; } .cq-ui .cover-map .legend .is-via::before { content: ''; display: inline-block; width: 14px; margin-right: 6px; vertical-align: 3px; border-top: 2.5px dashed #ff7a70; }
 .cq-ui [data-cover] .line { min-height: 0; margin: 8px 0 10px; }
 @media (max-height: 480px) and (min-width: 480px) {
   .cq-ui .dialog[data-cover] .box { display: grid; max-width: none; height: 100%; margin-bottom: 0; padding: 8px 12px 10px; grid-template: 'map head' auto 'map line' auto 'map pick' 1fr / minmax(0, 1.25fr) minmax(210px, 1fr); column-gap: 14px; }

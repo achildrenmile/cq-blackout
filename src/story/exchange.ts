@@ -127,7 +127,7 @@ export function createExchange(host: Host) {
   /** Fields that differ from what the people have said. The dispatch centre cannot know that at once, it only finds out later. */
   const wrong = (id: string) => FIELDS.map((f) => f.id).filter((f) => String(s.req[id].values[f] ?? '') !== String(script.REQUESTS[id].answer[f]));
   const askFor = (fields: FieldId[]) => fields.map((f) => FIELDS.find((e) => e.id === f)!.ask).join(' ');
-  const messageText = (id: string, values: FormValues) => FIELDS.map((f) => `${f.label}: ${labelOf(id, f.id, values[f.id])}`).join('. ');
+  const messageText = (id: string, values: FormValues) => FIELDS.filter((f) => f.id !== 'count' || script.REQUESTS[id].each /* nothing is counted in a warning */).map((f) => `${f.label}: ${labelOf(id, f.id, values[f.id])}`).join('. ');
   /** What the form asks for: 'missing', 'unclear' (both from the dispatch centre) or 'own'. */
   const reported = (id: string, bad: FieldId[]) => `Sie haben gemeldet: ${bad.map((f) => (f === 'count' ? `Anzahl ${labelOf(id, f, s.req[id].values[f])}` : labelOf(id, f, s.req[id].values[f]))).join(', ')}.`;
   const questionText = (ask: Ask, bad: FieldId[], id?: string) => (({ missing: `Da fehlt uns noch etwas. ${askFor(bad)}`, unclear: id ? `Das ist uns noch nicht klar, bitte prüfen Sie es. ${reported(id, bad)} ${askFor(bad)}` : `Das ist uns noch nicht klar, bitte prüfen Sie es. ${askFor(bad)}` }) as Partial<Record<Ask, string>>)[ask] ?? 'Was soll anders heißen? Schau in deine Notizen.';
@@ -367,6 +367,6 @@ export function createExchange(host: Host) {
     /** The last words before the save come back, and what was read back then. */
     replay() { quality = route().quality; s.text = lastWords(); if (s.tx.phase === 'readback' && s.tx.id) s.tx.heard = understood(); },
     /** How well the dispatch centre hears the player. */ get quality() { return quality; }, set quality(q) { quality = q; },
-    actions, clock, modes, talking, heardBy, centre, calling, written, log, route, ready, labelOf, missing, wrong, reported, questionText, facts, radio, lastWords, drain, transmit, greeting, hailing, speaking, spoken, send, answerReadback, tune, amended, returned, refresh,
+    actions, clock, modes, talking, heardBy, centre, calling, written, log, route, ready, labelOf, missing, wrong, reported, questionText, facts, radio, lastWords, drain, transmit, /** Entries of a save as they are shown. */ rows: (log: LogEntry[]) => log.map(written).filter((r) => !!r), greeting, hailing, speaking, spoken, send, answerReadback, tune, amended, returned, refresh,
   };
 }
