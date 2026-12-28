@@ -285,6 +285,7 @@ export default {
   // src/ui/end-page.ts
   'Noch einmal, andere Notfälle': 'Play again, different emergencies',
   'Neue Leute, neue Meldungen': 'New people, new messages',
+  'Am nächsten Morgen ist der Strom immer noch weg, und Gerti weckt dich.': 'The next morning the power is still out, and Gerti wakes you.',
   'Vom Leuchtturm aus geht es nur mit dem Node': 'From the Leuchtturm it only works with the node',
   'Im echten Notfall: 112 anrufen. Geht kein Telefon: zur Anlaufstelle deiner Gemeinde, zur Feuerwehr oder zur Polizei.': 'In a real emergency: call 112. If no phone works: go to the help point in your town, the fire station or the police.',
   'PMR und CB darf jeder benutzen, ohne Prüfung. Zwei einfache Geräte reichen für den Anfang.': 'Anyone may use PMR and CB, without an exam. Two simple handhelds are enough to start with.',

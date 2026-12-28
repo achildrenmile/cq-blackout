@@ -14,6 +14,8 @@ import type { Offer } from './world/interior-life.ts';
 
 /** Metres around somebody, without the player's own radius of 0.38. */
 const CLOSE = 0.85;
+/** 'Brandstätter, über Funk': he is far away, even if a figure of him stands here. Also in the English edition. */
+export const byAir = (name: string) => /(über|on|by) (Funk|CB|PMR|Mesh|the radio|mesh)$/.test(name);
 export type Today = ReturnType<typeof createToday>;
 export type { SavedDay };
 export { goesOn };

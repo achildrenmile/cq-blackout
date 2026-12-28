@@ -72,7 +72,7 @@ export function createClosing(ctx: Context, { site, city, terrain, sky, scenery,
   // so the shaders are there before the scene, and stay when a vehicle of the scene goes.
   const STOCK: Vehicle[] = ['ambulance', 'fire']; bus.on('story:cast', ({ cases }) => { tonight = cases; atFarm = cases.some((id) => script.REQUESTS[id]?.picture === 'farm'); });
   const faces = (cases: string[]) => { for (const id of cases) { const r = script.REQUESTS[id]; if (r) people?.prepare([...(FACES[r.picture ?? r.vehicle] ?? []), ...(r.arrives.brings?.model ? [r.arrives.brings.model] : [])]); } }; let tonight: string[] = [];
-  bus.on('help:dispatched', ({ vehicle }) => { if (vehicle !== 'ambulance' || !people || cast.size) return; faces(tonight); const p = W(0, 3); for (const [id, role] of [['medic', 'medic'], ['fire', 'firefighter']] as const) { act(id, { role }, [p.x, p.z], [p.x, p.z + 1]); people.setHidden(`end:${id}`, true); }
+  bus.on('help:dispatched', ({ requestId, vehicle }) => { if (vehicle !== 'ambulance' || !script.REQUESTS[requestId] /* a message of day two */ || !people || cast.size) return; faces(tonight); const p = W(0, 3); for (const [id, role] of [['medic', 'medic'], ['fire', 'firefighter']] as const) { act(id, { role }, [p.x, p.z], [p.x, p.z + 1]); people.setHidden(`end:${id}`, true); }
     STOCK.forEach((kind, i) => cars?.spawn({ id: `stock:${kind}`, kind, ...W(i * 12, 700) })); if (atFarm) farm.prepare(); compile(); });
 
   const cut = (name: Shot) => { shot = name; shotAt = t; city.setRoads(name !== 'farm'); /* paths draw lines on the empty slope behind it */ sky.dim.fog = name === 'rise' ? 0.12 : 0.5; light(name === 'lift' ? 1.45 : name === 'farm' ? 1.35 : 1); };

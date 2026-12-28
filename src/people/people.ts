@@ -253,6 +253,7 @@ export function createPeople(ctx: Context, terrain: { heightAt: HeightAt }) {
   function sit(id: string, height: number) { const p = people.get(id); if (p) p.sit = height; }
   /** Day two: who is somewhere else for now, whatever the rooms and the yard say about him. The whole list each time. */
   function setAway(ids: readonly string[]) { gone = ids; }
+  const isAway = (id: string) => gone.includes(id);
   function setHidden(id: string, on: boolean) { const p = people.get(id); if (p) p.hidden = on; }
   /** 'warm', 'cup', 'radio' (PMR set at the mouth), 'listen' (broadcast receiver), 'text' (phone with a mesh tag), 'fold', 'greet' or null. */
   function setPose(id: string, pose: Pose | null) { const p = people.get(id); if (p) p.wish = ARMS[pose!] ? pose : null; }
@@ -370,7 +371,7 @@ export function createPeople(ctx: Context, terrain: { heightAt: HeightAt }) {
   // The first scene needs these two; everybody else is on the way as well (or long here, if preloadPeople() ran early).
   preloadPeople(q().name); const ready = Promise.all(['resident', 'helper'].map(loadModel)).then(() => {});
   return {
-    ready, group, spawn, prepare, setAction, setPose, hold, walkTo, face, lookAt, attend, mood, sit, setHidden, setAway, remove, update,
+    ready, group, spawn, prepare, setAction, setPose, hold, walkTo, face, lookAt, attend, mood, sit, setHidden, setAway, isAway, remove, update,
     position: (id: string) => { const p = people.get(id); return p && { x: p.x, y: p.y, z: p.z, facing: p.facing, walking: !!p.target }; },
     /** Where the eyes are, also of somebody who sits. */
     eyes(id: string) { const p = people.get(id); if (!p) return null; const b = p.ready && p.bones[anims.index.Head]; if (!b) return { x: p.x, y: p.y + (p.sit ? 1.2 : 1.6) * p.scale, z: p.z }; p.root.updateMatrixWorld(true); va.setFromMatrixPosition(b.matrixWorld); return { x: va.x, y: va.y + 0.08, z: va.z }; },

@@ -49,7 +49,7 @@ import { day2Lines } from './audio/day2-lines.ts';
 import { DAY2, SHELF, TRIAL } from './core/flags.ts';
 import { createDay2Sound } from './audio/day2-cues.ts';
 import type { Last } from './day2-stage.ts';
-import { createToday, goesOn, type SavedDay, type Today } from './day2-day.ts';
+import { byAir, createToday, goesOn, type SavedDay, type Today } from './day2-day.ts';
 import { memoryFrom } from './story/day2-memory.ts';
 import { isPart } from './story/day2-whole.ts';
 import { MORNING, WAKE_UP } from './story/day2-content.ts';
@@ -157,7 +157,7 @@ async function boot() {
   await breathe(); const look = createLook(ctx, { terrain, city, site });
   await breathe(); const yard = createObstacles(site), player = createPlayer(ctx, { terrain: site.terrain, collide: (p, r) => { if (DAY2 && site.inside < 0.3) today?.collide(p, r); const q = site.collide(scenery.collide(site.inside > 0.3 ? p : yard.collide(p, r), r), r); return DAY2 && more ? more.collide(q, r) : q; } }); // houses last: nothing pushes through a wall
   const hand = createHand(ctx, { player, site }); if (DAY2) ctx.day?.join({ city, site, torch: player.torch });
-  const talk = createTalk({ player, camera, bus, speaker: scenery.life.speaker }); // who speaks is in view
+  const talk = createTalk({ player, camera, bus, speaker: (name) => (DAY2 && today && byAir(name) ? null : scenery.life.speaker(name)) }); // who speaks is in view
   const spots = { ...PLACES, leuchtturm: { ...PLACES.leuchtturm, x: site.front.x, z: site.front.z } }; // where people meet, not the middle of the house
   const start = site.world(0.2, 18.5), begin = () => player.place(start.x, start.z, site.yaw + 0.1);
   begin();

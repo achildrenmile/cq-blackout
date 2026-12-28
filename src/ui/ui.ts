@@ -788,7 +788,7 @@ export function createUI(bus: Bus, options: Options = {}) {
     endBox.replaceChildren(...endPage(s, options.next?.() ?? { season: 'summer', untried: [] }, {
       season(id) { showPage('setup', false); setSettings({ season: id, weather: weatherChoices(id).some(([w]) => w === settings.weather) ? settings.weather : LIVE }); }, // loads the city anew and comes back on the page to start from
       operator(id) { setSettings({ operator: id }); restart(); },
-      again: restart, credits: () => showCredits(endCredits),
+      ...(DAY2 ? { second: () => toDay(2) } : {}), again: restart, credits: () => showCredits(endCredits),
       ways: keepsake?.ways, teaser: keepsake && keepsake.teaser(() => showSheet(endCredits, TEXT.heading, keepsake.sheet)), collection: options.collection && (() => showSheet(endCredits, TEXT.collection, () => collectionList(options.collection!()))),
     }));
     sync();

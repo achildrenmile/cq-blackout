@@ -36,7 +36,7 @@ export function createEveningStage(p: EveningParts) {
   /** Brings and takes away whoever belongs to the scene. unseen: only where the player does not look. */
   function folk(unseen: boolean) {
     if (!more) return; const s = story.state, hidden = (o?: Stand) => !unseen || !o?.at || !sees(p, o.at);
-    for (const who of ALL) { const was = now.get(who), next = HERE[s][who]; if (was === next || !hidden(was) || !hidden(next)) continue; more.put(who, next ?? null); if (next) now.set(who, next); else now.delete(who); if (who === 'kofler') p.life.stands('Kofler', next ? 'kofler' : 'police1'); }
+    for (const who of ALL) { const was = now.get(who), next = HERE[s][who]; if (was === next || !hidden(was) || !hidden(next)) continue; more.put(who, next ?? null); if (next) now.set(who, next); else now.delete(who); }
     const early = s === 'storm' || s === 'order', home = s === 'quiet' || s === 'late' || s === 'finish', clear = (kind: 'tank' | 'fire') => !unseen || !sees(p, STOPS[kind].at);
     if (early || home) { if (!more.crew.here && clear('fire')) more.crew.park(); } else if (more.crew.here && !more.crew.moves) { if (unseen) more.crew.leave(); else more.crew.gone(); } // up to the Stollenweg and home again
     if ((truck || home) && !more.truck.here && clear('tank')) more.truck.park(); // Frau Resch sits in front
@@ -44,15 +44,17 @@ export function createEveningStage(p: EveningParts) {
   function air(seconds?: number) { const [winter, summer, storm] = AIR[story.state]; sky.ask(climate.season === 'summer' ? summer : winter, seconds); more?.storm.ask(storm, seconds === 0); more?.brook.flood(!climate.snow && AIR[story.state][1] === 'night' ? 1 : 0); }
   function scene() {
     people?.remove('gerti'); people?.spawn({ id: 'gerti', role: 'resident', model: 'woman2', look: { face: 1 }, ...site.world(...GERTI_AT), facing: site.yaw, room: HALL });
-    hillWorks(p); p.life.stands('Kofler', 'police1'); now.clear(); truck = false; last = 'storm';
+    hillWorks(p); p.life.stands('Kofler', 'kofler'); now.clear(); truck = false; last = 'storm';
   }
   /** Brandstätter comes in from the snow while the others already have their tea. */
   function comesIn() { const [b, d] = [BOSS.at!, DESK].map(([x, z]) => site.world(x, z)); more?.put('brandstaetter', { ...BOSS, at: ENTRY }); people?.walkTo('brandstaetter', b.x, b.z, () => people.face('brandstaetter', Math.atan2(d.x - b.x, d.z - b.z))); }
-  /** Hours later: the player stands at his desk again and looks to the door and the others, in one frame everybody is where he belongs, before somebody speaks, and the picture comes out of the dark. */
+  /** One frame, and everybody is where he belongs; the picture comes out of the dark. */
+  function dark() { folk(false); const veil = document.createElement('div'); veil.className = 'd2e-dark'; p.root.prepend(veil); setTimeout(() => veil.remove(), RISE); }
+  /** Hours later: the player stands at his desk again and looks to the door and the others, before somebody speaks. */
   function cut() {
-    begin(last === 'door' ? ENTRY : [0.5, -1.7]); air(0); folk(false); if (last === 'quiet') comesIn(); const dark = document.createElement('div'); dark.className = 'd2e-dark'; p.root.prepend(dark); setTimeout(() => dark.remove(), RISE);
+    begin(last === 'door' ? ENTRY : [0.5, -1.7]); air(0); dark(); if (last === 'quiet') comesIn();
   }
-  bus.on('objective', () => { if (story.state === last) return; last = story.state; if (CUTS.includes(last)) cut(); });
+  bus.on('objective', () => { if (story.state === last) return; last = story.state; if (CUTS.includes(last)) cut(); else if (last === 'list') { folk(true); if (now.size) dark(); /* they leave for the Stollenweg, also under his eyes */ } });
   bus.on('dialog', ({ speaker, choices }) => {
     const is = (id: 'rudiHere' | 'rumble') => speaker === DIALOGS[id].speaker && choices[0]?.label === DIALOGS[id].choices![0].label;
     if (is('rudiHere')) truck = true; if (is('rumble')) more?.storm.rumble(player.pos); // the same moment as its sound, audio/day2-cues.ts
@@ -61,10 +63,10 @@ export function createEveningStage(p: EveningParts) {
     story, linked: true, get result() { return story.result; }, get log() { return story.log; }, rows: story.rows,
     leave() { p.root.removeAttribute('data-night'); people?.remove('gerti'); now.clear(); },
     start(memory: Day2Memory, handed: Handed | null) { scene(); begin(); story.start(memory, handed); air(0); folk(false); },
-    restore(save: SavedEvening) { scene(); const ok = story.restore(save); if (ok) { air(0); folk(false); } return ok; },
+    restore(save: SavedEvening) { scene(); const ok = story.restore(save); if (ok) { const { state, tried, call } = story.snapshot(); truck = state === 'count' && !!tried?.includes('rudi') && call !== 'rudi'; /* Rudi has answered: he is here */ air(0); folk(false); } return ok; },
     focus: (own: Offer): Offer => (own && ['in:board', 'in:phones'].includes(own[0]) ? own : null),
     update(dt: number) {
-      air(); folk(true); p.asides.update(dt); p.root.toggleAttribute('data-night', story.state === 'finish'); people?.setHidden('gerti', !site.view.rooms); people?.setAway(now.has('kofler') ? ['vera', 'police1'] : ['vera']); // each of them is in one place only
+      air(); folk(true); p.asides.update(dt); p.root.toggleAttribute('data-night', story.state === 'finish'); people?.setHidden('gerti', !site.view.rooms); people?.setAway(['vera', 'police1']); // Frau Kofler is in the hall, and later up at the Stollenweg
     },
     /** The page at the end is saved too: it goes when the player leaves it. */
     save: () => story.snapshot(),
