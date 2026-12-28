@@ -22,7 +22,7 @@ export const SAY: Record<string, Line> = {
   'd2e-boss-winter': { who: 'brandstaetter', when: 'winter', text: 'Wir räumen nicht, weil was passiert ist. Wir räumen, damit nichts passiert.' },
   'd2e-boss-summer': { who: 'brandstaetter', when: 'summer', text: 'Jetzt haben wir noch Zeit. Wenn der Schlamm kommt, haben wir keine mehr.' },
   'd2e-boss-1': { who: 'brandstaetter', text: 'Du führst die Liste. Fertig ist einer erst, wenn er da bei euch durch die Tür geht.' },
-  'd2e-kofler-0': { who: 'kofler', text: 'Ich steh unten an der Straße. Hinauf kommt mir keiner mehr, auch nicht wegen der Katze. Drum dürfen Sie die Hausnummern heut am Funk sagen.' },
+  'd2e-kofler-0': { who: 'kofler', text: 'Ich stell mich jetzt unten an die Straße. Hinauf kommt mir keiner mehr, auch nicht wegen der Katze. Drum dürfen Sie die Hausnummern heut am Funk sagen.' },
   'd2e-gerti-0': { who: 'gerti', text: 'Und ich setz mich neben dich. Aber reden tust du.' },
   // Die Liste
   'd2e-weak': { who: 'brandstaetter', radio: true, text: 'Ich hör dich schlecht! Noch einmal, langsam!' },
