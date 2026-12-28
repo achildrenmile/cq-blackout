@@ -16,6 +16,8 @@ Vite + three.js (WebGLRenderer), ES modules in TypeScript (see "TypeScript"), no
 | `world/terrain.ts` | `loadTerrain(ctx)` | `{ group, heightAt(x,z), bounds:{minX,maxX,minZ,maxZ} }` (y in world units) |
 | `world/city.ts` | `loadCity(ctx, terrain)` | `{ group, update(dt,t,playerPos), collide(pos, radius) -> corrected pos, buildingHeightAt(x,z) -> height above ground or 0, setPower(on) }` |
 | `world/sky.ts` | `createSky(ctx)` | night sky, moon, fog, snowfall; `{ update(dt,t,playerPos) }` |
+| `world/day2-light.ts` | `createDaylight(ctx)`, before the sky | day two only: `sky.ask('noon', seconds)` changes to a light by its name, `sky.light` says which. It changes what sky, town and lamps have made, there is no light or draw call more |
+| `world/day2-world.ts` | `createDay2World(ctx, …)` | day two only: people (`people/day2-cast.ts`), tank truck and fire engine, brook, storm of the evening; a section asks by name. Pictures: `tools/dev/day2-light.ts`, `tools/dev/day2-things.ts` |
 | `world/places.ts` | `PLACES` | named spots `{ id, name, x, z }`: `leuchtturm`, `kogel`, `leitstelle` |
 | `radio/propagation.ts` | `link(a, b, env, opts)` | pure. `a,b = {x,z,h,gain?}` (antenna metres above ground; `gain` in dBi only for stations that are no handheld), `env = {groundAt, clutterAt}`. Returns `{ distance, rssi, margin, quality 0..1, los, fresnel 0..1, worst:{x,z,excess}, ok }` |
 | `radio/network.ts` | `createNetwork(env)` | nodes and routes: `addNode`, `removeNode`, `route(fromId,toId,mode)` -> `{ok, path, weakest}` |

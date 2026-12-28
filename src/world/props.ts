@@ -1,3 +1,4 @@
+import { DAY2 } from '../core/flags.ts';
 import { climate } from '../core/climate.ts';
 import { pushBox, pushRound } from '../core/push.ts';
 import { inYard } from './look-ground.ts';
@@ -83,7 +84,7 @@ export function createProps(ctx: Context, terrain: Pick<Terrain, 'coverAt' | 'he
   const put = (mesh: THREE.InstancedMesh, o: Tree, s: number, c?: THREE.Color | null) => { const i = mesh.count; if (i >= mesh.instanceMatrix.count) return; M.compose(V.set(o.x, o.y, o.z), Q.setFromAxisAngle(UP, o.r), S.set(s * o.w, s, s * o.w)); mesh.setMatrixAt(i, M); if (c) mesh.setColorAt(i, c); mesh.count = i + 1; }, sent = (mesh: THREE.InstancedMesh) => { for (const [a, n] of [[mesh.instanceMatrix, 16], [mesh.instanceColor, 3]] as [THREE.InstancedBufferAttribute | null, number][]) if (a && mesh.count) { a.clearUpdateRanges(); a.addUpdateRange(0, mesh.count * n); a.needsUpdate = true; } }; // only what is used goes to the card
   function tree(i: number, j: number): Tree | null { // what stands in this square of the wood, always the same
     const G = 6.5, h = hash(i, j), x = (i + hash(i, j, 1)) * G, z = (j + hash(i, j, 2)) * G, cover = terrain.coverAt(x, z); if (!(cover === 3 ? h < .80 : cover === 6 ? h < .16 : cover === 1 ? h < .035 : false)) return null;
-    if (BARE.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < r * r) || roads.has(x, z) || data.buildingAt(x, z)) return null; const y = terrain.heightAt(x, z) - .15, u = hash(i, j, 3), v = hash(i, j, 5), wild = cover === 3; let kind: Kind | 'spruce';
+    if (BARE.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < r * r) || roads.has(x, z) || data.buildingAt(x, z) || (DAY2 && ctx.bare?.(x, z))) return null; const y = terrain.heightAt(x, z) - .15, u = hash(i, j, 3), v = hash(i, j, 5), wild = cover === 3; let kind: Kind | 'spruce';
     if (wild) { const patch = Math.sin(x * .021 + 1.3) * Math.sin(z * .026) + .5 * Math.sin(x * .07 + z * .05), dry = Math.min(1, Math.max(0, .5 + (terrain.heightAt(x, z - 10) - terrain.heightAt(x, z + 10)) * .11 + patch * .3)); let k = u; kind = (k -= .40 - .22 * dry) < 0 ? 'spruce' : (k -= .10 + .32 * dry) < 0 ? 'pine' : (k -= .36 - .24 * dry) < 0 ? 'beech' : (k -= .08 + .14 * dry) < 0 ? 'oak' : 'birch'; } // sun from the south
     else kind = cover === 1 ? (u < .20 ? 'spruce' : u < .52 ? 'fruit' : u < .70 ? 'maple' : u < .82 ? 'birch' : 'lime') : u < .08 ? 'spruce' : u < .16 ? 'pine' : u < .55 ? 'lime' : 'maple';
     const t = kinds[kind], s = (.72 + hash(i, j, 4) * .75) * (wild ? (kind === 'spruce' ? 1.15 : kind === 'pine' ? 1.08 : 1.02) : kind === 'fruit' ? .56 : .86), c = kind === 'fruit' && climate.season === 'spring' && v < .45 ? BLOSSOM : t ? t.tones[hash(i, j, 6) * t.tones.length | 0].clone().multiplyScalar(.82 + .36 * hash(i, j, 7)) : null;

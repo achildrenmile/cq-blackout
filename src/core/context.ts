@@ -10,6 +10,7 @@ export type Context = {
   shelter?: { value: THREE.Vector4 }; // world/sky.ts: entrance and direction of the Leuchtturm
   lamps?: Lamps; // world/look-air.ts, by way of world/scene.ts
   day?: DayLight; // world/day2-light.ts, only on the second day
+  /** Day two only: no tree here. */ bare?: (x: number, z: number) => boolean;
 };
 /** Height of the ground, metres. */
 export type HeightAt = (x: number, z: number) => number;
