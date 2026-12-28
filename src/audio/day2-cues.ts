@@ -54,14 +54,14 @@ export function createDay2Sound({ bus, audio, ear, inside, state, local, generat
   bus.on('scene:go', ({ to }) => { yard = to === 'yard'; });
   bus.on('scene:there', () => { if (!yard) return; yard = false; if (winter()) play('far-thump'); else water = true; });
   bus.on('aside', ({ text }) => { if (text && text === SCENE.end[climate.season]) play(winter() ? 'roof-snow' : 'thunder-far', 0.8); });
-  /** Windows that are a moment one hears, by who speaks and whether the lines stand in the story like that. The same window may be sent again, the sound is not. */
-  const moments: [windowIs: { speaker: string; choices?: { label: string }[] }, does: () => void][] = [
+  /** Windows that are a moment one hears, known by who speaks and what can be answered. The same window may be sent again, the sound is not. */
+  const moments: [windowIs: { speaker: string; choices?: { label: string }[] } | undefined, does: () => void][] = [
     [MIDDAY.cough, () => play('generator-stumble')], [MIDDAY.gate, () => play('truck-comes')], [AFTERNOON.babble, () => play('pmr-babble')],
     [EVENING.door, () => play('door-people')], [EVENING.rumble, () => { play('slope'); play('cups'); }],
   ];
   bus.on('dialog', (d) => {
     const key = `${d.speaker}|${d.choices.map((c) => c.label).join('|')}`; if (key === shown) return; shown = key;
-    moments.find(([w]) => w.speaker === d.speaker && w.choices!.map((c) => c.label).join('|') === d.choices.map((c) => c.label).join('|'))?.[1]();
+    moments.find(([w]) => w && `${w.speaker}|${w.choices?.map((c) => c.label).join('|')}` === key)?.[1]();
   });
   bus.on('dialog:close', () => { shown = ''; });
 

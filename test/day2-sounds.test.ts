@@ -35,8 +35,8 @@ function setup(o: { speaking?: () => boolean } = {}) {
 
 test('single sounds: heard at once, over when they should be, and nothing is left', () => {
   for (const name of NAMES.filter((n) => !isLoop(n))) {
-    const { w, board, run } = setup(), { length } = SOUNDS[name]; assert.ok(board.play(name), name); assert.ok(w.sources.length > 0, name); assert.ok(w.alive.every((s) => s.to < Infinity), `${name}: everything has an end from the start`);
-    assert.ok(Math.max(...w.sources.map((s) => s.to)) <= length + 0.1, `${name} ends in time`); run(length + 0.5); assert.deepEqual(board.names, [], name); assert.equal(w.alive.length, 0, name); assert.equal(board.sources, 0); const n = w.sources.length; run(5); assert.equal(w.sources.length, n, `${name}: nothing new`); assert.deepEqual(w.bad, [], name);
+    const { w, board, run } = setup(), { length } = SOUNDS[name]; assert.ok(board.play(name), name); assert.ok(w.alive.every((s) => s.to < Infinity), `${name}: everything has an end from the start`);
+    assert.ok(Math.max(...w.sources.map((s) => s.to)) <= length + 0.1, `${name} ends in time`); run(length + 0.5); assert.ok(w.sources.length > 0, name); assert.deepEqual(board.names, [], name); assert.equal(w.alive.length, 0, name); assert.equal(board.sources, 0); assert.ok(w.sources.every((s) => s.to <= length + 0.15), `${name}: also what was built on the way`); const n = w.sources.length; run(5); assert.equal(w.sources.length, n, `${name}: nothing new`); assert.deepEqual(w.bad, [], name);
   }
 });
 test('loops: go on without piling up, end softly when they are stopped, and then nothing starts any more', () => {

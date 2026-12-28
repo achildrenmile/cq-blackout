@@ -233,3 +233,23 @@ The whole of [midday-script.md](midday-script.md) can be played as text. It foll
 **Not built yet, 3D and sound:** tank truck and its way into the yard, Rudi climbing out, horn, people running and coming back, waiting children and the queue, plugs and cables in the tent, Niko with his torch at the corner, hose and tank cap, snowfall and midday sky, thunder cloud, snow sliding from the roof. Until then each of them is a sentence to read.
 
 **For the recordings.** What Rudi says from the minigolf course is shown with gaps (`weak` in `SAY`). The voice has to be looked up by the full sentence then.
+
+## Sounds
+
+Made by code in `src/audio/day2-sounds.ts` (`SOUNDS`), 27 of them. `src/audio/day2-cues.ts` decides when they are heard, from events that were there already, so the stories know nothing of it. Loops belong to a state of the story and to being near the Leuchtturm; single sounds to a moment. All of them go through the graph of `audio.ts` (`plug()`): volume, limiter, walls, silence while the key is held or the own microphone is open. While somebody speaks they step back to 22 %, like the ambience.
+
+A section asks for more with one line; `at` only if it is not at its usual place, and a loop ends with `sound:stop`, a cut to another scene or the end of the section:
+
+```ts
+bus.emit('sound:play', { name: 'winch' });
+```
+
+| Not hooked in, or only nearly | Where | Line |
+|---|---|---|
+| `winch` | afternoon, the choice "Brandstätter für Kofler" (`do: 'netDone'`) | `netDone() { bus.emit('sound:play', { name: 'winch', level: 0.5 }); say('netDone'); }` |
+| `truck-reverse` | midday, when the truck backs up to the generator, before the hose | `hose() { bus.emit('sound:play', { name: 'truck-reverse' }); enter('hose'); }` |
+| `truck-comes` | comes with the window `gate`. Better when he really drives the last bit | `bus.emit('sound:play', { name: 'truck-comes' })` where `roll()` begins the last leg, and take `MIDDAY.gate` out of `moments` in `day2-cues.ts` |
+
+A window is recognised by its speaker and its answers. Whoever changes those changes both at once, because `day2-cues.ts` reads the same `DIALOGS`; if a window goes away its sound stays silent and `test/day2-sounds.test.ts` turns red.
+
+`tools/dev/day2-sounds.ts` renders, measures and makes the MP3 files. Spoken lines are at about -13 LUFS; background sounds are set to -32 to -21 LUFS, moments to -25 to -17, and no peak is above -4.5 dBFS.
