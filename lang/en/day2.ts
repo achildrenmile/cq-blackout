@@ -169,7 +169,7 @@ export default {
   'Schau über die Stadt': 'Look out over the town',
   'Tag 2, früh am Morgen': 'Day 2, early in the morning',
   'Frau Kofler, Polizei': 'Frau Kofler, police',
-  'Kofler, Polizei. Sie sind der Funk? Na gut. Ich hab selber eins.': "Kofler, police. You're the radio people? All right. I've got one of my own.",
+  'Kofler, Polizei. Sie sind vom Funk? Na gut. Ich hab selber eins.': "Kofler, police. You're the radio people? All right. I've got one of my own.",
   'Beim Elektrohändler sind Batterien weg. Auf der Budel liegt ein Zettel: Zahl ich, wenn wieder Strom ist. Mit Telefonnummer.': "Some batteries are gone from the electrical shop. There's a note on the counter: will pay when the power's back. With a phone number.",
   'Guten Morgen! Der Tee ist von gestern. Ich sag Eistee dazu.': "Good morning! The tea is yesterday's. I call it iced tea.",
   'Ich hab auf einem Sessel geschlafen. Jetzt weiß ich, wo überall Knochen sind.': 'I slept on a chair. Now I know where all my bones are.',

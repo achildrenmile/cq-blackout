@@ -1,6 +1,18 @@
 # Day two, morning: technical plan
 
-Belongs to [morning-script.md](morning-script.md). Checked against the code at `ea028b8` (version 0.5.0). Nothing is built yet. Everything new is TypeScript.
+Belongs to [morning-script.md](morning-script.md). Checked against the code at `ea028b8` (version 0.5.0). Everything new is TypeScript.
+
+**State: steps 1 to 5 are built, of 6 and 7 a first version.** Where the building went another way than this plan:
+
+- The day belongs to the page, like the season: changing it in the menu loads the page again. Day one is still created on day two, but never started. The two stories are chosen in `main.ts` with `play()`.
+- A test build keeps everything under `cq-test-…` (`SHELF` in `src/core/flags.ts`), also the save of the evening, so it cannot touch the live game even on the same address. It says "Testversion" on the title, `TEST` in the tab, and carries `noindex`.
+- The light is in `src/world/sky.ts` (`sky.dawn`), only when the clock starts before noon. There is no `src/world/morning.ts`.
+- Who stands where, the light on the hill and Niko are in `src/day2-stage.ts`. The voices that are still missing are named in `src/audio/day2-lines.ts`.
+- What the talk key does is one function for the game and the tests: `src/ui/talk-key.ts`.
+- Lines that are said on the way are saved until they were heard (`due` in `src/story/day2.ts`).
+- The reach from the yard, the street and the hill is guarded by `test/world.test.ts`. On the street 2 m gets out at some places.
+- `tools/dev/morning.ts` plays the morning in a browser with mouse and keys or with fingers.
+- Not built: lying down and sitting up, the window that gets paler, Vera on a visible roof, Niko kneeling, single flakes and lightning at the end, English voice for Niko in `tools/voice/voices-en.json`.
 
 ## In short
 

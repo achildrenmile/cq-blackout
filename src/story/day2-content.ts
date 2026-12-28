@@ -211,7 +211,7 @@ export const GOALS = {
 export const WAKE_UP = 'Tag 2, früh am Morgen';
 export const TALK_TO = 'Mit Jakob sprechen', SPEAK_TO = 'Ansprechen';
 export const YARD: Record<string, { name: string; text: string; again?: string }> = {
-  police1: { name: 'Frau Kofler, Polizei', text: 'Kofler, Polizei. Sie sind der Funk? Na gut. Ich hab selber eins.', again: 'Beim Elektrohändler sind Batterien weg. Auf der Budel liegt ein Zettel: Zahl ich, wenn wieder Strom ist. Mit Telefonnummer.' },
+  police1: { name: 'Frau Kofler, Polizei', text: 'Kofler, Polizei. Sie sind vom Funk? Na gut. Ich hab selber eins.', again: 'Beim Elektrohändler sind Batterien weg. Auf der Budel liegt ein Zettel: Zahl ich, wenn wieder Strom ist. Mit Telefonnummer.' },
   helper1: { name: 'Helfer beim Tee', text: 'Guten Morgen! Der Tee ist von gestern. Ich sag Eistee dazu.' },
   f1: { name: 'Nachbar', text: 'Ich hab auf einem Sessel geschlafen. Jetzt weiß ich, wo überall Knochen sind.' },
   q2: { name: 'Frau aus der Siedlung', text: 'Ich bin zu Fuß da, quer durch die Stadt. Auf meine Nachricht ist die ganze Nacht nichts gekommen.' },

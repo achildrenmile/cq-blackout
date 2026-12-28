@@ -217,7 +217,7 @@ Existing recordings used: `leitstelle-0` („Hier Leitstelle. Senden Sie Ihre Me
 
 *Text only*, in the yard, short and optional:
 
-- **Frau Kofler**, the policewoman, now with a name: „Kofler, Polizei. Sie sind der Funk? Na gut. Ich hab selber eins.“ Second time: „Beim Elektrohändler sind Batterien weg. Auf der Budel liegt ein Zettel: Zahl ich, wenn wieder Strom ist. Mit Telefonnummer.“
+- **Frau Kofler**, the policewoman, now with a name: „Kofler, Polizei. Sie sind vom Funk? Na gut. Ich hab selber eins.“ Second time: „Beim Elektrohändler sind Batterien weg. Auf der Budel liegt ein Zettel: Zahl ich, wenn wieder Strom ist. Mit Telefonnummer.“
 - Yesterday's first person, only `played`, by yesterday's case:
   - Frau Moser: „Der Papa schläft. Und schnarcht. So ein schönes Geräusch hab ich noch nie gehört.“
   - anybody else (Wallner, Kern, Berger): „Guten Morgen! Gestern haben Sie uns geholfen. Heut helf ich da mit, ich kann Suppe.“

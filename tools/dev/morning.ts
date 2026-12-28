@@ -33,7 +33,7 @@ async function sizes(key: string) {
   }
   await g.b.cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: mobile ? 2 : 1, mobile }); await sleep(350);
 }
-await g.open(); if (E.CQ_PLAYED) { await g.ev(`localStorage.setItem('cq-test-last',JSON.stringify({first:'insulin',lift:true}))`); }
+await g.open(); await g.ev(HEAR); if (E.CQ_PLAYED) { await g.ev(`localStorage.setItem('cq-test-last',JSON.stringify({first:'insulin',lift:true}))`); }
 if (E.CQ_SIZES) await sizes('title');
 await g.must(T('Neues Spiel', 'New game')); if (E.CQ_SIZES) { await sleep(300); await sizes('setup'); } await snap('setup'); await g.must(T('Spiel starten', 'Start game')); await sleep(1600); await g.ev(HEAR); await g.ev('window.__dlg??=null');
 let last = '', state = '', T0 = Date.now(), since = Date.now(), reloads = 0, asked = 0, still = Date.now(); const reloaded = new Set<string>(), heard: string[] = [], took: [string, number][] = [], fps: number[] = [];
@@ -45,7 +45,7 @@ while (Date.now() - T0 < 1500e3) {
   if (key !== last) still = Date.now(); else if (Date.now() - still > 40e3 && !read) { await g.shot('stuck'); stop(`nothing moves in ${key}: ${JSON.stringify({ ...s, tx: st.tx, radio: await radio() })}`); }
   if (key !== last) { last = key; await sleep(350); await snap(key); await sizes(key); }
   if (E.CQ_RELOAD && !reloaded.has(key) && st.state !== 'pause') { // close the page here and go on
-    reloaded.add(key); const a = await g.S(); await g.b.cmd('Page.reload'); await g.ready(); if (!(await g.hit(T('Fortsetzen', 'Continue')))) stop(`no "continue" in ${key}`); await sleep(1100); await g.ev(HEAR); const b = await story(), c = await g.S(); reloads++;
+    reloaded.add(key); const a = await g.S(); await g.b.cmd('Page.reload'); await g.ready(); await g.ev(HEAR); if (!(await g.hit(T('Fortsetzen', 'Continue')))) stop(`no "continue" in ${key}`); await sleep(1100); const b = await story(), c = await g.S(); reloads++;
     const same = b.state === st.state && b.modal?.id === st.modal?.id && Math.hypot(a.x - c.x, a.z - c.z) < 2; g.log('RELOAD', key, same ? 'same' : `DIFF ${b.state} ${b.modal?.id} moved ${Math.hypot(a.x - c.x, a.z - c.z).toFixed(1)}`); if (!same) problems.add(`reload in ${key}`); continue; }
   if (s.pause) { await g.hit(T('Weiterspielen', 'Keep playing')); await sleep(400); continue; }
   if (s.form) {
@@ -68,10 +68,10 @@ while (Date.now() - T0 < 1500e3) {
   if (st.state === 'lesson' && st.press) { await think(2); if (!s.radio) { await g.press('KeyR'); await sleep(500); } if (mobile) await g.hit('.ptt', 900); else await g.press('KeyT', 900); await sleep(700); continue; }
   if (['report', 'live'].includes(st.state) && r && !r.busy) {
     if (r.phase === 'readback') { await think(5); const ok = r.readback!.every((e) => e.sent === e.heard); await snap('readback'); await g.hit(ok ? T('Stimmt alles', 'All correct') : T('Nein, berichtigen', 'No, correct it')); await sleep(400); continue; }
-    if (st.state === 'live' && !r.current && r.phase === 'idle' && r.messages.some((m) => m.status === 'ready')) { await think(2); await hit(`[...document.querySelectorAll('.radio .modes button,.radio [data-mode]')].find((e)=>/PMR/.test(e.textContent))`); await sleep(500); continue; }
+    if (st.state === 'live' && s.radio && !r.current && r.phase === 'idle' && r.mode === 'mesh' && st.req.water.status === 'ready') { await think(2); await hit(`[...document.querySelectorAll('.radio .modes button,.radio [data-mode]')].find((e)=>/PMR/.test(e.textContent))`); await sleep(500); continue; }
     if (r.current && s.radio) { await think(1.5); const busy = `document.querySelector('.radio').classList.contains('busy')`; if (mobile) await g.hit('.ptt', busy); else await g.press('KeyT', busy); await sleep(400); continue; }
   }
-  if (['report', 'live'].includes(st.state) && !s.radio && r && !r.busy && (r.current || r.messages.some((m) => m.status === 'ready')) && !s.dialog) { await think(1); if (mobile) await g.hit('.tool-radio'); else await g.press('KeyR'); await sleep(500); continue; }
+  if (['report', 'live'].includes(st.state) && !s.radio && r && !r.busy && (r.current || st.req.water.status === 'ready') && !s.dialog) { await think(1); if (mobile) await g.hit('.tool-radio'); else await g.press('KeyR'); await sleep(500); continue; }
   if (st.state === 'desk') { const p = await g.ev<{ x: number; z: number }>('__cq.site.world(2.2,-3.5)'); if (/Jakob/.test(s.prompt)) { if (mobile) await g.hit('.action'); else await g.press('KeyE'); await sleep(400); } else { await g.walk(p.x, p.z, { stop: 0.9, max: 40, run: false, arrow: true, until: (q) => /Jakob/.test(q.prompt) }); if (!/Jakob/.test((await g.S()).prompt)) await g.walk(...(await g.ev<[number, number]>('(()=>{const p=__cq.site.world(2.2,-4.28);return[p.x,p.z]})()')), { stop: 0.2, max: 1.2, run: false }); } continue; }
   if (st.state === 'way' || st.state === 'light') { const k = await g.ev<{ x: number; z: number }>('__cq.PLACES.kogel'); await g.walk(k.x, k.z, { stop: 2.2, max: 420, arrow: true, run: true, until: (q) => q.dialog || q.st !== st.state, tick: async (q, d) => { for (const m of [600, 350, 120, 60]) if (d < m && !shots['way' + m]) { await snap('way' + m); } } }); continue; }
   if (st.state === 'repair' && !st.repair.on) { const k = await g.ev<{ x: number; z: number }>('__cq.PLACES.kogel'); if (!s.prompt) { await g.walk(k.x, k.z, { stop: 1.2, max: 6, run: false, until: (q) => q.prompt }); if (!(await g.S()).prompt) await g.walk(k.x, k.z, { stop: 0.1, max: 1, run: false }); continue; }
