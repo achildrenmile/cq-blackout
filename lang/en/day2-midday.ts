@@ -103,7 +103,6 @@ export default {
   'Verstanden, wir weisen ihn ein.': "Understood, we'll guide him in.",
   'Sag mir, was als Nächstes kommt.': 'Tell me what comes next.',
   'Gern. Fahr nur.': "You're welcome. Go ahead.",
-  'Ich bleib dran.': "I'm staying on.",
   'Wart kurz, Rudi.': 'Hold on a moment, Rudi.',
   'Bleib stehen, ich frag nach.': "Stay where you are, I'll ask.",
   'Vera rennt herein und zeichnet, rot im Gesicht.': 'Vera runs in and draws, red in the face.',

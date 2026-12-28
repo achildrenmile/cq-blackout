@@ -9,14 +9,14 @@ const INK = '#22304a', BLUE = '#2f7fb5', PEN = `fill="none" stroke="${INK}" stro
 const onion = (x: number, y: number, r: number) => `<path ${PEN} d="M${x} ${y - r * 1.9}q${-r * 0.2} ${r * 0.7} ${-r * 0.9} ${r}q${-r * 0.5} ${r * 0.8} ${r * 0.3} ${r * 1.2}h${r * 1.2}q${r * 0.8} ${-r * 0.4} ${r * 0.3} ${-r * 1.2}q${-r * 0.7} ${-r * 0.3} ${-r * 0.9} ${-r}z"/>`;
 const tower = (fill: string, onions: number) => `<path fill="${fill}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round" d="M36 60V${onions > 2 ? 36 : 30}h24V60z"/><circle cx="48" cy="${onions > 2 ? 44 : 39}" r="4.5" ${PEN}/>${(onions > 2 ? [[48, 30, 7], [48, 18, 5], [48, 9, 3.4]] : [[48, 24, 8], [48, 10, 5]]).map(([x, y, r]) => onion(x, y, r)).join('')}`;
 /** Each place in a picture of 96 by 64. The road comes from the left and goes on to the right. */
-const PICTURES: Record<string, string> = {
+const pictures = (): Record<string, string> => ({
   fish: `<circle cx="48" cy="33" r="27" ${PEN}/><path ${PEN} d="M2 33h19M75 33h19"/><path fill="#f0a23a" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" d="M31 24l9 7q9-10 24 2q-15 12-24 2l-9 7z"/><circle cx="56" cy="31" r="1.8" fill="${INK}"/><path ${PEN} d="M86 27l7 6-7 6"/>`,
   bridge: `<path ${PEN} d="M6 22h84M6 30h84M20 30v30M72 30v30M27 60V44q19-12 38 0v16"/><circle cx="46" cy="16" r="11" fill="#fff" stroke="#c23b2e" stroke-width="3.4"/><text x="46" y="20" font-size="10" font-weight="700" text-anchor="middle" fill="${INK}">3 m</text><path fill="none" stroke="${BLUE}" stroke-width="3" stroke-linecap="round" d="M78 60q5-5 0-10t4-10t10-8"/>`,
   tower: `${tower('#fff', 2)}<path ${PEN} d="M30 60H8M14 54l-7 6 7 5"/>`,
   white: `${tower('#fff', 2)}<path ${PEN} d="M6 61h84M84 56l7 5-7 4"/>`,
   yellow: `${tower('#f3cf55', 3)}<path ${PEN} d="M30 60H8M14 54l-7 6 7 5"/>`,
   home: `<path fill="#e9a13b" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round" d="M30 60V34l18-14 18 14v26z"/><path ${PEN} d="M43 60V46h10v14M72 20l8-5M72 28h10M24 20l-8-5M24 28H14"/>`,
-};
+});
 const STYLE = `
 .cq-ui .vera { position: absolute; z-index: 3; left: var(--l); top: var(--t); width: min(720px, calc(100% - var(--l) - var(--r) - 336px)); padding: 7px 10px 8px; color: #22304a; border-radius: 3px; box-shadow: 0 6px 20px #0007; pointer-events: none;
   background: linear-gradient(#cdd8e6 1px, transparent 1px) 0 0 / 14px 14px, linear-gradient(90deg, #cdd8e6 1px, transparent 1px) 0 0 / 14px 14px, #fbfaf3; }
@@ -33,9 +33,9 @@ const STYLE = `
   .cq-ui.guiding.blocked .status { visibility: hidden; } .cq-ui:not(.blocked) .vera { top: calc(var(--t) + 100px); } }`;
 
 export function createVeraMap(bus: Bus, root: HTMLElement) {
-  const bars = h('span', { class: 'bars', role: 'img' }, h('i'), h('i'), h('i')), state = h('span'), list = h('ol'), el = h('section', { class: 'vera', hidden: true, 'aria-label': MAP_TEXT.title }, h('header', {}, h('b', {}, MAP_TEXT.title), state, bars), list);
+  const bars = h('span', { class: 'bars', role: 'img' }, h('i'), h('i'), h('i')), state = h('span'), list = h('ol'), drawings = pictures(), el = h('section', { class: 'vera', hidden: true, 'aria-label': MAP_TEXT.title }, h('header', {}, h('b', {}, MAP_TEXT.title), state, bars), list);
   root.append(h('style', {}, STYLE), el); let drawn = '';
-  const place = (m: Mark) => { const li = h('li', { 'data-id': m.id }); li.innerHTML = `<svg viewBox="0 0 96 64" aria-hidden="true">${PICTURES[m.id]}</svg>`; li.append(h('b', {}, `${m.no}. ${m.name}`), h('span', {}, m.does)); return li; };
+  const place = (m: Mark) => { const li = h('li', { 'data-id': m.id }); li.innerHTML = `<svg viewBox="0 0 96 64" aria-hidden="true">${drawings[m.id]}</svg>`; li.append(h('b', {}, `${m.no}. ${m.name}`), h('span', {}, m.does)); return li; };
   const measure = () => root.style.setProperty('--vera', `${el.offsetHeight}px`); new ResizeObserver(measure).observe(el);
   bus.on('guide', (g: Events['guide']) => {
     el.hidden = !g; root.classList.toggle('guiding', !!g); if (!g) return;

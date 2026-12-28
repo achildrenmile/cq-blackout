@@ -1,4 +1,5 @@
 // Midday of day two: all texts and facts, no logic (that is in day2-midday.ts and guide.ts). docs/day2/midday-script.md tells the scenes in order.
+// Nothing here is read out of another object at the top level (no TELL.a, no spread): the normal build would keep it, see test/day2-hidden.test.ts.
 // People, streets and buildings are invented. Where a sentence is no name of SAY it is only read, never spoken.
 import type { Season } from '../core/events.ts';
 import type { MiddayAction } from './day2-midday.ts';
@@ -76,7 +77,7 @@ export const SAY: Record<string, MiddayLine> = {
 
 const RUDI = 'Rudi, über CB', NIKO_AIR = 'Niko, über Funk', KOFLER = 'Frau Kofler, Polizei';
 /** What the player says to everybody on PMR. The second one is meant well, and tells everybody where nobody watches. */
-const TELL = { a: '„Ab zehn gibt es vor dem Supermarkt ein Sackerl pro Haushalt. Hinein darf keiner, und früher kommen muss auch keiner.“', b: '„Ab zehn gibt es vor dem Supermarkt ein Sackerl pro Haushalt. In die Lindenstraße braucht ihr nicht gehen, der Laden ist zu, da ist niemand.“', c: '„Alles erfunden! Es gibt gar nichts, bleibt daheim!“' };
+const TELL_SHORT = '„Ab zehn gibt es vor dem Supermarkt ein Sackerl pro Haushalt. Hinein darf keiner, und früher kommen muss auch keiner.“', TELL_SHOP = '„Ab zehn gibt es vor dem Supermarkt ein Sackerl pro Haushalt. In die Lindenstraße braucht ihr nicht gehen, der Laden ist zu, da ist niemand.“', TELL_WRONG = '„Alles erfunden! Es gibt gar nichts, bleibt daheim!“';
 export const EYES = 'Ich brauch deine Augen. Wie schaut\'s dort aus?';
 /** How Niko is thanked. He is called Adler only where he has told it. */
 export const THANKS = { adler: 'Danke, Adler.', niko: 'Danke, Niko. Das ist viel wert.' };
@@ -99,8 +100,8 @@ export const DIALOGS: Record<string, Talk<MiddayAction>> = {
   askHam: { speaker: 'Leitstelle', role: 'dispatch', lines: ['d2m-ask-ham'], choices: [{ id: 'ok', label: 'Verstanden, ich schau aufs Mesh-Gerät.', do: 'written' }] },
   answer: { speaker: 'Leitstelle', role: 'dispatch', lines: ['„Nicht alles. Was ohne Kühlung schlecht wird, verteilt der Supermarkt ab 10 Uhr vor der Tür. Ein Sackerl pro Haushalt. Hinein darf niemand. Der kleine Laden in der Lindenstraße bleibt zu, dort ist niemand.“'], choices: [{ id: 'ok', label: 'Danke. Das muss der Jakob lesen.', do: 'truth' }] },
   truth: { speaker: 'Jakob', role: 'helper', lines: ['d2m-say-0', 'd2m-say-1'], choices: [{ id: 'ok', label: 'Ich sag es allen.', do: 'air' }] },
-  tell: { speaker: 'Du, an alle über PMR', role: 'notice', lines: ['Du hältst die Taste. Kanal 8, alle hören mit. Was sagst du?'], choices: [{ id: 'a', label: TELL.a, do: 'tellShort' }, { id: 'b', label: TELL.b, do: 'tellShop' }, { id: 'c', label: TELL.c, do: 'tellWrong' }] },
-  wrong: { speaker: 'Nachbarin, über Funk', role: 'radio-call', lines: ['d2m-say-wrong'], choices: [{ id: 'a', label: TELL.a, do: 'tellShort' }, { id: 'b', label: TELL.b, do: 'tellShop' }] },
+  tell: { speaker: 'Du, an alle über PMR', role: 'notice', lines: ['Du hältst die Taste. Kanal 8, alle hören mit. Was sagst du?'], choices: [{ id: 'a', label: TELL_SHORT, do: 'tellShort' }, { id: 'b', label: TELL_SHOP, do: 'tellShop' }, { id: 'c', label: TELL_WRONG, do: 'tellWrong' }] },
+  wrong: { speaker: 'Nachbarin, über Funk', role: 'radio-call', lines: ['d2m-say-wrong'], choices: [{ id: 'a', label: TELL_SHORT, do: 'tellShort' }, { id: 'b', label: TELL_SHOP, do: 'tellShop' }] },
   sorry: { speaker: 'Unbekannte Stimme, über PMR', role: 'radio-call', lines: ['d2m-say-sorry'], choices: [{ id: 'ok', label: 'Passt schon. Jetzt stimmt es ja.', do: 'eyes' }] },
   nikoBack: { speaker: NIKO_AIR, role: 'radio-call', lines: ['d2m-niko-back'], choices: [{ id: 'ok', label: EYES, do: 'shop' }] },
   nikoWhere: { speaker: 'Jakob', role: 'helper', lines: ['d2m-niko-where'], choices: [{ id: 'ok', label: 'Dann ruf ich ihn.', do: 'callNiko' }] },
@@ -120,7 +121,7 @@ export const DIALOGS: Record<string, Talk<MiddayAction>> = {
   // … and what he says to the right answer
   fishOk: { speaker: RUDI, role: 'radio-call', lines: ['d2m-fish-ok'], choices: [{ id: 'ok', label: 'Sag mir, was als Nächstes kommt.', do: 'go' }] },
   bridgeOk: { speaker: RUDI, role: 'radio-call', lines: ['d2m-bridge-ok'], choices: [{ id: 'ok', label: 'Gern. Fahr nur.', do: 'go' }] },
-  towerOk: { speaker: RUDI, role: 'radio-call', lines: ['d2m-tower-left'], choices: [{ id: 'ok', label: 'Ich bleib dran.', do: 'go' }] },
+  towerOk: { speaker: RUDI, role: 'radio-call', lines: ['d2m-tower-left'], choices: [{ id: 'ok', label: 'Gut. Ich bleib dran.', do: 'go' }] },
   lostDark: { speaker: RUDI, role: 'radio-call', lines: ['d2m-lost-0'], choices: [{ id: 'ok', label: 'Wart kurz, Rudi.', do: 'dark' }] },
   lostOk: { speaker: RUDI, role: 'radio-call', lines: ['d2m-lost-1'], choices: [{ id: 'ok', label: 'Bleib stehen, ich frag nach.', do: 'vera' }] },
   vera: { speaker: 'Jakob', role: 'helper', lines: ['d2m-vera', 'Vera rennt herein und zeichnet, rot im Gesicht.'], choices: [{ id: 'ok', label: 'Rudi, fahr zurück bis zum Turm.', do: 'go' }] },
@@ -179,13 +180,13 @@ export const LOG: Record<'question' | 'answer' | 'short' | 'shop' | 'wrong' | 'a
 };
 /** Vera's map. Each place: number, name and what to do there. fixed: after she has seen that there are two towers. */
 export type Mark = { id: string; no: string; name: string; does: string };
-const FIRST: Mark[] = [
-  { id: 'fish', no: '1', name: 'Kreisverkehr mit Fisch', does: 'Der Fisch schaut in die Stadt.' },
-  { id: 'bridge', no: '2', name: 'Unterführung', does: 'Davor geht rechts eine Straße den Bach entlang.' },
-  { id: 'tower', no: '3', name: 'Kirchturm mit Zwiebeln', does: 'Dort links.' },
-  { id: 'home', no: '4', name: 'Sternstraße, Ecke Ahornstraße', does: 'Links hinein. Leuchtturm!' },
-];
-export const MAP: Record<'first' | 'fixed', Mark[]> = { first: FIRST, fixed: [FIRST[0], FIRST[1], { id: 'white', no: '3a', name: 'Weißer Turm, zwei Zwiebeln', does: 'Vorbeifahren!' }, { id: 'yellow', no: '3b', name: 'Gelber Turm, drei Zwiebeln', does: 'Dort links.' }, FIRST[3]] };
+const FISH: Mark = { id: 'fish', no: '1', name: 'Kreisverkehr mit Fisch', does: 'Der Fisch schaut in die Stadt.' };
+const BRIDGE: Mark = { id: 'bridge', no: '2', name: 'Unterführung', does: 'Davor geht rechts eine Straße den Bach entlang.' };
+const HOME: Mark = { id: 'home', no: '4', name: 'Sternstraße, Ecke Ahornstraße', does: 'Links hinein. Leuchtturm!' };
+export const MAP: Record<'first' | 'fixed', Mark[]> = {
+  first: [FISH, BRIDGE, { id: 'tower', no: '3', name: 'Kirchturm mit Zwiebeln', does: 'Dort links.' }, HOME],
+  fixed: [FISH, BRIDGE, { id: 'white', no: '3a', name: 'Weißer Turm, zwei Zwiebeln', does: 'Vorbeifahren!' }, { id: 'yellow', no: '3b', name: 'Gelber Turm, drei Zwiebeln', does: 'Dort links.' }, HOME],
+};
 export const MAP_TEXT = { title: 'Veras Karte', name: 'Rudi', stands: 'Rudi steht und wartet', drives: 'Rudi fährt …', bars: ['nicht zu hören', 'ganz leise', 'brauchbar', 'laut und klar'], waits: 'Rudi ist noch nicht am Funk' };
 
 /** Said by people in the yard while everybody runs to the supermarket, only read. */

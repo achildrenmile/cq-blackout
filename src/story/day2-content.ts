@@ -204,7 +204,7 @@ export const MESH = {
 export const LIGHT = { speaker: 'Du', text: '„Jakob, da oben ist ein weißes Licht.“' };
 export const GOALS = {
   wake: 'Wach auf', lesson: 'Hör zu, was Jakob dir zeigt', press: 'Halt die Sprechtaste und sag etwas', desk: 'Geh zu Jakob', write: 'Schreib die Meldung', pick: 'Entscheide: Wasser oder Node?', call: 'Ruf die Leitstelle: {0}', voice: 'Nimm das PMR-Gerät und ruf die Leitstelle: {0}', back: 'Die Leitstelle sucht dich. Stell auf 2 Meter', ham: 'Nimm 2 Meter und ruf die Leitstelle: {0}', stay: 'Bleib am Funk',
-  way: 'Bring den Akku auf den Föhrenkogel', light: 'Schau nach, wer da oben ist', repair: 'Find heraus, warum der Node still ist', job: 'Beim Node: {0}', link: 'Warte auf die grüne Lampe', diesel: 'Nimm das Mesh-Gerät und schick Jakobs Nachricht', live: 'Bleib beim Niko', sunrise: 'Schau über die Stadt', pause: 'Fortsetzung folgt', target: 'Node', jakob: 'Jakob',
+  way: 'Bring den Akku auf den Föhrenkogel', light: 'Schau nach, wer da oben ist', repair: 'Find heraus, warum der Node still ist', job: 'Beim Node: {0}', link: 'Warte auf die grüne Lampe', diesel: 'Nimm das Mesh-Gerät und schick Jakobs Nachricht', live: 'Bleib beim Niko', sunrise: 'Schau über die Stadt', pause: 'Tag 2, Mittag', target: 'Node', jakob: 'Jakob',
 };
 /** Said by people in the yard, only read. yesterday: the first person of day one, by case; anybody: everyone else who was helped. again: the second time. */
 /** Over the black picture before the morning. */
