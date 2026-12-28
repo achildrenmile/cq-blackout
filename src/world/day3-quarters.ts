@@ -1,14 +1,18 @@
 // Day three: the five quarters of Auenbruck, in which the power comes back one after the other. Pure data on the real map and no words for the player, so it also runs in Node. Only day three may import this.
 import { inside, type Building, type CityData, type Pt } from './city-data.ts';
-import { westHouses } from './day2-places.ts';
+import { WEST, gap, westHouses } from './day2-places.ts';
 import { PLACES } from './places.ts';
 
 /** upper: the upper Stollenweg, where the pole is down. It has no light on day three. */
 export const QUARTERS = ['spital', 'linden', 'sonnwend', 'west', 'mitte'] as const;
 export type Quarter = (typeof QUARTERS)[number];
-export type Area = Quarter | 'upper' | 'house' | 'zirben';
-/** The number of an area in the picture that the shaders ask. house: the Leuchtturm itself, it hangs on its generator and not on its quarter; zirben: the houses of the Zirbengasse, part of the west, where people may sit by candlelight although they have power. */
-export const AREAS: readonly Area[] = ['upper', ...QUARTERS, 'house', 'zirben'];
+/** The three streets of the west that day two knows as well. */
+export const STREETS = ['schulstrasse', 'zirbengasse', 'stollenweg'] as const;
+export type Street = (typeof STREETS)[number];
+export type Area = Quarter | 'upper' | 'house' | Street | `${Street} lamps`;
+/** The number of an area in the picture that the shaders ask. house: the Leuchtturm itself, it hangs on its generator and not on its quarter.
+ * The streets are parts of the west that can be held back: their houses in the picture, their lamps known to day3-lamps.ts only, because people can sit by candlelight in a street with power. */
+export const AREAS: readonly Area[] = ['upper', ...QUARTERS, 'house', ...STREETS, ...STREETS.map((s) => `${s} lamps` as const)];
 /** Borders as x, z. They run in the middle of streets; only at the wood, where nobody lives, and through the gardens below the upper Stollenweg they are straight lines.
  * Painted in this order, the later ones over the earlier ones, so only the last one that touches a border has to be exact. Lindenviertel is what is left: the east and the south-east. */
 export const OUTLINES: readonly (readonly [Exclude<Quarter, 'linden'> | 'upper', Pt[]])[] = [
@@ -27,12 +31,17 @@ export function areaAt(x: number, z: number): Quarter | 'upper' {
 export const middle = (b: Pick<Building, 'pts'>): Pt => [b.pts.reduce((s, p) => s + p[0], 0) / b.pts.length, b.pts.reduce((s, p) => s + p[1], 0) / b.pts.length];
 /** PLACES.leuchtturm is a spot in its yard, a few metres beside the wall. */
 export const leuchtturmOf = (city: Pick<CityData, 'near'>): Building | null => { const { x, z } = PLACES.leuchtturm; return city.near(x, z, 12).sort((a, b) => { const [p, q] = [middle(a), middle(b)]; return Math.hypot(p[0] - x, p[1] - z) - Math.hypot(q[0] - x, q[1] - z); })[0] ?? null; };
-/** The houses of the Zirbengasse, as day two counts them, and what is built against them: a wall that two houses share can only be in one area. */
-export function zirbenOf(city: Pick<CityData, 'near'>): Building[] {
-  const ids = new Set(westHouses(city).filter((h) => h.street === 'zirbengasse').map((h) => h.id)), all = city.near(-1870, -165, 340), list = all.filter((b) => ids.has(b.id));
-  for (const a of list) for (const b of all) if (!list.includes(b) && b.pts.some(([x, z]) => outline(a.pts, 1).some(([u, v]) => Math.abs(x - u) < CELL + 1 && Math.abs(z - v) < CELL + 1))) list.push(b); // grows while it is walked
-  return list;
+/** Houses of the west that belong to one of the three streets, by Building.id, as day two counts them, together with whatever is built against them: a wall that two houses share can only be in one area. */
+export function streetsOf(city: Pick<CityData, 'near'>): Map<number, { b: Building; street: Street }> {
+  const homes = new Map(westHouses(city).map((h) => [h.id, h.street as Street])), all = city.near(-1870, -165, 340).filter((b) => areaAt(...middle(b)) === 'west'), owner = new Map<number, number>(), group = all.map((_, i) => i), out = new Map<number, { b: Building; street: Street }>();
+  const top = (i: number): number => (group[i] === i ? i : (group[i] = top(group[i]))), grid = { w: 1e5, x0: BOUNDS.x0, z0: BOUNDS.z0, cell: CELL };
+  all.forEach((b, i) => { for (const c of cellsOf(b, grid)) { const o = owner.get(c); if (o === undefined) owner.set(c, i); else group[top(i)] = top(o); } });
+  const votes = new Map<number, Street[]>(); all.forEach((b, i) => { const s = homes.get(b.id); if (s) votes.set(top(i), [...(votes.get(top(i)) ?? []), s]); });
+  all.forEach((b, i) => { const v = votes.get(top(i)); if (v) out.set(b.id, { b, street: STREETS.reduce((a, s) => (v.filter((o) => o === s).length > v.filter((o) => o === a).length ? s : a)) }); });
+  return out;
 }
+/** The area of a street lamp. */
+export function areaOfLamp(x: number, z: number): Area { const a = areaAt(x, z); if (a !== 'west') return a; const s = STREETS.map((n) => [gap(WEST[n], x, z), n] as const).sort((p, q) => p[0] - q[0])[0]; return s[0] < 14 ? `${s[1]} lamps` : a; }
 export const areaOfHouse = (b: Building, leuchtturm: Building | null): Area => (b === leuchtturm ? 'house' : areaAt(...middle(b)));
 
 const EYE = { x: -1434, z: -560, y: 80 }; // on the clearing of the Föhrenkogel
@@ -55,13 +64,14 @@ export function paintAreas(city: Pick<CityData, 'near'>): AreaMap {
     }
   };
   for (const [area, l] of OUTLINES) fill(l, AREAS.indexOf(area));
-  /** Every wall of a house and a metre around it. */
-  const stamp = (b: Building, a: Area) => { for (const [x, z] of outline(b.pts, 1)) for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]]) data[index(x + u, z + v, { w, x0, z0, cell: CELL })] = AREAS.indexOf(a); };
-  for (const b of zirbenOf(city)) stamp(b, 'zirben'); const own = leuchtturmOf(city); if (own) stamp(own, 'house');
+  const m = { w, x0, z0, cell: CELL }, stamp = (b: Building, a: Area) => { for (const c of cellsOf(b, m)) data[c] = AREAS.indexOf(a); };
+  for (const { b, street } of streetsOf(city).values()) stamp(b, street); const own = leuchtturmOf(city); if (own) stamp(own, 'house');
   return { data, w, h, x0, z0, cell: CELL };
 }
 /** Points along the edge of a footprint, at most `step` metres apart. */
 function outline(l: Pt[], step: number) { const out: Pt[] = []; for (let i = 0, k = l.length - 1; i < l.length; k = i++) { const [ax, az] = l[k], [bx, bz] = l[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / step)); for (let s = 0; s < n; s++) out.push([ax + (bx - ax) * s / n, az + (bz - az) * s / n]); } return out; }
+/** The squares under every wall of a house and a metre around it. */
+const cellsOf = (b: Building, m: Parameters<typeof index>[2]) => new Set(outline(b.pts, 1).flatMap(([x, z]) => [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]].map(([u, v]) => index(x + u, z + v, m))));
 const index = (x: number, z: number, m: Pick<AreaMap, 'w' | 'x0' | 'z0' | 'cell'>) => Math.floor((z - m.z0) / m.cell) * m.w + Math.floor((x - m.x0) / m.cell);
 /** What the shader finds there. */
 export const areaIn = (m: AreaMap, x: number, z: number): Area => AREAS[m.data[index(x, z, m)]];

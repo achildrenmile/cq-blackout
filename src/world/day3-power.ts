@@ -1,9 +1,9 @@
 // Day three: the power comes back quarter by quarter. power.set('linden', 'on') and the windows, street lamps, their pools of light, signs and traffic lights of that quarter follow, day or night.
 // It changes what city.ts, interior.ts and sky.ts have made, as day2-light.ts does; how the light comes and goes is day3-grid.ts, which house belongs where day3-quarters.ts. Only day three may import this.
 import * as THREE from 'three';
-import { AREAS, hidesWest, paintAreas, type AreaMap, type Quarter } from './day3-quarters.ts';
+import { AREAS, hidesWest, paintAreas, type AreaMap, type Quarter, type Street } from './day3-quarters.ts';
 import { createGrid, type House, type PowerSave, type Supply, type Where } from './day3-grid.ts';
-import { createGlow } from './day3-glow.ts';
+import { SEEWALDEN, SUNRISE, createGlow } from './day3-glow.ts';
 import { BROWN_GLSL, PIECES, POWER_GLSL, swap, type PowerUniforms } from './day3-shader.ts';
 import { createTownLights } from './day3-lamps.ts';
 import { createSignals } from './day3-signals.ts';
@@ -12,6 +12,7 @@ import type { Context, HeightAt } from '../core/context.ts';
 import type { Point } from '../core/events.ts';
 import type { CityData } from './city-data.ts';
 
+const WAVE = 3200; // metres until the light has reached everybody
 const WARM = new THREE.Color(0x4a3a2c), WHITE: [number, number, number] = [1.06, 1.0, 0.90];
 /** How much a quarter counts for the glow over the town, seen from the hill and the yard. */
 const NEAR: Record<Quarter, number> = { mitte: 0.32, sonnwend: 0.24, spital: 0.18, linden: 0.16, west: 0.1 };
@@ -20,12 +21,14 @@ const NEAR: Record<Quarter, number> = { mitte: 0.32, sonnwend: 0.24, spital: 0.1
 type Yard = { readonly view: { outdoors: boolean }; power: { run(k: number): void }; interior: { root: THREE.Object3D } };
 export type Power = {
   /** Switches a quarter, or 'all' of them. seconds: until the last house has light, until everything is dark, or how long tooMuch takes from the first lamp to the dark; 0 at once.
-   * Without it 8, and off at once, as when the protection cuts out. Asking again for the same one does nothing, so a story may ask in every frame. */ set(where: Where, want: Supply, seconds?: number): void;
+   * Without it 8, and off at once, as when the protection cuts out. Asking again for the same one does nothing, so a story may ask in every frame.
+   * from: the light spreads from there, the lamp beside it first, quick at the end; without it the houses come by lot. One wave at a time for the whole town. */ set(where: Where, want: Supply, seconds?: number, from?: Point | null): void;
   /** Too little voltage: every lamp there gets browner, all together. depth 0 none .. 1 as brown as it gets, seconds until it is there (1.5). When the quarter goes dark it is over. */ sag(where: Where, depth: number, seconds?: number): void;
   /** One lamp that gets more than the others while there is a sag: 0 like all .. 1 as if nothing were wrong, for lamps within `radius` metres (14). null: over. */ relief(at: Point | null, k?: number, radius?: number): void;
   /** People switch off by themselves: share of the houses, 0..1, that go down to one lamp, one after the other within seconds (20). Back to 0 the windows come on again the same way. Street lamps stay. */ saving(where: Where, share: number, seconds?: number): void;
+  /** Single streets of the west: false holds one back, its houses and its lamps (at once); true lets it come on, one house after the other (5 s). They only burn while the west has power, so hold the streets back first, then set('west', 'on', 0), then let one after the other come. The other streets of the west follow the west. */ street(name: Street, on: boolean, seconds?: number): void;
   /** true: the houses of the Zirbengasse sit by candlelight although the west has power. false: they switch a lamp on, house by house (5 s). */ candles(on: boolean, seconds?: number): void;
-  /** The shine behind the ridge in the west, 0..1, at once: whoever wants it to grow or to fade sets it in every frame. Not in a save. */ ridge: number;
+  /** The shine behind the ridge in the west, 0..1, at once: whoever wants it to grow or to fade sets it in every frame. Not in a save. */ ridge: number; /** The same for a first pale line in the north-east, before a summer sunrise. */ dawn: number;
   /** What a quarter is at. tooMuch only until it has cut out, then off. */ now(quarter: Quarter): Supply;
   /** Nothing changes there any more. */ steady(quarter: Quarter): boolean;
   /** Share of the light that burns there, 0..1. */ lit(quarter: Quarter): number;
@@ -39,8 +42,8 @@ export type Power = {
   /** Every frame, after sky, yard and look. p: the player. */ update(dt: number, t: number, p: Point): void;
 };
 export function createPower(ctx: Context): Power {
-  const grid = createGrid(), uniforms: PowerUniforms = { saving: { value: AREAS.map(() => 0) }, relief: { value: new THREE.Vector4(0, 0, 14, 0) }, areaMap: { value: null! }, areaBox: { value: new THREE.Vector4(0, 0, 1, 1) }, supply: { value: AREAS.map(() => new THREE.Vector4()) }, powerClock: { value: 0 }, dayGlow: { value: 1 } };
-  const mains = { value: 0 }; let ridge = 0, shine: ReturnType<typeof createGlow> | null = null, site: Yard | null = null, lights: ReturnType<typeof createTownLights> | null = null, signals: ReturnType<typeof createSignals> | null = null, shown: House | null = null, look = 0;
+  const grid = createGrid(), uniforms: PowerUniforms = { saving: { value: AREAS.map(() => 0) }, relief: { value: new THREE.Vector4(0, 0, 14, 0) }, wave: { value: new THREE.Vector4(0, 0, WAVE, 0) }, areaMap: { value: null! }, areaBox: { value: new THREE.Vector4(0, 0, 1, 1) }, supply: { value: AREAS.map(() => new THREE.Vector4()) }, powerClock: { value: 0 }, dayGlow: { value: 1 } };
+  const mains = { value: 0 }; let ridge = 0, dawn = 0, shine: ReturnType<typeof createGlow> | null = null, line: ReturnType<typeof createGlow> | null = null, site: Yard | null = null, lights: ReturnType<typeof createTownLights> | null = null, signals: ReturnType<typeof createSignals> | null = null, shown: House | null = null, look = 0;
   const people = new Map<THREE.Vector3, THREE.Vector3>(); // light on somebody in the rooms, and what it was
   const write = () => grid.looks().forEach((l, i) => { uniforms.supply.value[i].set(l.front, l.level, l.shake, l.band); uniforms.saving.value[i] = l.saving; });
   /** Wraps the shader of a material that is not compiled yet. */
@@ -67,7 +70,7 @@ export function createPower(ctx: Context): Power {
   }
 
   return {
-    set: grid.set, sag: grid.sag, saving: grid.saving, candles: grid.candles, relief(at, k = 1, radius = 14) { uniforms.relief.value.set(at?.x ?? 0, at?.z ?? 0, radius, at ? k : 0); }, get ridge() { return ridge; }, set ridge(k) { ridge = Math.min(1, Math.max(0, k)); shine?.set(ridge); },
+    set(where, want, seconds, from) { if (want !== 'off') uniforms.wave.value.set(from?.x ?? 0, from?.z ?? 0, WAVE, from ? 1 : 0); grid.set(where, want, seconds); }, sag: grid.sag, saving: grid.saving, street: grid.street, candles: grid.candles, relief(at, k = 1, radius = 14) { uniforms.relief.value.set(at?.x ?? 0, at?.z ?? 0, radius, at ? k : 0); }, get ridge() { return ridge; }, set ridge(k) { ridge = Math.min(1, Math.max(0, k)); shine?.set(ridge); }, get dawn() { return dawn; }, set dawn(k) { dawn = Math.min(1, Math.max(0, k)); line?.set(dawn); },
     now: grid.now, steady: grid.steady, lit: grid.lit, get house() { return grid.house; }, set house(h) { grid.house = h; },
     get feed() { return grid.house === 'none' ? 0 : 1; }, get engine() { return grid.house === 'generator' ? 1 : 0; }, snapshot: grid.snapshot, restore(save) { grid.restore(save); write(); }, get count() { return lights?.count ?? null; }, warm: WARM,
     get glow() { return (Object.keys(NEAR) as Quarter[]).reduce((s, q) => s + NEAR[q] * grid.lit(q), 0); },
@@ -80,7 +83,7 @@ export function createPower(ctx: Context): Power {
     },
     async join(world) {
       let other = ctx.bare; const { heightAt } = world.terrain, bare = (x: number, z: number) => hidesWest(x, z, heightAt(x, z)) || !!other?.(x, z); Object.defineProperty(ctx, 'bare', { configurable: true, get: () => bare, set: (f: typeof other) => { other = f; } }); // the brook of day two asks for its own places, before or after
-      site = world.site; shine = createGlow(world.back); shine.set(ridge); let room: THREE.Material | null = null; site.interior.root.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m?.userData.matrix) room = m; }); if (room) ceiling(room);
+      site = world.site; shine = createGlow(world.back, SEEWALDEN); shine.set(ridge); line = createGlow(world.back, SUNRISE); line.set(dawn); let room: THREE.Material | null = null; site.interior.root.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m?.userData.matrix) room = m; }); if (room) ceiling(room);
       signals = createSignals(ctx, world.terrain, uniforms); lights = createTownLights(ctx, world, uniforms); await lights.ready;
     },
     update(dt, t, p) {
@@ -90,4 +93,4 @@ export function createPower(ctx: Context): Power {
     },
   };
 }
-export type { House, PowerSave, Quarter, Supply, Where };
+export type { House, PowerSave, Quarter, Street, Supply, Where };
