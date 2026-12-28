@@ -23,6 +23,7 @@ import { createMinimap } from './minimap.ts';
 import { languageButtons } from './language.ts';
 import { STEP } from '../audio/volume.ts';
 import { createDesk, type DeskData } from './desk.ts';
+import { createCover } from './day2-cover.ts';
 
 type Page = 'home' | 'sure' | 'setup' | 'options';
 /** Version and day, written into the page by vite.config. */
@@ -321,7 +322,8 @@ export function createUI(bus: Bus, options: Options = {}) {
   const dlgLine = h('p', { class: 'line', 'aria-live': 'polite' });
   const dlgChoices = h('div', { class: 'choices' });
   const desk = createDesk(bus); // receiver and screens of the radio desk, part of the dialog so that keys, focus and pause are the same
-  const dialog = overlay('dialog', 'Gespräch', h('div', { class: 'box' }, h('header', {}, dlgName, dlgRole), desk.el, dlgLine, dlgChoices)); dialog.addEventListener('wheel', desk.wheel, { passive: false });
+  const cover = DAY2 ? createCover(bus) : null; cover?.watch(dlgChoices); // the map of the afternoon of day two
+  const dialog = overlay('dialog', 'Gespräch', h('div', { class: 'box' }, h('header', {}, dlgName, dlgRole), desk.el, ...(cover ? [cover.el] : []), dlgLine, dlgChoices)); dialog.addEventListener('wheel', desk.wheel, { passive: false });
 
   const form = overlay('form', 'Meldung schreiben');
   const logList = h('ol', { class: 'log' });
@@ -836,7 +838,7 @@ export function createUI(bus: Bus, options: Options = {}) {
     get blocked() { return blocked(); },
     /** Nothing moves that anybody looks at: five pictures a second are enough. */
     get still() { return st.pause || st.open === 'map'; },
-    dispose() { stayAwake(false); input.dispose(); minimap.dispose(); desk.dispose(); press(false); offs.forEach((f) => f()); root.remove(); },
+    dispose() { stayAwake(false); input.dispose(); minimap.dispose(); desk.dispose(); cover?.dispose(); press(false); offs.forEach((f) => f()); root.remove(); },
   };
   ui.setCanContinue(!!options.canContinue);
   { let was = 'home'; try { was = sessionStorage.getItem(`${SHELF}page`) ?? 'home'; } catch { /* private window */ } showPage(pages[was as Page] ? was as Page : 'home', false); }

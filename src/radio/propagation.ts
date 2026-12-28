@@ -29,8 +29,8 @@ export function loraSensitivity(bandwidthHz: number, spreadingFactor: number, no
 
 export type ModeId = 'pmr' | 'mesh' | 'cb' | 'vhf' | 'uhf';
 export type Mode = { id: string; freqMHz: number; eirp: number; rxGain: number; sensitivity: number; qualityRange: [number, number]; relay: boolean };
-/** An antenna, h metres above the ground. */
-export type Antenna = { x: number; z: number; h: number };
+/** An antenna, h metres above the ground. gain: dBi of an antenna of its own, for sending and receiving; without it the station has the whip of a handheld that the mode counts with. */
+export type Antenna = { x: number; z: number; h: number; gain?: number };
 export type Surroundings = { groundAt: (x: number, z: number) => number; clutterAt?: (x: number, z: number) => number };
 type Obstacle = 'terrain' | 'building';
 export type Link = {
@@ -247,7 +247,9 @@ export function link(a: Antenna, b: Antenna, env: Surroundings, opts: { mode?: M
     excessLoss = diffraction + Math.hypot(Math.max(0, planeEarth - diffraction), clutter);
   }
 
-  const rssi = mode.eirp + mode.rxGain - free - excessLoss;
+  // A better antenna helps in both directions. Without one this adds nothing, so all handhelds stay exactly as they are.
+  const own = (end: Antenna) => (end.gain === undefined ? 0 : end.gain - mode.rxGain);
+  const rssi = mode.eirp + mode.rxGain + own(a) + own(b) - free - excessLoss;
   const margin = rssi - mode.sensitivity;
   const [q0, q1] = mode.qualityRange;
   return {

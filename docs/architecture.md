@@ -17,8 +17,10 @@ Vite + three.js (WebGLRenderer), ES modules in TypeScript (see "TypeScript"), no
 | `world/city.ts` | `loadCity(ctx, terrain)` | `{ group, update(dt,t,playerPos), collide(pos, radius) -> corrected pos, buildingHeightAt(x,z) -> height above ground or 0, setPower(on) }` |
 | `world/sky.ts` | `createSky(ctx)` | night sky, moon, fog, snowfall; `{ update(dt,t,playerPos) }` |
 | `world/places.ts` | `PLACES` | named spots `{ id, name, x, z }`: `leuchtturm`, `kogel`, `leitstelle` |
-| `radio/propagation.ts` | `link(a, b, env, opts)` | pure. `a,b = {x,z,h}` (antenna metres above ground), `env = {groundAt, clutterAt}`. Returns `{ distance, rssi, margin, quality 0..1, los, fresnel 0..1, worst:{x,z,excess}, ok }` |
+| `radio/propagation.ts` | `link(a, b, env, opts)` | pure. `a,b = {x,z,h,gain?}` (antenna metres above ground; `gain` in dBi only for stations that are no handheld), `env = {groundAt, clutterAt}`. Returns `{ distance, rssi, margin, quality 0..1, los, fresnel 0..1, worst:{x,z,excess}, ok }` |
 | `radio/network.ts` | `createNetwork(env)` | nodes and routes: `addNode`, `removeNode`, `route(fromId,toId,mode)` -> `{ok, path, weakest}` |
+| `radio/moving.ts`, `radio/coverage.ts` | `movingStation(route, opts)`, `reachedHouses(nodes, district)` | pure, day two only: a truck heard on CB, and the houses that mesh nodes reach through trees and walls. See [day2/radio.md](day2/radio.md) |
+| `story/day2-afternoon.ts` | `createAfternoon(api)` | the afternoon of day two, test build only (`?day=2&part=afternoon&first=water\|node&leak=honest\|evasive`). `start(memory)` takes what the sections before remember (`story/day2-memory.ts`), `memory` gives it to the evening. Vera's map: event `cover`, `world/day2-west.ts`, `ui/day2-cover.ts` |
 | `audio/audio.ts` | `createAudio()` | `unlock()`, `setNoise(quality)`, `squelch()`, `ptt(on)`, `beep(kind)`, `ambience(opts)`, `step(surface)`, `setVolume(all, music)` (percent, see `volume.ts`), `say(bytes, {radio})` (one line, stops the previous one, ducks the ambience, resolves when it is over), `hush()` |
 | `audio/voice.ts` | `createVoice(bus, audio, {lines})` | plays the recorded line for what is on screen; `voice-lines.ts` lists every line with id, speaker and radio or face to face |
 | `story/day1.ts` | `createDay1(api)` | data-driven state machine, no DOM, no three.js; testable in Node |

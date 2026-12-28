@@ -1,0 +1,33 @@
+/* Vera's map of the west, day two. Houses that are reached are filled and carry a mark, the others are dashed outlines: it can be read without colours. */
+.cq-ui .cover-map:not([data-cover] *) { display: none; }
+.cq-ui .dialog[data-cover] .box { max-width: 820px; }
+.cq-ui .cover-map { margin: 8px 0 4px; }
+.cq-ui .cover-map svg { display: block; width: 100%; max-height: min(52vh, 460px); background: #efe6cf; border-radius: 6px; font: 600 11px/1 system-ui, sans-serif; }
+.cq-ui .cover-map .tree { fill: none; stroke: #5d6b45; stroke-width: 1.2; }
+.cq-ui .cover-map .street { fill: none; stroke: #fffaf0; stroke-width: 13; stroke-linecap: round; } .cq-ui .cover-map .brook { fill: none; stroke: #4d86a6; stroke-width: 3; stroke-linecap: round; }
+.cq-ui .cover-map .tower { fill: none; stroke: #7d7466; stroke-width: 1.3; } .cq-ui .cover-map text { fill: #33302a; text-anchor: middle; } .cq-ui .cover-map .name { paint-order: stroke; stroke: #fffaf0; stroke-width: 3px; } .cq-ui .cover-map .off { fill: none; stroke: #33302a; stroke-width: 2.4; }
+.cq-ui .cover-map .corner { font: italic 500 10.5px/1 Georgia, serif; text-anchor: start; }
+.cq-ui .cover-map .house rect { fill: none; stroke: #6d665a; stroke-width: 1; stroke-dasharray: 2 1.6; } .cq-ui .cover-map .house path { display: none; }
+.cq-ui .cover-map .house.on rect { fill: #ffbe3d; stroke: #3a2a08; stroke-width: 1.5; stroke-dasharray: none; } .cq-ui .cover-map .house.on path { display: block; stroke: #3a2a08; stroke-width: 1.7; fill: none; }
+.cq-ui .cover-map .home { fill: none; stroke: #b3261e; stroke-width: 3; }
+.cq-ui .cover-map .place .plate { fill: #fffaf0; stroke: #33302a; stroke-width: 1.6; } .cq-ui .cover-map .place .hit { fill: transparent; }
+.cq-ui .cover-map .place text { paint-order: stroke; stroke: #efe6cf; stroke-width: 3px; } .cq-ui .cover-map .place .no { stroke: none; font-size: 13px; font-weight: 750; }
+.cq-ui .cover-map .place.open { cursor: pointer; pointer-events: auto; touch-action: manipulation; } .cq-ui .cover-map .place.open .plate { fill: #e9a23b; stroke-width: 2.2; }
+.cq-ui .cover-map .place.set .plate { fill: #17605c; stroke: #0d2f2d; } .cq-ui .cover-map .place .mast { fill: none; stroke: #f2fbf8; stroke-width: 1.8; stroke-linecap: round; }
+.cq-ui .cover-map .place:is(.aim, .open:hover) .plate { stroke: #b3261e; stroke-width: 4; } .cq-ui .cover-map .place.idle { opacity: .75; }
+.cq-ui .cover-map .legend { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 6px 0 0; font-size: 14px; color: var(--muted); } .cq-ui .cover-map .legend b { color: var(--text); font-weight: 600; }
+.cq-ui .cover-map .legend :is(.is-on, .is-off, .is-home)::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; border: 1.5px dashed #a9a08c; text-align: center; font: 800 10px/9px system-ui, sans-serif; }
+.cq-ui .cover-map .legend .is-on::before { content: '\2713'; background: #ffbe3d; border: 1.5px solid #ffe2a8; color: #3a2a08; } .cq-ui .cover-map .legend .is-home::before { border: 2.5px solid #ff7a70; border-radius: 50%; }
+.cq-ui [data-cover] .line { min-height: 0; margin: 8px 0 10px; }
+@media (max-height: 480px) and (min-width: 480px) {
+  .cq-ui .dialog[data-cover] .box { display: grid; max-width: none; height: 100%; margin-bottom: 0; padding: 8px 12px 10px; grid-template: 'map head' auto 'map line' auto 'map pick' 1fr / minmax(0, 1.25fr) minmax(210px, 1fr); column-gap: 14px; }
+  .cq-ui [data-cover] .box > header { grid-area: head; } .cq-ui [data-cover] .line { grid-area: line; margin: 4px 0 6px; font-size: 15px; line-height: 1.3; }
+  .cq-ui .dialog[data-cover] .choices { grid-area: pick; align-self: end; gap: 6px; grid-template-columns: 1fr; } .cq-ui .dialog[data-cover] .choices:has(button:nth-child(4)) { grid-template-columns: 1fr 1fr; } .cq-ui [data-cover] .choices button { min-height: 44px; padding: 4px 10px; font-size: 14px; line-height: 1.2; }
+  .cq-ui .cover-map { grid-area: map; margin: 0; min-height: 0; display: flex; flex-direction: column; } .cq-ui .cover-map svg { flex: 1; min-height: 0; max-height: none; } .cq-ui .cover-map .legend { font-size: 12.5px; gap: 0 12px; margin-top: 4px; }
+}
+@media (max-height: 340px) and (min-width: 480px) { .cq-ui .cover-map .legend { font-size: 11px; gap: 0 9px; } .cq-ui .cover-map .legend ::before { width: 9px; height: 9px; font-size: 8px; line-height: 7px; margin-right: 4px; } }
+@media (max-width: 479px) {
+  .cq-ui .cover-map { margin: 4px 0 2px; } .cq-ui .cover-map svg { max-height: 36vh; } .cq-ui .cover-map .legend { font-size: 12.5px; gap: 0 12px; margin-top: 4px; }
+  .cq-ui [data-cover] .line { margin: 6px 0 8px; font-size: 16px; line-height: 1.35; } .cq-ui [data-cover] .choices { gap: 6px; } .cq-ui [data-cover] .choices button { min-height: 44px; padding: 4px 12px; font-size: 14.5px; line-height: 1.2; }
+  .cq-ui [data-cover] .choices:has(button:nth-child(4)) { grid-template-columns: 1fr 1fr; }
+}

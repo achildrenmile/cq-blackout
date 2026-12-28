@@ -30,7 +30,7 @@ const DAWN_GLSL = `uniform float dawn; uniform vec3 sunup; vec3 morning(vec3 c, 
 export type Sky = ReturnType<typeof createSky>;
 export function createSky(ctx: Context) {
   const { scene, camera, quality, rng, bus } = ctx, [snow0, snow1] = SNOWLINE[climate.season], murk = { value: 30000 }, cover = { value: 0.6 };
-  const early = climate.start < 12 * 60, dawn = { value: 0 }; // only the morning has a dawn, the sky of the evening stays as it is
+  const early = climate.start <= 17 * 60, dawn = { value: 0 }; // only day two has daylight, the sky of the evening stays as it is
   const fog = scene.fog = new THREE.FogExp2(HAZE, 1.6 / quality.viewDistance);
   const hemi = new THREE.HemisphereLight(0x8b99b0, climate.snow ? 0x3f444a : 0x262a26, climate.snow ? 0.8 : 1.5); scene.add(hemi);
   const moon = new THREE.DirectionalLight(0xc6d3ea, 1.75);
