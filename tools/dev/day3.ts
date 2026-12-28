@@ -41,7 +41,9 @@ async function go(to: { x: number; z: number }, stop: number, dialogEnds = false
   const p = await g.walk(to.x, to.z, { stop, max: 200, arrow: true, ...(dialogEnds ? { until: (q) => q.dialog } : {}) }); if (p.d < nearest - 3) { nearest = p.d; still = Date.now(); } if (p.res === 'there') await sleep(120); return p.res;
 }
 /** Looks at what the pin shows, if it is not far: a step in its direction. */
-const face = async () => { const to = await g.ev<{ x: number; z: number } | null>('__cq.ui.target'); if (to) await g.walk(to.x, to.z, { stop: 0.1, max: 0.6, run: false }); };
+const face = async () => { const to = await g.ev<{ x: number; z: number } | null>('__cq.ui.target'); if (to) await turn(to); };
+/** Turns until the thing is ahead; behind the back it takes longer than one look round. */
+const turn = (to: { x: number; z: number }) => g.walk(to.x, to.z, { stop: 0.1, max: 2, run: false, until: (s) => { const e = Math.atan2(-(to.x - s.x), -(to.z - s.z)) - s.yaw; return Math.abs(e - 2 * Math.PI * Math.round(e / (2 * Math.PI))) < 0.08; } });
 /** Nothing of the game may come through the last page: no captured mouse, no pause menu. */
 const free = async (where: string) => { await g.press('Escape'); await sleep(400); const s = await g.S(); if (s.lock) problems.add(`${where}: the game holds the mouse`); if (s.pause) problems.add(`${where}: the pause menu is open beneath`); if (s.dialog) problems.add(`${where}: the window of the question is to be seen`); };
 /** Holds the talk key, with this device in the hand. */
@@ -67,7 +69,7 @@ while (true) {
   if (n.waiting) { if (E.CQ_JOINTS && !closed.has(part)) { closed.add(part); await g.b.cmd('Page.reload'); await goOn(`while it was dark before ${part}`); const after = await now(); if (after?.part !== part) problems.add(`closed in the dark: ${part} became ${after?.part}`); } await sleep(100); still = Date.now(); continue; }
   if (n.state !== state) { state = n.state; calls = 0; g.log('STATE', state, '|', s.obj, '| fps', s.fps, `| ${((Date.now() - since) / 1000).toFixed(0)} s`); since = Date.now(); }
   key = `${n.state}-${n.modal ?? n.waits ?? 'free'}`; const at = JSON.stringify([key, n.job?.text, !!n.key, n.phase, n.busy, n.needle]);
-  if (at !== move) { move = at; still = Date.now(); nearest = 1e9; grips = 0; await sleep(400); if (!mobile && !s.dialog && !shots.has(n.state)) await face(); await picture(n.state); if (n.needle) await picture(`needle-${n.needle.mood}`); if (E.CQ_WINDOWS && n.modal) await picture(key); }
+  if (at !== move) { move = at; still = Date.now(); nearest = 1e9; grips = 0; await sleep(400); if (!mobile && !s.dialog && !shots.has(n.state)) { if (n.state === 'evening-town') await turn(await g.ev<{ x: number; z: number }>('(()=>{const p=__cq.site.world(0,0);return{x:p.x,z:p.z}})()')); else await face(); } await picture(n.state); if (n.needle) await picture(`needle-${n.needle.mood}`); if (E.CQ_WINDOWS && n.modal) await picture(key); }
   else if (Date.now() - still > 60e3) { await g.shot('stuck'); problems.add(`nothing moves in ${key}: ${JSON.stringify({ s, n })}`); break; }
   if (Date.now() - since > 3500) await picture(`${n.state}-later`);
   if (E.CQ_RELOAD && !closed.has(key)) { closed.add(key); await g.b.cmd('Page.reload'); await goOn(`in ${key}`); const b = await now(); if (b?.state !== n.state || (n.modal && b.modal !== n.modal)) problems.add(`reload in ${key}: ${b?.state} ${b?.modal}`); continue; }

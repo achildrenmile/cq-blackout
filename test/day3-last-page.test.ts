@@ -8,7 +8,7 @@ registerHooks({ load: (url, context, next) => (url.includes('.css') ? { format: 
 
 /** Only what the page uses of an element. */
 class Card {
-  kids: (Card | string)[] = []; hidden = false; attributes: Record<string, string> = {}; heard: Record<string, () => void> = {}; classList = { toggle() {} }; tag: string; constructor(tag: string) { this.tag = tag; }
+  kids: (Card | string)[] = []; hidden = false; attributes: Record<string, string> = {}; heard: Record<string, () => void> = {}; classList = { toggle() {}, add() {}, remove() {} }; tag: string; constructor(tag: string) { this.tag = tag; }
   append(...k: (Card | string)[]) { this.kids.push(...k); } replaceChildren(...k: (Card | string)[]) { this.kids = k; } remove() {} focus() {} querySelector() { return null; } setAttribute(k: string, v: string) { this.attributes[k] = v; } addEventListener(type: string, fn: () => void) { this.heard[type] = fn; }
   get textContent(): string { return this.kids.map((k) => (typeof k === 'string' ? k : k.textContent)).join(' '); } set textContent(t: string) { this.kids = [t]; }
   all(tag: string): Card[] { return this.kids.flatMap((k) => (typeof k === 'string' ? [] : [...(k.tag === tag ? [k] : []), ...k.all(tag)])); }
