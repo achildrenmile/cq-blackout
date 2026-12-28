@@ -18,6 +18,6 @@ export const NO_TEXT = new Set([
   // signs on the air, addresses, classes and keys of the parts that came with the changing cases
   'CQ CQ CQ TEST K', 'R R TNX UR RST 579 579 BK', 'QRL? QRL?', 'VVV VVV = 73 73 E E', '{0}…', '…', 'node {0} {1}', 'CQ SSTV', '{0} DE {1} = 73 SK', '{0} …', '–', '{0}  DE {1}', '{0} DE {1}', 'done decided', 'KeyF', 'Winlink', 'CQ BLACKOUT', 'cqblackout.oeradio.at', 'log contacts', 'air calls', 'credits collection', 'way keepsake', 'AbortError', 'no picture', 'BUTTON', 'ArrowLeft', 'ArrowRight', 'speech-licenses.txt', 'NotAllowedError', 'SecurityError', 'segment tabs', 'readback crib', 'float a = max(0.0, 1.0 - length(u)); a *= a;',
   // day two
-  'Brandstätter', 'Toni', 'daylight: a shader has changed, not found:', '{0} uniform samplerCube open', 'float d = length(w.xz);', 'wall by day', '), sky, up); }', '), mix(sky, paneSky, dayK), up) * (1.0 - dayK * (1.0 - up)) + paneLow * dayK * (1.0 - up); }',
+  'Brandstätter', 'Toni', 'daylight: a shader has changed, not found:', '{0} uniform samplerCube open', 'float d = length(w.xz);', 'wall by day', 'street by day', '), sky, up); }', '), mix(sky, paneSky, dayK), up) * (1.0 - dayK * (1.0 - up)) + paneLow * dayK * (1.0 - up); }',
   'd2:yard:', 'd2:yard:moser', 'd2:yard:{0}', 'd2m:yard:', 'd2m:yard:{0}', 'beta test', 'Kofler', 'xMidYMid meet', 'place {0} {1}',
 ]);
