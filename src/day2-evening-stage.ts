@@ -32,7 +32,7 @@ const ALL: Who[] = ['brandstaetter', 'kofler', 'petek', 'rudi', 'toni', 'niko'];
 export function createEveningStage(p: EveningParts) {
   const { bus, site, people, player, net, sky, more } = p; createSheet(bus, p.root); for (const [name, id] of [['Gerti', 'gerti'], ['Brandstätter', 'brandstaetter'], ['Rudi', 'rudi'], ['Petek', 'petek'], ['Toni', 'toni'], ['Niko', 'niko']]) p.life.knows(name, id);
   const story = createEvening({ bus, route: (mode, [a, b]) => { p.body(); return net.route(a, b, mode); }, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), desk: () => site.world(...DESK), busy: () => p.blocked() || p.asides.busy });
-  const begin = () => { const d = site.world(...DESK); player.place(d.x, d.z, site.yaw); }, now = new Map<Who, Stand>(); let truck = false, last: EveningState = 'storm';
+  const begin = (look?: readonly [number, number]) => { const d = site.world(...DESK), q = look && site.world(...look); player.place(d.x, d.z, q ? Math.atan2(d.x - q.x, d.z - q.z) : site.yaw); }, now = new Map<Who, Stand>(); let truck = false, last: EveningState = 'storm';
   /** Brings and takes away whoever belongs to the scene. unseen: only where the player does not look. */
   function folk(unseen: boolean) {
     if (!more) return; const s = story.state, hidden = (o?: Stand) => !unseen || !o?.at || !sees(p, o.at);
@@ -48,9 +48,9 @@ export function createEveningStage(p: EveningParts) {
   }
   /** Brandstätter comes in from the snow while the others already have their tea. */
   function comesIn() { const [b, d] = [BOSS.at!, DESK].map(([x, z]) => site.world(x, z)); more?.put('brandstaetter', { ...BOSS, at: ENTRY }); people?.walkTo('brandstaetter', b.x, b.z, () => people.face('brandstaetter', Math.atan2(d.x - b.x, d.z - b.z))); }
-  /** Hours later: the player sits at his desk again, in one frame everybody is where he belongs, before somebody speaks, and the picture comes out of the dark. */
+  /** Hours later: the player stands at his desk again and looks to the door and the others, in one frame everybody is where he belongs, before somebody speaks, and the picture comes out of the dark. */
   function cut() {
-    begin(); air(0); folk(false); if (last === 'quiet') comesIn(); const dark = document.createElement('div'); dark.className = 'd2e-dark'; p.root.prepend(dark); setTimeout(() => dark.remove(), RISE);
+    begin(last === 'door' ? ENTRY : [0.5, -1.7]); air(0); folk(false); if (last === 'quiet') comesIn(); const dark = document.createElement('div'); dark.className = 'd2e-dark'; p.root.prepend(dark); setTimeout(() => dark.remove(), RISE);
   }
   bus.on('objective', () => { if (story.state === last) return; last = story.state; if (CUTS.includes(last)) cut(); });
   bus.on('dialog', ({ speaker, choices }) => {
