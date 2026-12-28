@@ -22,7 +22,7 @@ const AIR: Record<EveningState, [winter: LightName, summer: LightName, storm: St
   storm: ['dusk', 'gather', 'first'], order: ['dusk', 'gather', 'first'], list: ['dusk', 'dusk', 'strong'], door: ['night', 'dusk', 'heavy'], count: ['night', 'night', 'heavy'], quiet: ['night', 'night', 'strong'], late: ['night', 'night', 'after'], finish: ['night', 'night', 'after'],
 };
 const at = (x: number, z: number, more: Omit<Stand, 'at' | 'room'> = {}): Stand => ({ at: [x, z], room: HALL, to: DESK, ...more });
-const BOSS = at(0.9, -2.6), KOFLER = at(1.5, -1.8), PETEK = at(3.6, -2.0, { pose: 'cup' }), NIGHT = { petek: PETEK, kofler: at(1.0, -2.5), rudi: at(2.35, -0.76, { sit: 0.45, to: [2.35, -3] }), toni: at(-3.1, -2.4, { to: [-2, -3.4] }), niko: at(-2.0, -3.4, { to: [-3.1, -2.4] }) };
+const BOSS = at(0.9, -2.6), KOFLER = at(1.5, -1.8), PETEK = at(-0.6, -1.4, { pose: 'cup' }), NIGHT = { petek: PETEK, kofler: at(1.0, -2.5), rudi: at(2.35, -0.76, { sit: 0.45, to: [2.35, -3] }), toni: at(-3.1, -2.4, { to: [-2, -3.4] }), niko: at(-2.0, -3.4, { to: [-3.1, -2.4] }) };
 /** Who is in the hall beside those who are always there. Upstairs in the Stollenweg nobody is seen. */
 const HERE: Record<EveningState, Partial<Record<Who, Stand>>> = { storm: { brandstaetter: BOSS, kofler: KOFLER }, order: { brandstaetter: BOSS, kofler: KOFLER }, list: {}, door: {}, count: {}, quiet: { brandstaetter: BOSS, petek: PETEK }, late: NIGHT, finish: NIGHT };
 /** Between these scenes and the ones before lie an hour or two: a cut, not a walk. */
