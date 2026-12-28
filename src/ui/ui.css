@@ -394,6 +394,9 @@
   .cq-ui .log li { grid-template-columns: 46px 1fr; }
   .cq-ui .log .state { grid-column: 2; text-align: left; }
 }
+/* On a small phone the start stays in view, the choices scroll behind it. */
+@media (max-width: 640px), (max-height: 480px) { .cq-ui .title .go { position: sticky; bottom: -10px; z-index: 1; margin: 0 0 -10px; padding: 8px 0 10px; background: linear-gradient(0deg, #0a0d0ef5 78%, #0a0d0e00); } .cq-ui .go .back:not(.primary) { background: #11171a; } }
+@media (min-width: 641px) and (max-height: 480px) { .cq-ui .title .go { width: max-content; background: none; } }
 @media (max-height: 480px) {
   .cq-ui .title { align-items: center; }
   .cq-ui .title-inner { padding: 4px 24px; }

@@ -59,7 +59,7 @@ export type UI = ReturnType<typeof createUI>;
  */
 export function createUI(bus: Bus, options: Options = {}) {
   const parent = options.root ?? document.body;
-  const settings: Settings = { quality: options.quality ?? 'medium', volume: options.volume ?? 100, musicVolume: options.musicVolume ?? 100, hints: options.hints !== false, season: options.season ?? 'winter', weather: options.weather ?? LIVE, operator: options.operator ?? 'free', minimap: options.minimap !== false, speak: !!options.speak, ...(DAY2 ? { day: options.day ?? 1, firstSeason: options.firstSeason } : {}) };
+  const settings: Settings = { quality: options.quality ?? 'medium', volume: options.volume ?? 100, musicVolume: options.musicVolume ?? 100, hints: options.hints !== false, season: options.season ?? 'winter', weather: options.weather ?? LIVE, operator: options.operator ?? 'free', minimap: options.minimap !== false, speak: !!options.speak, ...(DAY2 ? { day: options.day ?? 1, firstSeason: options.firstSeason, firstWeather: options.firstWeather } : {}) };
   const offs: (() => void)[] = [];
   const on = <K extends EventName>(type: K, fn: Listener<K>) => { bus.on(type, fn); offs.push(() => bus.off(type, fn)); };
   const st: State = { player: null, way: null, needed: false, target: null, node: null, radio: null, started: false, open: null, story: null, pause: false, title: true, end: false, radioOpen: false, free: false, devTouch: matchMedia('(pointer: coarse)').matches };
@@ -285,7 +285,7 @@ export function createUI(bus: Bus, options: Options = {}) {
   const weatherGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wetter' }, weatherChoices(settings.season).map(([id, label]) => btn(label, () => rebuild({ weather: id }))));
   const rebuild = (change: Partial<Settings>) => { if (Object.entries(change).every(([k, v]) => settings[k as keyof Settings] === v)) return; ui.setLoading(0); setSettings(change); };
   /** Each day has its own save. If the other one has one, the menu begins where it can be continued. */
-  const toDay = (day: 1 | 2) => { if (day === (settings.day ?? 1)) return; showPage(options.otherWaits ? 'home' : 'setup', false); rebuild(day === 2 ? { day, firstSeason: settings.season } : { day, season: settings.firstSeason ?? settings.season }); };
+  const toDay = (day: 1 | 2) => { if (day === (settings.day ?? 1)) return; showPage(options.otherWaits ? 'home' : 'setup', false); rebuild(day === 2 ? { day, firstSeason: settings.season, firstWeather: settings.weather } : { day, season: settings.firstSeason ?? settings.season, weather: settings.firstWeather ?? settings.weather }); };
   // Who you are changes the story from the next start on, not the world.
   const operatorGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wer funkt' }, (Object.entries(OPERATORS) as [OperatorId, typeof OPERATORS['free']][]).map(([id, o]) => btn(h('span', {}, o.label, h('small', {}, o.sub)), () => setSettings({ operator: id }))));
   // The second day plays in winter or summer, and its weather belongs to the story.

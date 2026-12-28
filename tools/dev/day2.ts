@@ -16,8 +16,8 @@ const heard = new Set<string>();
 export async function notice() { for (const n of await seat.g!.ev<string[]>(`[...(__cq.noises?.board.names??[]),'weather '+__cq.weather.state]`).catch(() => [])) heard.add(n); }
 /** The next section is played, or the picture is dark before it. */
 export async function gone(part: Part) {
-  if (E.CQ_JOINTS) { // closes the page as soon as the next section is saved and before it is played, and goes on
-    const joint = await seat.g!.ev<boolean>(`(()=>{const at=sessionStorage.getItem('joint');if(at){sessionStorage.removeItem('joint');return true}window.__joint??=setInterval(()=>{const s=window.__cq?.today?.save();if(s&&s.story===null&&sessionStorage.getItem('jointDone')!==s.part){sessionStorage.setItem('jointDone',s.part);sessionStorage.setItem('joint',s.part);location.reload()}},20);return false})()`).catch(() => false);
+  if (E.CQ_JOINTS || E.CQ_LATER) { // CQ_JOINTS=1 closes the page as soon as the next section is saved and before it is played, and goes on. CQ_LATER=low: only before the afternoon, which goes on in this quality
+    const joint = await seat.g!.ev<boolean>(`(()=>{const at=sessionStorage.getItem('joint');if(at){sessionStorage.removeItem('joint');return true}window.__joint??=setInterval(()=>{const s=window.__cq?.today?.save();if(s&&s.story===null&&(${!!E.CQ_JOINTS}||s.part==='afternoon')&&sessionStorage.getItem('jointDone')!==s.part){sessionStorage.setItem('jointDone',s.part);sessionStorage.setItem('joint',s.part);const q=${JSON.stringify(E.CQ_LATER ?? '')},u=new URL(location.href);if(q&&s.part==='afternoon'){u.searchParams.set('q',q);location.href=u.href}else location.reload()}},20);return false})()`).catch(() => false);
     if (joint) { const g = seat.g!; await g.ready(); if (!(await g.hit(seat.T('Fortsetzen', 'Continue')))) seat.problems.add(`no "continue" after ${part}`); await sleep(4000); if (seat.hear) await g.ev(seat.hear); const now = await g.ev<Part>('__cq.today?.part'); g.log('JOINT', part, '->', now); if (now === part) seat.problems.add(`still ${part} after a reload at its end`); return now !== part; }
   }
   await notice();
