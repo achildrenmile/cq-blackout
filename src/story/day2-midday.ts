@@ -20,6 +20,7 @@ import { freshMemory, handOver, memoryOf, takeOver, type Day2Memory, type Handed
 export type MiddayApi = {
   bus: Bus; route(mode: ModeId, between: [from: string, to: string]): { ok?: boolean; weakest?: number | { quality?: number } | null } | null | undefined;
   playerPos(): Stand | null; spot(id: Spot): Point; driver: Moving; onward?(): boolean; busy?(): boolean;
+  /** Where the arrow points instead of the spot itself: to the door as long as a wall is in between. */ door?(id: Spot): (Point & { label: string; through: boolean }) | null;
   /** The player is in the house. */ inside(): boolean; /** Everybody stands where he belongs, nobody is still to come or go. */ ready?(): boolean; /** How well Jakob is heard, 0..1. */ signal?(): number; /** A window, the map or the diary covers the picture. */ blocked?(): boolean;
 };
 /** yard: Jakob at the generator. desk: the radio desk. tent: the plugs. rudi: the truck, and the generator that gets its diesel. Only the desk is indoors. */
@@ -117,7 +118,7 @@ export function createMidday(api: MiddayApi) {
   // ---- output -----------------------------------------------------------
   function objective(anew = false) {
     const waits = s.timers.map((t) => PERSON[t.action]).find((id) => id && !near(id)), to = waits === 'desk' ? { text: GOALS.toJakob, name: GOALS.jakob } : waits === 'kofler' ? { text: GOALS.toKofler, name: GOALS.kofler } : { text: GOALS.toRudi, name: GOALS.rudi };
-    const at = (id: Spot, label: string) => ({ target: { ...api.spot(id), label } }), table = GOALS.table;
+    const at = (id: Spot, label: string) => ({ target: api.door?.(id) ?? { ...api.spot(id), label } }), table = GOALS.table;
     const goals: Record<MiddayState, () => Events['objective']> = {
       down: () => ({ text: GOALS.down, ...at('yard', GOALS.jakob) }), unplug: () => ({ text: fill(GOALS.unplug, String(s.plugs)), ...at('tent', GOALS.tent) }), question: () => ({ text: s.key ? GOALS.question : GOALS.listen, ...at('desk', table) }), truth: () => ({ text: GOALS.truth, ...at('desk', GOALS.jakob) }),
       air: () => ({ text: s.key ? GOALS.air : GOALS.listen }), eyes: () => ({ text: s.key ? GOALS.niko : GOALS.listen }), cut: () => ({ text: GOALS.cut }), cb: () => ({ text: s.key ? GOALS.cb : GOALS.listen, ...(!near('desk', DESK) ? at('desk', table) : {}) }),
