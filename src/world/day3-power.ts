@@ -1,5 +1,6 @@
 // Day three: the power comes back quarter by quarter. power.set('linden', 'on') and the windows, street lamps, their pools of light, signs and traffic lights of that quarter follow, day or night.
 // It changes what city.ts, interior.ts and sky.ts have made, as day2-light.ts does; how the light comes and goes is day3-grid.ts, which house belongs where day3-quarters.ts. Only day three may import this.
+import { HUT } from './day3-hut.ts';
 import * as THREE from 'three';
 import { AREAS, hidesWest, paintAreas, type AreaMap, type Quarter, type Street } from './day3-quarters.ts';
 import { createGrid, type House, type PowerSave, type Supply, type Where } from './day3-grid.ts';
@@ -83,7 +84,7 @@ export function createPower(ctx: Context): Power {
       edit(towers, 'towers with mains', (s) => { vary(s, 'vPow', 'powerAt(position.xz, 0.31)'); s.fragmentShader = swap(swap(s.fragmentShader, PIECES.common, `${PIECES.common}\nvarying vec2 vPow;`), PIECES.tower, 'vPow.x'); });
     },
     async join(world) {
-      let other = ctx.bare; const { heightAt } = world.terrain, bare = (x: number, z: number) => hidesWest(x, z, heightAt(x, z)) || !!other?.(x, z); Object.defineProperty(ctx, 'bare', { configurable: true, get: () => bare, set: (f: typeof other) => { other = f; } }); // the brook of day two asks for its own places, before or after
+      let other = ctx.bare; const { heightAt } = world.terrain, bare = (x: number, z: number) => hidesWest(x, z, heightAt(x, z)) || Math.hypot(x - HUT.x, z - HUT.z) < 5.5 /* no garden fence before the door of the hut */ || !!other?.(x, z); Object.defineProperty(ctx, 'bare', { configurable: true, get: () => bare, set: (f: typeof other) => { other = f; } }); // the brook of day two asks for its own places, before or after
       site = world.site; shine = createGlow(world.back, SEEWALDEN); shine.set(ridge); line = createGlow(world.back, SUNRISE); line.set(dawn); let room: THREE.Material | null = null; site.interior.root.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m?.userData.matrix) room = m; }); if (room) ceiling(room);
       signals = createSignals(ctx, world.terrain, uniforms); lights = createTownLights(ctx, world, uniforms); await lights.ready;
     },

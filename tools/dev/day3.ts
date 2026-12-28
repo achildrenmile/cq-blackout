@@ -45,10 +45,10 @@ const VIEW: Record<string, [number, number] | 'west'> = { 'dawn-glow': 'west', '
 /** Looks there, or at what the pin shows. */
 const face = async (state: string) => { const v = VIEW[state], to = await g.ev<{ x: number; z: number } | null>(v === 'west' ? '({x:__cq.player.pos.x-50,z:__cq.player.pos.z})' : v ? `(()=>{const p=__cq.site.world(${v});return{x:p.x,z:p.z}})()` : '__cq.ui.target'); if (to) await turn(to); };
 /** Turns on the spot, with the mouse alone. */
-let mx = w / 2;
+let mx = w / 2, my = h / 2; const moved = g.move; g.move = (x, y) => { my = y; return moved(x, y); }; // the height stays where it was: only the way sideways turns him
 async function turn(to: { x: number; z: number }) {
-  await g.move(mx, h / 2);
-  for (let i = 0; i < 25; i++) { const s = await g.S(); if (!s.lock || s.dialog) return; let e = Math.atan2(-(to.x - s.x), -(to.z - s.z)) - s.yaw; e -= 2 * Math.PI * Math.round(e / (2 * Math.PI)); if (Math.abs(e) < 0.06) return; await g.move(mx += Math.max(-260, Math.min(260, -e / 0.0024)), h / 2); await sleep(70); }
+  await g.move(mx, my);
+  for (let i = 0; i < 25; i++) { const s = await g.S(); if (!s.lock || s.dialog) return; let e = Math.atan2(-(to.x - s.x), -(to.z - s.z)) - s.yaw; e -= 2 * Math.PI * Math.round(e / (2 * Math.PI)); if (Math.abs(e) < 0.06) return; await g.move(mx += Math.max(-260, Math.min(260, -e / 0.0024)), my); await sleep(70); }
 }
 /** Nothing of the game may come through the last page: no captured mouse, no pause menu. */
 const free = async (where: string) => { await g.press('Escape'); await sleep(400); const s = await g.S(); if (s.lock) problems.add(`${where}: the game holds the mouse`); if (s.pause) problems.add(`${where}: the pause menu is open beneath`); if (s.dialog) problems.add(`${where}: the window of the question is to be seen`); };
@@ -78,6 +78,7 @@ while (true) {
   if (at !== move) { move = at; still = Date.now(); nearest = 1e9; grips = 0; await sleep(400); if (!mobile && !s.dialog && !shots.has(n.state)) await face(n.state); await picture(n.state); if (n.needle) await picture(`needle-${n.needle.mood}`); if (E.CQ_WINDOWS && n.modal) await picture(key); }
   else if (Date.now() - still > 60e3) { await g.shot('stuck'); problems.add(`nothing moves in ${key}: ${JSON.stringify({ s, n })}`); break; }
   if (Date.now() - since > 3500) await picture(`${n.state}-later`);
+  if (n.state === 'forenoon-cloths' && Date.now() - since > 13e3) await picture('forenoon-cloths-all'); // one after the other, until they hang everywhere
   if (E.CQ_RELOAD && !closed.has(key)) { closed.add(key); await g.b.cmd('Page.reload'); await goOn(`in ${key}`); const b = await now(); if (b?.state !== n.state || (n.modal && b.modal !== n.modal)) problems.add(`reload in ${key}: ${b?.state} ${b?.modal}`); continue; }
   if (s.pause) { await g.hit(T('Weiterspielen', 'Keep playing')); await sleep(400); continue; }
   if (s.dialog) { const d = await g.ev<{ line: string; count: number }>(`({line:document.querySelector('.dialog .line').innerText,count:document.querySelectorAll('.dialog .choices button').length})`); await read(d.line, d.count); await hitOne(`document.querySelectorAll('.dialog .choices button')[${Math.min(d.count - 1, d.count > 1 ? answers.shift() ?? 0 : 0)}]`); await sleep(350); continue; }
