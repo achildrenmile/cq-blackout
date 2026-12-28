@@ -51,11 +51,11 @@ export type AsideLine = {
   full?: string; q?: number; cut?: boolean; tone?: 'message';
 };
 
-/** A drawn map with houses and places for nodes. n: the number of the choice that takes this place, null: it cannot be taken now. chosen: a node stands or will stand there. */
+/** A drawn map with houses and places for nodes. edge: it lies outside, in this direction. n: the number of the choice that takes this place, null: it cannot be taken now. chosen: a node stands or will stand there. */
 export type CoverView = {
-  size: [w: number, h: number]; streets: { name: string; line: [x: number, z: number][] }[]; houses: { id: string; street: string; x: number; z: number }[];
-  places: { id: string; name: string; who: 'you' | 'niko'; x: number; z: number; n: number | null; chosen: boolean }[];
-  /** Ids of the houses that are reached, null: nobody knows yet. */ reached: string[] | null; /** They light up one after the other. */ fill: boolean; home: string | null; counts: string[];
+  size: [w: number, h: number]; streets: { name: string; line: [x: number, z: number][] }[]; houses: { id: number; street: string; x: number; z: number }[]; trees: [x: number, z: number][];
+  places: { id: string; name: string; who: 'you' | 'niko'; x: number; z: number; edge?: 'right' | 'top'; n: number | null; chosen: boolean }[];
+  /** Ids of the houses that are reached, null: nobody knows yet. */ reached: number[] | null; /** They light up one after the other. */ fill: boolean; home: number | null; counts: string[];
 };
 export type Dialog = { speaker: string; role?: string; silent?: boolean; lines: string[]; choices: Choice[] };
 

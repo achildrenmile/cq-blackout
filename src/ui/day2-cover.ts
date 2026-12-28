@@ -7,6 +7,9 @@ import { CHART } from '../story/day2-afternoon-content.ts';
 import { h } from './dom.ts';
 
 const NS = 'http://www.w3.org/2000/svg', LIT = 2600, FIRST = 350; // milliseconds: all houses, and before the first
+const TOWERS = [[0.09, 0.8], [0.72, 0.62], [0.8, 0.66]]; // Vera has not forgotten one
+/** The longest straight piece of a street, for its name: its middle and its angle, never upside down. */
+function middle(line: [number, number][]) { let best = 0, out = [0, 0, 0]; for (let i = 1; i < line.length; i++) { const [a, b] = [line[i - 1], line[i]].sort((p, q) => p[0] - q[0]), l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > best) { best = l; out = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI]; } } return out; }
 type Props = Record<string, string | number>;
 const el = (tag: string, props: Props = {}, ...kids: (Element | string)[]) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(props)) e.setAttribute(k, String(v)); e.append(...kids); return e; };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,22 +20,24 @@ export function createCover(bus: Bus) {
   const stop = () => { timers.forEach(clearTimeout); timers = []; }, dialog = () => root.closest<HTMLElement>('.dialog');
   const aim = (n: number | null) => { for (const p of svg.querySelectorAll('.place')) p.classList.toggle('aim', n !== null && p.getAttribute('data-n') === String(n)); };
   const tree = (x: number, y: number) => el('path', { class: 'tree', d: `M${x} ${y}l4 -9l4 9zM${x + 4} ${y}v3` }), tower = (x: number, y: number) => el('path', { class: 'tower', d: `M${x} ${y}v-13l4 -7l4 7v13z` });
-  function place(p: CoverView['places'][number]) {
+  function place(p: CoverView['places'][number], w: number) {
     const g = el('g', { class: `place ${p.n ? 'open' : ''} ${p.chosen ? 'set' : 'idle'}`, transform: `translate(${p.x} ${p.z})`, 'data-n': p.n ?? '' });
     g.append(el('circle', { class: 'hit', r: 27 }), p.who === 'you' ? el('circle', { class: 'plate', r: 11 }) : el('path', { class: 'plate', d: 'M0 -14L14 0L0 14L-14 0z' })); // yours are round, Niko's are pointed
+    if (p.edge) g.append(el('path', { class: 'off', d: p.edge === 'right' ? 'M16 -5L23 0L16 5' : 'M-5 -17L0 -24L5 -17' })); // it lies farther out
     if (p.chosen) g.append(el('path', { class: 'mast', d: 'M0 7V-2M-4 -6a5 5 0 0 0 0 7M4 -6a5 5 0 0 1 0 7' })); else if (p.n) g.append(el('text', { class: 'no', y: 4.6 }, String(p.n)));
-    g.append(el('text', { y: 25, ...(p.x < 45 ? { style: 'text-anchor:start', x: -20 } : {}) }, p.name)); if (p.n) g.addEventListener('click', () => (dialog()?.querySelectorAll<HTMLElement>('.choices button')[p.n! - 1])?.click());
+    g.append(el('text', { y: 25, ...(p.x > w - 45 ? { style: 'text-anchor:end', x: 24 } : p.x < 45 ? { style: 'text-anchor:start', x: -20 } : {}) }, p.name)); if (p.n) g.addEventListener('click', () => (dialog()?.querySelectorAll<HTMLElement>('.choices button')[p.n! - 1])?.click());
     return g;
   }
   function draw(v: CoverView) {
     const [w, d] = v.size, on = new Set(v.reached), slow = v.fill && !calm(), home = v.houses.find((e) => e.id === v.home); svg.setAttribute('viewBox', `0 0 ${w} ${d}`); svg.setAttribute('aria-label', [CHART.aria, ...v.counts].join('. '));
     const houses = v.houses.map((e) => el('g', { class: `house${on.has(e.id) && !slow ? ' on' : ''}`, 'data-id': e.id, transform: `translate(${e.x} ${e.z})` }, el('rect', { x: -4.5, y: -4.5, width: 9, height: 9 }), el('path', { d: 'M-2.4 0.2L-0.6 2.2L2.6 -2.2' })));
-    svg.replaceChildren(el('path', { class: 'wood', d: 'M0 0H96C92 26 70 38 44 50C26 58 14 66 0 70z' }), ...[[62, 14], [76, 24], [8, 20], [50, 40], [8, 60], [24, 62]].map(([x, y]) => tree(x, y)), el('text', { x: 78, y: 11, 'font-size': 10 }, CHART.wood), el('path', { class: 'brook', d: `M0 246C60 256 150 240 210 250S330 262 ${w} 250` }), el('text', { x: 190, y: 264, 'font-size': 10 }, CHART.brook),
-      ...[[232, 150], [262, 158], [292, 148]].map(([x, y]) => tower(x, y)), ...v.streets.map((s) => el('path', { class: 'street', d: `M${s.line.map((p) => p.join(' ')).join('L')}` })), ...houses,
-      ...v.streets.map((s) => { const [a, b] = [s.line[0], s.line.at(-1)!], t = 0.27, turn = Math.atan2(a[1] - b[1], a[0] - b[0]) * 180 / Math.PI; return el('text', { transform: `translate(${a[0] + (b[0] - a[0]) * t} ${a[1] + (b[1] - a[1]) * t}) rotate(${turn}) translate(0 4)` }, s.name); }), ...v.places.map(place), ...(home ? [el('circle', { class: 'home', cx: home.x, cy: home.z, r: 11 })] : []), el('text', { class: 'corner', x: w - 6, y: d - 5 }, CHART.corner));
+    const bridge = v.places.find((p) => p.id === 'bruecke');
+    svg.replaceChildren(...v.trees.map(([x, y]) => tree(x, y)), ...(bridge ? [el('path', { class: 'brook', d: `M0 ${bridge.z + 26}C60 ${bridge.z + 34} ${bridge.x - 50} ${bridge.z - 8} ${bridge.x} ${bridge.z}S${bridge.x + 90} ${bridge.z + 26} ${w} ${bridge.z + 20}` }), el('text', { x: bridge.x + 74, y: bridge.z + 34, 'font-size': 10 }, CHART.brook)] : []),
+      ...TOWERS.map(([x, y]) => tower(x * w, y * d)), ...v.streets.map((s) => el('path', { class: 'street', d: `M${s.line.map((p) => p.join(' ')).join('L')}` })), ...houses,
+      ...v.streets.map((s) => { const [x, y, turn] = middle(s.line); return el('text', { class: 'name', transform: `translate(${x} ${y}) rotate(${turn}) translate(0 4)` }, s.name); }), ...v.places.map((p) => place(p, w)), ...(home ? [el('circle', { class: 'home', cx: home.x, cy: home.z, r: 11 })] : []), el('text', { class: 'corner', x: w - 6, y: d - 6 }, CHART.corner));
     const counts = () => legend.replaceChildren(...(home ? [h('b', {}, `◯ ${CHART.home}`)] : []), h('span', {}, `☑ ${CHART.on}`), h('span', {}, `☐ ${CHART.off}`), ...v.counts.map((c) => h('b', {}, c))); legend.hidden = !v.reached;
     if (!slow) { counts(); return; }
-    legend.replaceChildren(h('span', {}, `☑ ${CHART.on}`), h('span', {}, `☐ ${CHART.off}`)); const list = houses.filter((e) => on.has(e.getAttribute('data-id')!)), each = LIT / list.length;
+    legend.replaceChildren(h('span', {}, `☑ ${CHART.on}`), h('span', {}, `☐ ${CHART.off}`)); const list = houses.filter((e) => on.has(+e.getAttribute('data-id')!)), each = LIT / list.length;
     list.forEach((e, i) => timers.push(setTimeout(() => { e.classList.add('on'); if (i % 3 === 0) bus.emit('cover:click', {}); }, FIRST + i * each))); timers.push(setTimeout(counts, FIRST + LIT)); // street by street, as the houses are listed
   }
   bus.on('cover', (v) => { stop(); const d = dialog(); if (d) { if (v) d.dataset.cover = v.fill ? 'fill' : 'map'; else delete d.dataset.cover; } if (v) draw(v); else svg.replaceChildren(); });

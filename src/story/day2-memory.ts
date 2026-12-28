@@ -1,14 +1,13 @@
 // What day two remembers from one section to the next: a plain object, ids and yes or no, no sentences. docs/day2/*-script.md list it under "Remembered".
 // Every section starts from such an object and gives it back with its own answers added. Only what a later section really uses stands here.
 import type { OperatorId } from '../core/events.ts';
+import type { Quality } from '../radio/coverage.ts';
 
-/** How many houses the two nodes reach in the end. */
-export type Quality = 'good' | 'medium' | 'poor';
 export type Day2Memory = {
   operator: OperatorId;
   /** Morning: what went out first, the water for the Sonnwendhof or the message that needed the node. */ first: 'water' | 'node';
   /** Midday: the address of the shop went out on open radio, and what the player said to Frau Kofler about it (null: there was nothing to say). */ leak: boolean; answer: 'honest' | 'evasive' | null;
-  /** Afternoon: null and false until it has been played. */ nodes: Quality | null; leak2: boolean; petekSeen: boolean;
+  /** Afternoon: null and false until it has been played. nodes: how many houses the two nodes reach in the end. */ nodes: Quality | null; leak2: boolean; petekSeen: boolean;
 };
 export const freshMemory = (): Day2Memory => ({ operator: 'free', first: 'water', leak: false, answer: null, nodes: null, leak2: false, petekSeen: false });
 /** Any object, for example an old save: what is missing or unknown becomes the harmless answer. */

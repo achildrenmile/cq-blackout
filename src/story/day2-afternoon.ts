@@ -4,13 +4,13 @@ import { climate } from '../core/climate.ts';
 import { HANDHELD } from '../radio/operators.ts';
 import { NAMES } from './day1-content.ts';
 import { SAY as MORNING_SAY } from './day2-content.ts';
-import { AIR, CHART, CUTS, DIALOGS, GOALS, JOBS, MOVE, NIKOS, NODE_LINK, OWN, PLACES, REPEAT, REQUESTS, SAY, TASK, THUMP, VERA, WAIT, WORD } from './day2-afternoon-content.ts';
-import { freshMemory, memoryOf, type Day2Memory, type Quality } from './day2-memory.ts';
+import { AIR, CHART, COVER, CUTS, DIALOGS, GOALS, JOBS, MOVE, NIKOS, NODE_LINK, OWN, PLACES, REPEAT, REQUESTS, SAY, STREETS, TASK, THUMP, VERA, WAIT, WORD } from './day2-afternoon-content.ts';
+import { freshMemory, memoryOf, type Day2Memory } from './day2-memory.ts';
 import { createExchange, type RadioAction, type Shared } from './exchange.ts';
 import { createWindows } from './windows.ts';
 import type { Bus } from '../core/bus.ts';
 import type { AfternoonState, AsideLine, CoverView, EventName, Events, OperatorId, Point, Stand } from '../core/events.ts';
-import type { Reach } from '../radio/day2-reach.ts';
+import type { Quality } from '../radio/coverage.ts';
 import type { ModeId } from '../radio/propagation.ts';
 
 export type OwnPlace = 'schuldach' | 'sonnwendhof' | 'bruecke';
@@ -18,13 +18,17 @@ export type NikoPlace = 'hochstand' | 'laterne';
 export type PlaceId = OwnPlace | NikoPlace;
 /** The three who press the key at the same moment. */
 export type Teller = 'kofler' | 'boss' | 'toni';
+/** houses: ids. streets: share of the houses of each street, 0..1. */
+export type Reached = { houses: number[]; streets: Record<string, number>; quality: Quality };
+/** The west of the town as Vera has drawn it, world/day2-west.ts. home: where the boy lives. */
+export type Reach = Pick<CoverView, 'size' | 'houses' | 'trees'> & { streets: { id: string; line: [x: number, z: number][] }[]; places: Record<PlaceId, { x: number; z: number; edge?: 'right' | 'top' }>; home: number; reached(ids: PlaceId[]): Reached };
 /** What the story asks of the world. spot: where Jakob is, and the places where the player can set up a node. The rest is as in day2.ts. */
 export type AfternoonApi = {
   bus: Bus; reach: Reach; route(mode: ModeId, between: [from: string, to: string]): { ok?: boolean; weakest?: number | { quality?: number } | null } | null | undefined;
   playerPos(): Stand | null; spot(id: 'jakob' | OwnPlace): Point; speaks?(id: string | null): boolean; now?(): string | number;
   onward?(): boolean; signal?(): number; busy?(talk?: boolean): boolean;
 };
-export type AfternoonAction = 'close' | 'boss' | 'volunteers' | 'sets' | 'bossHam' | 'map' | 'map1' | 'map3' | 'mine' | 'carry' | 'skipWay' | 'mount' | 'lit' | 'judge' | 'move' | 'toDesk' | 'net' | 'nextWord' | 'push' | 'netDone' | 'empty' | 'careful' | 'leaked' | 'west' | 'repeat' | 'again' | 'pass' | 'fox' | 'hat'
+export type AfternoonAction = 'close' | 'boss' | 'volunteers' | 'sets' | 'bossHam' | 'map' | 'map1' | 'map3' | 'mine' | 'carry' | 'skipWay' | 'mount' | 'waited' | 'ready' | 'lit' | 'judge' | 'move' | 'toDesk' | 'net' | 'nextWord' | 'push' | 'netDone' | 'empty' | 'careful' | 'leaked' | 'west' | 'repeat' | 'again' | 'pass' | 'fox' | 'hat'
   | 'toYard' | 'listens' | 'finger' | 'pause' | 'menu' | 'arrived' | RadioAction;
 
 /** The afternoon as it is saved: plain JSON, ids and numbers, no sentences. */
@@ -46,7 +50,7 @@ type Incoming = { [K in Handled]: { type: K } & Events[K] }[Handled];
 const CLOCK_SPEED = 6, FAILS_UNTIL_RELAY = 3;
 const T = { transmit: 1.6, link: 3, repeat: 2.5, cut: 6 }; // seconds. cut: if the world does not answer, the story goes on without it
 const THERE = 7, HANDS = 4; // metres to the place: it is reached, the node can be worked on
-const PASSED = { move: 10, desk: 12, yard: 25 }; // minutes that go by unseen
+const PASSED = { move: 15, desk: 12, yard: 25, near: 6, far: 12 }; // minutes that go by unseen
 const TELLERS: Teller[] = ['kofler', 'boss', 'toni'], SPEAKS: Record<Teller, string> = { kofler: 'wordKofler', boss: 'wordBoss', toni: 'wordToni' };
 /** Windows in which the map lies on the table. */
 const WITH_MAP = ['map0', 'map1', 'map3', 'mine', 'nikos', 'sure', 'fill', 'good', 'medium', 'poor', 'move', 'finger'];
@@ -71,12 +75,13 @@ export function createAfternoon(api: AfternoonApi) {
   const toast = (text: string) => bus.emit('toast', { text });
   const away = (id: 'jakob' | OwnPlace) => { const p = api.playerPos(), q = api.spot(id); return p ? Math.hypot(p.x - q.x, p.z - q.z) : 999; };
   const pass = (minutes: number) => { s.elapsed += (minutes * 60) / CLOCK_SPEED; };
-  const winter = () => climate.season === 'winter', nodes = () => [s.mine, s.niko].filter((id) => id !== null).map((id) => ({ id }));
+  const winter = () => climate.season === 'winter', nodes = () => [s.mine, s.niko].filter((id) => id !== null);
   /** Lines that depend on what has happened: the name in a dialog, and which sentence it is today. */
   const TODAY: Record<string, () => string> = {
     'd2a-kofler': () => { const { leak, answer } = s.memory; return SAY[!leak ? 'd2a-kofler-good' : answer === 'evasive' ? 'd2a-kofler-cool' : 'd2a-kofler-honest'].text; },
     'd2a-petek': () => SAY[s.memory.first === 'water' ? 'd2a-petek-glad' : 'd2a-petek-gruff'].text,
     'd2a-end': () => SAY[winter() ? 'd2a-end-winter' : 'd2a-end-summer'].text, thump: () => THUMP[winter() ? 'winter' : 'summer'],
+    'd2a-cover': () => { const { quality: q, streets } = reach.reached(nodes()); return SAY[q !== 'medium' ? COVER[q] : streets.schulstrasse < streets.zirbengasse ? COVER.school : COVER.medium].text; }, // the street that has the most holes
     plan: () => [fill(CHART.yours, PLACES[s.mine ?? 'schuldach'].name), fill(CHART.nikos, PLACES[s.niko ?? 'hochstand'].name)].join('\n'),
   };
   const lineOf = (name: string): AsideLine => ({ speaker: AIR.niko, text: SAY[name].text, signal: true, keep: true, states: ['mount'] });
@@ -100,7 +105,7 @@ export function createAfternoon(api: AfternoonApi) {
   const callable = () => !['crew', 'dusk'].includes(s.state) && !s.going && s.tx.phase === 'idle' && !ready().length;
 
   // ---- the map ----------------------------------------------------------
-  const quality = (): Quality => reach.qualityOf(nodes());
+  const quality = (): Quality => reach.reached(nodes()).quality;
   const offer = (ids: PlaceId[]) => ids.map((id) => ({ id: `place:${id}`, label: fill(CHART.choice, PLACES[id].name, PLACES[id].note) }));
   /** The places a node could still go to, once. */
   const others = (): PlaceId[] => [...OWN.filter((id) => id !== s.mine), ...NIKOS.filter((id) => id !== s.niko)];
@@ -116,11 +121,11 @@ export function createAfternoon(api: AfternoonApi) {
   }
   function view(): CoverView | null {
     const m = s.modal; if (m?.kind !== 'dialog' || !WITH_MAP.includes(m.id)) return null; const lit = s.state === 'cover' || m.id === 'finger', open = m.id === 'mine' || m.id === 'nikos' || m.id === 'move' ? picks(m.id).map((c) => c.id) : [];
-    const reached = lit ? reach.reachedHouses(nodes()) : null, on = new Set(reached);
+    const reached = lit ? reach.reached(nodes()).houses : null, on = new Set(reached);
     return {
-      size: reach.size, streets: reach.streets, houses: reach.houses, reached, fill: m.id === 'fill', home: m.id === 'finger' ? reach.home : null,
+      size: reach.size, trees: reach.trees, streets: reach.streets.map(({ id, line }) => ({ name: STREETS[id], line })), houses: reach.houses, reached, fill: m.id === 'fill', home: m.id === 'finger' ? reach.home : null,
       places: [...OWN, ...NIKOS].map((id) => ({ id, name: PLACES[id].name, who: isOwn(id) ? 'you' as const : 'niko' as const, ...reach.places[id], n: open.indexOf(`place:${id}`) + 1 || null, chosen: id === s.mine || id === s.niko })),
-      counts: reached ? reach.streets.map(({ name }) => { const all = reach.houses.filter((h) => h.street === name); return fill(CHART.count, name, all.filter((h) => on.has(h.id)).length, all.length); }) : [],
+      counts: reached ? reach.streets.map(({ id }) => { const all = reach.houses.filter((h) => h.street === id); return fill(CHART.count, STREETS[id], all.filter((h) => on.has(h.id)).length, all.length); }) : [],
     };
   }
   /** Tells the interface what lies on the table, when it has changed. */
@@ -158,7 +163,10 @@ export function createAfternoon(api: AfternoonApi) {
     map1() { say('map1'); }, map3() { say('map3'); }, mine() { s.mine = s.niko = null; say('mine'); },
     carry() { enter('carry'); },
     skipWay() { bus.emit('travel:skip', {}); },
-    mount() { s.job = s.k = 0; enter('mount'); },
+    /** Niko has the longer way: to the hunting stand always, to the lamp only while the player has hardly walked. */
+    mount() { if (s.niko === 'hochstand' || s.mine === 'sonnwendhof') say('wait'); else actions.ready(); },
+    waited() { pass(s.niko === 'hochstand' ? PASSED.far : PASSED.near); actions.ready(); },
+    ready() { s.job = s.k = 0; enter('mount'); },
     lit() { if (s.modal || s.tx.busy || api.busy?.()) { after(1, 'lit'); return; } enter('cover'); say('fill'); }, // Niko speaks to the end first
     judge() { s.memory.nodes = quality(); say(quality()); },
     move() { say('move'); },

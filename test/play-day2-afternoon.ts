@@ -1,7 +1,8 @@
 // Plays the afternoon of day two without a browser, for story-day2-afternoon.test.ts. The keys are pressed as ui.ts decides it (talkKey), and only what is offered can be chosen.
 import { createBus } from '../src/core/bus.ts';
 import { setClimate } from '../src/core/climate.ts';
-import { createReach } from '../src/radio/day2-reach.ts';
+import { createWest } from '../src/world/day2-west.ts';
+import { city, coverAt, terrain } from './real-map.ts';
 import { createAfternoon, type NikoPlace, type OwnPlace, type SavedAfternoon, type Teller } from '../src/story/day2-afternoon.ts';
 import { talkKey } from '../src/ui/talk-key.ts';
 import type { Day2Memory } from '../src/story/day2-memory.ts';
@@ -10,13 +11,14 @@ import type { CoverView, Events } from '../src/core/events.ts';
 export type Way = { season?: 'winter' | 'summer'; memory?: Partial<Day2Memory>; ham?: boolean; mine?: OwnPlace; niko?: NikoPlace; /** Where one node goes when it can be moved; not given: it stays. */ move?: OwnPlace | NikoPlace; order?: Teller[]; toni?: boolean; leak2?: boolean; praise?: boolean; again?: boolean; walk?: boolean; hail?: boolean; /** The mesh does not get through. */ dead?: boolean;
   /** The world never says that the player has been moved. */ mute?: boolean; each?(g: Game): void };
 export type Game = ReturnType<typeof createGame>;
+export const WEST = createWest({ data: city, heightAt: terrain.heightAt, coverAt, buildingHeightAt: city.heightAt });
 export const SPOTS: Record<'jakob' | OwnPlace, number> = { jakob: 0, sonnwendhof: 140, schuldach: 420, bruecke: 570 };
 export function createGame(way: Way = {}) {
   setClimate(way.season ?? 'winter');
   const bus = createBus(), pos = { x: 15, z: 0 }, seen = { said: [] as string[], windows: [] as string[], toasts: [] as string[], goals: [] as string[], keys: [] as string[], ends: 0, dispatched: 0, cuts: 0 }, late: (() => void)[] = [];
   let dialog: Events['dialog'] | null = null, cover: CoverView | null = null, radio: Events['radio:state'] = null!, work: Events['work'] = null;
   const story = createAfternoon({
-    bus, reach: createReach(), playerPos: () => ({ ...pos, yaw: 0 }), spot: (id) => ({ x: SPOTS[id], z: 0 }), onward: () => Math.abs(pos.x - SPOTS[story.place ?? 'jakob']) > 190, signal: () => (pos.x < 450 ? 0.8 : 0.05),
+    bus, reach: WEST, playerPos: () => ({ ...pos, yaw: 0 }), spot: (id) => ({ x: SPOTS[id], z: 0 }), onward: () => Math.abs(pos.x - SPOTS[story.place ?? 'jakob']) > 190, signal: () => (pos.x < 450 ? 0.8 : 0.05),
     route: (mode) => ({ ok: mode === 'mesh' ? !way.dead : mode === 'vhf', weakest: 0.7 }),
   });
   bus.on('dialog', (d) => { dialog = d; seen.windows.push(d.speaker); seen.said.push(...d.lines.map((l) => `${d.speaker}: ${l}`)); }); bus.on('dialog:close', () => { dialog = null; });

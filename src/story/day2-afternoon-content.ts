@@ -31,7 +31,8 @@ export const SAY: Record<string, Line> = {
   'd2a-niko-street': { who: 'niko', radio: true, text: 'Der Kasten hängt! Eine Frau hat mir die Leiter gehalten, und ein Bub hat gesagt, wo links ist.' },
   'd2a-cover-good': { who: 'jakob', radio: true, text: 'Schau auf die Karte! Fast jedes Haus leuchtet. Die Vera hat grad getanzt.' },
   'd2a-cover-medium': { who: 'jakob', radio: true, text: 'Schön, da geht schon viel! Nur in der Zirbengasse sind noch Löcher.' },
-  'd2a-cover-poor': { who: 'jakob', radio: true, text: 'Hm. Viel mehr als vorher leuchtet da nicht. Da steht was davor.' },
+  'd2a-cover-school': { who: 'jakob', radio: true, text: 'Schön, da geht schon viel! Nur in der Schulstraße sind noch Löcher.' },
+  'd2a-cover-poor': { who: 'jakob', radio: true, text: 'Hm. Jedes dritte Haus bleibt finster. Da steht was davor.' },
   // Einer nach dem andern
   'd2a-net-0': { who: 'jakob', text: 'Jetzt reden alle auf einmal! Da muss einer sagen, wer dran ist. Mach du das.' },
   'd2a-net-kofler': { who: 'kofler', radio: true, text: 'Bei der Schule steht ein Lieferwagen quer. Die Rettung kommt nicht vorbei, und vom Fahrer fehlt jede Spur.' },
@@ -64,7 +65,7 @@ export const PLACES: Record<PlaceId, { name: string; note: string; way?: string;
 };
 export const OWN: OwnPlace[] = ['schuldach', 'sonnwendhof', 'bruecke'], NIKOS: NikoPlace[] = ['hochstand', 'laterne'];
 export const CHART = {
-  choice: '{0}: {1}', corner: 'Diesmal mit ALLEN Türmen. Vera.', count: '{0}: {1} von {2} Häusern', wood: 'Wald', brook: 'Bach', on: 'erreicht', off: 'nicht erreicht', you: 'du', niko: 'Niko', home: 'Hier wohnt der Fuchs',
+  choice: '{0}: {1}', corner: 'Diesmal mit ALLEN Türmen. Vera.', count: '{0}: {1} von {2} Häusern', brook: 'Bach', on: 'erreicht', off: 'nicht erreicht', home: 'Hier wohnt der Fuchs',
   aria: 'Karte vom Westen der Stadt mit drei Straßen, Häusern und Plätzen für die Nodes',
   yours: 'Deiner: {0}', nikos: 'Nikos: {0}', keep: 'So lassen, die Leute warten',
 };
@@ -100,14 +101,15 @@ export const DIALOGS: Record<string, Talk<AfternoonAction>> = {
   mine: { speaker: MAP, role: 'notice', lines: ['Wohin stellst du deinen Node?'], pick: true },
   nikos: { speaker: MAP, role: 'notice', lines: ['Und wohin geht der Niko?'], pick: true },
   sure: { speaker: MAP, role: 'notice', lines: ['plan'], choices: [{ id: 'go', label: 'So machen wir es.', do: 'carry' }, { id: 'again', label: 'Noch einmal wählen', do: 'mine' }] },
-  path: { speaker: 'Der Weg in den Westen', role: 'notice', lines: ['Zu Fuß sind es ein paar Minuten durch die Stadt.'], choices: [{ id: 'skip', label: 'Weg abkürzen', do: 'skipWay' }, { id: 'walk', label: 'Den ganzen Weg gehen', do: 'close' }] },
+  path: { speaker: 'Der Weg in den Westen', role: 'notice', lines: ['Zu Fuß sind es ein paar Minuten durch die Stadt. Der Niko ist schon unterwegs.'], choices: [{ id: 'skip', label: 'Weg abkürzen', do: 'skipWay' }, { id: 'walk', label: 'Den ganzen Weg gehen', do: 'close' }] },
   schuldach: { speaker: 'Schuldach', role: 'notice', lines: ['Auf dem Dach liegt ein Fußball. Darauf steht mit Filzstift: 3B. Du schießt ihn hinunter. Irgendwer jubelt.'], choices: [{ id: 'ok', label: 'Jetzt der Kasten.', do: 'mount' }] },
   bruecke: { speaker: 'Brücke am Bach', role: 'notice', lines: ['Unter dir rinnt der Bach. Man sieht jeden Stein.'], choices: [{ id: 'ok', label: 'Jetzt der Kasten.', do: 'mount' }] },
   sonnwendhof: { speaker: 'Herr Petek', role: 'resident', lines: ['d2a-petek'], choices: [{ id: 'ok', label: 'Danke, Herr Petek. Es dauert nicht lang.', do: 'mount' }] },
+  wait: { speaker: 'Ein paar Minuten später', role: 'notice', lines: ['Der Niko hat den weiteren Weg. Du richtest alles her und wartest, bis er dort ist.'], choices: [{ id: 'ok', label: 'Er ist dort. Los geht\'s.', do: 'waited' }] },
   fill: { speaker: MAP, role: 'notice', lines: ['Zwei grüne Lampen! Und auf der Karte geht ein Haus nach dem andern an.'], choices: [{ id: 'ok', label: 'Jakob, siehst du das?', do: 'judge' }] },
-  good: { speaker: AIR.jakob, role: 'helper', lines: ['d2a-cover-good'], choices: [{ id: 'ok', label: 'Ich komm zurück.', do: 'toDesk' }] },
-  medium: { speaker: AIR.jakob, role: 'helper', lines: ['d2a-cover-medium'], pick: true },
-  poor: { speaker: AIR.jakob, role: 'helper', lines: ['d2a-cover-poor'], pick: true },
+  good: { speaker: AIR.jakob, role: 'helper', lines: ['d2a-cover'], choices: [{ id: 'ok', label: 'Ich komm zurück.', do: 'toDesk' }] },
+  medium: { speaker: AIR.jakob, role: 'helper', lines: ['d2a-cover'], pick: true },
+  poor: { speaker: AIR.jakob, role: 'helper', lines: ['d2a-cover'], pick: true },
   move: { speaker: MAP, role: 'notice', lines: ['Welcher Node kommt wohin? Die Vera hilft beim Tragen.'], pick: true },
   babble: { speaker: 'Drei Stimmen auf einmal, über PMR', role: 'radio-call', lines: ['„Hier Kof… …winde… …uppe für vier… …quer!“'], choices: [{ id: 'ok', label: 'Was war denn das?', do: 'net' }] },
   net: { speaker: 'Jakob', role: 'helper', lines: ['d2a-net-0'], pick: true },
@@ -133,6 +135,9 @@ export const DIALOGS: Record<string, Talk<AfternoonAction>> = {
   finger: { speaker: BOSS, role: 'resident', lines: ['d2a-end-0'], choices: [{ id: 'ok', label: 'Dein Finger geht den Stollenweg hinauf, bis zum vorletzten Haus.', do: 'pause' }] },
   card: { speaker: 'Tag 2, Abend', role: 'notice', lines: ['Fortsetzung folgt.'], choices: [{ id: 'ok', label: 'Zum Menü', do: 'menu' }] },
 };
+/** What Jakob says about the map. school: the holes are in the Schulstraße. */
+export const COVER = { good: 'd2a-cover-good', medium: 'd2a-cover-medium', school: 'd2a-cover-school', poor: 'd2a-cover-poor' };
+export const STREETS: Record<string, string> = { stollenweg: 'Stollenweg', zirbengasse: 'Zirbengasse', schulstrasse: 'Schulstraße' };
 export const TASK = { mesh: 'Dann PMR für die Freiwilligen. Und Mesh für den Weg zur Leitstelle.', ham: 'Ich komm mit Amateurfunk hinüber.' };
 export const MOVE = { move: 'Einen Node umstellen', give: 'Dann sag ich, wer dran ist.' };
 /** What the boy writes when the light goes. */
