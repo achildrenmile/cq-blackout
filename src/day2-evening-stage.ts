@@ -22,15 +22,17 @@ const AIR: Record<EveningState, [winter: LightName, summer: LightName, storm: St
   storm: ['dusk', 'gather', 'first'], order: ['dusk', 'gather', 'first'], list: ['dusk', 'dusk', 'strong'], door: ['night', 'dusk', 'heavy'], count: ['night', 'night', 'heavy'], quiet: ['night', 'night', 'strong'], late: ['night', 'night', 'after'], finish: ['night', 'night', 'after'],
 };
 const at = (x: number, z: number, more: Omit<Stand, 'at' | 'room'> = {}): Stand => ({ at: [x, z], room: HALL, to: DESK, ...more });
-const BOSS = at(0.9, -2.6), KOFLER = at(0.1, -1.9), PETEK = at(3.6, -2.0, { pose: 'cup' }), NIGHT = { petek: PETEK, kofler: at(1.0, -2.5), rudi: at(2.35, -0.76, { sit: 0.45, to: [2.35, -3] }), toni: at(-3.1, -2.4, { to: [-2, -3.4] }), niko: at(-2.0, -3.4, { to: [-3.1, -2.4] }) };
+const BOSS = at(0.9, -2.6), KOFLER = at(1.5, -1.8), PETEK = at(3.6, -2.0, { pose: 'cup' }), NIGHT = { petek: PETEK, kofler: at(1.0, -2.5), rudi: at(2.35, -0.76, { sit: 0.45, to: [2.35, -3] }), toni: at(-3.1, -2.4, { to: [-2, -3.4] }), niko: at(-2.0, -3.4, { to: [-3.1, -2.4] }) };
 /** Who is in the hall beside those who are always there. Upstairs in the Stollenweg nobody is seen. */
 const HERE: Record<EveningState, Partial<Record<Who, Stand>>> = { storm: { brandstaetter: BOSS, kofler: KOFLER }, order: { brandstaetter: BOSS, kofler: KOFLER }, list: {}, door: {}, count: {}, quiet: { brandstaetter: BOSS, petek: PETEK }, late: NIGHT, finish: NIGHT };
+/** Between these scenes and the ones before lie an hour or two: a cut, not a walk. */
+const CUTS: EveningState[] = ['door', 'quiet', 'late'], RISE = 900; // milliseconds until the picture is back
 const ALL: Who[] = ['brandstaetter', 'kofler', 'petek', 'rudi', 'toni', 'niko'];
 
 export function createEveningStage(p: EveningParts) {
   const { bus, site, people, player, net, sky, more } = p; createSheet(bus, p.root); for (const [name, id] of [['Gerti', 'gerti'], ['Brandstätter', 'brandstaetter'], ['Rudi', 'rudi'], ['Petek', 'petek'], ['Toni', 'toni'], ['Niko', 'niko']]) p.life.knows(name, id);
   const story = createEvening({ bus, route: (mode, [a, b]) => { p.body(); return net.route(a, b, mode); }, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), desk: () => site.world(...DESK), busy: () => p.blocked() || p.asides.busy });
-  const begin = () => { const d = site.world(...DESK); player.place(d.x, d.z, site.yaw); }, now = new Map<Who, Stand>(); let truck = false;
+  const begin = () => { const d = site.world(...DESK); player.place(d.x, d.z, site.yaw); }, now = new Map<Who, Stand>(); let truck = false, last: EveningState = 'storm';
   /** Brings and takes away whoever belongs to the scene. unseen: only where the player does not look. */
   function folk(unseen: boolean) {
     if (!more) return; const s = story.state, hidden = (o?: Stand) => !unseen || !o?.at || !sees(p, o.at);
@@ -42,8 +44,13 @@ export function createEveningStage(p: EveningParts) {
   function air(seconds?: number) { const [winter, summer, storm] = AIR[story.state]; sky.ask(climate.season === 'summer' ? summer : winter, seconds); more?.storm.ask(storm, seconds === 0); more?.brook.flood(!climate.snow && AIR[story.state][1] === 'night' ? 1 : 0); }
   function scene() {
     people?.remove('gerti'); people?.spawn({ id: 'gerti', role: 'resident', model: 'woman2', look: { face: 1 }, ...site.world(...GERTI_AT), facing: site.yaw, room: HALL });
-    hillWorks(p); p.life.stands('Kofler', 'police1'); now.clear(); truck = false;
+    hillWorks(p); p.life.stands('Kofler', 'police1'); now.clear(); truck = false; last = 'storm';
   }
+  /** Hours later: in one frame everybody is where he belongs, before somebody speaks, and the picture comes out of the dark. */
+  function cut() {
+    air(0); folk(false); const dark = document.createElement('div'); dark.className = 'd2e-dark'; p.root.prepend(dark); setTimeout(() => dark.remove(), RISE);
+  }
+  bus.on('objective', () => { if (story.state === last) return; last = story.state; if (CUTS.includes(last)) cut(); });
   bus.on('dialog', ({ speaker, choices }) => {
     const is = (id: 'rudiHere' | 'rumble') => speaker === DIALOGS[id].speaker && choices[0]?.label === DIALOGS[id].choices![0].label;
     if (is('rudiHere')) truck = true; if (is('rumble')) more?.storm.rumble(player.pos); // the same moment as its sound, audio/day2-cues.ts
