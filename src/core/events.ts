@@ -21,7 +21,9 @@ export type OperatorId = 'free' | 'ham';
 export type Day1State = 'intro' | 'request' | 'compose' | 'send1' | 'advice' | 'climb' | 'place' | 'return' | 'send2' | 'dispatch' | 'arrival' | 'done';
 /** The morning of the second day. */
 export type Day2State = 'wake' | 'lesson' | 'desk' | 'pick' | 'report' | 'way' | 'light' | 'repair' | 'live' | 'sunrise' | 'pause';
-export type StoryState = Day1State | Day2State;
+/** Its afternoon. */
+export type AfternoonState = 'crew' | 'chart' | 'carry' | 'mount' | 'cover' | 'net' | 'hat' | 'thump' | 'dusk';
+export type StoryState = Day1State | Day2State | AfternoonState;
 /** The five answers of the form. */
 export type FieldId = 'who' | 'what' | 'where' | 'count' | 'urgency';
 /** Steps of putting up the node by hand, WORK in story/suspense.ts. */
@@ -49,6 +51,12 @@ export type AsideLine = {
   full?: string; q?: number; cut?: boolean; tone?: 'message';
 };
 
+/** A drawn map with houses and places for nodes. n: the number of the choice that takes this place, null: it cannot be taken now. chosen: a node stands or will stand there. */
+export type CoverView = {
+  size: [w: number, h: number]; streets: { name: string; line: [x: number, z: number][] }[]; houses: { id: string; street: string; x: number; z: number }[];
+  places: { id: string; name: string; who: 'you' | 'niko'; x: number; z: number; n: number | null; chosen: boolean }[];
+  /** Ids of the houses that are reached, null: nobody knows yet. */ reached: string[] | null; /** They light up one after the other. */ fill: boolean; home: string | null; counts: string[];
+};
 export type Dialog = { speaker: string; role?: string; silent?: boolean; lines: string[]; choices: Choice[] };
 
 /** What stands on the sheet: the id of an option, or a number, as text from the form and as a number from the story. A field that was never filled in is missing. */
@@ -172,6 +180,12 @@ export type Events = {
   'node:morning': { antenna: boolean; snow: boolean; on: boolean; works: boolean };
   /** Day two: who is where. niko: at the node, or gone. */
   'morning:cast': { gerti: boolean; niko: boolean; vera: boolean };
+  /** Day two, afternoon: the drawn map in the window of a dialog, null: put away. */
+  'cover': CoverView | null;
+  /** A house lights up on it. */ 'cover:click': Nothing;
+  /** The next scene is somewhere else: black picture, the player is moved, then the world answers with scene:there. */
+  'scene:go': { to: 'desk' | 'yard'; text: string };
+  'scene:there': Nothing;
   /** Day two is over for now. */
   'morning:end': Nothing;
   'light:out': { restored: boolean };
