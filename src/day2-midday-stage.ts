@@ -32,7 +32,7 @@ export function createMiddayStage(p: MiddayParts) {
   // heard at the desk with the long antenna on the roof, wherever the player walks meanwhile
   const driver = movingStation(TRUCK_WAY, { env: { groundAt: p.heightAt, clutterAt: p.roofAt }, ear: { ...ROOF, h: p.roofAt(ROOF.x, ROOF.z) + CB_ANTENNA.roof.mast, gain: CB_ANTENNA.roof.gain }, noise: DESK_NOISE });
   const story = createMidday({ bus, driver, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), spot, onward: p.onward, busy: () => p.blocked() || asides.busy || veil > 0, blocked: p.blocked, inside: () => site.inside > 0.5, door: (id) => (id === 'desk' && site.inside < 0.02 ? { x: site.door.x, z: site.door.z, label: 'Tür zum Leuchtturm', through: true } : null), ready: () => veil <= 0 && !open().length, signal: () => signal, route: (mode, [a, b]) => { p.body(); return net.route(a, b, mode); } });
-  for (const [name, id] of [['Kofler', 'kofler'], ['Rudi', 'rudi']]) { life.knows(name, id); life.stands(name, id); } createVeraMap(bus, p.root);
+  for (const [name, id] of [['Kofler', 'kofler'], ['Rudi', 'rudi']]) life.knows(name, id); createVeraMap(bus, p.root);
 
   /** Where the story wants somebody. */
   function wanted(id: string): Where | null {
@@ -74,7 +74,7 @@ export function createMiddayStage(p: MiddayParts) {
   bus.on('midday:cut', ({ text }) => { veil = VEIL; p.fade(text, () => { settle(); const q = site.world(1.5, -2.6), d = spot('desk'); player.place(q.x, q.z, Math.atan2(q.x - d.x, q.z - d.z)); }); });
   bus.on('player:interact', ({ id }) => { const who = id.startsWith('d2m:yard:') ? id.slice(9) : null, t = who && story.yard(who); if (!t) return; said.add(who); const at = people?.position(who); if (at) people!.face(who, Math.atan2(player.pos.x - at.x, player.pos.z - at.z)); bus.emit('aside:say', { lines: [{ speaker: t.name, text: t.text, quiet: true, now: true }] }); });
   /** The people of the morning are gone, those of midday come with the first state. */
-  function clean() { said.clear(); cast = NOBODY; for (const id of ['niko', 'gerti']) people?.remove(id); for (const id of Object.keys(LOOK)) put(id, null); vera = true; waiting = veil = 0; stage.glow(null); sky.dawn = 1; }
+  function clean() { for (const [name, id] of [['Kofler', 'kofler'], ['Rudi', 'rudi']]) life.stands(name, id); said.clear(); cast = NOBODY; for (const id of ['niko', 'gerti']) people?.remove(id); for (const id of Object.keys(LOOK)) put(id, null); vera = true; waiting = veil = 0; stage.glow(null); sky.dawn = 1; }
 
   return {
     story, linked: true, get result() { return story.result; }, get log() { return story.log; }, rows: story.rows,

@@ -14,7 +14,7 @@ export function createEveningStage(p: EveningParts) {
   const story = createEvening({ bus, route: (mode, [a, b]) => { p.body(); return net.route(a, b, mode); }, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), desk: () => site.world(...DESK), busy: () => p.blocked() || p.asides.busy });
   const begin = () => { const d = site.world(...DESK); player.place(d.x, d.z, site.yaw); };
   function scene() {
-    people?.remove('vera'); people?.remove('gerti'); people?.spawn({ id: 'gerti', role: 'resident', model: 'woman2', look: { face: 1 }, ...site.world(...GERTI_AT), facing: site.yaw, room: [1.0, 0.87, 0.69] });
+    people?.remove('gerti'); people?.spawn({ id: 'gerti', role: 'resident', model: 'woman2', look: { face: 1 }, ...site.world(...GERTI_AT), facing: site.yaw, room: [1.0, 0.87, 0.69] });
     hillWorks(p); sky.dawn = 0;
   }
   return {
@@ -23,7 +23,7 @@ export function createEveningStage(p: EveningParts) {
     start(memory: Day2Memory, handed: Handed | null) { scene(); begin(); story.start(memory, handed); },
     restore(save: SavedEvening) { scene(); return story.restore(save); },
     focus: (own: Offer): Offer => (own && ['in:board', 'in:phones'].includes(own[0]) ? own : null),
-    update(dt: number) { p.asides.update(dt); p.root.toggleAttribute('data-night', story.state === 'finish'); people?.setHidden('gerti', !site.view.rooms); },
+    update(dt: number) { p.asides.update(dt); p.root.toggleAttribute('data-night', story.state === 'finish'); people?.setHidden('gerti', !site.view.rooms); people?.setHidden('vera', true); },
     /** The page at the end is saved too: it goes when the player leaves it. */
     save: () => story.snapshot(),
   };

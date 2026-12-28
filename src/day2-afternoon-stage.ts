@@ -36,7 +36,7 @@ export function createAfternoonStage(p: AfternoonParts) {
   bus.on('work', (w) => { if (!work?.held && w?.held) slideIn = 0; work = w; if (story.state === 'mount') show(); });
   bus.on('cover', (v) => { if (v?.fill) { show(); audio.beep('ack'); } });
   bus.on('cover:click', () => audio.tick(0.5));
-  const clean = () => { stage.glow(null); hillWorks(p); site.node.visible = false; }; // the one on the hill is far away, the figure of it is needed here
+  const clean = () => { life.stands('Kofler', 'police1'); /* at midday she was another figure */ stage.glow(null); hillWorks(p); site.node.visible = false; }; // the one on the hill is far away, the figure of it is needed here
 
   return {
     story, linked: true, get result() { return story.result; }, get log() { return story.log; }, rows: story.rows,
