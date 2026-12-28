@@ -6,10 +6,10 @@ import type { CoverView } from '../core/events.ts';
 import { CHART } from '../story/day2-afternoon-content.ts';
 import { h } from './dom.ts';
 
-const NS = 'http://www.w3.org/2000/svg', LIT = 2600, FIRST = 350; // milliseconds: all houses, and before the first
+const NS = 'http://www.w3.org/2000/svg', LIT = 2600, FIRST = 350, CLEAR = 46; // milliseconds: all houses, and before the first; units between a name and a place
 const TOWERS = [[0.09, 0.8], [0.72, 0.62], [0.8, 0.66]]; // Vera has not forgotten one
-/** The longest straight piece of a street, for its name: its middle and its angle, never upside down. */
-function middle(line: [number, number][]) { let best = 0, out = [0, 0, 0]; for (let i = 1; i < line.length; i++) { const [a, b] = [line[i - 1], line[i]].sort((p, q) => p[0] - q[0]), l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > best) { best = l; out = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI]; } } return out; }
+/** Where the name of a street goes: on its longest straight piece that no place covers. Its middle and its angle, never upside down. */
+function middle(line: [number, number][], marks: { x: number; z: number }[]) { let best = -1e9, out = [0, 0, 0]; for (let i = 1; i < line.length; i++) { const [a, b] = [line[i - 1], line[i]].sort((p, q) => p[0] - q[0]), l = Math.hypot(b[0] - a[0], b[1] - a[1]) - (marks.some((m) => Math.hypot(m.x - (a[0] + b[0]) / 2, m.z - (a[1] + b[1]) / 2) < CLEAR) ? 1000 : 0); if (l > best) { best = l; out = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI]; } } return out; }
 type Props = Record<string, string | number>;
 const el = (tag: string, props: Props = {}, ...kids: (Element | string)[]) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(props)) e.setAttribute(k, String(v)); e.append(...kids); return e; };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34,10 +34,10 @@ export function createCover(bus: Bus) {
     const bridge = v.places.find((p) => p.id === 'bruecke');
     svg.replaceChildren(...v.trees.map(([x, y]) => tree(x, y)), ...(bridge ? [el('path', { class: 'brook', d: `M0 ${bridge.z + 26}C60 ${bridge.z + 34} ${bridge.x - 50} ${bridge.z - 8} ${bridge.x} ${bridge.z}S${bridge.x + 90} ${bridge.z + 26} ${w} ${bridge.z + 20}` }), el('text', { x: bridge.x + 74, y: bridge.z + 34, 'font-size': 10 }, CHART.brook)] : []),
       ...TOWERS.map(([x, y]) => tower(x * w, y * d)), ...v.streets.map((s) => el('path', { class: 'street', d: `M${s.line.map((p) => p.join(' ')).join('L')}` })), ...houses,
-      ...v.streets.map((s) => { const [x, y, turn] = middle(s.line); return el('text', { class: 'name', transform: `translate(${x} ${y}) rotate(${turn}) translate(0 4)` }, s.name); }), ...v.places.map((p) => place(p, w)), ...(home ? [el('circle', { class: 'home', cx: home.x, cy: home.z, r: 11 })] : []), el('text', { class: 'corner', x: w - 6, y: d - 6 }, CHART.corner));
-    const counts = () => legend.replaceChildren(...(home ? [h('b', {}, `◯ ${CHART.home}`)] : []), h('span', {}, `☑ ${CHART.on}`), h('span', {}, `☐ ${CHART.off}`), ...v.counts.map((c) => h('b', {}, c))); legend.hidden = !v.reached;
+      ...v.streets.map((s) => { const [x, y, turn] = middle(s.line, v.places); return el('text', { class: 'name', transform: `translate(${x} ${y}) rotate(${turn}) translate(0 4)` }, s.name); }), ...v.places.map((p) => place(p, w)), ...(home ? [el('circle', { class: 'home', cx: home.x, cy: home.z, r: 11 })] : []), el('text', { class: 'corner', x: 8, y: d - 8 }, CHART.corner));
+    const counts = () => legend.replaceChildren(...(home ? [h('b', { class: 'is-home' }, CHART.home)] : []), h('span', { class: 'is-on' }, CHART.on), h('span', { class: 'is-off' }, CHART.off), ...v.counts.map((c) => h('b', {}, c))); legend.hidden = !v.reached;
     if (!slow) { counts(); return; }
-    legend.replaceChildren(h('span', {}, `☑ ${CHART.on}`), h('span', {}, `☐ ${CHART.off}`)); const list = houses.filter((e) => on.has(+e.getAttribute('data-id')!)), each = LIT / list.length;
+    legend.replaceChildren(h('span', { class: 'is-on' }, CHART.on), h('span', { class: 'is-off' }, CHART.off)); const list = houses.filter((e) => on.has(+e.getAttribute('data-id')!)), each = LIT / list.length;
     list.forEach((e, i) => timers.push(setTimeout(() => { e.classList.add('on'); if (i % 3 === 0) bus.emit('cover:click', {}); }, FIRST + i * each))); timers.push(setTimeout(counts, FIRST + LIT)); // street by street, as the houses are listed
   }
   bus.on('cover', (v) => { stop(); const d = dialog(); if (d) { if (v) d.dataset.cover = v.fill ? 'fill' : 'map'; else delete d.dataset.cover; } if (v) draw(v); else svg.replaceChildren(); });

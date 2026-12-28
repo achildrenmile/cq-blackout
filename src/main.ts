@@ -301,7 +301,8 @@ async function boot() {
     return d < 1.6 || flag.z > 1 || Math.abs(flag.x) > 1 || Math.abs(flag.y) > 1 ? null : { x: (flag.x + 1) / 2 * innerWidth, y: (1 - flag.y) / 2 * innerHeight };
   };
   bus.on('travel:skip', () => {
-    if (!way?.skip || moving) return; const to = guide!.field.before(player.pos, guide!.goal.x === PLACES.kogel.x ? 150 : 34), minutes = Math.max(1, Math.round(way.length / 75)); if (!to) return; pace.skip(performance.now(), 5000);
+    const door = DAY2 && morning ? way?.out : null; if (!(way?.skip || door) || moving || !guide) return; const to = guide.field.before(door ?? player.pos, guide.goal.x === PLACES.kogel.x ? 150 : 34), minutes = Math.max(1, Math.round(way!.length / 75)); if (!to) return; // day two asks in a dialog, which may be answered in the doorway
+    pace.skip(performance.now(), 5000);
     moving = true; ui.fade(`${minutes} Minuten Fußweg später …`, () => {
       const g = guide!.goal; player.place(to.x, to.z, Math.atan2(to.x - g.x, to.z - g.z)); play().pass(minutes); moving = false; wayIn = 0; near = null; if (story.state === 'climb') moments.skipped(); save();
     });
