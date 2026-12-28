@@ -2,7 +2,7 @@
 // Env: CQ_LANG=de|en, CQ_SEASON=winter|summer, CQ_OPERATOR=free|ham, CQ_FIRST=water|node, CQ_KOFLER=honest|evasive, CQ_MINE=schuldach|sonnwendhof|bruecke, CQ_NIKOS=hochstand|laterne, CQ_MOVE=<place> moves a node there, CQ_WANT=toni,told,ham,praise other answers,
 // CQ_MAP=1 takes the places on the map and not with the buttons, CQ_KEYS=1 answers with the number keys, CQ_READ=1 takes the time a person needs, CQ_RELOAD=1 closes the page in every scene and goes on, CQ_SIZES=1 looks at the interface on all SIZES in every scene, CQ_FAST=1 no pictures.
 import { sleep } from './human.ts';
-import { gone, reload, rise, seat, sit, SIZES } from './day2.ts';
+import { gone, hearOut, reload, rise, seat, sit, SIZES } from './day2.ts';
 const { w, h, mobile, T, read } = seat, E = process.env;
 type Dialog = { speaker: string; lines: string[]; choices: { id: string; label: string }[] }; type Story = { state: string; tx: { phase: string; busy: boolean }; modal: { id: string } | null; job: number; going: string | null; mine: string; memory: object; req: Record<string, { status: string }> };
 const HEAR = `(()=>{if(window.__heard)return;window.__heard=[];const b=__cq.bus;b.on('dialog',(d)=>{window.__dlg=d});b.on('radio:state',(r)=>{window.__radio=r})})()`;
@@ -37,7 +37,7 @@ while (Date.now() - T0 < 900e3) {
   }
   if (s.pause) { await g.hit(T('Weiterspielen', 'Keep playing')); await sleep(400); continue; }
   if (s.dialog) {
-    const line = await g.ev<string>(`document.querySelector('.dialog .line').innerText`), choices = (await g.ev<Dialog>('window.__dlg'))?.choices ?? [], ids = choices.map((c) => c.id), n = await g.ev<number>(`[...document.querySelectorAll('.dialog .choices button')].filter((e)=>e.offsetParent).length`); if (read) await sleep(700 + line.length * 66);
+    const line = await g.ev<string>(`document.querySelector('.dialog .line').innerText`), choices = (await g.ev<Dialog>('window.__dlg'))?.choices ?? [], ids = choices.map((c) => c.id), n = await g.ev<number>(`[...document.querySelectorAll('.dialog .choices button')].filter((e)=>e.offsetParent).length`); if (await hearOut(700 + line.length * 66)) continue;
     if (n && n === ids.length && n > 1) {
       const moved = E.CQ_MOVE && st.modal?.id === 'move' ? `place:${E.CQ_MOVE}` : null, id = moved ?? (E.CQ_MOVE && ids.includes('move') ? 'move' : want.find((e) => ids.includes(e)) ?? ids[0]), i = ids.indexOf(id); await think(3.5); g.log('  choose', id, 'of', ids.join());
       if (E.CQ_MAP && id.startsWith('place:')) { await g.shot(`map-${id.slice(6)}`); const p = await g.ev<{ x: number; y: number }>(`(()=>{const r=document.querySelector('.cover-map .place[data-n="${i + 1}"] .plate').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}})()`); await (mobile ? g.tap(p.x, p.y) : g.click(p.x, p.y)); }

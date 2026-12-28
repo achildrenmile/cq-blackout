@@ -2,7 +2,7 @@
 // Env: CQ_LANG=de|en, CQ_SEASON=winter|summer, CQ_OPERATOR=free|ham, CQ_PICK=water|node, CQ_NIKO=stern|kind, CQ_PLAYED=1 (day one lies behind the player), CQ_WALK=1 never takes the shortcut, CQ_ORDER=switch,battery,antenna what he looks at first at the node,
 // CQ_READ=1 takes the time a person needs: every sentence as long as it would be spoken, and time to think (otherwise it only hurries), CQ_RELOAD=1 closes the page in every scene and goes on, CQ_SIZES=1 looks at the interface on all SIZES in every scene, CQ_FAST=1 no pictures, CQ_Q quality.
 import { sleep } from './human.ts';
-import { gone, reload, rise, seat, sit, SIZES } from './day2.ts';
+import { gone, hearOut, reload, rise, seat, sit, SIZES } from './day2.ts';
 const { w, h, mobile, T, read } = seat, E = process.env;
 const want = [E.CQ_PICK ?? 'water', E.CQ_NIKO ?? 'kind', 'write', 'try', 'work', ...(E.CQ_WALK ? ['walk'] : []), 'skip'], order = (E.CQ_ORDER ?? 'antenna,battery,switch').split(',');
 const think = (seconds: number) => (read ? sleep(seconds * 1000) : null), stop = (why: string): never => { console.log('FAIL', why); g.close(); process.exit(1); };
@@ -54,7 +54,7 @@ while (Date.now() - T0 < 1500e3) {
   }
   if (s.dialog) {
     const line = await g.ev<string>(`document.querySelector('.dialog .line').innerText`), ids = (await g.ev<Dialog>('window.__dlg'))?.choices.map((c) => c.id) ?? [], n = await g.ev<number>(`[...document.querySelectorAll('.dialog .choices button')].filter((e)=>e.offsetParent).length`);
-    if (heard.at(-1) !== line) { heard.push(line); if (read) await sleep(700 + (/[○✓]/.test(line) ? line.split('\n')[0] : line).length * 66); /* the note is known by then */ }
+    if (heard.at(-1) !== line) { heard.push(line); if (await hearOut(700 + (/[○✓]/.test(line) ? line.split('\n')[0] : line).length * 66)) continue; /* the note is known by then */ }
     if (n && n === ids.length && n > 1) { // a decision
       let id = want.find((e) => ids.includes(e)); if (!id && ids.some((e) => e.startsWith('ask:')) && read && asked++ < 1) id = ids[0]; if (ids.includes('write') && read && asked++ < 1) id = ids.find((e) => e.startsWith('ask:')) ?? id;
       if (ids.some((e) => e.startsWith('part:')) && !ids.includes('work')) { const labels = (await g.ev<Dialog>('window.__dlg')).choices, next = order.shift() ?? ['antenna', 'battery', 'switch'].find((p) => labels.some((c) => c.id === `part:${p}` && !c.label.includes('('))); id = `part:${next}`; await snap('box', 3); }

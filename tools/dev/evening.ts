@@ -2,7 +2,7 @@
 // Env: CQ_LANG=de|en, CQ_SEASON=winter|summer, CQ_OPERATOR=free|ham, CQ_DAY='first=node&kofler=honest&nodes=poor' what is remembered, CQ_PLONER=petek|cake, CQ_TRIES=nine,ploner, CQ_WRONG=1 hands in a wrong list first, CQ_KEYS=1 fills the list with the keyboard,
 // CQ_READ=1 takes the time a person needs, CQ_RELOAD=1 closes the page in every scene, CQ_SIZES=1 looks at every window on all SIZES, CQ_FAST=1 no pictures.
 import { sleep } from './human.ts';
-import { gone, notice, reload, rise, seat, sit, SIZES } from './day2.ts';
+import { gone, hearOut, notice, reload, rise, seat, sit, SIZES } from './day2.ts';
 const { w, h, mobile, T, read } = seat, E = process.env;
 const think = (seconds: number) => (read ? sleep(seconds * 1000) : null), problems = new Set<string>(), checked = new Set<string>(), tries = (E.CQ_TRIES ?? '').split(',').filter(Boolean);
 type Story = { state: string; call: string | null; waits: string | null; modal: { id: string } | null; sheet: Record<string, string>; tx: { busy: boolean }; mode: string };
@@ -32,7 +32,7 @@ while (Date.now() - T0 < 1200e3 && !over) {
   if (E.CQ_RELOAD && !reloaded.has(key)) { reloaded.add(key); await reload(problems, key); const b = await story(); reloads++; if (b.state !== st.state || b.modal?.id !== st.modal?.id || JSON.stringify(b.sheet) !== JSON.stringify(st.sheet)) problems.add(`reload in ${key}: ${b.state} ${b.modal?.id}`); continue; }
   if (s.pause) { await g.hit(T('Weiterspielen', 'Keep playing')); await sleep(400); continue; }
   if (s.dialog && st.modal) {
-    const line = await g.ev<string>(`document.querySelector('.dialog .line').innerText`), id = st.modal.id; if (!said.has(line)) { said.add(line); if (read) await sleep(700 + line.length * 66 + (id === 'page' ? 14000 : 0)); }
+    const line = await g.ev<string>(`document.querySelector('.dialog .line').innerText`), id = st.modal.id; if (!said.has(line)) { said.add(line); if (await hearOut(700 + line.length * 66 + (id === 'page' ? 14000 : 0))) continue; }
     const want = RIGHT[id]; if (want) {
       const off = ROW.find((e) => st.sheet[e] !== (want[e] ?? 'up'));
       if (wrong) { wrong = false; await hit(cell('h9', 'here')); await sleep(200); await g.hit('.dialog .choices button'); await sleep(400); await g.shot('pencil'); continue; }
