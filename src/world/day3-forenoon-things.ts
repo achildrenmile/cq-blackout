@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { areaOfHouse, leuchtturmOf } from './day3-quarters.ts';
 import { stock } from './stock.ts';
 import { inside, type CityData } from './city-data.ts';
+import { climate } from '../core/climate.ts';
 import type { Point } from '../core/events.ts';
 
 const CELL_W = [9, 3.1, 7, 2.9, 5], FLOOR_H = [2.6, 3.0, 5.0, 3.3, 40], SILL = 0.86; // the grid of the windows, as in city-mesh.ts and city.ts
@@ -31,7 +32,7 @@ export function sillsAround(city: Pick<CityData, 'near'>, at: Point, metres: num
 function towel() { const g = new THREE.PlaneGeometry(0.95, 1.2, 12, 6).translate(0, -0.58, 0.1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + 0.03 * Math.sin(p.getX(i) * 20) * Math.min(1, -p.getY(i) * 2)); g.computeVertexNormals(); return mergeGeometries([g, new THREE.PlaneGeometry(0.95, 0.12).rotateX(-Math.PI / 2).translate(0, 0.02, 0.03)]); }
 /** The cloths of the town. show(): who is ready hangs his out, one after the other. */
 export function createCloths(scene: THREE.Object3D, most: number) {
-  const mesh = new THREE.InstancedMesh(towel(), new THREE.MeshLambertMaterial({ color: 0xf2f1ea, side: THREE.DoubleSide, emissive: 0x2a2a28 }), most), M = new THREE.Matrix4(); mesh.frustumCulled = false; mesh.count = 0; mesh.visible = false; scene.add(mesh); let list: Sill[] = [], out = 0, perSecond = 0;
+  const mesh = new THREE.InstancedMesh(towel(), new THREE.MeshLambertMaterial({ color: climate.season === 'summer' ? 0x9c9b95 : 0xd6d5ce, side: THREE.DoubleSide, emissive: climate.season === 'summer' ? 0x000000 : 0x1c1c1a }) /* in the summer sun a full white shines like a lamp */, most), M = new THREE.Matrix4(); mesh.frustumCulled = false; mesh.count = 0; mesh.visible = false; scene.add(mesh); let list: Sill[] = [], out = 0, perSecond = 0;
   const put = (i: number) => { const s = list[i]; mesh.setMatrixAt(i, M.makeRotationY(Math.atan2(s.nx, s.nz)).setPosition(s.x, s.y, s.z)); };
   return {
     /** seconds: until the last one hangs there; 0 at once. */
