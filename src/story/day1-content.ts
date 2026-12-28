@@ -29,7 +29,7 @@ const URGENCY: Option[] = [
  * The emergencies of the evening. The engine (day1.ts, suspense.ts) knows nothing about insulin or blankets: everything about a case stands here.
  * title, priority      in the radio panel; the higher priority goes first
  * each                 what is counted, behind "Wie viele" in the form
- * arrives.how          'person': somebody stands in front of you, always the first case. 'text': a message over mesh or radio. 'call': a stranger, first in pieces; `from` is his place in CALLERS (world/places.js)
+ * arrives.how          'person': somebody stands in front of you, always the first case. 'text': a message over mesh or radio. 'call': a stranger, first in pieces; `from` is his place in CALLERS (world/places.ts)
  * dialogs              keys of DIALOGS: ask (with `hub`: the case), first (a call: before he is lost again), again, wait, soon, sent (answer of the dispatch centre)
  * goal                 words for the objective
  * answer, options      the right message and what can be chosen; slip: the mistake in the first readback, only on voice radio: a text arrives as it was sent, or not at all

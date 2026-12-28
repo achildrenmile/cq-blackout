@@ -9,7 +9,7 @@
 // Scratch page: UI plus story with a flat fake world. Not part of the build.
 import { createBus } from '../core/bus.ts';
 import { createDay1 } from '../story/day1.ts';
-import { createUI } from './ui.js';
+import { createUI } from './ui.ts';
 const bus = createBus();
 const places = [{ id: 'leuchtturm', name: 'Leuchtturm Mitte', x: 0, z: 0 }, { id: 'kogel', name: 'Föhrenkogel', x: -1500, z: -900 }, { id: 'leitstelle', name: 'Leitstelle', x: -2300, z: 300 }];
 const player = { x: 5, z: 8, heading: 0 };

@@ -20,7 +20,7 @@ if (want !== here) { location.replace((want === 'de' ? './' : `${want}.html`) + 
 <style>html,body{margin:0;height:100%;background:#0b1118;overflow:hidden;touch-action:none}canvas#view,#poster{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#poster{background:#07090a;pointer-events:none;transition:opacity .9s}#poster img{width:100%;height:100%;object-fit:cover}</style>
 <script>
 // The world's files are asked for before the game runs. Paths are full literals, tools/build-site.sh rewrites them by text.
-// This list and what the game loads must match: src/core/quality.ts, look-materials.js. The people come with src/people/early.js. A miss costs time, never the game.
+// This list and what the game loads must match: src/core/quality.ts, look-materials.ts. The people come with src/people/early.ts. A miss costs time, never the game.
 var early = {}, ask = (priority, list) => { for (const f of list) (early[f] = fetch(f, { priority }).then((r) => (r.ok ? f.endsWith('.bin') ? r.arrayBuffer() : r.blob() : Promise.reject(r.status)))).catch(() => {}); }; // src/core/files.ts takes them from here and asks again for what failed
 var askPicture = (href) => document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href, fetchPriority: 'high' }));
 ask('high', ['data/terrain.bin', 'data/landcover.png']); // small ones that are needed first; the page itself brings the menu and must not wait
@@ -32,7 +32,7 @@ let set = {}, view = {}; try { set = JSON.parse(localStorage.getItem('cq-setting
 const q = new URLSearchParams(location.search), season = q.get('season') ?? set.season ?? 'winter', shape = innerWidth > innerHeight ? 'wide' : 'tall', url = view.key === `${season} ${shape}` ? view.src : { winter: 'data/title_winter.avif', spring: 'data/title_spring.avif', summer: 'data/title_summer.avif', autumn: 'data/title_autumn.avif' }[season];
 if (url) document.getElementById('poster').append(Object.assign(new Image(), { alt: '', src: url, onerror() { this.remove(); } }));
 }</script>
-<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/main.ts"></script>
 <script>{
 // The parser comes here when the page with the game in it has arrived: now the whole line is free for the world.
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) ?? {}; } catch { return {}; } }, want = [new URLSearchParams(location.search).get('q'), read('cq-settings').quality].find((v) => ['low', 'medium', 'high'].includes(v));

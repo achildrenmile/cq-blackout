@@ -1,4 +1,4 @@
-// When to draw, and how fine. Pure numbers, no three.js, so test/pace.test.js can run it with a made-up clock.
+// When to draw, and how fine. Pure numbers, no three.js, so test/pace.test.ts can run it with a made-up clock.
 const STILL = 200; // ms between two pictures behind the pause menu and the map
 const DOWN = 0.85, MIN = 0.7;
 

@@ -1,4 +1,4 @@
-// What is to be heard between two ends of a band, and how a receiver is tuned. Pure: no DOM, no sound. The picture (src/ui/receiver.js) and the sound
+// What is to be heard between two ends of a band, and how a receiver is tuned. Pure: no DOM, no sound. The picture (src/ui/receiver.ts) and the sound
 // (src/audio/receiver.ts) both come from here, so the trace in the waterfall and the voice in the ear are always the same thing.
 //
 // 80 m follows the IARU Region 1 band plan (HF, November 2020): Morse below 3570 kHz, narrow data modes up to 3600, speech above, always lower sideband.

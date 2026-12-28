@@ -1,0 +1,111 @@
+import * as THREE from 'three';
+import type { Point } from '../core/events.ts';
+import { air } from '../core/weather.ts';
+import { climate } from '../core/climate.ts';
+import { createRng } from '../core/rng.ts';
+import { lookTexture } from './look-materials.ts';
+// Broadleaf trees, bark, the texture of all foliage, and the soft change between near and far versions.
+/** What is added to a shader before it is built. */
+export type Hook = (s: THREE.WebGLProgramParametersWithUniforms) => void;
+/** Metres from the player: fades in from a to b, fades out from c to d. */
+export type Band = [number, number, number, number];
+/** A tube along the path. */
+export type Limb = { path: THREE.Vector3[]; radii: number[]; sides: number; trunk?: boolean };
+/** A card with leaves at `at`: across x, along y, size s, normal n, light l. */
+export type Spray = { at: THREE.Vector3; x: THREE.Vector3; y: THREE.Vector3; s: number; n: THREE.Vector3; l: number };
+type Form = { H: number; base: number; R: number; m: number; peak: number; puff: number; rise: number; w: number; seed: number; pine?: boolean; droop?: number };
+export type TreePlan = { limbs: Limb[]; sprays: Spray[]; o: Form; bare: boolean };
+const FLAKE = 'fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))))';
+const shared = { tAt: { value: new THREE.Vector2(1e6, 0) }, tTime: { value: 0 }, tWind: { value: 0 } };
+export const treeUniforms = (t: number, p: Point) => { shared.tAt.value.set(p.x, p.z); shared.tTime.value = t; shared.tWind.value = air.wind; };
+/** Instances of this material appear between a and b metres from the player and vanish between c and d; two materials with the same band swap pixel by pixel. */
+export function banded<M extends THREE.Material>(m: M, [a, b, c, d]: Band, before?: Hook) {
+  const band = { value: new THREE.Vector4(a, b, c, d) };
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, shared, { tBand: band });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 tAt; uniform vec4 tBand; uniform float tTime, tWind; varying vec2 vBand;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      { vec4 at = instanceMatrix[3]; float d = distance(at.xz, tAt); vBand = vec2(tBand.y > 0.0 ? smoothstep(tBand.x, tBand.y, d) : 1.0, 1.0 - smoothstep(tBand.z, tBand.w, d)); if (vBand.x * vBand.y <= 0.0) transformed = vec3(0.0);
+        float h = transformed.y * 0.09, sway = h * h * (0.02 + 0.22 * tWind) * (sin(tTime * (0.8 + 0.7 * tWind) + at.x * 0.31 + at.z * 0.17) + 0.6 * tWind); transformed.xz += vec2(sway, sway * 0.4) + 0.012 * (0.3 + tWind) * sin(tTime * 2.3 + transformed.yx * 3.1) * min(1.0, length(transformed.xz)); }`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vBand;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n{ float q = ${FLAKE}; if (vBand.y < 1.0 && q >= vBand.y || vBand.x < 1.0 && q < 1.0 - vBand.x) discard; }`);
+    before?.(s);
+  };
+  return m;
+}
+/** Normals of leaves and needles are chosen by hand: no flip on back faces. Close to the eye they dissolve. */
+export const leafy = (s: THREE.WebGLProgramParametersWithUniforms) => { s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>', `#include <alphatest_fragment>\n{ float d = length(vViewPosition); if (d < 2.6 && ${FLAKE} > smoothstep(0.9, 2.6, d)) discard; }`).replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;').replace('#include <aomap_fragment>', 'reflectedLight.directSpecular *= 0.25; reflectedLight.indirectSpecular *= 0.3;'); };
+export const TWIGS = [[130, 362, 312, 356, 165, 350], [432, 412, 300, 354, 145, 350], [450, 34, 268, 308, 145, 302], [22, 40, 226, 250, 110, 244]]; // x, y, w, h in the picture, foot of the twig
+// Growth of the five forms, in metres: height, where the crown starts, radius, number of leaf masses, height of the widest part, how steeply the branches rise.
+// Garden trees carry the crown from about a quarter of their height, trees of the wood from about half; a Scots pine holds a few flat tiers high up.
+const FORMS: Form[] = [
+  { H: 10, base: 2.5, R: 3.4, m: 18, peak: .40, puff: .45, rise: .8, w: .17, seed: 7 }, // lime: egg
+  { H: 13, base: 6.0, R: 3.1, m: 15, peak: .48, puff: .47, rise: 1.1, w: .17, seed: 21 }, // beech, hornbeam and oak of the wood
+  { H: 9.6, base: 2.5, R: 3.6, m: 19, peak: .46, puff: .43, rise: .65, w: .19, seed: 40 }, // maple, fruit trees: round
+  { H: 13.6, base: 7.4, R: 2.7, m: 12, peak: .40, puff: .37, rise: .30, w: .17, seed: 12, pine: true }, // Scots pine
+  { H: 11.5, base: 3.4, R: 2.4, m: 17, peak: .38, puff: .46, rise: 1.5, w: .12, seed: 33, droop: 1 }, // birch: slender, twigs hang
+];
+export const PX = 480; // height of a whole tree in its picture of 512 pixels
+export const PINE = 3, tall = (form: number) => FORMS[form].H * 512 / PX;
+const grown = new Map<string, TreePlan>();
+/** The plan of a tree: { limbs: [{ path, radii, sides }], sprays: [{ at, x, y, s, n, l }] }. The model close by and the picture for the distance are both made from it. */
+function plan(form: number, low: boolean): TreePlan {
+  const key = form + (low ? 'l' : ''); if (grown.has(key)) return grown.get(key)!;
+  const o = FORMS[form], bare = climate.snow && !o.pine, r = createRng(o.seed), limbs: Limb[] = [], sprays: Spray[] = [], v3 = (x?: number, y?: number, z?: number) => new THREE.Vector3(x, y, z), top = o.H * (o.pine ? .93 : .86), a1 = r() * 6.283, bend = o.pine ? .22 : .16;
+  const stemAt = (y: number) => { const k = y / o.H; return v3(Math.cos(a1) * bend * Math.sin(k * 5) + Math.cos(a1 + 2) * k * k * .5, y, Math.sin(a1) * bend * Math.sin(k * 5) + Math.sin(a1 + 2) * k * k * .5); }, thick = (y: number) => o.w * (1 - .86 * (y / top) ** (o.pine ? 1.6 : 1.1));
+  const ys = [0, .16, .55, ...Array.from({ length: low ? 4 : 7 }, (_, i, n = low ? 4 : 7) => .55 + (top - .55) * (i + 1) / n)]; limbs.push({ path: ys.map(stemAt), radii: ys.map((y, i) => thick(y) * [1.75, 1.35, 1.1][i] || thick(y)), sides: low ? 6 : 8, trunk: true });
+  const wide = Math.log(.5) / Math.log(o.peak), prof = (t: number) => Math.sin(Math.PI * Math.min(.97, Math.max(.05, t)) ** wide) ** .6, pr = o.R * o.puff, flat = o.pine ? .46 : o.droop ? 1.25 : .92, y0 = o.base + pr * flat * .7, y1 = o.H - pr * flat * .9;
+  const bez = (a: THREE.Vector3Like, c: THREE.Vector3Like, b: THREE.Vector3Like, n: number) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return v3().addScaledVector(a, (1 - t) ** 2).addScaledVector(c, 2 * t * (1 - t)).addScaledVector(b, t * t); });
+  const per = (low ? 5 : o.pine ? 8 : bare ? 11 : climate.season === 'autumn' ? 9 : 11), mid = stemAt((o.base + o.H) / 2 - (o.H - o.base) * .1);
+  for (let i = 0; i < o.m; i++) { // one leaf mass and the branch that carries it
+    const t = (i + .5) / o.m, last = i === o.m - 1, a = i * 2.39996 + (r() - .5) * .7, y = y0 + (y1 - y0) * t, out = last ? .12 : o.R * prof(t) * (1 - o.puff) * (o.pine ? .35 + 1.0 * r() : .86 + .24 * r()), size = pr * (.82 + .36 * r()) * (last ? .85 : 1), S = stemAt(y), c = v3(S.x + Math.cos(a) * out, y + (r() - .5) * .4, S.z + Math.sin(a) * out);
+    const from = stemAt(Math.max(o.base * (o.pine ? .96 : .86) + t * .8, Math.min(top - .1, y - o.rise * out - .2))), ctl = v3(from.x + (c.x - from.x) * .62, from.y + (c.y - from.y) * (o.pine ? .75 : .38), from.z + (c.z - from.z) * .62), n = low ? 2 : 3, w = Math.max(.018, thick(from.y) * (o.pine ? .40 : .46)); limbs.push({ path: bez(from, ctl, c, n), radii: Array.from({ length: n + 1 }, (_, k) => w * (1 - .66 * k / n)), sides: low ? 3 : 5 });
+    const twigs = bare ? (low ? 4 : 6) : low ? 2 : 4, lift = (d: THREE.Vector3) => { d.y = d.y * flat; return d; };
+    for (let k = 0; k < twigs; k++) { const b = k * 2.4 + r() * 1.5, e = -.15 + r() * 1.1, d = lift(v3(Math.cos(b) * Math.cos(e), Math.sin(e), Math.sin(b) * Math.cos(e))), A = ctl.clone().lerp(c, .55 + .45 * r()), E = c.clone().addScaledVector(d, size * .85); limbs.push({ path: [A, E], radii: [w * .34, w * .12], sides: 3 }); if (bare && !low) { const M = A.clone().lerp(E, .45); limbs.push({ path: [M, M.clone().addScaledVector(d, size * .5).add(v3((r() - .5) * size, r() * size * .4, (r() - .5) * size))], radii: [w * .2, w * .08], sides: 3 }); } }
+    for (let k = 0; k < per; k++) { // sprays cover the mass, thickest outside and on top; some fill it, dark
+      const inner = !bare && k % 5 === 4, z = 1 - 2 * (k + .5) / per * (o.pine ? .75 : .94), b = k * 2.39996 + i * 1.7 + r() * .6, q = Math.sqrt(Math.max(0, 1 - z * z)), d = lift(v3(Math.cos(b) * q, z, Math.sin(b) * q)), at = c.clone().addScaledVector(d, size * (inner ? .25 : .62 + .2 * r()));
+      const whole = at.clone().sub(mid).divide(v3(o.R, (o.H - o.base) * .55, o.R)), far = Math.min(1, whole.length()); whole.normalize(); d.normalize();
+      const Y = d.clone().multiplyScalar(.9).addScaledVector(whole, .5).add(v3((r() - .5) * .9, (r() - .5) * .7 - (o.droop ? 1.5 : .12), (r() - .5) * .9)).normalize(), X = v3(r() - .5, r() - .5, r() - .5).cross(Y).normalize(), n2 = d.clone().multiplyScalar(.65).addScaledVector(whole, .8).add(v3(0, .28, 0)).normalize();
+      const l = bare ? .85 + .3 * r() : (inner ? .42 : 1) * (.38 + .62 * far) * (.66 + .36 * Math.max(-.6, d.y) + .16 * whole.y) * (.88 + .24 * r()); sprays.push({ at, x: X, y: Y, s: size * (low ? .86 : .62) * (.85 + .4 * r()) * (o.pine ? 1.12 : 1), n: n2, l: o.pine ? Math.min(1.5, Math.max(.45, l * 1.55)) : Math.min(1.05, Math.max(.16, l)) }); }
+  }
+  const res = { limbs, sprays, o, bare }; grown.set(key, res); return res;
+}
+/** Limbs and sprays of all five forms, for the pictures. */
+export const plans = (low: boolean) => FORMS.map((_, f) => plan(f, low));
+export const COLS = 6; // the picture of all foliage: a spray, then every form as a whole tree
+/** One form of tree close by: { wood, crown }. */
+export function broadleaf(form: number, low: boolean) {
+  const { limbs, sprays, o, bare } = plan(form, low), P: number[] = [], N: number[] = [], U: number[] = [], C: number[] = [], I: number[] = [], D = new THREE.Vector3(), T = new THREE.Vector3(), B = new THREE.Vector3(), K = new THREE.Vector3();
+  for (const { path, radii, sides, trunk } of limbs) { // a tube along the path
+    D.copy(path.at(-1)!).sub(path[0]).normalize(); T.set(D.y, -D.x, .01).normalize(); T.addScaledVector(D, -T.dot(D)).normalize(); B.crossVectors(D, T); const b = P.length / 3, around = Math.max(1, Math.round(2 * Math.PI * radii[0] / .35)) * .35; let along = path[0].y;
+    path.forEach((a, k) => { if (k) along += a.distanceTo(path[k - 1]); const red = o.pine ? Math.min(1, Math.max(0, (a.y - 4) / 3)) : 0, base = trunk ? [.075, .062, .050] : o.droop && radii[0] < .03 ? [.016, .012, .009] : [.062, .052, .043];
+      for (let i = 0; i <= sides; i++) { const t = i / sides * 6.2832, w = radii[k] * (trunk && k < 2 ? 1 + .2 * Math.sin(t * 3 + 1) : 1); K.copy(T).multiplyScalar(Math.cos(t)).addScaledVector(B, Math.sin(t)); P.push(a.x + K.x * w, a.y + K.y * w, a.z + K.z * w); N.push(K.x, K.y, K.z); U.push(i / sides * around, along); C.push(...(climate.snow && !trunk && radii[0] > .025 && K.y > .45 ? (o.droop ? [.07, .066, .062] : [.36, .39, .44]) : base.map((v, j) => v + ([.200, .098, .050][j] - v) * red))); } });
+    for (let k = 1; k < path.length; k++) for (let i = 0; i < sides; i++) { const p = b + (k - 1) * (sides + 1) + i, q = p + sides + 1; I.push(p, p + 1, q, p + 1, q + 1, q); } }
+  const wood = pack(P, N, U, C, I); for (const a of [P, N, U, C, I]) a.length = 0;
+  for (const { at: Q, x: X, y: Y, s, n, l } of sprays) { const b = P.length / 3, side = K.crossVectors(X, Y);
+    for (const [u, v] of [[-1, -.55], [1, -.55], [1, 1.25], [-1, 1.25]]) { const f = Math.abs(u) * .22 * s; P.push(Q.x + X.x * u * s + Y.x * v * s - side.x * f, Q.y + X.y * u * s + Y.y * v * s - side.y * f, Q.z + X.z * u * s + Y.z * v * s - side.z * f); N.push(n.x + X.x * u * .25, n.y + X.y * u * .25, n.z + X.z * u * .25); U.push((u * .5 + .5) * (o.pine ? .5 : 1 / COLS), 1 - (v + .55) / 1.8); C.push(l, l, l); } I.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+  return { wood, crown: pack(P, N, U, C, I), bare };
+}
+/** Picks the picture of a form for every instance of the far cards: attribute `pick`, 0 to 4. */
+export const picked = (s: THREE.WebGLProgramParametersWithUniforms) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float pick;').replace('#include <uv_vertex>', `#include <uv_vertex>\nvMapUv.x += pick / ${COLS.toFixed(1)};`); leafy(s); };
+export const FAR_UV: [number, number] = [1.13 / COLS, 1.87 / COLS]; // no form fills the sides of its picture: narrower cards cost less
+export const pack = (P: number[], N: number[], U: number[], C: number[], I: number[]) => { const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]] as [string, number[], number][]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); g.setIndex([...I]); return g; };
+/** Two or three crossed cards with the picture of a whole tree. Normals turn outwards, so one side catches the moon and the other stays dark. */
+export function cards(n: number, H: number, W: number, u0: number, u1: number, light: number, round = .85) {
+  const P: number[] = [], N: number[] = [], U: number[] = [], C: number[] = [], I: number[] = [];
+  for (let k = 0; k < n; k++) { const a = k * Math.PI / n + .3, c = Math.cos(a), s = Math.sin(a), b = P.length / 3; for (const y of [0, .5, 1]) for (const e of [-1, 0, 1]) { P.push(c * W * e, y * H, s * W * e); N.push(c * e * round - s * .25, .30 + .25 * y, s * e * round + c * .25); U.push(u0 + (u1 - u0) * (e * .5 + .5), .995 - y * .99); const l = light * (.5 + .5 * y) * (e ? 1 : .8); C.push(l, l, l); } for (const o of [0, 1, 3, 4]) I.push(b + o, b + o + 1, b + o + 4, b + o, b + o + 4, b + o + 3); }
+  return pack(P, N, U, C, I);
+}
+/** Bark: grain and furrows run along the trunk (u around, v up, in metres). */
+export function barkMaterial(): [THREE.MeshStandardMaterial, Hook] {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .96 });
+  return [m, (s: THREE.WebGLProgramParametersWithUniforms) => {
+    s.uniforms.barkMap = { value: lookTexture('planks') };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vBark;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvBark = uv;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec2 vBark; uniform sampler2D barkMap; float bh(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 9137.7); } float bn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(bh(i), bh(i + vec2(1, 0)), f.x), mix(bh(i + vec2(0, 1)), bh(i + vec2(1, 1)), f.x), f.y); } vec2 barkS = vec2(0.0);`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        { if (vColor.g > 0.30 && vColor.g < 0.499) { float m = bn(vec2(vBark.x * 7.0 + 2.0, vBark.y * 21.0)); diffuseColor.rgb = vColor.rgb * mix(1.0, 0.16, smoothstep(0.70, 0.80, m) * smoothstep(0.2, 0.5, bn(vBark * 2.3))) * (0.85 + 0.2 * bn(vBark * 30.0)); } else { // birch: white with dark dashes
+          vec3 t = texture2D(barkMap, vBark.yx * vec2(0.55, 0.35) + vec2(0.0, 0.02)).rgb; float far = smoothstep(4.0, 22.0, length(vViewPosition)), w = vBark.x * 40.0 + 3.5 * bn(vec2(vBark.x * 5.0, vBark.y * 2.6)), f = abs(fract(w * 0.5 + 0.5 * bn(vec2(floor(w * 0.5) * 7.0, vBark.y * 5.0))) - 0.5) * 2.0, ridge = mix(smoothstep(0.05, 0.6, f), 0.65, far);
+          diffuseColor.rgb *= (0.35 + 1.05 * ridge) * (0.65 + 0.9 * t.b) * mix(1.0, 1.25, bn(vBark * vec2(6.0, 1.3))); barkS = vec2((0.5 - f) * (1.0 - far) * 0.6, t.x - 0.5); } }`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(normal + vec3(barkS.x, barkS.y * 0.3, 0.0));');
+  }];
+}

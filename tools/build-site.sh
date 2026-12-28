@@ -15,7 +15,7 @@ js, css, pages = list(tmp.glob('*.js')), list(tmp.glob('*.css')), sorted(tmp.glo
 assert len(js) == len(pages) == 2 and len(css) == 1, f'expected a page and a script for each language and one style: {pages} {js} {css}'
 for f in sorted(p for p in tmp.rglob('*') if p.is_file() and p.parent != tmp):
     shutil.copy(f, out / '-'.join(f.relative_to(tmp).parts))
-for f in tmp.glob('speech-*'): # "Selbst sprechen", tools/speech.mjs; loaded only when it is turned on
+for f in tmp.glob('speech-*'): # "Selbst sprechen", tools/speech.ts; loaded only when it is turned on
     shutil.copy(f, out / f.name)
 flat = lambda text: re.sub(r'\bdata/(?=[\w$]+\.(?:bin|png|jpg|webp|avif|json))', 'data-', text).replace('models/people/', 'models-people-')
 for app in out.glob('data-app*.json'): # their paths count from their own place, which is now the top

@@ -5,8 +5,8 @@
 import * as THREE from 'three';
 import { pickQuality } from '../core/quality.ts';
 import { createRng } from '../core/rng.ts';
-import { createPeople } from './people.js';
-import { createVehicles } from './vehicles.js';
+import { createPeople } from './people.ts';
+import { createVehicles } from './vehicles.ts';
 const Q = new URLSearchParams(location.search); const quality = pickQuality(Q); if (Q.has('people')) quality.people = Number(Q.get('people')); const night = Q.get('light') !== 'day';
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = night ? 1.25 : 1; renderer.shadowMap.enabled = quality.shadows; document.body.append(renderer.domElement);

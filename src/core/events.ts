@@ -12,7 +12,7 @@ export type Stand = Point & { yaw?: number };
 type On = { on: boolean };
 /** Sent again from a save: the world shows it at once, without the scene. */
 type Restored = { restored?: boolean };
-type Choice = { id: string; label: string };
+export type Choice = { id: string; label: string };
 
 export type Season = 'winter' | 'spring' | 'summer' | 'autumn';
 export type WeatherId = 'clear' | 'cloudy' | 'wet' | 'storm' | 'heavy' | 'fog';
@@ -72,9 +72,9 @@ export type RadioState = {
 };
 
 export type RadioContact = {
-  time: string; place?: string; name: string; mode: ModeId;
+  time?: string; place?: string; name: string; mode: ModeId;
   /** id: the message, only for the dispatch centre. who: the dialog somebody spoke in. was: his name in the log so far. */
-  id?: string; relay?: boolean; who?: string; was?: string;
+  id?: string; relay?: boolean; who?: string | null; was?: string;
 };
 
 /** The bars while the player looks for a place or a voice. */
@@ -119,10 +119,10 @@ export type Events = {
   'input:release': void;
   'travel:skip': Nothing;
   'dialog:choice': { id: string };
-  'dialog:line': { text: string; next: string[]; silent: boolean; role?: string };
+  'dialog:line': { text: string; next?: string[]; silent?: boolean; role?: string };
   'form:submit': { requestId: string; values: FormValues };
   'radio:mode': { mode: ModeId };
-  'radio:send': { messageId: string | null };
+  'radio:send': { messageId?: string | null };
   'radio:call': Nothing;
   'radio:ptt': On;
   'radio:readback': { ok: boolean };

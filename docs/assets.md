@@ -30,20 +30,20 @@ The README asks researchers to cite: M. Gonzalez-Franco et al., "The Rocketbox l
 | `dispatcher` | Female_Adult_09 | neckline closed, socks |
 | `firefighter` | Fire_Male_01 | badges and name removed, "FEUERWEHR" |
 | `police` | Security_Female_01 | English text and pistol removed, dark blue, "POLIZEI", gloves |
-| `man1` to `man4` | Male_Adult_03, Male_Adult_04, Delivery_Male_01, Male_Adult_02 | winter clothing, recoloured; changed for the other seasons in `src/people/wardrobe.js` |
+| `man1` to `man4` | Male_Adult_03, Male_Adult_04, Delivery_Male_01, Male_Adult_02 | winter clothing, recoloured; changed for the other seasons in `src/people/wardrobe.ts` |
 | `woman1`, `woman2` | Female_Adult_07, Female_Adult_14 | winter clothing |
 
 Animations (`anims.bin`), each as `m_` and `f_`: `walk_neutral`, `idle_neutral_01`, `idle_look_around_01`, `gestic_talk_neutral_01`. The carry pose is our own (inverse kinematics), as are beanies, scarves, box and all lettering.
 
 ### Rebuilding
 
-`node src/people/tools/build-models.mjs <download dir> public/models/people` converts the original FBX and TGA files (`<download dir>/src`, `<download dir>/anim`). It needs ImageMagick. The original files are not in this repository. `src/people/tools/models.mjs` lists the avatars and their changes.
+`node src/people/tools/build-models.ts <download dir> public/models/people` converts the original FBX and TGA files (`<download dir>/src`, `<download dir>/anim`). It needs ImageMagick. The original files are not in this repository. `src/people/tools/models.ts` lists the avatars and their changes.
 
 Per model: one mesh with three levels of detail (about 4200 to 5000, 1400 and 600 to 850 triangles), 23 bones, one 1024 px atlas. All people files together: 2.0 MB.
 
 ## Vehicles
 
-Ambulance, fire engine and passenger car are built in code (`src/people/vehicle-models.js`), MIT like the rest of the code. Markings and lettering are invented; no real organisation, manufacturer logo or protected emblem is shown. Mirrored "RETTUNG" and "FEUERWEHR" on the front are meant to be read in a mirror.
+Ambulance, fire engine and passenger car are built in code (`src/people/vehicle-models.ts`), MIT like the rest of the code. Markings and lettering are invented; no real organisation, manufacturer logo or protected emblem is shown. Mirrored "RETTUNG" and "FEUERWEHR" on the front are meant to be read in a mirror.
 
 - Plates follow the Austrian layout: white, red lines at the top and bottom, blue strip with "A"; all vehicles carry "AB" for the invented town Auenbruck. No coat of arms. The letter Q is never issued, so `AB 144 CQ`, `AB 122 CQ` and `AB 410 CQ` cannot belong to anybody. Sources: https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Austria, https://autorevue.at/ratgeber/kennzeichen-tafeln-oesterreich, https://www.oesterreich.gv.at/themen/mobilitaet/kfz/5/1/Seite.061403.html
 - Fire engine: RAL 3000 and red and yellow stripes at 45 degrees on the rear, https://www.ooelfv.at/downloadcenter/01_Technik_und_Ausruestung/1.1_Fahrzeug_und_Geraete/Baurichtlinien/1.1.022_BRL_KDOF.pdf
@@ -51,7 +51,7 @@ Ambulance, fire engine and passenger car are built in code (`src/people/vehicle-
 
 ## Clothing, helpers and yard
 
-All built in code: vests, caps, glasses, beards and winter jackets (`src/people/looks.js`), rounds (`src/people/patrol.js`), tent, benches, leads and signs (`src/world/site.js`, `src/world/gensets.js`), the radio in the hand (`src/world/hand.js`). "HELFER", "FUNK" and "ERSTE HILFE" name no organisation, and nobody wears an emblem. The farm, its tractor and the painted cows (`src/world/farm.js`) are built in code too. The beard texture is derived at run time from the `man3` avatar.
+All built in code: vests, caps, glasses, beards and winter jackets (`src/people/looks.ts`), rounds (`src/people/patrol.ts`), tent, benches, leads and signs (`src/world/site.ts`, `src/world/gensets.ts`), the radio in the hand (`src/world/hand.ts`). "HELFER", "FUNK" and "ERSTE HILFE" name no organisation, and nobody wears an emblem. The farm, its tractor and the painted cows (`src/world/farm.ts`) are built in code too. The beard texture is derived at run time from the `man3` avatar.
 
 - Klagenfurt has "Leuchttürme" at fire stations for emergency calls in a blackout: https://www.klagenfurt.at/fileadmin/user_upload/Stadt_Klagenfurt/01-StadtSERVICE/Sicherheit/Zivil-___Katastrophenschutz/2026-Infoblatt_Blackout_Barrierefrei.pdf. "Leuchtturm Mitte" and its building are invented.
 - Callsigns: the digit after OE stands for the state, 1 to 9 (Amateurfunkverordnung, https://gesetzefinden.at/bundesrecht/verordnungen/afv); OE0 has only been used for special events (https://www.qsl.net/oe4whg). The X after the digit for relays, beacons and club stations: BGBl. II 390/2008, https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2008_II_390/BGBLA_2008_II_390.pdf. None of the callsigns in the game was found in a web search on 2026-12-25.
@@ -66,7 +66,7 @@ Only for "Selbst sprechen", loaded when the player turns it on. Models `vosk-mod
 
 ## Voices: Kyutai Pocket TTS and Qwen3-TTS
 
-All voices are AI-generated. How this is labelled (EU AI Act, Article 50): one line on the title screen, a section in the credits, and an ID3 tag in every file (`tools/voice/mark.mjs`, run it after making new recordings; `test/voice.test.js` checks it). Generated offline since 2026-12-24 with `tools/voice/generate.py`; the game ships only the finished audio files `public/voice/*.mp3`, no model.
+All voices are AI-generated. How this is labelled (EU AI Act, Article 50): one line on the title screen, a section in the credits, and an ID3 tag in every file (`tools/voice/mark.ts`, run it after making new recordings; `test/voice.test.ts` checks it). Generated offline since 2026-12-24 with `tools/voice/generate.py`; the game ships only the finished audio files `public/voice/*.mp3`, no model.
 
 | | |
 |---|---|
@@ -138,7 +138,7 @@ Barlow Condensed 600 and 700 by Jeremy Tribby, latin subset, SIL Open Font Licen
 
 ## What grows and parks in the game: sources
 
-Only facts were taken from these pages, no pictures and no files. Checked on 2026-12-25. Trees, grass, leaves and parked cars are built in code (`src/world/trees.js`, `grass.js`, `cars.js`), MIT like the rest.
+Only facts were taken from these pages, no pictures and no files. Checked on 2026-12-25. Trees, grass, leaves and parked cars are built in code (`src/world/trees.ts`, `grass.ts`, `cars.ts`), MIT like the rest.
 
 | Subject | What the source says | Source |
 |---|---|---|
@@ -157,9 +157,9 @@ The game calls the town Auenbruck, the hill Föhrenkogel, and has invented stree
 
 No file was taken over and no photograph copied. The buildings are generated in code; the sources below gave positions, sizes and looks. Read on 2026-12-25.
 
-**OpenStreetMap** (© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright, through the Overpass API): footprints and roads as before, plus corners and house numbers (the street names are invented) in `src/world/street-names.js`, and the places of the landmarks: St. Egid (way 43473643, tower part way 914158116), cathedral (way 30266001), Landhaus (way 43596350), church on the Kreuzbergl (way 320598062), Lindwurm fountain (node 5911751906).
+**OpenStreetMap** (© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright, through the Overpass API): footprints and roads as before, plus corners and house numbers (the street names are invented) in `src/world/street-names.ts`, and the places of the landmarks: St. Egid (way 43473643, tower part way 914158116), cathedral (way 30266001), Landhaus (way 43596350), church on the Kreuzbergl (way 320598062), Lindwurm fountain (node 5911751906).
 
-| Landmark (`src/world/landmarks.js`) | Height in the game | Where the height comes from |
+| Landmark (`src/world/landmarks.ts`) | Height in the game | Where the height comes from |
 |---|---|---|
 | St. Egid, tower | 91.7 m | kaernten.at, "Stadtpfarrturm Klagenfurt": 91.7 m; OSM: 92 m |
 | Cathedral, tower | 69.2 m | de.wikipedia.org/wiki/Klagenfurter_Dom: "almost 70 m" |
@@ -169,11 +169,11 @@ No file was taken over and no photograph copied. The buildings are generated in 
 
 Looks (only looked at, on Wikimedia Commons): categories "Stadthauptpfarrkirche hl. Egid, Klagenfurt", "Klagenfurt Cathedral", "Landhaus Klagenfurt"; files "Klagenfurt Landhaus Grundriss.png" (place of the two towers), "Kreuzberglkirche, Klagenfurt 1.jpg", "Klagenfurt - Lindwurm-2.jpg", and photographs of Alter Platz and of street signs in Klagenfurt (dark blue enamel, white letters, white line). Also de.wikipedia.org/wiki/Landhaus_Klagenfurt and /Kreuzberglkirche.
 
-House types (`src/world/stock.js`) are a rule, not a survey: footprint, height and distance to Neuer Platz decide between old town front, plain block and villa. The colour of a single house is not the real one, except for the landmarks. The Leuchtturm is invented and carries no number.
+House types (`src/world/stock.ts`) are a rule, not a survey: footprint, height and distance to Neuer Platz decide between old town front, plain block and villa. The colour of a single house is not the real one, except for the landmarks. The Leuchtturm is invented and carries no number.
 
 ## Radio devices
 
-Built in code (`src/world/devices.js`, `src/world/hand-mesh.js`, props in `src/world/interior-geo.js` and `src/people/people.js`). They are no copies of a product and carry no names or logos. Only sizes and the usual layout come from real devices; no picture or model was taken over.
+Built in code (`src/world/devices.ts`, `src/world/hand-mesh.ts`, props in `src/world/interior-geo.ts` and `src/people/people.ts`). They are no copies of a product and carry no names or logos. Only sizes and the usual layout come from real devices; no picture or model was taken over.
 
 | Device | Size in the game (mm) | Orientation for the size |
 |---|---|---|

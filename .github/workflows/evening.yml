@@ -45,8 +45,8 @@ jobs:
           DAY: ${{ inputs.day }}
           TURN: ${{ matrix.turn }}
         run: |
-          if [ -n "$PULL" ]; then node tools/evening.mjs site "--pull=$PULL"
-          else node tools/evening.mjs site "--day=${DAY:-$(date -u +%F)}" "--turn=$TURN"; fi
+          if [ -n "$PULL" ]; then node tools/evening.ts site "--pull=$PULL"
+          else node tools/evening.ts site "--day=${DAY:-$(date -u +%F)}" "--turn=$TURN"; fi
       - name: Keep pictures, log and state of an evening that failed
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

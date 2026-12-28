@@ -1,5 +1,5 @@
 // The big files of the recogniser: loaded in parts, each one checked, and kept until Vosk has unpacked them. What is there already is not loaded again, so a broken connection goes on where it stopped.
-/** A file as tools/speech.mjs lists it. */
+/** A file as tools/speech.ts lists it. */
 export type SpeechFile = { name: string; bytes: number; sha256: string };
 /** The unpacked model: of which parts, and the address it had. */
 type Note = { id: string; url: string };

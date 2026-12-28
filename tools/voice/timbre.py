@@ -123,7 +123,7 @@ def facts(e, voice):
     s = like(e, voice); return {'woman': round(woman(e), 2), **({} if s is None else {'same': round(s, 2)})}
 
 def main():
-    lines = {l['id']: l for l in json.loads(subprocess.run(['node', str(HERE / 'lines.mjs')], capture_output=True, text=True, check=True).stdout)}
+    lines = {l['id']: l for l in json.loads(subprocess.run(['node', str(HERE / 'lines.ts')], capture_output=True, text=True, check=True).stdout)}
     path = HERE / 'manifest.json'; m = json.loads(path.read_text()); ids = [k for k in m if k in lines and (OUT / f'{k}.mp3').exists()]; args = [a for a in sys.argv[1:] if not a.startswith('-')]
     G = {l['voice']: 'f' if l['range'][0] > 165 else 'm' for l in lines.values()}; voices = sorted({m[k]['voice'] for k in ids}, key=lambda v: (G[v], v)); of = lambda v: [k for k in ids if m[k]['voice'] == v]
     with ThreadPoolExecutor(2) as pool: E = {k: embed(x) for k, x in zip(ids, pool.map(lambda k: radio(load(OUT / f'{k}.mp3')), ids))}

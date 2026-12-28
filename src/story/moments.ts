@@ -1,6 +1,6 @@
 // What happens on the way up the Föhrenkogel: small meetings, a different choice in every game. They never stop the player, and nobody needs them.
 // A game has Gerti's radio check (weak between the houses, clear on the hill), two meetings in the streets and one in the wood right before the top.
-import type { AsideLine, Point, Stand, StoryState } from '../core/events.ts';
+import type { AsideLine, Point, StoryState } from '../core/events.ts';
 import type { Asides } from './asides.ts';
 /** ask: an offer to act; without an answer the moment ends there. voice, radio: for the recording. */
 type Line = AsideLine & { ask?: string; radio?: boolean };
@@ -10,6 +10,8 @@ type View = { pos: Point; height: number; gone: number; signal: number; sees?: (
 type Moment = { steps: Step[] } & ({ at: 'street' | 'wood'; near: number; when?: undefined } | { at?: undefined; near?: undefined; when: (w: View & { meeting: boolean }) => boolean });
 /** The meetings of one evening. home: the one that waits on the way back. */
 export type Plan = { street: string[]; wood: string; home: string };
+/** Where one takes place. yaw: where people look; away: where they leave to; from: out of the wood; cat, flee: where the animals sit and run. */
+export type Meeting = Point & { yaw: number; away?: Point; from?: Point; cat?: Point; flee?: Point };
 const G = 'Gerti, über Funk', DU = 'Du';
 const say = (speaker: string, text: string, voice: string, more?: Partial<Line>): Step => ({ say: { speaker, text, voice, ...more } }), tell = (text: string): Step => ({ say: { text, quiet: true } }), wait = (s: number): Step => ({ wait: s }), act = (name: string): Step => ({ act: name });
 /** Morse as the torch gives it: 1 light, 0 dark, one dit each. */
@@ -52,11 +54,11 @@ export function choose(random: () => number, last?: Plan | null): Plan {
  * asides: see asides.ts; remember(plan): called when a plan is made, last(): the plan of the game before
  */
 export function createMoments({ world, spots, stage, asides, random = Math.random, last = () => null, remember = () => {} }: {
-  world(): View; spots: { street: Point[]; home: Point; wood: Stand | null }; asides: Pick<Asides, 'add' | 'clear' | 'busy'>; random?: () => number; last?(): Plan | null | undefined; remember?(plan: Plan): void;
-  stage: { show(id: string, spot: Point): void; hide(id: string): void; act(id: string, name: string): void; at(id: string): Point | null };
+  world(): View; spots: { street: Meeting[]; home: Meeting; wood: Meeting | null }; asides: Pick<Asides, 'add' | 'clear' | 'busy'>; random?: () => number; last?(): Plan | null | undefined; remember?(plan: Plan): void;
+  stage: { show(id: string, spot: Meeting): void; hide(id: string): void; act(id: string, name: string): void; at(id: string): Point | null };
 }) {
   let plan: Plan | null = null, done = new Set<string>(), shown = new Set<string>(), now: string | null = null, step = 0, clock = 0, offer: string | null = null, answered = false, signed = false, rest = 0, quiet = -1, soon = false;
-  const spotOf = (id: string): Point => (plan!.wood === id ? spots.wood! : plan!.home === id ? spots.home : spots.street[plan!.street.indexOf(id)]), ids = () => ['weak', ...plan!.street, plan!.wood, 'clear'], far = (w: View, p: Point) => Math.hypot(w.pos.x - p.x, w.pos.z - p.z);
+  const spotOf = (id: string): Meeting => (plan!.wood === id ? spots.wood! : plan!.home === id ? spots.home : spots.street[plan!.street.indexOf(id)]), ids = () => ['weak', ...plan!.street, plan!.wood, 'clear'], far = (w: View, p: Point) => Math.hypot(w.pos.x - p.x, w.pos.z - p.z);
   function finish() { if (now) done.add(now); now = null; offer = null; rest = 2.5; }
   function advance() { step++; clock = 0; offer = null; answered = false; quiet = -1; if (step >= MOMENTS[now!].steps.length) finish(); else enter(); }
   function enter() {
@@ -109,7 +111,7 @@ export function createMoments({ world, spots, stage, asides, random = Math.rando
  * field: the guide to the hill (src/core/guide.ts); room(x, z): metres to the next tree, 0 in a house.
  */
 export function woodSpot(field: { before(p: Point, left: number): Point | null }, pos: Point, room: (x: number, z: number) => number) {
-  let best: Stand & { from: Point; cat: Point; flee: Point } | null = null, most = -1;
+  let best: Meeting | null = null, most = -1;
   for (const left of [58, 52, 46]) {
     const p = field.before(pos, left), q = field.before(pos, left - 9); if (!p || !q) continue; const l = Math.hypot(q.x - p.x, q.z - p.z); if (l < 3) continue; const dx = (q.x - p.x) / l, dz = (q.z - p.z) / l;
     for (const side of [1, -1]) for (const o of [4.5, 6]) { // to: metres along the way and to the side

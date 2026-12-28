@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import hear
 
-lines = json.loads(subprocess.run(['node', str(Path(__file__).parent / 'lines.mjs')], capture_output=True, text=True, check=True).stdout)
+lines = json.loads(subprocess.run(['node', str(Path(__file__).parent / 'lines.ts')], capture_output=True, text=True, check=True).stdout)
 total = defaultdict(lambda: [0, 0])
 files = {l['id']: f for l in lines if (f := next((p for e in ('mp3', 'wav') if (p := Path(sys.argv[1]) / f"{l['id']}.{e}").exists()), None))}
 heards = dict(zip(files, hear.hear_all([str(f) for f in files.values()])))

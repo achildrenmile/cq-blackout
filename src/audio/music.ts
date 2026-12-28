@@ -7,7 +7,7 @@ export type Music = ReturnType<typeof createMusic>;
 const LOOP: Record<Loop, [number, number]> = { dark: [0.5, 64.5], hope: [0.5, 38.9] }; // the files carry half a second of themselves on both ends
 const SCORE: Record<StoryState, [Loop, number]> = { intro: ['dark', 0.30], request: ['dark', 0.26], compose: ['dark', 0.22], send1: ['dark', 0.30], advice: ['dark', 0.30], climb: ['dark', 0.46], place: ['dark', 0.40], return: ['hope', 0.26], send2: ['hope', 0.22], dispatch: ['dark', 0.24], arrival: ['hope', 0.32], done: ['hope', 0.55] };
 
-export function createMusic(bus: Bus, audio: Pick<Sound, 'play'>, { load = fetchPiece }: { load?: (name: string) => Promise<ArrayBuffer | null> } = {}) {
+export function createMusic(bus: Pick<Bus, 'on'>, audio: Pick<Sound, 'play'>, { load = fetchPiece }: { load?: (name: string) => Promise<ArrayBuffer | null> } = {}) {
   const files = new Map<string, Promise<ArrayBuffer | null>>();
   let on = true, now: Loop | null = null, playing: Promise<Piece | null> | null = null, turn = 0, siren = 50, loud = 0;
   const file = (n: string) => { if (!files.has(n)) files.set(n, load(n).catch(() => null).then((b) => { if (!b) files.delete(n); return b; })); return files.get(n)!; };

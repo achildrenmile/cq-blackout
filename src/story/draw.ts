@@ -13,7 +13,7 @@ export const SLOTS: Slot[] = ['person', 'text', 'call'];
 /** All cases that can come in a slot in this season. */
 export const pool = (slot: Slot, season: Season) => Object.keys(REQUESTS).filter((id) => REQUESTS[id].arrives.how === slot && (REQUESTS[id].seasons?.includes(season) ?? true));
 /** The numbers of the versions of a case: 0 as written, then VARIANTS. */
-export const versions = (id: string, season: Season) => [0, ...(VARIANTS[id] ?? []).flatMap((v, i) => (v.except?.includes(season) ? [] : [i + 1]))];
+export const versions = (id: string, season?: Season) => [0, ...(VARIANTS[id] ?? []).flatMap((v, i) => (v.except?.includes(season!) ? [] : [i + 1]))];
 
 /**
  * first: nobody has finished a game on this device, then it is the evening that teaches best. seen: ids of cases already played; last: the draw before.
