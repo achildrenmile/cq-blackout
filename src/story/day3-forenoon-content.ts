@@ -81,24 +81,24 @@ export const TEXTS: Record<string, { text: string; speaker?: string; mesh?: true
   ladle: { text: 'Frau Kofler erklärt es ihm über Funk: Arm hoch, alle warten. Toni übt mit dem Schöpflöffel.' },
 };
 /** The note. fixed and last stand on it for everybody; two of the others go into the announcement. */
-export const NOTE = { head: 'Rückseite vom Zettel, ihre Schrift', fixed: 'Herd aus, und alles weg, was draufsteht.', last: 'Und danach eins nach dem anderen. BITTE.' };
+export const NOTE = { head: 'Frau Stromberger, hinten auf Tonis Zettel', fixed: 'Herd aus, und alles weg, was draufsteht.', last: 'Und danach eins nach dem anderen. BITTE.' };
 export const SENTENCES: Record<'heat' | 'lamp' | 'lift' | 'water', BySeason<string>> = {
-  heat: { winter: 'Heizstrahler und Boiler aus.', summer: 'Klimagerät und Boiler aus.' },
+  heat: { winter: 'Heizstrahler und Boiler aus.', summer: 'Klimageräte und Boiler aus.' },
   lamp: { winter: 'Eine Lampe einschalten, dann merkt ihr, wann er da ist.', summer: 'Eine Lampe einschalten, dann merkt ihr, wann er da ist.' },
   lift: { winter: 'Nicht mit dem Lift fahren.', summer: 'Nicht mit dem Lift fahren.' },
   water: { winter: 'Das erste Wasser rinnen lassen, bis es klar ist.', summer: 'Das erste Wasser rinnen lassen, bis es klar ist.' },
 };
-export const CHOOSE = { first: 'Such zwei Sätze aus', second: 'Einer noch', enough: 'Das reicht. Drei Sätze.' };
+export const CHOOSE = { first: '„Herd aus“ ist fix. Such noch zwei Sätze aus', second: 'Einer noch', enough: 'Das reicht. Drei Sätze.' };
 /** What goes out: the sentences between begin and cloth, so that "er" is the power, whichever two were chosen. */
 export const CALL = { begin: '„An alle von Funkbrücke 7. Bevor der Strom kommt:', cloth: 'Und wer bereit ist, hängt ein weißes Tuch ins Fenster.“' };
 
-const TONI = 'Toni', KOFLER = 'Frau Kofler, auf Sie hören die Leute.', PETEK_AIR = 'Herr Petek, über Funk', STROM_AIR = 'Frau Stromberger, über Funk', STROM = 'Frau Stromberger', ASK_AGAIN = '„Passt schon“, was heißt das?', LINDEN = 'Verstanden. Lindenviertel, bitte kommen.', PLAN = 'Gibt es denn einen Plan?', HELPS = 'helper';
+const TONI = 'Toni', KOFLER = 'Frau Kofler, auf Sie hören die Leute.', PETEK_AIR = 'Herr Petek, über Funk', STROM_AIR = 'Frau Stromberger, über Funk', STROM = 'Frau Stromberger', TO_GIRL = 'Frau Stromberger, zu dem Mädchen', ASK_AGAIN = '„Passt schon“, was heißt das?', LINDEN = 'Verstanden. Lindenviertel, bitte kommen.', PLAN = 'Gibt es denn einen Plan?', HELPS = 'helper';
 /** lines: names of SAY, or a text that is only read. note, chosen: put together in day3-forenoon.ts. */
 export const DIALOGS = {
-  talk: { speaker: 'Im Hof reden sie', role: 'notice', lines: ['„Das Umspannwerk ist explodiert.“ „Das kommt nie wieder.“ So reden sie im Hof.', '„Und acht ist es auch schon vorbei.“'], choices: [{ id: 'ok', label: 'Hat das jemand selber gesehen?', do: 'seen' }] },
+  talk: { speaker: 'Stimmen von draußen', role: 'notice', lines: ['„Das Umspannwerk ist explodiert.“ „Das kommt nie wieder.“ So reden sie im Hof.', '„Und acht ist es auch schon vorbei.“'], choices: [{ id: 'ok', label: 'Hat das jemand selber gesehen?', do: 'seen' }] },
   lift: { speaker: PETEK_AIR, role: 'radio-call', lines: ['Ein Lift ist ein Kasten aus Blech. Zum Glück ist die Tür einen Spalt offen geblieben.', 'd3m-lift-0', 'd3a-lift-1'], choices: [{ id: 'ok', label: 'An die Leitstelle: Zwei Personen im Lift, Sonnwendhof, Stiege 2. Wohlauf.', do: 'liftSent' }] },
-  mine: { speaker: STROM, role: HELPS, lines: ['d3m-why-0', 'd3m-strom-3'], choices: [{ id: 'ok', label: PLAN, do: 'plan' }] },
-  minePlug: { speaker: STROM, role: HELPS, lines: ['d3m-why-0', 'd3m-strom-3', 'Du hast noch immer den Stecker in der Hand. „Genau das“, sagt sie, „nur hunderttausendmal.“'], choices: [{ id: 'ok', label: PLAN, do: 'plan' }] },
+  mine: { speaker: TO_GIRL, role: HELPS, lines: ['d3m-why-0', 'd3m-strom-3'], choices: [{ id: 'ok', label: PLAN, do: 'plan' }] },
+  minePlug: { speaker: TO_GIRL, role: HELPS, lines: ['d3m-why-0', 'd3m-strom-3', 'Du hast noch immer den Stecker in der Hand. „Genau das“, sagt sie, „nur hunderttausendmal.“'], choices: [{ id: 'ok', label: PLAN, do: 'plan' }] },
   when: { speaker: STROM, role: HELPS, lines: ['d3m-why-2', 'd3m-why-3'], choices: [{ id: 'ok', label: 'Dann nimm das da. Es ist unser letztes Funkgerät.', do: 'lent' }] },
   choose: { speaker: 'Drei Sätze', role: 'notice', lines: ['how'], pick: true },
   enough: { speaker: 'Drei Sätze', role: 'notice', lines: ['chosen'], pick: true },
@@ -108,14 +108,15 @@ export const DIALOGS = {
   west: { speaker: 'Frau Kofler, über Funk', role: 'radio-call', lines: ['d3m-kofler-0'], choices: [{ id: 'ok', label: LINDEN, do: 'westDone' }] },
   westPoor: { speaker: 'Frau Kofler, über Funk', role: 'radio-call', lines: ['d3m-kofler-poor'], choices: [{ id: 'ok', label: LINDEN, do: 'westDone' }] },
   early: { speaker: STROM_AIR, role: 'radio-call', lines: ['d3m-early-0'], choices: [{ id: 'ok', label: 'Spitalviertel ist bereit. Sonnwendviertel ist bereit.', do: 'reported' }] },
+  /** The west has answered as well, see west and westPoor. */ earlyWest: { speaker: STROM_AIR, role: 'radio-call', lines: ['d3m-early-0'], choices: [{ id: 'ok', label: 'Spitalviertel, Sonnwendviertel und Weststadt sind bereit.', do: 'reported' }] },
   linden: { speaker: STROM_AIR, role: 'radio-call', lines: ['„Und das Lindenviertel?“'], choices: [{ id: 'honest', label: 'Lindenviertel: keine Antwort.', do: 'honest' }, { id: 'guess', label: 'Lindenviertel: wird schon passen.', do: 'guess' }] },
   who: { speaker: 'Lindenviertel', role: 'notice', lines: ['Jemand muss hin und es an den Türen sagen. Funkgeräte sind keine mehr da. Wer geht, nimmt das eigene mit.'], choices: [{ id: 'toni', label: 'Toni, geh du. Mit dem ganzen Zettel.', do: 'toni' }, { id: 'kofler', label: KOFLER, do: 'kofler' }] },
   along: { speaker: 'Jakob', role: HELPS, lines: ['d3m-jakob-1'], choices: [{ id: 'ok', label: 'Ins Lindenviertel', do: 'along' }] },
   sauna: { speaker: 'Nachbar im Lindenviertel', role: 'resident', lines: ['d3m-door-0'], choices: [{ id: 'all', label: 'Alle haben nur eine Kleinigkeit eingeschaltet.', do: 'sauna' }, { id: 'small', label: 'Ihre Nachbarn haben auch nur was Kleines eingeschaltet.', do: 'sauna' }] },
 } satisfies Record<string, Talk<ForenoonAction3>>;
 export const GOALS: Record<ForenoonState, string> = {
-  'forenoon-low': 'Bleib bei den Leuten in der Halle', 'forenoon-why': 'Hör zu, wer da kommt', 'forenoon-note': 'Such am Funktisch zwei Sätze aus', 'forenoon-tell': 'Nimm PMR und sag es allen', 'forenoon-cooker': 'Hilf Mitzi beim Herd', 'forenoon-call': 'Hör zu, welches Viertel bereit ist', 'forenoon-again': 'Ruf das Lindenviertel noch einmal', 'forenoon-early': 'Sag ihr, wer bereit ist',
-  'forenoon-light': 'Bleib am Funk', 'forenoon-send': 'Red mit Jakob', 'forenoon-way': 'Geh ins Lindenviertel', 'forenoon-door': 'Klopf an die Tür', 'forenoon-back': 'Geh zurück zum Leuchtturm', 'forenoon-cloths': 'Schau über die Dächer',
+  'forenoon-low': 'Bleib bei den Leuten in der Halle', 'forenoon-why': 'Schau, wer da kommt', 'forenoon-note': 'Such am Funktisch zwei Sätze aus', 'forenoon-tell': 'Nimm PMR und sag es allen', 'forenoon-cooker': 'Hilf Mitzi beim Herd', 'forenoon-call': 'Hör zu, welches Viertel bereit ist', 'forenoon-again': 'Ruf das Lindenviertel noch einmal', 'forenoon-early': 'Sag Frau Stromberger, wer bereit ist',
+  'forenoon-light': 'Bleib am Funk', 'forenoon-send': 'Entscheide, wer ins Lindenviertel geht', 'forenoon-way': 'Geh ins Lindenviertel', 'forenoon-door': 'Klopf an die Tür', 'forenoon-back': 'Geh zurück zum Leuchtturm', 'forenoon-cloths': 'Schau über die Dächer',
 };
 /** name: on the pin. go: the goal while somebody waits there. */
 export const PLACES = {
@@ -125,9 +126,9 @@ export const PLACES = {
 /** Too far away for PMR: nobody calls the player there. */
 export const WEAK = 'Hier hörst du am PMR nur Rauschen. Geh näher zum Leuchtturm';
 /** The talk key is the next step: what the panel says, and what the player says. The announcement itself is put together from the sentences. */
-export const KEYS = { tell: 'Halt die Sprechtaste und sag die drei Sätze.', wrong: 'Die Leute hören auf PMR.', again: 'Ruf noch einmal, auf PMR.', linden: '„Lindenviertel von Funkbrücke 7, kommen.“' };
+export const KEYS = { tell: 'Halt die Sprechtaste und sag die drei Sätze.', wrong: 'Nimm PMR, dort hören die Leute mit.', again: 'Ruf noch einmal, auf PMR.', linden: '„Lindenviertel von Funkbrücke 7, kommen.“' };
 export const WORK = { bowl: 'Schüssel wegnehmen', knob: 'Herd abdrehen', knock: 'Klopfen' };
 /** On a black picture, when the place changes or somebody comes who would be seen. */
 export const CUTS = { there: 'Im Lindenviertel', opens: 'Die Tür geht auf', back: 'Zurück beim Leuchtturm', soon: 'Kurz darauf' };
 /** Vera's plan with the five fields. */
-export const PLAN5 = { title: 'Veras Plan', names: { spital: 'Spitalviertel', linden: 'Lindenviertel', sonnwend: 'Sonnwendviertel', west: 'Weststadt', mitte: 'Mitte' }, says: { open: 'noch offen', ready: 'bereit', fine: '„passt schon“', notYet: 'noch nicht bereit', silent: 'keine Antwort', power: 'hat Strom', cloths: 'weiße Tücher', last: 'kommt zuletzt' } };
+export const PLAN5 = { title: 'Veras Plan', names: { spital: 'Spitalviertel', linden: 'Lindenviertel', sonnwend: 'Sonnwendviertel', west: 'Weststadt', mitte: 'Mitte' }, says: { open: 'noch offen', ready: 'bereit', fine: '„passt schon“', notYet: 'noch nicht bereit', silent: 'keine Antwort', power: 'hat Strom', cloths: 'weiße Tücher', last: 'am Generator' } };

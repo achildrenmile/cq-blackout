@@ -106,7 +106,7 @@ function story(kit: Kit<'dawn', DawnState, DawnAction3, DawnSpot, Dlg, Own>, api
       'dawn-light': () => ({ text: GOALS['dawn-light'] }), 'dawn-plugs': () => ({ text: GOALS['dawn-plugs'] }), 'dawn-dark': () => ({ text: GOALS['dawn-dark'] }),
     },
     key() {
-      const { state, own, mode } = kit.s; if (state === 'dawn-learn') return own.practise ? { hint: HINT.learn, says: SAYS.learn } : null; if (state === 'dawn-ask') return { hint: HINT.ask, says: mode === 'mesh' ? SAYS.ask : SAYS.here };
+      const { state, own, mode } = kit.s; if (state === 'dawn-learn') return own.practise ? { hint: HINT.learn, says: SAYS.learn, jakob: true } : null; if (state === 'dawn-ask') return { hint: HINT.ask, says: mode === 'mesh' ? SAYS.ask : SAYS.here };
       if (sorting()) { const open = calls(); return open.length ? { hint: kit.near('desk') ? open.map((c) => HINT.calls[c]).join(' ') : HINT.far, says: mode === 'vhf' ? hereHam() : SAYS.here } : null; }
       if (state === 'dawn-tell') return told('us') && !told('hard') && kit.near('yard') ? { hint: HINT.tell, says: mode === 'pmr' ? SAYS.tell : SAYS.here } : null; if (state === 'dawn-light') return own.cheered && !told('loud') ? { hint: HINT.light, says: SAYS.all } : null; return null;
     },

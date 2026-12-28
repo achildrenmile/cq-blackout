@@ -75,7 +75,7 @@ export const TEXTS = {
   fox: '„Fuchs, Föhrenkogel: gerade gehört“', // d3x-134
 };
 /** What the hands do: hold the action key. */
-export const WORK = { zero: 'Auf null schalten' /* d3x-116 */, stop: 'Generator abstellen' /* d3x-117 */, grid: 'Auf Netz schalten' /* d3x-118 */, fox: 'Den Fuchs aufstellen' /* d3x-129 */ };
+export const WORK = { zero: 'Auf null schalten' /* d3x-116 */, stop: 'Generator abstellen' /* d3x-117 */, grid: 'Auf Netz schalten' /* d3x-118 */, fox: 'Pauls Kasten aufstellen' /* d3x-129 */ };
 /** The two answers on the radio, and the words of the panel around them. open: Frau Resch waits, and nobody tells the player what to do; late: only when somebody has waited for a long time. */
 export const RADIO = {
   here: '„Funkbrücke 7 hört.“', // d3x-109
@@ -83,8 +83,8 @@ export const RADIO = {
   calls: 'Frau Stromberger wartet auf dich.', open: 'Bereit.', late: 'Sie wartet auf eine Antwort.', desk: 'Gerti am Funktisch hört dich.',
 };
 export const GOALS: Record<EveningState3, string> = {
-  'evening-ready': 'Melde dich auf dem PMR', 'evening-zero': 'Schalte den Leuchtturm um', 'evening-dark': 'Schalte den Leuchtturm um', 'evening-light': 'Geh zu Gerti an die Tür', 'evening-seven': 'Geh hinein zum Funktisch', 'evening-door': 'Geh zu Niko und Paul',
-  'evening-way': 'Bring den Fuchs auf den Föhrenkogel', 'evening-town': 'Schau auf die Stadt', 'evening-call': 'Bleib noch ein bissl', 'evening-quiet': 'Bleib noch ein bissl', 'evening-vest': 'Bleib noch ein bissl', 'evening-page': 'Bleib noch ein bissl',
+  'evening-ready': 'Antworte Frau Stromberger auf PMR', 'evening-zero': 'Schalt den Leuchtturm vom Generator aufs Netz um', 'evening-dark': 'Schalt den Leuchtturm vom Generator aufs Netz um', 'evening-light': 'Geh zu Gerti an die Tür', 'evening-seven': 'Geh hinein zum Funktisch', 'evening-door': 'Geh zu Niko und Paul',
+  'evening-way': 'Bring Pauls Kasten „Fuchs“ auf den Föhrenkogel', 'evening-town': 'Schau auf die Stadt', 'evening-call': 'Bleib noch ein bissl', 'evening-quiet': 'Bleib noch ein bissl', 'evening-vest': 'Bleib noch ein bissl', 'evening-page': 'Bleib noch ein bissl',
 };
 /** name: on the pin. go: the goal while somebody waits there. */
 export const PLACES = {

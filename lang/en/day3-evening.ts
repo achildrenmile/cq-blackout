@@ -11,7 +11,7 @@ export default {
   'Der Kaffee ist heut besonders kräftig, gell? ... Moment. Das ist kein Kaffee. Das ist das Wasser.': "The coffee's extra strong today, isn't it? ... Hang on. That's not coffee. That's the water.",
   'Da, euer Funkgerät. Den ganzen Tag hat mir wer „bereit“ gesagt, und es hat gestimmt. Das kommt nicht oft vor.': 'Here\'s your radio. All day long somebody told me "ready", and it was true. That doesn\'t happen often.',
   'Da, euer Funkgerät. Fast den ganzen Tag hat mir wer „bereit“ gesagt, und es hat gestimmt. Das kommt nicht oft vor.': 'Here\'s your radio. Nearly all day long somebody told me "ready", and it was true. That doesn\'t happen often.',
-  'Mein eigenes geht wieder. Ich brauch das Kleine nicht mehr. ... Haben Sie noch welche? So, für daheim?': "Mine's working again. I don't need the little one any more. ... Have you got any more? Just, for at home?",
+  'Mein eigenes geht wieder. Ich brauch das Kleine nicht mehr. ... Haben Sie noch welche? So, für daheim?': "Mine's working again. I don't need the little one any more. ... Have you got any more? Just, you know, for home?",
   'Fünf, sechs, und eins nimmt die Frau Kofler gleich wieder mit: sieben. Acht hab ich hergegeben. Wer seines verloren hat, wäscht ab!': "Five, six, and Frau Kofler's taking one straight home again: seven. I lent out eight. Whoever lost theirs does the washing-up!",
   'Den tragen wir hinauf! Ich nehm die Taschenlampe von der Mama. Und mein Handy steck ich nirgends an, versprochen!': "We'll carry it up! I'll take my mum's torch. And I won't plug my phone in anywhere, promise!",
   'Ich geh mit. Ein Funkgerät fehlt noch immer. Vielleicht liegt es am Weg.': "I'm coming too. One radio's still missing. Maybe it's lying by the path.",
@@ -41,13 +41,13 @@ export default {
   '„Ich geh voraus“, sagt Niko. „Die Mama hat gekocht. Mit Strom!“': "“I'll go ahead,” says Niko. “My mum's cooked. With electricity!”",
   '„Fuchs, Föhrenkogel: gerade gehört“': '“Fox, Föhrenkogel: just heard”',
   // hands
-  'Auf null schalten': 'Switch to zero', 'Generator abstellen': 'Stop the generator', 'Auf Netz schalten': 'Switch to grid', 'Den Fuchs aufstellen': 'Set up the fox',
+  'Auf null schalten': 'Switch to zero', 'Generator abstellen': 'Stop the generator', 'Auf Netz schalten': 'Switch to grid', 'Pauls Kasten aufstellen': 'Set up Paul\'s box',
   // radio
   '„Funkbrücke 7 hört.“': '“Radio Bridge 7, listening.”', '„Hier Funkbrücke 7. Ich hör Sie gut!“': '“This is Radio Bridge 7. I can hear you well!”',
-  'Frau Stromberger wartet auf dich.': 'Frau Stromberger is waiting for you.', 'Sie wartet auf eine Antwort.': 'She is waiting for an answer.', 'Gerti am Funktisch hört dich.': 'Gerti hears you at the radio desk.',
+  'Frau Stromberger wartet auf dich.': 'Frau Stromberger is waiting for you.', 'Sie wartet auf eine Antwort.': 'She is waiting for an answer.', 'Gerti am Funktisch hört dich.': 'Gerti can hear you from the radio desk.',
   // goals and places
-  'Melde dich auf dem PMR': 'Answer on the PMR', 'Schalte den Leuchtturm um': 'Switch the Leuchtturm over', 'Geh zu Gerti an die Tür': 'Go to Gerti at the door', 'Geh hinein zum Funktisch': 'Go inside to the radio desk', 'Geh zu Niko und Paul': 'Go to Niko and Paul',
-  'Bring den Fuchs auf den Föhrenkogel': 'Take the fox up the Föhrenkogel', 'Schau auf die Stadt': 'Look at the town', 'Bleib noch ein bissl': 'Stay a little longer',
+  'Antworte Frau Stromberger auf PMR': 'Answer Frau Stromberger on PMR', 'Schalt den Leuchtturm vom Generator aufs Netz um': 'Switch the Leuchtturm from the generator to the grid', 'Geh zu Gerti an die Tür': 'Go to Gerti at the door', 'Geh hinein zum Funktisch': 'Go inside to the radio desk', 'Geh zu Niko und Paul': 'Go to Niko and Paul',
+  'Bring Pauls Kasten „Fuchs“ auf den Föhrenkogel': 'Take Paul\'s box, “Fox”, up the Föhrenkogel', 'Schau auf die Stadt': 'Look at the town', 'Bleib noch ein bissl': 'Stay a little longer',
   'Funktisch': 'Radio desk', 'Geh zu Jakob an den Funktisch': 'Go to Jakob at the radio desk', 'Schaltkasten': 'Switch cabinet', 'Geh zum Schaltkasten': 'Go to the switch cabinet', 'Geh zum Generator': 'Go to the generator', 'Niko und Paul': 'Niko and Paul',
   'Kleiner Laden': 'Little shop', 'Geh zum kleinen Laden': 'Go to the little shop', 'Geh auf den Föhrenkogel': 'Go up the Föhrenkogel', 'Geh zu Jakob': 'Go to Jakob',
   // the page

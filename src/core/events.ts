@@ -90,7 +90,7 @@ export type RadioState = {
   /** Who is heard on the device in the hand. */
   ears: { name: string; quality: number }[];
   /** reply: Gerti waits for an answer. callable: the key calls without a message. callFirst: a message is ready. needed: the panel is of use now. */
-  reply: boolean; /** Who answers the key, if not Gerti. */ helper?: string; /** Day three, section 4: somebody has called and waits, the key names nobody. */ answer?: boolean; callable: boolean; callFirst: boolean; needed: boolean;
+  reply: boolean; /** Who answers the key, if not Gerti. */ helper?: string; /** Day three, section 4: somebody has called and waits, the key names nobody. */ answer?: boolean; /** Day three: the key is the next step and calls nobody by name: an announcement, a “now”, a text. */ step?: boolean; callable: boolean; callFirst: boolean; needed: boolean;
   current: string | null;
   readback: { id: FieldId; label: string; sent: string; heard: string; hint: boolean }[] | null;
   messages: { id: string; title: string; urgent: boolean; status: 'ready' | 'sent' }[];

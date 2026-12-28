@@ -26,15 +26,15 @@ export default {
   'Im Umspannwerk sind nach zwei Tagen die Batterien leer. Darum muss dort jemand stehen und selbst schalten.': 'After two days the batteries at the substation are flat. That\'s why somebody has to stand there and do the switching in person.', // d3x-043
   'Herd aus, und alles weg, was draufsteht.': 'Cooker off, and take away anything standing on it.', // d3x-044
   'Heizstrahler und Boiler aus.': 'Electric heaters and boilers off.', // d3x-045
-  'Klimagerät und Boiler aus.': 'Air conditioners and boilers off.', // d3x-046
+  'Klimageräte und Boiler aus.': 'Air conditioners and boilers off.', // d3x-046
   'Eine Lampe einschalten, dann merkt ihr, wann er da ist.': 'Switch on one lamp, then you\'ll know when it\'s back.', // d3x-047
   'Nicht mit dem Lift fahren.': 'Don\'t use the lift.', // d3x-048
   'Das erste Wasser rinnen lassen, bis es klar ist.': 'Let the first water run until it\'s clear.', // d3x-049
   'Und danach eins nach dem anderen. BITTE.': 'And after that, one thing at a time. PLEASE.', // d3x-050
   'Drei Sätze merk ich mir. Beim vierten vergess ich den ersten. Das ist erforscht. An mir.': 'Three sentences I can remember. With the fourth I forget the first. It\'s been researched. On me.', // d3-say-1
   'Die Vera sagt, wer bereit ist, soll ein weißes Tuch ins Fenster hängen. Dann können auch die antworten, die kein Funkgerät haben.': 'Vera says anyone who\'s ready should hang a white cloth in the window. Then people without a radio can answer, too.', // d3m-cloth
-  'Such zwei Sätze aus': 'Choose two sentences', // d3x-051
-  'Den Herd in den Lift, die Lampe ins Wasser, und der Boiler darf nicht fahren. Hab ich\'s?': 'Cooker in the lift, lamp in the water, and the boiler isn\'t allowed to ride. Got it?', // d3-say-four
+  '„Herd aus“ ist fix. Such noch zwei Sätze aus': '“Cooker off” is fixed. Choose two more', // d3x-051
+  'Den Herd in den Lift, die Lampe ins Wasser, und der Boiler darf nicht fahren. Hab ich\'s?': 'Cooker in the lift, lamp in the water, and the boiler isn\'t allowed to ride. Have I got it?', // d3-say-four
   'Und das stimmt diesmal? Gestern war auch schon alles gratis.': 'And it\'s true this time? Yesterday everything was free, too.', // d3-echo-doubt
   'Diesmal hab ich selber gefragt.': 'This time I asked for myself.', // d3x-055
   'Der Elektroherd? Der ist seit zwei Tagen aus. ... Nein. Der ist seit zwei Tagen ein.': 'The electric cooker? That\'s been off for two days. ... No. That\'s been on for two days.', // d3-mitzi-0
@@ -53,6 +53,7 @@ export default {
   'Rauschen. Im Lindenviertel hat niemand ein Funkgerät. Ob dort etwas angekommen ist, weiß keiner.': 'Static. Nobody in the Linden quarter has a radio. Whether anything got through there, nobody knows.', // d3x-061
   'Funkbrücke 7! Die Leitung lebt! Jetzt, nicht später! Wer ist bereit?': 'Radio Bridge 7! The line\'s alive! Now, not later! Who\'s ready?', // d3m-early-0
   'Spitalviertel ist bereit. Sonnwendviertel ist bereit.': 'Hospital quarter is ready. Sonnwend quarter is ready.', // d3x-062
+  'Spitalviertel, Sonnwendviertel und Weststadt sind bereit.': 'Hospital quarter, Sonnwend quarter and west side are ready.', // d3x-188
   '„Und das Lindenviertel?“': '“And the Linden quarter?”', // d3x-063
   'Lindenviertel: keine Antwort.': 'Linden quarter: no answer.', // d3x-064
   'Lindenviertel: wird schon passen.': 'Linden quarter: should be fine.', // d3x-065
@@ -67,7 +68,7 @@ export default {
   'Ich? Mich kennen sie dort. Der mit dem Gratis. ... Gut. Ich les ihnen alles vor. Auch die Rückseite.': 'Me? They know me there. The one with the free stuff. ... Fine. I\'ll read them everything. The back as well.', // d3m-toni-0
   'Mach ich. Aber dann steht an der großen Kreuzung keiner, und die Ampel ist finster.': 'I\'ll do it. But then there\'s nobody at the big crossing, and the traffic lights are out.', // d3m-kofler-1
   'Die Kreuzung nehm ich! Ich hab einen Schöpflöffel, der glänzt.': 'I\'ll take the crossing! I\'ve got a ladle, it\'s nice and shiny.', // d3m-toni-cross
-  'Frau Kofler erklärt es ihm über Funk: Arm hoch, alle warten. Toni übt mit dem Schöpflöffel.': 'Frau Kofler explains it to him by radio: arm up, everybody waits. Toni practises with the ladle.', // d3x-187
+  'Frau Kofler erklärt es ihm über Funk: Arm hoch, alle warten. Toni übt mit dem Schöpflöffel.': 'Frau Kofler explains it to him on the radio: arm up, everybody waits. Toni practises with the ladle.', // d3x-187
   'Geh mit, ich halt die Stellung. Und wenn wer ruft, sag ich: bitte warten. Das kann ich.': 'Go along, I\'ll hold the fort. And if anybody calls, I\'ll say: please wait. I\'m good at that.', // d3m-jakob-1
   'Ins Lindenviertel': 'To the Linden quarter', // d3x-069
   'Zuerst war Licht, dann war keins. Dabei hab ich nur die Sauna eingeschaltet! Auf der kleinsten Stufe!': 'First there was light, then there was none. And all I did was switch on the sauna! On the lowest setting!', // d3m-door-0
@@ -83,31 +84,32 @@ export default {
   'Tag 3, Vormittag': 'Day 3, late morning',
   'Frau Stromberger': 'Frau Stromberger',
   'Nachbar im Lindenviertel': 'Neighbour in the Linden quarter',
-  'Herr Petek, über Funk': 'Herr Petek, over the radio',
-  'Niko, über Funk': 'Niko, over the radio',
-  'Frau Kofler, über Funk': 'Frau Kofler, over the radio',
-  'Frau Stromberger, über Funk': 'Frau Stromberger, over the radio',
-  'Nachbarin, über Funk': 'Neighbour, over the radio',
-  'Leitstelle, über Mesh': 'Dispatch, over mesh',
-  'Rückseite vom Zettel, ihre Schrift': 'Back of the notice, her handwriting',
+  'Herr Petek, über Funk': 'Herr Petek, on the radio',
+  'Niko, über Funk': 'Niko, on the radio',
+  'Frau Kofler, über Funk': 'Frau Kofler, on the radio',
+  'Frau Stromberger, über Funk': 'Frau Stromberger, on the radio',
+  'Nachbarin, über Funk': 'Neighbour, on the radio',
+  'Leitstelle, über Mesh': 'Dispatch, by mesh',
+  'Frau Stromberger, hinten auf Tonis Zettel': 'Frau Stromberger, on the back of Toni\'s notice',
   'Einer noch': 'One more',
   'Das reicht. Drei Sätze.': 'That\'s enough. Three sentences.',
   '„An alle von Funkbrücke 7. Bevor der Strom kommt:': '“To everyone, this is Radio Bridge 7. Before the power comes back:',
   'Und wer bereit ist, hängt ein weißes Tuch ins Fenster.“': 'And anyone who\'s ready, hang a white cloth in the window.”',
-  'Im Hof reden sie': 'Talk in the yard',
+  'Frau Stromberger, zu dem Mädchen': 'Frau Stromberger, to the girl',
+  'Stimmen von draußen': 'Voices from outside',
   'Drei Sätze': 'Three sentences',
   'Lindenviertel': 'Linden quarter',
   'Jemand muss hin und es an den Türen sagen. Funkgeräte sind keine mehr da. Wer geht, nimmt das eigene mit.': 'Somebody has to go there and tell people at their doors. There are no radios left. Whoever goes takes their own.',
   'Bleib bei den Leuten in der Halle': 'Stay with the people in the hall',
-  'Hör zu, wer da kommt': 'See who is coming in',
+  'Schau, wer da kommt': 'See who is coming in',
   'Such am Funktisch zwei Sätze aus': 'Choose two sentences at the radio desk',
   'Nimm PMR und sag es allen': 'Take PMR and tell everybody',
   'Hilf Mitzi beim Herd': 'Help Mitzi with the cooker',
-  'Hör zu, welches Viertel bereit ist': 'Listen which quarter is ready',
+  'Hör zu, welches Viertel bereit ist': 'Hear which quarters are ready',
   'Ruf das Lindenviertel noch einmal': 'Call the Linden quarter again',
-  'Sag ihr, wer bereit ist': 'Tell her who\'s ready',
+  'Sag Frau Stromberger, wer bereit ist': 'Tell Frau Stromberger who\'s ready',
   'Bleib am Funk': 'Stay on the radio',
-  'Red mit Jakob': 'Talk to Jakob',
+  'Entscheide, wer ins Lindenviertel geht': 'Decide who goes to the Linden quarter',
   'Geh ins Lindenviertel': 'Go to the Linden quarter',
   'Klopf an die Tür': 'Knock on the door',
   'Geh zurück zum Leuchtturm': 'Go back to the Leuchtturm',
@@ -122,7 +124,7 @@ export default {
   'Geh in den Hof': 'Go out into the yard',
   'Hier hörst du am PMR nur Rauschen. Geh näher zum Leuchtturm': 'All you hear on PMR here is static. Go closer to the Leuchtturm',
   'Halt die Sprechtaste und sag die drei Sätze.': 'Hold the talk key and say the three sentences.',
-  'Die Leute hören auf PMR.': 'People are listening on PMR.',
+  'Nimm PMR, dort hören die Leute mit.': 'Switch to PMR, that\'s where people are listening.',
   'Ruf noch einmal, auf PMR.': 'Call again, on PMR.',
   '„Lindenviertel von Funkbrücke 7, kommen.“': '“Linden quarter, this is Radio Bridge 7, over.”',
   'Schüssel wegnehmen': 'Take the bowl away',
@@ -144,5 +146,5 @@ export default {
   'keine Antwort': 'no answer',
   'hat Strom': 'has power',
   'weiße Tücher': 'white cloths',
-  'kommt zuletzt': 'comes last',
+  'am Generator': 'on the generator',
 };

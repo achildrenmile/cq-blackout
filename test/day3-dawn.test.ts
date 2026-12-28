@@ -52,6 +52,10 @@ async function play(g: Game, p: Play = {}) {
 const WAYS: Way[] = (['winter', 'summer'] as const).flatMap((s) => [true, false].flatMap((ham) => [true, false].map((two) => ({ season: s, ham, two }))));
 const name = (w: Way) => `${w.season}, ${w.ham ? 'with' : 'without'} the exam, ${w.two ? 'after day two' : 'beginning here'}`;
 
+test('the talk key calls Jakob by name only when he is meant; every other step is called speaking', async () => {
+  const steps: Record<string, boolean | undefined> = {}, g = game({ two: false }).begin(); g.bus.on('radio:state', (r) => { if (g.story.key && !r.busy) steps[g.story.state] = !!r.step; }); await play(g, { shout: true });
+  assert.deepEqual(steps, { 'dawn-learn': false, 'dawn-sort': true, 'dawn-ask': true, 'dawn-tell': true, 'dawn-light': true });
+});
 for (const way of WAYS) test(`from the hand on the shoulder to the dark: ${name(way)}`, async () => {
   for (const plugs of [0, 1, 2, 3] as const) for (const shout of [true, false]) {
     const g = await play(game(way).begin(), { plugs, shout }), heard = [...g.windows.flatMap((d) => d.lines), ...g.said]; assert.equal(g.ended, 1); assert.equal(g.plugs, plugs);
@@ -75,7 +79,7 @@ test('a card in the wrong field comes back, and the field is gone, so nobody can
   }
 });
 test('the desk shows in words what lies where, also after a reload, and only while a card is in the hand', async () => {
-  const g = await play(game().begin(), { until: cardOf('light') }); assert.deepEqual((g.sheet as { lines: string[] }).lines, ['Selbst gesehen: Heller Schein hinter dem Berg', 'Von jemandem, der es gesehen hat: –', 'Nur weitererzählt: Um acht gibt es Strom', 'Neue Meldung: Licht in Seewalden']);
+  const g = await play(game().begin(), { until: cardOf('light') }); assert.deepEqual((g.sheet as { lines: string[] }).lines, ['Selbst gesehen: Heller Schein hinter dem Berg', 'Von jemandem, der es gesehen hat: noch nichts', 'Nur weitererzählt: Um acht gibt es Strom', 'Neue Meldung: Licht in Seewalden']);
   const again = game(); assert.ok(again.story.restore(copy(g.story.snapshot()) as never)); assert.deepEqual(again.sheet, g.sheet); assert.deepEqual(again.dialog, g.dialog); again.choose('other'); assert.equal(again.sheet, null);
 });
 test('at every step: a reload shows the same and leads to the end, whoever stands far away has a goal with a pin, and the talk key answers', async () => {

@@ -32,7 +32,7 @@ export function beatsOf(state: ForenoonState, own: ForenoonOwn, memory: Day3Memo
     case 'forenoon-note': return [...say('desk', 'flat', 'note-fixed', 'note-last', 'd3-say-1', 'd3m-cloth'), ...(own.chosen.length < 2 ? [ask('desk', 'choose')] : own.settled ? [] : [ask('desk', 'enough')]), ...(own.four ? say('desk', 'd3-say-four') : [])];
     case 'forenoon-cooker': return [...(memory.before.rumour === 'slow' ? [ask('air', 'doubt')] : []), ...say('kitchen', 'd3-mitzi-0', 'bowl')];
     case 'forenoon-call': return [...say('air', 'freed', 'd3m-spital-0'), ask('air', 'fine'), ...(own.easy ? [ask('desk', 'noYes')] : []), ...say('air', 'd3m-petek-1', 'd3m-petek-2'), ask('air', poor ? 'westPoor' : 'west'), ...say('air', 'static')];
-    case 'forenoon-early': return [ask('air', 'early'), ask('air', 'linden'), ...say('air', 'd3m-strom-2')];
+    case 'forenoon-early': return [ask('air', poor ? 'early' : 'earlyWest'), ask('air', 'linden'), ...say('air', 'd3m-strom-2')];
     case 'forenoon-light': return [{ on: 'spital-lit' }, ...say('air', 'd3m-spital-1', 'mains'), ...(linden === 'guess' ? [{ on: 'linden-tries' }, ...say('air', 'd3m-linden-g2')] : say('air', 'd3m-linden-h2')), ...say('air', 'd3m-hold')];
     case 'forenoon-send': return [ask('desk', 'who'), ...(own.done.includes('who') ? walked === 'toni' ? say('hall', 'd3m-toni-0') : [...say('air', 'd3m-kofler-1'), ...say('hall', 'd3m-toni-cross', 'ladle')] : []), ask('desk', 'along')];
     case 'forenoon-way': return [{ on: 'arrived' }];
@@ -120,7 +120,7 @@ export function createForenoon(api: SectionApi<ForenoonSpot>) {
         actions: {
           seen: answered('talk'), liftSent: answered('lift'), plan: () => done(kit.s.memory.dawn.plugs ? 'minePlug' : 'mine'), lent: answered('when'), trusted: answered('doubt'),
           tooEasy: answered('fine', () => { own().easy = true; }), asked: answered('fine'), askedAgain: answered('noYes'), westDone: () => done(kit.s.memory.before.nodes === 'poor' ? 'westPoor' : 'west'),
-          reported: answered('early'), honest: answered('linden', () => { kit.s.memory.forenoon.linden = 'honest'; }), guess: answered('linden', () => { kit.s.memory.forenoon.linden = 'guess'; }),
+          reported: () => done(kit.s.memory.before.nodes === 'poor' ? 'early' : 'earlyWest'), honest: answered('linden', () => { kit.s.memory.forenoon.linden = 'honest'; }), guess: answered('linden', () => { kit.s.memory.forenoon.linden = 'guess'; }),
           toni: answered('who', () => { kit.s.memory.forenoon.walked = 'toni'; }), kofler: answered('who', () => { kit.s.memory.forenoon.walked = 'kofler'; }), along: answered('along'), sauna: answered('sauna'),
           early() { if (kit.s.state !== 'forenoon-again') return; if (kit.s.tx.busy) kit.after(3, 'early'); /* he is calling: that ends in the same way */ else kit.enter('forenoon-early'); },
         },

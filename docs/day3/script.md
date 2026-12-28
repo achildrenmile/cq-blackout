@@ -122,10 +122,10 @@ With the rule of day two that a box also passes on to the box next door, **every
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
 | `d3x-005` | *Text* | PMR: kleine Funkgeräte für jeden, ein paar Straßen weit. | PMR: small radios anybody may use, good for a few streets. | section 1, scene 3 |
-| `d3x-006` | *Text* | CB: der Funk der Lkw-Fahrer, ein paar Kilometer weit. | CB: the truck drivers' radio, good for a few kilometres. | section 1, scene 3 |
+| `d3x-006` | *Text* | CB: der Funk der Lkw-Fahrer, ein paar Kilometer weit. | CB: the lorry drivers' radio, good for a few kilometres. | section 1, scene 3 |
 | `d3x-007` | *Text* | Amateurfunk: reicht weit, braucht eine Prüfung. 73 heißt viele Grüße. | Amateur radio: reaches far, needs an exam. 73 means best regards. | exam; section 1, scene 3 |
 | `d3x-008` | *Text* | Mesh: Kästchen, die Texte von einem zum anderen weitergeben. So schreibt uns auch die Leitstelle. Sie schickt die Einsatzkräfte. | Mesh: little boxes that pass texts from one to the next. That's how dispatch writes to us, too. They send out the emergency crews. | section 1, scene 3 |
-| `d3x-009` | *Text* | So ein Kästchen heißt Node. Zwei davon stehen seit gestern im Westen. | A box like that is called a node. Two of them have been standing in the west since yesterday. | section 3, scene 4 |
+| `d3x-009` | *Text* | Die Kästchen, die das weitergeben, heißen Nodes. Zwei davon stehen seit gestern im Westen. | The boxes that pass it on are called nodes. Two of them have been standing in the west since yesterday. | section 3, scene 4 |
 
 ---
 
@@ -276,7 +276,7 @@ A card in the wrong field comes back:
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3-sort-no` | Jakob | Hat der's gesehen, oder hat er's gehört? Das ist nicht dasselbe. | Did he see it, or did he hear about it? That's not the same thing. | asked |
+| `d3-sort-no` | Jakob | Selber gesehen oder nur gehört? Das ist nicht dasselbe. | Seen it, or only heard about it? That's not the same thing. | asked |
 
 The glow and Rudi's town lie in the same direction: two sightings that fit. The player asks the dispatch centre by mesh, one press, and gets an answer.
 
@@ -297,7 +297,7 @@ One very short announcement, no choice: the player holds the talk key and says w
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3x-025` | *Button* | In Seewalden brennt Licht. Wann wir drankommen, weiß keiner. | There's light in Seewalden. When it's our turn, nobody knows. | all |
+| `d3x-025` | *Button* | In Seewalden brennt Licht. Wann wir drankommen, weiß ich nicht. | There's light in Seewalden. When it's our turn, I don't know. | all |
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
@@ -349,10 +349,10 @@ The lamps turn a little brown. At the gate, on the wall of the house next door, 
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3x-173` | *Button* | Heizstrahler ausstecken | Unplug the heater | winter |
-| `d3x-174` | *Button* | Klimagerät ausstecken | Unplug the air conditioner | summer |
-| `d3x-175` | *Button* | Wasserkocher ausstecken | Unplug the kettle | all |
-| `d3x-176` | *Button* | Waffeleisen ausstecken | Unplug the waffle iron | all |
+| `d3x-173` | *Button* | Heizstrahler abstecken | Unplug the heater | winter |
+| `d3x-174` | *Button* | Klimagerät abstecken | Unplug the air conditioner | summer |
+| `d3x-175` | *Button* | Wasserkocher abstecken | Unplug the kettle | all |
+| `d3x-176` | *Button* | Waffeleisen abstecken | Unplug the waffle iron | all |
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
@@ -449,7 +449,7 @@ The back of the notice, her handwriting:
 |---|---|---|---|---|
 | `d3x-044` | *Text* | Herd aus, und alles weg, was draufsteht. | Cooker off, and take away anything standing on it. | all |
 | `d3x-045` | *Text* | Heizstrahler und Boiler aus. | Electric heaters and boilers off. | winter |
-| `d3x-046` | *Text* | Klimagerät und Boiler aus. | Air conditioners and boilers off. | summer |
+| `d3x-046` | *Text* | Klimageräte und Boiler aus. | Air conditioners and boilers off. | summer |
 | `d3x-047` | *Text* | Eine Lampe einschalten, dann merkt ihr, wann er da ist. | Switch on one lamp, then you'll know when it's back. | all |
 | `d3x-048` | *Text* | Nicht mit dem Lift fahren. | Don't use the lift. | all |
 | `d3x-049` | *Text* | Das erste Wasser rinnen lassen, bis es klar ist. | Let the first water run until it's clear. | all |
@@ -466,7 +466,7 @@ Vera has said nothing. She has held up a tea towel.
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3x-051` | *Text* | Such zwei Sätze aus | Choose two sentences | all |
+| `d3x-051` | *Text* | „Herd aus“ ist fix. Such noch zwei Sätze aus | “Cooker off” is fixed. Choose two more | all |
 
 | Sentence | Left out, this happens later |
 |---|---|
@@ -479,7 +479,7 @@ There is no wrong pair. Whoever takes a fourth sentence hears Toni repeat it:
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3-say-four` | Toni | Den Herd in den Lift, die Lampe ins Wasser, und der Boiler darf nicht fahren. Hab ich's? | Cooker in the lift, lamp in the water, and the boiler isn't allowed to ride. Got it? | asked |
+| `d3-say-four` | Toni | Den Herd in den Lift, die Lampe ins Wasser, und der Boiler darf nicht fahren. Hab ich's? | Cooker in the lift, lamp in the water, and the boiler isn't allowed to ride. Have I got it? | asked |
 
 Hold the talk key to send exactly these three sentences, or speak them in one's own words. No choice of wording.
 
@@ -549,7 +549,8 @@ The player lifts the radio to call again. He does not get that far.
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3x-062` | *Button* | Spitalviertel ist bereit. Sonnwendviertel ist bereit. | Hospital quarter is ready. Sonnwend quarter is ready. | all |
+| `d3x-062` | *Button* | Spitalviertel ist bereit. Sonnwendviertel ist bereit. | Hospital quarter is ready. Sonnwend quarter is ready. | nodes poor |
+| `d3x-188` | *Button* | Spitalviertel, Sonnwendviertel und Weststadt sind bereit. | Hospital quarter, Sonnwend quarter and west side are ready. | nodes medium, good |
 
 **The decision of the section**, remembered as `linden`. No clock runs; whoever waits hears her breathing.
 
@@ -583,7 +584,7 @@ Nobody cheers this time. In the hall one person starts to breathe, then all of t
 | `d3m-toni-0` | Toni | Ich? Mich kennen sie dort. Der mit dem Gratis. ... Gut. Ich les ihnen alles vor. Auch die Rückseite. | Me? They know me there. The one with the free stuff. ... Fine. I'll read them everything. The back as well. | toni |
 | `d3m-kofler-1` | Frau Kofler, **Radio** | Mach ich. Aber dann steht an der großen Kreuzung keiner, und die Ampel ist finster. | I'll do it. But then there's nobody at the big crossing, and the traffic lights are out. | kofler |
 | `d3m-toni-cross` | Toni | Die Kreuzung nehm ich! Ich hab einen Schöpflöffel, der glänzt. | I'll take the crossing! I've got a ladle, it's nice and shiny. | kofler |
-| `d3x-187` | *Text* | Frau Kofler erklärt es ihm über Funk: Arm hoch, alle warten. Toni übt mit dem Schöpflöffel. | Frau Kofler explains it to him by radio: arm up, everybody waits. Toni practises with the ladle. | kofler |
+| `d3x-187` | *Text* | Frau Kofler erklärt es ihm über Funk: Arm hoch, alle warten. Toni übt mit dem Schöpflöffel. | Frau Kofler explains it to him on the radio: arm up, everybody waits. Toni practises with the ladle. | kofler |
 
 #### Scene 6: Eine Tür
 
@@ -653,7 +654,7 @@ Everybody looks at the player. Black.
 | `d3a-linden-toni` | Toni, **Radio** | Lindenviertel! Ich war an jeder Tür, und ich hab alles vorgelesen. Sogar „Bitte beidseitig drucken“. Bereit! | Linden quarter! I've been to every door, and I read out everything. Even "Please print on both sides". Ready! | toni |
 | `d3a-linden-kofler` | Frau Kofler, **Radio** | Lindenviertel: bereit. Und auf der Kreuzung steht der Toni und dirigiert, als wär's die Oper. Es funktioniert. | Linden quarter: ready. And Toni's at the crossing, conducting as if it were the opera. It works. | kofler |
 | `d3a-strom-0` | Stromberger, **Radio** | Lindenviertel ... hält. Sonnwendviertel ... hält auch. So langsam war ich in meinem ganzen Leben noch nicht. | Linden quarter ... holding. Sonnwend quarter ... holding too. I've never been this slow in all my life. | all |
-| `d3x-078` | *Text* | Rudi, auf CB: „Der Fisch leuchtet. Ich sag nichts mehr. Ich schau ihn nur an.“ | Rudi, on CB: “The fish is lit up. I'm not saying another word. I'm just looking at it.” | all |
+| `d3x-078` | *Text* | „Der Fisch leuchtet. Ich sag nichts mehr. Ich schau ihn nur an.“ | “The fish is lit up. I'm not saying another word. I'm just looking at it.” | all |
 
 **If the lift sentence was left out:**
 
@@ -713,7 +714,7 @@ A heavy clack inside the hut. A deep hum begins, so low that it is felt rather t
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3x-085` | *Text* | Halt die Taste und sag: „Jetzt.“ Dann warte, bis der Zeiger ruhig steht. | Hold the key and say: “Now.” Then wait until the needle is still. | all |
+| `d3x-085` | *Text* | Halt die Sprechtaste und sag: „Jetzt.“ Dann warte, bis der Zeiger ruhig steht. | Hold the talk key and say: “Now.” Then wait until the needle is still. | all |
 | `d3x-086` | *Choice* | Schulstraße, Kühlschränke: jetzt. | Schulstraße, fridges: now. | all |
 | `d3x-087` | *Choice* | Zirbengasse, Kühlschränke: jetzt. | Zirbengasse, fridges: now. | all |
 | `d3x-088` | *Choice* | Stollenweg, Kühlschränke: jetzt. | Stollenweg, fridges: now. | all |
@@ -776,7 +777,7 @@ The needle stands at the red mark and trembles. This is the waiting he has just 
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3a-drop-ask-0` | Nachbar, Schulstraße, **Radio** (voice `neighbour3`) | Schulstraße. Die Tiefkühltruhe hab ich auch ausgesteckt. Darf ich sie wieder einschalten? | Schulstraße. I've unplugged the freezer as well. May I switch it back on? | all |
+| `d3a-drop-ask-0` | Nachbar, Schulstraße, **Radio** (voice `neighbour3`) | Schulstraße. Die Tiefkühltruhe hab ich auch abgesteckt. Darf ich sie wieder anstecken? | Schulstraße. I've unplugged the freezer as well. May I plug it back in? | all |
 | `d3a-drop-ask-1` | Nachbar, Zirbengasse, **Radio** (voice `neighbour4`) | Zirbengasse. Eine Lampe haben wir. Dürften wir vielleicht eine zweite? | Zirbengasse. We've got one lamp on. Could we perhaps have a second? | all |
 | `d3x-184` | *Text* | Kaum hören sie dich, gehen drei Lampen an. Der Zeiger springt. Also noch einmal warten. | The moment they hear you, three lamps come on. The needle jumps. So you wait once more. | pressed |
 
@@ -799,7 +800,7 @@ It is always saved, in every game. What differs is how: with good nodes the map 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
 | `d3a-shop-0` | Frau Kofler | Hier hat sich jemand Batterien genommen und einen Zettel dagelassen: „Zahl ich, wenn wieder Strom ist.“ Mit Telefonnummer. | Somebody helped himself to batteries here and left a note: "Will pay when the power's back." With a phone number. | all |
-| `d3a-shop-1` | Frau Kofler | Der Strom ist da, das Telefon nicht. Und wer kommt gerade gelaufen, mit der Geldbörse in der Hand? | The power's back, the phone isn't. And who comes running along just now, wallet in hand? | all |
+| `d3a-shop-1` | Frau Kofler | Der Strom ist da, das Telefon nicht. Und wer kommt gerade gelaufen, mit der Geldbörse in der Hand? | The power's back, the phone isn't. And guess who's just come running, wallet in hand? | all |
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
@@ -827,7 +828,7 @@ Brandstätter comes in with his helmet in both hands, as if there were soup in i
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
 | `d3a-boss-0` | Brandstätter | Die Fachleute haben Ja gesagt, wir waren oben. Alle vier Häuser stehen. Der Zaun von Nummer neun nicht. | The experts said yes, we went up. All four houses are standing. The fence of number nine isn't. | all |
-| `d3a-boss-1` | Brandstätter | Und der da ist vom Fensterbrett gefallen. Antenne locker, Akku leer. Sonst fehlt ihm nichts. | And this one fell off the window sill. Antenna loose, battery flat. Otherwise there's nothing wrong with it. | all |
+| `d3a-boss-1` | Brandstätter | Und Pauls Kasten ist vom Fensterbrett gefallen. Antenne locker, Akku leer. Sonst fehlt ihm nichts. | And Paul's box fell off the window sill. Antenna loose, battery flat. Otherwise there's nothing wrong with it. | all |
 | `d3a-boss-2` | Brandstätter | Heim könnt ihr heut trotzdem noch nicht. Zuerst muss der Weg frei sein und der Mast wieder stehen. | You still can't go home today, though. The road has to be cleared first, and the pole put back up. | all |
 
 It gets quiet at the table of the fourteen. Then the PMR:
@@ -859,7 +860,7 @@ The PMR on the desk crackles. Nobody turns round.
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3a-end-1` | Stromberger, **Radio** | Funkbrücke 7? ... Die Mitte wär jetzt dran. ... Ist da noch wer? | Radio Bridge 7? ... The centre would be next. ... Is anybody still there? | all |
+| `d3a-end-1` | Stromberger, **Radio** | Funkbrücke 7? ... Die Mitte wär jetzt dran. ... Ist da noch wer? | Radio Bridge 7? ... The centre's next now. ... Is anybody still there? | all |
 
 The player's hand with the radio comes up. The talk key glows. Black before he can press it.
 
@@ -952,7 +953,7 @@ The switch cannot be done wrong: from GENERATOR it always stops at 0. If the pla
 | `d3e-water` | Mitzi | Der Kaffee ist heut besonders kräftig, gell? ... Moment. Das ist kein Kaffee. Das ist das Wasser. | The coffee's extra strong today, isn't it? ... Hang on. That's not coffee. That's the water. | no water sentence |
 | `d3e-strom-2` | Stromberger | Da, euer Funkgerät. Den ganzen Tag hat mir wer „bereit“ gesagt, und es hat gestimmt. Das kommt nicht oft vor. | Here's your radio. All day long somebody told me "ready", and it was true. That doesn't happen often. | honest |
 | `d3e-strom-2b` | Stromberger | Da, euer Funkgerät. Fast den ganzen Tag hat mir wer „bereit“ gesagt, und es hat gestimmt. Das kommt nicht oft vor. | Here's your radio. Nearly all day long somebody told me "ready", and it was true. That doesn't happen often. | guess |
-| `d3e-kofler-0` | Frau Kofler | Mein eigenes geht wieder. Ich brauch das Kleine nicht mehr. ... Haben Sie noch welche? So, für daheim? | Mine's working again. I don't need the little one any more. ... Have you got any more? Just, for at home? | all |
+| `d3e-kofler-0` | Frau Kofler | Mein eigenes geht wieder. Ich brauch das Kleine nicht mehr. ... Haben Sie noch welche? So, für daheim? | Mine's working again. I don't need the little one any more. ... Have you got any more? Just, you know, for home? | all |
 | `d3e-jakob-3` | Jakob | Fünf, sechs, und eins nimmt die Frau Kofler gleich wieder mit: sieben. Acht hab ich hergegeben. Wer seines verloren hat, wäscht ab! | Five, six, and Frau Kofler's taking one straight home again: seven. I lent out eight. Whoever lost theirs does the washing-up! | all |
 
 | ID | Speaker | Deutsch | English | When |
@@ -991,7 +992,7 @@ Paul stands at the door in his jacket, the box under his arm. It has a sticker n
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3x-129` | *Button* | Den Fuchs aufstellen | Set up the fox | all |
+| `d3x-129` | *Button* | Pauls Kasten aufstellen | Set up Paul's box | all |
 
 Yellow. Green. No beep, no message yet. Then they turn round. **The view of the whole game, for the first time with light:** Auenbruck from edge to edge, windows, streets, the blue dot of the fish. In the west one dark strip under the slope.
 

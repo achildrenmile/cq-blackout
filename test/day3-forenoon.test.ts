@@ -148,3 +148,7 @@ test('everybody has room to stand', () => {
   const own: ForenoonOwn = { done: [], chosen: [], settled: true, four: false, easy: false, grips: 0, knocked: true };
   for (const s of FORENOON_STATES) { const at = Object.values(folkOf(s, own, { walked: 'toni' })).map((w) => (w!.on ? { x: w!.on.x, z: w!.on.z } : { x: w!.at![0], z: w!.at![1] })); at.forEach((a, i) => at.slice(i + 1).forEach((b) => assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 0.7, s))); for (const a of at) assert.ok(Math.hypot(a.x - 2.2, a.z + 3.5) > 0.8 && Math.hypot(a.x - 0.9, a.z + 2.7) > 0.8 || s === 'forenoon-door', `${s}: where the player stands`); }
 });
+test('what the player reports early is what he has just heard: the west only when it has answered', () => {
+  for (const [nodes, id] of [['poor', 'early'], ['medium', 'earlyWest'], ['good', 'earlyWest']] as const) assert.deepEqual(beatsOf('forenoon-early', { done: [], chosen: [], settled: false, four: false, easy: false, grips: 0, knocked: false }, memory3Of({ before: { nodes } }))[0], { ask: id, at: 'air' });
+  assert.ok(!DIALOGS.early.choices[0].label.includes('Weststadt')); assert.ok(DIALOGS.earlyWest.choices[0].label.includes('Weststadt'));
+});

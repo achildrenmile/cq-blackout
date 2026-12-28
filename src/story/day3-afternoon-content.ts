@@ -43,7 +43,7 @@ export const SAY: Record<string, Line> = {
   'd3a-drop-1': { who: 'stromberger', text: 'Entweder ich schalt die ganze Weststadt ab. Oder sie geht sofort herunter, auf eine Lampe pro Haus. Sonst reißt es das Spital mit.' },
   'd3a-drop-2': { who: 'kofler', radio: true, text: 'Die schalten ab! Freiwillig! Ein Haus nach dem anderen! Sogar der Herr Gruber!' },
   'd3a-drop-niko': { who: 'niko', radio: true, text: 'Da hinten sind noch ein paar Häuser voll hell, da schaut keiner aufs Kästchen! Ich lauf schon! Ich klopf!' },
-  'd3a-drop-ask-0': { who: 'neighbour3', radio: true, text: 'Schulstraße. Die Tiefkühltruhe hab ich auch ausgesteckt. Darf ich sie wieder einschalten?' },
+  'd3a-drop-ask-0': { who: 'neighbour3', radio: true, text: 'Schulstraße. Die Tiefkühltruhe hab ich auch abgesteckt. Darf ich sie wieder anstecken?' },
   'd3a-drop-ask-1': { who: 'neighbour4', radio: true, text: 'Zirbengasse. Eine Lampe haben wir. Dürften wir vielleicht eine zweite?' },
   'd3a-drop-3': { who: 'stromberger', text: 'Noch nicht ... noch nicht ... Jetzt. Er geht zurück. Das Spital hat nicht einmal geflackert.' },
   'd3a-drop-4': { who: 'stromberger', text: 'Ich hab schon viele Straßen abgeschaltet. Dass sich eine selber abschaltet, weil wer höflich fragt, das seh ich heut zum ersten Mal.' },
@@ -54,7 +54,7 @@ export const SAY: Record<string, Line> = {
   // Ein Kollege
   'd3a-jakob-0': { who: 'jakob', text: 'Schau, Veras Karte. Gestern haben wir gezählt, wer uns hört. Heut zählen wir, wer Licht hat.' },
   'd3a-boss-0': { who: 'brandstaetter', text: 'Die Fachleute haben Ja gesagt, wir waren oben. Alle vier Häuser stehen. Der Zaun von Nummer neun nicht.' },
-  'd3a-boss-1': { who: 'brandstaetter', text: 'Und der da ist vom Fensterbrett gefallen. Antenne locker, Akku leer. Sonst fehlt ihm nichts.' },
+  'd3a-boss-1': { who: 'brandstaetter', text: 'Und Pauls Kasten ist vom Fensterbrett gefallen. Antenne locker, Akku leer. Sonst fehlt ihm nichts.' },
   'd3a-boss-2': { who: 'brandstaetter', text: 'Heim könnt ihr heut trotzdem noch nicht. Zuerst muss der Weg frei sein und der Mast wieder stehen.' },
   'd3a-petek-beds': { who: 'petek', radio: true, text: 'Petek noch einmal. Ich hab im Haus gefragt. Wir haben elf Betten, zwei Sofas und eine Badewanne. Schickt sie herüber, die vom Stollenweg.' },
   // Ein Strich
@@ -64,7 +64,7 @@ export const SAY: Record<string, Line> = {
 
 const STROM = 'Frau Stromberger', STROM_AIR = 'Frau Stromberger, über Funk', KOFLER = 'Frau Kofler, Polizei', KOFLER_AIR = 'Frau Kofler, über Funk', BOSS = 'Brandstätter, Feuerwehr';
 /** Who speaks without a window. */
-export const VOICES = { strom: STROM, stromAir: STROM_AIR, kofler: KOFLER_AIR, niko: 'Niko, über Funk', school: 'Nachbar, Schulstraße', pine: 'Nachbarin, Zirbengasse' };
+export const VOICES = { strom: STROM, stromAir: STROM_AIR, kofler: KOFLER_AIR, niko: 'Niko, über Funk', school: 'Nachbar aus der Schulstraße, über Funk', pine: 'Nachbarin aus der Zirbengasse, über Funk' };
 const ON = 'Weiter', TO_WEST = 'In die Schulstraße', READY = 'Weststadt ist bereit.', BY_MESH = 'Über Mesh, in jedes Haus';
 /** lines: names of SAY, or a text that is only read. */
 export const DIALOGS = {
@@ -74,8 +74,8 @@ export const DIALOGS = {
   lindenToni: { speaker: 'Toni, über Funk', role: 'radio-call', lines: ['d3a-linden-toni'], choices: [{ id: 'ok', label: ON, do: 'holds' }] },
   lindenKofler: { speaker: KOFLER_AIR, role: 'radio-call', lines: ['d3a-linden-kofler'], choices: [{ id: 'ok', label: ON, do: 'holds' }] },
   holds: { speaker: STROM_AIR, role: 'radio-call', lines: ['d3a-strom-0'], choices: [{ id: 'ok', label: ON, do: 'rudi' }] },
-  rudi: { speaker: 'Rudi, über CB', role: 'notice', lines: ['Rudi, auf CB: „Der Fisch leuchtet. Ich sag nichts mehr. Ich schau ihn nur an.“'], choices: [{ id: 'ok', label: TO_WEST, do: 'west' }] },
-  rudiLift: { speaker: 'Rudi, über CB', role: 'notice', lines: ['Rudi, auf CB: „Der Fisch leuchtet. Ich sag nichts mehr. Ich schau ihn nur an.“'], choices: [{ id: 'ok', label: ON, do: 'lift' }] },
+  rudi: { speaker: 'Rudi, über CB', role: 'notice', lines: ['„Der Fisch leuchtet. Ich sag nichts mehr. Ich schau ihn nur an.“'], choices: [{ id: 'ok', label: TO_WEST, do: 'west' }] },
+  rudiLift: { speaker: 'Rudi, über CB', role: 'notice', lines: ['„Der Fisch leuchtet. Ich sag nichts mehr. Ich schau ihn nur an.“'], choices: [{ id: 'ok', label: ON, do: 'lift' }] },
   lift: { speaker: 'Herr Petek, über Funk', role: 'radio-call', lines: ['d3a-lift-2'], choices: [{ id: 'ok', label: 'An die Leitstelle: noch einmal der Lift im Sonnwendhof.', do: 'liftSent' }] },
   liftSent: { speaker: 'Leitstelle', role: 'mesh', lines: ['„Feuerwehr: Wir kennen den Weg.“'], choices: [{ id: 'ok', label: TO_WEST, do: 'west' }] },
   // Das graue Häuschen
@@ -107,14 +107,14 @@ export const DIALOGS = {
 /** What Herr Petek adds, by what was done first on day two. */
 export const GLASS = { water: '„Und für Funkbrücke 7 steht ein Glas da.“', node: '„Tragen tu ich heut aber nichts.“' };
 /** Read in passing. */
-export const NOTES = { node: 'So ein Kästchen heißt Node. Zwei davon stehen seit gestern im Westen.', pressed: 'Kaum hören sie dich, gehen drei Lampen an. Der Zeiger springt. Also noch einmal warten.' };
+export const NOTES = { node: 'Die Kästchen, die das weitergeben, heißen Nodes. Zwei davon stehen seit gestern im Westen.', pressed: 'Kaum hören sie dich, gehen drei Lampen an. Der Zeiger springt. Also noch einmal warten.' };
 
 /** The needle and the four times "jetzt". The last one differs with the season. */
 export const STEPS: Record<StepId, BySeason<string>> = {
   school: { winter: 'Schulstraße, Kühlschränke: jetzt.', summer: 'Schulstraße, Kühlschränke: jetzt.' }, pine: { winter: 'Zirbengasse, Kühlschränke: jetzt.', summer: 'Zirbengasse, Kühlschränke: jetzt.' },
   tunnel: { winter: 'Stollenweg, Kühlschränke: jetzt.', summer: 'Stollenweg, Kühlschränke: jetzt.' }, heat: { winter: 'Schulstraße, Heizungen: jetzt.', summer: 'Schulstraße, Boiler: jetzt.' },
 };
-export const NEEDLE = { hint: 'Halt die Taste und sag: „Jetzt.“ Dann warte, bis der Zeiger ruhig steht.', high: 'Zeiger: hoch', sinks: 'Zeiger: sinkt', still: 'Zeiger: ruhig', low: 'wenig', much: 'zu viel', next: 'Andere Straße', map: 'Veras Karte' };
+export const NEEDLE = { hint: 'Halt die Sprechtaste und sag: „Jetzt.“ Dann warte, bis der Zeiger ruhig steht.', high: 'Zeiger: hoch', sinks: 'Zeiger: sinkt', still: 'Zeiger: ruhig', low: 'wenig', much: 'zu viel', next: 'Andere Straße', map: 'Veras Karte' };
 export const RADIO = { ask: '„Bitte sofort alles aus bis auf eine Lampe. Fürs Spital. Weitersagen!“', want: 'Zwei wollen eine Antwort. Der Zeiger zittert noch.', here: '„Hier Funkbrücke 7 …“', crackle: 'Es knackst nur.' };
 export const GOALS = { order: 'Bleib am Funktisch', way: 'Geh in die Schulstraße', hut: 'Bleib beim grauen Häuschen', now: 'Sag einer Straße: „Jetzt.“', wait: 'Warte, bis der Zeiger ruhig steht', drop: 'Schick die Bitte über Mesh', hold: 'Schau auf die Fenster', back: 'Geh zu Frau Kofler', hall: 'Geh in den Leuchtturm zu Jakob' };
 /** name: on the pin. go: the goal while somebody waits there. */

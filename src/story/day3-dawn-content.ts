@@ -36,7 +36,7 @@ export const SAY: Record<string, Line> = {
   'd3-rudi-0': { who: 'rudi', radio: true, text: 'Da ist der Milchmann! Ich bring die nächste Fuhre und steh grad oben am Pass. Unten in Seewalden brennt Licht!' },
   'd3-rudi-1': { who: 'rudi', radio: true, text: 'Mit meinen eigenen zwei Augen! Straßenlampen, Fenster, und eine Tankstelle wie ein Christbaum!' },
   'd3-see-0': { who: 'seewalden', radio: true, when: 'ham', get text() { return `${CALLS.player} von ${CALLS.seewalden}. Bei uns brennt Licht! Seit einer halben Stunde, ganz ohne Ankündigung. Mehr wissen wir auch nicht. 73.`; } },
-  'd3-sort-no': { who: 'jakob', text: 'Hat der\'s gesehen, oder hat er\'s gehört? Das ist nicht dasselbe.' },
+  'd3-sort-no': { who: 'jakob', text: 'Selber gesehen oder nur gehört? Das ist nicht dasselbe.' },
   // Das weiß ich nicht
   'd3-tell-true': { who: 'gerti', text: 'Weißt, was am Funk der schwerste Satz ist? „Das weiß ich nicht.“ Und du hast ihn grad gesagt.' },
   'd3-boss-1': { who: 'brandstaetter', text: 'Der Hang wird heut angeschaut. Erst wenn die Fachleute Ja sagen, gehen wir hinauf. Vorher keiner, auch ich nicht.' },
@@ -84,7 +84,7 @@ export const DIALOGS = {
 export const FIELDS: Record<DawnField, string> = { own: 'Selbst gesehen', other: 'Von jemandem, der es gesehen hat', told: 'Nur weitererzählt' };
 export const CARDS: Record<DawnCard | 'glow', string> = { glow: 'Heller Schein hinter dem Berg', eight: 'Um acht gibt es Strom', light: 'Licht in Seewalden' };
 /** What lies on the desk, one line for each field. {0}: the field or this word, {1}: the card. */
-export const DESK = { row: '{0}: {1}', fresh: 'Neue Meldung', empty: '–' };
+export const DESK = { row: '{0}: {1}', fresh: 'Neue Meldung', empty: 'noch nichts' };
 /** Said in passing. */
 export const VOICES = { gerti: 'Gerti', toni: 'Toni', niko: 'Niko, über Funk', petek: 'Herr Petek, über Funk', rudi: 'Rudi, über CB' };
 export const TEXT = {
@@ -92,10 +92,10 @@ export const TEXT = {
   /** On the black picture. */ yard: 'Im Hof', hour: 'Eine Stunde später', soon: 'Kurz darauf',
 };
 /** The cable reel at the gate. The third plug sticks. */
-export const PLUGS: BySeason<string[]> = { winter: ['Heizstrahler ausstecken', 'Wasserkocher ausstecken', 'Waffeleisen ausstecken'], summer: ['Klimagerät ausstecken', 'Wasserkocher ausstecken', 'Waffeleisen ausstecken'] };
+export const PLUGS: BySeason<string[]> = { winter: ['Heizstrahler abstecken', 'Wasserkocher abstecken', 'Waffeleisen abstecken'], summer: ['Klimagerät abstecken', 'Wasserkocher abstecken', 'Waffeleisen abstecken'] };
 
 export const GOALS: Record<DawnState, string> = {
-  'dawn-wake': 'Wach auf', 'dawn-glow': 'Schau, was da leuchtet', 'dawn-learn': 'Lass dir von Jakob das Funkgerät zeigen', 'dawn-note': 'Hör dir an, was Toni hat', 'dawn-sort': 'Beantworte die Rufe und sortier die Meldungen', 'dawn-ask': 'Frag die Leitstelle über Mesh',
+  'dawn-wake': 'Wach auf', 'dawn-glow': 'Schau, was da leuchtet', 'dawn-learn': 'Lass dir von Jakob das Funkgerät zeigen', 'dawn-note': 'Schau, was Toni in der Hand hat', 'dawn-sort': 'Antworte mit der Sprechtaste und sortier die Meldungen', 'dawn-ask': 'Frag die Leitstelle über Mesh',
   'dawn-tell': 'Sag allen im Hof, was du weißt', 'dawn-wait': 'Sprich mit Kommandant Brandstätter', 'dawn-later': 'Bleib bei Gerti im Hof', 'dawn-light': 'Licht!', 'dawn-plugs': 'Zieh die Stecker heraus!', 'dawn-dark': 'Alles ist finster',
 };
 /** name: on the pin. go: the goal while somebody waits there. */
@@ -110,7 +110,7 @@ export const HINT: Record<'learn' | 'ask' | 'tell' | 'light' | 'far', string> & 
 };
 /** What the player says when he presses the key. */
 export const SAYS: Record<'learn' | 'here' | 'ask' | 'tell' | 'all', string> = {
-  learn: '„Jakob von Funkbrücke 7, kommen.“', here: '„Hier Funkbrücke 7. Ich höre, kommen.“', ask: 'An die Leitstelle: Licht in Seewalden. Unser Fahrer hat es selbst gesehen. Kommt der Strom auch zu uns?', tell: 'In Seewalden brennt Licht. Wann wir drankommen, weiß keiner.', all: '„An alle von Funkbrücke 7 …“',
+  learn: '„Jakob von Funkbrücke 7, kommen.“', here: '„Hier Funkbrücke 7. Ich höre, kommen.“', ask: 'An die Leitstelle: Licht in Seewalden. Unser Fahrer hat es selbst gesehen. Kommt der Strom auch zu uns?', tell: 'In Seewalden brennt Licht. Wann wir drankommen, weiß ich nicht.', all: '„An alle von Funkbrücke 7 …“',
 };
 /** With the exam, on 2 m, the callsigns belong to it. */
 export const hereHam = () => `„${CALLS.seewalden} von ${CALLS.player}, Funkbrücke 7. Ich höre, kommen.“`;
