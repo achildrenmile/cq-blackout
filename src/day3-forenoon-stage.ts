@@ -24,12 +24,12 @@ const cold = () => climate.season === 'winter' || climate.season === 'autumn';
 /** How somebody looks. Frau Stromberger is also seen in the afternoon: work clothes, grey hair, orange vest without a word on it. */
 export const LOOKS: Record<ForenoonWho, () => Dress> = {
   toni: () => CAST.toni, brandstaetter: () => CAST.brandstaetter, kofler: () => CAST.kofler, gerti: () => ({ role: 'resident', model: 'woman2', look: { face: 1 } }), 'jakob-out': () => ({ role: 'helper' }),
-  girl: () => ({ role: 'crowd', model: 'woman1', look: { face: 2 }, scale: 0.74 }), stromberger: CAST3.stromberger,
+  girl: () => ({ role: 'crowd', model: 'woman1', look: { face: 2, coat: 0xa8443c, quilt: 0.3 }, scale: 0.86 }) /* about twelve; smaller than 0.85 is a cave of blankets (people/den.ts), and that belongs to the warm room */, stromberger: CAST3.stromberger,
   neighbour: () => ({ role: 'resident', model: 'man1', look: { beard: 0.6, beardCol: 0x857f78, coat: 0xe9e6dc, quilt: 0 } }), // the bathrobe is a long pale coat
 };
 /** at: metres of the yard, inside when z is negative. on: a place of the town. to: he looks there. comes: in through the door, on foot. */
 export type Stand2 = { at?: readonly [number, number]; on?: Point; to?: readonly [number, number]; comes?: true };
-const DESK: [number, number] = [2.2, -3.5], IN_HALL: [number, number] = [0.9, -2.7], HALL: Spawn['room'] = [1.0, 0.87, 0.69], YARD: [number, number] = [1.2, 9.4], LOOK_OUT: [number, number] = [0, 30];
+const DESK: [number, number] = [2.2, -3.5], IN_HALL: [number, number] = [0.9, -2.7], HALL: Spawn['room'] = [1.0, 0.87, 0.69], YARD: [number, number] = [1.2, 9.4], LOOK_OUT: [number, number] = [-8, 30]; // at the tall house opposite, where most of the cloths hang
 const TOWN: ForenoonState[] = ['forenoon-door'], WITH_HER: ForenoonState[] = ['forenoon-why'], AFTER_LIGHT: ForenoonState[] = ['forenoon-light', 'forenoon-send', 'forenoon-way', 'forenoon-door', 'forenoon-back', 'forenoon-cloths'];
 /** Who belongs where. */
 export function folkOf(state: ForenoonState, own: ForenoonOwn, { walked }: Pick<AnswersOf<'forenoon'>, 'walked'>): Partial<Record<ForenoonWho, Stand2>> {
