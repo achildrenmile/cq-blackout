@@ -1,6 +1,6 @@
 # Day three: how it is built
 
-What happens is in [script.md](script.md), facts and coordinates in [facts.md](facts.md). This page is for whoever builds a section. Day three is only in a test build with `CQ_DAY3=1`, which includes day two.
+What happens is in [script.md](script.md), facts and coordinates in [facts.md](facts.md). This page is for whoever builds a section. Day three is only in a build with `CQ_DAY3=1`. That is always a test build (`TRIAL`): "Testversion", noindex, its own saves.
 
 ## One section, four files, one builder
 

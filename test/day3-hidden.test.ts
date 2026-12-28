@@ -1,4 +1,4 @@
-// Day two may go online before day three: neither a normal build nor one with day two alone carries anything of the third day.
+// Day three is not finished: neither a normal build nor a test build without CQ_DAY3 carries anything of it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -14,7 +14,7 @@ import { DAY3 } from '../src/core/flags.ts';
 import { parts } from '../lang/en/index.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
-const build = (day: '' | '2' | '3') => { const out = mkdtempSync(path.join(tmpdir(), 'cq-day3-')); try { execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', out, '--emptyOutDir', '--logLevel', 'error'], { cwd: root, env: { ...process.env, CQ_DAY2: day === '2' ? '1' : '', CQ_DAY3: day === '3' ? '1' : '', CQ_SINGLE: '1', NODE_ENV: 'production' }, stdio: 'pipe' });
+const build = (day: '' | 'test' | '3') => { const out = mkdtempSync(path.join(tmpdir(), 'cq-day3-')); try { execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', out, '--emptyOutDir', '--logLevel', 'error'], { cwd: root, env: { ...process.env, CQ_TEST: day === 'test' ? '1' : '', CQ_DAY3: day === '3' ? '1' : '', CQ_SINGLE: '1', NODE_ENV: 'production' }, stdio: 'pipe' });
   const files = readdirSync(out, { recursive: true, encoding: 'utf8' }).filter((f) => /\.(js|html|css)$/.test(f)); if (day !== '3') assert.deepEqual(files.filter((f) => f.includes('day3')), []); return files.map((f) => readFileSync(path.join(out, f), 'utf8')).join('\n'); } finally { rmSync(out, { recursive: true }); } };
 const strings = (v: unknown): string[] => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : []);
 const src = path.join(root, 'src'), others = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts') && !f.includes('day3')).map((f) => readFileSync(path.join(src, f), 'utf8')).join('\n');
@@ -24,6 +24,6 @@ const holds = (code: string, t: string) => [t, JSON.stringify(t).slice(1, -1), t
 /** Names of its states, events, saves and shaders. */
 const NAMES = ['Dritter Tag', 'Third day', 'save3', 'day3:end', 'd3:work', 'dawn-glow', 'forenoon-call', 'afternoon-hold', 'evening-zero', 'tooMuch', 'powerAt', 'with mains'];
 
-for (const [name, day] of [['a normal build', ''], ['a build with day two alone', '2']] as const) test(`${name} has nothing of the third day`, () => { const code = build(day); assert.ok(texts.length > 20); assert.deepEqual([...texts, ...NAMES].filter((t) => holds(code, t)), []); });
+for (const [name, day] of [['a normal build', ''], ['a test build without it', 'test']] as const) test(`${name} has nothing of the third day`, () => { const code = build(day); assert.ok(texts.length > 20); assert.deepEqual([...texts, ...NAMES].filter((t) => holds(code, t)), []); });
 test('a build with day three has it, and day two as well', () => { const code = build('3'); assert.deepEqual(texts.filter((t) => !holds(code, t)), []); for (const t of ['Zweiter Tag', 'Dritter Tag', 'Third day', 'save2', 'save3', 'cq-test-', 'content="noindex']) assert.ok(code.includes(t), t); });
 test('it is off in the tests', () => { assert.equal(DAY3, false); });

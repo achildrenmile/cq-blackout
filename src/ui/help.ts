@@ -38,6 +38,12 @@ export const HELP: Part[] = [
     'Zweimal entscheidest du selber, zum Beispiel, welche Meldung zuerst hinausgeht. Falsch ist keine Antwort, geholfen wird allen.',
     'Vor dem Start wählst du Jahreszeit und Wetter, und ob du mit oder ohne Amateurfunkprüfung spielst.',
   ]],
+  ['Der zweite Tag', [
+    'Am zweiten Tag geht es weiter, vom frühen Morgen bis in die Nacht. Er dauert ungefähr eine halbe Stunde. Du wählst ihn vor dem Start bei „Tag“.',
+    'Du kannst ihn auch spielen, ohne den ersten Abend zu kennen. Er spielt im Winter oder im Sommer, und das Wetter gehört zur Geschichte.',
+    'Was du in der Früh entscheidest, merkt man am Abend noch. Hörst du auf, geht es beim nächsten Mal an derselben Stelle weiter. Der erste Abend und der zweite Tag werden getrennt gespeichert.',
+    '„Selbst sprechen“ gibt es bisher nur am ersten Abend. Am zweiten Tag hältst du die Sprechtaste gedrückt.',
+  ]],
   ['Welcher Funk kann was?', [LICENCE.intro]],
   [LICENCE.free.name, [LICENCE.free.about], LICENCE.free.devices],
   [LICENCE.ham.name, [LICENCE.ham.about], LICENCE.ham.devices, LICENCE.ham.more],
