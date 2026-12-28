@@ -1,18 +1,17 @@
 // Day three: the power comes back quarter by quarter. power.set('linden', 'on') and the windows, street lamps, their pools of light, signs and traffic lights of that quarter follow, day or night.
 // It changes what city.ts, interior.ts and sky.ts have made, as day2-light.ts does; how the light comes and goes is day3-grid.ts, which house belongs where day3-quarters.ts. Only day three may import this.
 import * as THREE from 'three';
-import { AREAS, paintAreas, type AreaMap, type Quarter } from './day3-quarters.ts';
+import { AREAS, hidesWest, paintAreas, type AreaMap, type Quarter } from './day3-quarters.ts';
 import { createGrid, type House, type PowerSave, type Supply, type Where } from './day3-grid.ts';
 import { createGlow } from './day3-glow.ts';
 import { BROWN_GLSL, PIECES, POWER_GLSL, swap, type PowerUniforms } from './day3-shader.ts';
 import { createTownLights } from './day3-lamps.ts';
 import { createSignals } from './day3-signals.ts';
-import { ROOMS, CEIL } from './interior-geo.ts';
+import { CEIL, PANELS } from './interior-geo.ts';
 import type { Context, HeightAt } from '../core/context.ts';
 import type { Point } from '../core/events.ts';
 import type { CityData } from './city-data.ts';
 
-const ONE_LAMP = 0.14; // the share of windows that stay lit where people save: about one on every side of a house
 const WARM = new THREE.Color(0x4a3a2c), WHITE: [number, number, number] = [1.06, 1.0, 0.90];
 /** How much a quarter counts for the glow over the town, seen from the hill and the yard. */
 const NEAR: Record<Quarter, number> = { mitte: 0.32, sonnwend: 0.24, spital: 0.18, linden: 0.16, west: 0.1 };
@@ -48,21 +47,21 @@ export function createPower(ctx: Context): Power {
   const edit = (m: THREE.Material, key: string, change: (s: THREE.WebGLProgramParametersWithUniforms) => void) => { const before = m.onBeforeCompile; m.customProgramCacheKey = () => key; m.onBeforeCompile = (s, r) => { before.call(m, s, r); Object.assign(s.uniforms, uniforms); change(s); }; };
   const vary = (s: THREE.WebGLProgramParametersWithUniforms, name: string, value: string, more = '') => { s.vertexShader = swap(swap(s.vertexShader, PIECES.common, `${PIECES.common}\n${POWER_GLSL}\nvarying vec2 ${name}; ${more}`), PIECES.begin, `${PIECES.begin}\n${name} = ${value};`); };
 
-  /** The ceiling lights of the Leuchtturm. Nobody has seen them lit before: flat white panels, two rows in the rooms, one in the corridor. */
+  /** The ceiling lamps of the Leuchtturm, those of interior-geo.ts: on the generator only three of them burn, on the mains all. mains -1: nothing feeds them. */
   function ceiling(room: THREE.Material) {
-    const rects = Object.values(ROOMS).map((r) => `vec4(${r.map((v) => v.toFixed(2)).join(', ')})`), [hall, warm, canteen, corridor] = rects;
     edit(room, 'rooms with mains', (s) => {
       s.uniforms.mains = mains;
-      s.fragmentShader = swap(swap(s.fragmentShader, 'void main() {', `uniform float mains;
-        vec3 ceilingLight(vec3 p, vec3 n, out float panel){ vec4 r = p.z < -6.1 ? ${corridor} : p.x < -4.3 ? ${canteen} : p.x > 4.3 ? ${warm} : ${hall}; bool hallway = p.z < -6.1; vec2 count = hallway ? vec2(4.0, 1.0) : vec2(2.0), size = (r.zw - r.xy) / count; float e = 0.34 + 0.10 * n.y; panel = 0.0;
-          for (float i = 0.0; i < 4.0; i++) { vec2 c = r.xy + size * (hallway ? vec2(i + 0.5, 0.5) : vec2(mod(i, 2.0) + 0.5, floor(i * 0.5) + 0.5)); vec3 l = vec3(c.x - p.x, ${CEIL.toFixed(2)} - p.y, c.y - p.z); vec2 q = abs(l.xz); panel = max(panel, step(q.x, 0.60) * step(q.y, 0.16)); float d2 = dot(l, l) + 0.35; e += 1.15 * max(dot(n, l), 0.0) * max(l.y, 0.05) / (d2 * d2) * 2.6; }
-          return vec3(1.0, 0.95, 0.86) * min(e, 1.5); }
-        void main() {`), PIECES.room, 'float panel; vec3 above = ceilingLight(vP, n, panel); panel *= step(n.y, -0.7) * step(2.5, k) * step(k, 3.5); c = mix(c, vec3(0.62, 0.63, 0.62), panel); vec3 light = soften(vL * (1.0 - 0.4 * mains) + above * mains + panel * mains * 6.0, 0.9, mix(1.6, 2.4, panel * mains))');
+      s.fragmentShader = swap(swap(s.fragmentShader, 'void main() {', `uniform float mains; const vec2 LAMPS[${PANELS.length}] = vec2[](${PANELS.map(([x, z]) => `vec2(${x.toFixed(1)}, ${z.toFixed(1)})`).join(', ')});
+        int roomOf(vec2 p){ return p.y < -6.1 ? 0 : p.x < -4.3 ? 1 : p.x > 4.3 ? 2 : 3; }
+        vec3 ceilingLight(vec3 p, vec3 n, out float panel){ int own = roomOf(p.xz); float e = 0.0, many = 0.0; panel = 0.0;
+          for (int i = 0; i < ${PANELS.length}; i++) { if (roomOf(LAMPS[i]) != own) continue; many += 1.0; vec3 l = vec3(LAMPS[i].x - p.x, ${CEIL.toFixed(2)} - p.y, LAMPS[i].y - p.z); vec2 q = abs(l.xz); panel = max(panel, step(q.x, 0.585) * step(q.y, 0.13)); float d2 = dot(l, l) + 0.35; e += max(dot(n, l), 0.0) * max(l.y, 0.05) / (d2 * d2); }
+          panel *= step(n.y, -0.7) * step(${(CEIL - 0.1).toFixed(2)}, p.y); return vec3(1.0, 0.95, 0.86) * min(0.34 + 0.10 * n.y + e * 9.0 / (many + 1.0), 1.5); }
+        void main() {`), PIECES.room, 'float panel, full = max(mains, 0.0); vec3 above = ceilingLight(vP, n, panel); c = mix(c, vec3(0.62, 0.63, 0.62), panel * full) * (1.0 - 0.96 * panel * max(-mains, 0.0)); vec3 light = soften(vL * (1.0 - 0.4 * full) + above * full + panel * full * 6.0, 0.9, mix(1.6, 2.4, panel * full))');
     });
   }
   /** Rooms, papers and people when the house changes over. People may come later, so while the ceiling lights burn new ones are looked for. */
   function dress(house: House) {
-    if (!site) return; const on = house === 'mains'; mains.value = +on;
+    if (!site) return; const on = house === 'mains'; mains.value = on ? 1 : house === 'none' ? -1 : 0;
     site.interior.root.traverse((o) => { const p = ((o as THREE.Mesh).material as THREE.Material | undefined)?.userData.power as { value: number } | undefined; if (p) p.value = on ? 2 : house === 'none' ? 0.22 : 1; });
     ctx.scene.getObjectByName('people')?.traverse((o) => { const u = ((o as THREE.Mesh).material as THREE.Material | undefined)?.userData.room as { value: THREE.Vector3 } | undefined; if (!u || !u.value.x) return; if (!people.has(u.value)) people.set(u.value, u.value.clone()); const was = people.get(u.value)!; if (on) u.value.set(...WHITE); else u.value.copy(was).multiplyScalar(house === 'none' ? 0.3 : 1); });
   }
@@ -74,11 +73,13 @@ export function createPower(ctx: Context): Power {
     get glow() { return (Object.keys(NEAR) as Quarter[]).reduce((s, q) => s + NEAR[q] * grid.lit(q), 0); },
     town(data, wall, road, towers) {
       const m: AreaMap = paintAreas(data), map = new THREE.DataTexture(m.data, m.w, m.h, THREE.RedFormat, THREE.UnsignedByteType); map.unpackAlignment = 1; map.needsUpdate = true; uniforms.areaMap.value = map; uniforms.areaBox.value.set(m.x0, m.z0, m.w * m.cell, m.h * m.cell); write();
-      edit(wall, 'wall with mains', (s) => { vary(s, 'vPow', 'powerAt(position.xz, aux.z); vSaving = savingOf(areaOf(position.xz), aux.z)', 'varying float vSaving;'); s.fragmentShader = swap(swap(swap(s.fragmentShader, PIECES.common, `${PIECES.common}\nvarying vec2 vPow; varying float vSaving; uniform float dayGlow; ${BROWN_GLSL}`), PIECES.wall, 'power = vPow.x;'), PIECES.glow, `float turn = hash21(id * 2.3 + vA.z * 31.0), keep = step(${(1 - ONE_LAMP).toFixed(2)}, turn); if (!shop) L.a = keep > 0.5 ? max(L.a, 0.55 * vSaving) : L.a * step(vSaving, turn * ${(1 / (1 - ONE_LAMP)).toFixed(3)} * 0.98 + 0.001); else L.a *= 1.0 - vSaving; glow = browned(vPow) * dayGlow * (1.0 + 1.5 * smoothstep(30.0, 150.0, dist)) * L.a *`); });
-      edit(road, 'street with mains', (s) => { vary(s, 'vPow', 'rd.w > 4.5 ? powerAt(position.xz, rd.z) : vec2(0.0)'); s.fragmentShader = swap(swap(s.fragmentShader, PIECES.common, `${PIECES.common}\nvarying vec2 vPow;`), PIECES.road, 'float on = vPow.x;'); });
+      // Who saves keeps every third window of every second floor: about one lamp for each household.
+      edit(wall, 'wall with mains', (s) => { vary(s, 'vPow', 'powerAt(position.xz, aux.z); vSaving = savingOf(areaOf(position.xz), aux.z)', 'varying float vSaving;'); s.fragmentShader = swap(swap(swap(s.fragmentShader, PIECES.common, `${PIECES.common}\nvarying vec2 vPow; varying float vSaving; uniform float dayGlow; ${BROWN_GLSL}`), PIECES.wall, 'power = vPow.x;'), PIECES.glow, `bool keep = mod(id.x + floor(vA.z * 91.0), 3.0) < 0.5 && mod(id.y + floor(vA.z * 37.0), 2.0) < 0.5; if (!shop) L.a = keep ? max(L.a, 0.6 * vSaving) : L.a * step(vSaving, hash21(id * 2.3 + vA.z * 31.0) * 0.98 + 0.001); else L.a *= 1.0 - vSaving; glow = browned(vPow) * dayGlow * (1.0 + 1.5 * smoothstep(30.0, 150.0, dist)) * L.a *`); });
+      edit(road, 'street with mains', (s) => { vary(s, 'vPow', 'rd.w > 4.5 ? powerAt(position.xz, rd.z) * (1.0 - 0.85 * savingOf(areaOf(position.xz), rd.z)) : vec2(0.0)'); s.fragmentShader = swap(swap(s.fragmentShader, PIECES.common, `${PIECES.common}\nvarying vec2 vPow;`), PIECES.road, 'float on = vPow.x;'); });
       edit(towers, 'towers with mains', (s) => { vary(s, 'vPow', 'powerAt(position.xz, 0.31)'); s.fragmentShader = swap(swap(s.fragmentShader, PIECES.common, `${PIECES.common}\nvarying vec2 vPow;`), PIECES.tower, 'vPow.x'); });
     },
     async join(world) {
+      let other = ctx.bare; const { heightAt } = world.terrain, bare = (x: number, z: number) => hidesWest(x, z, heightAt(x, z)) || !!other?.(x, z); Object.defineProperty(ctx, 'bare', { configurable: true, get: () => bare, set: (f: typeof other) => { other = f; } }); // the brook of day two asks for its own places, before or after
       site = world.site; shine = createGlow(world.back); shine.set(ridge); let room: THREE.Material | null = null; site.interior.root.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m?.userData.matrix) room = m; }); if (room) ceiling(room);
       signals = createSignals(ctx, world.terrain, uniforms); lights = createTownLights(ctx, world, uniforms); await lights.ready;
     },

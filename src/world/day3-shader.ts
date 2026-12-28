@@ -14,7 +14,7 @@ vec2 powerOf(vec4 s, float seed){ float h = 0.01 + 0.98 * fract(seed * 97.31 + 0
 vec2 powerAt(vec2 p, float seed){ return powerOf(supplyAt(p, areaOf(p)), seed); }
 float savingOf(int area, float seed){ return clamp((saving[area] * 1.06 - fract(seed * 57.77 + 0.31)) / 0.06, 0.0, 1.0); }`;
 /** For fragment shaders: the colour of a lamp with too little voltage. */
-export const BROWN_GLSL = 'vec3 browned(vec2 power){ return mix(vec3(1.0), vec3(1.0, 0.56, 0.24), min(1.0, power.y * 1.6)) * power.x; }';
+export const BROWN_GLSL = 'vec3 browned(vec2 power){ return mix(vec3(1.0), vec3(1.0, 0.70, 0.40), min(1.0, power.y * 1.6)) * power.x; }';
 /** Exchanges one piece of a shader made elsewhere, and says so if it has been rewritten (test/day3-power.test.ts looks for them too). */
 export function swap(code: string, from: string, to: string) { if (!code.includes(from)) console.warn('power: a shader has changed, not found:', from); return code.replaceAll(from, to); }
 /** What the shaders of city.ts, landmarks.ts and interior.ts say about the mains of the evening, and what stands there on day three. */

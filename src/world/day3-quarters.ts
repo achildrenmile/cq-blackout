@@ -35,6 +35,13 @@ export function zirbenOf(city: Pick<CityData, 'near'>): Building[] {
 }
 export const areaOfHouse = (b: Building, leuchtturm: Building | null): Area => (b === leuchtturm ? 'house' : areaAt(...middle(b)));
 
+const EYE = { x: -1434, z: -560, y: 80 }; // on the clearing of the Föhrenkogel
+/** For the last look of the day: trees on the hill that would hide the west of the town from the clearing. Only the upper hundred metres of the wood, further down the crowns are below the view. */
+export function hidesWest(x: number, z: number, ground: number) {
+  const dx = EYE.x - x, dz = z - EYE.z, d = Math.hypot(dx, dz); if (d > 430 || dx < 0) return false; const turn = Math.atan2(dx, -dz) * 180 / Math.PI; // degrees to the left from north, 90 is west
+  return turn > 100 && turn < 166 && ground + 21 > EYE.y - 0.075 * d;
+}
+
 /** The areas as a picture: one byte per square, the number from AREAS. x0, z0: its corner. */
 export type AreaMap = { data: Uint8Array<ArrayBuffer>; w: number; h: number; x0: number; z0: number; cell: number };
 const CELL = 5, BOUNDS = { x0: -4100, z0: -4100, x1: 4350, z1: 3300 }; // the town and a little more: houses at the edge reach out of it
