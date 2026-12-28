@@ -1961,5 +1961,356 @@
    "same": 0.78
   },
   "heard": "Show me on the map where the boy lives."
+ },
+ "d2e-warn-winter": {
+  "text": "OE0KTF, this is OE0XSW. It's been snowing here since midday, wet and heavy. An avalanche has come down on the road. The road was closed, nobody is hurt.",
+  "spoken": "Oscar Echo Zero, Kilo, Tango, Foxtrot, this is Oscar Echo Zero, X-ray, Sierra, Whiskey. It's been snowing here since midday, wet and heavy. An avalanche has come down on the road. The road was closed, nobody is hurt.",
+  "voice": "seewalden",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.28,
+   "same": 0.85
+  },
+  "heard": "Oscar Echo Zero, Kilo, Tango, Foxtrot. This is Oscar Echo Zero, X-Ray, Sierra, Whiskey. It's been snowing here since midday, wet and heavy. An avalanche has come down on the road. The road was closed. Nobody is hurt."
+ },
+ "d2e-warn-summer": {
+  "text": "OE0KTF, this is OE0XSW. The thunderstorm has just been here. The slope has slipped, there's mud and rock on the road. It was closed, nobody is hurt.",
+  "spoken": "Oscar Echo Zero, Kilo, Tango, Foxtrot, this is Oscar Echo Zero, X-ray, Sierra, Whiskey. The thunderstorm has just been here. The slope has slipped, there's mud and rock on the road. It was closed, nobody is hurt.",
+  "voice": "seewalden",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.005,
+  "timbre": {
+   "woman": 1.24,
+   "same": 0.89
+  },
+  "heard": "Oscar Echo Zero Kilo Tango Foxtrot, this is Oscar Echo Zero X-Ray Sierra Whiskey. The thunderstorm has just been here. The slope has slipped, there's mud and rock on the road. It was closed, nobody is hurt."
+ },
+ "d2e-warn-over": {
+  "text": "Now it's moving over to you. Take care of yourselves. 73.",
+  "spoken": "Now it's moving over to you. Take care of yourselves. seventy-three.",
+  "voice": "seewalden",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.06,
+   "same": 0.82
+  },
+  "heard": "Now it's moving over to you. Take care of yourselves, 73."
+ },
+ "d2e-boss-0": {
+  "text": "Right. The upper end, four houses, fourteen people. We go from door to door.",
+  "spoken": "Right. The upper end, four houses, fourteen people. We go from door to door.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 144,
+  "low": 0.447,
+  "timbre": {
+   "woman": -0.74,
+   "same": 0.85
+  },
+  "heard": "Right? The upper end, four houses, 14 people. We go from door to door."
+ },
+ "d2e-boss-winter": {
+  "text": "We're not getting people out because something has happened. We're getting them out so that nothing does.",
+  "spoken": "We're not getting people out because something has happened. We're getting them out so that nothing does.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 145,
+  "low": 0.433,
+  "timbre": {
+   "woman": -0.75,
+   "same": 0.82
+  },
+  "heard": "We're not getting people out because something has happened. We're getting them out so that nothing does."
+ },
+ "d2e-boss-summer": {
+  "text": "Right now we still have time. When the mud comes, we won't.",
+  "spoken": "Right now we still have time. When the mud comes, we won't.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 117,
+  "low": 0.79,
+  "timbre": {
+   "woman": -0.84,
+   "same": 0.88
+  },
+  "heard": "Right now, we still have time. When the mud comes, we won't."
+ },
+ "d2e-boss-1": {
+  "text": "You keep the list. Nobody's done until they walk through your door here.",
+  "spoken": "You keep the list. Nobody's done until they walk through your door here.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 113,
+  "low": 0.804,
+  "timbre": {
+   "woman": -0.66,
+   "same": 0.87
+  },
+  "heard": "You keep the list. Nobody's done until they walk through your door here."
+ },
+ "d2e-kofler-0": {
+  "text": "I'm going to stand down at the road now. Nobody gets past me, not even for the cat. That's why you may say the house numbers on the radio tonight.",
+  "spoken": "I'm going to stand down at the road now. Nobody gets past me, not even for the cat. That's why you may say the house numbers on the radio tonight.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.73,
+   "same": 0.87
+  },
+  "heard": "I'm going to stand down at the road now. Nobody gets past me, not even for the cat. That's why you may say the house number's on the radio tonight."
+ },
+ "d2e-gerti-0": {
+  "text": "And I'll sit down next to you. But you do the talking.",
+  "spoken": "And I'll sit down next to you. But you do the talking.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 234,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.94,
+   "same": 0.73
+  },
+  "heard": "And I'll sit down next to you, but you do the talking."
+ },
+ "d2e-weak": {
+  "text": "I can hardly hear you! Once more, slowly!",
+  "spoken": "I can hardly hear you! Once more, slowly!",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 117,
+  "low": 0.772,
+  "timbre": {
+   "woman": -0.64,
+   "same": 0.79
+  },
+  "heard": "I can hardly hear you. Once more, slowly."
+ },
+ "d2e-list-11": {
+  "text": "Number eleven, six people, on foot. It's the mother's birthday today. The cake is coming too, there was no arguing.",
+  "spoken": "Number eleven, six people, on foot. It's the mother's birthday today. The cake is coming too, there was no arguing.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 120,
+  "low": 0.659,
+  "timbre": {
+   "woman": -0.9,
+   "same": 0.9
+  },
+  "heard": "Number 11, six people on foot. It's the mother's birthday today. The cake is coming too. There was no arguing."
+ },
+ "d2e-list-5": {
+  "text": "Number five. Herr Ploner is sitting in his armchair and won't leave. He's seen worse weather, he says.",
+  "spoken": "Number five. Herr Ploner is sitting in his armchair and won't leave. He's seen worse weather, he says.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 123,
+  "low": 0.604,
+  "timbre": {
+   "woman": -0.63,
+   "same": 0.86
+  },
+  "heard": "Number five, Herr Ploner is sitting in his armchair and won't leave. He's seen worse weather, he says."
+ },
+ "d2e-ploner-petek": {
+  "text": "Ploner, you old mule! I'm coming over too, with the egg liqueur. If you're not there, I'll drink yours as well!",
+  "spoken": "Ploner, you old mule! I'm coming over too, with the egg liqueur. If you're not there, I'll drink yours as well!",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 101,
+  "low": 0.894,
+  "timbre": {
+   "woman": -0.97,
+   "same": 0.86
+  },
+  "heard": "Plowner, you old mule, I'm coming over too with the egg liqueur. If you're not there, I'll drink yours as well."
+ },
+ "d2e-ploner-cake": {
+  "text": "He's asking what kind. ... Walnut. ... He's already got one shoe on.",
+  "spoken": "He's asking what kind. ... Walnut. ... He's already got one shoe on.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 127,
+  "low": 0.614,
+  "timbre": {
+   "woman": -0.8,
+   "same": 0.84
+  },
+  "heard": "He's asking what kind. Walnut. He's already got one shoe on."
+ },
+ "d2e-rudi-0": {
+  "text": "Milkman here. I'm down at the roadblock. There's room for a lady up front with me.",
+  "spoken": "Milkman here. I'm down at the roadblock. There's room for a lady up front with me.",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.911,
+  "timbre": {
+   "woman": -0.91,
+   "same": 0.79
+  },
+  "heard": "Milkman here. I'm down at the roadblock. There's room for a lady up front with me."
+ },
+ "d2e-count-0": {
+  "text": "Thirteen. I counted twice. The dog as well, but separately.",
+  "spoken": "Thirteen. I counted twice. The dog as well, but separately.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 112,
+  "low": 0.812,
+  "timbre": {
+   "woman": -1.14,
+   "same": 0.85
+  },
+  "heard": "13. I counted twice the dog as well, but separately."
+ },
+ "d2e-count-1": {
+  "text": "Thirteen? Then I'm going back up. Tell me which house.",
+  "spoken": "Thirteen? Then I'm going back up. Tell me which house.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 130,
+  "low": 0.548,
+  "timbre": {
+   "woman": -0.72,
+   "same": 0.81
+  },
+  "heard": "Thirteen, then I'm going back up. Tell me which house."
+ },
+ "d2e-count-nine": {
+  "text": "I locked up number nine myself, there's nobody left in there. Think: who didn't go on foot?",
+  "spoken": "I locked up number nine myself, there's nobody left in there. Think: who didn't go on foot?",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 103,
+  "low": 0.933,
+  "timbre": {
+   "woman": -0.76,
+   "same": 0.89
+  },
+  "heard": "I locked up number nine myself. There's nobody left in there. Think, who didn't go on foot?"
+ },
+ "d2e-count-ploner": {
+  "text": "Ploner? He's sitting next to me, explaining how to count.",
+  "spoken": "Ploner? He's sitting next to me, explaining how to count.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 132,
+  "low": 0.517,
+  "timbre": {
+   "woman": -1.08,
+   "same": 0.84
+  },
+  "heard": "Ploner? He's sitting next to me, explaining how to count."
+ },
+ "d2e-rudi-1": {
+  "text": "Of course I have! We're already in your yard. She's just finishing her story.",
+  "spoken": "Of course I have! We're already in your yard. She's just finishing her story.",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.797,
+  "timbre": {
+   "woman": -1.0,
+   "same": 0.86
+  },
+  "heard": "Of course I have. We're already in your yard. She's just finishing her story."
+ },
+ "d2e-count-2": {
+  "text": "Fourteen!",
+  "spoken": "Fourteen!",
+  "voice": "jakob",
+  "seed": 6,
+  "pitch": 105,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.91,
+   "same": 0.64
+  },
+  "heard": "14."
+ },
+ "d2e-boss-2": {
+  "text": "Fourteen. There's nobody left up there. We're coming home.",
+  "spoken": "Fourteen. There's nobody left up there. We're coming home.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 120,
+  "low": 0.66,
+  "timbre": {
+   "woman": -0.78,
+   "same": 0.84
+  },
+  "heard": "14. There's nobody left up there. We're coming home."
+ },
+ "d2e-silence-0": {
+  "text": "Now it's come down. And nobody was there.",
+  "spoken": "Now it's come down. And nobody was there.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 107,
+  "low": 0.747,
+  "timbre": {
+   "woman": -0.56,
+   "same": 0.8
+  },
+  "heard": "Now it's come down and nobody was there."
+ },
+ "d2e-kofler-1": {
+  "text": "This morning I would still have asked if you're with the radio people. I'm not asking any more.",
+  "spoken": "This morning I would still have asked if you're with the radio people. I'm not asking any more.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 213,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.45,
+   "same": 0.77
+  },
+  "heard": "This morning I would still have asked if you're with the radio people. I'm not asking anymore."
+ },
+ "d2e-gerti-1": {
+  "text": "Right. You're going to lie down for two hours now. I'm taking over.",
+  "spoken": "Right. You're going to lie down for two hours now. I'm taking over.",
+  "voice": "gerti",
+  "seed": 2,
+  "pitch": 235,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.96,
+   "same": 0.8
+  },
+  "heard": "Right. You're going to lie down for two hours now. I'm taking over."
+ },
+ "d2e-gerti-2": {
+  "text": "And if there's a fire, I'll wake the fire brigade first. I know.",
+  "spoken": "And if there's a fire, I'll wake the fire brigade first. I know.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.85,
+   "same": 0.78
+  },
+  "heard": "And if there's a fire, I'll wake the fire brigade first. I know."
+ },
+ "d2e-end-toni": {
+  "text": "Everybody! The power's back tomorrow! ... Hang on. There's something else written underneath.",
+  "spoken": "Everybody! The power's back tomorrow! ... Hang on. There's something else written underneath.",
+  "voice": "air2",
+  "seed": 1,
+  "pitch": 146,
+  "low": 0.346,
+  "timbre": {
+   "woman": -0.95,
+   "same": 0.8
+  },
+  "heard": "Everybody? The power's back tomorrow? Hang on, there's something else written underneath."
  }
 }

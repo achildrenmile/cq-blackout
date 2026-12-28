@@ -2044,5 +2044,379 @@
    "same": 0.82
   },
   "heard": "Zeig mir auf der Karte, wo der Bub wohnt."
+ },
+ "d2e-warn-winter": {
+  "text": "OE0KTF von OE0XSW. Bei uns schneit es seit Mittag, nass und schwer. Eine Lawine ist auf die Straße abgegangen. Die Straße war gesperrt, verletzt ist niemand.",
+  "spoken": "Oscar Echo Null, Kilo, Tango, Foxtrot von Oscar Echo Null, Ex-Reh, Sierra, Whiskey. Bei uns schneit es seit Mittag, nass und schwer. Eine Lawine ist auf die Straße abgegangen. Die Straße war gesperrt, verletzt ist niemand.",
+  "voice": "seewalden",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 213,
+  "low": 0.003,
+  "timbre": {
+   "woman": 1.38,
+   "same": 0.84
+  },
+  "heard": "Oscar Echo 0, Kilo, Tango, Foxtrot von Oscar Echo 0, X-Ray, Sierra, Whisky. Bei uns schneit es seit Mittag, nass und schwer. Eine Lawine ist auf die Straße abgegangen. Die Straße war gesperrt, verletzt ist niemand."
+ },
+ "d2e-warn-summer": {
+  "text": "OE0KTF von OE0XSW. Das Gewitter war grad bei uns. Der Hang ist abgerutscht, Schlamm und Steine liegen auf der Straße. Die war gesperrt, verletzt ist niemand.",
+  "spoken": "Oscar Echo Null, Kilo, Tango, Foxtrot von Oscar Echo Null, Ex-Reh, Sierra, Whiskey. Das Gewitter war grad bei uns. Der Hang ist abgerutscht, Schlamm und Steine liegen auf der Straße. Die war gesperrt, verletzt ist niemand.",
+  "voice": "seewalden",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 225,
+  "low": 0.006,
+  "timbre": {
+   "woman": 1.34,
+   "same": 0.86
+  },
+  "heard": "Oskar Echo 0, Kilo, Tango, Foxtrot von Oskar Echo 0, X-Ray, Sierra, Whisky. Das Gewitter war gerade bei uns. Der Hang ist abgerutscht, Schlamm und Steine liegen auf der Straße. Die war gesperrt, verletzt ist niemand."
+ },
+ "d2e-warn-over": {
+  "text": "Jetzt zieht es zu euch hinüber. Passt auf euch auf. 73.",
+  "spoken": "Jetzt zieht es zu euch hinüber. Passt auf euch auf. dreiundsiebzig.",
+  "voice": "seewalden",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 221,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.24,
+   "same": 0.82
+  },
+  "heard": "Jetzt zieht es zu euch hinüber. Passt auf euch auf. 73"
+ },
+ "d2e-boss-0": {
+  "text": "Also. Das obere Ende, vier Häuser, vierzehn Leute. Wir gehen von Tür zu Tür.",
+  "spoken": "Also. Das obere Ende, vier Häuser, vierzehn Leute. Wir gehen von Tür zu Tür.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 105,
+  "low": 0.835,
+  "timbre": {
+   "woman": -0.52,
+   "same": 0.83
+  },
+  "heard": "Also, das obere Ende, vier Häuser, 14 Leute. Wir gehen von Tür zu Tür."
+ },
+ "d2e-boss-winter": {
+  "text": "Wir räumen nicht, weil was passiert ist. Wir räumen, damit nichts passiert.",
+  "spoken": "Wir räumen nicht, weil was passiert ist. Wir räumen, damit nichts passiert.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 107,
+  "low": 0.894,
+  "timbre": {
+   "woman": -0.56,
+   "same": 0.85
+  },
+  "heard": "Wir räumen nicht, weil was passiert ist. Wir räumen, damit nichts passiert."
+ },
+ "d2e-boss-summer": {
+  "text": "Jetzt haben wir noch Zeit. Wenn der Schlamm kommt, haben wir keine mehr.",
+  "spoken": "Jetzt haben wir noch Zeit. Wenn der Schlamm kommt, haben wir keine mehr.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 116,
+  "low": 0.794,
+  "timbre": {
+   "woman": -0.52,
+   "same": 0.86
+  },
+  "heard": "Jetzt haben wir noch Zeit. Wenn der Schlamm kommt, haben wir keine mehr."
+ },
+ "d2e-boss-1": {
+  "text": "Du führst die Liste. Fertig ist einer erst, wenn er da bei euch durch die Tür geht.",
+  "spoken": "Du führst die Liste. Fertig ist einer erst, wenn er da bei euch durch die Tür geht.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 97,
+  "low": 0.94,
+  "timbre": {
+   "woman": -0.52,
+   "same": 0.79
+  },
+  "heard": "Du führst die Liste. Fertig ist einer erst, wenn er da bei euch durch die Tür geht."
+ },
+ "d2e-kofler-0": {
+  "text": "Ich stell mich jetzt unten an die Straße. Hinauf kommt mir keiner mehr, auch nicht wegen der Katze. Drum dürfen Sie die Hausnummern heut am Funk sagen.",
+  "spoken": "Ich stell mich jetzt unten an die Straße. Hinauf kommt mir keiner mehr, auch nicht wegen der Katze. Drum dürfen Sie die Hausnummern heut am Funk sagen.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 186,
+  "low": 0.012,
+  "timbre": {
+   "woman": 0.81,
+   "same": 0.89
+  },
+  "heard": "Ich stelle mich jetzt unten an die Straße. Hinauf kommt mir keiner mehr. Auch nicht wegen der Katze. Drum dürfen sie die Hausnummern heute am Funk sagen."
+ },
+ "d2e-gerti-0": {
+  "text": "Und ich setz mich neben dich. Aber reden tust du.",
+  "spoken": "Und ich setz mich neben dich. Aber reden tust du.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 242,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.91,
+   "same": 0.61
+  },
+  "heard": "Und ich setz mich neben dich. Aber reden tust du."
+ },
+ "d2e-weak": {
+  "text": "Ich hör dich schlecht! Noch einmal, langsam!",
+  "spoken": "Ich hör dich schlecht! Noch einmal, langsam!",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.968,
+  "timbre": {
+   "woman": -0.4,
+   "same": 0.76
+  },
+  "heard": "Ich hör dich schlecht. Noch einmal langsam."
+ },
+ "d2e-list-11": {
+  "text": "Nummer elf, sechs Leute, zu Fuß. Die Mutter hat heut Geburtstag. Die Torte kommt mit, da war nichts zu machen.",
+  "spoken": "Nummer elf, sechs Leute, zu Fuß. Die Mutter hat heut Geburtstag. Die Torte kommt mit, da war nichts zu machen.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 109,
+  "low": 0.853,
+  "timbre": {
+   "woman": -0.66,
+   "same": 0.88
+  },
+  "heard": "Nummer 11, sechs Leute, zu Fuß. Die Mutter hat heute Geburtstag. Die Torte kommt mit, da war nichts zu machen."
+ },
+ "d2e-list-5": {
+  "text": "Nummer fünf. Der Herr Ploner sitzt im Sessel und geht nicht. Er hat schon ärgeres Wetter gesehen, sagt er.",
+  "spoken": "Nummer fünf. Der Herr Ploner sitzt im Sessel und geht nicht. Er hat schon ärgeres Wetter gesehen, sagt er.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 102,
+  "low": 0.925,
+  "timbre": {
+   "woman": -0.39,
+   "same": 0.84
+  },
+  "heard": "Nummer 5. Der Herr Ploner sitzt im Sessel und geht nicht. Er hat schon ärgeres Wetter gesehen, sagt er."
+ },
+ "d2e-ploner-petek": {
+  "text": "Ploner, alter Sturkopf! Ich komm auch hinüber, mit dem Eierlikör. Wennst nicht da bist, trink ich deinen mit!",
+  "spoken": "Ploner, alter Sturkopf! Ich komm auch hinüber, mit dem Eierlikör. Wennst nicht da bist, trink ich deinen mit!",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 131,
+  "low": 0.536,
+  "timbre": {
+   "woman": -0.8
+  },
+  "heard": "Ploner, alter Sturkopf. Ich komm auch hinüber mit dem Eierlikör. Wenn's nicht da bist, trink ich deinen mit."
+ },
+ "d2e-ploner-cake": {
+  "text": "Er fragt, was für eine. ... Nuss. ... Er hat schon einen Schuh an.",
+  "spoken": "Er fragt, was für eine. ... Nuss. ... Er hat schon einen Schuh an.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 118,
+  "low": 0.732,
+  "timbre": {
+   "woman": -0.5,
+   "same": 0.85
+  },
+  "heard": "Er fragt was für eine? Nuss. Er hat schon einen Schuh an."
+ },
+ "d2e-rudi-0": {
+  "text": "Da ist der Milchmann. Ich steh unten bei der Sperre. Eine Dame hat bei mir vorn Platz.",
+  "spoken": "Da ist der Milchmann. Ich steh unten bei der Sperre. Eine Dame hat bei mir vorn Platz.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 94,
+  "low": 0.961,
+  "timbre": {
+   "woman": -0.59,
+   "same": 0.87
+  },
+  "heard": "Da ist der Milchmann. Ich stehe unten bei der Sperre. Eine Dame hat bei mir vorn Platz."
+ },
+ "d2e-count-0": {
+  "text": "Dreizehn. Ich hab zweimal gezählt. Den Hund auch, aber extra.",
+  "spoken": "Dreizehn. Ich hab zweimal gezählt. Den Hund auch, aber extra.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 125,
+  "low": 0.718,
+  "timbre": {
+   "woman": -0.72
+  },
+  "heard": "13. Ich habe zweimal gezählt, den Hund auch, aber extra."
+ },
+ "d2e-count-1": {
+  "text": "Dreizehn? Dann geh ich noch einmal hinauf. Sag mir, zu welchem Haus.",
+  "spoken": "Dreizehn? Dann geh ich noch einmal hinauf. Sag mir, zu welchem Haus.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 108,
+  "low": 0.878,
+  "timbre": {
+   "woman": -0.5,
+   "same": 0.85
+  },
+  "heard": "13? Dann gehe ich noch einmal hinauf. Sag mir, zu welchem Haus."
+ },
+ "d2e-count-nine": {
+  "text": "Neun hab ich selber zugesperrt, da ist keiner mehr. Denk nach: Wer ist nicht zu Fuß gegangen?",
+  "spoken": "Neun hab ich selber zugesperrt, da ist keiner mehr. Denk nach: Wer ist nicht zu Fuß gegangen?",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 104,
+  "low": 0.992,
+  "timbre": {
+   "woman": -0.44,
+   "same": 0.82
+  },
+  "heard": "Neun hab ich selber zugesperrt, da ist keiner mehr. Denk nach, wer ist nicht zu Fuß gegangen?"
+ },
+ "d2e-count-ploner": {
+  "text": "Der Ploner? Der sitzt neben mir und erklärt mir, wie man zählt.",
+  "spoken": "Der Ploner? Der sitzt neben mir und erklärt mir, wie man zählt.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.848,
+  "timbre": {
+   "woman": -0.68
+  },
+  "heard": "Der Ploner, der sitzt neben mir und erklärt mir, wie man zählt."
+ },
+ "d2e-rudi-1": {
+  "text": "Ja freilich! Wir stehen schon bei euch im Hof. Sie erzählt mir nur noch die Geschichte fertig.",
+  "spoken": "Ja freilich! Wir stehen schon bei euch im Hof. Sie erzählt mir nur noch die Geschichte fertig.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 114,
+  "low": 0.725,
+  "timbre": {
+   "woman": -0.56,
+   "same": 0.83
+  },
+  "heard": "Ja, freilich. Wir stehen schon bei euch im Hof. Sie erzählt mir nur noch die Geschichte fertig."
+ },
+ "d2e-count-2": {
+  "text": "Vierzehn!",
+  "spoken": "Vierzehn!",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 134,
+  "low": 0.5,
+  "timbre": {
+   "woman": -0.37
+  },
+  "heard": "14."
+ },
+ "d2e-boss-2": {
+  "text": "Vierzehn. Da oben ist keiner mehr. Wir kommen heim.",
+  "spoken": "Vierzehn. Da oben ist keiner mehr. Wir kommen heim.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 41,
+  "pitch": 94,
+  "low": 0.956,
+  "timbre": {
+   "woman": -0.45,
+   "same": 0.83
+  },
+  "heard": "14. Da oben ist keiner mehr. Wir kommen heim."
+ },
+ "d2e-silence-0": {
+  "text": "Jetzt ist es herunten. Und keiner war dort.",
+  "spoken": "Jetzt ist es herunten. Und keiner war dort.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 110,
+  "low": 0.79,
+  "timbre": {
+   "woman": -0.59,
+   "same": 0.81
+  },
+  "heard": "Jetzt ist es herunten und keiner war dort."
+ },
+ "d2e-kofler-1": {
+  "text": "In der Früh hätt ich noch gefragt, ob Sie vom Funk sind. Jetzt frag ich nicht mehr.",
+  "spoken": "In der Früh hätt ich noch gefragt, ob Sie vom Funk sind. Jetzt frag ich nicht mehr.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 216,
+  "low": 0.015,
+  "timbre": {
+   "woman": 0.52,
+   "same": 0.79
+  },
+  "heard": "In der Früh hätte ich noch gefragt, ob sie vom Funk sind. Jetzt frag ich nicht mehr."
+ },
+ "d2e-gerti-1": {
+  "text": "So. Du legst dich jetzt zwei Stunden hin. Ich übernehm.",
+  "spoken": "So. Du legst dich jetzt zwei Stunden hin. Ich übernehm.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 242,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.77,
+   "same": 0.67
+  },
+  "heard": "So, du legst dich jetzt zwei Stunden hin. Ich übernehme."
+ },
+ "d2e-gerti-2": {
+  "text": "Und wenn's brennt, weck ich zuerst die Feuerwehr. Ich weiß schon.",
+  "spoken": "Und wenn's brennt, weck ich zuerst die Feuerwehr. Ich weiß schon.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 222,
+  "low": 0.009,
+  "timbre": {
+   "woman": 1.1,
+   "same": 0.7
+  },
+  "heard": "Und wenn's brennt, weck ich zuerst die Feuerwehr. Ich weiß schon."
+ },
+ "d2e-end-toni": {
+  "text": "Leute! Morgen gibt's wieder Strom! ... Moment. Da steht noch was drunter.",
+  "spoken": "Leute! Morgen gibt's wieder Strom! ... Moment. Da steht noch was drunter.",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 138,
+  "low": 0.424,
+  "timbre": {
+   "woman": -0.36,
+   "same": 0.84
+  },
+  "heard": "Leute, morgen gibt's wieder Strom. Moment, da steht noch was drunter."
  }
 }
