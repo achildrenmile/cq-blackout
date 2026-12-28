@@ -2,6 +2,26 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
+## 0.6.0
+
+**Deutsch**
+- Der zweite Tag ist da: Am nächsten Morgen ist der Strom immer noch weg, Gerti muss schlafen, und du übernimmst den Funk. Rund 25 bis 30 Minuten, länger, wenn du jeden Weg gehst.
+- Du findest ihn unter „Neues Spiel“ bei „Tag“. Den ersten Abend musst du dafür nicht gespielt haben, eine kurze Einführung in den Funk kommt zuerst. Hast du ihn gespielt, triffst du Leute wieder.
+- Er spielt im Winter oder im Sommer, mit und ohne Amateurfunkprüfung. Das Wetter gehört zur Geschichte. Frühling und Herbst gibt es dort noch nicht.
+- Was du entscheidest, kann später am Tag noch zählen. Verlieren kannst du nicht, geholfen wird allen.
+- Der zweite Tag wird getrennt gespeichert. Dein erster Abend bleibt, wie er ist.
+- „Selbst sprechen“ geht am zweiten Tag noch nicht. Dort hältst du die Sprechtaste wie gewohnt.
+- Von den Einsatzorganisationen hat ihn niemand geprüft. Was wir nicht belegen konnten, steht in [docs/day2/unverified.md](https://github.com/achildrenmile/cq-blackout/blob/main/docs/day2/unverified.md).
+
+**English**
+- The second day is here: the next morning the power is still off, Gerti needs to sleep, and you take over the radio. About 25 to 30 minutes, longer if you walk every path.
+- Pick it under “New game”, at “Day”. You don't need to have played the first evening: a short introduction to the radio comes first. If you have, you meet people from the evening before again.
+- It plays in winter or in summer, with and without the amateur radio exam. The weather belongs to the story. Spring and autumn are not there yet.
+- What you decide can matter later in the day. You cannot lose, and everybody gets help.
+- The second day has its own saved game; the one from the first evening stays as it is.
+- “Speak yourself” does not work on the second day yet. There you hold the talk key as usual.
+- Nobody from the emergency services has checked it. What we could not verify is listed in [docs/day2/unverified.md](https://github.com/achildrenmile/cq-blackout/blob/main/docs/day2/unverified.md).
+
 ## 0.5.1
 
 **Deutsch**

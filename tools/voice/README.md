@@ -41,7 +41,7 @@ node tools/voice/recorded.ts   # after changing a text without recording it: the
 nice $PY tools/voice/generate.py --day2 --engine qwen --only d2-niko-0 --force --seed 11 --takes 6    # one line again (english.py speak --day2 for English), then recorded.ts
 ```
 
-- The recordings lie in `public-day2/voice/`, not in `public/`, so that a normal build does not ship them; `vite.config.ts` copies the folder into a test build (`CQ_DAY2=1`). Texts and measures are in `manifest-day2.json` and `manifest-day2-en.json`.
+- The recordings lie in `public-day2/voice/`, not in `public/`, so that `generate.py` for one day never removes files of the other; `vite.config.ts` copies the folder into every build and the dev server serves it. Texts and measures are in `manifest-day2.json` and `manifest-day2-en.json`.
 - `recorded.ts` writes `src/audio/day2-recorded.ts`, the list of lines the game may play: recorded in both languages, with the present text. `test/day2-voice.test.ts` watches it. In a merge conflict there, take either side and run it.
 - Run `day2.sh` only on a branch that has all texts of day two: files without a line are removed.
 - Niko, Frau Kofler and Brandstätter were chosen by listening. `voices/` and `voices-en/` hold exactly these recordings: never make them anew with `design.py`. Niko's German one begins with an "Ach," that was not asked for, so it is in his `text`.

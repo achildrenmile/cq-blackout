@@ -1,4 +1,4 @@
-// The sentences of day two that are spoken, in the form of voice-lines.ts. What is not recorded, or has changed since, is shown and stays silent.
+// The sentences of day two that are spoken, in the form of voice-lines.ts. What is not recorded, or has changed since, is `pending`: it is shown and stays silent, and test/day2-hidden.test.ts does not let it out.
 import type { VoiceLine } from './voice-lines.ts';
 import { SAY as MORNING } from '../story/day2-content.ts';
 import { SAY as MIDDAY } from '../story/day2-midday-content.ts';

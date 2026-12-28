@@ -33,7 +33,7 @@ test('every person of day two has a voice in both languages', () => {
     assert.ok(v in own ? existsSync(at(`tools/voice/voices/${v}.wav`)) : new RegExp(`\\b${v}=`).test(library), `no German voice for ${v}`); assert.ok(v in en && existsSync(at(`tools/voice/voices-en/${v}.wav`)), `no English voice for ${v}`);
   }
 });
-test('the recordings stay out of public/, which every build copies, and are marked as made by AI', () => {
+test('the recordings lie in their own folder, each belongs to a line, and all are marked as made by AI', () => {
   const ids = new Set(day2Lines().map((l) => `${l.id}.mp3`)); for (const d of ['public/voice/', 'public/voice/en/']) assert.deepEqual(readdirSync(at(d)).filter((f) => ids.has(f)), []);
   for (const d of ['public-day2/voice/', 'public-day2/voice/en/']) assert.deepEqual(readdirSync(at(d)).filter((f) => f.endsWith('.mp3') && !ids.has(f)), [], 'a file without a line');
   assert.deepEqual(recordings().filter((f) => f.pathname.includes('public-day2') && !marked(readFileSync(f))).map(String), [], 'run node tools/voice/mark.ts');
