@@ -8,8 +8,8 @@ import { HANDHELD } from '../src/radio/operators.ts';
 import { createDay1 } from '../src/story/day1.ts';
 import { DIALOGS, REQUESTS, SUMMARY } from '../src/story/day1-content.ts';
 import { CONTACTS } from '../src/story/station.ts';
-import { aboutOf, cardData, cleanName, nameOf, wayName } from '../src/ui/card-data.js';
-import { BANDS, TEXT, WAYS, far } from '../src/ui/keepsake-texts.js';
+import { aboutOf, cardData, cleanName, nameOf, wayName } from '../src/ui/card-data.ts';
+import { BANDS, TEXT, WAYS, far } from '../src/ui/keepsake-texts.ts';
 import { ORIGIN } from '../src/core/geo.ts';
 
 const setup = (path) => { const bus = createBus(), book = createLogbook({ bus, path }); bus.emit('clock', { text: '18:00' }); return { bus, book }; };

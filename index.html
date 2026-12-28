@@ -32,7 +32,7 @@ let set = {}, view = {}; try { set = JSON.parse(localStorage.getItem('cq-setting
 const q = new URLSearchParams(location.search), season = q.get('season') ?? set.season ?? 'winter', shape = innerWidth > innerHeight ? 'wide' : 'tall', url = view.key === `${season} ${shape}` ? view.src : { winter: 'data/title_winter.avif', spring: 'data/title_spring.avif', summer: 'data/title_summer.avif', autumn: 'data/title_autumn.avif' }[season];
 if (url) document.getElementById('poster').append(Object.assign(new Image(), { alt: '', src: url, onerror() { this.remove(); } }));
 }</script>
-<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/main.ts"></script>
 <script>{
 // The parser comes here when the page with the game in it has arrived: now the whole line is free for the world.
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) ?? {}; } catch { return {}; } }, want = [new URLSearchParams(location.search).get('q'), read('cq-settings').quality].find((v) => ['low', 'medium', 'high'].includes(v));

@@ -38,7 +38,7 @@ const HELP = `(() => {
   F.hand = (on) => { const h = cam.children.find((o) => o.type === 'Group'); if (on) delete h.visible; else Object.defineProperty(h, 'visible', { configurable: true, get: () => false, set() {} }); };
   /** Straight to a state of the mission, as after loading a save. */
   F.state = (state, more) => { const p = g.story.snapshot(); Object.assign(p, { state, modal: null, queue: [], timers: [] }); more?.(p); g.story.restore(p); };
-  /** Up on the hill, as main.js does it: the player stands on the best place of this game, the node 2.8 m before him, the lit yard beside it. */
+  /** Up on the hill, as main.ts does it: the player stands on the best place of this game, the node 2.8 m before him, the lit yard beside it. */
   F.top = () => { const at = g.lookout.spot(), yaw = Math.atan2(at.x - g.site.front.x, at.z - g.site.front.z) + 0.34; return { at, yaw, x: at.x - 2.8 * Math.sin(yaw), z: at.z - 2.8 * Math.cos(yaw) }; };
   F.at = (r, a, eye, aim, fov, roll = 0) => { const n = F.spot, b = n.yaw - 0.34 + a, y = F.ground(n.x, n.z)[1], x = n.x + Math.sin(b) * r, z = n.z + Math.cos(b) * r; F.look([x, Math.max(y + eye, F.ground(x, z)[1] + 0.3), z], [n.x + F.side * Math.cos(b), y + aim, n.z - F.side * Math.sin(b)], F.tall ? Math.min(80, fov * 1.25) : fov, roll); }; F.side = 0;
   const done = new Set(); F.once = (name, when, go) => { if (when && !done.has(name)) { done.add(name); go(); } };

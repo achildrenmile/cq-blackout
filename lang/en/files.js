@@ -25,10 +25,10 @@ export default {
   'src/story/moments.ts': {
     'Du': 'You',
   },
-  'src/ui/compass.js': {
+  'src/ui/compass.ts': {
     'Ost': 'east',
   },
-  'src/ui/help.js': {
+  'src/ui/help.ts': {
     'Gerät wählen': 'choose a radio',
     'Weg abkürzen': 'skip the walk',
     'Karte': 'map',
@@ -37,7 +37,7 @@ export default {
     'umsehen': 'look around',
     'laufen': 'run',
   },
-  'src/ui/ui.js': {
+  'src/ui/ui.ts': {
     'halten': 'hold',
     'Du ': 'You',
     'dringend': 'urgent',
@@ -84,17 +84,17 @@ export default {
     '12 Kanister': '12 cans',
     '15 Decken': '15 blankets',
   },
-  'src/ui/card-data.js': {
+  'src/ui/card-data.ts': {
     'rund ': 'about ',
   },
-  'src/ui/hints.js': {
+  'src/ui/hints.ts': {
     '[T] rufen': '[T] call',
   },
-  'src/ui/keepsake.js': {
+  'src/ui/keepsake.ts': {
     'quer': 'landscape',
     'hoch': 'portrait',
   },
-  'src/ui/keepsake-texts.js': {
+  'src/ui/keepsake-texts.ts': {
     'UKW': 'VHF/UHF',
     '80-Meter-Band': '80 metre band',
     'QO-100, 2,4 und 10 GHz': 'QO-100, 2.4 and 10 GHz',

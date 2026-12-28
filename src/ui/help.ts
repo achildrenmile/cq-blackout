@@ -1,5 +1,5 @@
-// The help sheet, opened from the title and from the pause menu. Plain data, ui.js draws it: [heading, sentences, [term, meaning] pairs, sentences after them]. The player is about 12 and may never have used a radio.
-// Who may use which radio: every sentence about it stands here, hints.js takes its hint from here too.
+// The help sheet, opened from the title and from the pause menu. Plain data, ui.ts draws it: [heading, sentences, [term, meaning] pairs, sentences after them]. The player is about 12 and may never have used a radio.
+// Who may use which radio: every sentence about it stands here, hints.ts takes its hint from here too.
 export const LICENCE = {
   intro: 'Es gibt zwei Arten von Funk. Die eine darf jeder benutzen, die andere nur, wer eine Prüfung gemacht hat.',
   free: { name: 'Jedermannfunk: PMR, CB und Mesh', about: 'Darf jeder, ohne Prüfung, mit zugelassenen Geräten.', devices: [
@@ -14,7 +14,9 @@ export const LICENCE = {
     ham: '2 m und 70 cm sind Amateurfunk: nur mit Prüfung, Bewilligung und Rufzeichen. PMR, CB und Mesh darf jeder benutzen.',
   },
 };
-export const HELP = [
+/** One part of the help. keys: what does what. */
+type Part = [name: string, texts: string[] | null, keys?: string[][], more?: string[]];
+export const HELP: Part[] = [
   ['Worum geht es?', [
     'In der ganzen Stadt ist der Strom weg. Handy und Internet auch. Du hilfst im Leuchtturm, so heißt die Anlaufstelle für alle, die Hilfe brauchen.',
     'Hör den Leuten zu, schreib ihre Meldung auf und funk sie an die Leitstelle. Die schickt Hilfe. Gerti ist über Funk bei dir und sagt dir, was als Nächstes kommt.',

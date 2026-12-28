@@ -1,7 +1,7 @@
-// The pure parts of the town map (src/ui/sheet.js).
+// The pure parts of the town map (src/ui/sheet.ts).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ahead, atRim, contours, frame, leaves, settle } from '../src/ui/sheet.js';
+import { ahead, atRim, contours, frame, leaves, settle } from '../src/ui/sheet.ts';
 import { PLACES } from '../src/world/places.ts';
 
 test('player, Leuchtturm and hill fit on the big map on a PC and on a phone', () => {

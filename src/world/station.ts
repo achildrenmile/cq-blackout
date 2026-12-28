@@ -21,7 +21,7 @@ export function createStation({ bus, story, weather, air, wait = setTimeout }: {
     if (g.contacts.length === 1) return call(g.contacts[0], menu);
     ask(WHO, 'notice', [`${g.label}: Wen rufst du?`], [...g.contacts.map((id: string) => tick(id, CONTACTS[id].label)), BACK], (id: string) => (CONTACTS[id] ? call(id, () => group(g)) : menu()));
   }
-  // The desk shows what the contact needs beside the words: the tuned receiver, or a screen for text and pictures (src/ui/desk.js). `desk` opens it, kind null puts it away.
+  // The desk shows what the contact needs beside the words: the tuned receiver, or a screen for text and pictures (src/ui/desk.ts). `desk` opens it, kind null puts it away.
   const SCREENS = ['cw', 'js8', 'rtty', 'aprs', 'sstv']; let shown: string | null = null, own = false, paused = false, late: (() => void) | null = null, waiting = 0;
   function show(c: Contact | null, id?: string) {
     const kind = c?.tune ? 'receiver' : SCREENS.includes(id!) ? 'screen' : null; if (!kind && !shown) return; shown = kind;

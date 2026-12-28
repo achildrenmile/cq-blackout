@@ -1,4 +1,4 @@
-// The radio log: every contact of the evening, in both directions, as it really happened. Failed calls are not contacts. No DOM; the words are in ui/keepsake-texts.js.
+// The radio log: every contact of the evening, in both directions, as it really happened. Failed calls are not contacts. No DOM; the words are in ui/keepsake-texts.ts.
 // Rows are plain JSON and go into the save. { time, kind, mode, to, name, id, m, q, via, line }
 //   kind: 'call' a message to the dispatch centre, 'talk' somebody else on the handheld, 'desk' the amateur radio station
 //   mode: of HANDHELD, or the id in CONTACTS at the desk; null if nobody has written it down (saves from before)
@@ -14,7 +14,7 @@ import type { Contact } from '../story/types.ts';
 import type { ModeId } from './propagation.ts';
 
 type Earth = { lat: number; lon: number };
-type Town = Earth & { name: string };
+export type Town = Earth & { name: string };
 const HAM: (string | null)[] = ['vhf', 'uhf'];
 const TOWNS: Record<string, Town> = { wien: { name: 'Wien', lat: 48.21, lon: 16.37 }, hamburg: { name: 'Hamburg', lat: 53.55, lon: 10 }, lienz: { name: 'Lienz', lat: 46.83, lon: 12.77 }, graz: { name: 'Graz', lat: 47.07, lon: 15.44 } };
 /** What the exchanges in story/station.ts do not say as data. A contact that is not here still gets its row. `at`: only real towns, the others are nowhere on a map. */
@@ -52,7 +52,7 @@ export const farthest = (rows: LogbookRow[]) => rows.reduce<LogbookRow | null>((
 export const waysOf = (rows: LogbookRow[]) => [...new Set(rows.map((r) => explain(r).way ?? (r.kind === 'desk' ? r.mode : null)).filter(Boolean))] as string[];
 
 /** path(place, mode) -> { m, q, line } from the player to a place, all optional. */
-export type Way = { m?: number; q?: number; line?: LogbookRow['line'] };
+export type Way = { m?: number; q?: number | null; line?: LogbookRow['line'] };
 export function createLogbook({ bus, path = () => null }: { bus: Bus; path?: (place: string, mode: ModeId) => Way | null }) {
   let rows: LogbookRow[] = [], time = '', heard: string | null = null; // heard: the report the dispatch centre has just given
   const add = (row: Partial<LogbookRow>) => { rows.push({ time, kind: 'talk', mode: null, name: null, id: null, m: null, q: null, via: null, line: null, ...row }); bus.emit('logbook', { rows }); };

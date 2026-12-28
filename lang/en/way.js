@@ -104,7 +104,7 @@ export default {
   'Wer ist da? … Vom Funk? Gut, dass es euch gibt!': "Who's there? … The radio team? I'm glad we've got you!",
   'Abgesperrt. Drinnen brennt keine Kerze.': "Locked. There isn't a candle burning inside.",
   'Abgesperrt. „Sind im Leuchtturm“ steht auf dem Zettel.': "Locked. The note says: “We're at the Leuchtturm.”",
-  // src/main.js
+  // src/main.ts
   'Frau Moser Bescheid geben': 'Tell Frau Moser',
   'Mit Frau Moser sprechen': 'Talk to Frau Moser',
   'Ast wegziehen': 'Pull the branch away',

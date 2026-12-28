@@ -5,18 +5,22 @@ import { createPost, useHdr } from './core/post.ts';
 import { reveal } from './core/poster.ts';
 import { compileAhead, warmUp } from './core/warm.ts';
 import * as THREE from 'three';
+import type { Context } from './core/context.ts';
+import type { BuildStep, LogbookRow, Point, Seek, Settings, Stand, Summary, WeatherId, Work } from './core/events.ts';
+import type { ModeId } from './radio/propagation.ts';
+import type { Box, Pt } from './world/city-data.ts';
 import { createRng } from './core/rng.ts';
 import { createBus } from './core/bus.ts';
 import { report } from './story/seasons.ts';
 import { LIVE, SEASONS, climate, clockText, setClimate } from './core/climate.ts';
 import { air, createWeather } from './core/weather.ts';
 import { dress } from './story/seasons.ts';
-import { LEVELS, pickQuality } from './core/quality.ts';
+import { LEVELS, pickQuality, type QualityName } from './core/quality.ts';
 import { createGuide, createRoomGuide, cityEnv } from './core/guide.ts';
 import { inside } from './world/city-data.ts';
 import { createHand } from './world/hand.ts';
 import { createPlayer } from './core/player.ts';
-import { createTalk, ease } from './core/talk.ts';
+import { createTalk, ease, type Spring } from './core/talk.ts';
 import { startCrew } from './world/crew.ts';
 import { loadTerrain } from './world/terrain.ts';
 import { loadCity } from './world/city.ts';
@@ -42,56 +46,72 @@ import { approach } from './world/routes.ts';
 import { voiceLines } from './audio/voice-lines.ts';
 import * as day1 from './story/day1-content.ts';
 import { TALK, DOORS } from './world/talk.ts';
-import { createDay1 } from './story/day1.ts';
+import { createDay1, type Day, type SavedState } from './story/day1.ts';
 import { draw as drawCases, versions } from './story/draw.ts';
+import type { Draw } from './story/draw.ts';
 import { CONTACTS } from './story/station.ts';
 import { createMusic } from './audio/music.ts';
 import { volumesOf } from './audio/volume.ts';
 import { createIncidents } from './story/incidents.ts';
 import { createOutage } from './story/outage.ts';
 import { createAsides } from './story/asides.ts';
-import { createMoments, woodSpot } from './story/moments.ts';
+import { createMoments, woodSpot, type Meeting, type Plan } from './story/moments.ts';
 import { createStage } from './world/moment-stage.ts';
 import { createFallen } from './world/fallen.ts';
 import { createOpening, titleViews } from './story/opening.ts';
 import { createClosing } from './story/closing.ts';
-import { createProgress } from './story/progress.ts';
+import { createProgress, type Kept } from './story/progress.ts';
 import { createLogbook } from './radio/logbook.ts';
 import { CALLS } from './radio/callsigns.ts';
-import { createUI } from './ui/ui.js';
+import { createUI, type Way } from './ui/ui.ts';
 import { NAMES as STREETS } from './world/street-names.ts';
 import { createSwitch } from './speech/switch.ts';
 
+/** What the browser keeps, each under a name of its own. It may be old, or somebody has changed it: whoever reads it looks first. */
+type Shelf = {
+  settings: Partial<Settings>; progress: Kept; name: string; hints: Record<string, number | boolean | undefined>; way: Plan; draw: Partial<Draw>; view: { key: string; src: FileReader['result'] };
+  save: { story: SavedState; player?: Point & { yaw: number }; taken?: boolean; weather?: WeatherId; moments?: Parameters<Moments['restore']>[0]; logbook?: LogbookRow[] };
+};
+type Moments = ReturnType<typeof createMoments>;
+/** The way on foot. goal: what the pin stands on, if that is not the next step. */
+type Walk = Way & { goal?: Point };
+/** The field of ways to one target. from: where the player stood when no way was found. */
+type Guide = { goal: Point; field: ReturnType<typeof createGuide>; from?: Point };
+/** The node while it is put up. k: how far it has grown; hold: how far this step is; turn, look: the head of the player turns to the view. */
+type Raised = Point & { yaw: number; k: number; lean: number; hands: number; turn: Spring; look: Spring; to: number; step?: BuildStep; hold?: number };
+/** Written into the page by tools/speech.mjs, null without the models. */
+declare const __SPEECH__: object | null;
+declare global { interface Window { /** The inside of the game, only with ?test. */ __cq: { ready: boolean; story: Day; [part: string]: unknown } } }
 const params = new URLSearchParams(location.search);
 const store = { // private mode or blocked storage must not break the game
-  get(k) { try { return JSON.parse(localStorage.getItem('cq-' + k)); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem('cq-' + k, JSON.stringify(v)); } catch { /* not saved */ } },
-  drop(k) { try { localStorage.removeItem('cq-' + k); } catch { /* nothing to do */ } },
+  get<K extends keyof Shelf>(k: K): Shelf[K] | null { try { return JSON.parse(localStorage.getItem('cq-' + k)!); } catch { return null; } },
+  set<K extends keyof Shelf>(k: K, v: Shelf[K]) { try { localStorage.setItem('cq-' + k, JSON.stringify(v)); } catch { /* not saved */ } },
+  drop(k: keyof Shelf) { try { localStorage.removeItem('cq-' + k); } catch { /* nothing to do */ } },
 };
 const prefs = store.get('settings') ?? {}, loud = volumesOf(prefs);
-if (!params.has('q') && LEVELS[prefs.quality]) params.set('q', prefs.quality);
+if (!params.has('q') && LEVELS[prefs.quality as QualityName]) params.set('q', prefs.quality!);
 setClimate(params.get('season') ?? prefs.season, params.get('weather') ?? prefs.weather);
 const LINES = voiceLines({ ...day1, TALK, DOORS, CONTACTS }); // all sentences, before the ones for the season are picked
 dress({ dialogs: day1.DIALOGS, requests: day1.REQUESTS, summary: day1.SUMMARY, closing: day1.CLOSING, TALK, DOORS }, climate.season);
 const quality = pickQuality(params), bus = createBus(), saved = store.get('save');
-let routeOnMap = () => null, linked = () => false, operator = operatorOf(params.get('operator') ?? prefs.operator);
+let routeOnMap: () => Point[] | null = () => null, linked = () => false, operator = operatorOf(params.get('operator') ?? prefs.operator);
 const progress = createProgress(bus, store, climate); // hears the end before the end page is drawn
-let logbook = null, weatherNow = () => null;
+let logbook: ReturnType<typeof createLogbook> | null = null, weatherNow: () => { label: string; temperature: number } = () => null!; // both from boot() on
 const keep = { // for the card at the end; a typed name stays in this browser
-  logbook: () => logbook?.rows ?? [], collection: () => progress.collection(), evening: (summary) => ({ rows: [...(logbook?.rows ?? [])], summary, season: SEASONS[climate.season], from: clockText(climate.start), weather: weatherNow(), places: Object.values(PLACES) }),
-  name: { invented: (who) => (who === 'ham' ? CALLS.player : day1.NAMES.player), get: () => store.get('name'), set: (text) => (text ? store.set('name', text) : store.drop('name')) },
+  logbook: () => logbook?.rows ?? [], collection: () => progress.collection(), evening: (summary: Summary) => ({ rows: [...(logbook?.rows ?? [])], summary, season: SEASONS[climate.season], from: clockText(climate.start), weather: weatherNow(), places: Object.values(PLACES) }),
+  name: { invented: (who: string) => (who === 'ham' ? CALLS.player : day1.NAMES.player), get: () => store.get('name'), set: (text: string) => (text ? store.set('name', text) : store.drop('name')) },
 };
-const speech = __SPEECH__ ? createSwitch(bus, { streets: STREETS, request: (id) => story?.script.REQUESTS[id] }) : null; let story = null; // the player says the message himself, a test
+const speech = __SPEECH__ ? createSwitch(bus, { streets: STREETS, request: (id) => story?.script.REQUESTS[id] }) : null; let story: Day = null!; // the player says the message himself, a test
 const ui = createUI(bus, { ...keep, speech: !!__SPEECH__, speak: !!prefs.speak, next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), linked: () => linked(), quality: quality.name, ...loud, minimap: prefs.minimap !== false, hints: prefs.hints !== false, learned: store.get('hints') ?? {}, saveLearned: (l) => store.set('hints', l), season: climate.season, weather: climate.weather, operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: !!saved?.story });
 bus.on('settings', (s) => { operator = operatorOf(s.operator); store.set('settings', s); }); // from the start: the menu works while the city loads
 ui.setLoading(0); if (prefs.speak) speech?.resume(); // loaded once before
 
-const mark = (n) => performance.mark(n), test = params.has('test');
-const breathe = () => new Promise((go) => setTimeout(go)); // lets the menu react between two pieces of work
+const mark = (n: string) => performance.mark(n), test = params.has('test');
+const breathe = () => new Promise<void>((go) => setTimeout(go)); // lets the menu react between two pieces of work
 const audio = createAudio({ onState: () => soundWaits() }), music = createMusic(bus, audio); audio.setVolume(loud.volume, loud.musicVolume); music.set(loud.musicVolume > 0);
-let playing = false, opening = null, save = () => {};
+let playing = false, opening: ReturnType<typeof createOpening> = null!, save = () => {};
 const wakeUp = () => { audio.unlock(); if (!playing && !opening?.active) music.bed('dark', 0.34, 1.5); };
-let sayWaits = 0; const waits = () => audio.waiting && !audio.muted, soundWaits = () => { clearTimeout(sayWaits); if (waits()) sayWaits = setTimeout(() => ui.soundWaits(waits()), 700); else ui.soundWaits(false); }; // often it comes by itself
+let sayWaits: ReturnType<typeof setTimeout> | undefined; const waits = () => audio.waiting && !audio.muted, soundWaits = () => { clearTimeout(sayWaits); if (waits()) sayWaits = setTimeout(() => ui.soundWaits(waits()), 700); else ui.soundWaits(false); }; // often it comes by itself
 bus.on('ui:awake', wakeUp); // the first touch on the title: browsers allow sound from here on
 bus.on('settings', (s) => {
   audio.setVolume(s.volume, s.musicVolume); music.set(s.musicVolume > 0); soundWaits();
@@ -100,15 +120,15 @@ bus.on('settings', (s) => {
 async function boot() {
   startCrew(quality.name); preloadPeople(quality.name); // ground, town and rooms, files and clothes of the people: all in workers
   loadLook(quality); lookReady('twigs').then(() => createFoliage(quality.name === 'low')); // painting the trees takes a worker longest of all, so it begins first
-  await new Promise((go) => { requestAnimationFrame(() => setTimeout(go)); setTimeout(go, 120); }); // the menu is on the screen first
+  await new Promise<void>((go) => { requestAnimationFrame(() => setTimeout(go)); setTimeout(go, 120); }); // the menu is on the screen first
   if (loud.volume) { audio.unlock(); soundWaits(); } // where the browser allows it the title sounds by itself, elsewhere it waits for the first touch
-  const canvas = document.getElementById('view');
+  const canvas = document.getElementById('view') as HTMLCanvasElement;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   useHdr(quality.name !== 'low'); const post = createPost(renderer, quality);
   const pace = createPace(Math.min(devicePixelRatio, quality.pixelRatio, Math.max(1, Math.sqrt(4.2e6 / (innerWidth * innerHeight))))); renderer.setPixelRatio(pace.ratio);
   renderer.toneMapping = THREE.CustomToneMapping; renderer.toneMappingExposure = 1.15; renderer.autoClear = false; renderer.debug.checkShaderErrors = params.get('test') === 'shaders'; /* asking for the logs makes the page wait for every shader */ renderer.info.autoReset = false;
   renderer.shadowMap.enabled = quality.shadows; renderer.shadowMap.type = THREE.PCFShadowMap;
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(68, 1, 0.12, 6000), ctx = { scene, camera, renderer, quality, bus, rng: createRng(7) };
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(68, 1, 0.12, 6000), ctx: Context = { scene, camera, renderer, quality, bus, rng: createRng(7) };
   const resize = () => { pace.redraw(); renderer.setSize(innerWidth, innerHeight, false); post?.resize(); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 78 : 68; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize); resize();
 
@@ -120,7 +140,7 @@ async function boot() {
   const site = createSite(ctx, terrain, city); await breathe();
   const scenery = await createScene(ctx, { terrain, city, site }); ui.setLoading(0.5);
   mark('scene'); const tunes = music.preload(); // the world's files are here: now the music, so that an early start does not begin silent
-  await breathe(); const look = createLook(ctx, { terrain, city, site, sky });
+  await breathe(); const look = createLook(ctx, { terrain, city, site });
   await breathe(); const yard = createObstacles(site), player = createPlayer(ctx, { terrain: site.terrain, collide: (p, r) => site.collide(scenery.collide(site.inside > 0.3 ? p : yard.collide(p, r), r), r) }); // houses last: nothing pushes through a wall
   const hand = createHand(ctx, { player, site });
   const talk = createTalk({ player, camera, bus, speaker: scenery.life.speaker }); // who speaks is in view
@@ -135,24 +155,24 @@ async function boot() {
   // Radio: real paths over the real terrain
   const net = createNetwork({ groundAt: terrain.heightAt, clutterAt: city.buildingHeightAt });
   net.addNode({ id: 'leuchtturm', ...site.door, h: 2, modes: ['mesh'] }); // box beside the door
-  net.addNode({ id: 'leitstelle', x: PLACES.leitstelle.x, z: PLACES.leitstelle.z, h: city.buildingHeightAt(PLACES.leitstelle.x, PLACES.leitstelle.z) + 8, modes: Object.keys(MODES) });
+  net.addNode({ id: 'leitstelle', x: PLACES.leitstelle.x, z: PLACES.leitstelle.z, h: city.buildingHeightAt(PLACES.leitstelle.x, PLACES.leitstelle.z) + 8, modes: Object.keys(MODES) as ModeId[] });
   net.addNode({ id: 'gerti', ...GERTI, h: 1.6, modes: ['pmr'], relay: false });
   for (const [id, c] of Object.entries(CALLERS)) net.addNode({ id, x: c.x, z: c.z, h: 1.6, modes: ['pmr'], relay: false });
-  const lookout = createLookout(), stands = (x, z) => { if (city.data.buildingAt(x, z)) return false; const q = scenery.collide(yard.collide(site.collide({ x, z }, 0.5), 0.5), 0.5); return Math.hypot(q.x - x, q.z - z) < 0.05; };
+  const lookout = createLookout(), stands = (x: number, z: number) => { if (city.data.buildingAt(x, z)) return false; const q = scenery.collide(yard.collide(site.collide({ x, z }, 0.5), 0.5), 0.5); return Math.hypot(q.x - x, q.z - z) < 0.05; };
   const hearing = createHearing({ callers: CALLERS, free: stands, pos: () => (site.inside > 0.5 ? site.door : player.pos), margin(id, x, z) { net.addNode({ id: 'ear', x, z, h: 1.6, modes: ['pmr'], relay: false }); return net.link('ear', id, 'pmr')?.margin ?? -30; } });
-  const viewYaw = (p) => Math.atan2(p.x - site.front.x, p.z - site.front.z) + 0.34; // over the town, the node a little to the side of it
-  const body = () => { const n = net.getNode('player'), p = site.inside > 0.5 ? site.door : player.pos; if (!n || Math.hypot(n.x - p.x, n.z - p.z) > 1.5) net.addNode({ id: 'player', x: p.x, z: p.z, h: 1.6, modes: Object.keys(MODES) }); };
-  const walks = { gerti: GERTI, leuchtturm: PLACES.leuchtturm, leitstelle: PLACES.leitstelle }; // from where a contact may come; other places are not on the map
+  const viewYaw = (p: Stand | THREE.Vector3) => Math.atan2(p.x - site.front.x, p.z - site.front.z) + 0.34; // over the town, the node a little to the side of it
+  const body = () => { const n = net.getNode('player'), p = site.inside > 0.5 ? site.door : player.pos; if (!n || Math.hypot(n.x - p.x, n.z - p.z) > 1.5) net.addNode({ id: 'player', x: p.x, z: p.z, h: 1.6, modes: Object.keys(MODES) as ModeId[] }); };
+  const walks: Record<string, Point> = { gerti: GERTI, leuchtturm: PLACES.leuchtturm, leitstelle: PLACES.leitstelle }; // from where a contact may come; other places are not on the map
   logbook = createLogbook({ bus, path(place, mode) {
-    const to = walks[place] ?? CALLERS[place]; if (!to) return null; body(); const me = net.getNode('player'), r = net.getNode(place)?.modes.includes(mode) ? net.route('player', place, mode) : null, spot = ({ x, z }) => [Math.round(x), Math.round(z)];
-    return { m: Math.hypot(me.x - to.x, me.z - to.z), q: r?.ok ? r.weakest?.quality ?? null : null, line: r?.ok ? r.path.map((id) => spot(net.getNode(id))) : [spot(me), spot(to)] };
+    const to = walks[place] ?? (CALLERS as typeof walks)[place]; if (!to) return null; body(); const me = net.getNode('player')!, r = net.getNode(place)?.modes.includes(mode) ? net.route('player', place, mode) : null, spot = ({ x, z }: Point): Pt => [Math.round(x), Math.round(z)];
+    return { m: Math.hypot(me.x - to.x, me.z - to.z), q: r?.ok ? r.weakest?.quality ?? null : null, line: r?.ok ? r.path.map((id) => spot(net.getNode(id)!)) : [spot(me), spot(to)] };
   } });
   weatherNow = () => ({ label: weather.label, temperature: weather.temperature });
   let blew = -1e9; bus.on('incident', ({ id }) => { if (['blizzard', 'gale', 'cloudburst', 'hail'].includes(id)) blew = performance.now(); });
   // First the evening that teaches best, then always other emergencies. ?cases=oxygen,farm,... and ?vary=1 are for tests.
   function nextDraw() {
     const wish = params.get('cases')?.split(',').filter((id) => day1.REQUESTS[id]);
-    return wish?.length === 3 ? { cases: wish, vary: Object.fromEntries(wish.map((id) => [id, versions(id, climate.season).includes(+params.get('vary')) ? +params.get('vary') : 0])) }
+    return wish?.length === 3 ? { cases: wish, vary: Object.fromEntries(wish.map((id) => [id, versions(id, climate.season).includes(+params.get('vary')!) ? +params.get('vary')! : 0])) }
       : drawCases({ season: climate.season, first: !progress.rounds && !progress.seen.missions.length, seen: progress.seen.missions, last: store.get('draw'), random: createRng(crypto.getRandomValues(new Uint32Array(1))[0]) });
   }
   bus.on('end', ({ summary }) => store.set('draw', { cases: summary.cases, vary: summary.vary })); // only what was played to its end counts
@@ -174,28 +194,28 @@ async function boot() {
   opening = createOpening(ctx, { site, city, terrain, sky, audio, music, voice, ui, start, torch: player.torch });
   const closing = createClosing(ctx, { site, city, terrain, sky, scenery, audio, music, voice, ui, compile: () => compileAhead(renderer, scene, camera, post) });
 
-  let paused = false, nodeUp = false, near = null, promptText = null, saveIn = 3, guide = null, way = null, wayIn = 0, aimed = null, moving = false, raised = null, gerti = 0, gertiIn = 0, hears = false, hello = 99, wave = false, flood = 1, seek = null, work = null, tickIn = 0, slideIn = 0, beatIn = 0, tense = 0, gustIn = 0, plead = '';
+  let paused = false, nodeUp = false, near: string | null = null, promptText: string | null = null, saveIn = 3, guide: Guide | null = null, way: Walk | null = null, wayIn = 0, aimed: typeof ui.target = null, moving = false, raised: Raised | null = null, gerti = 0, gertiIn = 0, hears = false, hello = 99, wave = false, flood = 1, seek: Seek | null = null, work: Work | null = null, tickIn = 0, slideIn = 0, beatIn = 0, tense = 0, gustIn = 0, plead = '';
   const reset = () => { closing.reset(); nodeUp = false; raised = null; hello = 99; wave = false; moments.reset(); stage.reset(); inWood = null; incidents.reset(); outage.reset(); fallen.clear(); lookout.reset(); hearing.reset(); seek = null; work = null; gustIn = 0; net.removeNode('kogel'); site.node.visible = false; scenery.reset(); };
   const NODE = 2.8; // metres in front of the player
   bus.on('node:placed', ({ x, z, yaw = player.yaw, restored }) => { net.addNode({ id: 'kogel', x, z, h: 3, modes: ['mesh'] }); site.placeNode(x + NODE * -Math.sin(yaw), z + NODE * -Math.cos(yaw), yaw); nodeUp = net.route('leuchtturm', 'leitstelle', 'mesh').ok;
     if (!restored && raised && nodeUp) { hello = 0; wave = moments.signed; audio.beep('ack'); music.once('title', { level: 0.75 }); } raised = null; });
   // The player turns to the view over the town, and the node grows a little to the side of it, step by step in his hands (suspense.ts).
   bus.on('node:raise', ({ at, restored }) => { const p = at ?? player.pos, yaw = at?.yaw ?? viewYaw(p), to = yaw - 0.34; raised = { yaw, x: p.x - NODE * Math.sin(yaw), z: p.z - NODE * Math.cos(yaw), k: 0, lean: 0, hands: player.hands, turn: { x: player.yaw, v: 0 }, look: { x: player.pitch, v: 0 }, to: player.yaw + Math.atan2(Math.sin(to - player.yaw), Math.cos(to - player.yaw)) }; if (restored) raised.hands = -1; moments.stop(); });
-  bus.on('node:build', ({ step, k }) => { if (!raised) return; const was = raised.step; raised.step = step; raised.k = { stand: 0.3 * k, mast: 0.3 + 0.62 * k }[step] ?? 1; raised.hold = k;
+  bus.on('node:build', ({ step, k }) => { if (!raised) return; const was = raised.step; raised.step = step; raised.k = ({ stand: 0.3 * k, mast: 0.3 + 0.62 * k } as Partial<Record<BuildStep, number>>)[step] ?? 1; raised.hold = k;
     if (step === was) return; if (step === 'gust') { audio.gust(5.5); gustIn = 0; weather.burst({ air: { wind: 1, cloud: 0.9 }, over: 1.2 }, 8); } if (step === 'hush') weather.burst({ air: { wind: 0.12 }, over: 2 }, 14); });
   bus.on('node:step', ({ step }) => { if (step === 'stand' || step === 'mast') audio.node('lock'); if (step === 'on') audio.node('on'); });
   bus.on('siren', () => music.far());
   bus.on('wind', () => weather.burst({ label: 'Auffrischender Wind', air: { wind: 0.7 }, over: 14 }, 90));
   let lamp = false; bus.on('light:battery', ({ what }) => { lamp = what === 'lamp'; }); // the last battery burns in the hall
-  for (const t of ['light:on', 'log:reset', 'closing:start']) bus.on(t, () => { lamp = false; });
+  for (const t of ['light:on', 'log:reset', 'closing:start'] as const) bus.on(t, () => { lamp = false; });
   bus.on('light:out', ({ restored }) => { incidents.reset(); outage.start('fuel', { seconds: 110, restored }); });
   bus.on('seek', (d) => { const was = seek; seek = d; if (d?.kind === 'voice' && !was) plead = d.said; if (was?.kind === 'voice' && !d) { audio.squelch(); voice.stop(); } if (d?.kind === 'voice' && d.said !== plead) { plead = d.said; voice.line(d.said, { quality: d.quality }); } });
   bus.on('work', (d) => { if (!work?.held && d?.held) slideIn = 0; work = d; });
   bus.on('ui:start', ({ continue: resume }) => {
-    audio.unlock(); playing = true; reset(); const s = resume && store.get('save');
+    audio.unlock(); playing = true; reset(); const s = resume ? store.get('save') : null;
     scenery.life.resume(s?.taken); if (climate.weather === LIVE && s?.weather) weather.settle(s.weather); if (s?.player) player.place(s.player.x, s.player.z, s.player.yaw); else begin();
     music.reset();
-    if (s && story.restore(s.story)) { logbook.restore(s.logbook, s.story, story.nameFor); station.restore(s.story.contacts ?? []); moments.restore(s.moments); return; }
+    if (s && story.restore(s.story)) { logbook!.restore(s.logbook, s.story, story.nameFor); station.restore(s.story.contacts ?? []); moments.restore(s.moments); return; }
     playing = false; opening.start().then((seen) => { playing = true; begin(); story.start({ knows: seen }); });
   });
   bus.on('ui:skip', () => { opening.skip(); closing.skip(); });
@@ -206,19 +226,19 @@ async function boot() {
   bus.on('player:step', () => audio.step(site.inside > 0.4 || terrain.coverAt(player.pos.x, player.pos.z) === 5 ? 'asphalt' : climate.snow ? 'snow' : 'grass'));
   bus.on('weather:thunder', ({ delay }) => { if (playing || opening.active) audio.thunder(delay); });
   bus.on('weather', (e) => { const text = playing && report(e, climate.season, dist(PLACES.kogel) < 60); if (text) bus.emit('toast', { text, wait: true }); });
-  let shown = null; const showTemp = () => { const text = site.inside > 0.5 ? '' : `${String(weather.temperature).replace('-', '−')} °C`; if (text !== shown) { shown = text; bus.emit('temperature', { text, label: weather.label }); } };
-  save = () => { if (playing && !['intro', 'done'].includes(story.state)) store.set('save', { story: story.snapshot(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, taken: scenery.life.taken, weather: weather.state, moments: moments.snapshot(), logbook: logbook.snapshot() }); };
+  let shown: string | null = null; const showTemp = () => { const text = site.inside > 0.5 ? '' : `${String(weather.temperature).replace('-', '−')} °C`; if (text !== shown) { shown = text; bus.emit('temperature', { text, label: weather.label }); } };
+  save = () => { if (playing && !['intro', 'done'].includes(story.state)) store.set('save', { story: story.snapshot(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, taken: scenery.life.taken, weather: weather.state, moments: moments.snapshot(), logbook: logbook!.snapshot() }); };
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); save(); });
   canvas.addEventListener('webglcontextrestored', () => location.reload()); // the save brings the player back
   addEventListener('pagehide', () => save()); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 
-  const dist = (p) => Math.hypot(p.x - player.pos.x, p.z - player.pos.z);
-  function focus() { // what the action button does here
+  const dist = (p: Point) => Math.hypot(p.x - player.pos.x, p.z - player.pos.z);
+  function focus(): [id: string, label: string] | null { // what the action button does here
     const m = scenery.moser(), own = scenery.focus(player.pos, player.yaw);
-    const seen = (p) => { const d = dist(p) || 1; return ((p.x - player.pos.x) * -Math.sin(player.yaw) + (p.z - player.pos.z) * -Math.cos(player.yaw)) / d; };
+    const seen = (p: Point) => { const d = dist(p) || 1; return ((p.x - player.pos.x) * -Math.sin(player.yaw) + (p.z - player.pos.z) * -Math.cos(player.yaw)) / d; };
     const reach = m && dist(m) < 3.4 && (dist(m) < 0.8 || seen(m) > 0.3) && (scenery.life.outside() ? site.inside < 0.5 : site.inside > 0.5 && (!own || seen(m) > 0.9)); // not through the wall, and indoors the thing in view comes first
     if (reach && !['intro', 'done'].includes(story.state) && !(story.state === 'arrival' && (story.told || outage.on)) /* while it is dark the goal is the generator, she waits */) return ['moser', story.goal.prompts[story.state === 'arrival' && story.known ? 1 : 0]];
-    if (moments.offer && dist(stage.at(moments.now)) < 9) return ['moment', moments.offer];
+    if (moments.offer && dist(stage.at(moments.now)!) < 9) return ['moment', moments.offer];
     if (raised || (!nodeUp && dist(PLACES.kogel) < 12.5)) { const w = story.work; if (w) return ['kogel', w]; if (raised && dist(raised) < 6) return null; }
     if (!own && fallen.at && dist(fallen.at) < 3.2 && seen(fallen.at) > 0.4) return ['branch', 'Ast wegziehen'];
     if (outage.on && !outage.asking && (own?.[0] === 'yard:power' || (dist(site.generator) < 2.6 && seen(site.generator) > 0.3))) return ['generator', 'Aggregat prüfen'];
@@ -232,32 +252,32 @@ async function boot() {
     const t = focus()?.[1] ?? null; if (t !== promptText) { promptText = t; bus.emit('prompt', { text: t, id: focus()?.[0] ?? null }); }
   }
   // The way to the current target, over streets and paths and around houses.
-  const bump = (x, z) => { if (Math.hypot(x - site.front.x, z - site.front.z) > 26) return false; const q = scenery.collide(yard.collide(site.collide({ x, z }, 0.5), 0.5), 0.5); return Math.hypot(q.x - x, q.z - z) > 0.01; };
+  const bump = (x: number, z: number) => { if (Math.hypot(x - site.front.x, z - site.front.z) > 26) return false; const q = scenery.collide(yard.collide(site.collide({ x, z }, 0.5), 0.5), 0.5); return Math.hypot(q.x - x, q.z - z) > 0.01; };
   const env = { ...cityEnv(city.data, inside, terrain), bump }, flag = new THREE.Vector3();
   const yardWay = createYardGuide(site, (p, r) => site.collide(scenery.solid(yard.collide(p, r), r), r));
-  function findWay(dt) {
+  function findWay(dt: number) {
     const t = ui.target; if (!t) { way = guide = null; return; }
     if (t !== aimed) { aimed = t; wayIn = 0; } // never the old way with the name of the new target
     if ((wayIn -= dt) > 0) return; wayIn = 0.2;
     const goal = city.data.buildingAt(t.x, t.z) && dist(t) > 14 ? site.door : t; // through the door
-    const lead = (from) => { if (!guide || Math.hypot(guide.goal.x - goal.x, guide.goal.z - goal.z) > 6) guide = { goal: { x: goal.x, z: goal.z }, field: createGuide(env, from, goal) }; return guide.field.next(from); };
+    const lead = (from: Point) => { if (!guide || Math.hypot(guide.goal.x - goal.x, guide.goal.z - goal.z) > 6) guide = { goal: { x: goal.x, z: goal.z }, field: createGuide(env, from, goal) }; return guide.field.next(from); };
     if (site.inside > 0.5) { // out through the door first, around tables and people; the metres count from the door
-      const free = (x, z) => { const q = site.interior.collide({ x, z }, 0.4); return !q || Math.hypot(q.x - x, q.z - z) < 0.02; }, me = site.local(player.pos.x, player.pos.z), room = [-11.4, -9.6, 11.4, 0.3], out = createRoomGuide(free, room, { x: 0, z: 0.3 }).next(me) ?? { x: 0, z: 0.3 };
+      const free = (x: number, z: number) => { const q = site.interior.collide({ x, z }, 0.4); return !q || Math.hypot(q.x - x, q.z - z) < 0.02; }, me = site.local(player.pos.x, player.pos.z), room: Box = [-11.4, -9.6, 11.4, 0.3], out = createRoomGuide(free, room, { x: 0, z: 0.3 }).next(me) ?? { x: 0, z: 0.3 };
       const door = site.world(0, 2.5), left = Math.hypot(t.x - door.x, t.z - door.z), home = city.data.buildingAt(t.x, t.z) && left < 40; // the target is this very house
       if (home && t.z !== site.door.z) { const l = site.local(t.x, t.z), next = createRoomGuide(free, room, l).next(me); wayIn = 0.3; way = { ...(next ? site.world(next.x, next.z) : t), length: dist(t), goal: t, out: null }; return; } // something in this house
       wayIn = 0.5; way = { ...(me.z > -1 && Math.abs(me.x) < 0.6 ? door : site.world(out.x, out.z)), length: home ? 0 : left < 14 ? left : lead(door)?.length ?? left, out: home ? null : door }; return;
     }
     if (dist(t) < 14) { way = { ...(yardWay(player.pos, t) ?? yard.gate(player.pos, t)), length: dist(t), goal: t }; return; }
-    way = lead(player.pos); if (way) { way.skip = way.length > 190 && !moving; if (dist(site.front) < 30) { const g = yard.gate(player.pos, way); Object.assign(way, yardWay(player.pos, g) ?? g); } } else if (Math.hypot((guide.from ?? player.pos).x - player.pos.x, (guide.from ?? player.pos).z - player.pos.z) > 40) guide = null; else guide.from ??= { x: player.pos.x, z: player.pos.z };
+    way = lead(player.pos); if (way) { way.skip = way.length > 190 && !moving; if (dist(site.front) < 30) { const g = yard.gate(player.pos, way); Object.assign(way, yardWay(player.pos, g) ?? g); } } else if (Math.hypot((guide!.from ?? player.pos).x - player.pos.x, (guide!.from ?? player.pos).z - player.pos.z) > 40) guide = null; else guide!.from ??= { x: player.pos.x, z: player.pos.z };
   }
   const pin = () => {
     if (!way || !playing || closing.active) return null; const p = way.goal ?? way, d = dist(p); flag.set(p.x, terrain.heightAt(p.x, p.z) + (way.goal ? 2.15 : 1.5), p.z).project(camera);
     return d < 1.6 || flag.z > 1 || Math.abs(flag.x) > 1 || Math.abs(flag.y) > 1 ? null : { x: (flag.x + 1) / 2 * innerWidth, y: (1 - flag.y) / 2 * innerHeight };
   };
   bus.on('travel:skip', () => {
-    if (!way?.skip || moving) return; const to = guide.field.before(player.pos, guide.goal.x === PLACES.kogel.x ? 150 : 34), minutes = Math.max(1, Math.round(way.length / 75)); if (!to) return; pace.skip(performance.now(), 5000);
+    if (!way?.skip || moving) return; const to = guide!.field.before(player.pos, guide!.goal.x === PLACES.kogel.x ? 150 : 34), minutes = Math.max(1, Math.round(way.length / 75)); if (!to) return; pace.skip(performance.now(), 5000);
     moving = true; ui.fade(`${minutes} Minuten Fußweg später …`, () => {
-      const g = guide.goal; player.place(to.x, to.z, Math.atan2(to.x - g.x, to.z - g.z)); story.pass(minutes); moving = false; wayIn = 0; near = null; if (story.state === 'climb') moments.skipped(); save();
+      const g = guide!.goal; player.place(to.x, to.z, Math.atan2(to.x - g.x, to.z - g.z)); story.pass(minutes); moving = false; wayIn = 0; near = null; if (story.state === 'climb') moments.skipped(); save();
     });
   });
   routeOnMap = () => (guide && dist(guide.goal) > 14 ? way?.out ? [{ x: player.pos.x, z: player.pos.z }, ...guide.field.path(way.out)] : guide.field.path(player.pos) : null);
@@ -265,31 +285,31 @@ async function boot() {
   scenery.setWay(() => routeOnMap()); scenery.life.setMood(() => audio.speaking, () => story.told);
   ui.setMapData({ places: Object.values(PLACES), heightAt: terrain.heightAt, town: env, supply: () => approach(city.data, site.front.x, site.front.z, 620) });
 
-  let inWood = null; const NOWHERE = { x: 1e6, z: 1e6 };
+  let inWood: Meeting | null = null; const NOWHERE = { x: 1e6, z: 1e6 } as Meeting; // so far away that it never begins
   function wood() { // chosen once per game, as soon as the last part of the way is certain
-    if (!inWood && way?.length < 130 && guide?.goal.x === PLACES.kogel.x) { const trees = city.props.standing(); inWood = woodSpot(guide.field, player.pos, (x, z) => (city.data.buildingAt(x, z) ? 0 : trees.reduce((d, t) => Math.min(d, Math.hypot(t.x - x, t.z - z)), 99))); }
+    if (!inWood && way && way.length < 130 && guide?.goal.x === PLACES.kogel.x) { const trees = city.props.standing(); inWood = woodSpot(guide.field, player.pos, (x, z) => (city.data.buildingAt(x, z) ? 0 : trees.reduce((d, t) => Math.min(d, Math.hypot(t.x - x, t.z - z)), 99))); }
     return inWood ?? NOWHERE;
   }
   // Small things on the way: what Gerti's radio sounds like here, the meetings, and Jakob's greeting with the flood light.
-  function wayside(dt) {
+  function wayside(dt: number) {
     hearing.update(dt); const line = asides.now, late = story.lost;
     if ((gertiIn -= dt) < 0 && (hears || story.state === 'climb')) { gertiIn = 0.4; body(); gerti = net.link('player', 'gerti', 'pmr')?.quality ?? 0; if (hears) { const q = line?.noise ?? line?.q ?? (typeof line?.signal === 'string' ? hearing.quality(line.signal, late) : gerti); audio.setNoise(q); bus.emit('aside:signal', { quality: q }); } }
     if (seek?.kind === 'voice' && !hears) audio.setNoise(seek.quality);
     // The search for the place: ticks like a detector, faster and higher the better it is.
     if (seek?.kind === 'node' && story.searching && (tickIn -= dt) < 0) { tickIn = 1.15 - 1.0 * seek.quality ** 0.8; audio.tick(seek.quality); }
     if (raised) { const { step, k, hold } = raised, r = raised; if (dt && r.hands === player.hands) { ease(r.turn, r.to, 0.7, dt); ease(r.look, innerHeight < 480 ? -0.17 : -0.05, 0.7, dt); player.turn(r.turn.x, r.look.x); }
-      if (work?.held && (slideIn -= dt) < 0) { slideIn = { stand: 0.34, mast: 0.17, gust: 0.42 }[step] ?? 9; audio.node({ stand: 'stand', mast: 'mast', gust: 'creak' }[step], hold); }
-      const goal = step === 'gust' ? 0.34 * (1 - hold) + 0.05 : 0; r.lean += (goal - r.lean) * Math.min(1, dt * 3); gustIn += dt; const shiver = step === 'gust' ? 0.03 * Math.sin(gustIn * 13) + 0.02 * Math.sin(gustIn * 7.3) : 0;
-      site.placeNode(r.x, r.z, r.yaw); site.growNode(k); site.nodeState(['link', 'gust', 'hush'].includes(step) ? 'seek' : 'off', r.lean + shiver); }
+      if (work?.held && (slideIn -= dt) < 0) { slideIn = ({ stand: 0.34, mast: 0.17, gust: 0.42 } as Partial<Record<BuildStep, number>>)[step!] ?? 9; audio.node(({ stand: 'stand', mast: 'mast', gust: 'creak' } as Partial<Record<BuildStep, 'stand' | 'mast' | 'creak'>>)[step!]!, hold); }
+      const goal = step === 'gust' ? 0.34 * (1 - hold!) + 0.05 : 0; r.lean += (goal - r.lean) * Math.min(1, dt * 3); gustIn += dt; const shiver = step === 'gust' ? 0.03 * Math.sin(gustIn * 13) + 0.02 * Math.sin(gustIn * 7.3) : 0;
+      site.placeNode(r.x, r.z, r.yaw); site.growNode(k); site.nodeState(['link', 'gust', 'hush'].includes(step!) ? 'seek' : 'off', r.lean + shiver); }
     moments.update(dt, story.state); asides.update(dt); stage.update(dt, player.pos, asides.now?.speaker, site.lamp, dist(PLACES.kogel) < 40 ? { ...site.front, y: terrain.heightAt(site.front.x, site.front.z) + 7, k: outage.level * flood } : null);
     const h = !!(asides.now?.signal || asides.now?.noise); if (h !== hears) { hears = h; if (h) gertiIn = 0; else audio.squelch(); }
-    if (wave && hello > 6 && !ui.blocked && !asides.busy && story.state !== 'place') { wave = false; const c = WAYSIDE.street[moments.plan.street.indexOf('child')]; stage.greetFrom({ x: c.x, y: terrain.heightAt(c.x, c.z) + 7, z: c.z }); asides.add([{ text: 'Unten in der Siedlung blinkt ein kleines Licht: lang kurz lang kurz. Die Kleine ruft CQ, und sie meint dich.', quiet: true }]); }
+    if (wave && hello > 6 && !ui.blocked && !asides.busy && story.state !== 'place') { wave = false; const c = WAYSIDE.street[moments.plan!.street.indexOf('child')]; stage.greetFrom({ x: c.x, y: terrain.heightAt(c.x, c.z) + 7, z: c.z }); asides.add([{ text: 'Unten in der Siedlung blinkt ein kleines Licht: lang kurz lang kurz. Die Kleine ruft CQ, und sie meint dich.', quiet: true }]); }
     const clear = (raised || hello < 26 || story.state === 'place') && dist(PLACES.kogel) < 60 ? 0.12 : 1; if (sky.dim.fog !== clear) { sky.dim.fog += (clear - sky.dim.fog) * Math.min(1, dt * 0.9); if (Math.abs(clear - sky.dim.fog) < 0.01) sky.dim.fog = clear; } // up here the mist opens for the view
     hello += dt; const beat = hello - 2.4; return (flood = beat > 0 && beat < 22 && beat % 3.6 < 2.1 && beat % 0.7 > 0.4 ? 0 : 1); // three times dark, then a pause
   }
 
   /** The heart beats when it gets tight, and the edge of the picture darkens with it. */
-  function pulse(dt) {
+  function pulse(dt: number) {
     const goal = opening.active || closing.active || !playing ? 0 : story.tension; tense += (goal - tense) * (1 - Math.exp(-dt * (goal > tense ? 2.2 : 1.2)));
     if (tense > 0.58 && !audio.speaking && !ui.blocked && (beatIn -= dt) < 0) { beatIn = 1.12 - 0.5 * tense; audio.heart(0.25 + 1.1 * (tense - 0.58)); ui.beat(); }
     ui.tense(ui.blocked ? 0 : tense);
@@ -300,7 +320,7 @@ async function boot() {
   let odd = false; const shade = renderer.shadowMap;
   const draw = () => { const rest = quality.name === 'medium' && shade.autoUpdate && (odd = !odd); if (rest) shade.autoUpdate = false; renderer.info.reset(); post?.begin(); renderer.clear(); sky.renderBack(renderer); renderer.render(scene, camera); post?.end(); if (rest) shade.autoUpdate = true; };
   let last = performance.now(), time = 0;
-  function frame(now, show = true) {
+  function frame(now: number, show = true) {
     const raw = (now - last) / 1000, dt = Math.min(ui.still ? 0.25 : 0.05, raw); last = now; time += dt;
     if (opening.active) { player.update(0); ui.cinema.hold(audio.asleep); opening.update(audio.asleep ? 0 : Math.min(0.25, raw)); } // without sound the pictures wait for the voice
     else if (!playing) { player.update(0); opening.behindTitle(Math.min(0.1, raw), ui.titlePage); }
@@ -315,7 +335,7 @@ async function boot() {
     hand.update(paused ? 0 : dt, { active: playing && !paused && !raised && !opening.active && !closing.active && story.state !== 'done', blocked: ui.blocked });
     if (!show) return; const finer = pace.judge(now, ui.still); if (finer) { renderer.setPixelRatio(finer); resize(); } draw();
   }
-  if (params.has('cam')) { const [x, z, yaw, pitch, up] = params.get('cam').split(',').map(Number); player.place(x, z, yaw); bus.emit('input:look', { dx: 0, dy: -(pitch || 0) / 0.0024 }); player.pos.y += (up || 1.7) - 1.7; }
+  if (params.has('cam')) { const [x, z, yaw, pitch, up] = params.get('cam')!.split(',').map(Number); player.place(x, z, yaw); bus.emit('input:look', { dx: 0, dy: -(pitch || 0) / 0.0024 }); player.pos.y += (up || 1.7) - 1.7; }
   await Promise.all([city.props.ready, terrain.pictures, look.ready, hand.ready, site.interior.ready]); mark('foliage'); // painted by workers, the trees are empty before
   frame(last, false); await warmUp({ renderer, scene, camera, post, draw, onProgress: (p) => ui.setLoading(0.8 + 0.2 * p) }).catch(console.warn); mark('warm'); // only saves time later, so a failure here stops nothing
   last = performance.now(); frame(last); reveal(canvas, store); pace.skip(last); renderer.setAnimationLoop((now) => { if (pace.due(now, ui.still)) frame(now); }); ui.setLoading(1); mark('ready'); tunes.then(() => voice.preload());

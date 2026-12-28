@@ -1,23 +1,25 @@
+import type { OperatorId, Season, Summary } from '../core/events.ts';
 import { SEASONS } from '../core/climate.ts';
-import { h } from './dom.js';
-import { ISSUES } from './help.js';
-import { TEXT } from './keepsake-texts.js';
+import { h } from './dom.ts';
+import { ISSUES } from './help.ts';
+import { TEXT } from './keepsake-texts.ts';
 // The page after the closing scene: what was achieved, and three ways to play on.
 const HOBBY = [
   'PMR und CB darf jeder benutzen, ohne Prüfung. Zwei einfache Geräte reichen für den Anfang.',
   'Mesh: ein kleines LoRa-Gerät und freie Software. Mit dem zweiten Gerät wird ein Netz daraus.',
   'Amateurfunk braucht eine Prüfung und reicht um die ganze Welt. Funkklubs in deiner Nähe helfen dir.',
 ];
+/** What the buttons do. teaser: the way to the card; ways: names from the radio log. */
+type Act = { season(id: Season): void; operator(id: OperatorId): void; again(): void; credits(): void; collection?: (() => void) | null; teaser?: HTMLElement | null; ways?: string[] };
 /**
  * summary: from day1.ts. next: { season, untried: [[name, text]] }.
- * act: { season(id), operator(id), again(), credits(), collection(), teaser: element or null, ways: names from the radio log }
  */
-export function endPage(summary, next, act) {
-  const { stats } = summary, ham = summary.operator === 'ham', ways = act.ways ?? stats.modes ?? [], desk = act.ways ? 0 : stats.contacts, number = (n, one, many = one) => [n, n === 1 ? one : many];
+export function endPage(summary: Summary, next: { season: Season; untried: [name: string, text: string][] }, act: Act) {
+  const { stats } = summary, ham = summary.operator === 'ham', ways = act.ways ?? stats.modes ?? [], desk = act.ways ? 0 : stats.contacts, number = (n: number, one: string, many = one): [number, string] => [n, n === 1 ? one : many];
   const figures = [[...number(stats.delivered, 'Meldung durchgebracht', 'Meldungen durchgebracht')], [stats.helped ?? 1 + (stats.freed ?? 3), 'Leuten geholfen, und allen im Leuchtturm'], [...number(ways.length + (desk ? 1 : 0), 'Art zu funken', 'Arten zu funken')]];
   const names = [...ways, ...(desk ? [`Funkstation (${desk} ${desk === 1 ? 'Kontakt' : 'Kontakte'})`] : [])];
-  const way = (label, small, fn, cls) => h('button', { type: 'button', class: `way ${cls ?? ''}`, onclick: fn }, label, h('small', {}, small));
-  const times = (n) => (n === 1 ? 'Einmal' : n === 2 ? 'Zweimal' : `${n}-mal`);
+  const way = (label: string, small: string, fn: () => void, cls?: string) => h('button', { type: 'button', class: `way ${cls ?? ''}`, onclick: fn }, label, h('small', {}, small));
+  const times = (n: number) => (n === 1 ? 'Einmal' : n === 2 ? 'Zweimal' : `${n}-mal`);
   const asked = (stats.returned ?? 0) + (stats.questions ?? 0); // something was wrong, or it was missing
   const found = stats.missed ? `${times(stats.missed)} hat dich Gerti beim Zurücklesen gebremst. Beim nächsten Mal merkst du es selber.`
     : asked ? `${times(asked)} hat die Leitstelle nachgefragt. Du hast es berichtigt, und die Hilfe hat hingefunden.`

@@ -94,5 +94,5 @@ export function createSpeech(bus: Bus, { streets, request, mic: ask = openMic, r
     if (state !== 'ready') return; if (due && !was) ready(); else if (!due && was && !talk) drop();
   });
   for (const t of ['ui:start', 'ui:restart', 'end'] as const) bus.on(t, () => { due = null; if (!talk) drop(); });
-  return { /** The message of this case can be said. */ speaks: (id: string) => state === 'ready' && (id === GERTI || !!SAID[id]), /** Switched on last time: from what lies in the browser. If that is gone or belongs to another language, nothing is loaded without a new question. */ resume: () => have().catch(() => null).then((there) => (there ? load(true) : question())), get state() { return state; } };
+  return { /** The message of this case can be said. */ speaks: (id: string | null) => state === 'ready' && (id === GERTI || !!SAID[id!]), /** Switched on last time: from what lies in the browser. If that is gone or belongs to another language, nothing is loaded without a new question. */ resume: () => have().catch(() => null).then((there) => (there ? load(true) : question())), get state() { return state; } };
 }

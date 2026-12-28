@@ -387,7 +387,7 @@ export default {
   'Fink': 'Fink',
   'Wir hören Sie gut, kommen.': 'We hear you loud and clear, over.',
   'Wir hören Sie nur schwach, kommen.': "You're very weak here, over.",
-  // src/main.js
+  // src/main.ts
   'Auffrischender Wind': 'Rising wind',
   // src/story/cases-content.ts
   'Flaschen': 'bottles',

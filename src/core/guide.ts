@@ -2,11 +2,11 @@
 const CELL = 3, MARGIN = 170, WALL = 0.9, BUSY = 9; // BUSY: people and things stand there, possible but better around it
 
 type Point = { x: number; z: number };
-type Pt = readonly [number, number];
+type Pt = [number, number];
 type Box = [number, number, number, number];
 type Road = { pts: Pt[]; width: number };
 export type GuideEnv = {
-  near: (x: number, z: number, r: number) => Iterable<{ pts: Pt[]; box: Box }>; inside: (pts: Pt[], x: number, z: number) => boolean; roadsIn: (box: Box) => Road[];
+  near: (x: number, z: number, r: number) => { pts: Pt[]; box: Box }[]; inside: (pts: Pt[], x: number, z: number) => boolean; roadsIn: (box: Box) => Road[];
   heightAt: (x: number, z: number) => number; coverAt?: (x: number, z: number) => number; bump?: (x: number, z: number) => boolean;
 };
 /** env = { near(x,z,r) -> footprints {pts, box}, inside(pts,x,z), roadsIn(box) -> [{pts,width}], heightAt, coverAt?, bump?(x,z) -> true where something small is in the way } */
@@ -63,10 +63,10 @@ function touches(p: Pt[], x: number, z: number, r: number) {
   return false;
 }
 /** Adapter for the parsed city data. */
-export function cityEnv<C extends { ox: number; oz: number }>(data: { size: number; near: GuideEnv['near']; chunks: Map<unknown, C>; read: (k: C) => { roads: Road[] } }, inside: GuideEnv['inside'], terrain: Pick<GuideEnv, 'heightAt' | 'coverAt'>): GuideEnv {
+export function cityEnv<C extends { ox: number; oz: number }, R extends Road>(data: { size: number; near: GuideEnv['near']; chunks: Map<unknown, C>; read: (k: C) => { roads: R[] } }, inside: GuideEnv['inside'], terrain: Pick<GuideEnv, 'heightAt' | 'coverAt'>): GuideEnv & { roadsIn: (box: Box) => R[] } {
   return {
     near: data.near, inside, heightAt: terrain.heightAt, coverAt: terrain.coverAt,
-    roadsIn: ([a, b, c, d]) => { const out: Road[] = []; for (const k of data.chunks.values()) if (k.ox < c && k.ox + data.size > a && k.oz < d && k.oz + data.size > b) out.push(...data.read(k).roads); return out; },
+    roadsIn: ([a, b, c, d]: Box) => { const out: R[] = []; for (const k of data.chunks.values()) if (k.ox < c && k.ox + data.size > a && k.oz < d && k.oz + data.size > b) out.push(...data.read(k).roads); return out; },
   };
 }
 

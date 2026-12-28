@@ -12,7 +12,7 @@ import { SLOTS, draw, pool, tell, versions } from '../src/story/draw.ts';
 import { understanding } from '../src/speech/understand.ts';
 import * as WORDS from '../src/speech/words.ts';
 import { SWAPS, dress } from '../src/story/seasons.ts';
-import { cardData } from '../src/ui/card-data.js';
+import { cardData } from '../src/ui/card-data.ts';
 import { DOORS, TALK } from '../src/world/talk.ts';
 const { understand } = understanding(WORDS);
 
@@ -173,8 +173,8 @@ test('a save without the new parts goes on as the evening it was, and a broken o
   assert.ok(day.restore(old)); assert.equal(day.script.REQUESTS.insulin.answer.where, 'nebelgasse'); assert.deepEqual(day.snapshot().vary, {}); assert.equal(day.restore({ ...old, cases: ['insulin', 'nope'] }), false);
 });
 
-test('the game itself draws: main.js calls the draw of draw.ts, not something else of that name', () => {
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), name = main.match(/import \{ draw(?: as (\w+))?, versions \} from '\.\/story\/draw\.ts'/), own = name[1] ?? 'draw';
-  assert.match(main, new RegExp(`: ${own}\\(\\{ season: climate\\.season`)); assert.doesNotMatch(main, new RegExp(`(?:const|let|var|function) ${own}\\b`), 'nothing in main.js hides it');
+test('the game itself draws: main.ts calls the draw of draw.ts, not something else of that name', () => {
+  const main = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8'), name = main.match(/import \{ draw(?: as (\w+))?, versions \} from '\.\/story\/draw\.ts'/), own = name[1] ?? 'draw';
+  assert.match(main, new RegExp(`: ${own}\\(\\{ season: climate\\.season`)); assert.doesNotMatch(main, new RegExp(`(?:const|let|var|function) ${own}\\b`), 'nothing in main.ts hides it');
   assert.throws(() => createDay1({ bus: createBus(), draw: () => undefined }).start(), 'a draw that gives nothing is noticed');
 });

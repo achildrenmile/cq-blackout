@@ -130,7 +130,7 @@
 /* Overlays own the screen: nothing of the HUD may cover or shine through them. */
 .cq-ui.blocked :is(.radio, .prompt, .toasts, .skip), .cq-ui.on-title .hud { visibility: hidden; }
 
-/* Small map (minimap.js): PC bottom left. On glass the stick is there, so it hangs under the tools and makes room for the radio. */
+/* Small map (minimap.ts): PC bottom left. On glass the stick is there, so it hangs under the tools and makes room for the radio. */
 .cq-ui .minimap { position: absolute; left: var(--l); bottom: var(--b); width: clamp(180px, 28vh, 270px); aspect-ratio: 1; padding: 0; overflow: hidden; background: #d9cfb7; border: 2px solid #14181a; border-radius: 4px; box-shadow: 0 2px 10px #000a; opacity: 0; visibility: hidden; }
 .cq-ui .minimap.on { opacity: 1; visibility: visible; }
 .cq-ui.blocked .minimap { visibility: hidden; }
@@ -160,7 +160,7 @@
 .cq-ui .now kbd, .cq-ui .hint kbd { color: var(--text); margin: 0 3px; }
 .cq-ui .now kbd:first-child { margin-left: 0; }
 
-/* Hints: one at a time at the lower edge, on phones over the left thumb. Whatever lies there hides them (ui.js). */
+/* Hints: one at a time at the lower edge, on phones over the left thumb. Whatever lies there hides them (ui.ts). */
 .cq-ui .hint { position: absolute; left: 50%; bottom: var(--b); transform: translateX(-50%); width: max-content; max-width: min(620px, calc(100% - 32px)); padding: 9px 16px; border-radius: 6px; border-bottom: 3px solid var(--accent); background: #14181af2; font-weight: 550; line-height: 1.5; text-align: center; text-wrap: balance; }
 .cq-ui .hint.covered, .cq-ui.blocked .hint { visibility: hidden; }
 .cq-ui { --map: calc(var(--l) + clamp(180px, 28vh, 270px) + 16px); } /* what the small map takes on a PC */

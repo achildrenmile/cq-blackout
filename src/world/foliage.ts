@@ -68,7 +68,7 @@ function paintLeaves({ canvas, createRng, levelsOf }: Tools, { low, snowy, plans
 const blank = () => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }; // clear: nothing is seen before the picture is there
 /** { spruce, leaf, ready }: textures that are empty until `ready`. */
 let made: ReturnType<typeof paint> | null = null;
-/** Only once: main.js calls it as soon as the picture of the twigs is there, createProps() takes the same one. */
+/** Only once: main.ts calls it as soon as the picture of the twigs is there, createProps() takes the same one. */
 export const createFoliage = (low: boolean) => (made ??= paint(low));
 type Painted = { spruce: Level[]; leaf: Level[] };
 function paint(low: boolean) {

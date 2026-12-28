@@ -33,7 +33,7 @@ import type { PersonCase, PickKind, Talk } from './types.ts';
 export type DayApi = {
   bus: Bus;
   route(mode: ModeId, between: [from: string, to: string]): { ok?: boolean; weakest?: number | { quality?: number } | null } | null | undefined;
-  playerPos?(): Stand | null; now?(): string | number; spot?(id: 'moser' | 'generator' | 'node'): Point; sees?(): boolean; busy?(): boolean; blocked?(): boolean; hasFocus?(): boolean;
+  playerPos?(): Stand | null; now?(): string | number; spot?(id: 'moser' | 'generator' | 'node'): Point | null /* the node always is somewhere */; sees?(): boolean; busy?(): boolean; blocked?(): boolean; hasFocus?(): boolean;
   places?: (Point & { id: string })[] | Record<string, Point>; draw?(): { cases: string[]; vary?: Draw['vary']; again?: boolean }; speaks?(id: string | null): boolean; operator?(): string | null;
   signal?(id: string, late: boolean): number; clearer?(id: string, late: boolean): Point | null; survey?(): number; bestSpot?(): Point | null; light?(): boolean; stormy?(): boolean;
 };
@@ -772,7 +772,7 @@ export function createDay1(api: DayApi) {
     if (s.state === 'climb' && isNear('kogel')) enter('place');
     if (['send2', 'dispatch'].includes(s.state) && onlyMesh() !== muted) objective();
     if (s.state === 'climb' && !s.box) {
-      const p = api.spot!('node'), key = `node ${Math.round(p.x)} ${Math.round(p.z)}`, gone = distanceTo('leuchtturm') ?? 0; if (key !== goal) { goal = key; objective(); }
+      const p = api.spot!('node')!, key = `node ${Math.round(p.x)} ${Math.round(p.z)}`, gone = distanceTo('leuchtturm') ?? 0; if (key !== goal) { goal = key; objective(); }
       if (gone > LEFT[1]) { pack(); toast('Jakob läuft dir nach und gibt dir den Node. Jetzt kann es losgehen.'); objective(); }
       else if (gone > LEFT[0] && !s.missed) { s.missed = true; toast('Halt, der Node! Er steht noch im Leuchtturm, gleich beim Funktisch.'); }
     }
@@ -810,7 +810,7 @@ export function createDay1(api: DayApi) {
   /** Plain JSON, safe for localStorage: ids and values, no sentences. */
   const snapshot = () => { const c: Omit<State, 'text'> & { text?: string } = clone(s); delete c.text; if (c.tx.heard) c.tx.heard = true; return c; };
   /** The name in the radio log, from what the save knows: the dialog somebody spoke in, or nothing for the dispatch centre. */
-  const nameFor = (who: string) => script.DIALOGS[who]?.speaker ?? NAMES.leitstelle;
+  const nameFor = (who: string | null | undefined) => script.DIALOGS[who!]?.speaker ?? NAMES.leitstelle;
   /** Replays the visible situation on the bus; events carry restored: true for the world. */
   function restore(data?: SavedState | null) {
     if (data?.v !== 1 || !STATES.includes(data.state!) || !data.req || !data.tx) return false;

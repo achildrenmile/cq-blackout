@@ -1,7 +1,7 @@
 // Menus, help, hints, map, end page.
 // German text: English text. How it works: docs/architecture.md, "Two languages".
 export default {
-  // src/ui/ui.js
+  // src/ui/ui.ts
   'Sag es mit deinen Worten:': 'Say it in your own words:',
   'Lieber mit der Taste senden': 'Send it with the key instead',
   verstanden: 'understood',
@@ -155,7 +155,7 @@ export default {
   'Mit Mesh kommst du über deinen Node zur Leitstelle.': 'With mesh you reach dispatch over your node.',
   'Zur Leitstelle ist der Berg im Weg.': 'The hill is in the way of dispatch.',
   '{0} an {1}': '{0} to {1}',
-  // src/ui/help.js
+  // src/ui/help.ts
   'reden, nehmen. Zum Aufstellen gedrückt halten': 'talk, take. Hold to set something up',
   'Jeder Abend ist anders': 'Every evening is different',
   'Beim ersten Mal erklärt dir der Abend alles Schritt für Schritt. Danach warten andere Leute mit anderen Notfällen auf dich, jedes Mal drei von zwölf.': 'The first time, the evening explains everything step by step. After that, other people with other emergencies are waiting for you, three out of twelve each time.',
@@ -225,7 +225,7 @@ export default {
   'Tipps': 'Tips',
   'In der Pause kannst du sie ausschalten oder noch einmal von vorn zeigen lassen.': 'When paused, you can turn them off or have them shown from the beginning again.',
   'Und in echt?': 'And in real life?',
-  // src/ui/hints.js
+  // src/ui/hints.ts
   'Halte [E] gedrückt, bis es fertig ist.': "Hold [E] until it's done.",
   'Halte den gelben Knopf gedrückt, bis es fertig ist.': "Hold the yellow button until it's done.",
   'Klick ins Bild, dann schaust du dich mit der Maus um.': 'Click the picture to look around with the mouse.',
@@ -275,7 +275,7 @@ export default {
   '[N] berichtigen': '[N] put right',
   '[T] senden': '[T] send',
   '[T] halten': '[T] hold',
-  // src/ui/end-page.js
+  // src/ui/end-page.ts
   'Noch einmal, andere Notfälle': 'Play again, different emergencies',
   'Neue Leute, neue Meldungen': 'New people, new messages',
   'Vom Leuchtturm aus geht es nur mit dem Node': 'From the Leuchtturm it only works with the node',
@@ -313,7 +313,7 @@ export default {
   'Selber funken': 'Get on the air yourself',
   'Beta: Was war gut, was hakt? ': "Beta: what was good, what wasn't? ",
   'Schreib es uns': 'Tell us',
-  // src/ui/compass.js
+  // src/ui/compass.ts
   '{0}, gleich da': '{0}, almost there',
   'Ziel: {0}, gleich da.': 'Destination: {0}, almost there.',
   'Hinaus, {0} ist vor der Tür': 'Go outside, {0} is at the door',
@@ -330,17 +330,17 @@ export default {
   'Hinaus, dann {0}nach {1}en': 'Go outside, then {0}{1}',
   'Ziel: {0}, hinaus und dann {1}nach {2}en.': 'Target: {0}, go outside and then {1}{2}.',
   'Ziel: {0}, {1}nach {2}en.': 'Target: {0}, {1}{2}.',
-  // src/ui/map.js
+  // src/ui/map.ts
   'Du bist hier': 'You are here',
   ' Luftlinie': ' in a straight line',
   'Kein Funk durch den Berg': 'No radio through the hill',
   'Mesh über deinen Node': 'Mesh via your node',
   'Dein Node': 'Your node',
-  // src/ui/minimap.js
+  // src/ui/minimap.ts
   'Karte ': 'Map ',
   'Karte öffnen': 'Open map',
   'Karte öffnen (M)': 'Open map (M)',
-  // src/ui/keepsake-texts.js
+  // src/ui/keepsake-texts.ts
   'Relais': 'Repeater',
   'rund {0} km': 'about {0} km',
   'Funkkontakte': 'Radio contacts',
@@ -393,7 +393,7 @@ export default {
   'noch neu': 'still new',
   'und noch einer, den du nicht kennst': "and one more you don't know yet",
   'und noch {0}, die du nicht kennst': "and {0} more you don't know yet",
-  // src/ui/receiver.js
+  // src/ui/receiver.ts
   '„{0}': '“{0}',
   '“': '”',
 };

@@ -14,7 +14,7 @@ import { createBus } from '../src/core/bus.ts';
 
 const load = async (lang) => {
   const at = (file) => import(`../src/${file}${lang === 'de' ? '' : `?lang=${lang}`}`);
-  const [day1, content, station, talk, lines, climate, seasons, call, core, draw, logbook, card, words, desk, yard] = await Promise.all(['story/day1.ts', 'story/day1-content.ts', 'story/station.ts', 'world/talk.ts', 'audio/voice-lines.ts', 'core/climate.ts', 'story/seasons.ts', 'radio/callsigns.ts', 'core/lang.ts', 'story/draw.ts', 'radio/logbook.ts', 'ui/card-data.js', 'ui/keepsake-texts.js', 'story/desk-text.ts', 'world/yard-talk.ts'].map(at));
+  const [day1, content, station, talk, lines, climate, seasons, call, core, draw, logbook, card, words, desk, yard] = await Promise.all(['story/day1.ts', 'story/day1-content.ts', 'story/station.ts', 'world/talk.ts', 'audio/voice-lines.ts', 'core/climate.ts', 'story/seasons.ts', 'radio/callsigns.ts', 'core/lang.ts', 'story/draw.ts', 'radio/logbook.ts', 'ui/card-data.ts', 'ui/keepsake-texts.ts', 'story/desk-text.ts', 'world/yard-talk.ts'].map(at));
   return { day1, content, station, talk, lines, climate, seasons, call, LANG: core.LANG, draw, logbook, card, words, desk, yard };
 };
 const de = await load('de'), en = await load('en');

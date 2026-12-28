@@ -1,7 +1,7 @@
 // Finds the texts in a source file and puts another language in their place. Used by the build (vite.config.js) and by the tests, never by the game itself.
 //
 // The German text in the source is the key: 'Karte' or, with values in it, `Noch ${n} Meter` as "Noch {0} Meter". So the German files need no marks and no ids.
-// A catalogue is { 'src/ui/map.js': { 'Karte': 'Map' }, '*': { ... } }: first the file's own entries, then those for all files.
+// A catalogue is { 'src/ui/map.ts': { 'Karte': 'Map' }, '*': { ... } }: first the file's own entries, then those for all files.
 import { parseSync } from 'vite';
 
 const SKIP = new Set(['ImportDeclaration', 'ExportAllDeclaration', 'ImportExpression', 'TaggedTemplateExpression']);

@@ -1,19 +1,24 @@
 import { LANG } from '../core/lang.ts';
+/** A thing between two tags. An answer that is false or null leaves nothing. */
+type Bit = Node | string | number | false | null | undefined;
+export type Kids = (Bit | Bit[])[];
+/** What an element is made with: attributes, properties, and what happens (onclick). */
+type Props = { onclick?: ((e: MouseEvent & { currentTarget: HTMLElement }) => unknown) | null; [name: string]: unknown };
 /** Tiny element builder. Strings always become text nodes, so nothing from the story can inject markup. */
-export function h(tag, props = {}, ...children) {
+export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props = {}, ...children: Kids): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
     if (v === undefined || v === null || v === false) continue;
-    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-    else if (k === 'class') el.className = v;
-    else if (k in el && k !== 'list' && typeof v !== 'string') el[k] = v;
-    else el.setAttribute(k, v === true ? '' : v);
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v as EventListener);
+    else if (k === 'class') el.className = v as string;
+    else if (k in el && k !== 'list' && typeof v !== 'string') (el as unknown as Record<string, unknown>)[k] = v;
+    else el.setAttribute(k, v === true ? '' : v as string);
   }
   el.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false).map((c) => (c instanceof Node ? c : String(c))));
   return el;
 }
 
-const PATHS = {
+const PATHS: Record<string, string> = {
   radio: 'M9 7V2M7 7h10v15H7zM10 10h4M10 13h4M12 18.5v.01',
   log: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',
   map: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',
@@ -31,7 +36,7 @@ const PATHS = {
   cb: 'M8 8V1M6 8h12v14.5H6zM8.5 10.5h7V14h-7zM9 17h6M9 19.5h6M14.5 8V6.5',
   ham: 'M8.5 9V3M7 9h10v13H7zM9.5 11.5h5v2.5h-5zM9.8 17h.01M12 17h.01M14.2 17h.01M9.8 19.5h.01M12 19.5h.01M14.2 19.5h.01M14.5 9V7.2',
 };
-export function icon(name) {
+export function icon(name: string) {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
@@ -43,4 +48,4 @@ export function icon(name) {
   return svg;
 }
 
-export const formatDistance = (m) => (m < 1000 ? `${Math.max(0, Math.round(m / 10) * 10)} m` : `${(m / 1000).toFixed(1).replace('.', LANG === 'de' ? ',' : '.')} km`);
+export const formatDistance = (m: number) => (m < 1000 ? `${Math.max(0, Math.round(m / 10) * 10)} m` : `${(m / 1000).toFixed(1).replace('.', LANG === 'de' ? ',' : '.')} km`);

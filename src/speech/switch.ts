@@ -22,5 +22,5 @@ export function createSwitch(bus: Bus, options: SpeechOptions, app = fetchApp) {
     try { await start(); bus.emit('speech:want', e); } catch { bus.emit('speech:state', { state: 'failed', text: 'Die Spracherkennung konnte nicht geladen werden. Lade die Seite neu und versuch es noch einmal. Bis dahin sendest du mit der Taste.', keep: false }); }
   });
   bus.on('speech:state', (e) => { if (['ready', 'failed', 'off'].includes(e.state)) files(); }); files();
-  return { speaks: (id: string) => !!speech?.speaks(id), /** Switched on last time: from what lies in the browser, without a question. */ resume: () => start().then(() => speech!.resume()).catch(() => {}) };
+  return { speaks: (id: string | null) => !!speech?.speaks(id), /** Switched on last time: from what lies in the browser, without a question. */ resume: () => start().then(() => speech!.resume()).catch(() => {}) };
 }

@@ -1,8 +1,8 @@
-// Direction and distance in words (src/ui/compass.js): the arrow leads to the next step, the words name the target.
+// Direction and distance in words (src/ui/compass.ts): the arrow leads to the next step, the words name the target.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bearing, compass, compassArrow, wayWords } from '../src/ui/compass.js';
-import { nearestOn } from '../src/ui/sheet.js';
+import { bearing, compass, compassArrow, wayWords } from '../src/ui/compass.ts';
+import { nearestOn } from '../src/ui/sheet.ts';
 import { PLACES } from '../src/world/places.ts';
 
 const hill = { ...PLACES.kogel, label: 'Föhrenkogel' }, yard = { x: -1355, z: -37 };

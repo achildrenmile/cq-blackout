@@ -1,26 +1,43 @@
 // Touch, mouse, keyboard and gamepad -> input events on the bus.
 // While `blocked()` is true nothing moves, and typing in a field never reaches the game.
+import type { Bus } from '../core/bus.ts';
 import { LANG } from '../core/lang.ts';
-const KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+type Plain = 'action' | 'release' | 'skip' | 'yes' | 'no' | 'radio' | 'log' | 'map' | 'mode1' | 'mode2' | 'mode3' | 'mode4' | 'mode5' | 'unknown' | 'pointer' | 'steer' | 'touchView' | 'lockLost' | 'escape' | 'focusClick';
+/** What a key asks the interface to do, see command() in ui.ts. ptt: pressed or let go; modeStep, focusMove, focusSide: one step on (1) or back (-1). */
+export type Command = [name: Plain, down?: boolean] | [name: 'ptt', down: boolean] | [name: 'modeStep' | 'focusMove' | 'focusSide', step: number] | [name: 'modalKey', e: KeyboardEvent];
+type Options = {
+  bus: Bus; layer: HTMLElement; map?: HTMLElement | null; stick: HTMLElement; knob: HTMLElement; blocked(): boolean; command(...what: Command): boolean; onDevice(kind: 'keys' | 'touch'): void;
+  /** May the mouse be taken? middle(): left of it a finger walks. */
+  wanted?(): boolean; middle?(): number;
+};
+/** A finger or the mouse that is down. */
+type Finger = { id: number; x: number; y: number; finger: boolean; at: number; speed: number };
+type Listen = {
+  <K extends keyof WindowEventMap>(el: Window, type: K, fn: (e: WindowEventMap[K]) => void): void;
+  <K extends keyof DocumentEventMap>(el: Document, type: K, fn: (e: DocumentEventMap[K]) => void): void;
+  <K extends keyof HTMLElementEventMap>(el: HTMLElement, type: K, fn: (e: HTMLElementEventMap[K]) => void): void;
+  (el: Document, type: 'gesturestart' /* only Safari has it */, fn: (e: Event) => void): void;
+};
+const KEYS: Partial<Record<string, [number, number]>> = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 const STICK = 52, YES = 'y'; // J for ja; in the other languages the key with the Y on it, wherever it is
 /** How much a finger turns the view, compared with the mouse. Slow: always the same, for looking closely. Fast: one swipe of a thumb is half a turn, also on a small screen. speed: px per ms */
-export function fingerGain(speed, width) {
+export function fingerGain(speed: number, width: number) {
   const k = Math.min(1, Math.max(0, (speed - 0.1) / 0.5));
   return 2.2 + (6 * Math.min(1.5, Math.max(0.8, 844 / width)) - 2.2) * k * k * (3 - 2 * k);
 }
-const isField = (el) => !!el?.closest?.('input, textarea, select, [contenteditable]');
+const isField = (el: EventTarget | null) => !!(el as Partial<Element> | null)?.closest?.('input, textarea, select, [contenteditable]');
 
-export function createInput({ bus, layer, map, stick, knob, blocked, command, onDevice, wanted = () => true, middle = () => layer.getBoundingClientRect().width / 2 }) {
-  const down = new Set();
-  const off = [];
-  const listen = (el, type, fn, opt) => { el.addEventListener(type, fn, opt); off.push(() => el.removeEventListener(type, fn, opt)); };
-  const vec = { stick: [0, 0], pad: [0, 0] };
+export function createInput({ bus, layer, map, stick, knob, blocked, command, onDevice, wanted = () => true, middle = () => layer.getBoundingClientRect().width / 2 }: Options) {
+  const down = new Set<string>();
+  const off: (() => void)[] = [];
+  const listen: Listen = (el: EventTarget, type: string, fn: (e: never) => void, opt?: AddEventListenerOptions) => { el.addEventListener(type, fn as EventListener, opt); off.push(() => el.removeEventListener(type, fn as EventListener, opt)); };
+  const vec: Record<'stick' | 'pad', number[]> = { stick: [0, 0], pad: [0, 0] };
   let sent = '0,0';
   let run = false;
   let runTouch = false;
   let runPad = false;
-  let stickPointer = null;
-  let lookPointer = null;
+  let stickPointer: Finger | null = null;
+  let lookPointer: Finger | null = null;
   let releasing = false;
 
   function flush() {
@@ -53,8 +70,8 @@ export function createInput({ bus, layer, map, stick, knob, blocked, command, on
     if (isField(e.target)) return;
     if (blocked()) { if (command('modalKey', e)) e.preventDefault(); return; }
     if (KEYS[e.code] || e.code.startsWith('Shift')) { onDevice('keys'); down.add(e.code); e.preventDefault(); flush(); if (!e.repeat && KEYS[e.code]) steer(); return; }
-    if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest?.('button')) return; // the focused button handles it
-    const cmd = { KeyE: 'action', KeyF: 'action', KeyG: 'skip', KeyJ: 'yes', [YES]: 'yes', KeyN: 'no', KeyR: 'radio', KeyL: 'log', KeyM: 'map', KeyT: 'ptt', Space: 'ptt', Digit1: 'mode1', Digit2: 'mode2', Digit3: 'mode3', Digit4: 'mode4', Digit5: 'mode5' }[e.key === 'y' && LANG !== 'de' ? YES : e.code];
+    if ((e.code === 'Space' || e.code === 'Enter') && (e.target as Element).closest?.('button')) return; // the focused button handles it
+    const cmd = ({ KeyE: 'action', KeyF: 'action', KeyG: 'skip', KeyJ: 'yes', [YES]: 'yes', KeyN: 'no', KeyR: 'radio', KeyL: 'log', KeyM: 'map', KeyT: 'ptt', Space: 'ptt', Digit1: 'mode1', Digit2: 'mode2', Digit3: 'mode3', Digit4: 'mode4', Digit5: 'mode5' } as Partial<Record<string, Plain | 'ptt'>>)[e.key === 'y' && LANG !== 'de' ? YES : e.code];
     if (!cmd) { if (e.key.length === 1 && !e.repeat) command('unknown'); return; }
     e.preventDefault();
     if (!e.repeat) command(cmd, true);
@@ -69,7 +86,7 @@ export function createInput({ bus, layer, map, stick, knob, blocked, command, on
 
   // ---- mouse and touch ----
   const locked = () => document.pointerLockElement === layer;
-  let again = 0;
+  let again: ReturnType<typeof setTimeout> | undefined;
   function lock(retried = false) {
     if (locked() || !layer.requestPointerLock || matchMedia('(pointer: coarse)').matches) return;
     clearTimeout(again);
@@ -103,7 +120,7 @@ export function createInput({ bus, layer, map, stick, knob, blocked, command, on
   });
   // A swipe may begin on the small map as well, a tap there still opens it.
   if (map) listen(map, 'pointerdown', (e) => { if (!blocked() && e.pointerType !== 'mouse') lookPointer = { id: e.pointerId, x: e.clientX, y: e.clientY, finger: true, at: e.timeStamp, speed: 0 }; });
-  const drag = (e) => {
+  const drag = (e: PointerEvent) => {
     if (stickPointer?.id === e.pointerId) {
       let x = (e.clientX - stickPointer.x) / STICK;
       let y = (e.clientY - stickPointer.y) / STICK;
@@ -121,26 +138,26 @@ export function createInput({ bus, layer, map, stick, knob, blocked, command, on
       lookPointer.y = e.clientY;
     }
   };
-  const release = (e) => {
+  const release = (e: PointerEvent) => {
     if (stickPointer?.id === e.pointerId) { resetStick(); flush(); }
     if (lookPointer?.id === e.pointerId) lookPointer = null;
   };
-  for (const el of map ? [layer, map] : [layer]) { listen(el, 'pointermove', drag); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) listen(el, t, release); }
+  for (const el of map ? [layer, map] : [layer]) { listen(el, 'pointermove', drag); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) listen(el, t, release); }
   listen(layer, 'contextmenu', (e) => e.preventDefault());
 
   // ---- gamepad (standard mapping), polled only while one is connected ----
-  let before = [];
+  let before: boolean[] = [];
   let raf = 0;
   let last = 0;
-  const PAD = { 2: 'radio', 3: 'map', 8: 'log', 9: 'escape' };
-  function poll(t) {
+  const PAD: Partial<Record<number, Plain>> = { 2: 'radio', 3: 'map', 8: 'log', 9: 'escape' };
+  function poll(t: number) {
     raf = 0;
     const pad = [...(navigator.getGamepads?.() ?? [])].find((p) => p?.connected);
     if (!pad) { vec.pad = [0, 0]; flush(); return; }
     raf = requestAnimationFrame(poll);
     const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
     last = t;
-    const axis = (i) => (Math.abs(pad.axes[i] ?? 0) > 0.15 ? pad.axes[i] : 0);
+    const axis = (i: number) => (Math.abs(pad.axes[i] ?? 0) > 0.15 ? pad.axes[i] : 0);
     vec.pad = [axis(0), -axis(1)];
     const now = pad.buttons.map((b) => b.pressed);
     runPad = !!now[10] || !!now[4];
