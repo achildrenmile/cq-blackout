@@ -28,7 +28,7 @@ const holds = (code: string, t: string) => [t, JSON.stringify(t).slice(1, -1), t
 
 test('a normal build has no menu entry, no state and no sentence of the second day', () => {
   const code = build(false); assert.ok(said.length > 100, String(said.length)); assert.deepEqual(texts.filter((t) => holds(code, t)), []);
-  for (const t of ['Zweiter Tag', 'Second day', 'Testversion', 'Test version', 'cq-test-', 'save2', 'd2-wake', 'd2:node', 'd2m:', 'M36 60V', 'guiding', 'd2a-', 'd2a:node', 'cover-map', 'Stollenweg 9', 'd2e-', 'evening:end', 'sheet:put', '.paper', 'noindex', 'Sonnwendhof, dritter']) assert.ok(!code.includes(t), t);
+  for (const t of ['Zweiter Tag', 'Second day', 'Testversion', 'Test version', 'cq-test-', 'save2', 'd2-wake', 'd2:node', 'd2m:', 'M36 60V', 'guiding', 'd2a-', 'd2a:node', 'cover-map', 'Stollenweg 9', 'd2e-', 'evening:end', 'sheet:put', 'far-radio', 'mesh-storm', 'sound:play', '.paper', 'noindex', 'Sonnwendhof, dritter']) assert.ok(!code.includes(t), t);
 });
 test('a test build has it, says that it is one, stays away from search engines and has saves of its own', () => {
   const code = build(true); assert.deepEqual(texts.filter((t) => !holds(code, t)), []); for (const t of ['Zweiter Tag', 'Second day', 'Testversion', 'Test version', 'content="noindex', '<title>TEST ', 'cq-test-', ...RECORDED.flatMap((id) => [`voice/${id}.mp3`, `voice/en/${id}.mp3`])]) assert.ok(code.includes(t), t);

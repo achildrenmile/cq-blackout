@@ -510,6 +510,9 @@ export function createAudio(opts: { context?: AudioContext; onState?: () => void
       endSpeech(false);
     },
 
+    /** For sounds made in another file (day2-sounds.ts): where they are plugged in. They have to end their own tones. null without sound. */
+    plug() { return running() ? { ctx, white: out.white, outside: out.walls, room: out.master, radio: out.receive } : null; },
+
     get speaking() {
       return speech !== null;
     },
