@@ -12,6 +12,8 @@ import type { Point, StoryState } from './core/events.ts';
 import type { PlainCase, Talk } from './story/types.ts';
 import type { Offer } from './world/interior-life.ts';
 
+/** Metres around somebody, without the player's own radius of 0.38. */
+const CLOSE = 0.85;
 export type Today = ReturnType<typeof createToday>;
 export type { SavedDay };
 export { goesOn };
@@ -40,6 +42,8 @@ export function createToday(p: MiddayParts & AfternoonParts & { keep(): void; se
     /** from: only a test build begins in the middle of the day. */
     start(from: Part = 'morning', known?: Day2Memory) { if (from === 'midday') p.player.place(PLACES.kogel.x + 3, PLACES.kogel.z + 3, 0); settle(from); p.more?.clean(); whole.start(from, known); },
     restore(save: SavedDay | null | undefined) { p.more?.clean(); if (!goesOn(save)) return false; settle(save.part); const ok = whole.restore(save); if (whole.turning && save.part !== 'morning') p.sky.ask(FIRST[save.part], 0); /* the page was closed between two sections */ return ok; },
+    /** Outside nobody walks into the people of midday: their faces would fill the picture. */
+    collide(q: Point, r: number) { if (whole.part !== 'midday') return; for (const id of ['rudi', 'kofler', 'niko', 'jakob-out']) { const at = p.people?.position(id); if (!at) continue; const dx = q.x - at.x, dz = q.z - at.z, d = Math.hypot(dx, dz), k = r + CLOSE; if (d < k) { q.x = at.x + (d > 0.01 ? dx / d : 1) * k; q.z = at.z + (d > 0.01 ? dz / d : 0) * k; } } },
     focus: (own: Offer, seen: (q: Point) => number): Offer => (whole.turning ? null : now().focus(own, seen)),
     update(dt: number) { if (whole.update()) now().update(dt); },
     save: () => whole.save(),

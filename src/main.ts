@@ -155,7 +155,7 @@ async function boot() {
   mark('scene'); const tunes = music.preload(); // the world's files are here: now the music, so that an early start does not begin silent
   let more: Day2World | null = null; if (DAY2 && second) more = (await import('./world/day2-world.ts')).createDay2World(ctx, { site, people: scenery.people, cars: scenery.cars, path: scenery.path, heightAt: terrain.heightAt, weather }); // people, vehicles, brook and storm of day two
   await breathe(); const look = createLook(ctx, { terrain, city, site });
-  await breathe(); const yard = createObstacles(site), player = createPlayer(ctx, { terrain: site.terrain, collide: (p, r) => { const q = site.collide(scenery.collide(site.inside > 0.3 ? p : yard.collide(p, r), r), r); return DAY2 && more ? more.collide(q, r) : q; } }); // houses last: nothing pushes through a wall
+  await breathe(); const yard = createObstacles(site), player = createPlayer(ctx, { terrain: site.terrain, collide: (p, r) => { if (DAY2 && site.inside < 0.3) today?.collide(p, r); const q = site.collide(scenery.collide(site.inside > 0.3 ? p : yard.collide(p, r), r), r); return DAY2 && more ? more.collide(q, r) : q; } }); // houses last: nothing pushes through a wall
   const hand = createHand(ctx, { player, site }); if (DAY2) ctx.day?.join({ city, site, torch: player.torch });
   const talk = createTalk({ player, camera, bus, speaker: scenery.life.speaker }); // who speaks is in view
   const spots = { ...PLACES, leuchtturm: { ...PLACES.leuchtturm, x: site.front.x, z: site.front.z } }; // where people meet, not the middle of the house

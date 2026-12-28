@@ -22,7 +22,7 @@ const AIR: Record<EveningState, [winter: LightName, summer: LightName, storm: St
   storm: ['dusk', 'gather', 'first'], order: ['dusk', 'gather', 'first'], list: ['dusk', 'dusk', 'strong'], door: ['night', 'dusk', 'heavy'], count: ['night', 'night', 'heavy'], quiet: ['night', 'night', 'strong'], late: ['night', 'night', 'after'], finish: ['night', 'night', 'after'],
 };
 const at = (x: number, z: number, more: Omit<Stand, 'at' | 'room'> = {}): Stand => ({ at: [x, z], room: HALL, to: DESK, ...more });
-const BOSS = at(0.9, -2.6), KOFLER = at(1.5, -1.8), PETEK = at(-0.6, -1.4, { pose: 'cup' }), NIGHT = { petek: PETEK, kofler: at(1.0, -2.5), rudi: at(2.35, -0.76, { sit: 0.45, to: [2.35, -3] }), toni: at(-3.1, -2.4, { to: [-2, -3.4] }), niko: at(-2.0, -3.4, { to: [-3.1, -2.4] }) };
+const ENTRY = [0.05, -0.8] as const, BOSS = at(0.9, -2.6), KOFLER = at(1.5, -1.8), PETEK = at(-0.6, -1.4, { pose: 'cup' }), NIGHT = { petek: PETEK, kofler: at(1.0, -2.5), rudi: at(2.35, -0.76, { sit: 0.45, to: [2.35, -3] }), toni: at(-3.1, -2.4, { to: [-2, -3.4] }), niko: at(-2.0, -3.4, { to: [-3.1, -2.4] }) };
 /** Who is in the hall beside those who are always there. Upstairs in the Stollenweg nobody is seen. */
 const HERE: Record<EveningState, Partial<Record<Who, Stand>>> = { storm: { brandstaetter: BOSS, kofler: KOFLER }, order: { brandstaetter: BOSS, kofler: KOFLER }, list: {}, door: {}, count: {}, quiet: { brandstaetter: BOSS, petek: PETEK }, late: NIGHT, finish: NIGHT };
 /** Between these scenes and the ones before lie an hour or two: a cut, not a walk. */
@@ -46,9 +46,11 @@ export function createEveningStage(p: EveningParts) {
     people?.remove('gerti'); people?.spawn({ id: 'gerti', role: 'resident', model: 'woman2', look: { face: 1 }, ...site.world(...GERTI_AT), facing: site.yaw, room: HALL });
     hillWorks(p); p.life.stands('Kofler', 'police1'); now.clear(); truck = false; last = 'storm';
   }
-  /** Hours later: in one frame everybody is where he belongs, before somebody speaks, and the picture comes out of the dark. */
+  /** Brandstätter comes in from the snow while the others already have their tea. */
+  function comesIn() { const [b, d] = [BOSS.at!, DESK].map(([x, z]) => site.world(x, z)); more?.put('brandstaetter', { ...BOSS, at: ENTRY }); people?.walkTo('brandstaetter', b.x, b.z, () => people.face('brandstaetter', Math.atan2(d.x - b.x, d.z - b.z))); }
+  /** Hours later: the player sits at his desk again, in one frame everybody is where he belongs, before somebody speaks, and the picture comes out of the dark. */
   function cut() {
-    air(0); folk(false); const dark = document.createElement('div'); dark.className = 'd2e-dark'; p.root.prepend(dark); setTimeout(() => dark.remove(), RISE);
+    begin(); air(0); folk(false); if (last === 'quiet') comesIn(); const dark = document.createElement('div'); dark.className = 'd2e-dark'; p.root.prepend(dark); setTimeout(() => dark.remove(), RISE);
   }
   bus.on('objective', () => { if (story.state === last) return; last = story.state; if (CUTS.includes(last)) cut(); });
   bus.on('dialog', ({ speaker, choices }) => {
