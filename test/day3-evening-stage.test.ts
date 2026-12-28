@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import '../lang/node.ts';
+import * as THREE from 'three';
+import { tuck } from '../src/people/day3-seated.ts';
 import { createBus } from '../src/core/bus.ts';
 import { climate, setClimate } from '../src/core/climate.ts';
 import { createAsides } from '../src/story/asides.ts';
@@ -64,4 +66,9 @@ test('a reload in every scene puts everybody where he belongs, and the evening g
   const w = world('winter', { shortcut: true }); w.stage.start(memory3Of(), null); const saves: object[] = [];
   let was = ''; await w.run(900, () => { const s = w.stage.story.state; if (s !== was) { was = s; saves.push({ save: JSON.parse(JSON.stringify(w.stage.save())), pos: { ...w.player.pos }, state: s }); } return s === 'evening-page'; }); assert.equal(saves.length, 12);
   for (const { save, pos, state } of saves as { save: never; pos: { x: number; z: number }; state: string }[]) { const h = world('winter', { shortcut: true }); assert.ok(h.stage.restore(save), state); Object.assign(h.player.pos, pos); assert.equal(h.power.house, state === 'evening-ready' || state === 'evening-zero' ? 'generator' : state === 'evening-dark' ? 'none' : 'mains'); await h.run(900); assert.equal(h.ended, 1, state); }
+});
+test('whoever sits on the boulder gets a figure of his own, its trousers further in under the vest; the shared one stays as it is', () => {
+  const shared = new THREE.BufferGeometry(); shared.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.92, -0.15, 0, 0.865, -0.16, 0, 1.053, -0.154, 0.1, 0.95, 0.1], 3)); const root = new THREE.Group(), mesh = new THREE.SkinnedMesh(shared, new THREE.MeshBasicMaterial()); root.add(mesh);
+  tuck(null); tuck(root); const own = mesh.geometry as THREE.BufferGeometry, z = (g: THREE.BufferGeometry) => [0, 1, 2, 3].map((i) => +g.attributes.position.getZ(i).toFixed(3)); assert.notEqual(own, shared);
+  assert.deepEqual(z(own), [-0.095, -0.16, -0.154, 0.1]); assert.deepEqual(z(shared), [-0.15, -0.16, -0.154, 0.1]); tuck(root); assert.equal(mesh.geometry, own); mesh.geometry = shared; tuck(root); assert.equal(mesh.geometry, own);
 });

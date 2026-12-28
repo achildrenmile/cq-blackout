@@ -5,6 +5,7 @@ import { createLastPage, type LastPage } from './ui/day3-page.ts';
 import { createThings, type Things } from './world/day3-evening-things.ts';
 import { ease } from './core/talk.ts';
 import { CAST } from './people/day2-cast.ts';
+import { tuck } from './people/day3-seated.ts';
 import { CAST3 } from './people/day3-cast.ts';
 import { PLACES } from './world/places.ts';
 import { CASES } from './story/day1-content.ts';
@@ -58,7 +59,8 @@ export function createEvening3Stage(p: Parts3) {
   /** Behind the player, where he does not look. */
   const behind = (side: number, back = 3) => ({ x: player.pos.x + Math.sin(player.yaw) * back + Math.cos(player.yaw) * side, z: player.pos.z + Math.cos(player.yaw) * back - Math.sin(player.yaw) * side });
   const placeOf = (w: Where) => (w.follow ? behind(w.follow) : w.on ?? site.world(...w.at!)), DOOR = site.world(0, -0.4);
-  function spawn(id: Who, q: Point, w: Where) { people?.spawn({ id, ...LOOK[id], ...q, facing: w.on ? town : site.yaw, ...(site.local(q.x, q.z).z < 0 && !w.on && !w.follow ? { room: HALL } : {}) }); }
+  let sitter: ReturnType<NonNullable<typeof people>['spawn']> = null;
+  function spawn(id: Who, q: Point, w: Where) { const root = people?.spawn({ id, ...LOOK[id], ...q, facing: w.on ? town : site.yaw, ...(site.local(q.x, q.z).z < 0 && !w.on && !w.follow ? { room: HALL } : {}) }) ?? null; if (id === 'jakob-out') sitter = root; }
   /** At once, where nobody looks, or first at another place. */
   function put(id: Who, w: Where | null, from?: Point) { const name = NAMES[id]; if (name) life.stands(name, w || id === 'kofler' ? id : 'jakob'); if (!w) { here.delete(id); people?.remove(id); return; } here.set(id, w); spawn(id, from ?? placeOf(w), w); }
   /** On his own feet, through the door if there is a wall in between. */
@@ -113,7 +115,7 @@ export function createEvening3Stage(p: Parts3) {
       light: { 'evening-ready': night, 'evening-zero': night, 'evening-dark': night, 'evening-light': night, 'evening-seven': night, 'evening-door': night, 'evening-way': night, 'evening-town': late, 'evening-call': late, 'evening-quiet': late, 'evening-vest': late, 'evening-page': late },
       power: { 'evening-ready': first, 'evening-zero': beside, 'evening-dark': { ...beside, house: 'none' }, 'evening-light': MAINS, 'evening-seven': MAINS, 'evening-door': MAINS, 'evening-way': MAINS, 'evening-town': MAINS, 'evening-call': MAINS, 'evening-quiet': MAINS, 'evening-vest': MAINS, 'evening-page': MAINS },
       enter() { for (const id of ALL) put(id, null); life.knows('Kofler', 'kofler'); yard(); page?.remove(); page = null; asked = null; was = null; since = 0; hum = false; leaving.clear(); },
-      leave() { for (const id of ALL) put(id, null); things?.clear(); bus.emit('sound:stop', { name: soundNow('town-hum').name }); }, // the page stays: the player leaves it himself
+      leave() { for (const id of ALL) put(id, null); sitter = null; things?.clear(); bus.emit('sound:stop', { name: soundNow('town-hum').name }); }, // the page stays: the player leaves it himself
       ready: settled,
       update(dt) {
         const state = stage!.story.state as EveningState3, live = was !== null; time += dt; since += dt; if ((peek -= dt) < 0 || state !== was) { peek = 0.2; kept = own(); }
@@ -122,7 +124,7 @@ export function createEvening3Stage(p: Parts3) {
         }
         grips(state); if (state === 'evening-page') { showPage(!live); if (black > 0 && (black -= dt) <= 0) audio.mute(true); return; }
         show(state); things?.update(dt, time); arrange();
-        for (const [id, w] of here) { const q = people?.position(id); people?.setHidden(id, q && !w.on && !w.follow && site.local(q.x, q.z).z < 0 ? !site.view.rooms : !site.view.outdoors); if (state === 'evening-way' && w.follow) walk(id, w.follow); else if (w.sit && q && !q.walking) { people!.sit(id, w.sit); people!.face(id, town); } else if (!w.follow && q && !q.walking && dist(q) < 9) people!.face(id, Math.atan2(player.pos.x - q.x, player.pos.z - q.z)); }
+        for (const [id, w] of here) { const q = people?.position(id); people?.setHidden(id, q && !w.on && !w.follow && site.local(q.x, q.z).z < 0 ? !site.view.rooms : !site.view.outdoors); if (state === 'evening-way' && w.follow) walk(id, w.follow); else if (w.sit && q && !q.walking) { people!.sit(id, w.sit); people!.face(id, town); if (id === 'jakob-out') tuck(sitter); } else if (!w.follow && q && !q.walking && dist(q) < 9) people!.face(id, Math.atan2(player.pos.x - q.x, player.pos.z - q.z)); }
         people?.setAway(Object.entries(ELSEWHERE).filter(([id]) => here.has(id as Who)).map(([, e]) => e[2])); // each of them is in one place only
         const above = dist(K) < 60; if (above !== hum) { hum = above; if (above) bus.emit('sound:play', { ...soundNow('town-hum'), level: 0.5 }); else bus.emit('sound:stop', { name: soundNow('town-hum').name }); }
         if (sky.dim) sky.dim.fog += ((above ? 0.12 : 1) - sky.dim.fog) * Math.min(1, dt * 0.9);
