@@ -100,7 +100,7 @@ export function createMiddayStage(p: MiddayParts) {
       arrange(dt); if ((signalIn -= dt) < 0) { signalIn = 0.4; p.body(); signal = net.link('player', 'jakob', 'pmr')?.quality ?? 0; }
       asides.update(dt); stage.update(dt, player.pos, asides.now?.speaker, site.lamp, dist(PLACES.kogel) < 40 ? { ...site.front, y: p.heightAt(site.front.x, site.front.z) + 7, k: 1 } : null);
       for (const [id, w] of here) { people?.setHidden(id, w.room ? !site.view.rooms : !site.view.outdoors); if (dist(site.world(...w.at)) < 9) { const at = people?.position(id); if (at) people!.face(id, Math.atan2(player.pos.x - at.x, player.pos.z - at.z)); } }
-      if (here.has('jakob-out')) people?.setHidden('jakob', true); if (!vera) people?.setHidden('vera', true); if (here.has('kofler')) people?.setHidden('police1', true); // each of them is in one place only
+      people?.setAway([...(here.has('jakob-out') ? ['jakob'] : []), ...(vera ? [] : ['vera']), ...(here.has('kofler') ? ['police1'] : [])]); // each of them is in one place only
       sky.dim.fog += ((dist(PLACES.kogel) < 60 ? 0.12 : 1) - sky.dim.fog) * Math.min(1, dt * 0.9);
     },
     save: () => story.snapshot(),

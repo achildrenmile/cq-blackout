@@ -9,7 +9,7 @@ const SPOTS: Record<string, [x: number, z: number, turn: number, up: number, hei
 const b = await browser({ w, h, mobile: dev === 'mobile' }), t0 = Date.now(); await b.cmd('Page.navigate', { url: `http://127.0.0.1:${port}/?day=2&part=afternoon&season=${season}&q=${q}&test` });
 for (let i = 0; !(await b.ev<boolean>('!!window.__cq?.ready').catch(() => false)); i++) { if (i > 600) { console.log('FAIL', b.errs); b.close(); process.exit(1); } await sleep(100); }
 const load = Date.now() - t0, spots = E.CQ_SPOTS?.split(',') ?? Object.keys(SPOTS);
-await b.ev(`(()=>{const c=__cq;c.bus.emit('ui:restart');c.morning.update=()=>{};const s=document.createElement('style');s.textContent='.cq-ui{display:none!important}';document.head.append(s)})()`); await sleep(2500); const out: Record<string, unknown>[] = [];
+await b.ev(`(()=>{const c=__cq;c.bus.emit('ui:restart');c.today.update=()=>{};const s=document.createElement('style');s.textContent='.cq-ui{display:none!important}';document.head.append(s)})()`); await sleep(2500); const out: Record<string, unknown>[] = [];
 for (const l of LIGHTS) for (const s of spots) {
   const [x, z, turn, up, height, town] = SPOTS[s];
   await b.ev(`(()=>{const c=__cq,p=${town} ? {x:${x},z:${z}} : c.site.world(${x},${z});c.bus.emit('dialog:close');c.sky.ask('${l}',0);c.player.place(p.x,p.z,(${town}?0:c.site.yaw)+${turn * Math.PI / 180});c.bus.emit('input:look',{dx:0,dy:-(${up * Math.PI / 180}-c.player.pitch)/0.0024})})()`); await sleep(town ? 1800 : 700);

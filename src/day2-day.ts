@@ -24,7 +24,7 @@ export function createToday(p: MiddayParts & AfternoonParts & { keep(): void; se
   /** The weather, as far as the story needs it: in winter the snow gets heavier from section to section. */
   const settle = (part: Part) => p.settle(climate.snow ? { morning: 'cloudy', midday: 'cloudy', afternoon: 'wet', evening: 'heavy' }[part] : 'cloudy');
   const whole = createWhole({
-    bus: p.bus, keep: p.keep, title: (part, change) => p.fade(TITLES[part as 'midday'], () => { p.asides.clear(); p.more?.clean(); settle(part); change(); }),
+    bus: p.bus, keep: p.keep, title: (part, change) => p.fade(TITLES[part as 'midday'], () => { p.asides.clear(); p.people?.setAway([]); p.more?.clean(); settle(part); change(); }),
     make(of) {
       const morning = createMorning({ ...p, bus: of('morning') }), midday = createMiddayStage({ ...p, bus: of('midday') }), afternoon = createAfternoonStage({ ...p, bus: of('afternoon') }), evening = createEveningStage({ ...p, bus: of('evening') });
       for (const later of [midday, afternoon, evening]) { // yesterday's guest stands in the yard all day

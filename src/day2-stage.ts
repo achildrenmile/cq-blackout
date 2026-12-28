@@ -72,9 +72,9 @@ export function createMorning(p: Parts) {
   });
   /** The daylight that is asked for, null in the dark. */
   const up = () => (story.state === 'sunrise' ? 'sunrise' : story.state === 'pause' ? 'morning' : null);
-  /** Whoever waited yesterday stands in the yard today too. */
-  function yard({ first } = story.yesterday) { const c = first ? day1.REQUESTS[first] : null; said.clear(); if (c?.arrives.how === 'person') bus.emit('story:cast', { cases: [first!], vary: {}, first: c, restored: true }); }
-  function clean() { people?.spawn({ id: 'vera', role: 'patrol', model: 'woman1', look: { face: 2, vest: 0xd2f000 }, ...site.world(3.02, -4.3), facing: site.yaw, room: [1.0, 0.87, 0.69] }); people?.remove('niko'); people?.remove('gerti'); shown = running = false; sunward = 0; works = false; net.removeNode('kogel'); stage.glow(null); cast = { gerti: true, niko: true, vera: true }; sky.dawn = LIGHT.wake; }
+  /** Whoever waited yesterday stands in the yard today too, and Vera stands beside the desk. */
+  function yard({ first } = story.yesterday) { people?.spawn({ id: 'vera', role: 'patrol', model: 'woman1', look: { face: 2, vest: 0xd2f000 }, ...site.world(3.02, -4.3), facing: site.yaw, room: [1.0, 0.87, 0.69] }); const c = first ? day1.REQUESTS[first] : null; said.clear(); if (c?.arrives.how === 'person') bus.emit('story:cast', { cases: [first!], vary: {}, first: c, restored: true }); }
+  function clean() { people?.remove('niko'); people?.remove('gerti'); shown = running = false; sunward = 0; works = false; net.removeNode('kogel'); stage.glow(null); cast = { gerti: true, niko: true, vera: true }; sky.dawn = LIGHT.wake; }
 
   return {
     story, get linked() { return works; }, get result() { return story.result; }, get log() { return story.log; }, rows: story.rows,
@@ -104,7 +104,7 @@ export function createMorning(p: Parts) {
       if (story.state === 'sunrise' && !sunward && here && dist(here) < 15) { sunward = 2.6; people!.walkTo('niko', player.pos.x + SUN.x * 3.4, player.pos.z + SUN.z * 3.4); } // to where the sky gets red; whoever looks at him sees it
       if (sunward > 0.01) { sunward = Math.max(0.01, sunward - dt); const to = Math.atan2(-SUN.x, -SUN.z) - player.yaw; player.turn(player.yaw + Math.atan2(Math.sin(to), Math.cos(to)) * Math.min(1, dt * 2.2), player.pitch * (1 - Math.min(1, dt * 2))); }
       if (here && !running && !(story.state === 'sunrise' && !p.blocked())) people!.face('niko', dist(niko) < 14 ? Math.atan2(player.pos.x - here.x, player.pos.z - here.z) : Math.atan2(node.x - here.x, node.z - here.z));
-      if (!site.view.rooms || !cast.gerti) people?.setHidden('gerti', true); else people?.setHidden('gerti', false); if (!cast.vera) people?.setHidden('vera', true);
+      if (!site.view.rooms || !cast.gerti) people?.setHidden('gerti', true); else people?.setHidden('gerti', false); people?.setAway(cast.vera ? [] : ['vera']);
       const fog = dist(node) < 60 ? 0.12 : 1; sky.dim.fog += (fog - sky.dim.fog) * Math.min(1, dt * 0.9); // up here the mist opens for the view
     },
     save: () => story.snapshot(),
