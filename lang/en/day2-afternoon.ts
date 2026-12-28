@@ -37,8 +37,8 @@ export default {
   "Braun? Bei uns hat's noch keinen Tropfen geregnet. Oben schon.": "Brown? We haven't had a drop of rain down here. Up there they have.",
   'Zeig mir auf der Karte, wo der Bub wohnt.': 'Show me on the map where the boy lives.',
   // src/story/day2-afternoon-content.ts, only read
-  'Frau Kofler, über Funk': 'Frau Kofler, on the radio', 'Brandstätter, über Funk': 'Brandstätter, on the radio', 'Toni, über Funk': 'Toni, on the radio', 'Niko, über Funk': 'Niko, on the radio',
-  'Brandstätter, Feuerwehr': 'Brandstätter, fire brigade', 'Stollenweg, über Mesh': 'Stollenweg, by mesh', 'Fuchs, über Mesh': 'Fox, by mesh', 'Veras Karte': "Vera's map", 'Frau Kofler': 'Frau Kofler',
+  'Frau Kofler, über Funk': 'Frau Kofler, on the radio', 'Brandstätter, über Funk': 'Brandstätter, on the radio', 'Toni, über Funk': 'Toni, on the radio',
+  'Brandstätter, Feuerwehr': 'Brandstätter, fire brigade', 'Stollenweg, über Mesh': 'Stollenweg, by mesh', 'Fuchs, über Mesh': 'Fox, by mesh', 'Frau Kofler': 'Frau Kofler',
   'Schuldach': 'School roof', 'fest, nah, zwischen großen Häusern': 'solid, close by, among big buildings', 'Bring den Node zur Schule': 'Take the node to the school', 'Schule': 'School',
   'hoch, freier Blick nach Westen. Herr Petek fragen!': 'high, clear view to the west. Ask Herr Petek!', 'Bring den Node zum Sonnwendhof': 'Take the node to the Sonnwendhof',
   'Brücke am Bach': 'Bridge by the stream', 'tief, aber die Zirbengasse liegt genau davor': 'low, but Zirbengasse is right in front of it', 'Bring den Node zur Brücke am Bach': 'Take the node to the bridge by the stream', 'Brücke': 'Bridge',
@@ -67,8 +67,7 @@ export default {
   'Kommen Sie herein, Ihr Gerät braucht Strom.': 'Come on in, your radio needs charging.', 'Herr Brandstätter, lesen Sie das!': 'Herr Brandstätter, read this!', 'Was heißt das?': 'What does that mean?', 'Dein Finger geht den Stollenweg hinauf, bis zum vorletzten Haus.': 'Your finger goes up Stollenweg, to the last house but one.', 'Tag 2, Abend': 'Day 2, evening',
   'Einen Node umstellen': 'Move one node', 'Dann sag ich, wer dran ist.': "Then I'll say whose turn it is.",
   '„Hier Fuchs. Hinter unserem Haus hat es WUMM gemacht. Ganz tief im Schnee. War das der Adler?“': '“This is Fox. There was a BOOM behind our house. Deep down in the snow. Was that Eagle?”', '„Hier Fuchs. Unser Bach ist auf einmal ganz braun. In der Früh hab ich noch die Steine gesehen.“': '“This is Fox. Our stream is all brown all of a sudden. This morning I could still see the stones.”',
-  'Sprich mit Frau Kofler': 'Talk to Frau Kofler', 'Geh zu Jakob an den Funktisch': 'Go to Jakob at the radio desk', 'Such zwei Plätze auf der Karte aus': 'Choose two places on the map', 'Schau auf die Karte': 'Look at the map', 'Sag, wer dran ist': 'Say whose turn it is', 'Nimm das Mesh-Gerät und schick die Nachricht weiter': 'Take the mesh device and pass the message on', 'Lies, was der Fuchs schreibt': 'Read what Fox writes',
-  'Stollenweg': 'Stollenweg', 'Zirbengasse': 'Zirbengasse', 'Schulstraße': 'Schulstraße',
-  'Tag 2, Nachmittag': 'Day 2, afternoon', 'Zurück am Funktisch': 'Back at the radio desk', 'Im Hof, das Licht geht': 'In the yard, the light is fading',
+  'Sprich mit Frau Kofler': 'Talk to Frau Kofler', 'Such zwei Plätze auf der Karte aus': 'Choose two places on the map', 'Schau auf die Karte': 'Look at the map', 'Sag, wer dran ist': 'Say whose turn it is', 'Nimm das Mesh-Gerät und schick die Nachricht weiter': 'Take the mesh device and pass the message on', 'Lies, was der Fuchs schreibt': 'Read what Fox writes',
+  'Stollenweg': 'Stollenweg', 'Zirbengasse': 'Zirbengasse', 'Schulstraße': 'Schulstraße', 'Zurück am Funktisch': 'Back at the radio desk', 'Im Hof, das Licht geht': 'In the yard, the light is fading',
   'Die Lampe ist gelb. Der Node sucht die anderen.': 'The lamp is yellow. The node is looking for the others.', 'Du kommst nicht durch. Die Vera gibt deine Nachricht weiter.': "You can't get through. Vera passes your message on.", 'Du fragst nach und wartest.': 'You ask again and wait.',
 };

@@ -23,7 +23,7 @@ export function createGame(way: Way = {}) {
   });
   bus.on('dialog', (d) => { dialog = d; seen.windows.push(d.speaker); seen.said.push(...d.lines.map((l) => `${d.speaker}: ${l}`)); }); bus.on('dialog:close', () => { dialog = null; });
   bus.on('radio:state', (r) => { radio = r; }); bus.on('cover', (c) => { cover = c; }); bus.on('work', (w) => { work = w; }); bus.on('toast', ({ text }) => seen.toasts.push(text)); bus.on('objective', (o) => { if (seen.goals.at(-1) !== o.text) seen.goals.push(o.text); });
-  bus.on('aside:say', ({ lines }) => { seen.said.push(...lines.map((l) => `${l.speaker}: ${l.text}`)); }); bus.on('morning:end', () => { seen.ends++; }); bus.on('help:dispatched', () => { seen.dispatched++; });
+  bus.on('aside:say', ({ lines }) => { seen.said.push(...lines.map((l) => `${l.speaker}: ${l.text}`)); }); bus.on('afternoon:end', () => { seen.ends++; }); bus.on('help:dispatched', () => { seen.dispatched++; });
   bus.on('travel:skip', () => { pos.x = SPOTS[story.place!] - 34; }); bus.on('scene:go', ({ to }) => { seen.cuts++; if (!way.mute) late.push(() => { pos.x = to === 'desk' ? 0 : 15; bus.emit('scene:there', {}); }); });
   return { bus, story, pos, seen, get dialog() { return dialog; }, get cover() { return cover; }, get radio() { return radio; }, get work() { return work; }, choose(id: string) { if (!dialog?.choices.some((c) => c.id === id)) throw new Error(`not offered: ${id}`); bus.emit('dialog:choice', { id }); }, tick(seconds: number) { for (let t = 0; t < seconds; t += 0.1) { story.update(0.1); if (t > 0.4) late.splice(0).forEach((f) => f()); } } };
 }

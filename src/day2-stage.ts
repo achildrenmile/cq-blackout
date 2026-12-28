@@ -18,7 +18,7 @@ import type { createStage } from './world/moment-stage.ts';
 
 /** What the browser keeps of the evening before, written when day one ends. */
 export type Last = { first: string; lift: boolean };
-type Parts = {
+export type Parts = {
   bus: Bus; site: Site; people: People | undefined; life: Life; player: Player; net: ReturnType<typeof createNetwork>; sky: Sky; stage: ReturnType<typeof createStage>; asides: Asides; audio: Sound; heightAt(x: number, z: number): number;
   /** Tells the network where the player is. */ body(): void; blocked(): boolean; onward(): boolean; operator(): string | null | undefined; speaks(id: string | null): boolean;
   last(): Last | null; rounds(): number; lifted(): boolean;

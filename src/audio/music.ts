@@ -7,6 +7,7 @@ export type Music = ReturnType<typeof createMusic>;
 const LOOP: Record<Loop, [number, number]> = { dark: [0.5, 64.5], hope: [0.5, 38.9] }; // the files carry half a second of themselves on both ends
 const SCORE: Record<StoryState, [Loop, number]> = { intro: ['dark', 0.30], request: ['dark', 0.26], compose: ['dark', 0.22], send1: ['dark', 0.30], advice: ['dark', 0.30], climb: ['dark', 0.46], place: ['dark', 0.40], return: ['hope', 0.26], send2: ['hope', 0.22], dispatch: ['dark', 0.24], arrival: ['hope', 0.32], done: ['hope', 0.55],
   wake: ['hope', 0.12], lesson: ['hope', 0.12], desk: ['hope', 0.14], pick: ['dark', 0.22], report: ['dark', 0.24], way: ['dark', 0.28], light: ['dark', 0.44], repair: ['dark', 0.26], live: ['hope', 0.3], sunrise: ['hope', 0.34], pause: ['hope', 0.2],
+  down: ['dark', 0.24], unplug: ['dark', 0.24], question: ['dark', 0.22], truth: ['dark', 0.2], air: ['dark', 0.24], eyes: ['dark', 0.22], cut: ['dark', 0.1], cb: ['hope', 0.14], drive: ['hope', 0.18], milk: ['hope', 0.26], hose: ['hope', 0.26], noon: ['dark', 0.26], over: ['dark', 0.2],
   crew: ['hope', 0.16], chart: ['hope', 0.14], carry: ['hope', 0.24], mount: ['dark', 0.24], cover: ['hope', 0.34], net: ['dark', 0.2], hat: ['hope', 0.26], thump: ['dark', 0.4], dusk: ['dark', 0.3],
   storm: ['dark', 0.26], order: ['dark', 0.24], list: ['dark', 0.28], door: ['hope', 0.2], count: ['dark', 0.06] /* everybody is quiet */, quiet: ['dark', 0.1], late: ['hope', 0.24], finish: ['hope', 0.3] };
 

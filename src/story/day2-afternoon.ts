@@ -185,7 +185,7 @@ export function createAfternoon(api: AfternoonApi) {
     fox() { say('fox'); }, hat() { say('hat'); },
     listens() { say('listens'); }, finger() { say('finger'); },
     pause() { enter('dusk'); say('card'); },
-    menu() { bus.emit('morning:end', {}); },
+    menu() { bus.emit('afternoon:end', {}); },
     /** The key was pressed without a message. */
     hailed() {
       s.tx.busy = false;
