@@ -51,8 +51,8 @@ Code: `story/day2-evening.ts` (scenes), `day2-list.ts` (the list), `day2-evening
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2e-warn-winter` | Seewalden, **Radio** | OE0KTF von OE0XSW. Bei uns schneit es seit Mittag, nass und schwer. Eine Lawine ist schon auf die Straße abgegangen. Sie war gesperrt. | exam, winter |
-| `d2e-warn-summer` | Seewalden, **Radio** | OE0KTF von OE0XSW. Das Gewitter war grad bei uns. Der Hang ist abgerutscht, Schlamm und Steine liegen auf der Straße. Sie war gesperrt. | exam, summer |
+| `d2e-warn-winter` | Seewalden, **Radio** | OE0KTF von OE0XSW. Bei uns schneit es seit Mittag, nass und schwer. Eine Lawine ist auf die Straße abgegangen. Die Straße war gesperrt, verletzt ist niemand. | exam, winter |
+| `d2e-warn-summer` | Seewalden, **Radio** | OE0KTF von OE0XSW. Das Gewitter war grad bei uns. Der Hang ist abgerutscht, Schlamm und Steine liegen auf der Straße. Die war gesperrt, verletzt ist niemand. | exam, summer |
 | `d2e-warn-over` | Seewalden, **Radio** | Jetzt zieht es zu euch hinüber. Passt auf euch auf. 73. | exam |
 
 One press sends it on to the dispatch centre.
@@ -74,8 +74,8 @@ Then for everybody, *text only*, dispatch centre over mesh:
 | `d2e-boss-winter` | Brandstätter | Wir räumen nicht, weil was passiert ist. Wir räumen, damit nichts passiert. | winter |
 | `d2e-boss-summer` | Brandstätter | Jetzt haben wir noch Zeit. Wenn der Schlamm kommt, haben wir keine mehr. | summer |
 | `d2e-boss-1` | Brandstätter | Du führst die Liste. Fertig ist einer erst, wenn er da bei euch durch die Tür geht. | all |
-| `d2e-kofler-0` | Frau Kofler | Ich steh unten an der Straße, hinauf kommt mir keiner mehr. Drum dürfen Sie die Hausnummern heut am Funk sagen. Und nein, auch nicht wegen der Katze. | all |
-| `d2e-gerti-0` | Gerti | Und ich setz mich neben dich. Aber das Netz ist deins. | all |
+| `d2e-kofler-0` | Frau Kofler | Ich steh unten an der Straße. Hinauf kommt mir keiner mehr, auch nicht wegen der Katze. Drum dürfen Sie die Hausnummern heut am Funk sagen. | all |
+| `d2e-gerti-0` | Gerti | Und ich setz mich neben dich. Aber reden tust du. | all |
 
 Jakob stands at the door with a pencil. **The list**, one sheet:
 
@@ -125,7 +125,7 @@ Button: „Liste liegt bereit. Funkbrücke 7 hört.“
 |---|---|---|---|
 | `d2e-ploner-petek` | Herr Petek, **Radio** | Ploner, alter Sturkopf! Ich komm auch hinüber, mit dem Eierlikör. Wennst nicht da bist, trink ich deinen mit! | Petek |
 
-- „Sagen Sie ihm, wir haben ein Bett am Fenster. Und Torte.“
+- „Sag ihm, wir haben ein Bett am Fenster. Und Torte.“
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
@@ -156,7 +156,7 @@ The music stops. The list lies open, everybody in the hall is quiet.
 
 **Choice**
 
-- „Halt, bleiben Sie herunten! Frau Resch fährt mit Rudi. Kanal 9!“ → right
+- „Halt, bleib herunten! Frau Resch fährt mit Rudi. Kanal 9!“ → right
 - „Nummer neun, bitte.“ → he looks into the list of his own crew before he moves; nobody goes up for nothing
 - „Herr Ploner fehlt!“
 
@@ -189,7 +189,7 @@ The mesh device beeps. *Text only*, like the message that began the day:
 
 Paul looks at the player. *Text only*: „Ist mein Kasten jetzt tot?“ Answers, both kind: „Er hat bis zum Schluss aufgepasst.“ / „Du kriegst einen neuen. Und du bist jetzt beim Funk.“
 
-*Text only*, dispatch centre: „Alle in Sicherheit, verstanden. Bis zur Beurteilung morgen früh geht niemand hinauf.“
+*Text only*, first sentence of the next window: „Bis morgen früh geht niemand hinauf.“
 
 ## Scene 6: Zwei Stunden
 
@@ -204,9 +204,9 @@ Answers: „Ich? Jetzt schon?“ / „Weck mich nur, wenn's brennt.“
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2e-gerti-2` | Gerti | Dann weck ich zuerst die Feuerwehr. Ich weiß schon. | all |
+| `d2e-gerti-2` | Gerti | Und wenn's brennt, weck ich zuerst die Feuerwehr. Ich weiß schon. | all |
 
-The player lies in the bed of the morning and looks at the same ceiling. The generator hums. Black.
+The player lies in the bed of the morning, the generator hums. Told at the top of the page that follows.
 
 **The day's end** (page, *text only*): „Tag 2 ist geschafft. Der Strom ist noch weg. Aber alle sind da.“ Then one line for each choice:
 

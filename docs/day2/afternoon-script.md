@@ -26,9 +26,9 @@ Measured in the test build: 5 min 31 s at a reading pace (0.7 s and 66 ms a lett
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2a-kofler-good` | Frau Kofler | Kommen Sie mit. Wer am Funk vorher nachdenkt, den kann ich brauchen. | no `leak` |
-| `d2a-kofler-honest` | Frau Kofler | Kommen Sie mit. Sie haben einen Fehler gemacht und ihn gleich zugegeben. Das reicht mir. | leak, honest |
-| `d2a-kofler-cool` | Frau Kofler | Kommen Sie mit. Und bitte: Was Sie nicht sagen, kann keiner hören. | leak, evasive |
+| `d2a-kofler-good` | Frau Kofler | Da bin ich wieder. Kommen Sie mit. Wer am Funk vorher nachdenkt, den kann ich brauchen. | no `leak` |
+| `d2a-kofler-honest` | Frau Kofler | Da bin ich wieder. Kommen Sie mit. Sie haben einen Fehler gemacht und ihn gleich zugegeben. Das reicht mir. | leak, honest |
+| `d2a-kofler-cool` | Frau Kofler | Da bin ich wieder. Kommen Sie mit. Und bitte: Was Sie nicht sagen, kann keiner hören. | leak, evasive |
 | `d2a-boss-0` | Brandstätter | Brandstätter, Feuerwehr. Ja, ich heiß wirklich so. | all |
 | `d2a-boss-1` | Brandstätter | Der Funkmast im Westen hat keinen Strom mehr. Von Gerät zu Gerät geht's noch, aber nicht bis zur Leitstelle. | all |
 | `d2a-kofler-0` | Frau Kofler | Und zwanzig Freiwillige gehen dort von Haus zu Haus. Die haben gar kein Funkgerät. | all |
@@ -56,7 +56,7 @@ Jakob puts a box on the table:
 | `d2a-map-0` | Jakob | Zwei Nodes haben wir noch. Drinnen in den Häusern im Westen kommt fast nichts an. | all |
 | `d2a-map-1` | Niko | Einen trag ich! Dort, wo's steil ist. Du nimmst den anderen. | all |
 | `d2a-map-2` | Niko | Der Hochstand im Wald, das ist es! Höher geht's nicht! | all |
-| `d2a-map-3` | Jakob | Hoch ist gut. Aber schau auch, was davor steht. | all |
+| `d2a-map-3` | Jakob | Hoch ist gut. Aber schau auch, was davor steht. Und wenn's kracht, kommst sofort herunter, Niko! | all |
 
 **Choice: one place for each.** The map shows a word to each place, no result yet.
 
@@ -88,7 +88,7 @@ Calculated with the game's radio model on its real map, 87 houses, the hill node
 
 What waits there:
 
-- **Schuldach**, *text only*: „Auf dem Dach liegt ein Fußball. Darauf steht mit Filzstift: 3B. Du schießt ihn hinunter. Irgendwer jubelt.“
+- **Schuldach**, *text only*: „In der Dachrinne steckt ein Fußball. Darauf steht mit Filzstift: 3B. Du wirfst ihn hinunter. Irgendwer jubelt.“
 - **Brücke**, *text only*: „Unter dir rinnt der Bach. Man sieht jeden Stein.“ (Important in summer, see scene 6.)
 - **Sonnwendhof**: Herr Petek, seen for the first time.
 
@@ -144,8 +144,8 @@ The unknown voice of the morning has a name and a wheelbarrow.
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2a-net-push` | Toni, **Radio** (voice `air2`) | Ich probier's! ... Nein. Aber jetzt ist die Suppe verschüttet. Neununddreißig. | asked |
-| `d2a-net-done` | Brandstätter, **Radio** | Wagen steht gerade, die Rettung ist durch. So geht das, wenn einer nach dem andern redet. | all |
+| `d2a-net-push` | Toni, **Radio** (voice `air2`) | Ich probier's! ... Nein. Aber jetzt ist eine Suppe verschüttet. Neununddreißig. | asked |
+| `d2a-net-done` | Brandstätter, **Radio** | Der Wagen ist weg, die Rettung ist durch. So geht das, wenn einer nach dem andern redet. | all |
 | `d2a-net-empty` | Toni, **Radio** (voice `air2`) | Und welche Häuser im Stollenweg sind leer? Dann stell ich dort keine Suppe hin. | all |
 
 **Choice.** The shop of midday comes back, in a friendly voice:
@@ -171,11 +171,11 @@ With `poor` it arrives with holes („Frau R…, 81, hat ihre … nur mehr bis �
 
 **Does.** One press sends it on. *Text only*, dispatch centre: „Verstanden. Die Rettung bringt sie mit, sie ist schon in der Schulstraße.“ So the van had to go first.
 
-Then, *text only*: „Hier Fuchs. Ich bin 8. Mein Kasten kann SCHREIBEN! Ist der Adler bei euch?“ Answers: „Adler ist hier und winkt.“ / „Fuchs, hier Funkbrücke 7. Du schreibst sehr gut.“
+Then, *text only*: „Hier Fuchs. Ich bin 8. Mein Kasten kann SCHREIBEN! Ist der Adler bei euch?“ Answers: „Adler hat uns sein Funkgerät geborgt. Damit hilft er uns.“ / „Fuchs, hier Funkbrücke 7. Du schreibst sehr gut.“
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2a-boss-hat` | Brandstätter, **Radio** | Ich hab grad mit der Leitstelle geschrieben. Mit so einem Kästchen! Hut ab. Und der sitzt fest, der Helm. | all |
+| `d2a-boss-hat` | Brandstätter, **Radio** | Ich hab grad mit der Leitstelle geschrieben. Mit so einem Kästchen! Hut ab. Und bei mir heißt das: Helm ab. | all |
 
 ## Scene 6: Wumm (closing beat)
 

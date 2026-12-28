@@ -16,7 +16,7 @@ import type { ModeId } from '../radio/propagation.ts';
 /** What the story asks of the world. */
 export type EveningApi = { bus: Bus; route(mode: ModeId, between: [from: string, to: string]): { ok?: boolean; weakest?: number | { quality?: number } | null } | null | undefined; playerPos(): Stand | null; /** The radio desk: there the others sit and stand. */ desk(): Point; busy?(): boolean };
 export type EveningAction = 'desk' | 'pass' | 'order' | 'boss' | 'kofler' | 'gerti' | 'sheet' | 'first' | 'again11' | 'm11' | 'plonerPetek' | 'plonerCake' | 'm5' | 'nine' | 'm9' | 'door' | 'in1' | 'whichHouse' | 'who' | 'fourteen' | 'home' | 'resch'
-  | 'tea' | 'rumble' | 'last' | 'silence' | 'paul' | 'safe' | 'night' | 'kofler1' | 'gerti1' | 'gerti2' | 'bed' | 'page' | 'toni' | 'tomorrow' | 'menu' | RadioAction;
+  | 'tea' | 'rumble' | 'last' | 'silence' | 'paul' | 'night' | 'kofler1' | 'gerti1' | 'gerti2' | 'page' | 'toni' | 'tomorrow' | 'menu' | RadioAction;
 type Missing = keyof typeof WHO;
 /** Who is to be called with the talk key. */
 type Callee = 'seewalden' | 'rudi';
@@ -152,8 +152,8 @@ export function createEvening(api: EveningApi) {
     door() { later('door'); enter('door'); say('door'); }, in1: opens('in1'),
     whichHouse: opens('whichHouse'), who: opens('who'), fourteen: opens('fourteen'), home: opens('home'),
     resch() { s.sheet = { h3: 'here', h5: 'here', h9: 'here', h11: 'here' }; say('resch'); },
-    tea() { later('quiet'); enter('quiet'); say('tea'); }, rumble: opens('rumble'), last() { s.silent = clock(); say('last'); }, silence: opens('silence'), paul: opens('paul'), safe() { write('safe'); },
-    night() { later('late'); enter('late'); say('night'); }, kofler1: opens('kofler1'), gerti1: opens('gerti1'), gerti2: opens('gerti2'), bed: opens('bed'),
+    tea() { later('quiet'); enter('quiet'); say('tea'); }, rumble: opens('rumble'), last() { s.silent = clock(); say('last'); }, silence: opens('silence'), paul: opens('paul'),
+    night() { later('late'); enter('late'); say('night'); }, kofler1: opens('kofler1'), gerti1: opens('gerti1'), gerti2: opens('gerti2'),
     page() { enter('finish'); say('page'); }, toni: opens('toni'), tomorrow: opens('tomorrow'),
     menu() { bus.emit('evening:end', {}); },
     /** The key was pressed without a message: on the right device somebody answers. */
