@@ -52,7 +52,7 @@ export type Slot = Exclude<Case, PlainCase>['arrives']['how'];
 export type Field = Omit<FormField, 'type' | 'options'> & { ask: string; type?: FormField['type'] };
 
 // ---- dialogs ----
-export type Role = 'mentor' | 'resident' | 'helper' | 'dispatch' | 'radio-call' | 'notice';
+export type Role = 'mentor' | 'resident' | 'helper' | 'dispatch' | 'radio-call' | 'notice' | 'mesh';
 /** do: the name of an action of the story that plays it. */
 export type DialogChoice<Do extends string = string> = { id: string; label: string; do: Do };
 export type Spoken = { speaker: string; role: Role; lines: string[]; voice?: string /* who speaks, for the recording, when the name does not say it */ };

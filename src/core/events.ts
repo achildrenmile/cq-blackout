@@ -21,7 +21,9 @@ export type OperatorId = 'free' | 'ham';
 export type Day1State = 'intro' | 'request' | 'compose' | 'send1' | 'advice' | 'climb' | 'place' | 'return' | 'send2' | 'dispatch' | 'arrival' | 'done';
 /** The morning of the second day. */
 export type Day2State = 'wake' | 'lesson' | 'desk' | 'pick' | 'report' | 'way' | 'light' | 'repair' | 'live' | 'sunrise' | 'pause';
-export type StoryState = Day1State | Day2State;
+/** Its evening. */
+export type EveningState = 'storm' | 'order' | 'list' | 'door' | 'count' | 'quiet' | 'late' | 'finish';
+export type StoryState = Day1State | Day2State | EveningState;
 /** The five answers of the form. */
 export type FieldId = 'who' | 'what' | 'where' | 'count' | 'urgency';
 /** Steps of putting up the node by hand, WORK in story/suspense.ts. */
@@ -49,6 +51,11 @@ export type AsideLine = {
   full?: string; q?: number; cut?: boolean; tone?: 'message';
 };
 
+/** What lies on the desk in the evening of day two: the list of the street, or the page at the end of the day. open: it can be written on. at: the column of a house, labels: for a screen reader, one for each column. */
+export type SheetView = { kind: 'page'; lines: string[] } | {
+  kind: 'list'; open: boolean; title: string; all: string; note: string; columns: { id: string; name: string; sum: number }[];
+  rows: { id: string; name: string; who: string; note: string; n: number; at: string; pointed: boolean; labels: string[] }[];
+};
 export type Dialog = { speaker: string; role?: string; silent?: boolean; lines: string[]; choices: Choice[] };
 
 /** What stands on the sheet: the id of an option, or a number, as text from the form and as a number from the story. A field that was never filled in is missing. */
@@ -172,6 +179,12 @@ export type Events = {
   'node:morning': { antenna: boolean; snow: boolean; on: boolean; works: boolean };
   /** Day two: who is where. niko: at the node, or gone. */
   'morning:cast': { gerti: boolean; niko: boolean; vera: boolean };
+  /** Day two, evening: the sheet in the window of a dialog, null: put away. */
+  'sheet': SheetView | null;
+  /** The second day is over. */
+  'evening:end': Nothing;
+  /** The player moves a house to another column. */
+  'sheet:put': { house: string; column: string };
   /** Day two is over for now. */
   'morning:end': Nothing;
   'light:out': { restored: boolean };
