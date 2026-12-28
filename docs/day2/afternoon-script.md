@@ -8,7 +8,7 @@ When, in addition: `leak` / `honest` / `evasive` from midday; `leak2` = a second
 
 ## Scenes and time
 
-Estimates: 5 seconds a line, shortcuts used.
+Measured in the test build: 5 min 31 s at a reading pace (0.7 s and 66 ms a letter, 3.5 s for a choice, Sonnwendhof and hunting stand, one node moved). Spoken lines may take longer.
 
 | # | Scene | Place | Time |
 |---|---|---|---|
@@ -263,5 +263,5 @@ Law, radio and procedure: [facts.md](facts.md), sections 1 to 3 and 5.
 - The fire engine at the drive, Brandstätter, Niko and Herr Petek as figures, Frau Kofler beside the player.
 - The school roof with the football, the window at the Sonnwendhof, the street lamp: now the player stands on the street in front.
 - **The brook and its bridge.** The map has no brook at the low end of the Zirbengasse. The summer needs it (stones in the afternoon, brown water in the evening), so the name stays and the world has to follow.
-- Daylight: the afternoon borrows the light of the morning, also its red in the east.
+- Daylight: the afternoon borrows the light of the morning, which ends just before sunrise. So it is twilight with stars and a red east, also at 17:20 in summer, when it should be broad daylight before the storm.
 - The deliveries in the town: van, ambulance, wheelbarrow.

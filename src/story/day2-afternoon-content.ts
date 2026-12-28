@@ -52,7 +52,9 @@ export const SAY: Record<string, Line> = {
   'd2a-end-0': { who: 'brandstaetter', text: 'Zeig mir auf der Karte, wo der Bub wohnt.' },
 };
 
-export const AIR = { jakob: 'Jakob, über Funk', kofler: 'Frau Kofler, über Funk', boss: 'Brandstätter, über Funk', toni: 'Toni, über Funk', niko: 'Niko, über Funk' };
+// Plain constants for the dialogs: reading a field of an object while the file loads would keep its texts in the normal build.
+const JAKOB_AIR = 'Jakob, über Funk', KOFLER_AIR = 'Frau Kofler, über Funk', BOSS_AIR = 'Brandstätter, über Funk', TONI_AIR = 'Toni, über Funk', NIKO_AIR = 'Niko, über Funk';
+export const AIR = { jakob: JAKOB_AIR, kofler: KOFLER_AIR, boss: BOSS_AIR, toni: TONI_AIR, niko: NIKO_AIR };
 const BOSS = 'Brandstätter, Feuerwehr', WEST = 'Stollenweg, über Mesh', FOX = 'Fuchs, über Mesh', MAP = 'Veras Karte';
 
 /** The places on the map: the name there, what Vera has written beside it, and where the player goes. */
@@ -107,29 +109,29 @@ export const DIALOGS: Record<string, Talk<AfternoonAction>> = {
   sonnwendhof: { speaker: 'Herr Petek', role: 'resident', lines: ['d2a-petek'], choices: [{ id: 'ok', label: 'Danke, Herr Petek. Es dauert nicht lang.', do: 'mount' }] },
   wait: { speaker: 'Ein paar Minuten später', role: 'notice', lines: ['Der Niko hat den weiteren Weg. Du richtest alles her und wartest, bis er dort ist.'], choices: [{ id: 'ok', label: 'Er ist dort. Los geht\'s.', do: 'waited' }] },
   fill: { speaker: MAP, role: 'notice', lines: ['Zwei grüne Lampen! Und auf der Karte geht ein Haus nach dem andern an.'], choices: [{ id: 'ok', label: 'Jakob, siehst du das?', do: 'judge' }] },
-  good: { speaker: AIR.jakob, role: 'helper', lines: ['d2a-cover'], choices: [{ id: 'ok', label: 'Ich komm zurück.', do: 'toDesk' }] },
-  medium: { speaker: AIR.jakob, role: 'helper', lines: ['d2a-cover'], pick: true },
-  poor: { speaker: AIR.jakob, role: 'helper', lines: ['d2a-cover'], pick: true },
+  good: { speaker: JAKOB_AIR, role: 'helper', lines: ['d2a-cover'], choices: [{ id: 'ok', label: 'Ich komm zurück.', do: 'toDesk' }] },
+  medium: { speaker: JAKOB_AIR, role: 'helper', lines: ['d2a-cover'], pick: true },
+  poor: { speaker: JAKOB_AIR, role: 'helper', lines: ['d2a-cover'], pick: true },
   move: { speaker: MAP, role: 'notice', lines: ['Welcher Node kommt wohin? Die Vera hilft beim Tragen.'], pick: true },
   babble: { speaker: 'Drei Stimmen auf einmal, über PMR', role: 'radio-call', lines: ['„Hier Kof… …winde… …uppe für vier… …quer!“'], choices: [{ id: 'ok', label: 'Was war denn das?', do: 'net' }] },
   net: { speaker: 'Jakob', role: 'helper', lines: ['d2a-net-0'], pick: true },
   word: { speaker: 'Funkbrücke 7, am PMR', role: 'notice', lines: ['Wer ist dran?'], pick: true },
-  wordKofler: { speaker: AIR.kofler, role: 'radio-call', lines: ['d2a-net-kofler'], choices: [{ id: 'ok', label: 'Verstanden, Kofler.', do: 'nextWord' }] },
-  wordBoss: { speaker: AIR.boss, role: 'radio-call', lines: ['d2a-net-boss'], choices: [{ id: 'ok', label: 'Verstanden, Brandstätter.', do: 'nextWord' }] },
-  wordToni: { speaker: AIR.toni, role: 'radio-call', lines: ['d2a-net-toni'], choices: [{ id: 'ok', label: 'Verstanden, Toni.', do: 'nextWord' }] },
+  wordKofler: { speaker: KOFLER_AIR, role: 'radio-call', lines: ['d2a-net-kofler'], choices: [{ id: 'ok', label: 'Verstanden, Kofler.', do: 'nextWord' }] },
+  wordBoss: { speaker: BOSS_AIR, role: 'radio-call', lines: ['d2a-net-boss'], choices: [{ id: 'ok', label: 'Verstanden, Brandstätter.', do: 'nextWord' }] },
+  wordToni: { speaker: TONI_AIR, role: 'radio-call', lines: ['d2a-net-toni'], choices: [{ id: 'ok', label: 'Verstanden, Toni.', do: 'nextWord' }] },
   whoHelps: { speaker: 'Funkbrücke 7, am PMR', role: 'notice', lines: ['Wer hilft wem?'], choices: [{ id: 'boss', label: winch, do: 'netDone' }, { id: 'toni', label: 'Toni für Kofler: Kannst du den Wagen wegschieben?', do: 'push' }] },
-  push: { speaker: AIR.toni, role: 'radio-call', lines: ['d2a-net-push'], choices: [{ id: 'boss', label: winch, do: 'netDone' }] },
-  netDone: { speaker: AIR.boss, role: 'radio-call', lines: ['d2a-net-done'], choices: [{ id: 'ok', label: 'Danke, Brandstätter. Toni, bitte.', do: 'empty' }] },
-  empty: { speaker: AIR.toni, role: 'radio-call', lines: ['d2a-net-empty'], choices: [{ id: 'careful', label: 'Nicht am Funk, Toni. Komm kurz her, dann zeig ich\'s dir auf der Karte.', do: 'careful' }, { id: 'told', label: 'Nummer eins und sieben. Dort ist niemand.', do: 'leaked' }] },
-  gscheit: { speaker: AIR.toni, role: 'radio-call', lines: ['„Ah. Weil da jeder mithört. Gscheit.“'], choices: [{ id: 'ok', label: 'Genau deshalb.', do: 'west' }] },
-  learned: { speaker: AIR.kofler, role: 'radio-call', lines: ['d2a-leak-learned'], choices: [{ id: 'ok', label: 'Danke, Frau Kofler.', do: 'west' }] },
-  leakNew: { speaker: AIR.kofler, role: 'radio-call', lines: ['d2a-leak-new'], choices: [{ id: 'ok', label: 'Das hätt ich nicht sagen sollen.', do: 'west' }] },
-  leakAgain: { speaker: AIR.kofler, role: 'radio-call', lines: ['d2a-leak-again'], choices: [{ id: 'ok', label: 'Es tut mir leid.', do: 'west' }] },
+  push: { speaker: TONI_AIR, role: 'radio-call', lines: ['d2a-net-push'], choices: [{ id: 'boss', label: winch, do: 'netDone' }] },
+  netDone: { speaker: BOSS_AIR, role: 'radio-call', lines: ['d2a-net-done'], choices: [{ id: 'ok', label: 'Danke, Brandstätter. Toni, bitte.', do: 'empty' }] },
+  empty: { speaker: TONI_AIR, role: 'radio-call', lines: ['d2a-net-empty'], choices: [{ id: 'careful', label: 'Nicht am Funk, Toni. Komm kurz her, dann zeig ich\'s dir auf der Karte.', do: 'careful' }, { id: 'told', label: 'Nummer eins und sieben. Dort ist niemand.', do: 'leaked' }] },
+  gscheit: { speaker: TONI_AIR, role: 'radio-call', lines: ['„Ah. Weil da jeder mithört. Gscheit.“'], choices: [{ id: 'ok', label: 'Genau deshalb.', do: 'west' }] },
+  learned: { speaker: KOFLER_AIR, role: 'radio-call', lines: ['d2a-leak-learned'], choices: [{ id: 'ok', label: 'Danke, Frau Kofler.', do: 'west' }] },
+  leakNew: { speaker: KOFLER_AIR, role: 'radio-call', lines: ['d2a-leak-new'], choices: [{ id: 'ok', label: 'Das hätt ich nicht sagen sollen.', do: 'west' }] },
+  leakAgain: { speaker: KOFLER_AIR, role: 'radio-call', lines: ['d2a-leak-again'], choices: [{ id: 'ok', label: 'Es tut mir leid.', do: 'west' }] },
   holes: { speaker: WEST, role: 'mesh', lines: ['„Frau R…, 81, hat ihre … nur mehr bis …“'], choices: [{ id: 'ok', label: 'Bitte noch einmal.', do: 'repeat' }] },
   resch: { speaker: WEST, role: 'mesh', lines: ['„Stollenweg 9: Frau Resch, 81, hat ihre Herztabletten nur mehr bis heute Abend. Sonst geht es uns gut.“'], choices: [{ id: 'ok', label: 'Das geb ich gleich weiter.', do: 'pass' }] },
   reschSent: { speaker: 'Leitstelle', role: 'dispatch', lines: ['Verstanden. Die Rettung bringt sie mit, sie ist schon in der Schulstraße.'], choices: [{ id: 'ok', label: 'Danke, verstanden.', do: 'fox' }] },
   fox: { speaker: FOX, role: 'mesh', lines: ['„Hier Fuchs. Ich bin 8. Mein Kasten kann SCHREIBEN! Ist der Adler bei euch?“'], choices: [{ id: 'eagle', label: 'Adler ist hier und winkt.', do: 'hat' }, { id: 'praise', label: 'Fuchs, hier Funkbrücke 7. Du schreibst sehr gut.', do: 'hat' }] },
-  hat: { speaker: AIR.boss, role: 'radio-call', lines: ['d2a-boss-hat'], choices: [{ id: 'ok', label: 'Kommen Sie herein, Ihr Gerät braucht Strom.', do: 'toYard' }] },
+  hat: { speaker: BOSS_AIR, role: 'radio-call', lines: ['d2a-boss-hat'], choices: [{ id: 'ok', label: 'Kommen Sie herein, Ihr Gerät braucht Strom.', do: 'toYard' }] },
   thump: { speaker: FOX, role: 'mesh', lines: ['thump'], choices: [{ id: 'ok', label: 'Herr Brandstätter, lesen Sie das!', do: 'listens' }] },
   listens: { speaker: BOSS, role: 'resident', lines: ['d2a-end'], choices: [{ id: 'ok', label: 'Was heißt das?', do: 'finger' }] },
   finger: { speaker: BOSS, role: 'resident', lines: ['d2a-end-0'], choices: [{ id: 'ok', label: 'Dein Finger geht den Stollenweg hinauf, bis zum vorletzten Haus.', do: 'pause' }] },
