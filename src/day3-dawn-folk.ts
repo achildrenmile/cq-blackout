@@ -1,5 +1,5 @@
-// The yard before dawn, day three, section 1: people wrapped in blankets, blankets over the shoulders of those who stand there anyway, Gerti's folded one, Toni's apron and notice, Paul's sheet of paper.
-// Cheap on purpose: the wrapped ones are one instanced mesh, the blankets another, each a single draw call whatever their number, without bones. A wrapped figure has a hood and hardly a face, so it belongs where it is seen from behind or from some way off.
+// The yard before dawn, day three, section 1: blankets over the shoulders of everybody who stands there, Gerti's folded one, Toni's apron and notice, Paul's sheet of paper.
+// Cheap on purpose: all blankets are one instanced mesh, a single draw call whatever their number, without bones. The people under them are those of people.ts, so everybody has a head, a face and a cap of his own.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -21,15 +21,13 @@ function drape(rings: Ring[], hex: number, stripes = true) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return paint(g, hex, stripes);
 }
 const WOOL = 0xb9b2a6;
-const wrappedUp = () => mergeGeometries([
-  drape([[1.80, 0.02, 0.02, 0.02], [1.78, 0.09, 0.10, 0.5], [1.70, 0.135, 0.145, 0.85], [1.58, 0.145, 0.15, 0.8], [1.49, 0.17, 0.16, 0.35], [1.42, 0.25, 0.19, 0.12], [1.32, 0.30, 0.22, 0.06], [1.0, 0.33, 0.27, 0.05], [0.7, 0.33, 0.28, 0.06], [0.42, 0.35, 0.29, 0.1]], WOOL),
-  paint(new THREE.SphereGeometry(0.092, 10, 8).scale(1, 1.25, 1).translate(0, 1.64, 0.015), 0xa87c62), ...[-0.09, 0.09].flatMap((x) => [paint(new THREE.CylinderGeometry(0.062, 0.055, 0.5, 7).translate(x, 0.3, 0), 0x2b2f38), box(0.1, 0.09, 0.27, [x, 0.045, 0.04], 0x1a1a1c)]),
-]);
 /** For somebody with a body of his own: from the shoulders to the knees, wide open in front, the hands stay free. */
 const overShoulders = () => drape([[1.51, 0.12, 0.11, 0.9], [1.47, 0.22, 0.17, 0.85], [1.38, 0.32, 0.24, 0.8], [1.12, 0.37, 0.29, 0.78], [0.85, 0.39, 0.31, 0.75], [0.62, 0.40, 0.32, 0.7]], WOOL);
 const COLOURS = [0x8f3b30, 0x5d7690, 0xd8ccb0, 0x6d7a4f, 0x9b8a78, 0x4c5a72, 0xb58a4a, 0x7f7f86].map((h) => new THREE.Color(h).multiplyScalar(1.5));
-/** Two who hug: metres from the middle between them, so that the cloth touches and does not run through each other, and aside, so that the heads lie next to each other. */
-const APART = 0.33, BESIDE = 0.07;
+/** Two who hug: metres from the middle between them, so that their arms reach round each other and the blankets do not run through each other, and aside, so that the heads lie next to each other. */
+const APART = 0.23, BESIDE = 0.06;
+/** Where a stands when he and b fall into each other's arms, and which way he looks then. */
+export function embrace(a: Wrapped, b: Wrapped): Wrapped { const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1, go = d / 2 - APART; return { x: a.x + (dx / d) * go + (dz / d) * BESIDE, z: a.z + (dz / d) * go - (dx / d) * BESIDE, look: Math.atan2(dx, dz) }; }
 const EYES = 1.72; // height of the eyes the blanket is cut for
 
 /** What somebody holds in front of him, its middle between the hands (load of people.spawn). room: the light in the rooms, which reach no lamps. */
@@ -41,27 +39,19 @@ export function handful(kind: 'blanket' | 'notice' | 'paul', room: readonly numb
 
 type Body = { x: number; y: number; z: number; facing: number };
 export type Folk = ReturnType<typeof createFolk>;
-/** parent: the group of the yard; everything here is in its metres. ground: height there. */
-export function createFolk(parent: THREE.Object3D, ground: (x: number, z: number) => number, most: number) {
+/** parent: the group of the yard; everything here is in its metres. */
+export function createFolk(parent: THREE.Object3D) {
   const cloth = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), linen = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), root = new THREE.Group(); parent.add(root);
-  const crowd = new THREE.InstancedMesh(wrappedUp(), cloth, most), capes = new THREE.InstancedMesh(overShoulders(), cloth, 24), apron = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(mergeGeometries([drape([[1.28, 0.15, 0.2, 2.62], [1.0, 0.2, 0.22, 2.4], [0.8, 0.23, 0.23, 2.25], [0.55, 0.24, 0.24, 2.25]], 0xe9e4d4, false).rotateY(Math.PI), box(0.16, 0.12, 0.012, [0, 0.86, 0.235], 0xd6cfba)]), cloth);
-  for (const m of [crowd, capes]) { for (let i = 0; i < m.instanceMatrix.count; i++) m.setColorAt(i, COLOURS[(i * 3 + (m === capes ? 1 : 0)) % COLOURS.length]); m.count = 0; m.castShadow = true; m.frustumCulled = false; /* they stand all over the yard */ } apron.visible = false; root.add(crowd, capes, apron);
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3(); let stands: Wrapped[] = [];
+  const capes = new THREE.InstancedMesh(overShoulders(), cloth, 24), apron = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(mergeGeometries([drape([[1.28, 0.15, 0.2, 2.62], [1.0, 0.2, 0.22, 2.4], [0.8, 0.23, 0.23, 2.25], [0.55, 0.24, 0.24, 2.25]], 0xe9e4d4, false).rotateY(Math.PI), box(0.16, 0.12, 0.012, [0, 0.86, 0.235], 0xd6cfba)]), cloth);
+  for (let i = 0; i < capes.instanceMatrix.count; i++) capes.setColorAt(i, COLOURS[(i * 3) % COLOURS.length]); capes.count = 0; capes.castShadow = true; capes.frustumCulled = false; /* they hang all over the yard */ apron.visible = false; root.add(capes, apron);
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3();
   const write = (m: THREE.InstancedMesh, i: number, x: number, y: number, z: number, look: number, lean: number, roll: number, k: number) => { m.setMatrixAt(i, M.compose(V.set(x, y, z), Q.setFromEuler(E.set(lean, look, roll, 'YXZ')), S.set(k, k, k))); };
   return {
-    root, crowd, capes, apron, see(on: boolean) { root.visible = on; },
-    /** Who stands where; the same list again costs nothing. */ put(list: Wrapped[]) { stands = list; crowd.count = Math.min(most, list.length); },
-    /** Every frame. t: seconds. hug: 0..1, each two in a row fall into each other's arms. */
-    update(t: number, hug: number) {
-      const h = hug * hug * (3 - 2 * hug); for (let i = 0; i < crowd.count; i++) {
-        const a = stands[i], b = stands[i ^ 1] ?? a, dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1, go = Math.max(0, d / 2 - APART) * h, x = a.x + (dx / d) * go + (dz / d) * BESIDE * h, z = a.z + (dz / d) * go - (dx / d) * BESIDE * h, turn = Math.atan2(dx, dz) - a.look, look = a.look + h * (turn - Math.PI * 2 * Math.round(turn / (Math.PI * 2)));
-        write(crowd, i, x, ground(a.x, a.z), z, look, 0.1 * h, 0.012 * Math.sin(t * 0.7 + i * 2.1) * (1 + 4 * h), 0.93 + 0.022 * ((i * 5) % 7));
-      } crowd.instanceMatrix.needsUpdate = true;
-    },
+    root, capes, apron, see(on: boolean) { root.visible = on; },
     /** Blankets for these bodies, in metres of the yard. eyes: how high their eyes are above the ground. */
     cover(list: (Body & { eyes: number })[]) { capes.count = Math.min(24, list.length); for (let i = 0; i < capes.count; i++) { const b = list[i]; write(capes, i, b.x, b.y, b.z, b.facing, 0, 0, Math.min(1.08, Math.max(0.8, b.eyes / EYES))); } capes.instanceMatrix.needsUpdate = true; },
     /** Toni's apron. room: he stands in the rooms, in their light. */
     tie(b: Body | null, room: readonly number[] | null) { apron.visible = !!b; if (!b) return; apron.position.set(b.x, b.y, b.z); apron.rotation.y = b.facing; apron.material = room ? linen : cloth; if (room) linen.color.setRGB(room[0] * 0.8, room[1] * 0.8, room[2] * 0.8); },
-    remove() { root.removeFromParent(); for (const m of [crowd, capes, apron]) m.geometry.dispose(); crowd.dispose(); capes.dispose(); cloth.dispose(); linen.dispose(); },
+    remove() { root.removeFromParent(); for (const m of [capes, apron]) m.geometry.dispose(); capes.dispose(); cloth.dispose(); linen.dispose(); },
   };
 }
