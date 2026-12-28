@@ -2,11 +2,7 @@
 // Each section hears the game only while it is played (gate), so none has to know of the others.
 import type { Bus, Listener } from '../core/bus.ts';
 import type { EventName, Events } from '../core/events.ts';
-import { climate } from '../core/climate.ts';
-import { handOver, memoryOf, type Day2Memory, type Handed } from './day2-memory.ts';
-import { LOG } from './day2-midday-content.ts';
-import type { Midday, SavedMidday } from './day2-midday.ts';
-import type { Shared } from './exchange.ts';
+import { memoryOf, type Day2Memory, type Handed } from './day2-memory.ts';
 
 export type Part = 'morning' | 'midday' | 'afternoon' | 'evening';
 export const PARTS: Part[] = ['morning', 'midday', 'afternoon', 'evening'];
@@ -20,17 +16,6 @@ export type Section = { start(memory: Day2Memory, handed: Handed | null): void; 
 export type SavedDay = { v: 2; day: 2; part: Part; memory: Day2Memory; handed: Handed | null; past: Partial<Record<Part, unknown[]>>; story: object | null };
 /** Can the day go on from this? The one check for the menu and for the game. */
 export const goesOn = (save: unknown): save is SavedDay => { const s = save as Partial<SavedDay> | null | undefined; return s?.v === 2 && s.day === 2 && isPart(s.part) && typeof s.memory === 'object' && (s.story === null ? s.part !== 'morning' : typeof s.story === 'object'); };
-
-/** Midday still begins with the last state of the morning and gives back `remembered`: here it gets the shape of the others. */
-export function noonSection(noon: Midday) {
-  let known: Day2Memory = memoryOf();
-  return {
-    start(m: Day2Memory, handed: Handed | null) { known = m; noon.start({ v: 1, day: 2, state: 'pause', first: m.first, niko: m.niko, operator: m.operator, elapsed: ((handed?.clock ?? climate.start + 90) - climate.start) * 10, battery: handed?.battery ?? 100, cells: handed?.cells ?? {}, used: handed?.used ?? [] }); },
-    restore(save: SavedMidday & { known: Day2Memory }) { known = memoryOf(save.known); return noon.restore(save); }, save: () => ({ ...noon.snapshot(), known }),
-    get result(): Result { const s = noon.snapshot(), { first, niko, rumour, light, kofler } = noon.remembered!; return { memory: { ...known, first, niko, rumour, light, kofler }, handed: handOver(s as Shared, s.shift) }; },
-    get log() { return noon.snapshot().notes ?? []; }, rows: (notes: { time: string; id: keyof typeof LOG }[]): Row[] => notes.filter((n) => Object.hasOwn(LOG, n.id)).map(({ time, id }) => ({ time, ...LOG[id] })),
-  };
-}
 
 /** The same bus, but what is registered here is silent while active() is false. drop: what is not passed on from here. */
 export function gate(bus: Bus, active: () => boolean, drop: (type: EventName) => boolean = () => false): Bus {

@@ -3,7 +3,7 @@ import { createBus } from '../src/core/bus.ts';
 import { climate } from '../src/core/climate.ts';
 import { MORNING } from '../src/story/day2-content.ts';
 import { NIKOS, OWN } from '../src/story/day2-afternoon-content.ts';
-import { createWhole, noonSection, PARTS, type Part, type SavedDay, type Section } from '../src/story/day2-whole.ts';
+import { createWhole, PARTS, type Part, type SavedDay, type Section } from '../src/story/day2-whole.ts';
 import * as morning from './play-day2.ts';
 import * as midday from './play-midday.ts';
 import * as afternoon from './play-day2-afternoon.ts';
@@ -19,13 +19,12 @@ export function createDay(day: Day) {
   const bus = createBus(), titles: Part[] = [], logs: string[] = [], clocks: string[] = []; let kept: SavedDay | null = null, page: string[] = [], ends = 0;
   bus.on('sheet', (v: SheetView | null) => { if (v?.kind === 'page') page = v.lines; }); bus.on('evening:end', () => { ends++; }); bus.on('log:reset', () => { logs.length = 0; }); bus.on('log:add', (l) => { logs.push(`${l.time} ${l.from} ${l.to} ${l.text}`); }); bus.on('clock', ({ text }) => { clocks.push(text); });
   let games: { morning: morning.Game; midday: midday.MiddayGame; afternoon: afternoon.Game; evening: evening.Game } = null!;
-  const noon = (): Section => { const s = noonSection(games.midday.story); return { start: s.start, restore: s.restore, save: s.save, rows: s.rows, leave() {}, get result() { return s.result; }, get log() { return s.log; } }; };
   const whole = createWhole({
     bus, title: (part, change) => { titles.push(part); change(); }, keep: () => { kept = JSON.parse(JSON.stringify(whole.save())); },
     make(of) {
       games = { morning: morning.createGame(day.morning, of('morning')), midday: midday.createMiddayGame(day.midday, of('midday')), afternoon: afternoon.createGame(day.afternoon, of('afternoon')), evening: evening.createGame(day.evening, of('evening')) };
       climate.start = MORNING[climate.season]!; // as main.ts does, for the whole day
-      return { morning: bare(games.morning.story), midday: noon(), afternoon: bare(games.afternoon.story), evening: bare(games.evening.story) };
+      return { morning: bare(games.morning.story), midday: bare(games.midday.story), afternoon: bare(games.afternoon.story), evening: bare(games.evening.story) };
     },
   });
   return { bus, whole, games, titles, logs, clocks, get kept() { return kept; }, get page() { return page; }, get ends() { return ends; }, dialog: () => games[whole.part].dialog };

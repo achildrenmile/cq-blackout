@@ -23,7 +23,7 @@ test(`${DAYS} days by chance reach the end, and the last page tells what was rea
   for (let i = 1; i <= DAYS; i++) {
     const day = chance(i), d = createDay(day), name = `day ${i}`; let ploner: 'petek' | 'cake' | null = null; playDay(d, day); ploner = day.evening.ploner!;
     assert.equal(d.ends, 1, name); assert.deepEqual(d.titles, ['midday', 'afternoon', 'evening'], name); const { memory } = d.whole.now.result; assert.deepEqual(some(memory, wants(day)), wants(day), name);
-    assert.equal(memory.first, d.games.morning.story.snapshot().first, name); assert.equal(memory.light, d.games.midday.story.remembered!.light, name); assert.equal(memory.nodes, d.games.afternoon.story.result.memory.nodes, name);
+    assert.equal(memory.first, d.games.morning.story.snapshot().first, name); assert.equal(memory.light, d.games.midday.story.result.memory.light, name); assert.equal(memory.nodes, d.games.afternoon.story.result.memory.nodes, name);
     assert.deepEqual(d.page, dayPage(memory, ploner), name); assert.ok(d.page.includes(PAGE.shop[wants(day).kofler!]), name); for (const v of Object.entries(memory)) seen.add(v.join());
     assert.ok(d.games.afternoon.seen.said.some((l) => l.endsWith(AFTERNOON[{ trusts: 'd2a-kofler-good', honest: 'd2a-kofler-honest', evasive: 'd2a-kofler-cool' }[memory.kofler]].text)), name);
     const t = d.clocks.map(minutes); for (let k = 1; k < t.length; k++) assert.ok(t[k] >= t[k - 1], `${name}: the clock goes back from ${d.clocks[k - 1]} to ${d.clocks[k]}`);

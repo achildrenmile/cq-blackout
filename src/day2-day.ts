@@ -4,7 +4,7 @@ import { createMorning, hillWorks, type Parts } from './day2-stage.ts';
 import { createMiddayStage, type MiddayParts } from './day2-midday-stage.ts';
 import { createAfternoonStage, type AfternoonParts } from './day2-afternoon-stage.ts';
 import { createEveningStage } from './day2-evening-stage.ts';
-import { createWhole, goesOn, noonSection, type Part, type SavedDay, type Section } from './story/day2-whole.ts';
+import { createWhole, goesOn, type Part, type SavedDay, type Section } from './story/day2-whole.ts';
 import type { Day2Memory, Handed } from './story/day2-memory.ts';
 import { TITLES } from './story/day2-content.ts';
 import { PLACES } from './world/places.ts';
@@ -25,13 +25,8 @@ export function createToday(p: MiddayParts & AfternoonParts & { keep(): void; se
     bus: p.bus, keep: p.keep, title: (part, change) => p.fade(TITLES[part as 'midday'], () => { p.asides.clear(); change(); }),
     make(of) {
       const morning = createMorning({ ...p, bus: of('morning') }), noon = createMiddayStage({ ...p, bus: of('midday') }), afternoon = createAfternoonStage({ ...p, bus: of('afternoon') }), evening = createEveningStage({ ...p, bus: of('evening') });
-      const section = noonSection(noon.story), midday = {
-        ...noon, get story() { return noon.story; }, linked: true, rows: section.rows, save: section.save, get result() { return section.result; }, get log() { return section.log; },
-        start(memory: Day2Memory, handed: Handed | null) { scene(() => section.start(memory, handed)); }, restore: (save: Parameters<typeof section.restore>[0]) => scene(() => section.restore(save)),
-        leave() { noon.leave(); if (p.outage().on) p.outage().reset(); },
-      };
-      /** Midday stands in the world as the morning has left it. */
-      function scene<T>(begins: () => T) { hillWorks(p); morning.yard(); noon.leave(); return begins(); }
+      /** Yesterday's guest stands in the yard as in the morning. */
+      const midday = { ...noon, get result() { return noon.result; }, get log() { return noon.log; }, start(memory: Day2Memory, handed: Handed | null) { morning.yard(); noon.start(memory, handed); }, restore(save: Parameters<typeof noon.restore>[0]) { morning.yard(); return noon.restore(save); } };
       return { morning, midday, afternoon, evening } satisfies Record<Part, Section>;
     },
   });

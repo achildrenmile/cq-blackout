@@ -121,7 +121,7 @@ export default {
   'Und weg ist er.': "And he's gone.",
   'Ich komm.': "I'm coming.",
   'Tag 2, Vormittag': 'Day 2, morning', 'Tag 2, Abend': 'Day 2, evening',
-  'Fortsetzung folgt.': 'To be continued.', 'Fortsetzung folgt': 'To be continued',
+  
   'Zum Menü': 'To the menu',
   'Der Krisenstab hat die erste Runde schon eingeteilt. Leuchtturm Mitte ist in der zweiten.': 'The crisis team has already planned the first round. Leuchtturm Mitte is in the second.',
   'Der Krisenstab hat es. Leuchtturm Mitte ist in der ersten Runde für Diesel.': 'The crisis team has it. Leuchtturm Mitte is in the first round for diesel.',
