@@ -5,6 +5,7 @@
     "target": "esnext",
     "module": "esnext",
     "moduleResolution": "bundler",
+    "moduleDetection": "force",
     "lib": ["esnext", "dom", "dom.iterable"],
     "types": ["node", "vite/client"],
     "allowJs": true,
@@ -16,5 +17,5 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
   },
-  "include": ["src", "test", "tools", "vite.config.js"]
+  "include": ["src", "test", "tools", "lang", "vite.config.ts"]
 }

@@ -31,7 +31,7 @@ def weak(name, clear):
     hold = np.repeat(rng.random(int(len(v) / SR / .09) + 2), int(.09 * SR))[:len(v)]; gate = (hold < .18 + 1.05 * q).astype(float); k = int(.006 * SR); gate = np.convolve(gate, np.ones(k) / k, 'same')
     return v * gate * (.35 + .75 * q) + static(len(v) / SR + .01, .11 * (1 - q) + .012)
 def tuned(name, cut, glide):
-    """Single sideband: off frequency everything is shifted by the same number of Hz. glide: seconds until the dial is right, as F.dial() in scenes.mjs turns it."""
+    """Single sideband: off frequency everything is shifted by the same number of Hz. glide: seconds until the dial is right, as F.dial() in scenes.ts turns it."""
     v = part(load(f'voice/{name}.mp3', RADIO).mean(1), cut); v = level(v, .20); t = np.arange(len(v)) / SR + .1; off = -9200 * (1 - np.clip(t / glide, 0, 1)) ** 2.2
     X = np.fft.fft(v); n = len(v); h = np.zeros(n); h[0] = 1; h[1:(n + 1) // 2] = 2; z = np.fft.ifft(X * h) * np.exp(1j * TAU * np.cumsum(off) / SR); y = band(z.real, 300, 2700) * (off > -2600)
     fade = .8 + .2 * np.sin(TAU * .5 * t); m = int(.35 * SR); y[-m:] *= np.linspace(1, 0, m); return y * fade
@@ -78,7 +78,7 @@ def score(total, title, parts, end, stop):
     for i, (at, n) in enumerate(MELODY): m.add(mk.piano(n, 1, 5), at, .34, (-.2, .2)[i % 2], .6); m.add(mk.piano(n + 12, .7, 4), at, .12, .3, .7)
     return m.render(3.2, 5200)[:int(total * SR)]
 
-CUTS = json.loads(subprocess.run(['node', str(Path(__file__).with_name('films.mjs')), 'story' if FILM == 'story' else 'quer'], capture_output=True, text=True, check=True).stdout)
+CUTS = json.loads(subprocess.run(['node', str(Path(__file__).with_name('films.ts')), 'story' if FILM == 'story' else 'quer'], capture_output=True, text=True, check=True).stdout)
 at, TOTAL = CUTS['at'], CUTS['total']; G, END, HOPE = at['title'], at['closing'], at['rise']; HITS = [at['outage'] + x for x in CUTS['hits']]; OUT = at['street'] + 1.5 if 'street' in at else HITS[0]; LAMP = at['green'] + 1.2
 q = lambda name, beats=0: round(at[name] + beats * BEAT, 3)
 # The score is silent while the wind has the mast and until the lamp is green; at the end the game's own piece takes over.

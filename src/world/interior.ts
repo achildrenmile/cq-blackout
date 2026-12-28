@@ -89,7 +89,7 @@ export function createInterior(ctx: Context, group: THREE.Group) {
   const fill = (data: ArrayLike<number> | null) => { if (data) light.set(data); else light.fill(plain); for (let i = 0; i < nS + nP; i++) if (own[i]) light[i * 3] = light[i * 3 + 1] = light[i * 3 + 2] = own[i]; }; // things that shine themselves
   fill(null);
   const la = new THREE.BufferAttribute(light.subarray(0, nS * 3), 3, true), lp = new THREE.BufferAttribute(light.subarray(nS * 3), 3, true);
-  const lit = loadBin(import.meta.env.BASE_URL + 'data/interior.bin').then((b) => { if (b.byteLength !== (nS + nP) * 3) throw new Error('light does not fit the rooms, run tools/bake-interior.mjs'); fill(new Uint8Array(b)); la.needsUpdate = lp.needsUpdate = true; }).catch((e) => console.warn('interior light missing', e));
+  const lit = loadBin(import.meta.env.BASE_URL + 'data/interior.bin').then((b) => { if (b.byteLength !== (nS + nP) * 3) throw new Error('light does not fit the rooms, run tools/bake-interior.ts'); fill(new Uint8Array(b)); la.needsUpdate = lp.needsUpdate = true; }).catch((e) => console.warn('interior light missing', e));
   // One vertex buffer, three index ranges, so rooms out of view cost nothing.
   const { parts, ...arrays } = solid, all = set(new THREE.BufferGeometry(), arrays, { light: la }).attributes, mat = roomMaterial();
   parts.forEach((ix, k) => { const g = new THREE.BufferGeometry(), x = [-7.7, 0, 7.7][k]; for (const n in all) g.setAttribute(n, all[n]); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, 1.5, -4.1), k === 1 ? 6.4 : 5.8); root.add(new THREE.Mesh(g, mat)); });

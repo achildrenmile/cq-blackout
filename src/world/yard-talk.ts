@@ -3,7 +3,7 @@ import type { Point } from '../core/events.ts';
 import type { People } from '../people/people.ts';
 import type { Offer } from './interior-life.ts';
 // The people in the yard turn round when they are spoken to and say one short sentence, by what is going on. Only read, never spoken.
-// sex and figure: who stands there (scene.ts, tools/models.mjs), so that name and picture fit; the test compares them. Texts: first = before the first message is out, way = while help is being organised, dark = the light is out, end = help is coming.
+// sex and figure: who stands there (scene.ts, tools/models.ts), so that name and picture fit; the test compares them. Texts: first = before the first message is out, way = while help is being organised, dark = the light is out, end = help is coming.
 type Phase = 'first' | 'way' | 'dark' | 'end';
 export const YARD: Record<string, { name: string; sex: 'm' | 'f'; figure: string } & Record<Phase, string>> = {
   helper1: { name: 'Helfer beim Tee', sex: 'm', figure: 'helper', first: 'Magst was Warmes? Der Kessel steht auf Gas, der geht auch ohne Strom.', way: 'Der Jakob sagt, du bringst den Node auf den Berg. Pass auf dich auf!', dark: 'Alle bleiben, wo sie sind, bitte! Schaust du zum Aggregat?', end: 'Ich hab schon gehört: Es kommt wer. Gut gemacht!' },

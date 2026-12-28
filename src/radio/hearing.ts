@@ -14,6 +14,7 @@ type Options = { margin: (id: string, x: number, z: number) => number; pos: () =
 /**
  * margin(id, x, z) -> dB from the radio model, pos() -> {x, z} of the player, free(x, z) -> can somebody stand there, callers: { id: { loss } }
  */
+export type Hearing = ReturnType<typeof createHearing>;
 export function createHearing({ margin, pos, free = () => true, callers = {} }: Options) {
   let hunts: Record<string, Hunt> = {}, seen: Record<string, { q: number; at: number }> = {}, clock = 0;
   const loss = (id: string) => callers[id]?.loss ?? 0;

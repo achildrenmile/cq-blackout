@@ -1,12 +1,14 @@
 // What stands on the card, from the log and the summary of the story. No DOM, so it can be tested; card.ts draws it.
 import type { LogbookRow, Summary } from '../core/events.ts';
-import type { Place } from './sheet.ts';
+import type { Place as OnMap } from './sheet.ts';
 import { explain, farthest, waysOf } from '../radio/logbook.ts';
 import { CONTACTS } from '../story/station.ts';
 import { REQUESTS } from '../story/day1-content.ts';
 import { TEXT, WAYS, far, list } from './keepsake-texts.ts';
 
 /** What the card is made from. from: the time at which the evening began. */
+/** Where a place lies does not matter here. */
+type Place = Pick<OnMap, 'id' | 'name'>;
 export type Evening = { rows: LogbookRow[]; summary: Summary; season: { label: string; month: string }; from: string; weather: { label: string; temperature: number | string }; places?: Place[] };
 export type Card = ReturnType<typeof cardData>;
 /** How the other side is called: town, place or person. */

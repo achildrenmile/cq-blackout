@@ -11,7 +11,7 @@ async function get<K extends keyof Kinds>(url: string, as: K, tries = 2): Promis
 }
 /** As it comes through the net, for the workers. */
 export const loadBytes = (url: string) => get(url, 'arrayBuffer'), loadBlob = (url: string) => get(url, 'blob');
-/** -> ArrayBuffer as the tools wrote it, whether the build has packed the file (tools/pack.mjs) or not. */
+/** -> ArrayBuffer as the tools wrote it, whether the build has packed the file (tools/pack.ts) or not. */
 export async function loadBin(url: string) { const b = await gunzip(await get(url, 'arrayBuffer')); return packed(b) ? unpackBin(b) : b; }
 
 const UA = typeof navigator === 'undefined' ? '' : navigator.userAgent, safari = /^((?!chrome|android).)*safari/i.test(UA) ? +(UA.match(/Version\/(\d+)/)?.[1] ?? 0) : 99, fox = +(UA.match(/Firefox\/(\d+)/)?.[1] ?? 199);

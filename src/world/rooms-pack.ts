@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { climate } from '../core/climate.ts';
 import { buildInterior, WINDOWS, SILL, HEAD, DOOR, FLOOR, OUT } from './interior-geo.ts';
 // Rooms and front of the Leuchtturm as arrays, ready for the graphics card. They do not depend on the city, so the worker of crew.ts makes them while its files are still on the way.
-export const LIGHT_MAX = 4; // see tools/bake-interior.mjs
+export const LIGHT_MAX = 4; // see tools/bake-interior.ts
 export const lightCode = (g: number) => Math.round(Math.sqrt(Math.min(g, LIGHT_MAX) / LIGHT_MAX) * 255);
 /** solid: walls and furniture in three lists of triangles, west, middle, east; own: light code of what shines itself, 0 for the rest, first solid, then paper. */
 export function packRooms() {

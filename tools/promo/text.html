@@ -25,7 +25,7 @@ body.story .title { padding-bottom: 5.8%; } body.story .end { place-content: sta
 #black { position: absolute; inset: 0; background: #000; opacity: 0; }
 </style><div id="all"></div><div id="black"></div>
 <script type="module">
-import { FILMS } from './films.mjs';
+import { FILMS } from './films.ts';
 const film = FILMS[new URLSearchParams(location.search).get('film')], all = document.getElementById('all'), clamp = (k) => Math.min(1, Math.max(0, k)), ease = (k) => 1 - (1 - clamp(k)) ** 3;
 document.body.classList.toggle('tall', film.h > film.w); document.body.classList.toggle('story', !!film.safe);
 const MARK = '<div class="mark"><span class="lit">CQ</span><span class="dark">BLACKOUT</span></div>', TAG = '<p class="tag ink">Funk, bis die Lichter wieder angehen</p>';

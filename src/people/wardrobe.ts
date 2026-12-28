@@ -8,7 +8,7 @@ export const WEAR: Record<Season, Wear> = {
   spring: { beanie: false, scarf: false, gloves: false, puff: 0.4, short: false },
   summer: { beanie: false, scarf: false, gloves: false, puff: 0, short: true },
 };
-// Glove colour and padding as in tools/models.mjs. short: the sleeves end above the elbow in summer; blazers and uniforms stay long.
+// Glove colour and padding as in tools/models.ts. short: the sleeves end above the elbow in summer; blazers and uniforms stay long.
 const MODEL: Partial<Record<string, { gloves: number; puff: number; short?: boolean }>> = {
   resident: { gloves: 0x3a2a2e, puff: 0.014 }, helper: { gloves: 0x26282c, puff: 0.012, short: true }, police: { gloves: 0x1c1e22, puff: 0.010 },
   man1: { gloves: 0x1f1f22, puff: 0.014 }, man2: { gloves: 0x24262a, puff: 0.016 }, man3: { gloves: 0x2b2622, puff: 0.016, short: true }, man4: { gloves: 0x2a3038, puff: 0.018, short: true },

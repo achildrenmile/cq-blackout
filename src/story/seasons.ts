@@ -30,7 +30,7 @@ export const SWAPS: { except: Season[]; from: string; to: string }[] = [
 ];
 
 /** What Gerti says on the radio when the weather turns. `hill`: the player stands on the Föhrenkogel. */
-export function report({ from, to }: Pick<Events['weather'], 'from' | 'to'>, season: Season, hill: boolean) {
+export function report({ from, to }: Pick<Events['weather'], 'from' | 'to'>, season: Season, hill?: boolean) {
   if (to === 'storm') return hill ? 'Gerti: „Gewitter! Weg vom Gipfel und von hohen Bäumen, gleich hinunter. Der Node kann warten.“' : 'Gerti: „Im Westen blitzt es. Das Gewitter kommt zu uns herein.“';
   if (from === 'storm') return 'Gerti: „Das Ärgste vom Gewitter ist durch.“';
   if (to === 'heavy') return 'Gerti: „Jetzt schneit es richtig. Pass auf Äste auf, der Schnee ist schwer.“';

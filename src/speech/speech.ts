@@ -1,7 +1,7 @@
 // "Selbst sprechen": loads Vosk once the player wants it, opens the microphone with the key and closes it when the key goes up, and hands the story what was understood.
-// Not part of the page: a file of its own, fetched by switch.ts when the switch is turned on. tools/speech.mjs builds it and lists the files it loads (__SPEECH_FILES__).
+// Not part of the page: a file of its own, fetched by switch.ts when the switch is turned on. tools/speech.ts builds it and lists the files it loads (__SPEECH_FILES__).
 // In: speech:want { what: 'on' | 'load' | 'off' }, speech:key { on, short }, radio:state. Out: speech:state { state, text, keep, quiet }, speech:on { on }, speech:live (the first sound has arrived: speak now), speech:heard { heard, short }.
-// Private: sound goes from the microphone to the worker and is gone, the recognised words never leave up(): only the five answers of the form go to the story. No console, no storage, no address may get any of it (test/speech-private.test.js).
+// Private: sound goes from the microphone to the worker and is gone, the recognised words never leave up(): only the five answers of the form go to the story. No console, no storage, no address may get any of it (test/speech-private.test.ts).
 // Whatever fails ends in the state 'failed': speaks() is false, and the story offers its buttons as always.
 import type { Bus } from '../core/bus.ts';
 import type { Case } from '../story/types.ts';
@@ -13,7 +13,7 @@ import { understanding } from './understand.ts';
 import type { Words } from './understand.ts';
 import { createVosk } from './vosk.ts';
 import type { Engine, SpeechFiles } from './vosk.ts';
-import * as WORDS from './words.ts'; // in the English game words-en.ts, tools/speech.mjs sees to it
+import * as WORDS from './words.ts'; // in the English game words-en.ts, tools/speech.ts sees to it
 
 declare const __SPEECH_FILES__: SpeechFiles;
 const { SAID } = WORDS as Words, { certain, grammar, understand } = understanding(WORDS);

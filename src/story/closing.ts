@@ -25,6 +25,7 @@ const HOF: Record<'cam' | 'look' | 'truck' | 'to' | 'farmer' | 'wife' | 'fire', 
 // Who is seen in which picture of TELL. On phones hardly anybody of them has been in the yard before.
 const FACES: Record<string, string[]> = { car: ['man3', 'woman2'], nurse: ['woman2'], boxes: ['woman1', 'man2', 'man3'], guests: ['man1', 'man2', 'man4', 'woman1', 'woman2'], farm: ['man3', 'woman2'], interpreter: ['woman1', 'man4', 'woman2'], cellar: ['man1', 'man2', 'woman1', 'woman2'], fire: ['man1', 'man2', 'man3', 'woman1'] };
 
+export type Closing = ReturnType<typeof createClosing>;
 export function createClosing(ctx: Context, { site, city, terrain, sky, scenery, audio, music, voice, ui, compile = () => {} }: SceneWorld & { scenery: Scenery; audio: Pick<Sound, 'squelch' | 'door'>; compile?: () => void }) {
   type Shot = keyof typeof SHOTS;
   /** to: walks there, then: what he does when he has arrived. */

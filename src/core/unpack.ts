@@ -1,4 +1,4 @@
-// Opens the .bin files that tools/pack.mjs has made smaller for the way through the net. Gives back the very same bytes.
+// Opens the .bin files that tools/pack.ts has made smaller for the way through the net. Gives back the very same bytes.
 // Pure, so the build and the tests can check it. File: 'CQPK', kind, three spare bytes, size of the original, then streams,
 // each with its length in front. 16-bit numbers are stored as the step from the one before, low bytes first, then high bytes.
 export const packed = (buf: ArrayBuffer) => buf.byteLength > 12 && new DataView(buf).getUint32(0) === 0x4351504b;

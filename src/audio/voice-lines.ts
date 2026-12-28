@@ -9,7 +9,7 @@ import type { Case, Contact, Field, Snatch, Spoken, Talk } from '../story/types.
 
 const VOICES: Record<string, string> = { mentor: 'gerti', dispatch: 'leitstelle' };
 /** Women speak with a woman's voice, men with a man's: the test checks the pitch of every recording. */
-export const GENDER = { wallner: 'm', kern: 'f', sommer: 'f', lackner: 'm', gerti: 'f', moser: 'f', mitzi: 'f', jakob: 'm', petek: 'm', reiter: 'm', leitstelle: 'm', seewalden: 'f', hamburg: 'f', hochau: 'm', wien: 'm', neighbour1: 'f', neighbour2: 'm', neighbour3: 'm', neighbour4: 'f', air1: 'f', air2: 'm', driver1: 'm', driver2: 'm' };
+export const GENDER: Record<string, 'm' | 'f'> = { wallner: 'm', kern: 'f', sommer: 'f', lackner: 'm', gerti: 'f', moser: 'f', mitzi: 'f', jakob: 'm', petek: 'm', reiter: 'm', leitstelle: 'm', seewalden: 'f', hamburg: 'f', hochau: 'm', wien: 'm', neighbour1: 'f', neighbour2: 'm', neighbour3: 'm', neighbour4: 'f', air1: 'f', air2: 'm', driver1: 'm', driver2: 'm' };
 export const PITCH = { f: [170, 320], m: [70, 165] }; // Hz, median
 const BY_NAME = [['Moser', 'moser'], ['Jakob', 'jakob'], ['Petek', 'petek'], ['Wallner', 'wallner'], ['Kern', 'kern'], ['Sommer', 'sommer'], ['Lackner', 'lackner'], ['Berger', 'wallner'], ['Fink', 'sommer']]; // the last two borrow a voice of the same kind of case: both are never heard in one evening;
 const KNOWN_AIR: Record<string, number> = { seewalden: 1, hochau: 1 }; // the player can meet them at the station too

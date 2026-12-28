@@ -1,4 +1,4 @@
-// Animated people. Models: Microsoft Rocketbox (MIT), converted by tools/build-models.mjs, see docs/assets.md.
+// Animated people. Models: Microsoft Rocketbox (MIT), converted by tools/build-models.ts, see docs/assets.md.
 // One skinned mesh, one atlas texture and one draw call per person; all levels of detail share the vertex buffers.
 import * as THREE from 'three';
 import type { Context, HeightAt } from '../core/context.ts';

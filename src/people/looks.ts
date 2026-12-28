@@ -32,7 +32,7 @@ const VARIANTS: Partial<Record<string, Look[]>> = {
 /** The n-th face of a model, always the same for the same number. */
 export const variant = (model: string, n: number): Look => { const v = VARIANTS[model]; return v ? v[n % v.length] : {}; };
 
-/** Who has which face in the rooms. Together with scene.ts and patrol.ts nobody is there twice, also not through a window (test/people.test.js). */
+/** Who has which face in the rooms. Together with scene.ts and patrol.ts nobody is there twice, also not through a window (test/people.test.ts). */
 export const ROOM_FACES = { hall1: 3, mitzi: 3, warm1: 2, eat1: 1, bed1: 2, eat2: 2, load: 3, read: 3, warm2: 2, eat3: 4, wait: 3 } as Partial<Record<string, number>>;
 
 // ---- things on the head, in metres from the head joint of the rest pose ----

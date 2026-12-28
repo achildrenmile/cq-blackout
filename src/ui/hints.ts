@@ -50,8 +50,9 @@ const BY_ID: Partial<Record<string, Hint>> = Object.fromEntries(HINTS.map((e) =>
 const HOLD = 14, REST = 45, TIMES = 3, GAP = 1, SWIPE = 300, AGAIN = 2; // seconds on screen, seconds until the same one may come again, times a visit, seconds between two, how far a finger has to look around (pixels of the mouse), reminders in a game
 
 /** The hints that are no longer needed: { id: 1 }. */
-type Learned = Partial<Record<string, number | boolean>>;
+export type Learned = Partial<Record<string, number | boolean>>;
 /** save(learned) is called with a plain object whenever something was learned. */
+export type Hints = ReturnType<typeof createHints>;
 export function createHints({ learned = {}, save = () => {} }: { learned?: Learned | null; save?(learned: Learned): void } = {}) {
   let known: Learned = learned && typeof learned === 'object' ? { ...learned } : {};
   let wait: Record<string, number> = {}, rest: Record<string, number> = {}, times: Record<string, number> = {}, cur: string | null = null, shown = 0, gap = 0, called: string | null = null, enabled = true;

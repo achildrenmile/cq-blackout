@@ -183,7 +183,7 @@ The Cloudflare token is a secret of the GitHub environment `production`, which o
 
 What we do not know yet: how it runs in Safari on a Mac and in Firefox. So far it has mostly been played in Chromium, the phone as an emulation on a PC. On an iPhone and on an older Android phone (Samsung Galaxy S9) the game and speaking a message have been tried briefly. If you try one of them, tell us, good or bad.
 
-Much of the game was made with the help of AI (Claude, Anthropic). **All voices are AI-generated**, nobody stood at a microphone for this game. The title screen says so before the first voice is heard, and every sound file with a voice carries a mark that programs can read (IPTC `trainedAlgorithmicMedia`, set by `tools/voice/mark.mjs`).
+Much of the game was made with the help of AI (Claude, Anthropic). **All voices are AI-generated**, nobody stood at a microphone for this game. The title screen says so before the first voice is heard, and every sound file with a voice carries a mark that programs can read (IPTC `trainedAlgorithmicMedia`, set by `tools/voice/mark.ts`).
 
 Auenbruck is an invented stand-in: town, hill, streets, people and teams do not exist. Terrain (Copernicus DEM) and buildings (OpenStreetMap) come from real map data.
 

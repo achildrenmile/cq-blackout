@@ -37,7 +37,7 @@ Animations (`anims.bin`), each as `m_` and `f_`: `walk_neutral`, `idle_neutral_0
 
 ### Rebuilding
 
-`node src/people/tools/build-models.mjs <download dir> public/models/people` converts the original FBX and TGA files (`<download dir>/src`, `<download dir>/anim`). It needs ImageMagick. The original files are not in this repository. `src/people/tools/models.mjs` lists the avatars and their changes.
+`node src/people/tools/build-models.ts <download dir> public/models/people` converts the original FBX and TGA files (`<download dir>/src`, `<download dir>/anim`). It needs ImageMagick. The original files are not in this repository. `src/people/tools/models.ts` lists the avatars and their changes.
 
 Per model: one mesh with three levels of detail (about 4200 to 5000, 1400 and 600 to 850 triangles), 23 bones, one 1024 px atlas. All people files together: 2.0 MB.
 
@@ -66,7 +66,7 @@ Only for "Selbst sprechen", loaded when the player turns it on. Models `vosk-mod
 
 ## Voices: Kyutai Pocket TTS and Qwen3-TTS
 
-All voices are AI-generated. How this is labelled (EU AI Act, Article 50): one line on the title screen, a section in the credits, and an ID3 tag in every file (`tools/voice/mark.mjs`, run it after making new recordings; `test/voice.test.js` checks it). Generated offline since 2026-12-24 with `tools/voice/generate.py`; the game ships only the finished audio files `public/voice/*.mp3`, no model.
+All voices are AI-generated. How this is labelled (EU AI Act, Article 50): one line on the title screen, a section in the credits, and an ID3 tag in every file (`tools/voice/mark.ts`, run it after making new recordings; `test/voice.test.ts` checks it). Generated offline since 2026-12-24 with `tools/voice/generate.py`; the game ships only the finished audio files `public/voice/*.mp3`, no model.
 
 | | |
 |---|---|

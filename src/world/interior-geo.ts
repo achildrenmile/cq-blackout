@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-// Rooms of the Leuchtturm as plain geometry. No DOM, so tools/bake-interior.mjs builds the same vertices in Node.
+// Rooms of the Leuchtturm as plain geometry. No DOM, so tools/bake-interior.ts builds the same vertices in Node.
 // Metres in site coordinates: x to the right, z out of the door, y above the floor. Faces between two rooms are open.
 export const FLOOR = 0.2, CEIL = 3.0, OUT = { x: 11.39, back: -8.5 };
 export const WINDOWS = [[-9.4, 1], [-6.1, 1], [-2.7, 0.7], [2.7, 0.7], [6.1, 1], [9.4, 1]], SILL = 0.9, HEAD = 2.55, DOOR = { w: 1, h: 2.1, top: 2.6 };

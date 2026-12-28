@@ -34,7 +34,7 @@ export type DayApi = {
   bus: Bus;
   route(mode: ModeId, between: [from: string, to: string]): { ok?: boolean; weakest?: number | { quality?: number } | null } | null | undefined;
   playerPos?(): Stand | null; now?(): string | number; spot?(id: 'moser' | 'generator' | 'node'): Point | null /* the node always is somewhere */; sees?(): boolean; busy?(): boolean; blocked?(): boolean; hasFocus?(): boolean;
-  places?: (Point & { id: string })[] | Record<string, Point>; draw?(): { cases: string[]; vary?: Draw['vary']; again?: boolean }; speaks?(id: string | null): boolean; operator?(): string | null;
+  places?: (Point & { id: string })[] | Record<string, Point>; draw?(): { cases: string[]; vary?: Draw['vary']; again?: boolean }; speaks?(id: string | null): boolean; operator?(): string | null | undefined;
   signal?(id: string, late: boolean): number; clearer?(id: string, late: boolean): Point | null; survey?(): number; bestSpot?(): Point | null; light?(): boolean; stormy?(): boolean;
 };
 
@@ -89,7 +89,7 @@ type Incoming = { [K in Handled]: { type: K } & (Events[K] extends void | Record
 const FALLBACK_PLACES: Record<string, Point> = { leuchtturm: { x: 0, z: 0 }, kogel: toLocal(46.631, 14.291) };
 const CLOCK_SPEED = 6; // game seconds per real second
 const NEAR = 35;
-const NEAR_HILL = 10; // the lookout; the node closes the gap up to 30 m around it (test/world.test.js)
+const NEAR_HILL = 10; // the lookout; the node closes the gap up to 30 m around it (test/world.test.ts)
 const T = { transmit: 1.6, noise: 2.2, listen: 1.9, retry: 3.6, dark: 7, proud: 2.6, text: 14, back: 15, comes: 2.2, patience: 5, again: 11, closing: 90, free: 10, found: 3, power: 12, speech: 45, think: 25 };
 const FAILS_UNTIL_RELAY = 3;
 const SPOKEN_TRIES = 2; // the message and the answer to one question, then the sheet fills in what is missing
@@ -582,7 +582,7 @@ export function createDay1(api: DayApi) {
     if (id === first() && s.forAll) objective();
     if (id === first() && s.forAll && s.state === 'send1') { say(s.mode === 'vhf' ? 'nodeForAll' : 'nodeForSure'); }
   }
-  function send(messageId: string | null) {
+  function send(messageId?: string | null) {
     const { tx } = s;
     if (s.modal || tx.busy || tx.phase === 'question') return;
     if (tx.phase === 'readback') { toast('Prüf zuerst, was die Leitstelle zurückliest.'); return; }

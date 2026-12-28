@@ -85,7 +85,7 @@ class Qwen:
         if voice not in self.prompts: self.prompts[voice] = self.model.create_voice_clone_prompt(ref_audio=str(REF / f'{voice}.wav'), ref_text=spoken(VOICES[voice]['text']))
         wavs, self.rate = self.model.generate_voice_clone(text=texts, language=['English'] * len(texts), voice_clone_prompt=self.prompts[voice] * len(texts), max_new_tokens=15 * 16); torch.cuda.empty_cache(); return wavs
 
-def lines(): return json.loads(subprocess.run(['node', str(HERE / 'lines.mjs'), 'en'], capture_output=True, text=True, check=True).stdout)
+def lines(): return json.loads(subprocess.run(['node', str(HERE / 'lines.ts'), 'en'], capture_output=True, text=True, check=True).stdout)
 def judge(l, a, rate, heard):
     say = l.get('say', l['text']); errors = dist(norm(say), norm(heard)); pace = len(say) / (len(a) / rate); x = at16(a, rate); hz = pitch.pitch(x); sex = VOICES[l['voice']]['sex']; e = speaker.embed(timbre.radio(x)); w = woman(e); same = like(e, l['voice'])
     wrong = [n for n, bad in dict(words=errors, pace=not 7 < pace < 22, pitch=not RANGE[sex][0] <= hz <= RANGE[sex][1], side=(w if sex == 'f' else -w) < timbre.SIDE, stranger=same < timbre.SAME, low=sex == 'f' and pitch.low(x) > .05).items() if bad]
@@ -137,4 +137,4 @@ if __name__ == '__main__':
     o = p.parse_args()
     if o.do == 'design': design(o.names[0], [int(s) for s in o.names[1:]] or [2], Path(o.out))
     else: dict(speak=lambda: speak(o), scale=scale, check=check)[o.do]()
-    if o.do == 'speak': subprocess.run(['node', str(HERE / 'mark.mjs')], check=True)  # marked as made by AI
+    if o.do == 'speak': subprocess.run(['node', str(HERE / 'mark.ts')], check=True)  # marked as made by AI

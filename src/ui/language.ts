@@ -1,6 +1,6 @@
 import { LANG } from '../core/lang.ts';
 import { h } from './dom.ts';
-// The choice of the language. Every language is a page of its own (see lang/plugin.mjs), so a change loads the other page; a running game is saved before and goes on there.
+// The choice of the language. Every language is a page of its own (see lang/plugin.ts), so a change loads the other page; a running game is saved before and goes on there.
 export const LANGUAGES = [['de', 'Deutsch', './'], ['en', 'English', 'en.html']]; // each in its own words: whoever is on the wrong page must find the way out
 
 function goTo(id: string, page: string) {

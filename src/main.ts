@@ -79,7 +79,7 @@ type Walk = Way & { goal?: Point };
 type Guide = { goal: Point; field: ReturnType<typeof createGuide>; from?: Point };
 /** The node while it is put up. k: how far it has grown; hold: how far this step is; turn, look: the head of the player turns to the view. */
 type Raised = Point & { yaw: number; k: number; lean: number; hands: number; turn: Spring; look: Spring; to: number; step?: BuildStep; hold?: number };
-/** Written into the page by tools/speech.mjs, null without the models. */
+/** Written into the page by tools/speech.ts, null without the models. */
 declare const __SPEECH__: object | null;
 declare global { interface Window { /** The inside of the game, only with ?test. */ __cq: { ready: boolean; story: Day; [part: string]: unknown } } }
 const params = new URLSearchParams(location.search);

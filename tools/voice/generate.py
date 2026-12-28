@@ -68,7 +68,7 @@ def encode(a, rate, target, tempo=1):
 def main():
     p = argparse.ArgumentParser(); p.add_argument('--engine', default='pocket', choices=['pocket', 'qwen'], help='speaks only the voices of this engine: qwen those in voices.json, pocket the others'); p.add_argument('--only', default=''); p.add_argument('--voice', default=''); p.add_argument('--force', action='store_true'); p.add_argument('--takes', type=int, default=4); p.add_argument('--quick', action='store_true', help='one take, not checked'); p.add_argument('--seed', type=int, default=1); p.add_argument('--batch', type=int, default=4, help='qwen: lines spoken at once in the first take')
     o = p.parse_args(); OUT.mkdir(parents=True, exist_ok=True)
-    lines = json.loads(subprocess.run(['node', str(HERE / 'lines.mjs')], capture_output=True, text=True, check=True).stdout)
+    lines = json.loads(subprocess.run(['node', str(HERE / 'lines.ts')], capture_output=True, text=True, check=True).stdout)
     done = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
     ids = {l['id'] for l in lines}; done = {k: v for k, v in done.items() if k in ids}
     for f in OUT.glob('*.mp3'):
@@ -109,4 +109,4 @@ def main():
         print(f"{l['id']:22} errors {best[4]} pace {best[5]:.0f} take {best[2]} {time.time() - t:.0f}s {best[3] if best[4] else ''} {' '.join(best[6])}", flush=True)
 
 if __name__ == '__main__':
-    main(); subprocess.run(['node', str(HERE / 'mark.mjs')], check=True)  # marked as made by AI
+    main(); subprocess.run(['node', str(HERE / 'mark.ts')], check=True)  # marked as made by AI

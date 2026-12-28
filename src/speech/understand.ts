@@ -22,7 +22,7 @@ export type Words = {
 /** The number that stands at each word. Without one every comparison is false, so the rules ask `nums[i]! > 0` without looking first. */
 export type Nums = (number | null | undefined)[];
 type Fits<W extends Words> = W;
-/** Only a check: tools/speech.mjs exchanges one file for the other, so both have to offer the same. */
+/** Only a check: tools/speech.ts exchanges one file for the other, so both have to offer the same. */
 export type Languages = [Fits<typeof import('./words.ts')>, Fits<typeof import('./words-en.ts')>];
 
 /** With a list of words Vosk hears one of them in every noise. Words it is less sure of than this count as not understood. */

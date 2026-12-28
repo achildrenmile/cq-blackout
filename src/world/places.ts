@@ -5,7 +5,7 @@ export const PLACES = {
   leitstelle: { id: 'leitstelle', name: 'Leitstelle', x: -1581, z: -3419 },
   kogel: { id: 'kogel', name: 'Föhrenkogel', x: -1427, z: -586 },
 };
-/** Where Gerti stands: round the corner from the yard. Between the houses she is weak, on the hill clear (test/moments.test.js). */
+/** Where Gerti stands: round the corner from the yard. Between the houses she is weak, on the hill clear (test/moments.test.ts). */
 export const GERTI = { x: -1280, z: 130 };
 /** People who call on the radio: where they stand, and how much the building around them takes (dB). Used by REQUESTS[...].arrives.from. */
 export const CALLERS = { sonnwendhof: { x: -1447, z: 58, loss: 42 }, kogelstrasse: { x: -1343, z: -640, loss: 34 }, kogelhof: { x: -1284, z: -568, loss: 36 } };

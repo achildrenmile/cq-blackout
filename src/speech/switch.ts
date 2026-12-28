@@ -1,11 +1,11 @@
 // All of "Selbst sprechen" that is in the page: until the player turns the switch on, nothing of it is loaded or asked for. The rest is speech.ts.
 import type { Bus } from '../core/bus.ts';
 import type { Speech, SpeechOptions } from './speech.ts';
-/** Written into the page by tools/speech.mjs, null without the models. */
+/** Written into the page by tools/speech.ts, null without the models. */
 declare const __SPEECH__: { name: string; integrity: string };
 type App = { createSpeech: (bus: Bus, options: SpeechOptions) => Speech };
 const STORE = 'cq-speech'; // the same as in files.ts
-/** The file that tools/speech.mjs has built. As a blob, because some servers do not say that it is a script. */
+/** The file that tools/speech.ts has built. As a blob, because some servers do not say that it is a script. */
 async function fetchApp(): Promise<App> {
   if (import.meta.env.DEV) return import('./speech.ts');
   const r = await fetch(new URL(__SPEECH__.name, document.baseURI), { integrity: __SPEECH__.integrity }); if (!r.ok) throw new Error(`${r.status}`);
