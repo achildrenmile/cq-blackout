@@ -96,7 +96,7 @@ export function createMidday(api: MiddayApi) {
   const exchange = createExchange({
     bus: panel, api: { route: api.route, now }, toast, open: (m, front) => windows.open(m, front), say: (id) => say(id), words: { passes: (text) => text, readsBack: '', listens: '' },
     intro: () => false, invites: () => '', slow: () => false, locked: () => false, occupied: () => null, order: () => '', sending() {}, silence() {}, delivered() {},
-    /** Who answers the key. */ get helper() { return s.state === 'eyes' ? 'Niko' : 'Jakob'; }, callable: () => s.key && s.state !== 'question', needed: () => s.key,
+    /** Who answers the key. */ get helper() { return s.state === 'eyes' ? 'Niko' : s.state === 'air' ? RADIO.all : 'Jakob'; }, callable: () => s.key && s.state !== 'question', needed: () => s.key,
     ears: () => { const quality = s.mode === 'cb' ? strength() : null; return quality === null ? [] : [{ name: MAP_TEXT.name, quality }]; },
   });
   const { clock, radio, drain } = exchange;
@@ -129,7 +129,7 @@ export function createMidday(api: MiddayApi) {
     const open = s.state === 'drive' || (s.state === 'cb' && (s.key || s.modal?.id === 'cb')), id = s.modal?.id as Step, ask = !!s.modal && ASKS[id], heard = strength(), bars = heard === null ? null : barsOf(heard), state = s.state !== 'drive' ? MAP_TEXT.waits : s.ride!.to ? MAP_TEXT.drives : MAP_TEXT.stands;
     const next: Events['guide'] = open ? { map: s.map, bars, glow: ask && idle > GLOW ? ask.map : null, text: state } : null, key = JSON.stringify(next); if (key === shown) return; shown = key; bus.emit('guide', next);
   }
-  function enter(state: MiddayState, key = false) { s.state = state; s.key = key; idle = 0; objective(); world(); radio(); map(); }
+  function enter(state: MiddayState, key = false) { s.state = state; s.key = key; idle = 0; objective(); world(); radio(HANDHELD[s.mode].about); map(); }
   const working = (d: Events['work']) => bus.emit('work', d);
 
   // ---- work with the hands ----------------------------------------------

@@ -168,6 +168,7 @@ export default {
   'Zelt': 'Tent',
   'Funktisch': 'Radio desk',
   // … the radio panel
+  'alle': 'everyone',
   'Du schreibst: {0}': 'You write: {0}',
   'Zugestellt. Die Leitstelle schreibt etwas …': 'Delivered. The dispatch centre is writing something …',
   'Nicht zugestellt. Geh näher zum Leuchtturm.': 'Not delivered. Go closer to the Leuchtturm.',

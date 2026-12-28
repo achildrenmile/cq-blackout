@@ -14,7 +14,7 @@ import type { Offer } from './world/interior-life.ts';
 
 export type MiddayParts = Parts & { /** Made after the stage. */ outage(): ReturnType<typeof createOutage>; fade(text: string, change: () => void): void; /** Where the interface stands. */ root: HTMLElement; roofAt(x: number, z: number): number };
 // Site coordinates. The truck will stand at the drive; until it is there Rudi waits beside the generator he has come for.
-const AT: Record<Spot, [number, number]> = { yard: [7.2, 6.6], desk: [2.2, -3.5], tent: [-7.4, 6.6], rudi: [7.4, 7.4] };
+const AT: Record<Spot, [number, number]> = { yard: [7.2, 6.6], desk: [2.2, -3.5], tent: [-7.4, 6.6], rudi: [9.2, 8.7] };
 const HALL: Spawn['room'] = [1.0, 0.87, 0.69];
 type Where = { at: [number, number]; room?: Spawn['room'] };
 /** The people of midday: how they look, and where they stand. */
@@ -36,8 +36,8 @@ export function createMiddayStage(p: MiddayParts) {
     here.set(id, where); const q = site.world(...where.at); people?.spawn({ id, ...LOOK[id], ...q, facing: site.yaw, ...(where.room ? { room: where.room } : {}) });
   }
   bus.on('midday:cast', (e) => {
-    cast = e; put('jakob-out', e.jakob === 'yard' ? { at: [8.0, 6.0] } : null); put('niko', e.niko === 'yard' ? { at: [5.2, 8.4] } : e.niko === 'door' ? { at: [0.7, -1.7], room: HALL } : null);
-    put('gerti', e.gerti ? { at: [4.5, -3.2], room: HALL } : null); put('rudi', e.rudi ? { at: AT.rudi } : null); put('kofler', e.kofler ? { at: [4.9, 6.4] } : null);
+    cast = e; put('jakob-out', e.jakob === 'yard' ? { at: [8.0, 6.0] } : null); put('niko', e.niko === 'yard' ? { at: [8.6, 11.0] } : e.niko === 'door' ? { at: [0.7, -1.7], room: HALL } : null);
+    put('gerti', e.gerti ? { at: [3.5, -2.1], room: HALL } : null); put('rudi', e.rudi ? { at: AT.rudi } : null); put('kofler', e.kofler ? { at: [6.4, 8.6] } : null);
   });
   bus.on('midday:light', ({ on, restored }) => {
     const o = p.outage(); if (!on && !o.on) o.start('fuel', { seconds: Infinity, restored }); // until the diesel is in; nobody else repairs it

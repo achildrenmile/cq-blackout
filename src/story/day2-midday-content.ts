@@ -169,7 +169,7 @@ export const GOALS = {
 /** What the radio panel says. */
 export const RADIO = {
   asking: 'Du schreibst: {0}', written: 'Zugestellt. Die Leitstelle schreibt etwas …', lostText: 'Nicht zugestellt. Geh näher zum Leuchtturm.', noise: 'Nur Rauschen. Schick es übers Mesh-Gerät.', notHere: 'Die Leitstelle hört dich hier nicht. Nimm das Mesh-Gerät.',
-  toAll: '„An alle von Funkbrücke 7 …“', onPmr: 'Die Leute hören auf PMR. Stell auf PMR.', nikoCall: '„Niko von Funkbrücke 7, kommen.“', nikoPmr: 'Niko hat ein PMR-Gerät. Stell auf PMR.', rudiCall: '„Rudi von Leuchtturm Mitte, kommen.“', rudiCb: 'Der Fahrer hört auf CB, Kanal 9. Stell auf CB.', said: 'Du hast es allen gesagt. Alles still.', on: 'Rudi ist am Funk.',
+  all: 'alle', toAll: '„An alle von Funkbrücke 7 …“', onPmr: 'Die Leute hören auf PMR. Stell auf PMR.', nikoCall: '„Niko von Funkbrücke 7, kommen.“', nikoPmr: 'Niko hat ein PMR-Gerät. Stell auf PMR.', rudiCall: '„Rudi von Leuchtturm Mitte, kommen.“', rudiCb: 'Der Fahrer hört auf CB, Kanal 9. Stell auf CB.', said: 'Du hast es allen gesagt. Alles still.', on: 'Rudi ist am Funk.',
 };
 /** Rows of the radio diary. */
 export const LOG: Record<'question' | 'answer' | 'short' | 'shop' | 'wrong' | 'assign' | 'rudi' | 'there', { from: string; to: string; text: string; status: string }> = {
