@@ -1493,5 +1493,473 @@
    "same": 0.86
   },
   "heard": "And the helpers over there have no radio at all. Those little ones of yours, have you got any more?"
+ },
+ "d2a-kofler-good": {
+  "text": "I'm back. Come with me. Somebody who thinks before they talk on the radio is somebody I can use.",
+  "spoken": "I'm back. Come with me. Somebody who thinks before they talk on the radio is somebody I can use.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 271,
+  "low": 0.01,
+  "timbre": {
+   "woman": 0.56,
+   "same": 0.82
+  },
+  "heard": "I'm back. Come with me. Somebody who thinks before they talk on the radio is somebody I can use."
+ },
+ "d2a-kofler-honest": {
+  "text": "I'm back. Come with me. You made a mistake and owned up to it at once. That's good enough for me.",
+  "spoken": "I'm back. Come with me. You made a mistake and owned up to it at once. That's good enough for me.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 219,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.48,
+   "same": 0.75
+  },
+  "heard": "I'm back. Come with me. You made a mistake and owned up to it at once. That's good enough for me."
+ },
+ "d2a-kofler-cool": {
+  "text": "I'm back. Come with me. And please: what you don't say, nobody can hear.",
+  "spoken": "I'm back. Come with me. And please: what you don't say, nobody can hear.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.68,
+   "same": 0.81
+  },
+  "heard": "I'm back. Come with me, and please, what you don't say, nobody can hear."
+ },
+ "d2a-boss-0": {
+  "text": "Brandstätter, fire brigade. It means “where the fire was”. Yes, that's really my name.",
+  "spoken": "Brandshtetter, fire brigade. It means “where the fire was”. Yes, that's really my name.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 107,
+  "low": 0.867,
+  "timbre": {
+   "woman": -0.85,
+   "same": 0.89
+  },
+  "heard": "Branch Titter, Fire Brigade. It means where the fire was. Yes, that's really my name."
+ },
+ "d2a-boss-1": {
+  "text": "The radio mast in the west has lost its power. Set to set still works, but we can't reach dispatch.",
+  "spoken": "The radio mast in the west has lost its power. Set to set still works, but we can't reach dispatch.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 130,
+  "low": 0.538,
+  "timbre": {
+   "woman": -0.74,
+   "same": 0.89
+  },
+  "heard": "The radio mast in the West has lost its power. Set to set still works, but we can't reach dispatch."
+ },
+ "d2a-kofler-0": {
+  "text": "And there are twenty volunteers out there going from door to door. They haven't got a radio at all.",
+  "spoken": "And there are twenty volunteers out there going from door to door. They haven't got a radio at all.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 225,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.54,
+   "same": 0.76
+  },
+  "heard": "And there are 20 volunteers out there going from door to door. They haven't got a radio at all."
+ },
+ "d2a-boss-ham": {
+  "text": "Am I allowed to talk into that myself? ... Only with the exam. Right, then I'll tell you and you pass it on.",
+  "spoken": "Am I allowed to talk into that myself? ... Only with the exam. Right, then I'll tell you and you pass it on.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 118,
+  "low": 0.683,
+  "timbre": {
+   "woman": -0.79,
+   "same": 0.85
+  },
+  "heard": "Am I allowed to talk into that myself? Only with the exam. Right, then I'll tell you and you pass it on."
+ },
+ "d2a-sets": {
+  "text": "Eight radios, all charged. Anyone who loses theirs does the washing-up tonight.",
+  "spoken": "Eight radios, all charged. Anyone who loses theirs does the washing-up tonight.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 127,
+  "low": 0.635,
+  "timbre": {
+   "woman": -1.12,
+   "same": 0.85
+  },
+  "heard": "Eight radios, all charged. Anyone who loses theirs does the washing up tonight."
+ },
+ "d2a-map-0": {
+  "text": "We've got two nodes left. Inside the houses in the west hardly anything gets through.",
+  "spoken": "We've got two nodes left. Inside the houses in the west hardly anything gets through.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 135,
+  "low": 0.5,
+  "timbre": {
+   "woman": -0.98,
+   "same": 0.85
+  },
+  "heard": "We've got two nodes left. Inside the houses in the west hardly anything gets through."
+ },
+ "d2a-map-1": {
+  "text": "I'll carry one! Up where it's steep. You take the other.",
+  "spoken": "I'll carry one! Up where it's steep. You take the other.",
+  "voice": "niko",
+  "seed": 11,
+  "pitch": 142,
+  "low": 0.425,
+  "timbre": {
+   "woman": -0.75,
+   "same": 0.73
+  },
+  "heard": "I'll carry one, up where it's steep. You take the other."
+ },
+ "d2a-map-2": {
+  "text": "The hunting stand in the wood, that's it! You can't get any higher!",
+  "spoken": "The hunting stand in the wood, that's it! You can't get any higher!",
+  "voice": "niko",
+  "seed": 11,
+  "pitch": 160,
+  "low": 0.22,
+  "timbre": {
+   "woman": -0.61,
+   "same": 0.76
+  },
+  "heard": "The hunting stand in the wood. That's it. You can't get any higher."
+ },
+ "d2a-map-3": {
+  "text": "High is good. But look at what's standing in front of it, too. And if anything cracks or rumbles, you come straight down, Niko!",
+  "spoken": "High is good. But look at what's standing in front of it, too. And if anything cracks or rumbles, you come straight down, Niko!",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 118,
+  "low": 0.738,
+  "timbre": {
+   "woman": -1.22,
+   "same": 0.83
+  },
+  "heard": "High is good. But look at what's standing in front of it, too. And if anything cracks or rumbles, you come straight down? Nico."
+ },
+ "d2a-hail-0": {
+  "text": "I can hear you, loud and clear. All quiet here. Well, nearly.",
+  "spoken": "I can hear you, loud and clear. All quiet here. Well, nearly.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 103,
+  "low": 0.885,
+  "timbre": {
+   "woman": -0.96,
+   "same": 0.74
+  },
+  "heard": "I can hear you loud and clear, all quiet here. Well, nearly?"
+ },
+ "d2a-hail-1": {
+  "text": "Still here. If anything comes up, I'll call you.",
+  "spoken": "Still here. If anything comes up, I'll call you.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 142,
+  "low": 0.383,
+  "timbre": {
+   "woman": -0.96,
+   "same": 0.77
+  },
+  "heard": "Still here. If anything comes up, I'll call you."
+ },
+ "d2a-petek-glad": {
+  "text": "Do come in! A box for the window? Just put it next to the egg liqueur.",
+  "spoken": "Do come in! A box for the window? Just put it next to the egg liqueur.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 94,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.86,
+   "same": 0.85
+  },
+  "heard": "Do come in. A box for the window. Just put it next to the egg liqueur."
+ },
+ "d2a-petek-gruff": {
+  "text": "So it's you! I'm not carrying anything else today, not with my back. But I'll open the window for you.",
+  "spoken": "So it's you! I'm not carrying anything else today, not with my back. But I'll open the window for you.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 107,
+  "low": 0.914,
+  "timbre": {
+   "woman": -0.94,
+   "same": 0.83
+  },
+  "heard": "So it's you. I'm not carrying anything else today, not with my back. But I'll open the window for you."
+ },
+ "d2a-niko-wood": {
+  "text": "I'm right at the top! But ... all I can see is trees.",
+  "spoken": "I'm right at the top! But ... all I can see is trees.",
+  "voice": "niko",
+  "seed": 6,
+  "pitch": 160,
+  "low": 0.188,
+  "timbre": {
+   "woman": -0.62,
+   "same": 0.77
+  },
+  "heard": "I'm right at the top, but all I can see is trees."
+ },
+ "d2a-niko-street": {
+  "text": "The box is up! A lady held the ladder for me, and a boy told me which way was left.",
+  "spoken": "The box is up! A lady held the ladder for me, and a boy told me which way was left.",
+  "voice": "niko",
+  "seed": 1,
+  "pitch": 160,
+  "low": 0.167,
+  "timbre": {
+   "woman": -0.65,
+   "same": 0.81
+  },
+  "heard": "The box is up, a lady held the ladder for me, and a boy told me which way was left."
+ },
+ "d2a-cover-good": {
+  "text": "Look at the map! Nearly every house is lit up. Vera just did a little dance.",
+  "spoken": "Look at the map! Nearly every house is lit up. Vera just did a little dance.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 122,
+  "low": 0.566,
+  "timbre": {
+   "woman": -1.07,
+   "same": 0.87
+  },
+  "heard": "Look at the map. Nearly every house is lit up. Vera just did a little dance."
+ },
+ "d2a-cover-medium": {
+  "text": "Nice, a lot of it works already! There are only some gaps left in Zirbengasse.",
+  "spoken": "Nice, a lot of it works already! There are only some gaps left in Tsirbengassa.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 104,
+  "low": 0.672,
+  "timbre": {
+   "woman": -1.04,
+   "same": 0.84
+  },
+  "heard": "Nice. A lot of it works already. There are only some gaps left in Serbengasa."
+ },
+ "d2a-cover-school": {
+  "text": "Nice, a lot of it works already! There are only some gaps left in Schulstraße.",
+  "spoken": "Nice, a lot of it works already! There are only some gaps left in Shoolshtrassa.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 104,
+  "low": 0.923,
+  "timbre": {
+   "woman": -1.1,
+   "same": 0.82
+  },
+  "heard": "Nice. A lot of it works already. There are only some gaps left in Schulstrasse,"
+ },
+ "d2a-cover-poor": {
+  "text": "Hm. One house in three stays dark. There's something in the way.",
+  "spoken": "Hm. One house in three stays dark. There's something in the way.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 103,
+  "low": 0.771,
+  "timbre": {
+   "woman": -1.12,
+   "same": 0.79
+  },
+  "heard": "Hmm, one house in three stays dark? There's something in the way?"
+ },
+ "d2a-net-0": {
+  "text": "Now they're all talking at once! Somebody has to say whose turn it is. You do it.",
+  "spoken": "Now they're all talking at once! Somebody has to say whose turn it is. You do it.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 147,
+  "low": 0.394,
+  "timbre": {
+   "woman": -1.19,
+   "same": 0.83
+  },
+  "heard": "Now they're all talking at once. Somebody has to say whose turn it is. You do it."
+ },
+ "d2a-net-kofler": {
+  "text": "There's a van across the road by the school. The ambulance can't get past, and there's no sign of the driver.",
+  "spoken": "There's a van across the road by the school. The ambulance can't get past, and there's no sign of the driver.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 200,
+  "low": 0.005,
+  "timbre": {
+   "woman": 0.38,
+   "same": 0.78
+  },
+  "heard": "There's a van across the road by the school. The ambulance can't get past, and there's no sign of the driver."
+ },
+ "d2a-net-boss": {
+  "text": "We're by the stream, two of us and a winch. What do you need?",
+  "spoken": "We're by the stream, two of us and a winch. What do you need?",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 116,
+  "low": 0.811,
+  "timbre": {
+   "woman": -0.71,
+   "same": 0.84
+  },
+  "heard": "We're by the stream, two of us and a winch. What do you need?"
+ },
+ "d2a-net-toni": {
+  "text": "Toni here. The one with the ... well, with the free stuff. I've got forty soups in my wheelbarrow!",
+  "spoken": "Toni here. The one with the ... well, with the free stuff. I've got forty soups in my wheelbarrow!",
+  "voice": "air2",
+  "seed": 1,
+  "pitch": 113,
+  "low": 0.747,
+  "timbre": {
+   "woman": -0.93,
+   "same": 0.83
+  },
+  "heard": "Tony here, the one with the, well, with the free stuff. I've got 40 soups in my wheelbarrow."
+ },
+ "d2a-net-push": {
+  "text": "I'll try! ... No. And now I've spilt a soup. Thirty-nine.",
+  "spoken": "I'll try! ... No. And now I've spilt a soup. Thirty-nine.",
+  "voice": "air2",
+  "seed": 1,
+  "pitch": 112,
+  "low": 0.937,
+  "timbre": {
+   "woman": -0.99,
+   "same": 0.82
+  },
+  "heard": "I'll try. No. And now I've spilt a soup. 39."
+ },
+ "d2a-net-done": {
+  "text": "The van's out of the way, the ambulance is through. That's how it works when people talk one at a time.",
+  "spoken": "The van's out of the way, the ambulance is through. That's how it works when people talk one at a time.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 129,
+  "low": 0.586,
+  "timbre": {
+   "woman": -0.61,
+   "same": 0.86
+  },
+  "heard": "The van's out of the way, the ambulance is through, that's how it works when people talk one at a time."
+ },
+ "d2a-net-empty": {
+  "text": "And which houses in Stollenweg are empty? Then I won't leave any soup there.",
+  "spoken": "And which houses in Shtollenveg are empty? Then I won't leave any soup there.",
+  "voice": "air2",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.842,
+  "timbre": {
+   "woman": -1.04,
+   "same": 0.76
+  },
+  "heard": "And which houses in Stallenweg are empty, then I won't leave any soup there."
+ },
+ "d2a-leak-learned": {
+  "text": "Well done. The first time it's a mistake, the second time it would be a habit.",
+  "spoken": "Well done. The first time it's a mistake, the second time it would be a habit.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 200,
+  "low": 0.007,
+  "timbre": {
+   "woman": 0.67,
+   "same": 0.82
+  },
+  "heard": "Well done! The first time it's a mistake, the second time it would be a habit."
+ },
+ "d2a-leak-new": {
+  "text": "That was an invitation to the wrong people. I'll see to it that somebody stands there.",
+  "spoken": "That was an invitation to the wrong people. I'll see to it that somebody stands there.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 216,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.72,
+   "same": 0.77
+  },
+  "heard": "That was an invitation to the wrong people. I'll see to it that somebody stands there."
+ },
+ "d2a-leak-again": {
+  "text": "We've had that once today already. I'll put somebody there. Again.",
+  "spoken": "We've had that once today already. I'll put somebody there. Again.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 213,
+  "low": 0.008,
+  "timbre": {
+   "woman": 0.76,
+   "same": 0.79
+  },
+  "heard": "We've had that once today already. I'll put somebody there again."
+ },
+ "d2a-boss-hat": {
+  "text": "I've just written to dispatch. With one of those little boxes! Hats off. And in my case that means helmet off.",
+  "spoken": "I've just written to dispatch. With one of those little boxes! Hats off. And in my case that means helmet off.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 134,
+  "low": 0.503,
+  "timbre": {
+   "woman": -0.78,
+   "same": 0.89
+  },
+  "heard": "I've just written to dispatch with one of those little boxes, hats off. And in my case, that means helmet off."
+ },
+ "d2a-end-winter": {
+  "text": "Boom? ... That's no eagle. That's the snow on the slope.",
+  "spoken": "Boom? ... That's no eagle. That's the snow on the slope.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 101,
+  "low": 0.926,
+  "timbre": {
+   "woman": -0.56,
+   "same": 0.81
+  },
+  "heard": "Boom. That's no eagle. That's the snow on the slope."
+ },
+ "d2a-end-summer": {
+  "text": "Brown? We haven't had a drop of rain down here. Up there they have.",
+  "spoken": "Brown? We haven't had a drop of rain down here. Up there they have.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 132,
+  "low": 0.513,
+  "timbre": {
+   "woman": -0.53,
+   "same": 0.85
+  },
+  "heard": "Brown? We haven't had a drop of rain down here. Up there they have."
+ },
+ "d2a-end-0": {
+  "text": "Show me on the map where the boy lives.",
+  "spoken": "Show me on the map where the boy lives.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 116,
+  "low": 0.52,
+  "timbre": {
+   "woman": -0.71,
+   "same": 0.78
+  },
+  "heard": "Show me on the map where the boy lives."
  }
 }

@@ -1552,5 +1552,497 @@
    "same": 0.89
   },
   "heard": "Und die Helfer dort haben gar kein Funkgerät. Diese kleinen da, von ihnen, haben sie noch welche?"
+ },
+ "d2a-kofler-good": {
+  "text": "Da bin ich wieder. Kommen Sie mit. Wer am Funk vorher nachdenkt, den kann ich brauchen.",
+  "spoken": "Da bin ich wieder. Kommen Sie mit. Wer am Funk vorher nachdenkt, den kann ich brauchen.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 208,
+  "low": 0.02,
+  "timbre": {
+   "woman": 0.7,
+   "same": 0.88
+  },
+  "heard": "Da bin ich wieder. Kommen Sie mit. Wer am Funk vorher nachdenkt, den kann ich brauchen."
+ },
+ "d2a-kofler-honest": {
+  "text": "Da bin ich wieder. Kommen Sie mit. Sie haben einen Fehler gemacht und ihn gleich zugegeben. Das reicht mir.",
+  "spoken": "Da bin ich wieder. Kommen Sie mit. Sie haben einen Fehler gemacht und ihn gleich zugegeben. Das reicht mir.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 194,
+  "low": 0.005,
+  "timbre": {
+   "woman": 0.79,
+   "same": 0.84
+  },
+  "heard": "Da bin ich wieder. Kommen Sie mit. Sie haben einen Fehler gemacht und ihn gleich zugegeben. Das reicht mir."
+ },
+ "d2a-kofler-cool": {
+  "text": "Da bin ich wieder. Kommen Sie mit. Und bitte: Was Sie nicht sagen, kann keiner hören.",
+  "spoken": "Da bin ich wieder. Kommen Sie mit. Und bitte: Was Sie nicht sagen, kann keiner hören.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 219,
+  "low": 0.014,
+  "timbre": {
+   "woman": 0.75,
+   "same": 0.86
+  },
+  "heard": "Da bin ich wieder. Kommen Sie mit. Und bitte, was Sie nicht sagen, kann keiner hören."
+ },
+ "d2a-boss-0": {
+  "text": "Brandstätter, Feuerwehr. Ja, ich heiß wirklich so.",
+  "spoken": "Brandstätter, Feuerwehr. Ja, ich heiß wirklich so.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 105,
+  "low": 0.843,
+  "timbre": {
+   "woman": -0.55,
+   "same": 0.88
+  },
+  "heard": "Brandstätter? Feuerwehr? Ja, ich heiß wirklich so."
+ },
+ "d2a-boss-1": {
+  "text": "Der Funkmast im Westen hat keinen Strom mehr. Von Gerät zu Gerät geht's noch, aber nicht bis zur Leitstelle.",
+  "spoken": "Der Funkmast im Westen hat keinen Strom mehr. Von Gerät zu Gerät geht's noch, aber nicht bis zur Leitstelle.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 102,
+  "low": 0.912,
+  "timbre": {
+   "woman": -0.56,
+   "same": 0.91
+  },
+  "heard": "Der Funkmast im Westen hat keinen Strom mehr. Von Gerät zu Gerät geht's noch, aber nicht bis zur Leitstelle."
+ },
+ "d2a-kofler-0": {
+  "text": "Und zwanzig Freiwillige gehen dort von Haus zu Haus. Die haben gar kein Funkgerät.",
+  "spoken": "Und zwanzig Freiwillige gehen dort von Haus zu Haus. Die haben gar kein Funkgerät.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 195,
+  "low": 0.032,
+  "timbre": {
+   "woman": 0.84,
+   "same": 0.87
+  },
+  "heard": "Und 20 Freiwillige gehen dort von Haus zu Haus? Die haben gar kein Funkgerät."
+ },
+ "d2a-boss-ham": {
+  "text": "Darf ich da selber hineinreden? ... Nur mit Prüfung. Gut, dann sag ich's dir, und du gibst es weiter.",
+  "spoken": "Darf ich da selber hineinreden? ... Nur mit Prüfung. Gut, dann sag ich's dir, und du gibst es weiter.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.78,
+  "timbre": {
+   "woman": -0.58,
+   "same": 0.85
+  },
+  "heard": "Darf ich da selber hineinreden? Nur mit Prüfung. Gut, dann sag ich's dir und du gibst es weiter."
+ },
+ "d2a-sets": {
+  "text": "Acht Funkgeräte, alle geladen. Wer seines verliert, wäscht heut ab.",
+  "spoken": "Acht Funkgeräte, alle geladen. Wer seines verliert, wäscht heut ab.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 31,
+  "pitch": 113,
+  "low": 0.883,
+  "timbre": {
+   "woman": -0.72
+  },
+  "heard": "Acht Funkgeräte, alle geladen. Wer seines verliert, wäscht heute ab."
+ },
+ "d2a-map-0": {
+  "text": "Zwei Nodes haben wir noch. Drinnen in den Häusern im Westen kommt fast nichts an.",
+  "spoken": "Zwei Nowds haben wir noch. Drinnen in den Häusern im Westen kommt fast nichts an.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.793,
+  "timbre": {
+   "woman": -0.73
+  },
+  "heard": "Zwei Notes haben wir noch. Drinnen in den Häusern im Westen kommt fast nichts an."
+ },
+ "d2a-map-1": {
+  "text": "Einen trag ich! Dort, wo's steil ist. Du nimmst den anderen.",
+  "spoken": "Einen trag ich! Dort, wo's steil ist. Du nimmst den anderen.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 98,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.39,
+   "same": 0.82
+  },
+  "heard": "Einen trag ich. Dort, wo's steil ist. Du nimmst den anderen."
+ },
+ "d2a-map-2": {
+  "text": "Der Hochstand im Wald, das ist es! Höher geht's nicht!",
+  "spoken": "Der Hochstand im Wald, das ist es! Höher geht's nicht!",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 113,
+  "low": 0.821,
+  "timbre": {
+   "woman": -0.56,
+   "same": 0.81
+  },
+  "heard": "Der Hochstand im Wald, das ist es. Höher geht's nicht."
+ },
+ "d2a-map-3": {
+  "text": "Hoch ist gut. Aber schau auch, was davor steht. Und wenn's kracht, kommst sofort herunter, Niko!",
+  "spoken": "Hoch ist gut. Aber schau auch, was davor steht. Und wenn's kracht, kommst sofort herunter, Niko!",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 126,
+  "low": 0.794,
+  "timbre": {
+   "woman": -0.78
+  },
+  "heard": "Hoch ist gut, aber schau auch, was davor steht. Und wenn's kracht, komm's sofort herunter, Nico."
+ },
+ "d2a-hail-0": {
+  "text": "Ich hör dich, klar und deutlich. Bei mir ist alles ruhig. Na ja, fast.",
+  "spoken": "Ich hör dich, klar und deutlich. Bei mir ist alles ruhig. Na ja, fast.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.843,
+  "timbre": {
+   "woman": -0.8
+  },
+  "heard": "Ich hör dich klar und deutlich. Bei mir ist alles ruhig. Naja, fast."
+ },
+ "d2a-hail-1": {
+  "text": "Bin noch da. Wenn was ist, ruf ich dich.",
+  "spoken": "Bin noch da. Wenn was ist, ruf ich dich.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 125,
+  "low": 0.729,
+  "timbre": {
+   "woman": -0.67
+  },
+  "heard": "Bin noch da. Wenn was ist, ruf ich dich."
+ },
+ "d2a-petek-glad": {
+  "text": "Kommen S' herein! Ein Kasten fürs Fenster? Stellen S' ihn gleich neben den Eierlikör.",
+  "spoken": "Kommen S' herein! Ein Kasten fürs Fenster? Stellen S' ihn gleich neben den Eierlikör.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 4,
+  "pitch": 119,
+  "low": 0.757,
+  "timbre": {
+   "woman": -1.02
+  },
+  "heard": "Kommen's herein. Ein Kasten fürs Fenster? Stellen's ihn gleich neben den Eierlikör."
+ },
+ "d2a-petek-gruff": {
+  "text": "Sie sind das! Tragen tu ich heut nichts mehr, mein Kreuz. Aber das Fenster mach ich Ihnen auf.",
+  "spoken": "Sie sind das! Tragen tu ich heut nichts mehr, mein Kreuz. Aber das Fenster mach ich Ihnen auf.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 123,
+  "low": 0.689,
+  "timbre": {
+   "woman": -0.95
+  },
+  "heard": "»Sie sind das.« »Tragen tue ich heute nichts mehr, mein Kreuz. Aber das Fenster mache ich Ihnen auf.«"
+ },
+ "d2a-niko-wood": {
+  "text": "Ich bin ganz oben! Aber ... ich seh nur Bäume.",
+  "spoken": "Ich bin ganz oben! Aber ... ich seh nur Bäume.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 92,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.47,
+   "same": 0.8
+  },
+  "heard": "Ich bin ganz oben, aber ich sehe nur Bäume."
+ },
+ "d2a-niko-street": {
+  "text": "Der Kasten hängt! Eine Frau hat mir die Leiter gehalten, und ein Bub hat gesagt, wo links ist.",
+  "spoken": "Der Kasten hängt! Eine Frau hat mir die Leiter gehalten, und ein Bub hat gesagt, wo links ist.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 97,
+  "low": 0.95,
+  "timbre": {
+   "woman": -0.56,
+   "same": 0.74
+  },
+  "heard": "Der Kasten hängt. Eine Frau hat mir die Leiter gehalten und ein Bub hat gesagt, wo links ist."
+ },
+ "d2a-cover-good": {
+  "text": "Schau auf die Karte! Fast jedes Haus leuchtet. Die Vera hat grad getanzt.",
+  "spoken": "Schau auf die Karte! Fast jedes Haus leuchtet. Die Vera hat grad getanzt.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 115,
+  "low": 0.841,
+  "timbre": {
+   "woman": -0.57
+  },
+  "heard": "Schau auf die Karte. Fast jedes Haus leuchtet. Die Vera hat grad getanzt."
+ },
+ "d2a-cover-medium": {
+  "text": "Schön, da geht schon viel! Nur in der Zirbengasse sind noch Löcher.",
+  "spoken": "Schön, da geht schon viel! Nur in der Zirbengasse sind noch Löcher.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 133,
+  "low": 0.542,
+  "timbre": {
+   "woman": -0.84
+  },
+  "heard": "Schön, da geht schon viel. Nur in der Zirbengasse sind noch Löcher."
+ },
+ "d2a-cover-school": {
+  "text": "Schön, da geht schon viel! Nur in der Schulstraße sind noch Löcher.",
+  "spoken": "Schön, da geht schon viel! Nur in der Schulstraße sind noch Löcher.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 124,
+  "low": 0.7,
+  "timbre": {
+   "woman": -0.8
+  },
+  "heard": "»Schön, da geht schon viel. Nur in der Schulstraße sind noch Löcher.«"
+ },
+ "d2a-cover-poor": {
+  "text": "Hm. Jedes dritte Haus bleibt finster. Da steht was davor.",
+  "spoken": "Hm. Jedes dritte Haus bleibt finster. Da steht was davor.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 31,
+  "pitch": 120,
+  "low": 0.791,
+  "timbre": {
+   "woman": -0.64
+  },
+  "heard": "»Hem.« Jedes dritte Haus bleibt finster. Da steht was davor."
+ },
+ "d2a-net-0": {
+  "text": "Jetzt reden alle auf einmal! Da muss einer sagen, wer dran ist. Mach du das.",
+  "spoken": "Jetzt reden alle auf einmal! Da muss einer sagen, wer dran ist. Mach du das.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 115,
+  "low": 0.724,
+  "timbre": {
+   "woman": -0.75
+  },
+  "heard": "Jetzt reden alle auf einmal. Da muss einer sagen, wer dran ist. Mach du das."
+ },
+ "d2a-net-kofler": {
+  "text": "Bei der Schule steht ein Lieferwagen quer. Die Rettung kommt nicht vorbei, und vom Fahrer fehlt jede Spur.",
+  "spoken": "Bei der Schule steht ein Lieferwagen quer. Die Rettung kommt nicht vorbei, und vom Fahrer fehlt jede Spur.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 184,
+  "low": 0.009,
+  "timbre": {
+   "woman": 0.88,
+   "same": 0.86
+  },
+  "heard": "Bei der Schule steht ein Lieferwagen quer, die Rettung kommt nicht vorbei und vom Fahrer fehlt jede Spur."
+ },
+ "d2a-net-boss": {
+  "text": "Wir stehen beim Bach, zwei Mann und eine Seilwinde. Was brauchst du?",
+  "spoken": "Wir stehen beim Bach, zwei Mann und eine Seilwinde. Was brauchst du?",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 116,
+  "low": 0.868,
+  "timbre": {
+   "woman": -0.5,
+   "same": 0.86
+  },
+  "heard": "Wir stehen beim Bach, zwei Mann und eine Seilwinde. Was brauchst du?"
+ },
+ "d2a-net-toni": {
+  "text": "Da ist der Toni. Der mit dem ... na ja, mit dem Gratis. Ich hab vierzig Suppen in der Schubkarre!",
+  "spoken": "Da ist der Toni. Der mit dem ... na ja, mit dem Gratis. Ich hab vierzig Suppen in der Schubkarre!",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 127,
+  "low": 0.676,
+  "timbre": {
+   "woman": -0.31,
+   "same": 0.85
+  },
+  "heard": "Da ist der Toni, der mit dem... Naja, mit dem Gratis. Ich hab 40 Suppen in der Schubkarre."
+ },
+ "d2a-net-push": {
+  "text": "Ich probier's! ... Nein. Aber jetzt ist eine Suppe verschüttet. Neununddreißig.",
+  "spoken": "Ich probier's! ... Nein. Aber jetzt ist eine Suppe verschüttet. Neununddreißig.",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 138,
+  "low": 0.43,
+  "timbre": {
+   "woman": -0.42,
+   "same": 0.81
+  },
+  "heard": "Ich probier's. Nein, aber jetzt ist eine Suppe verschüttet. 39."
+ },
+ "d2a-net-done": {
+  "text": "Der Wagen ist weg, die Rettung ist durch. So geht das, wenn einer nach dem andern redet.",
+  "spoken": "Der Wagen ist weg, die Rettung ist durch. So geht das, wenn einer nach dem andern redet.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 98,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.49,
+   "same": 0.87
+  },
+  "heard": "Der Wagen ist weg, die Rettung ist durch. So geht das, wenn einer nach dem anderen redet."
+ },
+ "d2a-net-empty": {
+  "text": "Und welche Häuser im Stollenweg sind leer? Dann stell ich dort keine Suppe hin.",
+  "spoken": "Und welche Häuser im Stollenweg sind leer? Dann stell ich dort keine Suppe hin.",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 137,
+  "low": 0.465,
+  "timbre": {
+   "woman": -0.47,
+   "same": 0.86
+  },
+  "heard": "und welche Häuser im Stollenweg sind leer, dann stelle ich dort keine Suppe hin."
+ },
+ "d2a-leak-learned": {
+  "text": "Gut gemacht. Beim ersten Mal ist's ein Fehler, beim zweiten Mal wär's eine Gewohnheit.",
+  "spoken": "Gut gemacht. Beim ersten Mal ist's ein Fehler, beim zweiten Mal wär's eine Gewohnheit.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 225,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.57,
+   "same": 0.75
+  },
+  "heard": "Gut gemacht. Beim ersten Mal ist's ein Fehler, beim zweiten Mal wär's eine Gewohnheit."
+ },
+ "d2a-leak-new": {
+  "text": "Das war jetzt eine Einladung für die Falschen. Ich schau, dass dort wer steht.",
+  "spoken": "Das war jetzt eine Einladung für die Falschen. Ich schau, dass dort wer steht.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 208,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.78,
+   "same": 0.86
+  },
+  "heard": "Das war jetzt eine Einladung für die Falschen. Ich schaue, dass dort wer steht."
+ },
+ "d2a-leak-again": {
+  "text": "Das haben wir heut schon einmal gehabt. Ich stell wen hin. Schon wieder.",
+  "spoken": "Das haben wir heut schon einmal gehabt. Ich stell wen hin. Schon wieder.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 6,
+  "pitch": 200,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.86,
+   "same": 0.84
+  },
+  "heard": "Das haben wir heute schon einmal gehabt. Ich stell wen hin? Schon wieder."
+ },
+ "d2a-boss-hat": {
+  "text": "Ich hab grad mit der Leitstelle geschrieben. Mit so einem Kästchen! Hut ab. Und bei mir heißt das: Helm ab.",
+  "spoken": "Ich hab grad mit der Leitstelle geschrieben. Mit so einem Kästchen! Hut ab. Und bei mir heißt das: Helm ab.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 99,
+  "low": 0.911,
+  "timbre": {
+   "woman": -0.44,
+   "same": 0.85
+  },
+  "heard": "Ich hab grad mit der Leitstelle geschrieben. Mit so einem Kästchen. Hut ab. Und bei mir heißt das Helm ab."
+ },
+ "d2a-end-winter": {
+  "text": "Wumm? ... Das ist kein Adler. Das ist der Schnee am Hang.",
+  "spoken": "Wumm? ... Das ist kein Adler. Das ist der Schnee am Hang.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.765,
+  "timbre": {
+   "woman": -0.45,
+   "same": 0.75
+  },
+  "heard": "Wumm? Das ist kein Adler. Das ist der Schnee am Hang."
+ },
+ "d2a-end-summer": {
+  "text": "Braun? Bei uns hat's noch keinen Tropfen geregnet. Oben schon.",
+  "spoken": "Braun? Bei uns hat's noch keinen Tropfen geregnet. Oben schon.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.765,
+  "timbre": {
+   "woman": -0.57,
+   "same": 0.86
+  },
+  "heard": "Braun? Bei uns hat's noch keinen Tropfen geregnet. Oben schon."
+ },
+ "d2a-end-0": {
+  "text": "Zeig mir auf der Karte, wo der Bub wohnt.",
+  "spoken": "Zeig mir auf der Karte, wo der Bub wohnt.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 101,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.53,
+   "same": 0.82
+  },
+  "heard": "Zeig mir auf der Karte, wo der Bub wohnt."
  }
 }
