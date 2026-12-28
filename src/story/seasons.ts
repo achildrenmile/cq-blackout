@@ -29,13 +29,23 @@ export const SWAPS: { except: Season[]; from: string; to: string }[] = [
   { except: ['winter', 'spring', 'autumn'], from: 'Im Leuchtturm Mitte schlafen heute alle unter warmen Decken.', to: 'Im Leuchtturm Mitte haben heute Nacht alle genug zu trinken.' },
 ];
 
-/** What Gerti says on the radio when the weather turns. `hill`: the player stands on the Föhrenkogel. */
+/** What Gerti says on the radio when the weather turns. The names are the ones of the recordings (audio/voice-lines.ts). */
+export const REPORTS = {
+  'storm-hill': 'Gerti: „Gewitter! Weg vom Gipfel und von hohen Bäumen, gleich hinunter. Der Node kann warten.“',
+  storm: 'Gerti: „Im Westen blitzt es. Das Gewitter kommt zu uns herein.“',
+  'storm-over': 'Gerti: „Das Ärgste vom Gewitter ist durch.“',
+  heavy: 'Gerti: „Jetzt schneit es richtig. Pass auf Äste auf, der Schnee ist schwer.“',
+  fog: 'Gerti: „Der Nebel zieht ein. Bleib auf dem Weg.“',
+  snow: 'Gerti: „Es fängt zu schneien an. Dem Funk macht das nichts.“',
+  rain: 'Gerti: „Es fängt zu regnen an. Dem Funk macht das nichts.“',
+};
+/** `hill`: the player stands on the Föhrenkogel. */
 export function report({ from, to }: Pick<Events['weather'], 'from' | 'to'>, season: Season, hill?: boolean) {
-  if (to === 'storm') return hill ? 'Gerti: „Gewitter! Weg vom Gipfel und von hohen Bäumen, gleich hinunter. Der Node kann warten.“' : 'Gerti: „Im Westen blitzt es. Das Gewitter kommt zu uns herein.“';
-  if (from === 'storm') return 'Gerti: „Das Ärgste vom Gewitter ist durch.“';
-  if (to === 'heavy') return 'Gerti: „Jetzt schneit es richtig. Pass auf Äste auf, der Schnee ist schwer.“';
-  if (to === 'fog') return 'Gerti: „Der Nebel zieht ein. Bleib auf dem Weg.“';
-  if (to === 'wet' && from !== 'heavy') return season === 'winter' ? 'Gerti: „Es fängt zu schneien an. Dem Funk macht das nichts.“' : 'Gerti: „Es fängt zu regnen an. Dem Funk macht das nichts.“';
+  if (to === 'storm') return hill ? REPORTS['storm-hill'] : REPORTS.storm;
+  if (from === 'storm') return REPORTS['storm-over'];
+  if (to === 'heavy') return REPORTS.heavy;
+  if (to === 'fog') return REPORTS.fog;
+  if (to === 'wet' && from !== 'heavy') return season === 'winter' ? REPORTS.snow : REPORTS.rain;
   return null;
 }
 
