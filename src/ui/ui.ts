@@ -39,7 +39,7 @@ type Keep = Parameters<typeof createKeepsake>[0];
 type Learned = NonNullable<Parameters<typeof createHints>[0]>;
 /** What main.ts knows and the interface asks for. evening, name: for the card at the end; next: what to play then; speech: this version can listen. */
 type Options = Partial<Settings> & {
-  root?: HTMLElement; canContinue?: boolean; speech?: boolean; learned?: Learned['learned']; saveLearned?: Learned['save'];
+  root?: HTMLElement; canContinue?: boolean; /** The day that is not chosen has a save too. */ otherWaits?: boolean; speech?: boolean; learned?: Learned['learned']; saveLearned?: Learned['save'];
   path?(): Point[] | null; linked?(): boolean; logbook?(): LogbookRow[]; collection?: Progress['collection']; evening?(summary: Summary): Keep['evening']; name?: Keep['name']; next?(): Parameters<typeof endPage>[1];
 };
 /** What is on the screen. story: what the story has opened, open: what the player has opened. free: the mouse belongs to the player, not to the view. */
@@ -59,7 +59,7 @@ export type UI = ReturnType<typeof createUI>;
  */
 export function createUI(bus: Bus, options: Options = {}) {
   const parent = options.root ?? document.body;
-  const settings: Settings = { quality: options.quality ?? 'medium', volume: options.volume ?? 100, musicVolume: options.musicVolume ?? 100, hints: options.hints !== false, season: options.season ?? 'winter', weather: options.weather ?? LIVE, operator: options.operator ?? 'free', minimap: options.minimap !== false, speak: !!options.speak, ...(DAY2 ? { day: options.day ?? 1 } : {}) };
+  const settings: Settings = { quality: options.quality ?? 'medium', volume: options.volume ?? 100, musicVolume: options.musicVolume ?? 100, hints: options.hints !== false, season: options.season ?? 'winter', weather: options.weather ?? LIVE, operator: options.operator ?? 'free', minimap: options.minimap !== false, speak: !!options.speak, ...(DAY2 ? { day: options.day ?? 1, firstSeason: options.firstSeason } : {}) };
   const offs: (() => void)[] = [];
   const on = <K extends EventName>(type: K, fn: Listener<K>) => { bus.on(type, fn); offs.push(() => bus.off(type, fn)); };
   const st: State = { player: null, way: null, needed: false, target: null, node: null, radio: null, started: false, open: null, story: null, pause: false, title: true, end: false, radioOpen: false, free: false, devTouch: matchMedia('(pointer: coarse)').matches };
@@ -284,10 +284,12 @@ export function createUI(bus: Bus, options: Options = {}) {
   const seasonGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Jahreszeit' }, (Object.entries(SEASONS) as [Season, typeof SEASONS[Season]][]).map(([id, s]) => btn(s.label, () => rebuild({ season: id, weather: weatherChoices(id).some(([w]) => w === settings.weather) ? settings.weather : LIVE }))));
   const weatherGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wetter' }, weatherChoices(settings.season).map(([id, label]) => btn(label, () => rebuild({ weather: id }))));
   const rebuild = (change: Partial<Settings>) => { if (Object.entries(change).every(([k, v]) => settings[k as keyof Settings] === v)) return; ui.setLoading(0); setSettings(change); };
+  /** Each day has its own save. If the other one has one, the menu begins where it can be continued. */
+  const toDay = (day: 1 | 2) => { if (day === (settings.day ?? 1)) return; showPage(options.otherWaits ? 'home' : 'setup', false); rebuild(day === 2 ? { day, firstSeason: settings.season } : { day, season: settings.firstSeason ?? settings.season }); };
   // Who you are changes the story from the next start on, not the world.
   const operatorGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wer funkt' }, (Object.entries(OPERATORS) as [OperatorId, typeof OPERATORS['free']][]).map(([id, o]) => btn(h('span', {}, o.label, h('small', {}, o.sub)), () => setSettings({ operator: id }))));
   // The second day plays in winter or summer, and its weather belongs to the story.
-  const dayGroup = DAY2 ? h('div', { class: 'segment', role: 'group', 'aria-label': 'Tag' }, btn('Erster Abend', () => rebuild({ day: 1 })), btn('Zweiter Tag', () => rebuild({ day: 2 }))) : null, morning = DAY2 && settings.day === 2;
+  const dayGroup = DAY2 ? h('div', { class: 'segment', role: 'group', 'aria-label': 'Tag' }, btn('Erster Abend', () => toDay(1)), btn('Zweiter Tag', () => toDay(2))) : null, morning = DAY2 && settings.day === 2;
   if (DAY2 && morning) [...seasonGroup.children].forEach((b, i) => { (b as HTMLElement).hidden = !MORNING[Object.keys(SEASONS)[i] as Season]; });
   const setup = h('div', { class: 'setup' }, ...(DAY2 ? [h('span', {}, 'Tag'), dayGroup] : []), h('span', {}, 'Du funkst'), operatorGroup, h('span', {}, 'Jahreszeit'), seasonGroup, ...(DAY2 && morning ? [] : [h('span', {}, 'Wetter'), weatherGroup]));
   const titleQuality = segmentQuality(), titleSound = volumeSliders(), titleMap = btn('', () => setSettings({ minimap: !settings.minimap }));
@@ -305,7 +307,7 @@ export function createUI(bus: Bus, options: Options = {}) {
   const titleCredits = h('div', { class: 'sheet', hidden: true });
   const back = () => btn('Zurück', () => { early = null; showLoading(); showPage('home'); }, 'back');
   const pages: Record<Page, HTMLElement> = {
-    sure: h('nav', { class: 'menu sure', 'aria-label': 'Neues Spiel' }, h('p', {}, 'Von vorn beginnen? Dein Stand geht verloren.'), btn('Nein, zurück', () => showPage('home'), 'primary'), btn('Ja, neu beginnen', () => showPage('setup'))),
+    sure: h('nav', { class: 'menu sure', 'aria-label': 'Neues Spiel' }, h('p', {}, 'Von vorn beginnen? Dein Stand geht verloren.'), btn('Nein, zurück', () => showPage('home'), 'primary'), btn('Ja, neu beginnen', () => showPage('setup')), ...(DAY2 ? [morning ? btn('Zum ersten Abend', () => toDay(1)) : btn('Zum zweiten Tag', () => toDay(2))] : [])),
     home: h('nav', { class: 'menu', 'aria-label': 'Menü' }, continueBtn, newBtn, btn('Einstellungen', () => showPage('options')), btn('Hilfe', () => showHelp(titleCredits)), btn('Quellen und Hinweise', () => showCredits(titleCredits))),
     setup: h('div', { class: 'page', hidden: true }, setup, h('div', { class: 'go' }, startBtn, back())),
     options: h('div', { class: 'page', hidden: true }, h('div', { class: 'setup' }, h('span', { class: 'both' }, 'Sprache · Language'), languageButtons(), h('span', {}, 'Grafik'), titleQuality, h('span', {}, 'Ton'), titleSound, h('span', {}, 'Karte und Tipps im Bild'), h('div', { class: 'segment' }, titleMap, titleHints), ...speakRow(titleSpeak)), h('div', { class: 'go' }, back())),
