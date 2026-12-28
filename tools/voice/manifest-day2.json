@@ -1,0 +1,72 @@
+{
+ "d2-wake-0": {
+  "text": "Guten Morgen. Ja, ich bin's, die Gerti. In echt bin ich kleiner, gell?",
+  "spoken": "Guten Morgen. Ja, ich bin's, die Gerti. In echt bin ich kleiner, gell?",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 229,
+  "low": 0.008,
+  "timbre": {
+   "woman": 0.8,
+   "same": 0.72
+  },
+  "heard": "Guten Morgen. Ja, ich bin's, die Gerti. In echt bin ich kleiner, gell?"
+ },
+ "d2-wake-2": {
+  "text": "Ich muss mich zwei Stunden hinlegen. Du übernimmst.",
+  "spoken": "Ich muss mich zwei Stunden hinlegen. Du übernimmst.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 216,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.67,
+   "same": 0.69
+  },
+  "heard": "Ich muss mich zwei Stunden hinlegen. Du übernimmst."
+ },
+ "d2-wake-alone": {
+  "text": "Allein ist da keiner. Der Jakob ist wach, und du kriegst meinen Zettel.",
+  "spoken": "Allein ist da keiner. Der Jakob ist wach, und du kriegst meinen Zettel.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 203,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.5,
+   "same": 0.7
+  },
+  "heard": "Allein ist da keiner. Der Jakob ist wach und du kriegst meinen Zettel."
+ },
+ "d2-wake-ok": {
+  "text": "So schnell sagt da sonst keiner Ja. Da, nimm meinen Zettel.",
+  "spoken": "So schnell sagt da sonst keiner Ja. Da, nimm meinen Zettel.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 208,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.52,
+   "same": 0.67
+  },
+  "heard": "So schnell sagt da sonst keiner Ja. Da, nimm meinen Zettel."
+ },
+ "d2-end-rumour": {
+  "text": "Leute, beim Supermarkt gibt's alles gratis! Weitersagen!",
+  "spoken": "Leute, beim Supermarkt gibt's alles gratis! Weitersagen!",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 131,
+  "low": 0.548,
+  "timbre": {
+   "woman": -0.44,
+   "same": 0.82
+  },
+  "heard": "Leute, beim Supermarkt gibt's alles gratis. Weitersagen."
+ }
+}

@@ -85,7 +85,8 @@ class Qwen:
         if voice not in self.prompts: self.prompts[voice] = self.model.create_voice_clone_prompt(ref_audio=str(REF / f'{voice}.wav'), ref_text=spoken(VOICES[voice]['text']))
         wavs, self.rate = self.model.generate_voice_clone(text=texts, language=['English'] * len(texts), voice_clone_prompt=self.prompts[voice] * len(texts), max_new_tokens=15 * 16); torch.cuda.empty_cache(); return wavs
 
-def lines(): return json.loads(subprocess.run(['node', str(HERE / 'lines.ts'), 'en'], capture_output=True, text=True, check=True).stdout)
+EXTRA = []  # ['day2']: the lines of the second day
+def lines(): return json.loads(subprocess.run(['node', str(HERE / 'lines.ts'), 'en', *EXTRA], capture_output=True, text=True, check=True).stdout)
 def judge(l, a, rate, heard):
     say = l.get('say', l['text']); errors = dist(norm(say), norm(heard)); pace = len(say) / (len(a) / rate); x = at16(a, rate); hz = pitch.pitch(x); sex = VOICES[l['voice']]['sex']; e = speaker.embed(timbre.radio(x)); w = woman(e); same = like(e, l['voice'])
     wrong = [n for n, bad in dict(words=errors, pace=not 7 < pace < 22, pitch=not RANGE[sex][0] <= hz <= RANGE[sex][1], side=(w if sex == 'f' else -w) < timbre.SIDE, stranger=same < timbre.SAME, low=sex == 'f' and pitch.low(x) > .05).items() if bad]
@@ -95,10 +96,10 @@ def speak(o):
     OUT.mkdir(parents=True, exist_ok=True); all_ = lines(); done = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}; ids = {l['id'] for l in all_}
     for f in OUT.glob('*.mp3'):
         if f.stem not in ids: f.unlink()
-    only = set(filter(None, o.only.split(','))); todo = []
+    todo = []
     for l in all_:
         want = {'text': l['text'], 'spoken': spoken(l.get('say', l['text'])), 'voice': l['voice']}
-        if (only and l['id'] not in only) or (o.voice and l['voice'] not in o.voice.split(',')): continue
+        if not generate.wanted(o.only, l['id']) or (o.voice and l['voice'] not in o.voice.split(',')): continue
         if not o.force and (OUT / f"{l['id']}.mp3").exists() and all(done.get(l['id'], {}).get(k) == v for k, v in want.items()): continue
         todo.append((l, want))
     todo.sort(key=lambda e: (e[0]['voice'], len(e[1]['spoken']))); engine = Qwen() if todo else None
@@ -126,15 +127,16 @@ def scale():
     for v, e in E.items(): print(f'{v:11}{VOICES[v]["sex"]} {timbre.woman(e, timbre.line(E, v)):5.2f}')
 
 def check():
-    m = json.loads(MANIFEST.read_text()); all_ = lines(); heard = transcribe([OUT / f"{l['id']}.mp3" for l in all_]); rows = {}
+    m = json.loads(MANIFEST.read_text()); all_ = [l for l in lines() if not EXTRA or l['id'] in m]; heard = transcribe([OUT / f"{l['id']}.mp3" for l in all_]); rows = {}
     for l, h in zip(all_, heard):
         a = timbre.load(OUT / f"{l['id']}.mp3"); score, pace, wrong = judge(l, a, 16000, h); x = m[l['id']]; rows.setdefault(l['voice'], []).append((x['pitch'], x['timbre']['woman'], x['timbre']['same'], len(wrong) > 0))
         if wrong: print(l['id'], wrong, '|', l['text'], '|', h)
     for v, r in rows.items(): r = np.array(r, float); print(f"{v:11}{VOICES[v]['sex']} lines {len(r):3}  pitch {np.median(r[:, 0]):4.0f} ({r[:, 0].min():.0f} to {r[:, 0].max():.0f})  woman {np.median(r[:, 1]):5.2f} ({r[:, 1].min():.2f} to {r[:, 1].max():.2f})  same {np.median(r[:, 2]):.2f} (least {r[:, 2].min():.2f})  to look at {int(r[:, 3].sum())}")
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('do', choices=['design', 'speak', 'scale', 'check']); p.add_argument('names', nargs='*'); p.add_argument('--out', default='.'); p.add_argument('--voice', default=''); p.add_argument('--only', default=''); p.add_argument('--force', action='store_true'); p.add_argument('--takes', type=int, default=4); p.add_argument('--seed', type=int, default=1); p.add_argument('--batch', type=int, default=4)
+    p = argparse.ArgumentParser(); p.add_argument('do', choices=['design', 'speak', 'scale', 'check']); p.add_argument('names', nargs='*'); p.add_argument('--out', default='.'); p.add_argument('--voice', default=''); p.add_argument('--only', default=''); p.add_argument('--force', action='store_true'); p.add_argument('--takes', type=int, default=4); p.add_argument('--seed', type=int, default=1); p.add_argument('--batch', type=int, default=4); p.add_argument('--day2', action='store_true', help='the lines of the second day')
     o = p.parse_args()
+    if o.day2: OUT, MANIFEST, EXTRA = generate.DAY2 / 'en', HERE / 'manifest-day2-en.json', ['day2']
     if o.do == 'design': design(o.names[0], [int(s) for s in o.names[1:]] or [2], Path(o.out))
     else: dict(speak=lambda: speak(o), scale=scale, check=check)[o.do]()
     if o.do == 'speak': subprocess.run(['node', str(HERE / 'mark.ts')], check=True)  # marked as made by AI
