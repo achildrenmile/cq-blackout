@@ -102,7 +102,7 @@ const all = (m: Modules) => m.lines.voiceLines({ ...m.content, TALK: m.talk.TALK
 test('every spoken line exists in both languages, under the same id and by the same person', () => {
   const pick = (l: VoiceLine) => [l.id, l.voice, l.radio, !!l.door]; assert.deepEqual(all(en).map(pick), all(de).map(pick));
   for (const l of all(en)) english(l.text, l.id);
-  const story = translate(read('src/story/day1.ts'), 'src/story/day1.ts', LANGUAGES.en); for (const p of en.lines.PHRASES) assert.ok(story.includes(p), p);
+  const story = ['src/story/exchange.ts', 'src/story/day1.ts'].map((f) => translate(read(f), f, LANGUAGES.en)).join('\n'); for (const p of en.lines.PHRASES) assert.ok(story.includes(p), p);
 });
 
 // ---- the same game in both languages ----

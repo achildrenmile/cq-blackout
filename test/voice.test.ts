@@ -67,7 +67,7 @@ test('every voice file belongs to a line', () => {
 });
 
 test('fixed phrases of the dispatch centre are the ones in the story', () => {
-  const story = readFileSync(new URL('src/story/day1.ts', root), 'utf8');
+  const story = ['exchange', 'day1'].map((f) => readFileSync(new URL(`src/story/${f}.ts`, root), 'utf8')).join('\n');
   for (const p of PHRASES) assert.ok(story.includes(p), p);
 });
 

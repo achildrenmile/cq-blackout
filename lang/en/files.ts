@@ -20,6 +20,8 @@ export default {
   'src/story/day1.ts': {
     'sie': 'her',
     'ihn': 'him',
+  },
+  'src/story/exchange.ts': {
     'fehlt': 'missing',
   },
   'src/story/moments.ts': {
