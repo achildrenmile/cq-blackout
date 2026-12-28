@@ -20,6 +20,7 @@ const ANSWERS = {
   },
   afternoon: {
     /** How often "now" came too soon, 2: twice or more. */ hasty: [0, 1, 2],
+    /** While the needle trembled two people asked: the player has waited, or pressed the key. */ rescue: ['waited', 'pressed'],
   },
   evening: {
     /** The player has done the washing-up. */ washed: [false, true], /** Where the radio lies at the end. */ radio: ['charger', 'pocket', 'bedside'],
