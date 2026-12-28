@@ -1,6 +1,6 @@
 # Day three: how it is built
 
-What happens is in [script.md](script.md), facts and coordinates in [facts.md](facts.md). This page is for whoever builds a section. Day three is only in a test build with `CQ_DAY3=1`, which includes day two.
+What happens is in [script.md](script.md), facts and coordinates in [facts.md](facts.md). This page is for whoever builds a section. Day three is only in a build with `CQ_DAY3=1`. That is always a test build (`TRIAL`): "Testversion", noindex, its own saves.
 
 ## One section, four files, one builder
 
@@ -56,6 +56,7 @@ Up to you:
 
 ## Try it
 
-- `CQ_DAY3=1 npx vite build --outDir <folder>`, then `?day=3&part=forenoon&season=winter&operator=ham&forenoon.linden=guess&nodes=poor`. With `&test` keys 1 to 8 switch power and light.
+- `CQ_DAY3=1 npx vite build --outDir <folder>`, then `?day=3&part=forenoon&season=winter&operator=ham&forenoon.linden=guess&nodes=poor`. With `&test&power` keys 1 to 8 switch power and light; without `power` they answer in windows as always.
+- `node tools/dev/day3.ts <tag> 1280x720 pc <port>` plays that build in the browser with real input; the options are in its first lines.
 - `node --test test/day3-whole.test.ts test/day3-world.test.ts` plays the whole day and checks the rules above on every section, also on yours. The player in `test/play-day3.ts` uses the real key logic. It goes, answers, calls and holds; a new kind of task, such as the needle, needs one more line in `step()`.
 - `test/day3-hidden.test.ts` builds the game and looks for texts of day three where they must not be.

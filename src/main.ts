@@ -46,7 +46,7 @@ import { createReceiverSound } from './audio/receiver-sound.ts';
 import { approach } from './world/routes.ts';
 import { voiceLines } from './audio/voice-lines.ts';
 import { day2Lines } from './audio/day2-lines.ts';
-import { DAY2, DAY3, SHELF } from './core/flags.ts';
+import { DAY2, DAY3, SHELF, TRIAL } from './core/flags.ts';
 import { day3Lines } from './audio/day3-lines.ts';
 import { createToday3, goesOn3, morning3, title3, type SavedDay3, type Today3 } from './day3-day.ts';
 import { afterDayTwo, isPart3, memory3From, memory3Of, overnight } from './story/day3-memory.ts';
@@ -115,7 +115,7 @@ if (DAY3 && third) climate.start = morning3();
 const onward = DAY3 && third && passage('take'); // straight on from the end of day two: the page was loaded again for the new day and begins by itself
 const LINES = voiceLines({ ...day1, TALK, DOORS, CONTACTS }); // all sentences, before the ones for the season are picked
 dress({ dialogs: day1.DIALOGS, requests: day1.REQUESTS, summary: day1.SUMMARY, closing: day1.CLOSING, TALK, DOORS }, climate.season);
-declare const __DAY2__: boolean, __DAY3__: boolean; // the value itself: with DAY2 the build would still write out files that nobody loads
+declare const __DAY3__: boolean; // the value itself: with DAY3 the build would still write out files that nobody loads
 const quality = pickQuality(params), bus = createBus(), saved = store.get(DAY3 && third ? 'save3' : DAY2 && second ? 'save2' : 'save'); if (DAY2 && second) LINES.push(...day2Lines()); if (DAY3 && third) LINES.push(...day3Lines());
 let routeOnMap: () => Point[] | null = () => null, linked = () => false, operator = operatorOf(params.get('operator') ?? prefs.operator);
 const progress = createProgress(bus, store, climate); // hears the end before the end page is drawn
@@ -124,10 +124,10 @@ const keep = { // for the card at the end; a typed name stays in this browser
   logbook: () => logbook?.rows ?? [], collection: () => progress.collection(), evening: (summary: Summary) => ({ rows: [...(logbook?.rows ?? [])], summary, season: SEASONS[climate.season], from: clockText(climate.start), weather: weatherNow(), places: Object.values(PLACES) }),
   name: { invented: (who: string) => (who === 'ham' ? CALLS.player : day1.NAMES.player), get: () => store.get('name'), set: (text: string) => (text ? store.set('name', text) : store.drop('name')) },
 };
-const speech = __SPEECH__ ? createSwitch(bus, { streets: STREETS, request: (id) => (DAY2 && today ? today.story.script.REQUESTS[id] : story?.script.REQUESTS[id]) }) : null; let story: Day = null!, today: Today | Today3 | null = null, day3: Today3 | null = null; // the player says the message himself, a test
+const speech = __SPEECH__ ? createSwitch(bus, { streets: STREETS, request: (id) => story?.script.REQUESTS[id] }) : null; let story: Day = null!, today: Today | Today3 | null = null, day3: Today3 | null = null; // the player says the message himself, a test
 const ui = createUI(bus, { ...keep, speech: !!__SPEECH__, speak: !!prefs.speak, next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), linked: () => linked(), quality: quality.name, ...loud, minimap: prefs.minimap !== false, hints: prefs.hints !== false, learned: store.get('hints') ?? {}, saveLearned: (l) => store.set('hints', l), season: climate.season, weather: sky1, ...(DAY2 ? { day: DAY3 && third ? 3 : second ? 2 : 1 } : {}), operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: DAY3 && third ? goesOn3(saved?.story) : DAY2 && second ? goesOn(saved?.story) : !!saved?.story });
 bus.on('settings', (s) => { operator = operatorOf(s.operator); store.set('settings', s); }); // from the start: the menu works while the city loads
-ui.setLoading(0); if (DAY3 && onward) ui.startSoon?.(); if (prefs.speak) speech?.resume(); // loaded once before
+ui.setLoading(0); if (DAY3 && onward) ui.startSoon?.(); if (prefs.speak && !second) speech?.resume(); // loaded once before
 
 const mark = (n: string) => performance.mark(n), test = params.has('test');
 const breathe = () => new Promise<void>((go) => setTimeout(go)); // lets the menu react between two pieces of work
@@ -156,14 +156,14 @@ async function boot() {
   addEventListener('resize', resize); resize();
 
   mark('start'); post?.compile();
-  const weather = createWeather({ onChange: (e) => bus.emit('weather', e) }), daylight = __DAY2__ && second ? await import('./world/day2-light.ts') : null, grid = __DAY3__ && third ? await import('./world/day3-power.ts') : null, sky = (DAY3 && grid && (ctx.power = grid.createPower(ctx)), DAY2 && daylight && (ctx.day = daylight.createDaylight(ctx)), createSky(ctx)), terrain = await loadTerrain(ctx); ctx.heightAt = terrain.heightAt; ui.setLoading(0.15); await breathe();
+  const weather = createWeather({ onChange: (e) => bus.emit('weather', e) }), daylight = DAY2 && second ? await import('./world/day2-light.ts') : null, grid = __DAY3__ && third ? await import('./world/day3-power.ts') : null, sky = (DAY3 && grid && (ctx.power = grid.createPower(ctx)), DAY2 && daylight && (ctx.day = daylight.createDaylight(ctx)), createSky(ctx)), terrain = await loadTerrain(ctx); ctx.heightAt = terrain.heightAt; ui.setLoading(0.15); await breathe();
   mark('terrain');
   const rooms = prepareInterior(quality.name), city = await loadCity(ctx, terrain); await rooms; ui.setLoading(0.35); await breathe();
   mark('city'); if (loud.volume && loud.musicVolume) wakeUp(); // the music of the title, once the town has been loaded: ready for the first touch
   const site = createSite(ctx, terrain, city); await breathe(); if (DAY3) await ctx.power?.join({ data: city.data, terrain, site });
   const scenery = await createScene(ctx, { terrain, city, site }); ui.setLoading(0.5);
   mark('scene'); const tunes = music.preload(); // the world's files are here: now the music, so that an early start does not begin silent
-  let more: Day2World | null = null; if (__DAY2__ && second) more = (await import('./world/day2-world.ts')).createDay2World(ctx, { site, people: scenery.people, cars: scenery.cars, path: scenery.path, heightAt: terrain.heightAt, weather }); // people, vehicles, brook and storm of day two
+  let more: Day2World | null = null; if (DAY2 && second) more = (await import('./world/day2-world.ts')).createDay2World(ctx, { site, people: scenery.people, cars: scenery.cars, path: scenery.path, heightAt: terrain.heightAt, weather }); // people, vehicles, brook and storm of day two
   await breathe(); const look = createLook(ctx, { terrain, city, site });
   await breathe(); const yard = createObstacles(site), player = createPlayer(ctx, { terrain: site.terrain, collide: (p, r) => { const q = site.collide(scenery.collide(site.inside > 0.3 ? p : yard.collide(p, r), r), r); return DAY2 && more ? more.collide(q, r) : q; } }); // houses last: nothing pushes through a wall
   const hand = createHand(ctx, { player, site }); if (DAY2) ctx.day?.join({ city, site, torch: player.torch });
@@ -209,7 +209,7 @@ async function boot() {
   const asides = createAsides({ bus, hold: () => seek?.kind === 'voice' || contact, say: (text, quality) => voice.line(text, { quality }), stop: () => voice.stop(), speaking: () => audio.speaking, blocked: () => ui.blocked || moving, state: () => play().state });
   const stage = createStage(ctx, { terrain, people: scenery.people, sound: audio, torch: player.torch });
   const moments = createMoments({ spots: { street: WAYSIDE.street, home: WAYSIDE.home, get wood() { return wood(); } }, stage, asides, last: () => store.get('way'), remember: (p) => store.set('way', p), world: () => ({ pos: player.pos, height: player.pos.y, gone: dist(site.front), signal: gerti, sees: (p) => (p.x - player.pos.x) * -Math.sin(player.yaw) + (p.z - player.pos.z) * -Math.cos(player.yaw) > 0.5 * dist(p), busy: ui.blocked || moving }) }); scenery.setQuiet(() => !!moments.now);
-  if (DAY2 && second) { const parts = { bus, site, people: scenery.people, life: scenery.life, player, net, sky, stage, asides, audio, heightAt: terrain.heightAt, body, blocked: () => ui.blocked || moving, onward: () => !!way?.skip, operator: () => operator, speaks: (id: string | null) => !!speech?.speaks(id), last: () => store.get('last'), rounds: () => progress.rounds, lifted: () => progress.seen.missions.includes('lift') }; const given: Parameters<typeof createToday>[0] = { ...parts, town: { data: city.data, heightAt: terrain.heightAt, coverAt: terrain.coverAt, buildingHeightAt: city.buildingHeightAt }, settle: (id) => weather.settle(id as WeatherId), root: ui.root, roofAt: city.buildingHeightAt, outage: () => outage, fade: (text, change) => { moving = true; ui.fade(text, () => { moving = false; change(); }); }, keep: () => save(), more }; today = DAY3 && third ? day3 = createToday3({ ...given, power: ctx.power ?? null }) : createToday(given); }
+  if (DAY2 && second) { const parts = { bus, site, people: scenery.people, life: scenery.life, player, net, sky, stage, asides, audio, heightAt: terrain.heightAt, body, blocked: () => ui.blocked || moving, onward: () => !!way?.skip, operator: () => operator, speaks: () => false /* the recogniser does not know the messages of days two and three: the key is held as always */, last: () => store.get('last'), rounds: () => progress.rounds, lifted: () => progress.seen.missions.includes('lift') }; const given: Parameters<typeof createToday>[0] = { ...parts, town: { data: city.data, heightAt: terrain.heightAt, coverAt: terrain.coverAt, buildingHeightAt: city.buildingHeightAt }, settle: (id) => weather.settle(id as WeatherId), root: ui.root, roofAt: city.buildingHeightAt, outage: () => outage, fade: (text, change) => { moving = true; ui.fade(text, () => { moving = false; change(); }); }, keep: () => save(), more }; today = DAY3 && third ? day3 = createToday3({ ...given, power: ctx.power ?? null }) : createToday(given); }
   const noises = DAY2 && second ? createDay2Sound({ bus, audio, ear: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), inside: () => site.inside, state: () => play().state, local: site.world, generator: site.generator, node: PLACES.kogel }) : null;
   const station = createStation({ bus, story, weather, air }); scenery.life.useStation(station);
   const outage = createOutage({ bus, sound: (what) => { if (!(DAY2 && second) /* has its own */ && dist(site.front) < 60) audio.genset(what); } });
@@ -260,7 +260,7 @@ async function boot() {
     if (DAY3 && day3) { wake3(day3, resume); return; }
     audio.unlock(); playing = true; reset(); music.reset(); const s = resume ? store.get('save2') : null;
     if (s && (today as Today).restore(s.story)) { if (s.player) player.place(s.player.x, s.player.z, s.player.yaw); logbook!.restore(s.logbook, undefined, today!.nameFor); return; }
-    const part = params.get('part'), from = !resume && isPart(part) ? part : 'morning'; // a test build can begin with any section, see memoryFrom
+    const part = params.get('part'), from = TRIAL && !resume && isPart(part) ? part : 'morning'; // a test build can begin with any section, see memoryFrom
     playing = false; ui.fade(from === 'morning' ? WAKE_UP : null, () => { playing = true; (today as Today).start(from, memoryFrom(params, operator)); });
   }
   bus.on('ui:start', ({ continue: resume }) => {
@@ -400,6 +400,6 @@ async function boot() {
   frame(last, false); await warmUp({ renderer, scene, camera, post, draw, onProgress: (p) => ui.setLoading(0.8 + 0.2 * p) }).catch(console.warn); mark('warm'); // only saves time later, so a failure here stops nothing
   last = performance.now(); frame(last); reveal(canvas, store); pace.skip(last); renderer.setAnimationLoop((now) => { if (pace.due(now, ui.still)) frame(now); }); ui.setLoading(1); mark('ready'); tunes.then(() => voice.preload());
   if (test) window.__cq = { ready: true, ...(DAY2 ? { today, sky, noises, more } : {}), ...(DAY3 ? { power: ctx.power } : {}), renderer, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, closing, progress, climate, weather, incidents, outage, fallen, air, hearing, lookout, get seek() { return seek; }, get work() { return work; }, get tense() { return tense; }, flash: () => sky.flash, get stats() { const r = renderer.info.render; return { fps: +pace.fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio: pace.ratio, state: play().state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
-  if (__DAY3__ && test && ctx.power) (await import('./day3-keys.ts')).createKeys({ power: ctx.power, sky, go: (x, z, turn) => player.place(x, z, turn) });
+  if (__DAY3__ && test && ctx.power && params.has('power')) (await import('./day3-keys.ts')).createKeys({ power: ctx.power, sky, go: (x, z, turn) => player.place(x, z, turn) });
 }
 boot().catch((e) => { console.error(e); ui.setLoading(0, 'Das Spiel konnte nicht geladen werden. Der Browser braucht WebGL 2 und eine Verbindung.'); });

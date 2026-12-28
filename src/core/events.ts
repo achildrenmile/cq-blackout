@@ -46,7 +46,7 @@ export type Tone = [number, number];
 export type Settings = {
   quality: string; season: Season; weather: string /* a WeatherId or 'live' */; operator: OperatorId;
   volume: number; musicVolume: number /* percent */; minimap: boolean; hints: boolean; speak: boolean;
-  /** Only a test build knows the second day (core/flags.ts), only another one the third. */ day?: 1 | 2 | 3;
+  /** 1: the first evening, also when it is missing as in saves up to 0.5.1. 3: only in a test build. */ day?: 1 | 2 | 3;
 };
 
 /** A sentence without a window, story/asides.ts says what each field does. */
