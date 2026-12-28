@@ -28,14 +28,14 @@ export type SectionApi<Spot extends string> = {
   bus: Bus; route(mode: ModeId, between: [from: string, to: string]): { ok?: boolean; weakest?: number | { quality?: number } | null } | null | undefined;
   playerPos(): Stand | null; /** The player is in the house. */ inside(): boolean; spot(id: Spot): Point;
   /** Where the arrow points instead, as long as a wall is in between. */ door?(id: Spot): (Point & { label: string }) | null;
-  /** A window, a black picture, or somebody speaks. */ busy?(): boolean; /** Everybody stands where he belongs. */ ready?(): boolean; /** How well Jakob is heard on PMR, 0..1. */ signal?(): number;
+  /** A window, a black picture, or somebody speaks. */ busy?(): boolean; /** Everybody stands where he belongs. */ ready?(): boolean; /** How well Jakob is heard on PMR, 0..1. */ signal?(): number; /** The player may say it himself, with 'gerti' in any words (speech/speech.ts). */ speaks?(id: string | null): boolean;
 };
 /** A place of the section. name: on the pin, go: the goal while somebody waits there. */
 export type Place = { indoors: boolean; name: string; go: string };
 /** Something that is done by holding the action key. at: only there; whoever walks away lets go. */
 export type Job<Spot extends string> = { text: string; at: Spot; seconds: number; done(): void };
 /** The next step is on the radio. hint: what the panel says; says: what the player says when he presses the key. */
-export type Key = { hint: string; says: string; /** Section 4: somebody has called and waits, whoever it is; the key says so and names nobody. */ answer?: boolean };
+export type Key = { hint: string; says: string; /** Section 4: somebody has called and waits, whoever it is; the key says so and names nobody. */ answer?: boolean; /** On PMR he may say it himself, in any words. */ free?: true };
 
 /** The section as it is saved: plain JSON, ids and numbers, no sentences. own: what only this section needs. */
 export type SectionState<P extends Part3, St extends string, Act extends string, Dlg extends string, Own extends object> = Omit<Shared, 'timers'> & {
@@ -57,6 +57,7 @@ export type Story<St extends string, Act extends string, Spot extends string> = 
   /** null: nothing to do on the radio, somebody answers all the same. */ key?(): Key | null;
   /** The key was let go. true: this was the call the story waits for, on the right device. */ hailed?(mode: ModeId): boolean;
   /** Where the player is, 0.4 s apart, only when nothing else goes on. */ places?(): void;
+  /** Where somebody waits to say something without a window, or where the way goes on by itself: the goal and the pin lead there. */ awaits?(): Spot | null;
   job?(): Job<Spot> | null;
   /** The message to the dispatch centre has arrived. */ delivered?(id: string): void;
   /** Choices of a window with `pick`, and what they do. */ picks?(id: string): { id: string; label: string }[]; picked?(dialog: string, id: string): void;
@@ -95,7 +96,7 @@ export function createSection<P extends Part3, St extends StateOf<P> & StoryStat
   // ---- radio and windows ------------------------------------------------
   const exchange = createExchange({
     bus, api, toast: (text) => bus.emit('toast', { text }), open: (m, front) => windows.open(m, front), say: (id) => windows.say(id), words: { passes: (text) => `Vera gibt weiter: „${text}“`, readsBack: 'Vera sagt dir, was die Leitstelle verstanden hat. Stimmt alles?', listens: 'Jakob hört dir zu …' },
-    intro: () => false, invites: () => '', helper: 'Jakob', answers: () => !s.modal && !!story.key?.()?.answer, slow: () => false, locked: () => false, occupied: () => null, order: () => 'Eins nach dem andern', callable: () => callable(), needed: () => !s.modal && (!!story.key?.() || ready().length > 0),
+    intro: () => s.mode === 'pmr' && !!story.key?.()?.free && !!api.speaks?.('gerti'), invites: () => story.key?.()?.hint ?? '', helper: 'Jakob', answers: () => !s.modal && !!story.key?.()?.answer, slow: () => false, locked: () => false, occupied: () => null, order: () => 'Eins nach dem andern', callable: () => callable(), needed: () => !s.modal && (!!story.key?.() || ready().length > 0),
     ears: () => (s.mode === 'pmr' ? [{ name: 'Jakob', quality: api.signal?.() ?? 1 }] : []), sending() {},
     silence() { if (s.fails >= FAILS_UNTIL_RELAY) { s.relay = true; s.fails = 0; bus.emit('toast', { text: DESK.vera }); } objective(); }, delivered(id) { story.delivered?.(id); objective(); },
   });
@@ -121,7 +122,7 @@ export function createSection<P extends Part3, St extends StateOf<P> & StoryStat
   // ---- output -----------------------------------------------------------
   const pin = (id: Spot) => ({ target: api.door?.(id) ?? { ...api.spot(id), label: plan.places[id].name } });
   function objective(anew = false) {
-    const to = s.waits[0] && personAt(s.waits[0]), { text, at } = story.goals[s.state](), now: Events['objective'] = to && !near(to) ? { text: plan.places[to].go, ...pin(to) } : { text, ...(at ? pin(at) : {}) };
+    const to = (s.waits[0] && personAt(s.waits[0])) || story.awaits?.(), { text, at } = story.goals[s.state](), now: Events['objective'] = to && !near(to) ? { text: plan.places[to].go, ...pin(to) } : { text, ...(at ? pin(at) : {}) };
     const key = JSON.stringify(now); if (key === goal && !anew) return; goal = key; bus.emit('objective', now);
   }
   function enter(state: St) { s.state = state; s.k = 0; held = false; bus.emit('work', null); objective(true); radio(words()); }
@@ -151,6 +152,7 @@ export function createSection<P extends Part3, St extends StateOf<P> & StoryStat
   listen('dialog:choice', (e) => choose(e.id), true);
   listen('radio:mode', (e) => { if (exchange.tune(e.mode) !== null) radio([HANDHELD[e.mode].about, story.key?.()?.hint].filter(Boolean).join(' ')); });
   listen('radio:send', (e) => exchange.send(e.messageId)); listen('radio:readback', (e) => exchange.answerReadback(!!e.ok)); listen('radio:call', press);
+  listen('speech:on', (e) => exchange.speaking(!!e.on)); listen('speech:heard', (e) => exchange.spoken(e.heard, e.short)); listen('speech:state', (e) => { if (e.state !== 'loading' && s.tx.phase === 'idle' && !s.tx.busy) radio(words()); });
   listen('player:interact', (e) => { const j = story.job?.(); if (e.id === WORK_ID && j && !s.modal && near(j.at, REACH)) held = true; }); listen('input:release', () => { held = false; });
   { const fn = (e: Events['aside']) => passing(e); bus.on('aside', fn); offs.push(() => bus.off('aside', fn)); }
 
@@ -183,7 +185,7 @@ export function createSection<P extends Part3, St extends StateOf<P> & StoryStat
   return {
     get state(): St { return s.state; }, get operator(): OperatorId { return s.operator; }, get script() { return script; }, get cases() { return s.cases; }, get tension() { return s.modal ? Math.min(0.3, plan.tension[s.state]) : plan.tension[s.state]; },
     /** For the next section. */ get result(): Result<Day3Memory> { return { memory: clone(s.memory), handed: handOver(s) }; }, get log() { return clone(s.log); }, rows: (log: LogEntry[]) => exchange.rows(log),
-    /** What the action key does, and where. */ get job() { return (!s.over && !s.modal && story.job?.()) || null; }, /** For the tests. */ places: plan.places as Record<string, Place>, person: plan.person as Partial<Record<string, string>>, /** Where the next window waits for the player. */ get waitsAt(): Spot | null { return (s.waits[0] && personAt(s.waits[0])) || null; }, /** The next step is on the radio. */ get key() { return story.key?.() ?? null; },
+    /** What the action key does, and where. */ get job() { return (!s.over && !s.modal && story.job?.()) || null; }, /** For the tests. */ places: plan.places as Record<string, Place>, person: plan.person as Partial<Record<string, string>>, /** Where the next window waits for the player. */ get waitsAt(): Spot | null { return (s.waits[0] && personAt(s.waits[0])) || null; }, /** Where a line without a window waits for him. */ get awaits(): Spot | null { return story.awaits?.() ?? null; }, /** The next step is on the radio. */ get key() { return story.key?.() ?? null; },
     start, update, snapshot, restore, pass, nameFor: (who?: string | null) => dialogs[who ?? '']?.speaker ?? NAMES.leitstelle, dispose() { offs.forEach((f) => f()); },
   };
 }

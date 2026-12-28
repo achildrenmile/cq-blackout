@@ -19,7 +19,7 @@ import type { ModeId } from '../src/radio/propagation.ts';
 export type Way3 = { season?: 'winter' | 'summer'; memory?: Loose3; handed?: Handed | null; roll?(): number; /** Walks away whenever nothing holds him. */ strays?: boolean; /** Tries every device before the right one. */ clumsy?: boolean };
 /** Every place is somewhere else, 40 m apart. */
 const FAR = { x: 900, z: 900 };
-type Bare = Pick<ReturnType<typeof createDawn>, 'result' | 'log' | 'rows' | 'update' | 'key' | 'tension' | 'script'> & { readonly state: string; readonly waitsAt: string | null; places: Record<string, { indoors: boolean }>; person: Partial<Record<string, string>>; readonly job: { at: string; seconds: number } | null; start: Section3['start']; restore(save: never): boolean; snapshot(): object; /** Section 3. */ needle?(): { reading: { mood: string } } | null };
+type Bare = Pick<ReturnType<typeof createDawn>, 'result' | 'log' | 'rows' | 'update' | 'key' | 'tension' | 'script'> & { readonly state: string; readonly waitsAt: string | null; readonly awaits: string | null; places: Record<string, { indoors: boolean }>; person: Partial<Record<string, string>>; readonly job: { at: string; seconds: number } | null; start: Section3['start']; restore(save: never): boolean; snapshot(): object; /** Section 3. */ needle?(): { reading: { mood: string } } | null };
 export type Game3 = ReturnType<typeof createGame3>;
 export function createGame3(way: Way3 = {}) {
   setClimate(way.season ?? 'winter'); climate.start = BEGINS[season()]; // as main.ts does
@@ -46,7 +46,7 @@ export function createGame3(way: Way3 = {}) {
 function step(g: Game3): string | null {
   const { story, way } = g, roll = way.roll ?? (() => 0), d = g.dialog; if (g.whole.turning) { g.pass(); return `-> ${g.whole.part}`; }
   if (d) { if (!d.choices.length) throw new Error(`no answer: ${d.lines.join(' ')}`); const c = d.choices[Math.floor(roll() * d.choices.length)]; g.bus.emit('dialog:choice', { id: c.id }); return c.id; }
-  if (story.waitsAt) { g.goTo(story.waitsAt); return null; }
+  if (story.waitsAt) { g.goTo(story.waitsAt); return null; } if (story.awaits) { g.goTo(story.awaits); return null; }
   const r = g.radio; if (r.busy) return null; if (story.key && story.state !== 'afternoon-drop' && (story.needle?.()?.reading.mood ?? 'still') !== 'still' && roll() < 0.9) return null; // the needle: he waits, now and then he is too quick
   if (r.phase === 'readback') { g.bus.emit('radio:readback', { ok: !r.readback?.some((f) => f.sent !== f.heard) }); return 'readback'; }
   if (story.key || r.callFirst || r.phase === 'message') { // the device in the hand first, then the others, until somebody answers; where the pin is, if there is one
