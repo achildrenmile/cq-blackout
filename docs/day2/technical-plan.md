@@ -1,5 +1,7 @@
 # Day two, morning: technical plan
 
+> **Since 0.6.0 day two is part of the normal game.** What this plan says about hiding it holds for the next day that is not finished: `TRIAL` in `src/core/flags.ts`, a test build with `CQ_TEST=1`.
+
 Belongs to [morning-script.md](morning-script.md). Checked against the code at `ea028b8` (version 0.5.0). Everything new is TypeScript.
 
 **State: steps 1 to 5 are built, of 6 and 7 a first version.** Where the building went another way than this plan:
@@ -142,13 +144,13 @@ Nothing new has to be saved on day one.
 - `main.ts` creates one story: `const story: Day = day === 2 ? createDay2(…) : createDay1(…)`. The wiring of day two goes into its own `src/day2-stage.ts`, so `main.ts` does not grow much.
 - `src/ui/end-page.ts` has a fixed „Tag 1“. For this section a small card is enough.
 
-## Invisible on the live site
+## Invisible on the live site (until 0.6.0)
 
-- `vite.config.ts`, `define`: `__DAY2__: JSON.stringify(process.env.CQ_DAY2 === '1')`. The two configs for the languages share `config()`, so both get it.
-- In the code only `if (__DAY2__)`. The bundler removes the branch and with it the imports. Tests run without the bundler, so the flag is read as `typeof __DAY2__ !== 'undefined' && __DAY2__` in one place, `src/core/flags.ts`.
-- CI and `tools/build-site.sh` do not set it: the live site stays day one. Each merge to main goes live, so this must be in place **before** the first line of day two.
+- `vite.config.ts`, `define`: `__TRIAL__: JSON.stringify(process.env.CQ_TEST === '1')`. The two configs for the languages share `config()`, so both get it.
+- In the code only `if (DAY…)`, a constant from `flags.ts`. The bundler removes the branch and with it the imports. Tests run without the bundler, so the flag is read as `typeof __TRIAL__ !== 'undefined' && __TRIAL__` in one place, `src/core/flags.ts`.
+- CI and `tools/build-site.sh` do not set it: what hangs on it stays out of the live site. Each merge to main goes live, so this must be in place **before** the first line of day two.
 - A hidden address parameter (`?day=2`) would be simpler, but everybody could open it and all texts would be in the page. Not used for the live site. In the test build it is allowed as a shortcut.
-- Test build: `CQ_DAY2=1 bash tools/build-site.sh <empty dir>`.
+- Test build: `CQ_TEST=1 bash tools/build-site.sh <empty dir>`.
 - **Open:** where Michael opens it. Today there is no preview address (`wrangler.jsonc`: `workers_dev: false`, `preview_urls: false`). Locally it works at once with `tools/dev/serve.ts`. A link for the phone needs a second Worker, which means publishing, so it needs Michael's OK.
 
 ## World

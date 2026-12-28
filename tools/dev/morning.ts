@@ -1,4 +1,4 @@
-// node morning.ts <tag> <w>x<h> <pc|mobile> [port]: plays the morning of day two with real input, in a test build (CQ_DAY2=1).
+// node morning.ts <tag> <w>x<h> <pc|mobile> [port]: plays the morning of day two with real input, in a test build (CQ_TEST=1) or the normal one.
 // Env: CQ_LANG=de|en, CQ_SEASON=winter|summer, CQ_OPERATOR=free|ham, CQ_PICK=water|node, CQ_NIKO=stern|kind, CQ_PLAYED=1 (day one lies behind the player), CQ_WALK=1 never takes the shortcut, CQ_ORDER=switch,battery,antenna what he looks at first at the node,
 // CQ_READ=1 takes the time a person needs: every sentence as long as it would be spoken, and time to think (otherwise it only hurries), CQ_RELOAD=1 closes the page in every scene and goes on, CQ_SIZES=1 looks at the interface on all SIZES in every scene, CQ_FAST=1 no pictures, CQ_Q quality.
 import { sleep } from './human.ts';
@@ -31,7 +31,7 @@ async function sizes(key: string) {
   }
   await g.b.cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: mobile ? 2 : 1, mobile }); await sleep(350);
 }
-const { g } = await sit('morning', {}, HEAR); if (E.CQ_PLAYED) { await g.ev(`localStorage.setItem('cq-test-last',JSON.stringify({first:'insulin',lift:true}))`); }
+const { g } = await sit('morning', {}, HEAR); if (E.CQ_PLAYED) { await g.ev(`for(const k of ['cq-last','cq-test-last'])localStorage.setItem(k,JSON.stringify({first:'insulin',lift:true}))`); }
 if (E.CQ_SIZES) await sizes('title');
 await g.must(T('Neues Spiel', 'New game')); if (E.CQ_SIZES) { await sleep(300); await sizes('setup'); } await snap('setup'); await g.must(T('Spiel starten', 'Start game')); await sleep(1600); await g.ev(HEAR); await g.ev('window.__dlg??=null');
 let last = '', state = '', T0 = Date.now(), since = Date.now(), reloads = 0, asked = 0, still = Date.now(); const reloaded = new Set<string>(), heard: string[] = [], took: [string, number][] = [], fps: number[] = [];

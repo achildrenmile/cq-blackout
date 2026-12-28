@@ -1,4 +1,4 @@
-// node midday.ts <tag> <w>x<h> <pc|mobile> [port]: plays midday of day two with real input, in a test build (CQ_DAY2=1). It begins as if the morning had just ended.
+// node midday.ts <tag> <w>x<h> <pc|mobile> [port]: plays midday of day two with real input, in a test build (CQ_TEST=1) or the normal one. It begins as if the morning had just ended.
 // Env: CQ_LANG=de|en, CQ_SEASON=winter|summer, CQ_OPERATOR=free|ham, CQ_FIRST=water|node, CQ_NIKO=stern|kind, CQ_BEGIN=generator|rumour, CQ_TELL=a|b|c, CQ_KOFLER=honest|evasive, CQ_WRONG=1 tries every wrong answer first,
 // CQ_READ=1 takes the time a person needs, CQ_RELOAD=1 closes the page in every scene and goes on, CQ_SIZES=1 looks at the interface on all SIZES in every scene, CQ_FAST=1 no pictures, CQ_Q quality.
 import { sleep } from './human.ts';
