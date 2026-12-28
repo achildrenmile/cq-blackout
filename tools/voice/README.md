@@ -32,6 +32,21 @@ npm test
 
 It copies `voices/gerti.wav`, so she stays the same person. After the take the script prints `side` (sounds like a man), `stranger` (not like her) or `low` (creaky) if even the best take has that fault; then try other seeds. Run it only on a branch that has all texts: files without a line are removed. A line in `PENDING` (`src/audio/voice-lines.ts`) is taken out of that list once it is recorded. Never record her with another reference, and make `voices/gerti.wav` anew only together with all her lines.
 
+## Day two
+
+```sh
+tools/voice/day2.sh            # all new and changed lines of day two, both languages, then the checks
+tools/voice/day2.sh 'd2-*'     # only the morning; midday d2m-*, afternoon d2a-*, evening d2e-*
+node tools/voice/recorded.ts   # after changing a text without recording it: the line stays silent until then
+nice $PY tools/voice/generate.py --day2 --engine qwen --only d2-niko-0 --force --seed 11 --takes 6    # one line again (english.py speak --day2 for English), then recorded.ts
+```
+
+- The recordings lie in `public/voice/` with those of the first evening. Their names begin with `d2`, so that `generate.py` and `english.py` for one day never remove files of the other. Texts and measures are in `manifest-day2.json` and `manifest-day2-en.json`.
+- `recorded.ts` writes `src/audio/day2-recorded.ts`, the list of lines the game may play: recorded in both languages, with the present text. `test/day2-voice.test.ts` watches it. In a merge conflict there, take either side and run it.
+- Run `day2.sh` only on a branch that has all texts of day two: files without a line are removed.
+- Niko, Frau Kofler, Brandstätter and Rudi were chosen by listening. `voices/` and `voices-en/` hold exactly these recordings: never make them anew with `design.py`. Niko's German one begins with an "Ach," that was not asked for, so it is in his `text`.
+- Toni speaks with `air2`.
+
 ## English
 
 The English lines are in `public/voice/en/`, their list in `manifest-en.json`. The English Pocket TTS model is not on the PC, so everybody is made with Qwen3-TTS, and everything runs on the graphics card: `english.py` stops without one.
@@ -47,5 +62,6 @@ nice $PY tools/voice/english.py design jakob 1 2 3 --out /tmp/x     # candidates
 - `voices-en.json`: sex, figure, description, seed and text of every voice; `voices-en/<name>.wav`: the invented voice the lines copy. Gerti's is approved, never make it anew.
 - `scale-en.json`: the line between men and women in English (`english.py scale`). The German one is too narrow here: an English man gets -0.1 on it.
 - `spoken-en.json`: spoken forms, German names (Whisper may hear them as anything), and words with two spellings.
+  `day2` in it holds spoken forms for the second day only, so that no line of day one counts as changed.
 - `speaker.py`: the speaker network of `timbre.py` run with torch on the card, for both languages. onnxruntime on this PC knows only the processor. Both give the same vector: `speaker.py a.wav` compares them.
 - Two of these models do not fit on the card together: look at `pgrep -af tools/voice` first.

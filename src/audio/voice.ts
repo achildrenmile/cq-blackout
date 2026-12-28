@@ -65,7 +65,8 @@ export function createVoice(bus: Bus, audio: Pick<Sound, 'say' | 'hush'>, { line
     /** The same words with holes, while somebody is looked for. */ has(text: string) { return byText.has(text); },
     stop,
     /** Fetches everything one after the other, so later lines start at once and survive a lost connection. */
-    async preload() { for (const l of lines) await file(l.id); },
+    /** first: how the names of those begin that are needed first. */
+    async preload(first = '') { const now = (l: VoiceLine) => l.id.startsWith(first); for (const l of [...lines.filter(now), ...lines.filter((l) => !now(l))]) await file(l.id); },
   };
 }
 

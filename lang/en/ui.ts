@@ -89,6 +89,7 @@ export default {
   'Alle Stimmen in diesem Spiel sind mit KI erzeugt.': 'All voices in this game are AI-generated.',
   'Künstliche Intelligenz': 'Artificial intelligence',
   'Alle Stimmen in diesem Spiel sind mit KI erzeugt. Kein Mensch hat dafür gesprochen, und die Figuren sind erfunden. Die Tondateien sind auch maschinenlesbar als KI-Inhalt gekennzeichnet.': 'All voices in this game are AI-generated. Nobody was recorded for it, and the characters are invented. The sound files are also marked as AI content in a form that programs can read.',
+  'Das gilt auch für die neuen Stimmen am zweiten Tag: Niko, Frau Kofler, Brandstätter und Rudi.': 'This is also true of the new voices on the second day: Niko, Frau Kofler, Brandstätter and Rudi.',
   'Was die Figuren sagen, steht vorher fest. Du sprichst mit keiner KI.': 'What the characters say is written in advance. You are not talking to an AI.',
   'Bei „Selbst sprechen“ wandelt eine KI auf deinem Gerät deine Stimme in Text um. Nichts davon wird gespeichert oder verschickt.': 'With “Speak yourself” an AI on your device turns your voice into text. None of it is stored or sent.',
   'Auch beim Programmieren hat eine KI geholfen (Claude von Anthropic).': 'An AI also helped with the programming (Claude by Anthropic).',

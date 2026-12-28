@@ -9,7 +9,7 @@ export default {
   'Wir räumen nicht, weil was passiert ist. Wir räumen, damit nichts passiert.': "We're not getting people out because something has happened. We're getting them out so that nothing does.",
   'Jetzt haben wir noch Zeit. Wenn der Schlamm kommt, haben wir keine mehr.': "Right now we still have time. When the mud comes, we won't.",
   'Du führst die Liste. Fertig ist einer erst, wenn er da bei euch durch die Tür geht.': "You keep the list. Nobody's done until they walk through your door here.",
-  'Ich steh unten an der Straße. Hinauf kommt mir keiner mehr, auch nicht wegen der Katze. Drum dürfen Sie die Hausnummern heut am Funk sagen.': "I'll be at the bottom of the road. Nobody gets past me, not even for the cat. That's why you may say the house numbers on the radio tonight.",
+  'Ich stell mich jetzt unten an die Straße. Hinauf kommt mir keiner mehr, auch nicht wegen der Katze. Drum dürfen Sie die Hausnummern heut am Funk sagen.': "I'm going to stand down at the road now. Nobody gets past me, not even for the cat. That's why you may say the house numbers on the radio tonight.",
   'Und ich setz mich neben dich. Aber reden tust du.': "And I'll sit down next to you. But you do the talking.",
   'Ich hör dich schlecht! Noch einmal, langsam!': "I can hardly hear you! Once more, slowly!",
   'Nummer elf, sechs Leute, zu Fuß. Die Mutter hat heut Geburtstag. Die Torte kommt mit, da war nichts zu machen.': "Number eleven, six people, on foot. It's the mother's birthday today. The cake is coming too, there was no arguing.",

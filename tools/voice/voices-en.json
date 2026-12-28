@@ -159,5 +159,33 @@
   "made": "Male voice. A lorry driver of about sixty, low, slow masculine voice, tired but cheerful. Native speaker, standard southern British English, clear pronunciation.",
   "text": "Good to know, thanks! I'm parked outside the tunnel, and I'm sleeping in the lorry tonight. I've got a warm blanket.",
   "seed": 1
+ },
+ "niko": {
+  "sex": "m",
+  "seen": "young man on the hill and in the hall (day two)",
+  "made": "Male voice. A young man of about nineteen, clear, youthful masculine voice in a low to medium register, clearly male, not childlike, nervous, honest, warm and lively. Native speaker, standard southern British English, clear pronunciation.",
+  "text": "Don't be scared! I'm Niko. I'm not stealing anything, I swear! I only plugged in my phone. My mum's on night shift at the hospital, and I haven't heard from her.",
+  "seed": 3
+ },
+ "kofler": {
+  "sex": "f",
+  "seen": "policewoman (day two)",
+  "made": "Female voice. A woman of about thirty-eight, clear, firm feminine voice in a medium to high register, matter-of-fact, a little sceptical, dry humour. No rasp. Native speaker, standard southern British English, clear pronunciation.",
+  "text": "Kofler, police. You're with the radio team? All right then. My own radio has been silent for an hour. Have you got another one of those little ones?",
+  "seed": 2
+ },
+ "brandstaetter": {
+  "sex": "m",
+  "seen": "fire officer (day two)",
+  "made": "Male voice. A man of about fifty-five, deep, warm, full masculine voice, calm, brief, experienced, friendly. Native speaker, standard southern British English, clear pronunciation.",
+  "text": "Brandstätter, fire service. The radio mast has no power. From one radio to the next it still works, but not as far as the dispatch centre. So, one thing at a time.",
+  "seed": 1
+ },
+ "rudi": {
+  "sex": "m",
+  "seen": "lorry driver at the door (day two)",
+  "made": "Male voice. A lorry driver of about fifty-five, warm, slightly gravelly masculine voice in a medium to low register, clearly male, relaxed, friendly, dry humour. Native speaker, plain everyday British English, clear pronunciation.",
+  "text": "I'll tell you what I see. Right: a roundabout. And in the middle there's a fish, as big as my lorry. Now there's an underpass coming. It says three metres. I'm three metres forty.",
+  "seed": 1
  }
 }

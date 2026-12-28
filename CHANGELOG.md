@@ -9,6 +9,7 @@ Newest first, in German and English. The section of a version becomes its [relea
 - Du findest ihn unter „Neues Spiel“ bei „Tag“ und am Ende des ersten Abends. Den ersten Abend musst du dafür nicht gespielt haben, eine kurze Einführung in den Funk kommt zuerst. Hast du ihn gespielt, triffst du Leute wieder.
 - Er spielt im Winter oder im Sommer, mit und ohne Amateurfunkprüfung. Das Wetter gehört zur Geschichte. Frühling und Herbst gibt es dort noch nicht.
 - Was du entscheidest, kann später am Tag noch zählen. Verlieren kannst du nicht, geholfen wird allen.
+- Jeder gesprochene Satz ist zu hören, auf Deutsch und auf Englisch. Neu sind die Stimmen von Niko, Frau Kofler, Brandstätter und Rudi. Auch sie sind mit KI erzeugt.
 - Der zweite Tag wird getrennt gespeichert. Dein erster Abend bleibt, wie er ist.
 - „Selbst sprechen“ geht am zweiten Tag noch nicht. Dort hältst du die Sprechtaste wie gewohnt.
 - Von den Einsatzorganisationen hat ihn niemand geprüft. Was wir nicht belegen konnten, steht in [docs/day2/unverified.md](https://github.com/achildrenmile/cq-blackout/blob/main/docs/day2/unverified.md).
@@ -18,6 +19,7 @@ Newest first, in German and English. The section of a version becomes its [relea
 - Pick it under “New game”, at “Day”, or at the end of the first evening. You don't need to have played the first evening: a short introduction to the radio comes first. If you have, you meet people from the evening before again.
 - It plays in winter or in summer, with and without the amateur radio exam. The weather belongs to the story. Spring and autumn are not there yet.
 - What you decide can matter later in the day. You cannot lose, and everybody gets help.
+- Every spoken line can be heard, in German and in English. The voices of Niko, Frau Kofler, Brandstätter and Rudi are new. They are AI-generated too.
 - The second day has its own saved game; the one from the first evening stays as it is.
 - “Speak yourself” does not work on the second day yet. There you hold the talk key as usual.
 - Nobody from the emergency services has checked it. What we could not verify is listed in [docs/day2/unverified.md](https://github.com/achildrenmile/cq-blackout/blob/main/docs/day2/unverified.md).

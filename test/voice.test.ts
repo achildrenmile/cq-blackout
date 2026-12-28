@@ -62,7 +62,7 @@ test('behind strange doors speaks nobody the player knows from somewhere else', 
 
 test('every voice file belongs to a line', () => {
   const ids = new Set(lines.map((l) => l.id));
-  const extra = readdirSync(new URL('public/voice/', root)).filter((f) => f.endsWith('.mp3') && !ids.has(f.slice(0, -4)));
+  const extra = readdirSync(new URL('public/voice/', root)).filter((f) => f.endsWith('.mp3') && !/^d\d/.test(f) /* day2-voice.test.ts */ && !ids.has(f.slice(0, -4)));
   assert.deepEqual(extra, [], again);
 });
 
