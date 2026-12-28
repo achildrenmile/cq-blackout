@@ -2,12 +2,14 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
-## Next
+## 0.5.1
 
 **Deutsch**
+- Gerti sagt dir jetzt über Funk, wenn Schneesturm, Hagel, Wolkenbruch, Sturm, Gewitter oder Nebel kommen. Bisher stand das nur am Bildschirm.
 - Am Funkgerät ist jetzt immer alles zu sehen, ohne zu scrollen: dein Zettel beim Selbersprechen, die Tabelle beim Zurücklesen und der ganze Name der Meldung, auch in kleinen Fenstern und am Handy.
 
 **English**
+- Gerti now tells you over the radio when a snowstorm, hail, a cloudburst, a gale, a thunderstorm or fog is coming. Until now it was only on the screen.
 - Everything on the radio is now in view without scrolling: your sheet when you speak a message yourself, the table when it is read back, and the whole name of the message, in small windows and on phones too.
 
 ## 0.5.0
