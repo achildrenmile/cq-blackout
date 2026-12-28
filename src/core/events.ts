@@ -67,7 +67,7 @@ export type RadioState = {
   /** Who is heard on the device in the hand. */
   ears: { name: string; quality: number }[];
   /** reply: Gerti waits for an answer. callable: the key calls without a message. callFirst: a message is ready. needed: the panel is of use now. */
-  reply: boolean; callable: boolean; callFirst: boolean; needed: boolean;
+  reply: boolean; /** Who answers the key, if not Gerti. */ helper?: string; callable: boolean; callFirst: boolean; needed: boolean;
   current: string | null;
   readback: { id: FieldId; label: string; sent: string; heard: string; hint: boolean }[] | null;
   messages: { id: string; title: string; urgent: boolean; status: 'ready' | 'sent' }[];

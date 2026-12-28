@@ -60,6 +60,7 @@ export type Host = {
   locked(): boolean;
   /** Which messages can go out on the device in the hand; default: all. */
   fits?(id: string): boolean;
+  /** Who answers the key without a message; default: Gerti. */ helper?: string;
   occupied(): 'check' | 'call' | 'hold' | null; order(): string; callable(): boolean; needed(): boolean; ears(): RadioState['ears'];
   /** The player begins to send. */
   sending(): void;
@@ -143,12 +144,12 @@ export function createExchange(host: Host) {
     }));
     ears = host.ears();
     bus.emit('radio:state', {
-      ears, listening: !!(tx.listening || tx.waiting), reply: host.intro(), callable: callable(), callFirst: !!ready().length,
+      ears, listening: !!(tx.listening || tx.waiting), reply: host.intro(), ...(host.helper ? { helper: host.helper } : {}), callable: callable(), callFirst: !!ready().length,
       mode: s.mode, relay: heardBy() === 'relay', modes: modes(), quality, busy: tx.busy, text: s.text === 'Meldung ist bereit.' && hailing() && !tx.busy ? `Ruf die Leitstelle, zum Beispiel: ${calling()}` : s.text,
       needed: host.needed(),
       speaking: !!tx.speaking && !!tx.recording, ...(greeting() || hailing() ? { speak: true, free: true } : speakable() ? { speak: true, crib: FIELDS.map((f) => ({ id: f.id, label: f.label, text: labelOf(tx.id!, f.id, (tx.doubt?.includes(f.id) ? script.REQUESTS[tx.id!].answer : s.req[tx.id!].values)[f.id]) /* asked again: what the people said, not the slip */, open: !!tx.given && !tx.given[f.id], got: !!tx.given?.[f.id] })) } : {}),
       phase: tx.phase, battery: Math.round(s.battery), current: tx.id ?? ready()[0] ?? null, readback: rows || null,
-      messages: s.cases.filter((id) => !['new', 'compose'].includes(s.req[id].status))
+      messages: s.cases.filter((id) => !['new', 'compose'].includes(s.req[id].status) && (s.req[id].status !== 'ready' || (host.fits?.(id) ?? true)))
         .map((id) => ({ id, title: script.REQUESTS[id].title, urgent: s.req[id].values.urgency === 'dringend', status: s.req[id].status === 'ready' ? 'ready' : 'sent' })),
     });
   }

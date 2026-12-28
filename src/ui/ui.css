@@ -413,12 +413,12 @@
   .cq-ui .box > header { min-height: 48px; padding: 4px 18px; }
   .cq-ui .box > footer { padding: 6px 18px; }
   .cq-ui .dialog .line { min-height: 0; font-size: 17px; margin-bottom: 10px; }
-  .cq-ui .dialog .box { padding: 10px 16px 12px; margin-bottom: 0; }
+  .cq-ui .dialog .box { padding: 10px 16px 12px; margin-bottom: 0; } .cq-ui .dialog .choices:has(button:nth-child(4)) { grid-template-columns: 1fr 1fr; }
   .cq-ui .status { flex-direction: row; align-items: center; }
   .cq-ui .gauges { min-height: 48px; }
   .cq-ui .toasts { top: calc(var(--t) + 84px); }
   .cq-ui { --obj: min(300px, calc(100% - var(--l) - var(--r) - 444px)); } .cq-ui .objective { width: var(--obj); padding: 7px 12px; }
-  .cq-ui .radio { width: 340px; max-height: none; top: calc(var(--t) + 54px); bottom: 0; padding-top: 0; border-radius: 12px 12px 0 0; border-bottom: 0; gap: 8px; padding-bottom: var(--b); }
+  .cq-ui .radio { left: auto; right: var(--r); width: 340px; max-height: none; top: calc(var(--t) + 54px); bottom: 0; padding-top: 0; border-radius: 12px 12px 0 0; border-bottom: 0; gap: 8px; padding-bottom: var(--b); }
   .cq-ui .antenna { display: none; }
   .cq-ui .radio { padding-top: 8px; }
   .cq-ui .radio header { position: absolute; z-index: 1; right: calc(100% + 10px); bottom: var(--b); } /* beside the radio, where the right thumb is */
@@ -432,8 +432,8 @@
   .cq-ui .ptt { min-height: 50px !important; }
   .cq-ui.radio-open :is(.action, .prompt) { display: none !important; }
   .cq-ui.radio-open .toasts { left: calc((100% - 340px) / 2); width: calc(100% - 380px); }
-  .cq-ui .radio.reading { width: 440px; } .cq-ui.radio-open:has(.radio.reading) .toasts { left: calc((100% - 440px) / 2); width: calc(100% - 480px); }
-  .cq-ui .reading .meter { display: none; }
+  .cq-ui .radio.reading { width: min(440px, calc(100% - var(--l) - var(--r) - 134px)); } .cq-ui.radio-open:has(.radio.reading) .toasts { left: calc((100% - 440px) / 2); width: calc(100% - 480px); }
+  .cq-ui .reading :is(.meter, .dev-line) { display: none; }
   .cq-ui .reading .display { padding: 5px 12px; min-height: 40px; display: grid; align-items: center; }
   .cq-ui .reading .radio-text { margin: 0; }
   .cq-ui .reading .radio-body { gap: 4px; }

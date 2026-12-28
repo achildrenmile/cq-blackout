@@ -77,7 +77,7 @@ export function createStage(ctx: Context, { terrain, people, sound, torch }: { t
         }
       }
       if (beacon) put(i++, beacon.x, beacon.y, beacon.z, .42, [.16, 1, .40], .8); // the lamp of the node
-      if (white) { put(i++, white.x, white.y, white.z, ctx.quality.name === 'low' ? 5 : 3.2, WHITE, white.k); lamp ??= [white, white.y, WHITE, white.k, [white.x, white.y, white.z]]; }
+      if (white) { put(i++, white.x, white.y, white.z, (ctx.quality.name === 'low' ? 5 : 3.2) * (1 + Math.max(0, me.distanceTo(new THREE.Vector3(white.x, white.y, white.z)) - 20) / 40), WHITE, white.k); lamp ??= [white, white.y, WHITE, white.k, [white.x, white.y, white.z]]; }
       if (home) { const c = ctx.camera.position, n = .12, big = ctx.quality.name === 'low'; put(i++, c.x + (home.x - c.x) * n, c.y + (home.y - c.y) * n, c.z + (home.z - c.z) * n, (big ? 80 : 20) * n, WARM, home.k * (big ? 2 : 1.4)); } // on phones the yard itself is too far away to be drawn; so the glow hangs in the same direction, close by
       if (greet && (greet.t += dt) < 26) { const k = morse(greet.t % LOOP); put(i++, greet.x, greet.y, greet.z, 9, WHITE, k * 1.3); } else greet = null;
       while (i < N) siz[i++] = 0; for (const n of ['position', 'glow', 'size']) g.attributes[n].needsUpdate = true;

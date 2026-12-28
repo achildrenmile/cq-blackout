@@ -110,6 +110,7 @@ export default {
   'Ja. Da, trink einen Schluck. Und dann hilfst mir.': "Yes. Here, have a drink. And then you'll help me.",
   'Kannst du. Halt mir das Licht.': 'You can. Hold the light for me.',
   'Dann halt mir das Licht.': 'Then hold the light for me.',
+  'Der Reihe nach. Mach ich.': 'In that order. Will do.',
   'Mesh-Node am Föhrenkogel': 'Mesh node on the Föhrenkogel',
   'Dann gib ihr die Taschenlampe zurück.': 'Then give her the torch back.',
   'Schön und unheimlich zugleich.': 'Beautiful and eerie at the same time.',
@@ -190,5 +191,6 @@ export default {
   '„Jakob, hörst du mich?“': '“Jakob, can you hear me?”',
   '„Jakob von Funkbrücke 7, kommen.“': '“Jakob, this is Radio Bridge 7, over.”',
   // src/ui/ui.ts
+  'Halten: {0} antworten': 'Hold: answer {0}', 'Halten: {0} rufen': 'Hold: call {0}', '{0} am PMR': '{0} on PMR',
   'Tag': 'Day', 'Erster Abend': 'First evening', 'Zweiter Tag': 'Second day', 'Testversion': 'Test version',
 };

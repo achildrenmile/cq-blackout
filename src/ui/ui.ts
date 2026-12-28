@@ -170,7 +170,7 @@ export function createUI(bus: Bus, options: Options = {}) {
   /** Name and picture of the device in the hand. The PMR set stays switched on at the belt, that is how Gerti is heard. */
   function showDevice(r: RadioState) {
     const id = HANDHELD[r.mode]?.device ?? 'pmr'; if (id === device) return; device = id;
-    radio.dataset.device = id; devIcon.replaceChildren(icon(id)); batteryOf.replaceChildren(icon(id)); devName.textContent = KIT[id].short; const ear = id === 'pmr' ? '' : 'Gerti am PMR';
+    radio.dataset.device = id; devIcon.replaceChildren(icon(id)); batteryOf.replaceChildren(icon(id)); devName.textContent = KIT[id].short; const ear = id === 'pmr' ? '' : DAY2 && st.radio?.helper ? `${st.radio.helper} am PMR` : 'Gerti am PMR';
     const call = id === 'ham' && h('span', { class: 'call' }, OWN_CALL.text); // amateur radio: never without the own callsign
     devNote.replaceChildren(...[call, ear || 'Funkbrücke 7'].filter(Boolean) as (string | Node)[]); devLine.replaceChildren(...([call ? GROUPS.ham.label : KIT[id].short, call && call.cloneNode(true), ear].filter(Boolean) as (string | Node)[]).flatMap((e, i) => (i ? [' · ', e] : [e])));
   }
@@ -213,7 +213,7 @@ export function createUI(bus: Bus, options: Options = {}) {
     const ok = canSend(), call = canCall();
     earsBox.hidden = !r.ears?.length; earsBox.replaceChildren(...(r.ears ?? []).map((e) => h('span', { class: e.quality < 0.1 ? 'gone' : undefined }, e.name, h('i', { class: 'heard', 'aria-hidden': 'true' }, Array.from({ length: 5 }, (_, i) => h('i', { class: i < Math.round(e.quality * 5) ? 'on' : undefined }))), h('em', {}, e.quality < 0.1 ? 'nicht zu hören' : e.quality < 0.45 ? 'schwach' : 'gut'))));
     ptt.setAttribute('aria-disabled', String(!ok && !call));
-    pttLabel.textContent = r.speaking ? (live ? 'Sprich jetzt …' : 'Moment, das Mikrofon geht auf …') : r.speak && !r.busy ? (r.free && !r.reply ? 'Halten: Leitstelle selbst rufen' : 'Halten und selbst sprechen') : r.busy ? (r.listening ? (mesh ? 'Warten …' : 'Horchen …') : mesh ? 'Wird gesendet …' : 'Auf Sendung …') : call && (r.callFirst || !ok) ? ({ pmr: r.reply ? 'Halten: Gerti antworten' : 'Halten: Gerti rufen', cb: 'Halten: in den Kanal rufen', mesh: 'An alle: Ist da wer?' } as Partial<Record<ModeId, string>>)[r.mode] ?? 'Halten: Leitstelle rufen' : !ok ? 'Keine Meldung bereit'
+    pttLabel.textContent = r.speaking ? (live ? 'Sprich jetzt …' : 'Moment, das Mikrofon geht auf …') : r.speak && !r.busy ? (r.free && !r.reply ? 'Halten: Leitstelle selbst rufen' : 'Halten und selbst sprechen') : r.busy ? (r.listening ? (mesh ? 'Warten …' : 'Horchen …') : mesh ? 'Wird gesendet …' : 'Auf Sendung …') : call && (r.callFirst || !ok) ? ({ pmr: DAY2 && r.helper ? (r.reply ? `Halten: ${r.helper} antworten` : `Halten: ${r.helper} rufen`) : r.reply ? 'Halten: Gerti antworten' : 'Halten: Gerti rufen', cb: 'Halten: in den Kanal rufen', mesh: 'An alle: Ist da wer?' } as Partial<Record<ModeId, string>>)[r.mode] ?? 'Halten: Leitstelle rufen' : !ok ? 'Keine Meldung bereit'
       : r.phase === 'message' ? (mesh ? 'Meldung senden' : 'Halten: Meldung durchgeben') : mesh ? 'Text an die Leitstelle' : 'Halten: Leitstelle rufen';
     showNow();
     radioTool.classList.toggle('badge', open.length > 0 && !st.radioOpen);

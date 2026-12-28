@@ -21,9 +21,9 @@ export type Yesterday = { played: boolean; first: string | null; lift: boolean }
 export type Day2Api = {
   bus: Bus; route(mode: ModeId, between: [from: string, to: string]): { ok?: boolean; weakest?: number | { quality?: number } | null } | null | undefined;
   playerPos(): Stand | null; spot(id: 'jakob' | 'node'): Point; yesterday(): Yesterday; operator?(): string | null | undefined; speaks?(id: string | null): boolean; now?(): string | number;
-  onward?(): boolean; signal?(): number; busy?(): boolean;
+  onward?(): boolean; signal?(): number; busy?(talk?: boolean): boolean;
 };
-export type Day2Action = 'close' | 'wakeAlone' | 'wakeOk' | 'note' | 'awake' | 'practise' | 'more' | 'learned' | 'petek' | 'pickWater' | 'pickNode' | 'report' | 'tellPetek' | 'relayOn' | 'pack' | 'leave' | 'skipWay' | 'waterDone' | 'stern' | 'kind' | 'repair'
+export type Day2Action = 'close' | 'wakeAlone' | 'wakeOk' | 'note' | 'awake' | 'practise' | 'more' | 'learned' | 'petek' | 'pickWater' | 'pickNode' | 'report' | 'tellPetek' | 'relayOn' | 'pack' | 'leave' | 'skipWay' | 'waterDone' | 'stern' | 'kind' | 'advice' | 'repair'
   | 'dieselDone' | 'rumour' | 'run' | 'gone' | 'jakobCalls' | 'pause' | 'menu'
   | RadioAction | 'vera' | 'comeBack' | 'linked' | 'town' | 'mama' | 'sky';
 
@@ -43,7 +43,7 @@ type Incoming = { [K in Handled]: { type: K } & Events[K] }[Handled];
 
 const CLOCK_SPEED = 6, FAILS_UNTIL_RELAY = 3; // game seconds per real second; calls without an answer
 const T = { transmit: 1.6, vera: 2.5, back: 6, link: 3.4, town: 3, mama: 4, sky: 3.5 }; // seconds
-const GLOW = 85, TOP = 9, BUCKET = 240, HINT = 25; // metres to the node: a light is seen, somebody is met, Herr Petek calls; seconds without an idea
+const FAR = 9, GLOW = 85, SEEN = 62, TOP = 9, BUCKET = 240, HINT = 25; // metres to the node: a light is seen, at the latest, somebody is met, Herr Petek calls; seconds without an idea
 const clone = <X>(v: X): X => JSON.parse(JSON.stringify(v));
 const fill = (text: string, value: string) => text.replace('{0}', value);
 
@@ -82,7 +82,7 @@ export function createDay2(api: Day2Api) {
     bus, api, toast, open: (m, front) => windows.open(m, front), say: (id) => say(id),
     words: { passes: (text) => `Vera gibt weiter: „${text}“`, readsBack: 'Vera sagt dir, was die Leitstelle verstanden hat. Stimmt alles?', listens: 'Jakob hört dir zu …' },
     intro: () => s.press, invites: () => (s.mode === 'pmr' ? 'Halt die Sprechtaste, sag etwas und lass sie wieder los.' : 'Jakob hört auf PMR. Stell auf PMR.'),
-    slow: (id) => id === 'water', locked: () => false, occupied: () => null, order: () => 'Eins nach dem andern', callable: () => callable(), needed: () => needed(),
+    helper: 'Jakob', slow: (id) => id === 'water', locked: () => false, occupied: () => null, order: () => 'Eins nach dem andern', callable: () => callable(), needed: () => needed(),
     /** Numbers of the Leuchtturm do not go over open radio. And water is said, so that it is read back, as long as the other text waits. */
     fits: (id) => (id === 'diesel' ? s.mode === 'mesh' && s.linked : s.mode !== 'mesh' || (s.linked && !open('diesel'))),
     ears: () => (s.mode === 'pmr' ? [{ name: 'Jakob', quality: api.signal?.() ?? 1 }] : []), sending() {},
@@ -162,11 +162,11 @@ export function createDay2(api: Day2Api) {
     relayOn() { s.relay = true; s.fails = 0; world(); objective(); radio('Vera hört mit und gibt weiter.'); },
     tellPetek() { s.petek = 'upset'; say('waterWait'); },
     pack() { if (s.state === 'report' || s.state === 'pick') say('pack'); },
-    leave() { enter('way'); call(['d2-way-winter', 'd2-way-summer', 'd2-way-window'].filter((n) => !SAY[n].when || APPLIES[SAY[n].when!]()), { states: ['way'] }); },
+    leave() { enter('way'); },
     skipWay() { bus.emit('travel:skip', {}); },
     waterDone() { s.relay = false; const late = s.petek === 'upset'; s.petek = late ? 'reconciled' : 'thankful'; world(); say(late ? 'waterLate' : 'waterThanks'); },
     stern() { s.niko = 'stern'; say('nikoSorry'); }, kind() { s.niko = 'kind'; say('nikoHelp'); },
-    repair() { enter('repair'); call(['d2-fix-0', 'd2-fix-1'], { states: ['repair'] }); },
+    advice() { say('fix'); }, repair() { enter('repair'); },
     linked() { s.linked = true; exchange.log('player', 'mentor', 'node', [], 'linked'); s.mode = 'mesh'; enter('live'); radio(lastWords()); call(['d2-live-0'], { states: ['live'] }); after(T.town, 'town'); },
     town() { bus.emit('aside:say', { lines: MESH.town.map((text) => ({ speaker: MESH.everybody, text, quiet: true, tone: 'message', states: ['live'] })) }); },
     dieselDone() { after(T.mama, 'mama'); bus.emit('aside:say', { lines: [{ speaker: MESH.hospital, text: MESH.mama, quiet: true, keep: true, tone: 'message', states: ['live'] }] }); },
@@ -237,8 +237,10 @@ export function createDay2(api: Day2Api) {
 
   /** What happens because of where the player is. */
   function places() {
-    if (s.modal || s.queue.length || api.busy?.()) return; const d = away('node');
+    if (s.modal || s.queue.length) return; const d = away('node'), near = s.state === 'way' && d < SEEN; // so near, the light goes before the news
+    if (api.busy?.(near)) return;
     if (s.state === 'way') {
+      const news = ['d2-way-winter', 'd2-way-summer', 'd2-way-window'].filter((n) => (!SAY[n].when || APPLIES[SAY[n].when!]()) && !s.told.includes(n)); if (!near && news.length && away('jakob') > FAR) { call(news, { states: ['way'] }); return; } // over the radio, so not while he stands in front of the player
       if (!s.told.includes('path') && api.onward?.()) { s.told.push('path'); say('path'); return; }
       if (d < GLOW) { enter('light'); s.told.push('d2-light-0', 'd2-light-1'); bus.emit('aside:say', { lines: [{ speaker: LIGHT.speaker, text: LIGHT.text, quiet: true, now: true, states: ['light'] }, ...['d2-light-0', 'd2-light-1'].map((n) => ({ speaker: JAKOB_AIR, text: SAY[n].text, signal: true, states: ['light'] satisfies Day2State[], keep: true }))] }); }
       else if (d < BUCKET && s.petek === 'upset' && s.req.water.status === 'ready') call(['d2-water-bucket'], { states: ['way'] });

@@ -1,4 +1,5 @@
 // The morning of day two in the world: who stands where, the silent node on the hill, the white light, the first light of the day. The story itself is story/day2.ts; main.ts only asks here.
+import { climate } from './core/climate.ts';
 import { PLACES } from './world/places.ts';
 import * as day1 from './story/day1-content.ts';
 import { createDay2, type Day2Api, type SavedDay2, type Yesterday } from './story/day2.ts';
@@ -24,7 +25,7 @@ type Parts = {
 };
 export type Morning = ReturnType<typeof createMorning>;
 // Site coordinates: the bed where the player wakes up, where Gerti stands, and the radio desk with Jakob.
-const BED: [number, number] = [5.0, -3.4], GERTI_AT: [number, number] = [5.55, -4.35], DESK: [number, number] = [2.2, -3.5], REACH = 3.2, SIDE = 1.35;
+const BED: [number, number] = [5.0, -3.4], GERTI_AT: [number, number] = [5.55, -4.35], DESK: [number, number] = [2.2, -3.5], REACH = 3.2, SUN = climate.season === 'summer' ? { x: 0.85, z: -0.53 } : { x: 0.85, z: 0.53 } /* as in world/sky.ts */, SIDE = 1.35;
 /** How far the morning has come. The light follows the story, not the clock. */
 const LIGHT: Record<Day2State, number> = { wake: 0.1, lesson: 0.12, desk: 0.14, pick: 0.16, report: 0.2, way: 0.34, light: 0.4, repair: 0.55, live: 0.74, sunrise: 1, pause: 1 };
 
@@ -32,13 +33,13 @@ export function createMorning(p: Parts) {
   const { bus, site, people, life, player, net, sky, stage, asides, audio } = p, node = PLACES.kogel, dist = (q: Point) => Math.hypot(q.x - player.pos.x, q.z - player.pos.z);
   const yaw = Math.atan2(site.front.x - node.x, site.front.z - node.z), back = yaw + Math.PI / 2; // the lamp looks down to the yard
   const niko = { x: node.x + SIDE * Math.sin(back), z: node.z + SIDE * Math.cos(back) }, begin = () => { const b = site.world(...BED); player.place(b.x, b.z, site.yaw + 0.5); };
-  let signal = 1, signalIn = 0, works = false, cast: Events['morning:cast'] = { gerti: true, niko: true, vera: true }, running = false, work: Work | null = null, slideIn = 0, heard = false, shown = false; const said = new Map<string, number>();
+  let signal = 1, signalIn = 0, works = false, cast: Events['morning:cast'] = { gerti: true, niko: true, vera: true }, running = false, sunward = 0, work: Work | null = null, slideIn = 0, heard = false, shown = false; const said = new Map<string, number>();
   net.addNode({ id: 'jakob', ...site.door, h: 1.8, modes: ['pmr'], relay: false });
   life.knows('Gerti', 'gerti'); life.knows('Niko', 'niko');
   const yesterday = (): Yesterday => { const l = p.last(); return l ? { played: true, first: l.first, lift: l.lift } : { played: p.rounds() > 0, first: null, lift: p.rounds() > 0 && p.lifted() }; };
   const api: Day2Api = {
     bus, operator: p.operator, speaks: p.speaks, yesterday, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), spot: (id) => (id === 'node' ? { x: node.x, z: node.z } : site.world(...DESK)),
-    route: (mode, [a, b]) => { p.body(); return net.route(a, b, mode); }, onward: p.onward, busy: () => p.blocked() || asides.busy, signal: () => signal,
+    route: (mode, [a, b]) => { p.body(); return net.route(a, b, mode); }, onward: p.onward, busy: (talk) => p.blocked() || (!talk && asides.busy), signal: () => signal,
   };
   const story = createDay2(api);
 
@@ -49,7 +50,7 @@ export function createMorning(p: Parts) {
   bus.on('morning:cast', (e) => {
     const was = cast; cast = e;
     if (e.gerti && !people?.position('gerti')) people?.spawn({ id: 'gerti', role: 'resident', model: 'woman2', look: { face: 1 }, ...site.world(...GERTI_AT), facing: site.yaw - 0.4, room: [0.95, 0.68, 0.43] }); // seen for the first time
-    if (!shown && e.niko) { people?.spawn({ id: 'niko', role: 'patrol', model: 'man1', look: { face: 2 }, ...niko, facing: yaw }); shown = true; }
+    if (!shown && e.niko) { people?.spawn({ id: 'niko', role: 'patrol', model: 'man4', look: { coat: 0x6d1f22, quilt: 1 }, ...niko, facing: yaw }); shown = true; }
     if (was.niko && !e.niko && shown) { running = true; const home = site.front, d = Math.hypot(home.x - niko.x, home.z - niko.z) / 40; people?.walkTo('niko', niko.x + (home.x - niko.x) / d, niko.z + (home.z - niko.z) / d, () => { running = false; people.remove('niko'); }); }
   });
   bus.on('work', (w) => { if (!work?.held && w?.held) slideIn = 0; work = w; });
@@ -60,7 +61,7 @@ export function createMorning(p: Parts) {
   });
   /** Whoever waited yesterday stands in the yard today too. */
   function yard() { const { first } = story.yesterday, c = first ? day1.REQUESTS[first] : null; said.clear(); if (c?.arrives.how === 'person') bus.emit('story:cast', { cases: [first!], vary: {}, first: c, restored: true }); }
-  function clean() { people?.remove('niko'); people?.remove('gerti'); shown = running = false; works = false; net.removeNode('kogel'); stage.glow(null); cast = { gerti: true, niko: true, vera: true }; sky.dawn = LIGHT.wake; }
+  function clean() { people?.spawn({ id: 'vera', role: 'patrol', model: 'woman1', look: { face: 2, vest: 0xd2f000 }, ...site.world(3.02, -4.3), facing: site.yaw, room: [1.0, 0.87, 0.69] }); people?.remove('niko'); people?.remove('gerti'); shown = running = false; sunward = 0; works = false; net.removeNode('kogel'); stage.glow(null); cast = { gerti: true, niko: true, vera: true }; sky.dawn = LIGHT.wake; }
 
   return {
     story, begin, get linked() { return works; },
@@ -78,12 +79,15 @@ export function createMorning(p: Parts) {
     update(dt: number) {
       if ((signalIn -= dt) < 0) { signalIn = 0.4; p.body(); signal = net.link('player', 'jakob', 'pmr')?.quality ?? 0; if (heard) { audio.setNoise(signal); bus.emit('aside:signal', { quality: signal }); } }
       asides.update(dt); const h = !!asides.now?.signal; if (h !== heard) { heard = h; if (h) signalIn = 0; else audio.squelch(); }
-      const k = LIGHT[story.state as Day2State]; sky.dawn += Math.max(-dt * 0.02, Math.min(dt * 0.02, k - sky.dawn));
+      const k = LIGHT[story.state as Day2State]; sky.dawn += Math.max(-dt * 0.03, Math.min(dt * 0.03, k - sky.dawn));
       if (work?.held && (slideIn -= dt) < 0) { slideIn = 0.2; audio.node('mast', work.k); }
+      const up = Math.max(0, Math.min(2.6, (dist(node) - 22) / 16)); // from afar the light stands on the mast and in the branches, over the brow of the hill
       const here = people?.position('niko'), torch = here && !running && !works && ['way', 'light', 'repair'].includes(story.state);
-      stage.glow(torch ? { x: node.x + 0.3 * Math.sin(back), z: node.z + 0.3 * Math.cos(back), y: p.heightAt(node.x, node.z) + 1.15, k: 0.75 + 0.15 * Math.sin(performance.now() / 210) } : here && running ? { x: here.x, z: here.z, y: p.heightAt(here.x, here.z) + 1.1, k: 0.8 } : null);
+      stage.glow(torch ? { x: node.x + 0.3 * Math.sin(back), z: node.z + 0.3 * Math.cos(back), y: p.heightAt(node.x, node.z) + 1.15 + up, k: 0.75 + 0.15 * Math.sin(performance.now() / 210) + Math.min(0.6, up / 4) - Math.max(0, 0.4 - dist(node) / 25) } : here && running ? { x: here.x + (here.x - player.pos.x) / Math.max(1, dist(here)) * 0.7, z: here.z + (here.z - player.pos.z) / Math.max(1, dist(here)) * 0.7, y: p.heightAt(here.x, here.z) + 0.8, k: 0.35 } : null);
       stage.update(dt, player.pos, asides.now?.speaker, site.lamp, dist(node) < 40 ? { ...site.front, y: p.heightAt(site.front.x, site.front.z) + 7, k: 1 } : null);
-      if (here && !running) people!.face('niko', dist(niko) < 14 ? Math.atan2(player.pos.x - here.x, player.pos.z - here.z) : Math.atan2(node.x - here.x, node.z - here.z));
+      if (story.state === 'sunrise' && !sunward && here) { sunward = 2.6; people!.walkTo('niko', player.pos.x + SUN.x * 3.4, player.pos.z + SUN.z * 3.4); } // to where the sky gets red; whoever looks at him sees it
+      if (sunward > 0.01) { sunward = Math.max(0.01, sunward - dt); const to = Math.atan2(-SUN.x, -SUN.z) - player.yaw; player.turn(player.yaw + Math.atan2(Math.sin(to), Math.cos(to)) * Math.min(1, dt * 2.2), player.pitch * (1 - Math.min(1, dt * 2))); }
+      if (here && !running && !(story.state === 'sunrise' && !p.blocked())) people!.face('niko', dist(niko) < 14 ? Math.atan2(player.pos.x - here.x, player.pos.z - here.z) : Math.atan2(node.x - here.x, node.z - here.z));
       if (!site.view.rooms || !cast.gerti) people?.setHidden('gerti', true); else people?.setHidden('gerti', false); if (!cast.vera) people?.setHidden('vera', true);
       const fog = dist(node) < 60 ? 0.12 : 1; sky.dim.fog += (fog - sky.dim.fog) * Math.min(1, dt * 0.9); // up here the mist opens for the view
     },

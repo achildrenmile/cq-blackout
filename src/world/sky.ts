@@ -21,9 +21,10 @@ float cloudAt(vec3 n){ vec2 p = n.xz / (max(n.y, 0.0) + 0.16); float d = fbm(p *
 
 /** The first light of day two. The sun is still under the horizon: below it a red strip, over it the edge of the coming clouds. dir: where it will rise. */
 const DAWN = new THREE.Color(0x66717d), SUNUP: Partial<Record<Season, [number, number, number]>> = { winter: [0.85, 0, 0.53], summer: [0.85, 0, -0.53] };
-const DAWN_GLSL = `uniform float dawn; uniform vec3 sunup; vec3 morning(vec3 c, vec3 d) { vec3 n = normalize(d); float h = max(n.y, 0.0), s = max(dot(normalize(vec3(n.x, 0.0, n.z) + 1e-5), sunup), 0.0), near = s * s * s;
-  vec3 day = mix(vec3(0.17, 0.19, 0.22), vec3(0.07, 0.09, 0.13), smoothstep(0.0, 0.7, h)); float edge = 0.115 + 0.018 * sin(n.x * 23.0) + 0.012 * sin(n.z * 41.0 + 1.0);
-  day = mix(day, mix(vec3(1.0, 0.30, 0.11), vec3(0.75, 0.42, 0.22), smoothstep(0.02, 0.11, h)), near * (1.0 - smoothstep(edge - 0.03, edge + 0.02, h)) * dawn); day *= 1.0 - 0.45 * near * smoothstep(edge - 0.02, edge + 0.03, h) * (1.0 - smoothstep(0.35, 0.7, h));
+const DAWN_GLSL = `uniform float dawn; uniform vec3 sunup; vec3 morning(vec3 c, vec3 d) { vec3 n = normalize(d); float h = max(n.y, 0.0), s = max(dot(normalize(vec3(n.x, 0.0, n.z) + 1e-5), sunup), 0.0), near = s * s;
+  vec3 day = mix(vec3(0.17, 0.19, 0.22), vec3(0.07, 0.09, 0.13), smoothstep(0.0, 0.7, h)); float edge = 0.115 + 0.018 * sin(n.x * 23.0) + 0.012 * sin(n.z * 41.0 + 1.0) + 0.006 * sin(n.x * 57.0 + n.z * 31.0);
+  day = mix(day, mix(vec3(0.95, 0.20, 0.06), vec3(0.62, 0.24, 0.13), smoothstep(0.02, 0.11, h)), near * (1.0 - smoothstep(edge - 0.03, edge + 0.02, h)) * dawn); day *= 1.0 - 0.45 * near * smoothstep(edge - 0.02, edge + 0.03, h) * (1.0 - smoothstep(0.35, 0.7, h));
+  day *= 1.0 - 0.72 * dawn * smoothstep(0.35, 0.95, dot(normalize(vec3(n.x, 0.0, n.z) + 1e-5), vec3(-0.35, 0.0, 0.94))) * (1.0 - smoothstep(0.12, 0.6, h)); // the snow that comes from the south
   return mix(c, day, dawn) + c * dawn * 0.8; }`;
 
 export type Sky = ReturnType<typeof createSky>;
