@@ -10,7 +10,6 @@ export const isPart3 = (id: unknown): id is Part3 => PARTS3.includes(id as Part3
 /** Everything an answer can be. The first one is the harmless one, it holds until the section has been played and for whoever begins later in the day. Each section changes only its own block. */
 const ANSWERS = {
   dawn: {
-    /** What the yard was told about when the power comes: that nobody knows, at eight, or nothing. */ news: ['true', 'eight', 'quiet'],
     /** Plugs pulled at the first light. */ plugs: [0, 1, 2, 3],
   },
   forenoon: {

@@ -14,6 +14,6 @@ export const createDawn = (api: SectionApi<DawnSpot>) => createSection({
   story: (kit) => ({
     begin() { kit.enter('dawn-glow'); kit.say('wake'); },
     goals: { 'dawn-glow': () => ({ text: GOALS['dawn-glow'], at: 'desk' }) },
-    actions: { told() { kit.s.memory.dawn.news = 'true'; kit.end(); }, eight() { kit.s.memory.dawn.news = 'eight'; kit.end(); }, quiet() { kit.s.memory.dawn.news = 'quiet'; kit.end(); } },
+    actions: { told() { kit.end(); }, eight() { kit.end(); }, quiet() { kit.end(); } },
   }),
 }, api);
