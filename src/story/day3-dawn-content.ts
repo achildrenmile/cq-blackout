@@ -96,7 +96,7 @@ export const PLUGS: BySeason<string[]> = { winter: ['Heizstrahler ausstecken', '
 
 export const GOALS: Record<DawnState, string> = {
   'dawn-wake': 'Wach auf', 'dawn-glow': 'Schau, was da leuchtet', 'dawn-learn': 'Lass dir von Jakob das Funkgerät zeigen', 'dawn-note': 'Hör dir an, was Toni hat', 'dawn-sort': 'Beantworte die Rufe und sortier die Meldungen', 'dawn-ask': 'Frag die Leitstelle über Mesh',
-  'dawn-tell': 'Sag allen im Hof, was du weißt', 'dawn-wait': 'Sprich mit Kommandant Brandstätter', 'dawn-later': 'Bleib bei Gerti im Hof', 'dawn-light': 'Licht!', 'dawn-plugs': 'Die Lampen werden braun', 'dawn-dark': 'Alles ist finster',
+  'dawn-tell': 'Sag allen im Hof, was du weißt', 'dawn-wait': 'Sprich mit Kommandant Brandstätter', 'dawn-later': 'Bleib bei Gerti im Hof', 'dawn-light': 'Licht!', 'dawn-plugs': 'Zieh die Stecker heraus!', 'dawn-dark': 'Alles ist finster',
 };
 /** name: on the pin. go: the goal while somebody waits there. */
 export const PLACES = {

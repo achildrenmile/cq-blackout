@@ -13,6 +13,7 @@ import { QUARTERS } from '../src/world/day3-quarters.ts';
 import { talkKey } from '../src/ui/talk-key.ts';
 import type { Events, RadioState } from '../src/core/events.ts';
 registerHooks({ load: (url, context, next) => (url.includes('.css') ? { format: 'module', source: 'export default ""', shortCircuit: true } : next(url, context)) });
+const THREE = await import('three'), { createFolk, handful } = await import('../src/day3-dawn-folk.ts'), { createReel } = await import('../src/day3-dawn-reel.ts');
 const { createDawnStage } = await import('../src/day3-dawn-stage.ts');
 const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v)), D = Math.hypot;
 type Stand = { x: number; z: number };
@@ -20,13 +21,13 @@ type Stand = { x: number; z: number };
 function world() {
   setClimate('winter'); climate.start = BEGINS[season()]; const nothing: unknown = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : nothing), apply: () => nothing, set: () => true });
   const bus = createBus(), power = Object.assign(createGrid(), { relief() {}, ridge: 0, dawn: 0 }), here = new Map<string, Stand>(), sounds: string[] = [], jumps: string[] = [], fades: string[] = []; let veil: { t: number; change(): void } | null = null, dialog: Events['dialog'] | null = null, radio: RadioState = null!, pin: Stand | null = null, dark = true, ended = 0;
-  const site = { inside: 1, view: { rooms: true, outdoors: false }, world: (x: number, z: number) => ({ x, z }), local: (x: number, z: number) => ({ x, z }), front: { x: 0, z: 9 }, door: { x: 0, z: 0 }, yaw: 0, lamp: null, placeNode() {}, growNode() {}, nodeState() {} };
-  const player = { pos: { x: 0, y: 0, z: 0 }, yaw: 0, place(x: number, z: number, yaw: number) { Object.assign(player.pos, { x, z }); player.yaw = yaw; go(z < 0); } };
+  const site = { inside: 1, view: { rooms: true, outdoors: false }, world: (x: number, z: number) => ({ x, z }), local: (x: number, z: number) => ({ x, z }), front: { x: 0, z: 9 }, door: { x: 0, z: 0 }, yaw: 0, lamp: null, group: new THREE.Group(), placeNode() {}, growNode() {}, nodeState() {} };
+  const player = { pos: { x: 0, y: 0, z: 0 }, yaw: 0, nudge(dx: number, dz: number, d: number) { player.pos.x += dx * d; player.pos.z += dz * d; }, place(x: number, z: number, yaw: number) { Object.assign(player.pos, { x, z }); player.yaw = yaw; go(z < 0); } };
   function go(inside: boolean) { site.inside = +inside; site.view.rooms = inside; site.view.outdoors = !inside; }
   /** Everybody who comes or goes while the picture is bright and the player looks that way. */
   const change = (id: string, at: Stand | undefined, does: string) => { if (dark || !at || (at.z < 0) !== site.inside > 0.5) return; const dx = at.x - player.pos.x, dz = at.z - player.pos.z, d = D(dx, dz); if ((-Math.sin(player.yaw) * dx - Math.cos(player.yaw) * dz) / d > 0.3) jumps.push(`${id} ${does}`); };
   const spawn = (id: string, at: Stand) => { change(id, here.get(id), 'goes'); change(id, at, 'comes'); here.set(id, at); }, remove = (id: string) => { change(id, here.get(id), 'goes'); here.delete(id); };
-  const people = { spawn: (s: Stand & { id: string }) => spawn(s.id, { x: s.x, z: s.z }), remove, position: (id: string) => here.get(id), setHidden() {}, face() {} }, more = { put(id: string, stand: { at: [number, number] } | null) { if (stand) spawn(id, { x: stand.at[0], z: stand.at[1] }); else remove(id); } };
+  const people = { spawn: (s: Stand & { id: string }) => spawn(s.id, { x: s.x, z: s.z }), remove, position: (id: string) => { const q = here.get(id); return q ? { ...q, y: 0, facing: 0 } : undefined; }, setHidden() {}, setAction() {}, eyes: (id: string) => { const q = here.get(id); return q ? { ...q, y: 1.65 } : null; }, face() {} }, more = { put(id: string, stand: { at: [number, number] } | null) { if (stand) spawn(id, { x: stand.at[0], z: stand.at[1] }); else remove(id); } };
   const blocked = () => !!veil || !!dialog;
   const stage = createDawnStage({ power, more, bus, site, people, life: { knows() {}, stands() {} }, player, net: { link: () => ({ quality: 1 }), route: (_a: string, _b: string, mode: string) => ({ ok: mode === 'mesh', weakest: 1 }), addNode() {}, removeNode() {} }, sky: { ask() {} }, stage: nothing, asides: { busy: false, now: null, update() {} }, audio: nothing, heightAt: () => 0, body() {}, blocked, fade(text: string, change: () => void) { fades.push(text); veil = { t: 0.45, change }; } } as never);
   bus.on('dialog', (d) => { dialog = d; }); bus.on('dialog:close', () => { dialog = null; }); bus.on('radio:state', (r) => { radio = r; }); bus.on('objective', ({ target }) => { pin = target ?? null; }); bus.on('sound:play', ({ name }) => sounds.push(name)); bus.on('sound:stop', () => sounds.push('silence')); bus.on('day3:end', () => { ended++; });
@@ -43,7 +44,7 @@ function world() {
 const PERSON: Record<string, [DawnSpot, string]> = { Gerti: ['yard', 'gerti'], Toni: ['toni', 'toni'], 'Brandstätter, Feuerwehr': ['boss', 'brandstaetter'] };
 test('whoever speaks in person stands there, and nobody comes or goes before the player\'s eyes', () => {
   const w = world().start(), met = new Set<string>(); w.bus.on('dialog', (d) => { const p = PERSON[d.speaker]; if (!p) return; met.add(d.speaker); const at = w.here.get(p[1]); assert.ok(at, `${d.speaker} is not there`); assert.ok(D(at.x - w.player.pos.x, at.z - w.player.pos.z) < 4.6, d.speaker); });
-  for (let i = 0; i < 900 && !w.ended; i++) w.step(); assert.equal(w.ended, 1, w.state); assert.equal(met.size, 3); assert.deepEqual(w.jumps, []); w.stage.leave(); assert.deepEqual([...w.here.keys()], []);
+  for (let i = 0; i < 900 && !w.ended; i++) w.step(); assert.equal(w.ended, 1, w.state); assert.equal(met.size, 3); assert.deepEqual(w.jumps, []); w.stage.leave(); assert.deepEqual([...w.here.keys()], []); assert.equal(w.site.group.children.length, 0);
   assert.ok(w.fades.length <= 5, w.fades.join());
 });
 test('everybody has a place on his side of the wall', () => { const w = world(); for (const [id, p] of Object.entries(PLACES)) { w.start(); const at = (w.stage.story as unknown as { places: object }).places; assert.ok(id in at); assert.equal(typeof p.indoors, 'boolean'); } });
@@ -55,5 +56,22 @@ test('the light runs through the whole town, goes brown and is gone at once; a r
   for (const x of [w, r]) { for (let i = 0; i < 300 && x.state !== 'dawn-dark'; i++) { assert.ok(x.power.lit('mitte') > 0.05, 'not dark before the bang'); x.tick(0.1); } assert.ok(QUARTERS.every((q) => x.power.lit(q) === 0)); assert.ok(x.sounds.lastIndexOf('silence') > x.sounds.lastIndexOf('town-cheers')); assert.equal(x.sounds.filter((s) => s === 'grid-bang').length, 1); x.tick(8); assert.equal(x.ended, 1); }
 });
 test('the player pulls the plugs with the action key at the reel, and only there', () => {
-  const w = world().start(); w.to('dawn-plugs'); w.tick(0.1); const focus = () => w.stage.focus(null, () => 1); assert.equal(focus(), null); Object.assign(w.player.pos, { x: 5.9, z: 21.5 }); assert.deepEqual(focus()?.[0], WORK_ID); w.bus.emit('player:interact', { id: WORK_ID }); w.tick(0.6); assert.equal(w.stage.result.memory.dawn.plugs, 0);
+  const w = world().start(); w.to('dawn-plugs'); w.tick(0.1); const focus = () => w.stage.focus(null, () => 1); Object.assign(w.player.pos, { x: 7, z: 8 }); assert.equal(focus(), null, 'from the yard'); Object.assign(w.player.pos, { x: 5.9, z: 21.5 }); assert.deepEqual(focus()?.[0], WORK_ID); w.bus.emit('player:interact', { id: WORK_ID }); w.tick(0.6); assert.equal(w.stage.result.memory.dawn.plugs, 0);
+});
+
+// ---- what stands there, with three.js but without a picture ----
+test('after the hour has passed the player stands in reach of the reel, has it and the lamp at the gate in view, and Gerti beside them', () => {
+  const w = world().start(); w.to('dawn-later'); const { pos, yaw } = w.player, off = (x: number, z: number) => { const a = Math.atan2(pos.x - x, pos.z - z) - yaw; return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); };
+  const wall = [6.72, 23.33] as const, lamp = [2.26, 33.6] as const, g = w.here.get('gerti')!; assert.ok(D(wall[0] - pos.x, wall[1] - pos.z) < 4); assert.ok(off(...wall) < 0.55 && off(...lamp) < 0.55, `${off(...wall)} ${off(...lamp)}`); assert.ok(off(g.x, g.z) < 0.4 && D(g.x - pos.x, g.z - pos.z) < 4.5);
+  for (let i = 0; i < 400 && w.state !== 'dawn-plugs'; i++) w.tick(0.1); w.tick(0.2); assert.equal(w.stage.focus(null, () => 1)?.[0], WORK_ID, 'without a step'); w.bus.emit('player:interact', { id: WORK_ID }); w.tick(1.5); assert.equal(w.stage.result.memory.dawn.plugs, 1);
+});
+test('the people in blankets are one draw call, cheap, and fall into each other\'s arms two by two', () => {
+  const root = new THREE.Group(), f = createFolk(root, () => 0, 8), M = new THREE.Matrix4(), at = (i: number) => { f.crowd.getMatrixAt(i, M); return new THREE.Vector3().setFromMatrixPosition(M); }, look = (i: number) => { f.crowd.getMatrixAt(i, M); return new THREE.Vector3(0, 0, 1).transformDirection(M).setY(0).normalize(); };
+  f.put([{ x: 0, z: 0, look: 2 }, { x: 1, z: 0.4, look: -3 }]); f.update(1, 0); assert.equal(f.crowd.count, 2); assert.ok(Math.abs(at(0).distanceTo(at(1)) - D(1, 0.4)) < 1e-6); f.update(2, 1); assert.ok(Math.abs(at(0).distanceTo(at(1)) - 0.4) < 1e-6); for (const [i, j] of [[0, 1], [1, 0]]) assert.ok(look(i).dot(at(j).sub(at(i)).normalize()) > 0.999, 'he looks at her');
+  const triangles = (m: InstanceType<typeof THREE.Mesh>) => m.geometry.attributes.position.count / 3; assert.ok(triangles(f.crowd) < 900 && triangles(f.capes) < 300, `${triangles(f.crowd)} ${triangles(f.capes)}`); let meshes = 0; root.traverse((o) => { if ((o as { isMesh?: boolean }).isMesh) { meshes++; const p = (o as InstanceType<typeof THREE.Mesh>).geometry; assert.ok([...p.attributes.position.array].every(Number.isFinite) && [...p.attributes.normal.array].every(Number.isFinite)); } }); assert.equal(meshes, 3);
+  const size = (g: { computeBoundingBox(): void; boundingBox: unknown }) => { g.computeBoundingBox(); return g.boundingBox as InstanceType<typeof THREE.Box3>; }; const b = size(f.crowd.geometry); assert.ok(b.min.y >= -0.01 && b.max.y > 1.7 && b.max.y < 1.9); const a = size(f.apron.geometry); assert.ok(a.max.z > 0.2 && a.min.z > 0, 'the apron is in front');
+  f.cover([{ x: 1, y: 0, z: 2, facing: 1, eyes: 1.6 }]); assert.equal(f.capes.count, 1); f.tie(null, null); assert.equal(f.apron.visible, false); f.remove(); assert.equal(root.children.length, 0); for (const k of ['blanket', 'notice', 'paul'] as const) assert.ok(handful(k).geometry.attributes.position.count > 0);
+});
+test('the reel is lit by its own lamp and dark without it', () => {
+  const root = new THREE.Group(), r = createReel(root, { x: 1, y: 0, z: 2 }, 0.5), light = () => { let sum = 0; root.traverse((o) => { const m = (o as { material?: { color?: { r: number; g: number; b: number } } }).material; if (m?.color) sum += m.color.r + m.color.g + m.color.b; }); return sum; }; r.show(0, 0); const dark = light(); r.show(1, 0.75); const brown = light(); r.show(2, 0.88); assert.ok(dark < brown / 5 && light() > brown, 'a shade lighter with every plug'); r.remove(); assert.equal(root.children.length, 0);
 });
