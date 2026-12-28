@@ -5,6 +5,7 @@ import { city } from './real-map.ts';
 import { AREAS, OUTLINES, QUARTERS, areaAt, areaIn, areaOfHouse, leuchtturmOf, middle, paintAreas, zirbenOf, type Area } from '../src/world/day3-quarters.ts';
 import { CROSSINGS } from '../src/world/day3-signals.ts';
 import { lampsAlong } from '../src/world/lamp-line.ts';
+import { GATE_LAMP } from '../src/world/day3-lamps.ts';
 import { westHouses } from '../src/world/day2-places.ts';
 
 const map = paintAreas(city), own = leuchtturmOf(city), zirben = new Set(zirbenOf(city).map((b) => b.id)), chunks = [...city.chunks.values()].map((c) => city.read(c));
@@ -22,6 +23,7 @@ test('the places of the story lie where the story says', () => {
   for (const [n, x, z, a] of at) assert.equal(areaAt(x, z), a, n);
   const west = westHouses(city); assert.equal(west.filter((h) => h.street === 'zirbengasse' && areaAt(h.x, h.z) !== 'west').length, 0); assert.ok(west.filter((h) => h.street === 'stollenweg' && areaAt(h.x, h.z) === 'upper').length >= 5);
 });
+test('there is a lamp at the gate', () => { assert.ok(chunks.some((d) => d.roads.some((r) => lampsAlong(r).some((l) => Math.hypot(l.x - GATE_LAMP.x, l.z - GATE_LAMP.z) < .2)))); });
 test('the borders are closed lines on the map, and no traffic light stands in a house', () => {
   for (const [a, l] of OUTLINES) { assert.ok(l.length > 8, a); assert.ok(l.every((p) => p.every(Number.isFinite))); }
   for (const c of CROSSINGS) for (const [x, z] of c.posts) assert.equal(city.buildingAt(x, z), null, `${c.quarter} ${x} ${z}`);

@@ -11,7 +11,9 @@ import type { CityData } from './city-data.ts';
 
 /** The roundabout with the fish, see TRUCK_WAY in day2-places.ts. The map has only a crossing there, so from far away it is a blue dot and no more. */
 export const FISH = { x: 758, z: 319 };
-const LAMP = 0, HOUSE = 1, BLUE = 2, ARM = 1.1, HEAD = 6.1; // kinds of points; metres from the post to the lamp, and its height
+/** The street lamp at the gate of the Leuchtturm, for power.relief(). */
+export const GATE_LAMP = { x: -1363.2, z: -21.4 };
+const LAMP = 0, HOUSE = 1, BLUE = 2, ARM = 1.2, HEAD = 6.05; // kinds of points; metres from the post to the lamp, and its height
 const WIDE = 30; // metres, one pool of light
 export function createTownLights(ctx: Context, { data, terrain }: { data: CityData; terrain: { heightAt: HeightAt } }, power: PowerUniforms) {
   const { scene, quality } = ctx, { heightAt } = terrain, low = quality.name === 'low', reach = quality.viewDistance * (low ? 0.9 : 0.75), add = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
@@ -23,7 +25,7 @@ export function createTownLights(ctx: Context, { data, terrain }: { data: CityDa
     let t = performance.now();
     for (const c of data.chunks.values()) {
       const d = data.read(c);
-      for (const r of d.roads) for (const l of lampsAlong(r)) if (!data.buildingAt(l.x, l.z)) { const x = l.x + Math.sin(l.a) * ARM, z = l.z + Math.cos(l.a) * ARM, s = Math.abs(Math.sin(l.x * 12.9898 + l.z * 78.233) * 43758.5453) % 1; lamps.push(P.length / 3); point(x, heightAt(l.x, l.z) + HEAD, z, s * 0.4, LAMP, 10); seen.lamps++; }
+      for (const r of d.roads) for (const l of lampsAlong(r)) if (!data.buildingAt(l.x, l.z)) { const x = l.x - Math.cos(l.a) * ARM, z = l.z + Math.sin(l.a) * ARM, s = Math.abs(Math.sin(l.x * 12.9898 + l.z * 78.233) * 43758.5453) % 1; lamps.push(P.length / 3); point(x, heightAt(l.x, l.z) + HEAD, z, s * 0.4, LAMP, 10); seen.lamps++; }
       for (const b of d.buildings) if ((b.cls === 1 || b.cls === 3) && b.height >= 5) { const [x, z] = middle(b); point(x, b.base + b.height * 0.8, z, b.seed, HOUSE, b.cls === 3 ? 13 : 9); seen.houses++; }
       if (performance.now() - t > 10) { await new Promise<void>((go) => setTimeout(go)); t = performance.now(); }
     }
@@ -37,7 +39,7 @@ export function createTownLights(ctx: Context, { data, terrain }: { data: CityDa
       void main(){ vec2 s = powerOf(supplyAt(position.xz, int(what.y + 0.5)), what.x / 255.0); vec4 v = viewMatrix * vec4(position, 1.0); float d = -v.z; bool lamp = what.z < 0.5, blue = what.z > 1.5; float a = s.x * exp(-d * mist) * (1.0 - 0.45 * day);
         if (lamp) a *= 1.15 * exp(-d * 0.00028); else a *= (blue ? 1.6 : 0.95) * smoothstep(${(reach * 0.45).toFixed(1)}, ${(reach * 0.8).toFixed(1)}, d) * exp(-d * 0.0002) * (1.0 - 0.6 * savingOf(int(what.y + 0.5), what.x / 255.0));
         if (a < 0.004 || d < 0.0) { ${OFF} gl_PointSize = 0.0; return; }
-        float tone = fract(what.x * 0.618); c = lamp ? vec3(1.0, 0.70, 0.38) : blue ? vec3(0.16, 0.46, 1.6) : tone > 0.90 ? vec3(0.55, 0.72, 1.0) : mix(vec3(1.0, 0.56, 0.24), vec3(1.0, 0.80, 0.55), tone); c *= a * mix(vec3(1.0), vec3(1.0, 0.56, 0.24), min(1.0, s.y * 1.6));
+        float tone = fract(what.x * 0.618); c = lamp ? vec3(1.0, 0.70, 0.38) : blue ? vec3(0.16, 0.46, 1.6) : tone > 0.90 ? vec3(0.55, 0.72, 1.0) : mix(vec3(1.0, 0.56, 0.24), vec3(1.0, 0.80, 0.55), tone); c *= a * mix(vec3(1.0), vec3(1.0, 0.80, 0.55), min(1.0, s.y * 1.6));
         float size = px * (lamp ? clamp(900.0 / d, 3.2, 90.0) : clamp(what.w * 160.0 / d, 2.0, blue ? 10.0 : 3.4)); near = smoothstep(4.0, 14.0, size); gl_PointSize = size; gl_Position = projectionMatrix * v; }`,
     fragmentShader: 'varying vec3 c; varying float near; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(c * mix(1.5 * exp(-r * r * 2.2), exp(-r * r * 30.0) * 1.6 + 0.55 * pow(max(0.0, 1.0 - r), 3.0), near), 1.0); ' + raw() + ' }' }));
   // Pools of light on the ground, lying along the slope
@@ -45,7 +47,7 @@ export function createTownLights(ctx: Context, { data, terrain }: { data: CityDa
   pool.setAttribute('position', quad.attributes.position); pool.setIndex(quad.index); pool.setAttribute('at', at); pool.setAttribute('how', how); pool.instanceCount = 0;
   const pools = new THREE.Mesh(pool, new THREE.ShaderMaterial({ ...add, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4, uniforms: { ...power, ...own },
     vertexShader: `${POWER_GLSL} attribute vec3 at; attribute vec4 how; uniform float mist, day; varying vec2 u; varying vec3 c;
-      void main(){ vec2 s = powerOf(supplyAt(at.xz, int(how.w + 0.5)), how.z); u = position.xz * 2.0; vec3 p = at + position * ${WIDE.toFixed(1)}; p.y += dot(position.xz * ${WIDE.toFixed(1)}, how.xy); vec4 v = viewMatrix * vec4(p, 1.0); float a = s.x * (1.0 - day) * exp(-length((viewMatrix * vec4(at, 1.0)).xyz) * (0.0011 + mist)); c = vec3(1.0, 0.66, 0.34) * a * mix(vec3(1.0), vec3(1.0, 0.56, 0.24), min(1.0, s.y * 1.6)); if (a < 0.004) { ${OFF} return; } gl_Position = projectionMatrix * v; }`,
+      void main(){ vec2 s = powerOf(supplyAt(at.xz, int(how.w + 0.5)), how.z); u = position.xz * 2.0; vec3 p = at + position * ${WIDE.toFixed(1)}; p.y += dot(position.xz * ${WIDE.toFixed(1)}, how.xy); vec4 v = viewMatrix * vec4(p, 1.0); float a = s.x * (1.0 - day) * exp(-length((viewMatrix * vec4(at, 1.0)).xyz) * (0.0011 + mist)); c = vec3(1.0, 0.66, 0.34) * a * mix(vec3(1.0), vec3(1.0, 0.80, 0.55), min(1.0, s.y * 1.6)); if (a < 0.004) { ${OFF} return; } gl_Position = projectionMatrix * v; }`,
     fragmentShader: 'varying vec2 u; varying vec3 c; void main(){ float r = length(u); if (r > 1.0) discard; gl_FragColor = vec4(c * 0.85 * pow(1.0 - r, 1.8), 1.0); ' + raw() + ' }' }));
   for (const o of [pools, heads]) { o.frustumCulled = false; o.renderOrder = 4; scene.add(o); } pools.name = 'pools'; heads.name = 'town lights';
   const R = quality.viewDistance * 0.95; let lx = 1e9, lz = 1e9;
