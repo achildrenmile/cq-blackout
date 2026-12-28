@@ -81,7 +81,7 @@ function stand() {
   const world = globalThis as { document?: unknown; Node?: unknown; ResizeObserver?: unknown }; world.document ??= nothing; world.Node ??= class {}; world.ResizeObserver ??= nothing;
   const bus = createBus(), who = new Map<string, { x: number; z: number }>(), speaks: Record<string, string> = {}, cuts: string[] = [], log: string[] = [], hidden = new Set<string>(); let blocked = false;
   const player = { pos: { x: 0, y: 0, z: 30 }, yaw: Math.PI, place(x: number, z: number, yaw: number) { player.pos.x = x; player.pos.z = z; player.yaw = yaw; } }, view = { rooms: false, outdoors: true };
-  const site = { inside: 0, view, world: (x: number, z: number) => ({ x, z }), local: (x: number, z: number) => ({ x, z }), front: { x: 0, z: 2 }, yaw: 0, lamp: nothing };
+  const site = { inside: 0, view, world: (x: number, z: number) => ({ x, z }), local: (x: number, z: number) => ({ x, z }), front: { x: 0, z: 2 }, door: { x: 0, z: 1 }, yaw: 0, lamp: nothing };
   const people = { spawn(p: { id: string; x: number; z: number }) { who.set(p.id, { x: p.x, z: p.z }); log.push(`+${p.id}`); }, remove(id: string) { if (who.delete(id)) log.push(`-${id}`); }, position: (id: string) => who.get(id), face() {}, setHidden(id: string, on: boolean) { if (on) hidden.add(id); else hidden.delete(id); }, walkTo(id: string, x: number, z: number, then?: () => void) { log.push(`walk ${id}`); who.set(id, { x, z }); then?.(); } };
   const parts = { bus, site, people, life: { knows() {}, stands(name: string, id: string) { speaks[name] = id; } }, player, net: { link: () => ({ quality: 1 }), route: () => ({ ok: true }) }, sky: { dim: { fog: 1 } }, stage: nothing, asides: { busy: false, now: null, update() {} }, audio: nothing, heightAt: () => 0, roofAt: () => 5, body() {}, blocked: () => blocked, onward: () => false, root: nothing, outage: () => ({ on: false, start() {}, reset() {} }), fade(text: string, change: () => void) { cuts.push(text); change(); } };
   const stage = createMiddayStage(parts as never as MiddayParts); stage.start(morningOf({}));
@@ -94,5 +94,10 @@ test('nobody appears or vanishes before the eyes of the player', () => {
 });
 test('in the hall somebody comes through the door, and Niko runs out through it', () => {
   const w = stand(); w.cast({ vera: false }); w.run(0.2); assert.ok(w.hidden.has('vera')); Object.assign(w.view, { rooms: true, outdoors: false }); w.site.inside = 1; w.player.place(1.5, -2.6, -0.8); w.cast({ vera: true, niko: 'door' }); w.player.yaw = 0; w.hidden.clear(); w.run(1); assert.ok(w.hidden.has('vera')); w.run(3); w.hidden.clear(); w.run(0.1); assert.deepEqual(w.cuts, ['Die Tür geht auf']); assert.ok(!w.hidden.has('vera') && w.who.has('niko'));
+  w.view.outdoors = true; w.player.yaw = Math.PI; w.cast({ niko: 'door', rudi: true, kofler: true }); w.run(0.2); assert.ok(w.who.has('rudi'), 'from the hall nobody sees the yard'); assert.equal(w.cuts.length, 1);
   w.cast({}); w.run(0.2); assert.ok(w.log.includes('walk niko')); assert.ok(!w.who.has('niko')); assert.equal(w.cuts.length, 1); w.stage.leave(); assert.equal(w.who.size, 0); assert.equal(w.speaks.Jakob, 'jakob');
+});
+test('from outside the arrow points to the door, not into the wall', () => {
+  const w = stand(); let target: { x: number; z: number; label: string } | undefined; w.bus.on('objective', (o) => { target = o.target; }); const tick = () => { for (let i = 0; i < 12; i++) w.stage.story.update(0.1); }; w.player.place(8, 7, 0); tick(); w.bus.emit('dialog:choice', { id: 'rumour' }); w.bus.emit('dialog:choice', { id: 'ok' }); tick();
+  assert.equal(w.stage.story.state, 'question'); assert.deepEqual([target!.x, target!.z], [0, 1]); w.site.inside = 1; tick(); assert.equal(target!.label, GOALS.table);
 });

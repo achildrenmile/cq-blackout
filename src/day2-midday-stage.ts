@@ -30,7 +30,7 @@ export function createMiddayStage(p: MiddayParts) {
   const NOBODY: Events['midday:cast'] = { jakob: 'desk', vera: true, niko: 'gone', gerti: false, rudi: false, kofler: false }; let cast = NOBODY; const here = new Map<string, Where>(), said = new Set<string>(); let vera = true, waiting = 0, veil = 0, signal = 1, signalIn = 0;
   // heard at the desk with the long antenna on the roof, wherever the player walks meanwhile
   const driver = movingStation(TRUCK_WAY, { env: { groundAt: p.heightAt, clutterAt: p.roofAt }, ear: { ...ROOF, h: p.roofAt(ROOF.x, ROOF.z) + CB_ANTENNA.roof.mast, gain: CB_ANTENNA.roof.gain }, noise: DESK_NOISE });
-  const story = createMidday({ bus, driver, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), spot, onward: p.onward, busy: () => p.blocked() || asides.busy || veil > 0, blocked: p.blocked, inside: () => site.inside > 0.5, ready: () => veil <= 0 && !open().length, signal: () => signal, route: (mode, [a, b]) => { p.body(); return net.route(a, b, mode); } });
+  const story = createMidday({ bus, driver, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), spot, onward: p.onward, busy: () => p.blocked() || asides.busy || veil > 0, blocked: p.blocked, inside: () => site.inside > 0.5, door: (id) => (id === 'desk' && site.inside < 0.02 ? { x: site.door.x, z: site.door.z, label: 'Tür zum Leuchtturm', through: true } : null), ready: () => veil <= 0 && !open().length, signal: () => signal, route: (mode, [a, b]) => { p.body(); return net.route(a, b, mode); } });
   for (const [name, id] of [['Kofler', 'kofler'], ['Rudi', 'rudi']]) { life.knows(name, id); life.stands(name, id); } createVeraMap(bus, p.root);
 
   /** Where the story wants somebody. */
@@ -43,7 +43,7 @@ export function createMiddayStage(p: MiddayParts) {
   const open = () => [...Object.keys(LOOK).filter((id) => !same(here.get(id), wanted(id))), ...(vera !== cast.vera ? ['vera'] : [])];
   /** The player would see somebody appear or vanish there. */
   function seen([x, z]: readonly [number, number]) {
-    if (z < 0 ? !site.view.rooms : !site.view.outdoors) return false; const q = site.world(x, z), dx = q.x - player.pos.x, dz = q.z - player.pos.z, d = Math.hypot(dx, dz);
+    if (z < 0 ? !site.view.rooms || site.inside < 0.02 : !site.view.outdoors || site.inside > 0.5) return false; /* nobody makes out faces through the windows */ const q = site.world(x, z), dx = q.x - player.pos.x, dz = q.z - player.pos.z, d = Math.hypot(dx, dz);
     return d < SIGHT && (d < 1.5 || (-Math.sin(player.yaw) * dx - Math.cos(player.yaw) * dz) / d > 0.3);
   }
   function spots(id: string) {
