@@ -75,7 +75,7 @@ export default {
   'Sprich mit Kommandant Brandstätter': 'Talk to fire chief Brandstätter',
   'Bleib bei Gerti im Hof': 'Stay with Gerti in the yard',
   'Licht!': 'Light!',
-  'Die Lampen werden braun': 'The lamps are turning brown',
+  'Zieh die Stecker heraus!': 'Pull the plugs!',
   'Alles ist finster': 'Everything is dark',
   'Geh zu Gerti': 'Go to Gerti',
   'Geh zu Gerti in den Hof': 'Go to Gerti in the yard',
