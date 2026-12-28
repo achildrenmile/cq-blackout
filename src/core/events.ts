@@ -3,6 +3,7 @@
 import type { Case } from '../story/types.ts';
 import type { BandId } from '../radio/band.ts';
 import type { ModeId } from '../radio/propagation.ts';
+import type { SoundName } from '../audio/day2-sounds.ts';
 
 /** An event that only says that something has happened. It is sent with {}. */
 type Nothing = Record<string, never>;
@@ -193,6 +194,10 @@ export type Events = {
   /** Day two, afternoon: the drawn map in the window of a dialog, null: put away. */
   'cover': CoverView | null;
   /** A house lights up on it. */ 'cover:click': Nothing;
+  /** Day two: a sound from audio/day2-sounds.ts. at: where in the world, if not at its usual place; level 0..1. A loop goes on until sound:stop, a cut to another scene or the end. */
+  'sound:play': { name: SoundName; at?: Point; level?: number };
+  /** Without a name: all of them. */
+  'sound:stop': { name?: SoundName };
   /** The next scene is somewhere else: black picture, the player is moved, then the world answers with scene:there. */
   'scene:go': { to: 'desk' | 'yard'; text: string };
   'scene:there': Nothing;

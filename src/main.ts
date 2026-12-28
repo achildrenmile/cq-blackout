@@ -46,6 +46,7 @@ import { approach } from './world/routes.ts';
 import { voiceLines } from './audio/voice-lines.ts';
 import { day2Lines } from './audio/day2-lines.ts';
 import { DAY2, SHELF } from './core/flags.ts';
+import { createDay2Sound } from './audio/day2-cues.ts';
 import type { Last } from './day2-stage.ts';
 import { createToday, goesOn, type SavedDay, type Today } from './day2-day.ts';
 import { memoryFrom } from './story/day2-memory.ts';
@@ -197,8 +198,9 @@ async function boot() {
   const stage = createStage(ctx, { terrain, people: scenery.people, sound: audio, torch: player.torch });
   const moments = createMoments({ spots: { street: WAYSIDE.street, home: WAYSIDE.home, get wood() { return wood(); } }, stage, asides, last: () => store.get('way'), remember: (p) => store.set('way', p), world: () => ({ pos: player.pos, height: player.pos.y, gone: dist(site.front), signal: gerti, sees: (p) => (p.x - player.pos.x) * -Math.sin(player.yaw) + (p.z - player.pos.z) * -Math.cos(player.yaw) > 0.5 * dist(p), busy: ui.blocked || moving }) }); scenery.setQuiet(() => !!moments.now);
   if (DAY2 && second) { const parts = { bus, site, people: scenery.people, life: scenery.life, player, net, sky, stage, asides, audio, heightAt: terrain.heightAt, body, blocked: () => ui.blocked || moving, onward: () => !!way?.skip, operator: () => operator, speaks: (id: string | null) => !!speech?.speaks(id), last: () => store.get('last'), rounds: () => progress.rounds, lifted: () => progress.seen.missions.includes('lift') }; today = createToday({ ...parts, town: { data: city.data, heightAt: terrain.heightAt, coverAt: terrain.coverAt, buildingHeightAt: city.buildingHeightAt }, settle: (id) => weather.settle(id as WeatherId), root: ui.root, roofAt: city.buildingHeightAt, outage: () => outage, fade: (text, change) => { moving = true; ui.fade(text, () => { moving = false; change(); }); }, keep: () => save() }); }
+  const noises = DAY2 && second ? createDay2Sound({ bus, audio, ear: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), inside: () => site.inside, state: () => play().state, local: site.world, generator: site.generator, node: PLACES.kogel }) : null;
   const station = createStation({ bus, story, weather, air }); scenery.life.useStation(station);
-  const outage = createOutage({ bus, sound: (what) => { if (dist(site.front) < 60) audio.genset(what); } });
+  const outage = createOutage({ bus, sound: (what) => { if (!(DAY2 && second) /* has its own */ && dist(site.front) < 60) audio.genset(what); } });
   let beyond = 0; // metres left to the target once the fallen branch lies behind the player
   /** Gerti's words are heard over the radio, everything else is a note to read. */
   const tell = (text: string, when?: () => boolean) => { const line = weatherLine(text); if (line) bus.emit('aside:say', { lines: [line] }); else bus.emit('toast', { text, wait: true, when }); };
@@ -360,6 +362,7 @@ async function boot() {
       if ((saveIn -= dt) < 0) { saveIn = 5; save(); }
     }
     if (!paused) weather.update(dt, playing); showTemp(); scenery.update(dt, time, player.pos, play().state); if (DAY2 && playing && !paused) today?.update(moving ? 0 : dt); city.update(dt, time, player.pos, closing.wood ?? player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos);
+    if (DAY2 && playing) noises?.update(dt, !paused && !moving);
     const g = dist(site.front), hush = site.inside; if (playing) music.update(paused ? 0 : dt, closing.active ? 'done' : play().state, { outdoors: hush < 0.3, quiet: !audio.speaking && !paused, tension: tense, hold: raised?.step === 'hush' }); const sound = { rain: climate.snow ? 0 : air.fall, hail: air.hail, crickets: climate.season === 'summer' ? Math.max(0, 1 - air.fall * 4) * (1 - 0.7 * air.wind) : 0 }, gale = 0.55 + 1.1 * air.wind; audio.ambience(opening.active || closing.active ? { ...sound, ...(opening.active ? opening : closing).ambience } : { ...sound, generator: outage.level * Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: gale * (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
     ui.update({ player: { x: player.pos.x, z: player.pos.z, heading: -player.yaw }, way, marker: pin(), indoors: site.inside > 0.5 });
     hand.update(paused ? 0 : dt, { active: playing && !paused && !raised && !opening.active && !closing.active && story.state !== 'done', blocked: ui.blocked });
@@ -369,6 +372,6 @@ async function boot() {
   await Promise.all([city.props.ready, terrain.pictures, look.ready, hand.ready, site.interior.ready]); mark('foliage'); // painted by workers, the trees are empty before
   frame(last, false); await warmUp({ renderer, scene, camera, post, draw, onProgress: (p) => ui.setLoading(0.8 + 0.2 * p) }).catch(console.warn); mark('warm'); // only saves time later, so a failure here stops nothing
   last = performance.now(); frame(last); reveal(canvas, store); pace.skip(last); renderer.setAnimationLoop((now) => { if (pace.due(now, ui.still)) frame(now); }); ui.setLoading(1); mark('ready'); tunes.then(() => voice.preload());
-  if (test) window.__cq = { ready: true, ...(DAY2 ? { today, sky } : {}), renderer, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, closing, progress, climate, weather, incidents, outage, fallen, air, hearing, lookout, get seek() { return seek; }, get work() { return work; }, get tense() { return tense; }, flash: () => sky.flash, get stats() { const r = renderer.info.render; return { fps: +pace.fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio: pace.ratio, state: play().state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
+  if (test) window.__cq = { ready: true, ...(DAY2 ? { today, sky, noises } : {}), renderer, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, closing, progress, climate, weather, incidents, outage, fallen, air, hearing, lookout, get seek() { return seek; }, get work() { return work; }, get tense() { return tense; }, flash: () => sky.flash, get stats() { const r = renderer.info.render; return { fps: +pace.fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio: pace.ratio, state: play().state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
 }
 boot().catch((e) => { console.error(e); ui.setLoading(0, 'Das Spiel konnte nicht geladen werden. Der Browser braucht WebGL 2 und eine Verbindung.'); });

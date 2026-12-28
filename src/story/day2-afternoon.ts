@@ -177,7 +177,7 @@ export function createAfternoon(api: AfternoonApi) {
     arrived() { const to = s.going; if (!to) return; s.going = null; s.timers = s.timers.filter((t) => t.action !== 'arrived'); objective(); radio(); say(to === 'desk' ? 'babble' : 'thump'); },
     net() { say('net'); },
     nextWord() { say(s.word.length < TELLERS.length ? 'word' : 'whoHelps'); },
-    push() { say('push'); }, netDone() { say('netDone'); }, empty() { say('empty'); },
+    push() { say('push'); }, netDone() { bus.emit('sound:play', { name: 'winch', level: 0.5 }); say('netDone'); }, empty() { say('empty'); },
     careful() { s.memory.leak2 = false; say(leaked(s.memory) ? 'learned' : 'gscheit'); },
     leaked() { s.memory.leak2 = true; say(leaked(s.memory) ? 'leakAgain' : 'leakNew'); },
     west() { enter('hat'); say(s.memory.nodes === 'poor' ? 'holes' : 'resch'); },

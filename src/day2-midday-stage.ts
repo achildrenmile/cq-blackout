@@ -27,7 +27,7 @@ const LOOK: Record<string, Pick<Spawn, 'role' | 'model' | 'look'>> = {
 };
 
 export function createMiddayStage(p: MiddayParts) {
-  const { bus, site, people, life, player, net, sky, stage, asides, audio } = p, dist = (q: Point) => Math.hypot(q.x - player.pos.x, q.z - player.pos.z), spot = (id: Spot) => site.world(...AT[id]);
+  const { bus, site, people, life, player, net, sky, stage, asides } = p, dist = (q: Point) => Math.hypot(q.x - player.pos.x, q.z - player.pos.z), spot = (id: Spot) => site.world(...AT[id]);
   const NOBODY: Events['midday:cast'] = { jakob: 'desk', vera: true, niko: 'gone', gerti: false, rudi: false, kofler: false }; let cast = NOBODY; const here = new Map<string, Where>(), said = new Set<string>(); let vera = true, waiting = 0, veil = 0, signal = 1, signalIn = 0;
   // heard at the desk with the long antenna on the roof, wherever the player walks meanwhile
   const driver = movingStation(TRUCK_WAY, { env: { groundAt: p.heightAt, clutterAt: p.roofAt }, ear: { ...ROOF, h: p.roofAt(ROOF.x, ROOF.z) + CB_ANTENNA.roof.mast, gain: CB_ANTENNA.roof.gain }, noise: DESK_NOISE });
@@ -69,7 +69,7 @@ export function createMiddayStage(p: MiddayParts) {
   });
   bus.on('midday:light', ({ on, restored }) => {
     const o = p.outage(); if (!on && !o.on) o.start('fuel', { seconds: Infinity, restored }); // until the diesel is in; nobody else repairs it
-    if (on && o.on) { o.reset(); if (!restored && dist(site.front) < 60) audio.genset('start'); }
+    if (on && o.on) o.reset(); // how it sounds: audio/day2-cues.ts
   });
   bus.on('midday:cut', ({ text }) => { veil = VEIL; p.fade(text, () => { settle(); const q = site.world(1.5, -2.6), d = spot('desk'); player.place(q.x, q.z, Math.atan2(q.x - d.x, q.z - d.z)); }); });
   bus.on('player:interact', ({ id }) => { const who = id.startsWith('d2m:yard:') ? id.slice(9) : null, t = who && story.yard(who); if (!t) return; said.add(who); const at = people?.position(who); if (at) people!.face(who, Math.atan2(player.pos.x - at.x, player.pos.z - at.z)); bus.emit('aside:say', { lines: [{ speaker: t.name, text: t.text, quiet: true, now: true }] }); });

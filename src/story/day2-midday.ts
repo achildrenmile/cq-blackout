@@ -187,7 +187,7 @@ export function createMidday(api: MiddayApi) {
     landing() { after(T.horn, 'blast'); objective(); },
     blast() { person('blast', () => { bus.emit('midday:horn', {}); if (darkAt() === 'horn' && s.light === 'on') { s.light = 'off'; world(); } say('blast'); }); },
     horn() { say('horn'); }, landed() { note('there'); if (darkAt() === 'horn') { after(T.silence, 'darkSay'); objective(); } else enter('milk'); },
-    hose() { enter('hose'); }, lit() { when(near('rudi', YARD_WIDE), 'lit', calls('pmr', () => say('lit'))); }, milkEnd() { person('milkEnd', () => say('milkEnd')); objective(); },
+    hose() { bus.emit('sound:play', { name: 'truck-reverse' }); enter('hose'); }, lit() { when(near('rudi', YARD_WIDE), 'lit', calls('pmr', () => say('lit'))); }, milkEnd() { person('milkEnd', () => say('milkEnd')); objective(); },
     milkDone() { after(T.kofler, 'kofler'); }, kofler() { person('kofler', () => say(s.leak ? 'koflerShop' : 'koflerFine')); },
     trust() { s.kofler = 'trusts'; actions.noon(); }, honest() { s.kofler = 'honest'; say('koflerHonest'); }, evasive() { s.kofler = 'evasive'; say('koflerEvade'); },
     noon() { enter('noon'); call('end'); after(T.end, 'end'); }, end() { person('end', () => say('end')); },
