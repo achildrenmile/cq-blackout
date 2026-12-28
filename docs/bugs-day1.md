@@ -29,6 +29,7 @@ Found by playing with real key, mouse and touch events (`tools/dev/mission.ts`).
 | 20 | Frau Moser stands outside after a reload although she waits inside | Seat was decided by distance only | Decided at once after a reload | PC and phone |
 | 21 | Indoors only "Mit Frau Moser sprechen" is offered, even facing Jakob; she could be reached through the wall | Distance only | What is in view comes first, same side of the wall | Talked to both |
 | 22 | Indoors the arrow points through walls and furniture | Straight line to the door | Way around tables and people | Left the corridor by the arrow; test |
+| 23 | Frau Moser says she rides along, but stays in the yard after the arrival | There was no closing scene yet | In the closing scene she walks to the ambulance, gets in and is gone from the yard, also when it is skipped | `test/closing.test.ts` |
 
 ## Checked, no bug found
 - Reload and continue in every state from `request` to `arrival`.
@@ -37,8 +38,8 @@ Found by playing with real key, mouse and touch events (`tools/dev/mission.ts`).
 - Automated run on high that stopped at `arrival` with 2 of 3 "Hilfe ist da": did not happen again. High ran to the end three times, at 55, 35 and 15 to 27 fps. In this state the ambulance needs 35 to 45 s, then three dialogs follow; the third entry is only written after the second dialog is answered. That fits a script that gave up too early, but the original run was not available to prove it.
 
 ## Open
-- Frau Moser says she rides along, but stays in the yard after the arrival.
 - A radio call can cut off a chat with Jakob or another helper in the rooms.
 - A vehicle waits as long as the player stands in its way; a hint says so. After 90 s the arrival dialog comes even if the ambulance is still waiting.
+- On high quality single pictures take 30 to 50 ms, on the way up the hill too. It is the quality, not the hill: handing a picture over (about 400 draw calls) takes 10 of the 16.7 ms on high and 5.6 on medium, so on high anything on top costs a picture. Measured 2026-12-28 at 1920x1080 on an RX 6900 XT while the processor was busy with other work: pictures over 25 ms on the way up 45 on high, 16 on medium, none on medium at 1280x720. Moon shadows only in every second picture, as on medium, did not help. The longest picture (57 to 103 ms, after "Weg abkürzen") falls into the dark.
 - Below 20 fps the game runs slower than real time (time step is capped).
 - Two-finger zoom of the page is gone; there is no setting for larger text.

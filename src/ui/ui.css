@@ -585,7 +585,7 @@ html, body { overscroll-behavior: none; } /* a pull in a dialog must not reload 
 .cq-ui .collection .known { border: 1px solid #ffcf8a80; color: var(--text); } .cq-ui .collection .known::before { content: '✓ '; color: #ffcf8a; } .cq-ui .collection .surprise { border: 0; padding-left: 2px; }
 @media (max-width: 640px) { .cq-ui .keep { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
 /* Little height: the sheet for a spoken message as a few words in a row, so that all of it is in view while he speaks */
-@media (max-height: 480px), (max-width: 640px) and (max-height: 760px) {
+@media (max-height: 760px) {
   .cq-ui .crib { margin-top: 0; } .cq-ui .crib > p, .cq-ui .crib th { display: none; } .cq-ui .crib tbody { display: flex; flex-wrap: wrap; gap: 4px; } .cq-ui .crib tr { display: block; padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; } .cq-ui .crib tr.asked { order: -1; border-color: var(--accent); } .cq-ui .crib td { display: block; padding: 0 !important; border: 0; font-size: 14px; line-height: 1.25; }
   .cq-ui .crib button { margin-top: 5px; min-height: 36px; padding: 4px; font-size: 14px; }
 }
@@ -594,4 +594,25 @@ html, body { overscroll-behavior: none; } /* a pull in a dialog must not reload 
   .cq-ui .radio:has(.crib:not([hidden])) { width: min(440px, calc(100% - var(--l) - var(--r) - 290px)); } /* room for the stick and the two buttons */
   .cq-ui.radio-open:has(.crib:not([hidden])) .toasts { left: calc((100% - 440px) / 2); width: calc(100% - 480px); }
   .cq-ui .crib button { position: absolute; right: calc(100% + 10px); bottom: calc(var(--b) + 60px); width: 130px; min-height: 48px; margin: 0; padding: 4px 8px; background: var(--panel); line-height: 1.2; }
+}
+/* Nothing in the radio panel has to be scrolled or lies under something else (tools/dev/panel.ts looks at the hardest states in all sizes) */
+.cq-ui .crib { margin-top: 0; }
+@media (max-height: 760px) and (min-width: 641px) { /* PC: the table of the readback gets the same width as on phones, whatever stands beside it makes room */
+  .cq-ui:not(.touch) .radio.reading { width: 440px; } .cq-ui.radio-open:not(.touch):has(.radio.reading) .toasts { left: calc((100% - 440px) / 2); width: calc(100% - 480px); }
+  .cq-ui.radio-open:not(.touch):has(.radio.reading) .hint { left: calc((100% - 456px - var(--r) + var(--map)) / 2); max-width: min(560px, calc(100% - 456px - var(--r) - var(--map))); }
+  .cq-ui:not(.touch) .reading .meter { display: none; } .cq-ui:not(.touch) .dev small { white-space: nowrap; font-size: 12px; }
+}
+@media (max-height: 640px) { .cq-ui:not(.touch) .readback :is(th, td) { padding: 2px 8px 2px 0; } .cq-ui:not(.touch) .crib button { min-height: 32px; margin-top: 2px; } }
+@media (max-width: 640px) and (max-height: 760px) {
+  .cq-ui .radio.reading { max-height: 76%; } .cq-ui .reading .meter { display: none; } .cq-ui .reading .display { padding: 6px 12px; } .cq-ui .reading .radio-text { margin: 0; font-size: 15px; line-height: 1.3; }
+  .cq-ui .readback table { font-size: 14px; line-height: 1.2; } .cq-ui .readback :is(th, td) { padding: 3px 8px 3px 0; }
+}
+@media (max-height: 480px) {
+  .cq-ui .messages button { padding: 2px 10px; font-size: 14px; line-height: 1.15; } .cq-ui .messages span { white-space: normal; } .cq-ui .messages em { font-size: 12px; } /* the whole title, on two lines if need be */
+  .cq-ui .reading .dev-line { display: none; }
+}
+@media (max-height: 380px) {
+  .cq-ui .radio, .cq-ui .radio-body { gap: 4px; } .cq-ui .radio-text { line-height: 1.2; } .cq-ui .radio:not(.reading) .display { padding: 3px 11px; } .cq-ui .modes .group p { margin-bottom: 2px; }
+  .cq-ui .messages:has(> :nth-child(2)) button { padding: 1px 8px; line-height: 1.1; } .cq-ui .radio-text { margin-top: 2px; }
+  .cq-ui .reading .display { min-height: 0; } .cq-ui .readback table { line-height: 1.15; } .cq-ui .readback :is(th, td) { padding: 1px 8px 1px 0; }
 }
