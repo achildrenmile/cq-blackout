@@ -13,6 +13,34 @@
   },
   "heard": "Guten Morgen. Ja, ich bin's, die Gerti. In echt bin ich kleiner, gell?"
  },
+ "d2-wake-new": {
+  "text": "Guten Morgen. Ich bin die Gerti. Und du bist Funkbrücke 7, das steht auf deinem Funkgerät.",
+  "spoken": "Guten Morgen. Ich bin die Gerti. Und du bist Funkbrücke sieben, das steht auf deinem Funkgerät.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 213,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.93,
+   "same": 0.72
+  },
+  "heard": "Guten Morgen, ich bin die Gerti und du bist Funkbrücke 7, das steht auf deinem Funkgerät."
+ },
+ "d2-wake-1": {
+  "text": "Ich hab die ganze Nacht gefunkt. Jetzt kling ich selber wie ein altes Radio.",
+  "spoken": "Ich hab die ganze Nacht gefunkt. Jetzt kling ich selber wie ein altes Radio.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 216,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.82,
+   "same": 0.69
+  },
+  "heard": "Ich hab die ganze Nacht gefunkt. Jetzt kling ich selber wie ein altes Radio."
+ },
  "d2-wake-2": {
   "text": "Ich muss mich zwei Stunden hinlegen. Du übernimmst.",
   "spoken": "Ich muss mich zwei Stunden hinlegen. Du übernimmst.",
@@ -55,6 +83,625 @@
   },
   "heard": "So schnell sagt da sonst keiner Ja. Da, nimm meinen Zettel."
  },
+ "d2-wake-3": {
+  "text": "Und weck mich nur, wenn's brennt. Nein, dann auch zuerst die Feuerwehr.",
+  "spoken": "Und weck mich nur, wenn's brennt. Nein, dann auch zuerst die Feuerwehr.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 213,
+  "low": 0.008,
+  "timbre": {
+   "woman": 0.63,
+   "same": 0.75
+  },
+  "heard": "Und weck mich nur, wenn's brennt. Nein, dann auch zuerst die Feuerwehr."
+ },
+ "d2-learn-0": {
+  "text": "Servus, ich bin der Jakob. Eine Minute, dann kannst du funken.",
+  "spoken": "Servus, ich bin der Jakob. Eine Minute, dann kannst du funken.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 118,
+  "low": 0.835,
+  "timbre": {
+   "woman": -0.71
+  },
+  "heard": "Servus, ich bin der Jakob. Eine Minute, dann kannst du funken."
+ },
+ "d2-learn-1": {
+  "text": "Mit dem da redest du. Taste halten, sprechen, loslassen. Probier's, ich geh kurz ums Eck.",
+  "spoken": "Mit dem da redest du. Taste halten, sprechen, loslassen. Probier's, ich geh kurz ums Eck.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 125,
+  "low": 0.662,
+  "timbre": {
+   "woman": -0.78
+  },
+  "heard": "Mit dem da redest du. Taste halten, sprechen, loslassen. Probier's, ich geh kurz ums Eck."
+ },
+ "d2-learn-2": {
+  "text": "Ich hör dich! Immer zuerst drücken, kurz warten, dann reden. Sonst fehlt das erste Wort.",
+  "spoken": "Ich hör dich! Immer zuerst drücken, kurz warten, dann reden. Sonst fehlt das erste Wort.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 118,
+  "low": 0.754,
+  "timbre": {
+   "woman": -0.93
+  },
+  "heard": "Ich höre dich. Immer zuerst drücken, kurz warten, dann reden. Sonst fehlt das erste Wort."
+ },
+ "d2-learn-3": {
+  "text": "Und das da schreibt. Die Nachricht hüpft von Kasten zu Kasten, ganz ohne Handynetz. So ein Kasten heißt Node, und alle zusammen heißen Mesh.",
+  "spoken": "Und das da schreibt. Die Nachricht hüpft von Kasten zu Kasten, ganz ohne Handynetz. So ein Kasten heißt Nowd, und alle zusammen heißen Mesch.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 119,
+  "low": 0.798,
+  "timbre": {
+   "woman": -0.72
+  },
+  "heard": "Und das da schreibt. Die Nachricht hüpft von Kasten zu Kasten ganz ohne Handynetz. So ein Kasten heißt Node und alle zusammen heißen Mesh."
+ },
+ "d2-learn-4": {
+  "text": "Losgeschickt wird niemand von uns. Wir geben weiter, und die Leitstelle entscheidet.",
+  "spoken": "Losgeschickt wird niemand von uns. Wir geben weiter, und die Leitstelle entscheidet.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 113,
+  "low": 0.878,
+  "timbre": {
+   "woman": -0.61
+  },
+  "heard": "Losgeschickt wird niemand von uns. Wir geben weiter und die Leitstelle entscheidet."
+ },
+ "d2-desk-0": {
+  "text": "Gut, dass du da bist. Der Node am Föhrenkogel ist seit drei in der Früh still.",
+  "spoken": "Gut, dass du da bist. Der Nowd am Föhrenkogel ist seit drei in der Früh still.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 11,
+  "pitch": 121,
+  "low": 0.808,
+  "timbre": {
+   "woman": -0.55
+  },
+  "heard": "Gut, dass du da bist! Der Note am Föhrenkogel ist seit 3 in der Früh still."
+ },
+ "d2-desk-1": {
+  "text": "Zwei Nachrichten warten. Eine hab ich da. Und die andere ruft dich gerade.",
+  "spoken": "Zwei Nachrichten warten. Eine hab ich da. Und die andere ruft dich gerade.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 114,
+  "low": 0.945,
+  "timbre": {
+   "woman": -0.74
+  },
+  "heard": "Zwei Nachrichten warten, eine habe ich da und die andere ruft dich gerade."
+ },
+ "d2-water-0": {
+  "text": "Funkbrücke 7? Petek, vom Sonnwendhof. Ja, der mit dem Lift.",
+  "spoken": "Funkbrücke sieben? Peteck, vom Sonnwend-Hof. Ja, der mit dem Lift.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 3,
+  "pitch": 118,
+  "low": 0.822,
+  "timbre": {
+   "woman": -0.79
+  },
+  "heard": "Funkbrücke 7 Petek vom Sonnenwendhof Ja, der mit dem Lift."
+ },
+ "d2-water-new": {
+  "text": "Hallo, hört mich wer? Petek, vom Sonnwendhof. Das ist das Funkgerät von meiner Enkelin.",
+  "spoken": "Hallo, hört mich wer? Peteck, vom Sonnwend-Hof. Das ist das Funkgerät von meiner Enkelin.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 11,
+  "pitch": 128,
+  "low": 0.577,
+  "timbre": {
+   "woman": -0.89
+  },
+  "heard": "Hallo, hört mich wer? Petek vom Sonnwendhof. Das ist das Funkgerät von meiner Enkelin."
+ },
+ "d2-water-1": {
+  "text": "Bei uns drückt eine Pumpe das Wasser hinauf. Ohne Strom kommt im dritten Stock kein Tropfen.",
+  "spoken": "Bei uns drückt eine Pumpe das Wasser hinauf. Ohne Strom kommt im dritten Stock kein Tropfen.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 116,
+  "low": 0.857,
+  "timbre": {
+   "woman": -0.86
+  },
+  "heard": "Bei uns drückt eine Pumpe das Wasser hinauf. Ohne Strom kommt im dritten Stock kein Tropfen."
+ },
+ "d2-water-2": {
+  "text": "Zwölf Leute sind da oben, die meisten über siebzig. Sie brauchen Trinkwasser, und zwar bald.",
+  "spoken": "Zwölf Leute sind da oben, die meisten über siebzig. Sie brauchen Trinkwasser, und zwar bald.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 118,
+  "low": 0.801,
+  "timbre": {
+   "woman": -0.84
+  },
+  "heard": "Zwölf Leute sind da oben, die meisten über 70. Sie brauchen Trinkwasser und zwar bald."
+ },
+ "d2-water-stairs": {
+  "text": "Drei Stock, mit dem Rollator? Und der Lift ist auch nur noch ein Kasten.",
+  "spoken": "Drei Stock, mit dem Rollator? Und der Lift ist auch nur noch ein Kasten.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 113,
+  "low": 0.924,
+  "timbre": {
+   "woman": -1.0
+  },
+  "heard": "Drei Stock mit dem Rollator. Und der Lift ist auch nur noch ein Kasten."
+ },
+ "d2-water-left": {
+  "text": "Vier Flaschen. Und einen Eierlikör, aber den geben s' nicht her.",
+  "spoken": "Vier Flaschen. Und einen Eierlikör, aber den geben s' nicht her.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 128,
+  "low": 0.612,
+  "timbre": {
+   "woman": -0.83
+  },
+  "heard": "»Vier Flaschen.« »Und einen Eierlikör, aber den geben's nicht her.«"
+ },
+ "d2-pick-0": {
+  "text": "In meiner Nachricht geht's um den Diesel. Wie wenig wir noch haben, sag ich nicht am offenen Funk. Da hört jeder mit.",
+  "spoken": "In meiner Nachricht geht's um den Diesel. Wie wenig wir noch haben, sag ich nicht am offenen Funk. Da hört jeder mit.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 116,
+  "low": 0.905,
+  "timbre": {
+   "woman": -0.81
+  },
+  "heard": "In meiner Nachricht geht's um den Diesel. Wie wenig wir noch haben, sag ich nicht am offenen Funk, da hört jeder mit."
+ },
+ "d2-pick-1": {
+  "text": "Das geht nur geschrieben, und dafür brauchen wir den Node. In der Früh teilt der Krisenstab die Tankwagen ein.",
+  "spoken": "Das geht nur geschrieben, und dafür brauchen wir den Nowd. In der Früh teilt der Krisenstab die Tankwagen ein.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 3,
+  "pitch": 121,
+  "low": 0.72,
+  "timbre": {
+   "woman": -0.7
+  },
+  "heard": "Das geht nur geschrieben und dafür brauchen wir den Note. In der Früh teilt der Krisenstab die Tankwagen ein."
+ },
+ "d2-pick-vera": {
+  "text": "Fürs Wasser könnt die Vera aufs Parkhausdach gehen und weitersagen, was du sagst. Das dauert halt.",
+  "spoken": "Fürs Wasser könnt die Vera aufs Parkhausdach gehen und weitersagen, was du sagst. Das dauert halt.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 4,
+  "pitch": 123,
+  "low": 0.723,
+  "timbre": {
+   "woman": -0.76
+  },
+  "heard": "Fürs Wasser könnt die Vera aufs Parkhausdach gehen und weitersagen, was du sagst. Das dauert halt."
+ },
+ "d2-pick-ham": {
+  "text": "Fürs Wasser kommst du mit dem Amateurfunk hinüber, grad so. Das dauert halt.",
+  "spoken": "Fürs Wasser kommst du mit dem Amateurfunk hinüber, grad so. Das dauert halt.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 129,
+  "low": 0.565,
+  "timbre": {
+   "woman": -0.79
+  },
+  "heard": "Fürs Wasser kommst du mit dem Amateurfunk hinüber grad so. Das dauert halt."
+ },
+ "d2-pick-2": {
+  "text": "Zuerst das Wasser oder zuerst der Node? Falsch ist keins von beiden.",
+  "spoken": "Zuerst das Wasser oder zuerst der Nowd? Falsch ist keins von beiden.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 122,
+  "low": 0.693,
+  "timbre": {
+   "woman": -0.81
+  },
+  "heard": "Zuerst das Wasser oder zuerst der Node? Falsch ist keins von beiden."
+ },
+ "d2-pick-water": {
+  "text": "Gut. Dann sparen wir halt beim Diesel, bis du oben bist.",
+  "spoken": "Gut. Dann sparen wir halt beim Diesel, bis du oben bist.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 132,
+  "low": 0.541,
+  "timbre": {
+   "woman": -0.71
+  },
+  "heard": "Gut, dann sparen wir halt beim Diesel, bis du oben bist."
+ },
+ "d2-pick-node": {
+  "text": "Gut. Aber sag's dem Herrn Petek selber. Das gehört sich.",
+  "spoken": "Gut. Aber sag's dem Herrn Peteck selber. Das gehört sich.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 127,
+  "low": 0.696,
+  "timbre": {
+   "woman": -0.5
+  },
+  "heard": "Gut, aber sag's dem Herrn Pitek selber, das gehört sich."
+ },
+ "d2-water-wait": {
+  "text": "Warten? Na servas. Dann trag ich halt Kübel. Mit meinem Kreuz!",
+  "spoken": "Warten? Na servas. Dann trag ich halt Kübel. Mit meinem Kreuz!",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.903,
+  "timbre": {
+   "woman": -0.83
+  },
+  "heard": "»Warten?« »Na, Servas, dann trage ich halt Kübel. Mit meinem Kreuz.«"
+ },
+ "d2-pack-winter": {
+  "text": "Da, ein voller Akku und eine Kanne Tee. Den Akku innen in die Jacke, Kälte mag er nicht.",
+  "spoken": "Da, ein voller Akku und eine Kanne Tee. Den Akku innen in die Jacke, Kälte mag er nicht.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.785,
+  "timbre": {
+   "woman": -0.7
+  },
+  "heard": "Da, ein voller Akku und eine Kanne Tee. Den Akku innen in die Jacke, Kälte mag er nicht."
+ },
+ "d2-pack-summer": {
+  "text": "Da, ein voller Akku und eine Flasche Saft. Der Saft ist für dich, der Akku für den Node.",
+  "spoken": "Da, ein voller Akku und eine Flasche Saft. Der Saft ist für dich, der Akku für den Nowd.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 121,
+  "low": 0.832,
+  "timbre": {
+   "woman": -0.79
+  },
+  "heard": "Da, ein voller Akku und eine Flasche Saft. Der Saft ist für dich, der Akku für den Note."
+ },
+ "d2-water-sent": {
+  "text": "Trinkwasser für zwölf Personen, verstanden. Die Gemeinde bringt Kanister, Helfer tragen sie hinauf.",
+  "spoken": "Trinkwasser für zwölf Personen, verstanden. Die Gemeinde bringt Kanister, Helfer tragen sie hinauf.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 98,
+  "low": 0.961,
+  "timbre": {
+   "woman": -1.13
+  },
+  "heard": "Trinkwasser für zwölf Personen verstanden. Die Gemeinde bringt Kanister, Helfer tragen sie hinauf."
+ },
+ "d2-water-thanks": {
+  "text": "So schnell? Kommen S' einmal vorbei. Dann rücken sie den Eierlikör vielleicht doch heraus.",
+  "spoken": "So schnell? Kommen S' einmal vorbei. Dann rücken sie den Eierlikör vielleicht doch heraus.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 120,
+  "low": 0.777,
+  "timbre": {
+   "woman": -0.8
+  },
+  "heard": "So schnell? Kommen Sie einmal vorbei. Dann rücken Sie den Eierlikör vielleicht doch heraus."
+ },
+ "d2-water-late": {
+  "text": "Na endlich. Entschuldigung, dass ich so grantig war. Sechs Kübel, drei Stock, da wird man so.",
+  "spoken": "Na endlich. Entschuldigung, dass ich so grantig war. Sechs Kübel, drei Stock, da wird man so.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 116,
+  "low": 0.856,
+  "timbre": {
+   "woman": -0.81
+  },
+  "heard": "Na endlich. Entschuldigung, dass ich so grantig war. Sechs Kübel. Drei Stock. Da wird man so."
+ },
+ "d2-slip": {
+  "text": "Wart kurz. Lies noch einmal Zeile für Zeile. Da ist was anders angekommen.",
+  "spoken": "Warte kurz. Lies noch einmal Zeile für Zeile. Da ist was anders angekommen.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 113,
+  "low": 0.851,
+  "timbre": {
+   "woman": -0.59
+  },
+  "heard": "Warte kurz. Lies noch einmal Zeile für Zeile. Da ist was anders angekommen."
+ },
+ "d2-way-winter": {
+  "text": "Du, das Wetter dreht. Von Süden kommt Schnee, nass und schwer. Am Abend soll's arg werden.",
+  "spoken": "Du, das Wetter dreht. Von Süden kommt Schnee, nass und schwer. Am Abend soll's arg werden.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 115,
+  "low": 0.807,
+  "timbre": {
+   "woman": -0.67
+  },
+  "heard": "Du, das Wetter dreht. Von Süden kommt Schnee, nass und schwer. Am Abend soll's arg werden."
+ },
+ "d2-way-summer": {
+  "text": "Du, das Wetter dreht. So früh ist es noch, und ich schwitz schon. Am Abend kracht's, sagt mein Knie.",
+  "spoken": "Du, das Wetter dreht. So früh ist es noch, und ich schwitz schon. Am Abend kracht's, sagt mein Knie.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 106,
+  "low": 0.775,
+  "timbre": {
+   "woman": -0.82
+  },
+  "heard": "Du, das Wetter dreht. So früh ist es noch und ich schwitz schon. Am Abend kracht's, sagt mein Knie."
+ },
+ "d2-way-window": {
+  "text": "Und beim Elektrohändler ist die Auslage eingeschlagen. Das hat die Polizei schon, das ist nicht unser Bier.",
+  "spoken": "Und beim Elektrohändler ist die Auslage eingeschlagen. Das hat die Polizei schon, das ist nicht unser Bier.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 110,
+  "low": 0.832,
+  "timbre": {
+   "woman": -1.0
+  },
+  "heard": "Und beim Elektrohändler ist die Auslage eingeschlagen. Das hat die Polizei schon, das ist nicht unser Bier."
+ },
+ "d2-water-bucket": {
+  "text": "Petek. Zweiter Kübel. Ich wollt's nur gesagt haben.",
+  "spoken": "Peteck. Zweiter Kübel. Ich wollt's nur gesagt haben.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 11,
+  "pitch": 124,
+  "low": 0.73,
+  "timbre": {
+   "woman": -0.96
+  },
+  "heard": "Pettig. Zweiter Kübel. Ich wollte es nur gesagt haben."
+ },
+ "d2-hail-0": {
+  "text": "Ich hör dich gut. Geh nur, ich halt da herunten die Stellung.",
+  "spoken": "Ich hör dich gut. Geh nur, ich halt da herunten die Stellung.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 11,
+  "pitch": 119,
+  "low": 0.84,
+  "timbre": {
+   "woman": -0.61
+  },
+  "heard": "»Ich hör dich gut. Geh nur, ich halt da herunten die Stellung.«"
+ },
+ "d2-hail-1": {
+  "text": "Immer noch da. Und die Gerti schnarcht, das hört man bis ins Stiegenhaus.",
+  "spoken": "Immer noch da. Und die Gerti schnarcht, das hört man bis ins Stiegenhaus.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 129,
+  "low": 0.602,
+  "timbre": {
+   "woman": -0.76
+  },
+  "heard": "Immer noch da. Und die Gerti schnarcht, das hört man bis ins Stiegenhaus."
+ },
+ "d2-light-0": {
+  "text": "Weiß? Unsere Lampe ist grün. Dann ist da oben wer.",
+  "spoken": "Weiß? Unsere Lampe ist grün. Dann ist da oben wer.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 116,
+  "low": 0.847,
+  "timbre": {
+   "woman": -0.84
+  },
+  "heard": "Weiß? Unsere Lampe ist grün. Dann ist da oben wer?"
+ },
+ "d2-light-1": {
+  "text": "Geh langsam hin. Und wenn's dir komisch vorkommt, dreh um.",
+  "spoken": "Geh langsam hin. Und wenn's dir komisch vorkommt, dreh um.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 123,
+  "low": 0.734,
+  "timbre": {
+   "woman": -0.64
+  },
+  "heard": "Geh langsam hin. Und wenn's dir komisch vorkommt, dreh um."
+ },
+ "d2-niko-0": {
+  "text": "Nicht erschrecken! Ich bin der Niko. Ich stehl nichts, ich schwör's!",
+  "spoken": "Nicht erschrecken! Ich bin der Niko. Ich stehl nichts, ich schwör's!",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 109,
+  "low": 0.881,
+  "timbre": {
+   "woman": -0.49,
+   "same": 0.82
+  },
+  "heard": "Nicht erschrecken, ich bin der Nico. Ich stehle nichts, ich schwör's."
+ },
+ "d2-niko-1": {
+  "text": "Ich hab nur mein Handy angesteckt. Die Mama hat Nachtdienst im Spital, und ich hör nichts von ihr.",
+  "spoken": "Ich hab nur mein Handy angesteckt. Die Mama hat Nachtdienst im Spital, und ich hör nichts von ihr.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 92,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.51,
+   "same": 0.88
+  },
+  "heard": "Ich habe nur mein Handy angesteckt. Die Mama hat Nachtdienst im Spital und ich höre nichts von ihr."
+ },
+ "d2-niko-2": {
+  "text": "Und dann ist die grüne Lampe ausgegangen. Da hab ich schnell abgeschaltet. War das ich?",
+  "spoken": "Und dann ist die grüne Lampe ausgegangen. Da hab ich schnell abgeschaltet. War das ich?",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 96,
+  "low": 0.988,
+  "timbre": {
+   "woman": -0.7,
+   "same": 0.81
+  },
+  "heard": "Und dann ist die grüne Lampe ausgegangen. Da habe ich schnell abgeschaltet. War das ich?"
+ },
+ "d2-niko-sorry": {
+  "text": "Das hab ich nicht gewusst. Ehrlich. Kann ich's wieder gutmachen?",
+  "spoken": "Das hab ich nicht gewusst. Ehrlich. Kann ich's wieder gutmachen?",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 4,
+  "pitch": 117,
+  "low": 0.925,
+  "timbre": {
+   "woman": -0.53,
+   "same": 0.82
+  },
+  "heard": "Das habe ich nicht gewusst. Ehrlich. Kann ich's wieder gut machen?"
+ },
+ "d2-niko-help": {
+  "text": "Echt? Sag, was ich tun soll. Ich halt alles, was man halten kann.",
+  "spoken": "Echt? Sag, was ich tun soll. Ich halt alles, was man halten kann.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.746,
+  "timbre": {
+   "woman": -0.7,
+   "same": 0.75
+  },
+  "heard": "Echt? Sag, was ich tun soll. Ich halt alles, was man halten kann."
+ },
+ "d2-fix-0": {
+  "text": "Der Kasten braucht fast nichts. Aber ein Handy dran, das sauft wie eine Kuh.",
+  "spoken": "Der Kasten braucht fast nichts. Aber ein Handy dran, das sauft wie eine Kuh.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 120,
+  "low": 0.579,
+  "timbre": {
+   "woman": -0.84
+  },
+  "heard": "Der Kasten braucht fast nichts, aber ein Handy dran, das sauft wie eine Kuh."
+ },
+ "d2-fix-1": {
+  "text": "Schau auf Gertis Zettel. Und immer der Reihe nach.",
+  "spoken": "Schau auf Gertis Zettel. Und immer der Reihe nach.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 11,
+  "pitch": 108,
+  "low": 0.836,
+  "timbre": {
+   "woman": -0.76
+  },
+  "heard": "Schau auf Gertis Zettel und immer der Reihe nach."
+ },
+ "d2-fix-antenna": {
+  "text": "Halt, zuerst die Antenne! Ohne die kann der Sender kaputtgehen.",
+  "spoken": "Halt, zuerst die Antenne! Ohne die kann der Sender kaputtgehen.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 114,
+  "low": 0.87,
+  "timbre": {
+   "woman": -0.72
+  },
+  "heard": "Halt zuerst die Antenne. Ohne die kann der Sender kaputt gehen."
+ },
+ "d2-live-0": {
+  "text": "Grün! Da herunten schreiben alle auf einmal. Wie am Christtag!",
+  "spoken": "Grün! Da herunten schreiben alle auf einmal. Wie am Christtag!",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 11,
+  "pitch": 121,
+  "low": 0.71,
+  "timbre": {
+   "woman": -0.78
+  },
+  "heard": "Grün. Daher unten schreiben alle auf einmal. Wie am Christtag."
+ },
+ "d2-niko-mama": {
+  "text": "Ihr geht's gut! Und sie schimpft schon wieder. Dann geht's ihr wirklich gut.",
+  "spoken": "Ihr geht's gut! Und sie schimpft schon wieder. Dann geht's ihr wirklich gut.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 108,
+  "low": 0.9,
+  "timbre": {
+   "woman": -0.46,
+   "same": 0.87
+  },
+  "heard": "Ihr geht's gut. Und sie schimpft schon wieder. Dann geht's ihr wirklich gut."
+ },
+ "d2-end-sky": {
+  "text": "Schau, der Himmel. Da rot und da drüben schwarz. Da kommt was, sagt die Oma immer.",
+  "spoken": "Schau, der Himmel. Da rot und da drüben schwarz. Da kommt was, sagt die Oma immer.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 100,
+  "low": 0.958,
+  "timbre": {
+   "woman": -0.46,
+   "same": 0.8
+  },
+  "heard": "Schau, der Himmel. Da rot und da drüben schwarz. Da kommt was, sagt die Oma immer."
+ },
  "d2-end-rumour": {
   "text": "Leute, beim Supermarkt gibt's alles gratis! Weitersagen!",
   "spoken": "Leute, beim Supermarkt gibt's alles gratis! Weitersagen!",
@@ -68,5 +715,59 @@
    "same": 0.82
   },
   "heard": "Leute, beim Supermarkt gibt's alles gratis. Weitersagen."
+ },
+ "d2-end-run": {
+  "text": "Gratis? Das muss ich den anderen sagen!",
+  "spoken": "Graatis? Das muss ich den anderen sagen!",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 108,
+  "low": 0.882,
+  "timbre": {
+   "woman": -0.74,
+   "same": 0.74
+  },
+  "heard": "Gratis? Das muss ich den anderen sagen."
+ },
+ "d2-end-heard": {
+  "text": "Na, der im Funk! Hast ja selber gehört!",
+  "spoken": "Na, der im Funk! Hast ja selber gehört!",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 106,
+  "low": 0.891,
+  "timbre": {
+   "woman": -0.55,
+   "same": 0.78
+  },
+  "heard": "Na, der im Funk. Hast ja selber gehört."
+ },
+ "d2-end-0": {
+  "text": "Funkbrücke 7? Bei uns rennen grad die Ersten zur Tür hinaus. Was ist da los?",
+  "spoken": "Funkbrücke sieben? Bei uns rennen grad die Ersten zur Tür hinaus. Was ist da los?",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 118,
+  "low": 0.807,
+  "timbre": {
+   "woman": -0.82
+  },
+  "heard": "Funkbrücke 7. Bei uns rennen gerade die Ersten zur Tür hinaus. Was ist da los?"
+ },
+ "d2-end-1": {
+  "text": "Und du ... der Generator hat grad gehustet. Komm bitte herunter.",
+  "spoken": "Und du ... der Generator hat grad gehustet. Komm bitte herunter.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 124,
+  "low": 0.8,
+  "timbre": {
+   "woman": -0.6
+  },
+  "heard": "Und du? Der Generator hat gerade gehustet. Komm bitte herunter."
  }
 }
