@@ -1,6 +1,6 @@
 # Architecture
 
-Vite + three.js (WebGLRenderer), plain ES modules, moving from JavaScript to TypeScript (see "TypeScript"), no framework, no server logic. German in-game text, translated into English while building; English code.
+Vite + three.js (WebGLRenderer), ES modules in TypeScript (see "TypeScript"), no framework, no server logic. German in-game text, translated into English while building; English code.
 
 ## Conventions
 - Metres. `x` east, `y` up (metres above sea level minus `BASE_Y`), `z` **south**. Origin: Hauptplatz, 46.6240 N 14.3076 E. Conversions only in `src/core/geo.ts`.
@@ -29,23 +29,20 @@ Vite + three.js (WebGLRenderer), plain ES modules, moving from JavaScript to Typ
 
 ## TypeScript
 
-The game moves from JavaScript to TypeScript folder by folder (issue 15), and both live side by side until then. `npm run typecheck` only checks (`tsconfig.json`, `strict` for every .ts file, .js files are not checked); GitHub runs it on every pull request. There is no build step for the types: Vite bundles .ts files, and Node cuts the types out when tests and tools import them.
+Everything is TypeScript: the game, `test`, `tools`, `lang` and `vite.config.ts`. A new `.js`, `.mjs`, `.cjs` or `.jsx` file makes `npm test` red (`test/typescript.test.ts`). If a tool or somebody else's code needs one, it goes into the list there, with the reason. JavaScript is left only inside other files: the first scripts in `index.html`, which run before anything is loaded, and code that a tool writes into a page as text (`tools/promo`).
 
-To convert a file:
-1. `git mv src/x/y.js src/x/y.ts`, and write `y.ts` in every import of it, also in `test`, `tools`, `lang` and the `demo.html` pages. Imports name the real ending, Node does not guess. `grep -rn "y\.js"` finds the rest: tests that read a source file by its name, `lang/`, comments, this page.
-2. Give types to parameters, to what is exported and to what starts as `null` or empty. The types of the bus come from `src/core/events.ts`. A new field or event goes there first.
-3. Nothing else changes in the same step: no new behaviour, no tidying up. A bug that the types show is reported and fixed on its own.
-4. `npm run typecheck`, `npm test`, `bash tools/build-site.sh <new empty folder>`. Look at the game when the file is loaded by a worker or through `import.meta.glob`: the tests do not see that.
+`npm run typecheck` only checks (`tsconfig.json`, `strict`); GitHub runs it on every pull request. There is no build step for the types: Vite bundles the .ts files, and Node (26, as in the workflows) cuts the types out when it runs tests and tools: `node tools/evening.ts`. Imports name the real ending, Node does not guess.
+
+After a change run `npm run typecheck` and `npm test`. Look at the game when a file is loaded by a worker or through `import.meta.glob`: the tests do not see that. A new field or event of the bus goes into `src/core/events.ts` first.
 
 Rules:
 - No `any`, unless a comment beside it says why. For what is really unknown `unknown`, and a check. `!` only where the line itself shows that the value is there.
 - Only types that can be cut out: no `enum`, no `namespace`, no parameter properties (`erasableSyntaxOnly`). Instead of an enum: a union of strings.
 - `import type` for types (`verbatimModuleSyntax`), otherwise Node looks for them while running.
 - A type stands beside the code it describes. `events.ts` holds only what goes over the bus, `story/types.ts` what a story is made of (cases, dialogs, contacts): the content files must fit it, so a forgotten field shows in `npm run typecheck`.
+- In a test a fake may be only as big as the test needs: `{ … } as unknown as X`, in one place.
 - Saves come from older versions and are read as `unknown` or with optional fields. A type is no promise about them.
-- `lang/` reads both endings. It finds texts in values, also behind `as` and `satisfies`, never in types: a word that is translated must not be a type (`'Karte' | 'Liste'`), use ids. When a file changes its ending, its entry in `lang/en/files.ts` or `lang/no-text.ts` gets the new name.
-
-`src/core`, `src/radio`, `src/speech`, `src/audio` and `src/story` are TypeScript. Order of the rest, one pull request each: `src/people`; `src/world` in two or three parts; `src/ui` and `src/main.ts`; `test`, `tools` and `lang`, and then no JavaScript is allowed any more. First what others import, because a file is easier when what it uses already has types.
+- `lang/` finds texts in values, also behind `as` and `satisfies`, never in types: a word that is translated must not be a type (`'Karte' | 'Liste'`), use ids. When a file gets a new name, so does its entry in `lang/en/files.ts` or `lang/no-text.ts`.
 
 ## Content rules
 Fictional people, teams, callsigns and buildings. No real clubs, organisations, logos; no red cross emblem. The dispatch centre leads, radio operators only connect. No violence. Medical content stays at "bring the medicine", never treatment advice.
@@ -53,12 +50,12 @@ Fictional people, teams, callsigns and buildings. No real clubs, organisations, 
 ## Two languages
 
 - The source is German. `vite build` makes two pages: `index.html` from the source as it stands, `en.html` with its own script, in which `lang/plugin.ts` has replaced every German text. Nobody loads a language they do not read. `CQ_LANG=en npm run dev` shows English while working.
-- `lang/en/`: German text to English text, one file per area (`story`, `way`, `radio`, `ui`, `world`). Values in a template are `{0}`, `{1}` in the order of the source; English may turn them round. `files.js` holds words for one source file only: short words that are ids elsewhere (`'dringend'`), or that need another word there. `page.js` holds pieces of `index.html`.
-- Add or change a German line, then run `node lang/check.ts`: it lists each text without English, with its file, and each English entry whose German text is gone. `npm test` fails until both lists are empty. Single small words look like ids and are not found; enter them in `files.js` by hand. What is no text goes into `lang/no-text.ts`.
+- `lang/en/`: German text to English text, one file per area (`story`, `way`, `radio`, `ui`, `world`). Values in a template are `{0}`, `{1}` in the order of the source; English may turn them round. `files.ts` holds words for one source file only: short words that are ids elsewhere (`'dringend'`), or that need another word there. `page.ts` holds pieces of `index.html`.
+- Add or change a German line, then run `node lang/check.ts`: it lists each text without English, with its file, and each English entry whose German text is gone. `npm test` fails until both lists are empty. Single small words look like ids and are not found; enter them in `files.ts` by hand. What is no text goes into `lang/no-text.ts`.
 - Write texts as plain strings or templates. A sentence as the key of an object is translated too, if it has a space in it (`VARIANTS`). Never search in a shown text with a regular expression (expressions are not translated); compare ids, or use `startsWith('...')` with a string.
 - Saves hold ids and values, no sentences, so a game goes on in the other language. The radio log keeps `{ time, from, to, what, args, status }` and `written()` in `day1.ts` makes the line. Entries from old saves hold German sentences: they are shown in German only.
 - Which page: `?lang=de|en`, then the choice in `cq-lang` (`localStorage`), then the browser: `de*` German, everything else English. The first script in `index.html` decides. `src/ui/language.ts` is the choice on the title and in the settings.
-- `import('../src/x.js?lang=en')` gives a module in English in tests, after `import '../lang/node.ts'`.
+- `import('../src/x.ts?lang=en')` gives a module in English in tests, after `import '../lang/node.ts'`.
 - Words on jackets and vehicles, street names and the word Leuchtturm stay German. Emergency numbers and radio rules stay the Austrian ones, and the help says so.
 - English voices are in `public/voice/en/`, made with `tools/voice/english.py`. A changed English line needs its file made anew; `test/language.test.ts` watches text, person and pitch.
 
@@ -140,7 +137,7 @@ Way, collision and panels
 
 - `index.html` asks for the world's files itself (`ask()`), before the script is there; `src/core/files.ts` picks them up. A new file the title needs belongs in that list. Workers fetch their own files.
 - The menu stands over a still (`data/title_<season>.avif`; later visits show the last real view, `src/core/poster.ts`) while the world is built. "Spiel starten" pressed early waits and begins by itself. If the title view changes, take new stills.
-- `src/world/crew.ts` keeps two workers that make the numbers while the page only builds meshes: `town` has terrain and city and makes ground, chunks, towers and signs; `yard` makes rooms, parked cars, the hand and far mountains and paints yard and papers. The work itself is in `src/world/jobs.ts` and the modules it uses (`*-mesh.js`, `rooms-pack.ts`, `yard-paint.ts`, `car-shapes.ts`, `plot-line.ts`). They run without a page: no `document`, and what they return is arrays and pictures. `three` is allowed there only for geometry. Without workers, or when a job fails, the page runs the same functions, so the picture is the same.
+- `src/world/crew.ts` keeps two workers that make the numbers while the page only builds meshes: `town` has terrain and city and makes ground, chunks, towers and signs; `yard` makes rooms, parked cars, the hand and far mountains and paints yard and papers. The work itself is in `src/world/jobs.ts` and the modules it uses (`*-mesh.ts`, `rooms-pack.ts`, `yard-paint.ts`, `car-shapes.ts`, `plot-line.ts`). They run without a page: no `document`, and what they return is arrays and pictures. `three` is allowed there only for geometry. Without workers, or when a job fails, the page runs the same functions, so the picture is the same.
 - `city.prime()` first builds what is near and what the title camera can see (`titleViews()` in `opening.ts`); the rest of the town follows while the title is shown. If the title camera moves elsewhere, change `titleViews()` too.
 - `src/core/warm.ts` compiles the shaders early and hands everything to the graphics card in small portions before the title is revealed. Shader logs are only read with `?test=shaders`.
 - `tools/pack.ts` packs `public/data/*.bin` in the build (sorted bytes, then gzip); on disk they stay as the tools write them. `loadBin()` reads both forms; the workers get the packed bytes and unpack them there.

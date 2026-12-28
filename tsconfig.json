@@ -8,8 +8,6 @@
     "moduleDetection": "force",
     "lib": ["esnext", "dom", "dom.iterable"],
     "types": ["node", "vite/client"],
-    "allowJs": true,
-    "checkJs": false,
     "strict": true,
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,

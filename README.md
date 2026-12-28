@@ -142,11 +142,12 @@ No GitHub account? Write to [kontakt@oeradio.at](mailto:kontakt@oeradio.at).
 
 ## Under the hood
 
-[three.js](https://threejs.org), plain JavaScript modules, no game engine, no server: the finished game is a folder of static files.
+[three.js](https://threejs.org), TypeScript modules, no game engine, no server: the finished game is a folder of static files.
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
+npm run typecheck
 npm test         # radio model, every evening that can be drawn, the mission on the real map
 npm run build    # static files in dist/
 ```

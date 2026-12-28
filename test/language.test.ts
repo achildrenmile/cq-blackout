@@ -45,7 +45,7 @@ test('texts are found in TypeScript as in JavaScript, and types are no texts', (
 });
 
 test('a new German line is reported with its file', () => { // what the list looks like when somebody adds one
-  const found = texts("const a = { text: 'Schau, ein neuer Satz.' };", 'src/story/x.js').map((t) => t.key); assert.deepEqual(found, ['Schau, ein neuer Satz.']);
+  const found = texts("const a = { text: 'Schau, ein neuer Satz.' };", 'src/story/x.ts').map((t) => t.key); assert.deepEqual(found, ['Schau, ein neuer Satz.']);
   assert.ok(!Object.hasOwn(LANGUAGES.en['*'], found[0]));
 });
 

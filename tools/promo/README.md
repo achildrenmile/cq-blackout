@@ -17,7 +17,7 @@ Every picture comes from the running game. The page gets a clock that only moves
 
 ## Run it
 
-Needs ffmpeg with VAAPI, Chromium, Node 22 and a Python with numpy and soundfile (the one of `tools/voice` will do). Work in an empty folder with `cdp.ts` and `chrome.sh` from `tools/dev`; `T` is this folder.
+Needs ffmpeg with VAAPI, Chromium, Node 26 and a Python with numpy and soundfile (the one of `tools/voice` will do). Work in an empty folder with `cdp.ts` and `chrome.sh` from `tools/dev`; `T` is this folder.
 
 ```sh
 (cd "$T/../.." && npx vite --port 5255 --strictPort --host 127.0.0.1) &
