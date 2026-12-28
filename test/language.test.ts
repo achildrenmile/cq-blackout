@@ -16,6 +16,7 @@ import { page, speak } from '../lang/plugin.ts';
 import { texts, translate } from '../lang/texts.ts';
 import { parts } from '../lang/en/index.ts';
 import type { VoiceLine } from '../src/audio/voice-lines.ts';
+import { GENDER2, day2Lines } from '../src/audio/day2-lines.ts';
 import { createBus } from '../src/core/bus.ts';
 import type { Full } from './story-day1.test.ts';
 
@@ -206,6 +207,6 @@ test('English men sound like men and women like women, also over the radio', sil
 
 test('every English speaker has a planned voice of the right sex', async () => {
   const plan = JSON.parse(readFileSync(new URL('../tools/voice/voices-en.json', import.meta.url), 'utf8')) as Record<string, { sex: string; made: string }>, { GENDER } = en.lines;
-  assert.deepEqual(Object.keys(plan).sort(), [...new Set(all(en).map((l) => l.voice))].sort());
-  for (const [who, v] of Object.entries(plan)) { assert.equal(v.sex, GENDER[who], who); assert.match(v.made, v.sex === 'f' ? /^Female voice\./ : /^Male voice\./, who); assert.doesNotMatch(v.made, v.sex === 'f' ? /\bmasculine\b/ : /\bfeminine\b/, who); }
+  assert.deepEqual(Object.keys(plan).sort(), [...new Set([...all(en), ...day2Lines()].map((l) => l.voice))].sort());
+  for (const [who, v] of Object.entries(plan)) { assert.equal(v.sex, GENDER[who] ?? GENDER2[who], who); assert.match(v.made, v.sex === 'f' ? /^Female voice\./ : /^Male voice\./, who); assert.doesNotMatch(v.made, v.sex === 'f' ? /\bmasculine\b/ : /\bfeminine\b/, who); }
 });
