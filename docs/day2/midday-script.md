@@ -371,13 +371,13 @@ Frau Kofler turns to go, stops, and comes back. She looks at the radio on her sh
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2m-end-0` | Frau Kofler | Heut in der Früh hab ich gesagt, ich hab selber ein Funkgerät. | all |
-| `d2m-end-1` | Frau Kofler | Das hab ich noch. Aber im Westen der Stadt hör ich nur mehr die Kollegen ums Eck. Die Leitstelle nicht. | all |
+| `d2m-end-0` | Frau Kofler | Ich hab ja selber ein Funkgerät. | all |
+| `d2m-end-1` | Frau Kofler | Aber im Westen der Stadt hör ich nur mehr die Kollegen ums Eck. Die Leitstelle nicht. | all |
 | `d2m-end-2` | Frau Kofler | Und die Helfer dort haben gar kein Funkgerät. Diese kleinen da, von Ihnen: Haben Sie noch welche? | all |
 
 She gives no reason and no hours. Why it happened is told in the afternoon.
 
-Cut to black. *Text only*, card in the test build: „Tag 2, Nachmittag. Fortsetzung folgt.“
+Cut to black. *Text only*, over the black picture: „Tag 2, Nachmittag“. The afternoon begins.
 
 ## Variants at a glance
 
@@ -395,8 +395,7 @@ Cut to black. *Text only*, card in the test build: „Tag 2, Nachmittag. Fortset
 | What | Values | Used |
 |---|---|---|
 | Rumour | `quick` / `slow` | end of the day: what the decisions did |
-| Unguarded shop | `leak` / not | end of the day |
-| Frau Kofler | trusts / respects honesty / is cool | afternoon: her first sentences, how soon she relies on the player |
+| Frau Kofler | `trusts` (the shop was not named) / `honest` / `evasive` | the page at the end of the day; afternoon: her first sentences, how soon she relies on the player |
 | Light | went out early, in the middle, at the end | end of the day |
 | Niko | friend again in both cases | afternoon: he carries a node |
 | Rudi | reachable on CB, channel 9 | evening: a possible helper on the road. Only an offer, nothing depends on it |

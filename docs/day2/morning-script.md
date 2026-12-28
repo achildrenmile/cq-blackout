@@ -366,7 +366,7 @@ He is already running down the hill. His light gets small between the trees.
 
 Behind Jakob's voice the generator stumbles once, and catches itself. Cut to black.
 
-*Text only*, card in the test build: „Tag 2, Mittag. Fortsetzung folgt.“ In the finished game midday begins here.
+*Text only*, over the black picture: „Tag 2, Vormittag“. Midday begins.
 
 ## Variants at a glance
 

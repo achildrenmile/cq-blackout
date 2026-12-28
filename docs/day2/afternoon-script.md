@@ -190,7 +190,12 @@ Then, *text only*: „Hier Fuchs. Ich bin 8. Mein Kasten kann SCHREIBEN! Ist der
 | `d2a-end-summer` | Brandstätter | Braun? Bei uns hat's noch keinen Tropfen geregnet. Oben schon. | summer |
 | `d2a-end-0` | Brandstätter | Zeig mir auf der Karte, wo der Bub wohnt. | all |
 
-The finger on the map goes up the Stollenweg, to the last house but one, right under the slope. Cut to black. *Text only*: „Tag 2, Abend. Fortsetzung folgt.“
+The finger on the map goes up the Stollenweg, to the last house but one, right under the slope. Cut to black. *Text only*: „Tag 2, Abend“. The evening begins.
+
+**As built.** With the school roof and the hunting stand the last house but one is not reached by a node. Fox then writes by way of the box next door: the map draws a dashed line to it, says so in the legend and does not count his house as reached. In the radio model the way from table to table holds in both seasons.
+
+Whoever calls Jakob on PMR on the way hears `d2a-hail-0` („Ich hör dich, klar und deutlich. Bei mir ist alles ruhig. Na ja, fast.“) and then `d2a-hail-1` („Bin noch da. Wenn was ist, ruf ich dich.“); beside him he only waves.
+
 
 ## Remembered for the evening
 
