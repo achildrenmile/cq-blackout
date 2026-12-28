@@ -4,6 +4,7 @@ import type { Case } from '../story/types.ts';
 import type { BandId } from '../radio/band.ts';
 import type { ModeId } from '../radio/propagation.ts';
 import type { SoundName } from '../audio/day2-sounds.ts';
+import type { Sound3 } from '../audio/day3-sounds.ts';
 import type { Day3State } from '../story/day3-states.ts';
 import type { Part3 } from '../story/day3-memory.ts';
 
@@ -50,7 +51,6 @@ export type Settings = {
 };
 
 /** Sounds that day three asks for, section 3. They are still to be made; until then nothing is heard (isSound in audio/day2-cues.ts). */
-export type Sound3 = 'clack' | 'fridges' | 'pings' | 'hum' | 'switches';
 /** A sentence without a window, story/asides.ts says what each field does. */
 export type AsideLine = {
   text: string; speaker?: string; states?: StoryState[]; when?: () => boolean;

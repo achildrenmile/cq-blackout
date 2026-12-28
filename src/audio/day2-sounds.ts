@@ -4,19 +4,19 @@ import type { Point, Stand } from '../core/events.ts';
 
 /** Where the sounds are plugged in. outside: dulled by the walls when the player is indoors. room: in the same rooms as he. radio: the small speaker, silent while he holds the key. */
 export type Plug = { ctx: BaseAudioContext; white: AudioBuffer; outside: AudioNode; room: AudioNode; radio: AudioNode };
-type Recipe = {
+export type Recipe = {
   to: 'outside' | 'room' | 'radio';
   /** Seconds. A loop goes on until it is stopped; there it is only the time between two calls of more(). */ length: number; loop?: true;
   /** How loud, set by measuring (tools/dev/day2-sounds.ts). */ level: number;
   /** Soft start and end in seconds. */ rise?: number; fall?: number;
   /** Metres at which it is as loud as `level`; further away it gets quieter. */ near?: number;
   /** The loops step back while this is heard: from second, to second, how much is left. */ dip?: [from: number, to: number, left: number];
-  /** Everything that sounds from the start on. Times are in seconds of the context, `t` is the first moment. */ make?(k: Kit, t: number): void;
+  /** Everything that sounds from the start on. Times are in seconds of the context, `t` is the first moment. A loop may give back what follows its level besides the loudness. */ make?(k: Kit, t: number): void | ((level: number) => void);
   /** Loops: the single sounds of the next `length` seconds. */ more?(k: Kit, t: number): void;
 };
 type Osc = { type?: OscillatorType; from?: number; seconds?: number };
 type Puff = { type?: BiquadFilterType; f: number; q?: number; level: number; attack?: number; decay: number; to?: AudioNode };
-type Kit = ReturnType<typeof kit>;
+export type Kit = ReturnType<typeof kit>;
 
 const AHEAD = 1 /* second */, clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
@@ -63,7 +63,7 @@ function kit({ ctx, white }: Plug, out: AudioNode, random: () => number) {
     }
     g.gain.setTargetAtTime(0, t + seconds - 0.08, 0.02);
   }); }
-  return { ctx, out, random, rand, pick, gain, filter, noise, osc, sway, env, puff, tone, ring, engine, mumble, due, get size() { return sources.size; }, stop(at: number) { waiting = waiting.filter((w) => w.t < at); for (const s of sources) try { s.stop(at); } catch { /* never started */ } } };
+  return { ctx, out, random, rand, pick, gain, filter, noise, osc, sway, env, puff, tone, ring, engine, mumble, later, due, get size() { return sources.size; }, stop(at: number) { waiting = waiting.filter((w) => w.t < at); for (const s of sources) try { s.stop(at); } catch { /* never started */ } } };
 }
 
 /** Two horns side by side, a little apart. The same moment is played outside and through the radio. */
@@ -71,7 +71,7 @@ function horn(k: Kit, t: number, to: AudioNode) {
   const g = k.gain(0, to); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.09); g.gain.setValueAtTime(1, t + 1.25); g.gain.linearRampToValueAtTime(0, t + 1.6);
   for (const [f, l] of [[233, 0.4], [294, 0.35], [349, 0.22]]) { const o = k.osc(f * 0.97, k.gain(l, g), { type: 'sawtooth', from: t, seconds: 1.7 }); o.frequency.linearRampToValueAtTime(f, t + 0.12); o.frequency.setValueAtTime(f, t + 1.25); o.frequency.linearRampToValueAtTime(f * 0.96, t + 1.6); }
 }
-const thud = (k: Kit, t: number, level: number, f = 110, decay = 0.25) => k.puff(t, { type: 'lowpass', f, q: 1.2, level, attack: 0.006, decay });
+export const thud = (k: Kit, t: number, level: number, f = 110, decay = 0.25) => k.puff(t, { type: 'lowpass', f, q: 1.2, level, attack: 0.006, decay });
 /** Leather and wool, boots on boards. */
 const boot = (k: Kit, t: number, level: number) => { k.puff(t, { type: 'lowpass', f: k.rand(170, 260), q: 1.2, level, attack: 0.005, decay: 0.09 }); k.puff(t + 0.01, { f: k.rand(900, 1500), level: level * 0.25, attack: 0.004, decay: 0.05 }); };
 /** Thunder and the slope: noise so deep that a phone would give nothing back, so a quiet second layer lies above it. */
@@ -218,17 +218,16 @@ export const SOUNDS: Record<SoundName, Recipe> = recipes;
 export const isSound = (name: string): name is SoundName => Object.hasOwn(SOUNDS, name);
 export const isLoop = (name: SoundName) => !!SOUNDS[name].loop;
 
-type Voice = { name: SoundName; at: Point | null; level: number; kit: Kit; gate: GainNode; place: GainNode; pan: StereoPannerNode | null; from: number; until: number /* Infinity: a loop */; next: number; set: [gain: number, pan: number]; held: boolean; nodes: AudioNode[] };
-export type Soundboard = ReturnType<typeof createSoundboard>;
+type Voice<Name> = { name: Name; at: Point | null; level: number; kit: Kit; gate: GainNode; place: GainNode; pan: StereoPannerNode | null; from: number; until: number /* Infinity: a loop */; next: number; set: [gain: number, pan: number]; held: boolean; nodes: AudioNode[]; follow?: void | ((level: number) => void) };
 const LEAVE = 0.35 /* seconds in which a stopped sound fades */, TICK = 0.1;
 
-/** plug(): the graph of audio.ts, null before the first touch. ear(): where the player is and looks. speaking(): somebody talks, everything here steps back as far as the ambience does. */
-export function createSoundboard({ plug, ear = () => null, speaking = () => false, random = Math.random }: { plug(): Plug | null; ear?(): Stand | null; speaking?(): boolean; random?: () => number }) {
-  let playing: Voice[] = [], leaving: { v: Voice; at: number }[] = [], paused = false, again: { name: SoundName; at: Point | null; level: number }[] = [], ticked = -1;
-  const free = (v: Voice) => { for (const n of v.nodes) n.disconnect(); };
+/** sounds: another table than the one above, for another day. plug(): the graph of audio.ts, null before the first touch. ear(): where the player is and looks. speaking(): somebody talks, everything here steps back as far as the ambience does. */
+export function createSoundboard<Name extends string = SoundName>({ plug, ear = () => null, speaking = () => false, random = Math.random, sounds = SOUNDS as Record<string, Recipe> as Record<Name, Recipe> }: { plug(): Plug | null; ear?(): Stand | null; speaking?(): boolean; random?: () => number; sounds?: Record<Name, Recipe> }) {
+  let playing: Voice<Name>[] = [], leaving: { v: Voice<Name>; at: number }[] = [], paused = false, again: { name: Name; at: Point | null; level: number }[] = [], ticked = -1;
+  const free = (v: Voice<Name>) => { for (const n of v.nodes) n.disconnect(); };
   /** From where and how loud it is heard now. */
-  function aim(v: Voice, t: number, force = false) {
-    const r = SOUNDS[v.name], e = v.at && ear(); let g = v.level * r.level, side = 0;
+  function aim(v: Voice<Name>, t: number, force = false) {
+    const r = sounds[v.name], e = v.at && ear(); let g = v.level * r.level, side = 0;
     if (v.at && e) { const x = v.at.x - e.x, z = v.at.z - e.z, d = Math.hypot(x, z), yaw = e.yaw ?? 0; if (r.near) g *= Math.min(1.25, (r.near / Math.max(d, 1)) ** 1.1); side = d < 0.5 ? 0 : ((x * Math.cos(yaw) - z * Math.sin(yaw)) / d) * 0.7 * Math.min(1, d / 4); }
     if (speaking()) g *= 0.22;
     const hold = r.loop ? holds.filter((h) => t >= h.from && t < h.until).reduce((l, h) => Math.min(l, h.left), 1) : 1, back = v.held && hold === 1; g *= hold;
@@ -236,36 +235,36 @@ export function createSoundboard({ plug, ear = () => null, speaking = () => fals
     if (v.pan && (force || Math.abs(side - v.set[1]) > 0.02)) { if (force) v.pan.pan.value = side; else v.pan.pan.setTargetAtTime(side, t, 0.08); v.set[1] = side; }
   }
   let holds: { from: number; until: number; left: number }[] = []; // a silence may last longer than the sound that brings it
-  function leave(v: Voice, t: number, seconds: number) {
+  function leave(v: Voice<Name>, t: number, seconds: number) {
     v.gate.gain.setTargetAtTime(0, t, seconds / 5); v.kit.stop(t + seconds + 0.05); playing = playing.filter((o) => o !== v); leaving.push({ v, at: t + seconds + 0.1 });
   }
-  function begin(name: SoundName, at: Point | null, level: number): boolean {
-    const p = plug(); if (!p) return false; const { ctx } = p, t = ctx.currentTime + 0.03, r = SOUNDS[name], was = playing.find((v) => v.name === name);
-    if (was) { if (r.loop || t - was.from < 0.3) { was.level = level; was.at = at; return true; } leave(was, ctx.currentTime, 0.12); }
+  function begin(name: Name, at: Point | null, level: number): boolean {
+    const p = plug(); if (!p) return false; const { ctx } = p, t = ctx.currentTime + 0.03, r = sounds[name], was = playing.find((v) => v.name === name);
+    if (was) { if (r.loop || t - was.from < 0.3) { if (was.level !== level) was.follow?.(level); was.level = level; was.at = at; return true; } leave(was, ctx.currentTime, 0.12); }
     const place = ctx.createGain(), body = ctx.createGain(), gate = ctx.createGain(), pan = at && ctx.createStereoPanner ? ctx.createStereoPanner() : null; // very old Safari: all from the middle
     body.connect(gate); gate.connect(place); if (pan) { place.connect(pan); pan.connect(p[r.to]); } else place.connect(p[r.to]);
     const rise = r.rise ?? 0.01, fall = r.fall ?? 0.15, g = body.gain; g.value = 0; g.setValueAtTime(0, t); g.linearRampToValueAtTime(1, t + rise); if (!r.loop) { g.setValueAtTime(1, t + r.length - fall); g.linearRampToValueAtTime(0, t + r.length); }
-    const v: Voice = { name, at, level, kit: kit(p, body, random), gate, place, pan, from: t, until: r.loop ? Infinity : t + r.length, next: t, set: [0, 0], held: false, nodes: [body, gate, place, ...(pan ? [pan] : [])] };
-    playing.push(v); if (r.dip) holds.push({ from: t + r.dip[0], until: t + r.dip[1], left: r.dip[2] }); aim(v, t, true); r.make?.(v.kit, t); if (r.more) { r.more(v.kit, t); v.next = t + r.length; } if (!r.loop) v.kit.stop(t + r.length + 0.05); return true;
+    const v: Voice<Name> = { name, at, level, kit: kit(p, body, random), gate, place, pan, from: t, until: r.loop ? Infinity : t + r.length, next: t, set: [0, 0], held: false, nodes: [body, gate, place, ...(pan ? [pan] : [])] };
+    playing.push(v); if (r.dip) holds.push({ from: t + r.dip[0], until: t + r.dip[1], left: r.dip[2] }); aim(v, t, true); v.follow = r.make?.(v.kit, t); v.follow?.(level); if (r.more) { r.more(v.kit, t); v.next = t + r.length; } if (!r.loop) v.kit.stop(t + r.length + 0.05); return true;
   }
   return {
     /** false: no sound yet, or the game pauses. A loop that already runs only takes the new place and level. */
-    play(name: SoundName, { at = null, level = 1 }: { at?: Point | null; level?: number } = {}) { return !paused && begin(name, at, clamp01(level)); },
+    play(name: Name, { at = null, level = 1 }: { at?: Point | null; level?: number } = {}) { return !paused && begin(name, at, clamp01(level)); },
     /** Fades one sound, or all. */
-    stop(name?: SoundName, seconds = name && SOUNDS[name].loop ? Math.max(LEAVE, SOUNDS[name].fall ?? 0) : LEAVE) { const p = plug(); if (!name) { again = []; holds = []; } else again = again.filter((a) => a.name !== name); if (p) for (const v of playing) if (!name || v.name === name) leave(v, p.ctx.currentTime, seconds); },
+    stop(name?: Name, seconds = name && sounds[name].loop ? Math.max(LEAVE, sounds[name].fall ?? 0) : LEAVE) { const p = plug(); if (!name) { again = []; holds = []; } else again = again.filter((a) => a.name !== name); if (p) for (const v of playing) if (!name || v.name === name) leave(v, p.ctx.currentTime, seconds); },
     /** Everything fades. Afterwards the loops come back, and what was not yet half over begins anew, as the voices do. */
     pause(on: boolean) {
       if (on === paused) return; paused = on; const p = plug(); if (!p) return; const t = p.ctx.currentTime;
       if (on) { again = playing.filter((v) => v.until === Infinity || t < (v.from + v.until) / 2).map(({ name, at, level }) => ({ name, at, level })); for (const v of playing) leave(v, t, LEAVE); } else { const list = again; again = []; for (const a of list) begin(a.name, a.at, a.level); }
     },
-    has: (name: SoundName) => playing.some((v) => v.name === name) || again.some((a) => a.name === name),
+    has: (name: Name) => playing.some((v) => v.name === name) || again.some((a) => a.name === name),
     get names() { return playing.map((v) => v.name); },
     /** How many tones and noises are on the way, also of what is just fading. */ get sources() { return [...playing, ...leaving.map((l) => l.v)].reduce((n, v) => n + v.kit.size, 0); },
     /** Every frame, also while the game pauses: places, loudness, the next seconds of the loops, tidying up. */
     update() {
       const p = plug(); if (!p) return; const t = p.ctx.currentTime; if (t - ticked < TICK && t >= ticked) return; ticked = t;
       for (const l of leaving) if (t > l.at) free(l.v); leaving = leaving.filter((l) => t <= l.at); for (const v of playing) if (t > v.until + 0.1) free(v); playing = playing.filter((v) => t <= v.until + 0.1); holds = holds.filter((h) => t < h.until);
-      for (const v of playing) { const r = SOUNDS[v.name]; v.kit.due(); if (r.loop && r.more && v.next - t < AHEAD) { const at = Math.max(v.next, t + 0.02); r.more(v.kit, at); v.next = at + r.length; } aim(v, t); }
+      for (const v of playing) { const r = sounds[v.name]; v.kit.due(); if (r.loop && r.more && v.next - t < AHEAD) { const at = Math.max(v.next, t + 0.02); r.more(v.kit, at); v.next = at + r.length; } aim(v, t); }
     },
   };
 }

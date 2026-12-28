@@ -38,9 +38,9 @@ export function createMusic(bus: Pick<Bus, 'on'>, audio: Pick<Sound, 'play'>, { 
     hush() { for (const p of singles) p.then((s) => s?.stop(0.6)); singles = []; },
     set(value: boolean) { if (on === value) return; on = value; if (state) follow(1); else playing?.then((p) => p?.level(on ? loud : 0, 1)); },
     /** Every frame in the game: music for the state of the mission, now and then a siren far away. */
-    update(dt: number, s: StoryState, { outdoors = true, quiet = true, tension = 0, hold = false }: { outdoors?: boolean; quiet?: boolean; tension?: number; hold?: boolean } = {}) {
+    update(dt: number, s: StoryState, { outdoors = true, quiet = true, tension = 0, hold = false, cut = false }: { outdoors?: boolean; quiet?: boolean; tension?: number; hold?: boolean; /** The new scene begins in silence: what still plays breaks off. */ cut?: boolean } = {}) {
       const t = tight ? tension > 0.4 : tension > 0.6; if (s === state && (t !== tight || hold !== still)) { tight = t; still = hold; follow(still ? 1 : 3); }
-      if (s !== state) { state = s; follow(s === 'done' ? 3 : 7); }
+      if (s !== state) { state = s; follow(s === 'done' ? 3 : cut ? 0.25 : 7); }
       if ((siren -= dt) < 0) { siren = quiet && outdoors ? 80 + Math.random() * 90 : 8; if (quiet && outdoors && s !== 'done') audio.play(file('siren'), { level: 0.35, duck: false }); }
     },
     /** The ambulance, still far away. */
