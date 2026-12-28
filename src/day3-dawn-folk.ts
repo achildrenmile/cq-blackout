@@ -28,6 +28,8 @@ const wrappedUp = () => mergeGeometries([
 /** For somebody with a body of his own: from the shoulders to the knees, wide open in front, the hands stay free. */
 const overShoulders = () => drape([[1.51, 0.12, 0.11, 0.9], [1.47, 0.22, 0.17, 0.85], [1.38, 0.32, 0.24, 0.8], [1.12, 0.37, 0.29, 0.78], [0.85, 0.39, 0.31, 0.75], [0.62, 0.40, 0.32, 0.7]], WOOL);
 const COLOURS = [0x8f3b30, 0x5d7690, 0xd8ccb0, 0x6d7a4f, 0x9b8a78, 0x4c5a72, 0xb58a4a, 0x7f7f86].map((h) => new THREE.Color(h).multiplyScalar(1.5));
+/** Two who hug: metres from the middle between them, so that the cloth touches and does not run through each other, and aside, so that the heads lie next to each other. */
+const APART = 0.33, BESIDE = 0.07;
 const EYES = 1.72; // height of the eyes the blanket is cut for
 
 /** What somebody holds in front of him, its middle between the hands (load of people.spawn). room: the light in the rooms, which reach no lamps. */
@@ -52,8 +54,8 @@ export function createFolk(parent: THREE.Object3D, ground: (x: number, z: number
     /** Every frame. t: seconds. hug: 0..1, each two in a row fall into each other's arms. */
     update(t: number, hug: number) {
       const h = hug * hug * (3 - 2 * hug); for (let i = 0; i < crowd.count; i++) {
-        const a = stands[i], b = stands[i ^ 1] ?? a, dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1, go = Math.max(0, d / 2 - 0.2) * h, x = a.x + (dx / d) * go, z = a.z + (dz / d) * go, turn = Math.atan2(dx, dz) - a.look, look = a.look + h * (turn - Math.PI * 2 * Math.round(turn / (Math.PI * 2)));
-        write(crowd, i, x, ground(a.x, a.z), z, look, 0.13 * h, 0.012 * Math.sin(t * 0.7 + i * 2.1) * (1 + 4 * h), 0.93 + 0.022 * ((i * 5) % 7));
+        const a = stands[i], b = stands[i ^ 1] ?? a, dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1, go = Math.max(0, d / 2 - APART) * h, x = a.x + (dx / d) * go + (dz / d) * BESIDE * h, z = a.z + (dz / d) * go - (dx / d) * BESIDE * h, turn = Math.atan2(dx, dz) - a.look, look = a.look + h * (turn - Math.PI * 2 * Math.round(turn / (Math.PI * 2)));
+        write(crowd, i, x, ground(a.x, a.z), z, look, 0.1 * h, 0.012 * Math.sin(t * 0.7 + i * 2.1) * (1 + 4 * h), 0.93 + 0.022 * ((i * 5) % 7));
       } crowd.instanceMatrix.needsUpdate = true;
     },
     /** Blankets for these bodies, in metres of the yard. eyes: how high their eyes are above the ground. */
