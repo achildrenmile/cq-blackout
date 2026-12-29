@@ -284,6 +284,9 @@
 .cq-ui .go button { min-height: 54px; padding: 8px 22px; font: 600 22px/1 'CQ Schild', system-ui, sans-serif; }
 .cq-ui .go .primary { min-width: 220px; background: #ffb44a; border-color: #ffb44a; }
 .cq-ui .go .back:not(.primary) { background: none; border-color: #ffffff40; }
+@media (min-width: 641px) and (min-height: 481px) and (max-height: 700px) { /* a low window on a PC: the names stand beside the rows, so that the button to start is in view without scrolling */
+  .cq-ui .title[data-page='setup'] .page { max-width: 700px; } .cq-ui .title[data-page='setup'] .setup { grid-template-columns: auto minmax(0, 1fr); gap: 10px 16px; align-items: center; } .cq-ui .title[data-page='setup'] .setup .segment { margin: 0; } .cq-ui .title[data-page='setup'] .go { margin-top: 16px; }
+}
 .cq-ui .sound-hint { display: flex; align-items: center; gap: 8px; width: max-content; padding: 6px 12px; border-radius: 6px; background: #14181ab8; color: #d9d4c8; font-size: 15px; line-height: 20px; } .cq-ui .sound-hint .icon { width: 20px; height: 20px; }
 .cq-ui .title > .sound-hint { position: absolute; right: var(--r); top: var(--t); } .cq-ui header .sound-hint { flex: none; margin: 0 auto 0 14px; padding: 4px 10px; background: #0c0f10; } .cq-ui header .sound-hint span { color: inherit; font-size: inherit; }
 .cq-ui .load { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 clamp(8px, 6vw, 110px) calc(var(--b) + 14px); color: #c9c6bd; font-variant-numeric: tabular-nums; }
