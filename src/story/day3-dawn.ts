@@ -2,9 +2,10 @@
 // Two rules of this section: whatever follows "in passing" (asides) is decided in places(), which only runs when nobody speaks, so a reload finds its way from any step. And the bang belongs to Rudi: his "oh" is the end of his sentence, only then it gets dark.
 import { SAY as DAY2 } from './day2-content.ts';
 import { RADIO } from './day2-midday-content.ts';
-import { BEGINS, CARDS, DESK, DEVICE, DIALOGS, FIELDS, GOALS, HINT, hereHam, PLACES, PLUGS, SAY, SAYS, TEXT, VOICES } from './day3-dawn-content.ts';
+import { BEGINS, CARDS, DESK, DEVICE, DIALOGS, FIELDS, GOALS, HINT, hereHam, PLACES, PLUGS, SAY, SAYS, TELL, TEXT, VOICES } from './day3-dawn-content.ts';
 import { createSection, season, type Kit, type SectionApi, type Story } from './day3-section.ts';
 import type { AsideLine } from '../core/events.ts';
+import type { SayingPart } from './saying.ts';
 
 /** One name for each scene; it begins with the name of the section. */
 export type DawnState = 'dawn-wake' | 'dawn-glow' | 'dawn-learn' | 'dawn-note' | 'dawn-sort' | 'dawn-ask' | 'dawn-tell' | 'dawn-wait' | 'dawn-later' | 'dawn-light' | 'dawn-plugs' | 'dawn-dark';
@@ -24,6 +25,8 @@ type Own = {
 /** What the stage does for this story and no other section needs. Without it, in the tests, everything happens at once. */
 export type DawnApi = SectionApi<DawnSpot> & { /** A black picture; change() comes a moment later, in the dark. */ cut?(text: string, change: () => void): void };
 
+/** What the yard has to hear when the player says it himself: where the light is, and that nobody knows when it is our turn. */
+export const toTell = (): SayingPart[] => [{ id: 'light', ...TELL.light }, { id: 'when', ...TELL.when, want: 'unknown' }];
 const RIGHT: Record<DawnCard, DawnField> = { eight: 'told', light: 'other' };
 const CARD_OF: Partial<Record<Dlg, DawnCard>> = { eightCard: 'eight', rudiCard: 'light' };
 /** Seconds: into Gerti's sentence; nobody says a word; until the lamps go brown if nobody presses the key; until Rudi speaks if nobody touches the reel; of the brown light at most; of silence after the bang. */
@@ -90,6 +93,9 @@ function story(kit: Kit<'dawn', DawnState, DawnAction3, DawnSpot, Dlg, Own>, api
   /** Nobody hears him, but the key never does nothing. */
   const deaf = (text: string) => { kit.toast(text); return true; };
 
+  /** A call or its answer in his own words: any will do, so the panel gives an example. Without his voice the key is as it was. */
+  const free = (hint: string, says: string) => (api.speaks?.('gerti') ? { hint: `${hint} ${HINT.like} ${says}`, says, free: true as const } : { hint, says });
+
   return {
     begin() { kit.s.memory.dawn.plugs = 0; kit.enter('dawn-wake'); kit.say(known() ? 'wake' : 'story'); },
     actions: {
@@ -107,9 +113,9 @@ function story(kit: Kit<'dawn', DawnState, DawnAction3, DawnSpot, Dlg, Own>, api
       'dawn-light': () => ({ text: GOALS['dawn-light'] }), 'dawn-plugs': () => ({ text: GOALS['dawn-plugs'] }), 'dawn-dark': () => ({ text: GOALS['dawn-dark'] }),
     },
     key() {
-      const { state, own, mode } = kit.s; if (state === 'dawn-learn') return own.practise ? { hint: HINT.learn, says: SAYS.learn, jakob: true } : null; if (state === 'dawn-ask') return { hint: HINT.ask, says: mode === 'mesh' ? SAYS.ask : SAYS.here };
-      if (sorting()) { const open = calls(); return open.length ? { hint: kit.near('desk') ? open.map((c) => HINT.calls[c]).join(' ') : HINT.far, says: mode === 'vhf' ? hereHam() : SAYS.here } : null; }
-      if (state === 'dawn-tell') return told('us') && !told('hard') && kit.near('yard') ? { hint: HINT.tell, says: mode === 'pmr' ? SAYS.tell : SAYS.here } : null; if (state === 'dawn-light') return own.cheered && !told('loud') ? { hint: HINT.light, says: SAYS.all } : null; return null;
+      const { state, own, mode } = kit.s; if (state === 'dawn-learn') return own.practise ? { ...(mode === 'pmr' ? free(HINT.learn, SAYS.learn) : { hint: HINT.learn, says: SAYS.learn }), jakob: true } : null; if (state === 'dawn-ask') return { hint: HINT.ask, says: mode === 'mesh' ? SAYS.ask : SAYS.here };
+      if (sorting()) { const open = calls(), says = mode === 'vhf' ? hereHam() : SAYS.here; if (!open.length) return null; if (!kit.near('desk')) return { hint: HINT.far, says }; const hint = open.map((c) => HINT.calls[c]).join(' '); return open.some((c) => DEVICE[c] === mode) ? free(hint, says) : { hint, says }; }
+      if (state === 'dawn-tell') return told('us') && !told('hard') && kit.near('yard') ? { hint: HINT.tell, says: mode === 'pmr' ? SAYS.tell : SAYS.here, say: { id: 'd3d-tell', lost: TELL.lost, parts: toTell() } } : null; if (state === 'dawn-light') return own.cheered && !told('loud') ? { hint: HINT.light, says: SAYS.all } : null; return null;
     },
     hailed(mode) {
       const { state, own } = kit.s; if (state === 'dawn-plugs' || (state === 'dawn-light' && (!own.cheered || told('loud')))) return deaf(TEXT.loud); if (state === 'dawn-dark') return deaf(RADIO.nobody); if (state === 'dawn-light') { kit.say('shout'); return true; }

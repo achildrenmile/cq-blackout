@@ -104,13 +104,20 @@ export const PLACES = {
   desk: { indoors: true, name: 'Funktisch', go: 'Geh zu Jakob an den Funktisch' }, boss: { indoors: false, name: 'Brandstätter', go: 'Geh zu Brandstätter in den Hof' }, late: { indoors: false, name: 'Gerti', go: 'Geh zu Gerti in den Hof' }, reel: { indoors: false, name: 'Kabeltrommel', go: 'Geh zur Kabeltrommel' },
 };
 /** What the radio panel says while a call is the next step. calls: who is still calling, one sentence each. */
-export const HINT: Record<'learn' | 'ask' | 'tell' | 'light' | 'far', string> & { calls: Record<DawnCall, string> } = {
+export const HINT: Record<'learn' | 'ask' | 'tell' | 'light' | 'far' | 'like', string> & { calls: Record<DawnCall, string> } = {
   learn: 'Nimm PMR, halt die Sprechtaste und ruf Jakob.', ask: 'Nimm das Mesh-Gerät und schreib der Leitstelle.', tell: 'Nimm PMR, halt die Sprechtaste und sag es allen.', light: 'Die Sprechtaste leuchtet.', far: 'Alle Rufe kommen am Funktisch an. Geh zuerst dorthin.',
+  /** Whoever speaks himself: any words will do, and what he could say follows. */ like: 'Sag zum Beispiel:',
   calls: { eight: 'Auf PMR ruft jemand.', rudi: 'Auf CB ruft jemand.', see: 'Auf 2 Meter ruft jemand.' },
 };
 /** What the player says when he presses the key. */
 export const SAYS: Record<'learn' | 'here' | 'ask' | 'tell' | 'all', string> = {
   learn: '„Jakob von Funkbrücke 7, kommen.“', here: '„Hier Funkbrücke 7. Ich höre, kommen.“', ask: 'An die Leitstelle: Licht in Seewalden. Unser Fahrer hat es selbst gesehen. Kommt der Strom auch zu uns?', tell: 'In Seewalden brennt Licht. Wann wir drankommen, weiß ich nicht.', all: '„An alle von Funkbrücke 7 …“',
+};
+/** Only when the player tells the yard himself: the sheet, and what Gerti asks when something is missing. Whoever names an hour is asked as well: nobody knows it. */
+export const TELL = {
+  lost: 'Gerti: „Das hat hinten keiner verstanden. Sag es noch einmal: Wo brennt Licht, und was ist mit uns?“',
+  light: { label: 'Licht', text: 'In Seewalden brennt Licht.', ask: 'Gerti: „Und wo brennt jetzt Licht?“' },
+  when: { label: 'Und wir', text: 'Wann wir drankommen, weiß ich nicht.', ask: 'Gerti: „Und wir? Weißt du wirklich, wann wir drankommen?“' },
 };
 /** With the exam, on 2 m, the callsigns belong to it. */
 export const hereHam = () => `„${CALLS.seewalden} von ${CALLS.player}, Funkbrücke 7. Ich höre, kommen.“`;
