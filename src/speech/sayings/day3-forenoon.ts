@@ -27,7 +27,7 @@ export const SAYINGS: Sayings = {
   'd3m-lift': {
     parts: {
       count: {
-        two: { de: ['zwei personen', 'zwei leute', 'zwei menschen', 'zwei mann', 'zwei männer', 'zwei herren', 'zwei bewohner', 'zwei stecken', 'stecken zwei', 'zwei sitzen', 'sitzen zwei', 'zwei stehen', 'zwei drin', 'zwei im lift', 'zwei im aufzug', 'sind zwei', 'zu zweit', 'alle zwei', 'alle beide'], en: ['two people', 'two persons', 'two men', 'two residents', 'two stuck', 'two are stuck', 'two inside', 'two in the lift', 'two in the elevator', 'two of them', 'both of them', 'there are two', 'petek + ploner'] },
+        two: { de: ['petek + ploner', 'ploner + petek', 'zwei personen', 'zwei leute', 'zwei menschen', 'zwei mann', 'zwei männer', 'zwei herren', 'zwei bewohner', 'zwei stecken', 'stecken zwei', 'zwei sitzen', 'sitzen zwei', 'zwei stehen', 'zwei drin', 'zwei im lift', 'zwei im aufzug', 'sind zwei', 'zu zweit', 'alle zwei', 'alle beide'], en: ['two people', 'two persons', 'two men', 'two residents', 'two stuck', 'two are stuck', 'two inside', 'two in the lift', 'two in the elevator', 'two of them', 'both of them', 'there are two'] },
         other: { de: ['eine person', 'ein mann', 'drei personen', 'drei leute', 'vier personen', 'vier leute'], en: ['one person', 'one man', 'three people', 'three persons', 'four people'] },
       },
       lift: {
@@ -36,11 +36,11 @@ export const SAYINGS: Sayings = {
       },
       where: {
         other: { de: ['stiege eins', 'stiege drei', 'stiege vier', 'erste stiege', 'ersten stiege', 'dritte stiege', 'dritten stiege'], en: ['staircase one', 'staircase three', 'staircase four', 'first staircase', 'third staircase'] },
-        right: { de: ['sonn wend hof', 'sonnen hof'], en: ['sonnwendhof'] },
+        right: { de: ['sonnwendhof', 'sonnen hof'], en: ['sonnwendhof'] },
       },
     },
     words: {
-      de: ['an die leitstelle', 'zwei personen im lift', 'zwei personen stecken im lift fest', 'zwei leute stecken im lift', 'im lift eingeschlossen', 'im aufzug', 'der lift steht', 'im sonn wend hof', 'sonn wend hof stiege zwei', 'stiege zwei', 'zweite stiege', 'auf stiege zwei', 'wohlauf', 'beide wohlauf', 'es geht ihnen gut', 'beiden geht es gut', 'niemand verletzt', 'herr', 'die feuerwehr soll kommen', 'bitte feuerwehr schicken', 'bitte befreien', 'die tür ist einen spalt offen', 'mit eierlikör'],
+      de: ['an die leitstelle', 'zwei personen im lift', 'zwei personen stecken im lift fest', 'zwei leute stecken im lift', 'im lift eingeschlossen', 'im aufzug', 'der lift steht', 'im sonnwendhof', 'sonnwendhof stiege zwei', 'stiege zwei', 'zweite stiege', 'auf stiege zwei', 'wohlauf', 'beide wohlauf', 'es geht ihnen gut', 'beiden geht es gut', 'niemand verletzt', 'herr', 'die feuerwehr soll kommen', 'bitte feuerwehr schicken', 'bitte befreien', 'die tür ist einen spalt offen', 'mit eierlikör'],
       en: ['to dispatch', 'two people in the lift', 'two people stuck in the lift', 'two people are stuck in the elevator', 'in the lift', 'the lift is stuck', 'staircase two', 'second staircase', 'at the sonnwendhof', 'sonnwendhof staircase two', 'both well', "they're both fine", 'they are fine', 'nobody hurt', 'nobody is hurt', 'please send the fire brigade', 'please get them out', 'the door is open a crack', 'with egg liqueur'],
     },
   },
