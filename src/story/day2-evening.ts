@@ -89,7 +89,7 @@ export function createEvening(api: EveningApi) {
   // ---- radio and windows ------------------------------------------------
   const exchange = createExchange({
     bus, api, toast: (text) => bus.emit('toast', { text }), open: (m, front) => windows.open(m, front), say: (id) => say(id), words: { passes: (text) => `Vera gibt weiter: „${text}“`, readsBack: '', listens: RADIO.listens },
-    intro: () => false, invites: () => words(), saying: () => (s.modal ? null : calls()), helper: 'Jakob', slow: () => false, locked: () => false, occupied: () => null, order: () => '', callable: () => callable(), needed: () => !s.modal && (!!s.call || ready().length > 0),
+    intro: () => false, invites: () => words(), saying: () => (s.modal ? null : calls()), free: () => !s.modal && abroad(), helper: 'Jakob', slow: () => false, locked: () => false, occupied: () => null, order: () => '', callable: () => callable(), needed: () => !s.modal && (!!s.call || ready().length > 0),
     fits: () => s.mode === 'mesh', ears: () => [], sending() {},
     silence() { if (s.fails >= FAILS_UNTIL_RELAY) { s.relay = true; s.fails = 0; bus.emit('toast', { text: RADIO.vera }); } objective(); },
     delivered() { write('sent'); objective(); },
@@ -108,8 +108,8 @@ export function createEvening(api: EveningApi) {
   const picks = (id: string) => (id === 'who' ? MISSING.filter((m) => !s.tried.includes(m)).map((m) => ({ id: m as string, label: WHO[m] })) : [{ id: 'done', label: LIST.done }]);
 
   /** Whoever is to be called also hears the player's own voice, on his own device. Seewalden in any words ('gerti' in speech.ts), nobody shall fail because of the alphabet; Rudi by his name. */
+  const abroad = () => s.call === 'seewalden' && s.mode === 'vhf';
   function calls(): Saying | null {
-    if (s.call === 'seewalden' && s.mode === 'vhf') return { id: 'gerti', parts: [], lost: '' };
     return s.call === 'rudi' && s.mode === 'cb' ? { id: 'd2e-call-rudi', parts: [{ id: 'who', label: RADIO.sheet, text: RADIO.callRudi, ask: RADIO.again }], lost: RADIO.again } : null;
   }
 
@@ -144,7 +144,7 @@ export function createEvening(api: EveningApi) {
   // ---- output -----------------------------------------------------------
   const objective = () => bus.emit('objective', { text: s.call === 'seewalden' ? GOALS.fetch : s.call === 'rudi' ? GOALS.rudi : s.waits ? GOALS.desk : unsent() ? GOALS.pass : GOALS[s.state], ...(s.waits ? { target: { ...api.desk(), label: GOALS.table } } : {}) });
   function enter(state: EveningState) { s.state = state; objective(); radio(); }
-  const words = () => (s.call === 'seewalden' ? calls() && api.speaks?.('gerti') ? `${RADIO.fetch} ${fill(RADIO.spell, phonetic(CALLS.seewalden))}` : RADIO.fetch : s.call === 'rudi' ? RADIO.rudi : unsent() ? RADIO.asText : lastWords());
+  const words = () => (s.call === 'seewalden' ? abroad() && api.speaks?.('gerti') ? `${RADIO.fetch} ${fill(RADIO.spell, phonetic(CALLS.seewalden))}` : RADIO.fetch : s.call === 'rudi' ? RADIO.rudi : unsent() ? RADIO.asText : lastWords());
 
   // ---- what choices and timers set off ----------------------------------
   const opens = (id: string) => () => { say(id); };

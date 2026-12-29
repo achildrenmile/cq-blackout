@@ -8,12 +8,12 @@ export const SAYINGS: Sayings = {
     parts: { choice: {
       wrong: { de: pairs(LIFT.de, ['geht wieder', 'fährt wieder', 'funktioniert wieder']), en: pairs(LIFT.en, ['is working', 'is running', 'works again', 'working again']) },
       ok: {
-        de: [...pairs(LIFT.de, ['sonnwendhof', 'sonn wend hof', 'sonnen hof']), ...pairs(pairs(LIFT.de, ['petek', 'peter']), ['steckt', 'stecken', 'fest', 'gefangen', 'eingesperrt'])],
+        de: [...pairs(LIFT.de, ['sonnwendhof', 'sonnen hof']), ...pairs(pairs(LIFT.de, ['petek']), ['steckt', 'stecken', 'fest', 'gefangen', 'eingesperrt'])],
         en: [...pairs(LIFT.en, ['sonnwendhof']), ...pairs(pairs(LIFT.en, ['petek']), ['stuck', 'trapped'])],
       },
     } },
     words: {
-      de: ['an die leitstelle', 'leitstelle', 'noch einmal der lift im sonn wend hof', 'schon wieder der lift', 'der gleiche lift', 'steckt schon wieder', 'im lift stecken geblieben', 'im aufzug stecken geblieben', 'stiege zwei', 'herr peter', 'hängt wieder', 'bitte'],
+      de: ['an die leitstelle', 'leitstelle', 'noch einmal der lift im sonn wend hof', 'schon wieder der lift', 'der gleiche lift', 'steckt schon wieder', 'im lift stecken geblieben', 'im aufzug stecken geblieben', 'stiege zwei', 'herr petek', 'hängt wieder', 'bitte'],
       en: ['to dispatch', 'the lift at the sonnwendhof again', 'the same lift again', 'stuck in the lift again', 'stuck in the elevator again', 'is stuck again', 'once more', 'staircase two', 'please'],
     },
   },
@@ -30,7 +30,7 @@ export const SAYINGS: Sayings = {
       },
     } },
     words: {
-      de: ['frau strom berger', 'die west stadt ist bereit', 'west stadt bereit', 'west stadt', 'alles bereit', 'alle haben ja gesagt', 'alle häuser sind bereit', 'der westen ist bereit', 'im westen'],
+      de: ['frau stromberger', 'die west stadt ist bereit', 'west stadt bereit', 'west stadt', 'alles bereit', 'alle haben ja gesagt', 'alle häuser sind bereit', 'der westen ist bereit', 'im westen'],
       en: ['the west side is ready', 'west side ready', 'west side', 'everything is ready', 'the west is ready', 'all the houses are ready', 'everybody said yes', 'they are ready'],
     },
   },
@@ -41,7 +41,7 @@ export const SAYINGS: Sayings = {
       en: ['lamp', 'no lamp', 'light + on', 'lights + on', 'light switch'],
     } } },
     words: {
-      de: ['haben sie eine lampe eingeschaltet', 'hat wer eine lampe eingeschaltet', 'hat jemand eine lampe eingeschaltet', 'ist eine lampe eingeschaltet', 'frau koffer', 'haben sie das licht aufgedreht', 'sie sollen eine lampe einschalten'],
+      de: ['haben sie eine lampe eingeschaltet', 'hat wer eine lampe eingeschaltet', 'hat jemand eine lampe eingeschaltet', 'ist eine lampe eingeschaltet', 'frau kofler', 'haben sie das licht aufgedreht', 'sie sollen eine lampe einschalten'],
       en: ['did they switch on a lamp', 'have they switched on a lamp', 'did anyone switch on a lamp', 'did they turn on a lamp', 'have they turned a light on', 'is a lamp switched on', 'tell them to switch on a lamp'],
     },
   },

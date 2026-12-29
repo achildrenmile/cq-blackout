@@ -197,12 +197,12 @@ export function understanding(W: Words) {
     const [first, ...rest] = pieces(way.replace(/'/g, '')), own = way.replace(/'/g, '').split(' ').some((w) => DENY.has(w)), others = rest.map((p) => places(words, p));
     return places(words, first).some((at) => {
       const hits = [at]; for (const list of others) { const free = list.filter((e) => hits.every((x) => e.to <= x.from || e.from >= x.to)).sort((a, b) => Math.abs(a.from - at.from) - Math.abs(b.from - at.from)); if (!free.length) return false; hits.push(free[0]); }
-      const from = Math.min(...hits.map((e) => e.from)), to = Math.max(...hits.map((e) => e.to)); return to - from <= REACH && (own || !words.slice(Math.max(0, from - 2), to).some((w) => DENY.has(w)));
+      const from = Math.min(...hits.map((e) => e.from)), to = Math.max(...hits.map((e) => e.to)); return to - from <= REACH && !words.slice(Math.max(0, from - 2), own ? from : to).some((w) => DENY.has(w) && !(own && DENY.has(words[from])));
     });
   }
-  /** What was said of a saying: the option of each part, null when it was not said. Of several options the first one in the list counts. */
+  /** What was said of a saying: the option of each part, null when it was not said. Of several options the first one in the list counts. `left!` is `left` once more, for ways that have to come before another option. */
   function hearParts(text: string, { parts }: Vocabulary, lang: keyof Ways): Record<string, string | null> {
-    const words = split(text, true).map((w) => (['net', 'ned'].includes(w) ? 'nicht' : w)); return Object.fromEntries(Object.entries(parts).map(([part, options]) => [part, Object.keys(options).find((id) => options[id][lang].some((way) => goes(words, way))) ?? null]));
+    const words = split(text, true).map((w) => (['net', 'ned'].includes(w) ? 'nicht' : w)); return Object.fromEntries(Object.entries(parts).map(([part, options]) => [part, Object.keys(options).find((id) => options[id][lang].some((way) => goes(words, way)))?.replace('!', '') ?? null]));
   }
   /** The words that can come in a saying, for Vosk. */
   function sayingGrammar({ parts, words }: Vocabulary, lang: keyof Ways) {

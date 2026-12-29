@@ -181,7 +181,7 @@ function evening(way: night.Way, on = { is: true }) {
 const calls = (e: ReturnType<typeof evening>, who: string, mode: string) => e.until(() => e.g.story.snapshot().call === who && e.g.radio.mode === mode && !e.g.dialog);
 test('evening: Seewalden answers any words, also none, and the panel says how to say it', () => {
   for (const how of ['spoken', 'silent', 'key'] as const) {
-    const e = evening({ memory: { operator: 'ham' } }), { g } = e; calls(e, 'seewalden', 'vhf'); assert.equal(g.radio.speak, true); assert.equal(g.radio.say, 'gerti'); assert.match(g.radio.text, /X-Ray, Sierra, Whiskey/); assert.match(g.radio.text, /Seewalden von Funkbrücke 7/);
+    const e = evening({ memory: { operator: 'ham' } }), { g } = e; calls(e, 'seewalden', 'vhf'); assert.equal(g.radio.speak, true); assert.equal(g.radio.free, true); assert.ok(!g.radio.crib); assert.match(g.radio.text, /X-Ray, Sierra, Whiskey/); assert.match(g.radio.text, /Seewalden von Funkbrücke 7/);
     if (how === 'key') night.talk(g); else { g.bus.emit('speech:on', { on: true }); assert.equal(g.radio.speaking, true); g.bus.emit('speech:on', { on: false }); assert.equal(g.radio.text, RADIO.listens); if (how === 'spoken') g.bus.emit('speech:heard', { heard: null }); }
     g.tick(how === 'silent' ? 27 : 2); assert.equal(g.id, 'warn', how); assert.deepEqual(g.seen.contacts, ['warn:vhf']); assert.ok(!g.radio.speak);
   }

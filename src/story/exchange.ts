@@ -58,6 +58,7 @@ export type Host = {
   /** Days two and three: the next step is a call with something to say in it, see saying.ts. */
   saying?(): Saying | null;
   /** Days two and three: the next step is a call in any words, on the device in the hand (not mesh). Default: whoever answers an `intro` on PMR. */ free?(): boolean;
+  /** Then the panel says nothing about keys and microphones: whatever the player does is an answer. */ still?(): boolean;
   /** Who hears the player's own words now, if not the one in `words.listens`. */ listens?(): string | undefined;
   /** The message that matters most: before its answer there is silence. */
   slow(id: string | null): boolean;
@@ -152,7 +153,7 @@ export function createExchange(host: Host) {
       ears, listening: !!(tx.listening || tx.waiting), reply: host.intro(), ...(host.helper ? { helper: host.helper } : {}), ...(host.answers?.() ? { answer: true } : {}), ...(host.steps?.() ? { step: true } : {}), callable: callable(), callFirst: !!ready().length,
       mode: s.mode, relay: heardBy() === 'relay', modes: modes(), quality, busy: tx.busy, text: s.text === 'Meldung ist bereit.' && hailing() && !tx.busy ? `Ruf die Leitstelle, zum Beispiel: ${calling()}` : s.text,
       needed: host.needed(),
-      speaking: !!tx.speaking && !!tx.recording, ...(saying() ? { speak: true, say: saying()!.id, crib: sheet(saying()!) } : greeting() || hailing() ? { speak: true, free: true } : speakable() ? { speak: true, crib: FIELDS.map((f) => ({ id: f.id, label: f.label, text: labelOf(tx.id!, f.id, (tx.doubt?.includes(f.id) ? script.REQUESTS[tx.id!].answer : s.req[tx.id!].values)[f.id]) /* asked again: what the people said, not the slip */, open: !!tx.given && !tx.given[f.id], got: !!tx.given?.[f.id] })) } : {}),
+      speaking: !!tx.speaking && !!tx.recording, ...(saying() ? { speak: true, say: saying()!.id, crib: sheet(saying()!) } : greeting() || hailing() ? { speak: true, free: true, ...(host.still?.() ? { still: true } : {}) } : speakable() ? { speak: true, crib: FIELDS.map((f) => ({ id: f.id, label: f.label, text: labelOf(tx.id!, f.id, (tx.doubt?.includes(f.id) ? script.REQUESTS[tx.id!].answer : s.req[tx.id!].values)[f.id]) /* asked again: what the people said, not the slip */, open: !!tx.given && !tx.given[f.id], got: !!tx.given?.[f.id] })) } : {}),
       phase: tx.phase, battery: Math.round(s.battery), current: tx.id ?? ready()[0] ?? null, readback: rows || null,
       messages: s.cases.filter((id) => !['new', 'compose'].includes(s.req[id].status) && (s.req[id].status !== 'ready' || (host.fits?.(id) ?? true)))
         .map((id) => ({ id, title: script.REQUESTS[id].title, urgent: s.req[id].values.urgency === 'dringend', status: s.req[id].status === 'ready' ? 'ready' : 'sent' })),

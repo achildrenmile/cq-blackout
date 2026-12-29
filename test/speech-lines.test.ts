@@ -37,7 +37,7 @@ test('a recorded question is played when the answer comes, one that is not recor
   assert.deepEqual(await say(['d3m-ask-lift']), ['d3m-ask-lift'], 'once'); assert.deepEqual(await say([]), []); assert.deepEqual(await say(['d3m-ask-lift'], { mode: 'mesh' }), []); assert.deepEqual(await say(['d3m-ask-lift'], { relay: true }), [], 'passed on by Vera: not his voice');
 });
 test('the key beside a call in any words is in the panel of days two and three only', () => {
-  const ui = readFileSync(new URL('src/ui/ui.ts', root), 'utf8'); assert.match(ui, /byKey\.hidden = !\(DAY2 && \(settings\.day \?\? 1\) > 1 && r\.speak && r\.free && !r\.busy\)/);
+  const ui = readFileSync(new URL('src/ui/ui.ts', root), 'utf8'); assert.match(ui, /byKey\.hidden = !\(DAY2 && \(settings\.day \?\? 1\) > 1 && r\.speak && r\.free && !r\.still && !r\.busy\)/);
 });
 test('days two and three: a call in any words on the device it is for, also CB and 2 m, and the panel names who hears it', async () => {
   const { createExchange } = await import('../src/story/exchange.ts'), bus = createBus(), out: RadioState[] = []; bus.on('radio:state', (r) => { out.push(r); }); let on = 'cb', who: string | undefined = 'Sie hört dir zu …';

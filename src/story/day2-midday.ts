@@ -58,8 +58,6 @@ const PERSON: Partial<Record<MiddayAction, Spot>> = { nikoWhere: 'desk', cb: 'de
 /** Nothing to do on the radio, but the key is alive. */
 const IDLE: MiddayState[] = ['down', 'unplug', 'truth', 'milk', 'hose', 'noon'];
 const THANKED = ['shopQuick', 'shopHurt', 'shopMine'];
-/** A call in any words: whoever calls is answered. */
-const CALL: Saying = { id: 'gerti', parts: [], lost: '' };
 /** The question to the dispatch centre on 2 m. On mesh it is typed. */
 const QUESTION: Saying = { id: 'd2m-question', lost: ASKING.lost, parts: [{ id: 'shop', ...ASKING.shop }, { id: 'free', ...ASKING.free, want: 'free' }] };
 const clone = <X>(v: X): X => JSON.parse(JSON.stringify(v));
@@ -103,12 +101,12 @@ export function createMidday(api: MiddayApi) {
 
   // ---- radio and windows ------------------------------------------------
   /** What he may say himself now, and what the panel tells him. The call to everybody stays on the key: what he has to tell is said in the window that opens with it. */
-  function own(): { say: Saying; hint: string } | null {
+  function own(): { /** null: a call in any words, whoever calls is answered. */ say: Saying | null; hint: string } | null {
     if (!s.key || s.modal) return null;
     if (s.state === 'question') return ['vhf', 'uhf'].includes(s.mode) && exchange.route().ok ? { say: QUESTION, hint: RADIO.sayQuestion } : null;
-    return s.state === 'eyes' && s.mode === 'pmr' ? { say: CALL, hint: RADIO.sayNiko } : s.state === 'cb' && s.mode === 'cb' ? { say: CALL, hint: RADIO.sayDriver } : null;
+    return s.state === 'eyes' && s.mode === 'pmr' ? { say: null, hint: RADIO.sayNiko } : s.state === 'cb' && s.mode === 'cb' ? { say: null, hint: RADIO.sayDriver } : null;
   }
-  const speaks = () => { const o = own(); return !!o && !!api.speaks?.(o.say.id); }, about = () => (speaks() ? own()!.hint : HANDHELD[s.mode].about);
+  const speaks = () => { const o = own(); return !!o && !!api.speaks?.(o.say?.id ?? 'gerti'); }, about = () => (speaks() ? own()!.hint : HANDHELD[s.mode].about);
   /** The question to the dispatch centre stands on the radio panel like a message that is ready. */
   const panel: Bus = { ...bus, emit(type, ...data) {
     if (type !== 'radio:state' || s.state !== 'question' || !s.key) { bus.emit(type, ...data); return; }
@@ -116,7 +114,7 @@ export function createMidday(api: MiddayApi) {
   } };
   const exchange = createExchange({
     bus: panel, api: { route: api.route, now, speaks: api.speaks }, toast, open: (m, front) => windows.open(m, front), say: (id) => say(id), words: { passes: (text) => text, readsBack: '', listens: RADIO.listens },
-    intro: () => false, invites: about, saying: () => own()?.say ?? null, slow: () => false, locked: () => false, occupied: () => null, order: () => '', sending() {}, silence() {}, delivered() {},
+    intro: () => false, invites: about, saying: () => own()?.say ?? null, free: () => own()?.say === null, slow: () => false, locked: () => false, occupied: () => null, order: () => '', sending() {}, silence() {}, delivered() {},
     /** Who answers the key. */ get helper() { return s.state === 'eyes' ? 'Niko' : s.state === 'air' ? RADIO.all : 'Jakob'; }, callable: () => (s.key ? s.state !== 'question' || speaks() : IDLE.includes(s.state)), needed: () => s.key,
     ears: () => { const quality = s.mode === 'cb' ? strength() : null; return quality === null ? [] : [{ name: MAP_TEXT.name, quality }]; },
   });

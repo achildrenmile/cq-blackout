@@ -95,7 +95,7 @@ test('Frau Stromberger is answered in any words; without the microphone all is a
 });
 test('on the hill: any words, a short tap, a microphone that fails: she has her answer each time, and nothing is asked or explained', () => {
   for (const how of ['words', 'tap', 'fails', 'silent']) {
-    const g = resch(), panel: string[] = []; g.bus.on('radio:state', (r) => { panel.push(r.text); }); assert.equal(g.radio.speak, true); assert.equal(g.radio.text, RADIO.open, 'nothing tells him what to do'); on(g);
+    const g = resch(), panel: string[] = []; g.bus.on('radio:state', (r) => { panel.push(r.text); }); assert.equal(g.radio.speak, true); assert.equal(g.radio.text, RADIO.open, 'nothing tells him what to do'); assert.equal(g.radio.still, true, 'no key button and no notice'); on(g);
     if (how === 'words') { g.tick(26); assert.equal(g.radio.speaking, true); assert.ok(!panel.includes(RADIO.late), 'she does not grow impatient while he speaks'); off(g); heard(g); } else if (how === 'tap') heard(g, true); else if (how === 'fails') { g.able = false; g.bus.emit('speech:state', { state: 'failed', text: '' }); heard(g, true); } else { off(g); g.tick(26); }
     for (let i = 0; i < 40 && g.story.state === 'evening-call'; i++) g.tick(0.1); assert.deepEqual(g.heard.slice(-5), ANSWERS, how); assert.doesNotMatch(panel.join('\n'), /Halt die Taste|nicht|\?|noch einmal|Jakob/, how); assert.equal(g.heard.filter((t) => t === ANSWERS[4]).length, 1);
     g.goTo('rock'); while (!g.ends && g.story.state !== 'evening-page') g.tick(0.5); assert.equal(g.heard.at(-1), 'Gut, jetzt kann ich die Zitronenfarbene wieder ausziehen.', 'the last word is his');

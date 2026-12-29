@@ -154,7 +154,7 @@ const CAREFUL: ['de' | 'en', string, string, string[]][] = [
   ['en', 'd2m-lost', 'no', ['no', 'quiet', 'no idea', "you're not wrong", 'left', "you're louder now", "don't turn around", "don't go back", 'channel nine', "you're not getting fainter"]],
   ['en', 'd2m-lost', 'on', ['no problem keep going', "you're right", 'yes go on']],
   ['en', 'd2m-lost', 'away', ["no that's wrong", "don't go on", "that's not right", "that isn't right", 'stop turn round', "you're not right"]],
-  ['de', 'd2m-towers', 'no', ['nicht der gelbe', 'der gelbe nicht', 'der gelbe nicht der weiße', 'der gelbe ist es nicht', 'am gelben vorbei', 'vorbei am gelben', 'der gelbe mit zwei zwiebeln', 'der weiße mit drei zwiebeln', 'ich weiß es nicht', 'beim gelben rechts', 'nicht der mit den drei zwiebeln', 'nicht drei zwiebeln', 'der mit einer zwiebel', 'links', 'kanal drei', 'weder der gelbe noch der weiße', 'nicht zum gelben']],
+  ['de', 'd2m-towers', 'no', ['nicht der gelbe', 'der gelbe nicht', 'der gelbe ist es nicht', 'am gelben vorbei', 'vorbei am gelben', 'der gelbe mit zwei zwiebeln', 'der weiße mit drei zwiebeln', 'ich weiß es nicht', 'beim gelben rechts', 'nicht der mit den drei zwiebeln', 'nicht drei zwiebeln', 'der mit einer zwiebel', 'links', 'kanal drei', 'weder der gelbe noch der weiße', 'nicht zum gelben']],
   ['de', 'd2m-towers', 'yellow', ['nicht der weiße der gelbe', 'nicht der weiße sondern der gelbe', 'der gelbe', 'der hat drei zwiebeln']],
   ['de', 'd2m-towers', 'white', ['nicht der gelbe der weiße', 'nicht der gelbe sondern der weiße']],
   ['en', 'd2m-towers', 'no', ['not the yellow one', "it isn't the yellow one", 'past the yellow one', 'the yellow one with two onions', 'the white one with three onions', 'right at the yellow one', 'turn right at the yellow one', "the yellow one is wrong", "don't take the yellow one", 'not three onions', 'the right one', 'two towers', 'neither']],
@@ -170,8 +170,10 @@ const CAREFUL: ['de' | 'en', string, string, string[]][] = [
   ['de', 'd2m-tell', 'a', ['funk brücke sieben ab zehn ein sackerl pro haushalt', 'nicht um acht sondern ab zehn ein sackerl pro haushalt', 'es stimmt nicht dass alles gratis ist ab zehn gibt es ein sackerl pro haushalt', 'niemand darf hinein ab zehn ein sackerl vor der tür']],
   ['en', 'd2m-tell', 'no', ['from nine there is a bag for each household', 'at ten everything is free', 'at ten you can go inside the supermarket']],
   ['en', 'd2m-tell', 'a', ['radio bridge seven from ten one bag per household', 'not from eight but from ten one bag per household']],
-  // a denial between two sides can belong to either: asked again, never guessed
-  ['de', 'd2m-tower', 'no', ['links nicht rechts']],['de', 'd2m-bridge', 'no', ['rechts nicht links']],
+  // the right side, and the wrong one ruled out in the same breath; the other way round, or neither, it is asked again
+  ['de', 'd2m-tower', 'left', ['links nicht rechts', 'beim turm links und nicht rechts']], ['de', 'd2m-tower', 'no', ['rechts nicht links', 'nicht links nicht rechts', 'links rechts', 'links oder rechts', 'links nicht']], ['de', 'd2m-bridge', 'brook', ['rechts nicht links', 'halt vorher rechts nicht links']], ['de', 'd2m-bridge', 'no', ['links nicht rechts', 'nicht rechts nicht links']],
+  ['de', 'd2m-towers', 'yellow', ['der weiße ist falsch nimm den gelben', 'der gelbe nicht der weiße']], ['de', 'd2m-towers', 'no', ['der gelbe ist falsch nimm den weißen']], ['de', 'd2m-gate', 'left', ['links nicht rechts']], ['de', 'd2m-gate', 'no', ['rechts nicht links']],
+  ['en', 'd2m-tower', 'left', ['turn left not right']], ['en', 'd2m-tower', 'no', ['turn right not left', 'not left not right', 'neither left nor right', 'left or right']], ['en', 'd2m-bridge', 'no', ['turn left not right']], ['en', 'd2m-towers', 'yellow', ['the white one is wrong take the yellow one']], ['en', 'd2m-towers', 'no', ['the yellow one is wrong take the white one']],
 ];
 
 // ---- the words ----
@@ -203,7 +205,7 @@ function speak(g: MiddayGame, id: string, parts: Record<string, string | null> |
 const mode = (g: MiddayGame, m: 'pmr' | 'cb' | 'mesh' | 'vhf') => { g.bus.emit('radio:mode', { mode: m }); };
 
 test('Niko and the driver are called in any words, and the panel says beforehand what to say', () => {
-  let g = at({ niko: 'stern', speaks: knows }, key('eyes')); assert.equal(g.radio.text, RADIO.sayNiko); assert.equal(g.radio.speak, true); assert.equal(g.radio.say, 'gerti'); assert.deepEqual(g.radio.crib, []);
+  let g = at({ niko: 'stern', speaks: knows }, key('eyes')); assert.equal(g.radio.text, RADIO.sayNiko); assert.equal(g.radio.speak, true); assert.equal(g.radio.free, true); assert.ok(!g.radio.crib, 'no empty table');
   mode(g, 'cb'); assert.ok(!g.radio.speak, 'he does not hear on CB'); mode(g, 'pmr'); assert.equal(g.radio.text, RADIO.sayNiko); speak(g, 'gerti', null); g.tick(1); assert.equal(g.story.snapshot().modal!.id, 'nikoShy');
   g = at({ speaks: knows }, key('cb')); assert.equal(g.radio.text, RADIO.sayDriver); assert.doesNotMatch(RADIO.sayDriver, /Rudi/, 'nobody has told his name yet'); speak(g, 'gerti', null); g.tick(2); assert.equal(g.story.snapshot().modal!.id, 'fish');
 });

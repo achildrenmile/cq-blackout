@@ -8,6 +8,10 @@ import type { VoiceLine } from './voice-lines.ts';
 export type SayingLine = { id: string; who: string; de: string; en: string };
 export const RECORDED_SAYINGS: string[] = [];
 export const SAYING_LINES = (): SayingLine[] => [ // a function, so that the bundler can leave it out where the day is missing
+  // day two, midday: the question to the dispatch centre on 2 m
+  { id: 'd2m-ask-lost', who: 'leitstelle', de: 'Wir haben Sie nicht verstanden. Was wollen Sie wissen? Kommen.', en: 'We did not understand you. What would you like to know? Over.' },
+  { id: 'd2m-ask-shop', who: 'leitstelle', de: 'Wo soll das sein? Kommen.', en: 'Where is that supposed to be? Over.' },
+  { id: 'd2m-ask-free', who: 'leitstelle', de: 'Und was ist mit dem Supermarkt? Kommen.', en: 'And what about the supermarket? Over.' },
   // day three, forenoon: the announcement
   { id: 'd3m-ask-lost', who: 'jakob', de: 'Das ist nicht angekommen. Sag es noch einmal, und fang mit dem Herd an.', en: "That didn't come through. Say it again, and start with the cooker." },
   { id: 'd3m-ask-cooker', who: 'jakob', de: 'Und der Herd? Sag ihnen, der Herd muss aus sein.', en: 'And the cooker? Tell them the cooker has to be off.' },

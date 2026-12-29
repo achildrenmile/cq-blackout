@@ -31,7 +31,7 @@ test('every saying: the id tells the part of the day, both languages have ways f
       const list = U[lang].sayingGrammar(v, lang); assert.equal(list.at(-1), '[unk]');
       for (const [part, options] of Object.entries(v.parts)) for (const [option, ways] of Object.entries(options)) { assert.ok(ways[lang].length, `${id} ${part} ${option} ${lang}`); for (const w of ways[lang]) assert.equal(w, w.toLowerCase(), 'as Vosk writes'); }
       // each way counts for its own option, or for one before it in the list that says more
-      for (const [part, options] of Object.entries(v.parts)) { const order = Object.keys(options); for (const option of order) for (const w of options[option][lang]) { const got = heard(id, lang, w.replaceAll(' + ', ' ')) [part]; assert.ok(got && order.indexOf(got) <= order.indexOf(option), `${id} ${lang} "${w}": ${got}`); } }
+      for (const [part, options] of Object.entries(v.parts)) { const order = Object.keys(options), bare = order.map((o) => o.replace('!', '')) /* left! is left */; for (const option of order) for (const w of options[option][lang]) { const got = heard(id, lang, w.replaceAll(' + ', ' ')) [part]; assert.ok(got && bare.indexOf(got) <= order.indexOf(option), `${id} ${lang} "${w}": ${got}`); } }
     }
   }
 });
@@ -67,6 +67,8 @@ test('opposites that sound alike are never taken for each other, in both languag
 test('the recogniser is given the usual words and the names as it writes them, but only for the sayings', () => {
   for (const [lang, words] of [['de', ['strom', 'licht', 'bereit', 'x', 'ray']], ['en', ['um', 'x', 'ray', 'see walden', 'strong burger']]] as const) { const list = U[lang].sayingGrammar(SAYINGS['d3m-announce'], lang); for (const w of words.slice(0, 5)) if (!w.includes(' ')) assert.ok(list.includes(w), w); }
   assert.ok(U.en.sayingGrammar({ parts: {}, words: { de: [], en: ['seewalden'] } }, 'en').includes('see walden')); assert.equal(U.en.certain([['see', 1], ['walden', 0.5]], true), 'seewalden'); assert.equal(U.en.certain([['see', 1], ['walden', 1]]), 'see walden', 'day one as before');
+  assert.ok(U.de.sayingGrammar({ parts: {}, words: { de: ['frau kofler', 'brandstätter'], en: [] } }, 'de').includes('frau kobler')); assert.equal(U.de.certain([['herr', 1], ['peter', 1], ['brand', 1], ['städter', 0.7]], true), 'herr petek brandstätter'); assert.equal(U.de.certain([['peter', 1]]), 'peter', 'day one as before');
+  for (const t of ['keiner fehlt', 'es fehlt keiner']) assert.equal(heard('d2e-all-here', 'de', t).choice, 'ok', t); assert.equal(heard('d2e-all-here', 'de', 'einer fehlt').choice, null); assert.equal(heard('d2a-empty', 'de', 'nicht am funk toni').choice, 'careful'); assert.equal(heard('d2a-empty', 'de', 'ich hör dich am funk').choice, null);
 });
 
 const TOLD: Record<'de' | 'en', [string, Record<string, string>][]> = {

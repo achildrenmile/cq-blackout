@@ -97,7 +97,7 @@ export type RadioState = {
   readback: { id: FieldId; label: string; sent: string; heard: string; hint: boolean }[] | null;
   messages: { id: string; title: string; urgent: boolean; status: 'ready' | 'sent' }[];
   /** The player may say it himself. free: any words will do. crib: the sheet to read from. */
-  speak?: boolean; free?: boolean;
+  speak?: boolean; free?: boolean; /** Of a free call: nothing on the screen explains keys and microphones. */ still?: boolean;
   /** Days two and three: what he says has parts of its own, see story/saying.ts. */ say?: string;
   crib?: { id: string; label: string; text: string; open: boolean; got: boolean }[];
 };

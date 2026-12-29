@@ -19,7 +19,7 @@ export const SAYINGS: Sayings = {
       },
     } },
     words: {
-      de: ['frau strom berger', 'die mitte ist bereit', 'mitte bereit', 'alle sind bereit', 'alles bereit', 'ja wir sind bereit', 'herd aus', 'boiler aus', 'lampen an', 'das passt schon', 'ja passt schon', 'das wird schon passen', 'ich glaube schon', 'hier ist funk brücke sieben'],
+      de: ['frau stromberger', 'die mitte ist bereit', 'mitte bereit', 'alle sind bereit', 'alles bereit', 'ja wir sind bereit', 'herd aus', 'boiler aus', 'lampen an', 'das passt schon', 'ja passt schon', 'das wird schon passen', 'ich glaube schon', 'hier ist funk brücke sieben'],
       en: ['the center is ready', 'centre is ready', 'center ready', 'everyone is ready', 'everything is ready', 'yes we are ready', 'cooker off', 'boiler off', 'lamps on', 'that should be fine', 'it should be fine', "it'll be fine", 'this is radio bridge seven'],
     },
   },

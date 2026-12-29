@@ -4,6 +4,7 @@
 // When a message fits several options, the first one in the list counts, so what says more stands first. A "not" in front or in between spoils a way, unless it belongs to the way.
 // words: what else people say here. Without it Vosk has to press everything into the ways.
 // An option `no` is never offered in a window: it stands first and takes what must not count, above all the wrong side, a denial that comes after its word, and the wrong place. Then the player is asked again.
+// `left!` stands before it: whoever guides says the right side and rules out the wrong one in the same breath, "links, nicht rechts". Only the whole phrase counts for that.
 import type { Sayings } from '../understand.ts';
 /** Denials that hold for the whole sentence, wherever the word stands that is denied. */
 const NEVER = { de: ['niemals', 'nie', 'auf keinen fall', 'bloß nicht', 'ist falsch', 'wäre falsch', 'ist es nicht', 'nicht beim', 'nicht bei', 'weder'], en: ['never', 'is wrong', "isn't right", "mustn't", "shouldn't", "don't you", 'neither'] };
@@ -91,6 +92,7 @@ export const SAYINGS: Sayings = {
   /** The underpass: right before it, along the brook. In English a bare "right" is no direction. */
   'd2m-bridge': {
     parts: { choice: {
+      'brook!': { de: ['rechts nicht links', 'rechts und nicht links', 'rechts aber nicht links', 'rechts bitte nicht links', 'nicht links sondern rechts'], en: ['turn right not left', 'go right not left', 'right and not left', "right don't turn left", "right don't go left"] },
       no: {
         de: [...NEVER.de, 'nicht vorher', 'nicht davor', 'durch und rechts', 'durch und dann', 'durch dann rechts', 'durch und bieg', 'durch die unterführung und', 'durch die unterführung dann', 'links', 'linke', 'linken', 'nicht rechts', 'rechts nicht', 'nicht am bach', 'danach rechts', 'dahinter', 'hinter der unterführung', 'hinter der brücke', 'nach der unterführung', 'nach der brücke', 'gerade aus'],
         en: [...NEVER.en, "can't turn right", "can't go right", 'under the bridge and', 'under the bridge then', 'under it and', 'under it then', 'through it and', 'through it then', 'through the underpass and', 'through the underpass then', 'left', 'not right', "don't turn right", "don't go right", "don't follow", 'through and then right', 'through then right', 'through and right', 'through and turn right', 'through and then turn right', 'after the underpass', 'after the bridge', 'after it', 'after that', 'behind the bridge', 'straight on', 'straight ahead', 'stop right before', 'right through'],
@@ -110,9 +112,10 @@ export const SAYINGS: Sayings = {
   /** The church tower: left, as the map says. Or the player asks what it looks like. */
   'd2m-tower': {
     parts: { choice: {
+      'left!': { de: ['links nicht rechts', 'links und nicht rechts', 'links aber nicht rechts', 'links bitte nicht rechts', 'nicht rechts sondern links'], en: ['left not right', 'left and not right', 'left there not right', "left don't turn right", "left don't go right"] },
       no: {
         de: [...NEVER.de, 'rechts', 'rechte', 'rechten', 'nicht links', 'links nicht', 'gerade aus', 'zurück', 'umdrehen', 'dreh um', 'kehr um', 'vorbei', 'leuchtturm ist links'],
-        en: [...NEVER.en, "can't turn left", "can't go left", 'a right turn', 'turn right', 'go right', 'drive right', 'take a right', 'bear right', 'keep right', 'right at the', 'to the right', 'on the right', 'then right', 'right then', 'not left', "don't turn left", "don't go left", 'straight on', 'straight ahead', 'go back', 'turn around', 'turn round', 'past the tower', 'time is left', 'is left', 'leuchtturm is on the left'],
+        en: [...NEVER.en, "can't turn left", "can't go left", 'a right turn', 'turn right', 'go right', 'drive right', 'take a right', 'bear right', 'keep right', 'right at the', 'to the right', 'on the right', 'then right', 'right then', 'not left', "don't turn left", "don't go left", 'straight on', 'straight ahead', 'go back', 'turn around', 'turn round', 'past the tower', 'time is left', 'is left', 'left or right', 'right or left', 'leuchtturm is on the left'],
       },
       left: { de: ['links', 'linke', 'linken', 'nicht rechts links'], en: ['left', 'no left', 'no turn left', 'no go left', 'not right left'] },
       more: {
@@ -147,6 +150,7 @@ export const SAYINGS: Sayings = {
   /** Two towers: he stands at the white one, the yellow one is his. */
   'd2m-towers': {
     parts: { choice: {
+      'yellow!': { de: ['weiße ist falsch + gelben', 'weiße ist falsch + gelbe', 'gelbe nicht der weiße', 'gelben nicht den weißen', 'gelben nicht beim weißen', 'nicht der weiße sondern der gelbe', 'nicht beim weißen sondern beim gelben'], en: ['white one is wrong + yellow', 'yellow one not the white one', 'not the white one but the yellow one', 'not the white one the yellow one'] },
       no: {
         de: [...NEVER.de, 'vorbei am gelben', 'nicht der mit', 'rechts', 'nicht links', 'gerade aus', 'zurück', 'gelbe mit zwei', 'gelben mit zwei', 'gelbe turm mit zwei', 'weiße mit drei', 'weißen mit drei', 'weiße turm mit drei', 'gelbe nicht', 'gelben nicht', 'gelbe ist es nicht', 'gelbe ist falsch', 'gelben vorbei', 'gelben turm vorbei', 'ich weiß', 'weiß nicht', 'weiß ich', 'weiß oder gelb', 'gelb oder weiß'],
         en: [...NEVER.en, "don't take", 'turn right', 'go right', 'take a right', 'to the right', 'on the right', 'right at the', 'then right', 'not left', 'straight on', 'go back', 'yellow one with two', 'yellow tower with two', 'yellow with two', 'white one with three', 'white tower with three', 'white with three', "yellow one isn't", 'yellow one is wrong', 'yellow is wrong', 'past the yellow', 'white or yellow', 'yellow or white'],
@@ -165,6 +169,7 @@ export const SAYINGS: Sayings = {
   /** The gate. Both answers let him in, only the side has to be right. */
   'd2m-gate': {
     parts: { choice: {
+      'left!': { de: ['links nicht rechts', 'links und nicht rechts', 'nicht rechts sondern links'], en: ['left not right', 'left and not right'] },
       no: { de: [...NEVER.de, 'nicht frei', 'nicht herein', 'rechts', 'nicht links', 'links nicht', 'nicht landen', 'keine landung', 'nicht hupen', 'vorbei'], en: [...NEVER.en, "can't land", "can't come in", "don't come in", 'on the right', 'turn right', 'go right', 'to the right', 'take a right', 'then right', 'not left', "don't turn left", "don't go left", "don't land", 'not land', "don't sound", "don't honk", 'drive past', 'go past'] },
       left: { de: ['links', 'linke einfahrt', 'nicht rechts links'], en: ['left', 'not right left'] },
       land: { de: ['landung', 'landen', 'lande', 'landebahn', 'komm herein', 'komm rein', 'hup', 'hupen', 'hupe', 'ja'], en: ['land', 'landing', 'runway', 'come in', 'come on in', 'honk', 'horn', 'yes', 'permission'] },
