@@ -123,13 +123,15 @@ export function createUI(bus: Bus, options: Options = {}) {
   const radioText = h('p', { class: 'radio-text', 'aria-live': 'polite' }), earsBox = h('div', { class: 'ears', hidden: true });
   const messages = h('div', { class: 'messages', role: 'radiogroup', 'aria-label': 'Meldung wählen' });
   const readback = h('div', { class: 'readback' }), crib = h('div', { class: 'readback crib', hidden: true }); // crib: the sheet, while the player says the message himself
+  /** Days two and three: a call in any words. Beside it the key goes out in one tap, or whoever is not heard by the microphone would be stuck. */
+  const byKey = h('button', { type: 'button', class: 'by-key', hidden: true, onclick: () => send() }, 'Lieber mit der Taste rufen');
   const pttLabel = h('span');
   const ptt = h('button', { type: 'button', class: 'ptt' }, icon('send'), pttLabel, h('kbd', {}, 'T'));
   const now = h('p', { class: 'now' });
   const radio = h('section', { class: 'radio', 'aria-label': 'Funkgerät', hidden: true },
     h('i', { class: 'antenna', 'aria-hidden': 'true' }),
     h('header', {}, devIcon, h('div', { class: 'dev' }, devName, devNote), h('button', { type: 'button', class: 'onward', title: 'Funkgerät einstecken und weitergehen', onclick: (e) => { e.currentTarget.blur(); toggleRadio(false); } }, 'Weitergehen', h('kbd', {}, 'R'))),
-    h('div', { class: 'radio-body' }, h('div', { class: 'display' }, devLine, meter, earsBox, radioText), modes, messages, readback, crib), ptt, now);
+    h('div', { class: 'radio-body' }, h('div', { class: 'display' }, devLine, meter, earsBox, radioText), modes, messages, readback, crib), byKey, ptt, now);
   const hint = h('p', { class: 'hint', role: 'status', hidden: true });
   const hud = h('div', { class: 'hud' }, layer, marker, h('i', { class: 'dot', 'aria-hidden': 'true' }), objective,
     h('div', { class: 'status' }, h('div', { class: 'plate gauges' }, clock, temp, battery), tools), minimap.el, stick, marks.walk, marks.look, turnBtn, actionBtn, prompt, seek, radio, hint);
@@ -212,6 +214,7 @@ export function createUI(bus: Bus, options: Options = {}) {
           h('button', { type: 'button', disabled: !!r.busy, onclick: () => bus.emit('radio:readback', { ok: true }) }, 'Stimmt alles ', h('kbd', {}, 'J'))));
     }
     crib.hidden = !r.crib; if (r.crib) crib.replaceChildren(h('p', {}, 'Sag es mit deinen Worten:'), h('table', {}, h('tbody', {}, r.crib.map((c) => h('tr', { class: c.open ? 'asked' : undefined }, h('th', { scope: 'row' }, c.label), h('td', {}, c.text, c.got ? h('b', { class: 'got', role: 'img', 'aria-label': 'verstanden' }, ' ✓') : null))))), btn('Lieber mit der Taste senden', () => (r.say ? bus.emit('radio:call', {}) : sendMessage())));
+    byKey.hidden = !(DAY2 && (settings.day ?? 1) > 1 && r.speak && r.free && !r.busy);
     const mesh = r.mode === 'mesh';
     const ok = canSend(), call = canCall();
     earsBox.hidden = !r.ears?.length; earsBox.replaceChildren(...(r.ears ?? []).map((e) => h('span', { class: e.quality < 0.1 ? 'gone' : undefined }, e.name, h('i', { class: 'heard', 'aria-hidden': 'true' }, Array.from({ length: 5 }, (_, i) => h('i', { class: i < Math.round(e.quality * 5) ? 'on' : undefined }))), h('em', {}, e.quality < 0.1 ? 'nicht zu hören' : e.quality < 0.45 ? 'schwach' : 'gut'))));
