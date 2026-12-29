@@ -9,7 +9,7 @@ import { ease } from './core/talk.ts';
 import { createForenoon, planOf, type ForenoonOwn, type ForenoonSpot, type ForenoonState } from './story/day3-forenoon.ts';
 import { CUTS, NAMES } from './story/day3-forenoon-content.ts';
 import { createPlan } from './ui/day3-forenoon-plan.ts';
-import { createCloths, createCooker, sillsAround } from './world/day3-forenoon-things.ts';
+import { createCloths, createCooker, robe, sillsAround } from './world/day3-forenoon-things.ts';
 import type { AnswersOf } from './story/day3-memory.ts';
 import type { Point } from './core/events.ts';
 import type { SoundName } from './audio/day2-sounds.ts';
@@ -26,18 +26,20 @@ const cold = () => climate.season === 'winter' || climate.season === 'autumn';
 export const LOOKS: Record<ForenoonWho, () => Dress> = {
   toni: () => CAST.toni, brandstaetter: () => CAST.brandstaetter, kofler: () => CAST.kofler, gerti: () => ({ role: 'resident', model: 'woman2', look: { face: 1 } }), 'jakob-out': () => ({ role: 'helper' }),
   girl: () => ({ role: 'crowd', model: 'woman1', look: { face: 2, coat: 0xa8443c, quilt: 0.3 }, scale: 0.86 }) /* about twelve; smaller than 0.85 is a cave of blankets (people/den.ts), and that belongs to the warm room */, stromberger: CAST3.stromberger,
-  neighbour: () => ({ role: 'resident', model: 'man1', look: { beard: 0.6, beardCol: 0x857f78, coat: 0xe9e6dc, quilt: 0 } }), // the bathrobe is a long pale coat
+  neighbour: () => ({ role: 'resident', model: 'man1', look: { beard: 0.6, beardCol: 0x857f78, coat: 0xe9e6dc, quilt: 0.3 } }), // the upper half of the bathrobe, rough as a towel; the lower one is robe()
 };
 /** at: metres of the yard, inside when z is negative. on: a place of the town. to: he looks there. comes: in through the door, on foot. */
 export type Stand2 = { at?: readonly [number, number]; on?: Point; to?: readonly [number, number]; comes?: true };
+/** The girl stands close to the table with the radio sets and turns her back: there is no figure of a child, and her face is that of a woman. Nobody fits between her and the table. */
+const AT_RADIO: [number, number] = [-2.35, -4.9];
 const DESK: [number, number] = [2.2, -3.5], IN_HALL: [number, number] = [0.9, -2.7], HALL: Spawn['room'] = [1.0, 0.87, 0.69], YARD: [number, number] = [1.2, 9.4], LOOK_OUT: [number, number] = [-8, 30]; // at the tall house opposite, where most of the cloths hang
 const TOWN: ForenoonState[] = ['forenoon-door'], WITH_HER: ForenoonState[] = ['forenoon-why'], AFTER_LIGHT: ForenoonState[] = ['forenoon-light', 'forenoon-send', 'forenoon-way', 'forenoon-door', 'forenoon-back', 'forenoon-cloths'];
 /** Who belongs where. */
 export function folkOf(state: ForenoonState, own: ForenoonOwn, { walked }: Pick<AnswersOf<'forenoon'>, 'walked'>): Partial<Record<ForenoonWho, Stand2>> {
   if (TOWN.includes(state)) return { [walked]: { on: before(1.6, 1.7) }, ...(own.knocked ? { neighbour: { on: before(0.75) } } : {}) };
   if (state === 'forenoon-cloths') return { gerti: { at: [2.6, 8.2] }, 'jakob-out': { at: [-0.3, 8.0] } };
-  const hall = { toni: { at: [0.1, -1.9], to: DESK }, gerti: { at: [3.6, -2.0], to: IN_HALL }, brandstaetter: { at: [-1.2, -2.8], to: IN_HALL }, girl: { at: [-0.5, -3.9], to: IN_HALL } } as const;
-  return WITH_HER.includes(state) ? { ...hall, stromberger: { at: [0.3, -3.6], to: [-0.5, -3.9], comes: true }, kofler: { at: [1.2, -1.5], to: IN_HALL, comes: true } } : hall;
+  const hall = { toni: { at: [0.1, -1.9], to: DESK }, gerti: { at: [3.6, -2.0], to: IN_HALL }, brandstaetter: { at: [-1.2, -2.8], to: IN_HALL }, girl: { at: AT_RADIO, to: [-2.35, -6] } } as const;
+  return WITH_HER.includes(state) ? { ...hall, stromberger: { at: [0.3, -3.6], to: AT_RADIO, comes: true }, kofler: { at: [1.2, -1.5], to: IN_HALL, comes: true } } : hall;
 }
 /** Sounds that still have to be made; audio/day2-cues.ts leaves a name it does not know alone. */
 type Wish = 'd3-hall-breath' | 'd3-bowl' | 'd3-knob' | 'd3-cloths' | 'd3-pencil';
@@ -57,7 +59,8 @@ export function createForenoonStage(p: Parts3) {
   const speaksAs = (id: ForenoonWho, is: boolean) => { if (id === 'kofler') life.stands('Kofler', is ? id : 'police1'); if (id === 'jakob-out') life.stands('Jakob', is ? id : 'jakob'); };
   function put(id: ForenoonWho, w: Stand2 | null) {
     speaksAs(id, !!w); if (!w) { here.delete(id); people?.remove(id); return; }
-    const q = spot(w), to = w.on ? player.pos : site.world(...(w.to ?? LOOK_OUT)); here.set(id, { stand: w, phase: 'here', t: 0 }); people?.spawn({ id, ...LOOKS[id](), ...q, facing: Math.atan2(to.x - q.x, to.z - q.z), ...(indoors(w) ? { room: HALL } : {}) });
+    const q = spot(w), to = w.on ? player.pos : site.world(...(w.to ?? LOOK_OUT)); here.set(id, { stand: w, phase: 'here', t: 0 }); const root = people?.spawn({ id, ...LOOKS[id](), ...q, facing: Math.atan2(to.x - q.x, to.z - q.z), ...(indoors(w) ? { room: HALL } : {}) });
+    if (id === 'neighbour') root?.add(robe()); if (id === 'girl') people?.lookAt(id, false); // she does not turn her head to whoever comes near
   }
   const OUTSIDE = [0, 2.2] as const, STEP = [0, -0.9] as const;
   function walk(id: ForenoonWho, way: (readonly [number, number])[], then: () => void) { const next = () => { const q = way.shift(); if (!q) { then(); return; } const w = site.world(...q); people?.walkTo(id, w.x, w.z, () => { if (here.has(id)) next(); }); }; next(); }

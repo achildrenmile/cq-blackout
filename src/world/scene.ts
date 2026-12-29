@@ -57,7 +57,7 @@ export async function createScene(ctx: Context, { terrain, city, site }: World) 
     solid<P extends Point>(p: P, r: number) { for (const [id, , x, z] of people ? crowd : []) if (id !== 'moser') { const o = W(x, z), dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz) || 0.001; if (d < 0.3 + r) { p.x = o.x + (dx / d) * (0.3 + r); p.z = o.z + (dz / d) * (0.3 + r); } } return p; },
     collide<P extends Point>(p: P, r: number) {
       const push = (o: Point, k: number) => { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz) || 0.001; if (d < k + r) { p.x = o.x + (dx / d) * (k + r); p.z = o.z + (dz / d) * (k + r); } };
-      if (site.inside > 0.3) return p; for (const [id, , x, z] of people ? crowd : []) if (id !== 'moser' || life.outside()) push(W(x, z), 0.3); for (const o of patrol?.positions() ?? []) push(o, 0.28); cars?.collide(p, r); return p;
+      if (site.inside > 0.3) return p; for (const [id, , x, z] of people ? crowd : []) if ((id !== 'moser' || life.outside()) && !people!.isAway(id)) push(W(x, z), 0.3); for (const o of patrol?.positions() ?? []) push(o, 0.28); cars?.collide(p, r); return p;
     },
     update(dt: number, t: number, p: Point, state: string) { me = p; life.update(p, state); if (!stage.on) chat?.update(dt, p, state); doors.update(stage.at ?? p); const seen = site.view.outdoors; doors.mesh.visible = seen; for (const [id] of crowd) if (id !== 'moser' || life.outside()) people?.setHidden(id, !seen); patrol?.update(dt, p, Math.hypot(p.x - site.front.x, p.z - site.front.z), seen && !stage.on); people?.update(dt); cars?.update(dt, t, stage.on ? null : p); },
   };

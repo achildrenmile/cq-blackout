@@ -16,10 +16,12 @@ const EXTRA = path.join(import.meta.dirname, 'public-day3'); let copy = ''; cons
   name: 'day3-files', configResolved(c) { copy = DAY3 && c.command === 'build' && c.build.copyPublicDir ? path.resolve(c.root, c.build.outDir) : ''; }, closeBundle() { if (copy && fs.existsSync(EXTRA)) fs.cpSync(EXTRA, copy, { recursive: true }); },
   configureServer(server) { server.middlewares.use((q, r, next) => { const f = path.join(EXTRA, new URL(q.url ?? '/', 'http://x').pathname); if (!f.startsWith(EXTRA + path.sep) || !f.endsWith('.mp3') || !fs.existsSync(f)) return next(); r.setHeader('Content-Type', 'audio/mpeg'); fs.createReadStream(f).pipe(r); }); },
 };
+/** Sounds that only day three has lie in public/day3. */
+const noDay3: Plugin = { name: 'no-day3', apply: 'build', closeBundle() { if (!DAY3) fs.rmSync(path.join(out, '../day3'), { recursive: true, force: true }); } };
 // CQ_SINGLE: one script without lazy chunks, for tools/build-site.sh
 const config = (lang?: string): UserConfig => ({
   define: { __BUILD__: JSON.stringify(version(lang)), __TRIAL__: JSON.stringify(TRIAL), __DAY3__: JSON.stringify(DAY3) },
-  plugins: [speak(lang), speechPlugin(bundle, speak, lang), testPage, day3Files, ...(lang ? [] : [packBins]), pages(lang, (other, c) => bundle({ ...config(other), configFile: false, root: c.root, base: c.base, logLevel: c.logLevel, build: { ...config(other).build, outDir: c.build.outDir, assetsDir: c.build.assetsDir, emptyOutDir: false, copyPublicDir: false } }))],
+  plugins: [speak(lang), speechPlugin(bundle, speak, lang), testPage, day3Files, ...(lang ? [] : [packBins, noDay3]), pages(lang, (other, c) => bundle({ ...config(other), configFile: false, root: c.root, base: c.base, logLevel: c.logLevel, build: { ...config(other).build, outDir: c.build.outDir, assetsDir: c.build.assetsDir, emptyOutDir: false, copyPublicDir: false } }))],
   worker: { plugins: () => [speak(lang)] },
   build: { chunkSizeWarningLimit: 900, ...(process.env.CQ_SINGLE ? { rolldownOptions: { output: { codeSplitting: false } } } : {}) },
 });

@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { areaOfHouse, leuchtturmOf } from './day3-quarters.ts';
 import { stock } from './stock.ts';
 import { inside, type CityData } from './city-data.ts';
+import { drape } from '../day3-dawn-folk.ts';
 import { climate } from '../core/climate.ts';
 import type { Point } from '../core/events.ts';
 
@@ -44,6 +45,12 @@ export function createCloths(scene: THREE.Object3D, most: number) {
     update(dt: number, outdoors: boolean) { if (out < list.length) { out = Math.min(list.length, out + dt * perSecond); mesh.count = Math.floor(out); } mesh.visible = outdoors && mesh.count > 0; if (!mesh.visible) return; time += dt; for (let i = 0; i < Math.min(SWING, mesh.count); i++) put(i); mesh.instanceMatrix.needsUpdate = true; },
     get count() { return mesh.count; },
   };
+}
+
+/** The lower half of the neighbour's bathrobe, to below the knee, and its belt: the figure itself has only a jacket, which people/looks.ts colours. For the root of his figure; he stands still while he wears it. */
+export function robe() {
+  const g = mergeGeometries([drape([[1.06, 0.22, 0.19, 0.03], [0.95, 0.24, 0.205, 0.05], [0.7, 0.255, 0.21, 0.1], [0.42, 0.275, 0.225, 0.16]], 0xd9d6cc, false), drape([[1.075, 0.226, 0.196, 0], [1.02, 0.232, 0.202, 0]], 0xb4afa2, false)]).translate(0, 0, 0.02);
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.castShadow = true; return m;
 }
 
 /** Metres of the rooms: between the counter and the wall to the hall. */

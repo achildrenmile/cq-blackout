@@ -22,12 +22,12 @@ function yard() {
   here.set('moser', { x: 1.6, z: 6.2 });
   const life = { figure: { role: 'resident' }, wait: none, gone: () => { if (here.delete('moser')) seen.push('gone moser'); } };
   const world = {
-    site: { world: (x: number, z: number) => ({ x, z }), yaw: 0, base: 0 }, city: { setRoads: none, setCandles: none }, terrain: { heightAt: () => 0 }, sky: { dim: {} }, scenery: { people, cars, life, stage: {} }, audio: { squelch: none, door: () => seen.push('door') }, music: {},
+    site: { world: (x: number, z: number) => ({ x, z }), yaw: 0, base: 0 }, city: { setRoads: none, setCandles: none }, terrain: { heightAt: () => 0 }, sky: { dim: {} }, scenery: { people, cars, life, stage: {} }, audio: { squelch: none, door: () => seen.push('door') }, music: {}, compile: () => seen.push('compile'),
     voice: { line: async () => true, stop: none }, ui: { cinema: { begin: none, end: none, black: none, title: none, caption: (text?: string) => { if (text) seen.push(`says ${text}`); } } },
   };
   const ctx = { scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), bus: createBus(), quality: LEVELS.medium };
   Object.assign(globalThis, { innerWidth: 1280, innerHeight: 720 });
-  return { closing: createClosing(...[ctx, world] as unknown as Args), seen, here };
+  return { closing: createClosing(...[ctx, world] as unknown as Args), seen, here, bus: ctx.bus };
 }
 const settle = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
 
@@ -44,4 +44,8 @@ test('she is gone too when the player skips the scene', async () => {
   const { closing, here } = yard(); let over = false; void closing.start({ time: '18:40', cases: ['insulin', 'blankets', 'lift'] }).then(() => { over = true; });
   for (let i = 0; i < 20; i++) { closing.update(0.1); await settle(); } closing.skip(); await settle();
   assert.ok(over); assert.deepEqual([...here.keys()], [], 'nobody is left behind');
+});
+test('the ambulance of day two does not wake the closing scene of day one', () => {
+  const two = yard(); two.bus.emit('help:dispatched', { requestId: 'tablets', vehicle: 'ambulance' }); assert.deepEqual(two.seen, []);
+  const one = yard(); one.bus.emit('help:dispatched', { requestId: 'insulin', vehicle: 'ambulance' }); assert.ok(one.seen.includes('spawn end:medic') && one.seen.includes('compile'));
 });

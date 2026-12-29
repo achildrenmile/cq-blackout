@@ -2,7 +2,7 @@
 // The silences belong to the story as much as the sounds: after the bang, at zero, before the last sentence. A loop is only heard in the scenes named for it (SCENES), however it was asked for, and `silent`, `still` and `hush` quieten what is not made here.
 import { climate } from '../core/climate.ts';
 import { createSoundboard } from './day2-sounds.ts';
-import { isSound3, SOUNDS3, type Sound3 } from './day3-sounds.ts';
+import { isSound3, prepare, SOUNDS3, type Sound3 } from './day3-sounds.ts';
 import type { Bus } from '../core/bus.ts';
 import type { Point, Stand } from '../core/events.ts';
 import type { Sound } from './audio.ts';
@@ -21,7 +21,7 @@ const CUT = 0.08, DARK = 3;
 export function createDay3Sound({ bus, audio, ear, inside, engine, state, local }: Scene3) {
   const board = createSoundboard<Sound3>({ plug: () => audio.plug(), ear, speaking: () => audio.speaking, sounds: SOUNDS3 }), loop = (name: Sound3) => !!SOUNDS3[name].loop, cabinet = local(7.4, 6);
   const from: Partial<Record<Sound3, Point>> = { 'fridge-home': local(-6.4, -5.4), 'clap-indoors': local(-3, -3), 'switch-rotary': cabinet, 'mains-on': cabinet, 'generator-ends': local(9.2, 6.9), 'summer-street': { x: -1815, z: -218 } };
-  const asked = new Map<Sound3, Wish>(), own = new Set<Sound3>(); let streets: number | null = null /* that are back; null: a save, nobody counted */, dark = 0;
+  const asked = new Map<Sound3, Wish>(), own = new Set<Sound3>(); let fetched = false, streets: number | null = null /* that are back; null: a save, nobody counted */, dark = 0;
   const now = () => state() ?? '', fits = (name: Sound3, s: string) => SCENES[name]?.includes(s) ?? true;
 
   /** The loops of this moment and how loud. */
@@ -50,6 +50,7 @@ export function createDay3Sound({ bus, audio, ear, inside, engine, state, local 
     /** Every frame, also while the game pauses. */
     update(dt: number, running = true) {
       if (running) { dark = Math.max(0, dark - dt); const w = wanted(), soon = seconds(); for (const name of own) if (!w.has(name)) { board.stop(name, soon); own.delete(name); } for (const [name, o] of w) if (board.play(name, o)) own.add(name); }
+      if (!fetched && now().startsWith('dawn')) { const p = audio.plug(); if (p) { fetched = true; void prepare(p.ctx); } }
       board.update();
     },
   };

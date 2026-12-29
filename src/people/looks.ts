@@ -33,7 +33,7 @@ const VARIANTS: Partial<Record<string, Look[]>> = {
 export const variant = (model: string, n: number): Look => { const v = VARIANTS[model]; return v ? v[n % v.length] : {}; };
 
 /** Who has which face in the rooms. Together with scene.ts and patrol.ts nobody is there twice, also not through a window (test/people.test.ts). */
-export const ROOM_FACES = { hall1: 3, mitzi: 3, warm1: 2, eat1: 1, bed1: 2, eat2: 2, load: 3, read: 3, warm2: 2, eat3: 4, wait: 3 } as Partial<Record<string, number>>;
+export const ROOM_FACES = { hall1: 3, warm1: 2, eat1: 1, bed1: 2, eat2: 2, load: 3, read: 3, warm2: 2, eat3: 4, wait: 3 } as Partial<Record<string, number>>;
 
 // ---- things on the head, in metres from the head joint of the rest pose ----
 const CAP = { c: [0, 0.112, 0.006], r: [0.099, 0.092, 0.119], front: 0.131, back: 0.070 }; // the hair is drawn in under this shell

@@ -29,7 +29,7 @@ ask('high', ['data/terrain.bin', 'data/landcover.png']); // small ones that are 
 <body><canvas id="view"></canvas><div id="poster"></div>
 <script>{ // A still of the first picture, until the world itself is there (core/poster.ts): the one from the last visit, else the one that comes with the game
 let set = {}, view = {}; try { set = JSON.parse(localStorage.getItem('cq-settings')) ?? {}; view = JSON.parse(localStorage.getItem('cq-view')) ?? {}; } catch { /* first visit */ }
-const q = new URLSearchParams(location.search), season = q.get('season') ?? set.season ?? 'winter', shape = innerWidth > innerHeight ? 'wide' : 'tall', url = view.key === `${season} ${shape}` ? view.src : { winter: 'data/title_winter.avif', spring: 'data/title_spring.avif', summer: 'data/title_summer.avif', autumn: 'data/title_autumn.avif' }[season];
+const q = new URLSearchParams(location.search), season = q.get('season') ?? set.season ?? 'winter', shape = innerWidth > innerHeight ? 'wide' : 'tall', second = +(q.get('day') ?? set.day ?? 1) === 2, url = view.key === `${season} ${shape}${second ? ' 2' : ''}` ? view.src : { winter: 'data/title_winter.avif', spring: 'data/title_spring.avif', summer: 'data/title_summer.avif', autumn: 'data/title_autumn.avif' }[season];
 if (url) document.getElementById('poster').append(Object.assign(new Image(), { alt: '', src: url, onerror() { this.remove(); } }));
 }</script>
 <script type="module" src="/src/main.ts"></script>
