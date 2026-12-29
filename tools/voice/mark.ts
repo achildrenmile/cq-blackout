@@ -16,9 +16,10 @@ export const sound = (b: Buffer) => (b.toString('latin1', 0, 3) === 'ID3' ? b.su
 export const marked = (b: Buffer) => b.subarray(0, TAG.length).equals(TAG);
 export const mark = (b: Buffer) => Buffer.concat([TAG, sound(b)]);
 
-/** All recordings, German and English, of both days. */
-export function recordings(root = new URL('../../public/voice/', import.meta.url)) {
-  return [root, new URL('en/', root)].filter((d) => fs.existsSync(d)).flatMap((d) => fs.readdirSync(d).filter((f) => f.endsWith('.mp3')).map((f) => new URL(f, d)));
+/** All recordings, German and English, of all days; those of day three lie apart. */
+export function recordings(...roots: URL[]) {
+  if (!roots.length) roots = ['../../public/voice/', '../../public-day3/voice/'].map((d) => new URL(d, import.meta.url));
+  return roots.flatMap((root) => [root, new URL('en/', root)]).filter((d) => fs.existsSync(d)).flatMap((d) => fs.readdirSync(d).filter((f) => f.endsWith('.mp3')).map((f) => new URL(f, d)));
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const open = recordings().filter((f) => !marked(fs.readFileSync(f)));

@@ -65,5 +65,10 @@
   "text": "Ich sag dir, was ich seh. Also: ein Kreisverkehr. Und mittendrin ein Fisch, so groß wie mein Laster. Jetzt kommt eine Unterführung. Drei Meter steht drauf. Ich bin drei Meter vierzig.",
   "made": "Männliche Stimme. Ein Mann um die 55, Lastwagenfahrer aus Österreich, warme, leicht raue Männerstimme in mittlerer bis tiefer Lage, eindeutig männlich. Deutsch mit leichter österreichischer Alltagsfärbung, gemütlich, entspannt, trocken humorvoll. Klare Aussprache.",
   "seed": 6
+ },
+ "stromberger": {
+  "text": "Das Licht vorhin, das war ich. Die Leitung hat plötzlich Strom gehabt, und ich hab euch eingeschaltet. Die ganze Stadt, in einem Zug. Hörst, wie er ruhiger wird? Reden können viele am Funk. Warten können die wenigsten.",
+  "made": "Weibliche Stimme. Eine Frau um die 50, Technikerin beim Stromnetz, deutsche Muttersprachlerin, etwas dunklere, klare Frauenstimme in mittlerer Lage, eindeutig weiblich, ohne Knarren. Akzentfreies Hochdeutsch, trocken, genau, müde, ehrlich, ruhig. Klare Aussprache.",
+  "seed": 1
  }
 }

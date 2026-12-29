@@ -47,6 +47,15 @@ nice $PY tools/voice/generate.py --day2 --engine qwen --only d2-niko-0 --force -
 - Niko, Frau Kofler, Brandstätter and Rudi were chosen by listening. `voices/` and `voices-en/` hold exactly these recordings: never make them anew with `design.py`. Niko's German one begins with an "Ach," that was not asked for, so it is in his `text`.
 - Toni speaks with `air2`.
 
+## Day three
+
+`tools/voice/day3.sh`, `--day3` and `recorded.ts day3` do for day three what `day2.sh`, `--day2` and `recorded.ts` do for day two. What is different:
+
+- The recordings lie in `public-day3/voice/`, because the third day is not finished: only a build with `CQ_DAY3=1` takes them along (`day3-files` in `vite.config.ts`). When it goes into the normal build, move them to `public/voice/` and change the path in `generate.py`, `recorded.ts`, `mark.ts` and `test/day3-voice.test.ts`.
+- The list for the game is `src/audio/day3-recorded.ts`, the measures are in `manifest-day3.json` and `manifest-day3-en.json`, the test is `test/day3-voice.test.ts`.
+- `d3-light-0`: Gerti falls silent inside the last word. It is spoken whole, `CUT` in `generate.py` takes the end off.
+- Frau Stromberger was chosen by listening, Frau Resch has no voice yet: her lines are left out with a message.
+
 ## English
 
 The English lines are in `public/voice/en/`, their list in `manifest-en.json`. The English Pocket TTS model is not on the PC, so everybody is made with Qwen3-TTS, and everything runs on the graphics card: `english.py` stops without one.

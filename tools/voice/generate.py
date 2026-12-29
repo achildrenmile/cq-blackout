@@ -1,6 +1,6 @@
 """Speaks every line of the game once, offline, and writes public/voice/<id>.mp3.
 
-python tools/voice/generate.py [--engine pocket|qwen] [--only id,id] [--voice gerti] [--force] [--takes 4] [--day2]
+python tools/voice/generate.py [--engine pocket|qwen] [--only id,id] [--voice gerti] [--force] [--takes 4] [--day2 | --day3]
 
 Only new or changed lines are generated. Each take is transcribed with Whisper; the first take without
 a word error, in the right pitch, on the right side of timbre.py and without low or creaky parts wins, otherwise the best one. tools/voice/README.md explains the setup.
@@ -14,10 +14,21 @@ import hear, pitch, timbre
 
 HERE = Path(__file__).parent; ROOT = HERE.parents[1]; OUT = ROOT / 'public/voice'
 MANIFEST = HERE / 'manifest.json'
+# Seconds taken off the end: somebody falls silent in the middle of the last word
+CUT = {'d3-light-0': .32}
 
-def leftover(folder, ids, day2):
+def leftover(folder, ids, day):
     """Files without a line. Both days lie in one folder: what begins with d and a number belongs to a later day, and each run only looks at its own."""
-    return [f for f in folder.glob('*.mp3') if f.stem not in ids and (f.stem.startswith('d2') if day2 else not re.match(r'd\d', f.stem))]
+    return [f for f in folder.glob('*.mp3') if f.stem not in ids and (f.stem.startswith(f'd{day[-1]}') if day else not re.match(r'd\d', f.stem))]
+
+def folder(day):
+    """Day three is not finished: its files lie apart, so that a normal build does not carry them."""
+    return ROOT / ('public-day3/voice' if day == 'day3' else 'public/voice')
+
+def days(p):
+    for d in ('day2', 'day3'): p.add_argument(f'--{d}', dest='day', action='store_const', const=d, default='', help=f'the lines of {d}')
+
+def cut(a, rate, id): return a[:len(a) - int(CUT[id] * rate)] if id in CUT else a
 
 def wanted(only, id):
     """--only: ids or patterns, for example 'd2-*'"""
@@ -78,20 +89,22 @@ def encode(a, rate, target, tempo=1):
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', f'{base},volume={gain:.2f}dB,alimiter=limit=0.89:level=0', '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '48k', '-map_metadata', '-1', target], check=True)
 
 def main():
-    p = argparse.ArgumentParser(); p.add_argument('--engine', default='pocket', choices=['pocket', 'qwen'], help='speaks only the voices of this engine: qwen those in voices.json, pocket the others'); p.add_argument('--only', default=''); p.add_argument('--voice', default=''); p.add_argument('--force', action='store_true'); p.add_argument('--takes', type=int, default=4); p.add_argument('--quick', action='store_true', help='one take, not checked'); p.add_argument('--seed', type=int, default=1); p.add_argument('--batch', type=int, default=4, help='qwen: lines spoken at once in the first take'); p.add_argument('--day2', action='store_true', help='the lines of the second day')
-    global MANIFEST
+    p = argparse.ArgumentParser(); p.add_argument('--engine', default='pocket', choices=['pocket', 'qwen'], help='speaks only the voices of this engine: qwen those in voices.json, pocket the others'); p.add_argument('--only', default=''); p.add_argument('--voice', default=''); p.add_argument('--force', action='store_true'); p.add_argument('--takes', type=int, default=4); p.add_argument('--quick', action='store_true', help='one take, not checked'); p.add_argument('--seed', type=int, default=1); p.add_argument('--batch', type=int, default=4, help='qwen: lines spoken at once in the first take'); days(p)
+    global MANIFEST, OUT
     o = p.parse_args()
-    if o.day2: MANIFEST = HERE / 'manifest-day2.json'
+    if o.day: MANIFEST = HERE / f'manifest-{o.day}.json'
+    OUT = folder(o.day)
     OUT.mkdir(parents=True, exist_ok=True)
-    lines = json.loads(subprocess.run(['node', str(HERE / 'lines.ts'), *(['day2'] if o.day2 else [])], capture_output=True, text=True, check=True).stdout)
+    lines = json.loads(subprocess.run(['node', str(HERE / 'lines.ts'), *([o.day] if o.day else [])], capture_output=True, text=True, check=True).stdout)
     done = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
     ids = {l['id'] for l in lines}; done = {k: v for k, v in done.items() if k in ids}
-    for f in leftover(OUT, ids, o.day2): f.unlink()
+    for f in leftover(OUT, ids, o.day): f.unlink()
     engine = None; native = json.loads((HERE / 'voices.json').read_text())
     todo = []
+    if new := sorted({l['voice'] for l in lines} - set(native) - set(Pocket.VOICES)): print('left out, no German voice yet:', *new)
     for l in lines:
         want = {'text': l['text'], 'spoken': spoken(l.get('say', l['text'])), 'voice': l['voice'], 'engine': o.engine}; have = done.get(l['id'], {})
-        if (l['voice'] in native) != (o.engine == 'qwen'): continue
+        if (l['voice'] in native) != (o.engine == 'qwen') or l['voice'] not in {**native, **Pocket.VOICES}: continue
         if not wanted(o.only, l['id']) or (o.voice and l['voice'] not in o.voice.split(',')): continue
         if not o.force and (OUT / f"{l['id']}.mp3").exists() and all(have.get(k) == v for k, v in want.items()): continue
         todo.append((l, want))
@@ -116,7 +129,7 @@ def main():
             if best is None or score < best[0]: best = (score, a, seed, heard, errors, pace, wrong)
             if score == 0: break
         tempo = min(1, max(0.88, 17 / best[5]))  # fast takes are slowed down a little, listeners are about 12
-        encode(best[1], engine.rate, str(OUT / f"{l['id']}.mp3"), tempo)
+        encode(cut(best[1], engine.rate, l['id']), engine.rate, str(OUT / f"{l['id']}.mp3"), tempo)
         done = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}  # both engines may run side by side
         done[l['id']] = {**want, 'seed': best[2], **pitch.of(OUT / f"{l['id']}.mp3"), 'timbre': timbre.of(OUT / f"{l['id']}.mp3", l['voice']), **({} if o.quick else {'heard': best[3]})}
         MANIFEST.write_text(json.dumps({l['id']: done[l['id']] for l in lines if l['id'] in done}, ensure_ascii=False, indent=1) + '\n')
