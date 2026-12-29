@@ -116,7 +116,7 @@ export function createEvening3Stage(p: Parts3) {
       light: { 'evening-ready': night, 'evening-zero': night, 'evening-dark': night, 'evening-light': night, 'evening-seven': night, 'evening-door': night, 'evening-way': night, 'evening-town': late, 'evening-call': late, 'evening-quiet': late, 'evening-vest': late, 'evening-page': late },
       power: { 'evening-ready': first, 'evening-zero': beside, 'evening-dark': { ...beside, house: 'none' }, 'evening-light': MAINS, 'evening-seven': MAINS, 'evening-door': MAINS, 'evening-way': MAINS, 'evening-town': MAINS, 'evening-call': MAINS, 'evening-quiet': MAINS, 'evening-vest': MAINS, 'evening-page': MAINS },
       enter() { for (const id of ALL) put(id, null); life.knows('Kofler', 'kofler'); yard(); page?.remove(); page = null; asked = null; was = null; since = 0; hum = false; leaving.clear(); },
-      leave() { for (const id of ALL) put(id, null); sitter = null; things?.clear(); bus.emit('sound:stop', { name: soundNow('town-hum').name }); }, // the page stays: the player leaves it himself
+      leave() { for (const id of ALL) put(id, null); sitter = null; things?.clear(); bus.emit('sound:stop', { name: soundNow('town-hum').name }); if (sky.dim) sky.dim.fog = 1; }, // the page stays: the player leaves it himself
       ready: settled,
       update(dt) {
         const state = stage!.story.state as EveningState3, live = was !== null; time += dt; since += dt; if ((peek -= dt) < 0 || state !== was) { peek = 0.2; kept = own(); }

@@ -227,7 +227,7 @@ The player lies in the bed of the morning, the generator hums. Told at the top o
 |---|---|---|---|
 | `d2e-end-toni` | Toni, **Radio** (voice `air2`) | Leute! Morgen gibt's wieder Strom! ... Moment. Da steht noch was drunter. | all |
 
-Click. End. *Text only*: „Tag 3 folgt.“
+Click. End. *Text only*: „Mehr sagt er heute nicht.“ Since 0.7.0 a second button goes straight on to day three.
 
 What stands underneath, for day three (not told here): the power comes back quarter by quarter, and each one must be ready.
 
