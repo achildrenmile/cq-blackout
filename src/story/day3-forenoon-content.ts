@@ -113,11 +113,11 @@ export const DIALOGS = {
   when: { speaker: STROM, role: HELPS, lines: ['d3m-why-2', 'd3m-why-3'], choices: [{ id: 'ok', label: 'Dann nimm das da. Es ist unser letztes Funkgerät.', do: 'lent' }] },
   choose: { speaker: 'Drei Sätze', role: 'notice', lines: ['how'], pick: true },
   enough: { speaker: 'Drei Sätze', role: 'notice', lines: ['chosen'], pick: true },
-  doubt: { speaker: 'Nachbarin, über Funk', role: 'radio-call', lines: ['d3-echo-doubt'], choices: [{ id: 'ok', label: 'Diesmal hab ich selber gefragt.', do: 'trusted' }] },
+  doubt: { speaker: 'Nachbarin, über Funk', role: 'radio-call', lines: ['d3-echo-doubt'], say: 'd3m-doubt', choices: [{ id: 'ok', label: 'Diesmal hab ich selber gefragt.', do: 'trusted' }] },
   fine: { speaker: PETEK_AIR, role: 'radio-call', lines: ['d3m-petek-0'], say: 'd3m-fine', choices: [{ id: 'ready', label: 'Bereit, verstanden.', do: 'tooEasy' }, { id: 'ask', label: ASK_AGAIN, do: 'asked' }] },
   noYes: { speaker: 'Jakob', role: HELPS, lines: ['d3m-petek-ask'], say: 'd3m-fine', choices: [{ id: 'ask', label: ASK_AGAIN, do: 'askedAgain' }] },
-  west: { speaker: 'Frau Kofler, über Funk', role: 'radio-call', lines: ['d3m-kofler-0'], choices: [{ id: 'ok', label: LINDEN, do: 'westDone' }] },
-  westPoor: { speaker: 'Frau Kofler, über Funk', role: 'radio-call', lines: ['d3m-kofler-poor'], choices: [{ id: 'ok', label: LINDEN, do: 'westDone' }] },
+  west: { speaker: 'Frau Kofler, über Funk', role: 'radio-call', lines: ['d3m-kofler-0'], say: 'd3m-call', choices: [{ id: 'ok', label: LINDEN, do: 'westDone' }] },
+  westPoor: { speaker: 'Frau Kofler, über Funk', role: 'radio-call', lines: ['d3m-kofler-poor'], say: 'd3m-call', choices: [{ id: 'ok', label: LINDEN, do: 'westDone' }] },
   early: { speaker: STROM_AIR, role: 'radio-call', lines: ['d3m-early-0'], say: 'd3m-early', choices: [{ id: 'ok', label: 'Spitalviertel ist bereit. Sonnwendviertel ist bereit.', do: 'reported' }] },
   /** The west has answered as well, see west and westPoor. */ earlyWest: { speaker: STROM_AIR, role: 'radio-call', lines: ['d3m-early-0'], say: 'd3m-early-west', choices: [{ id: 'ok', label: 'Spitalviertel, Sonnwendviertel und Weststadt sind bereit.', do: 'reported' }] },
   linden: { speaker: STROM_AIR, role: 'radio-call', lines: ['„Und das Lindenviertel?“'], say: 'd3m-linden', choices: [{ id: 'honest', label: 'Lindenviertel: keine Antwort.', do: 'honest' }, { id: 'guess', label: 'Lindenviertel: wird schon passen.', do: 'guess' }] },
@@ -137,15 +137,14 @@ export const PLACES = {
 /** Too far away for PMR: nobody calls the player there. */
 export const WEAK = 'Hier hörst du am PMR nur Rauschen. Geh näher zum Leuchtturm';
 /** The talk key is the next step: what the panel says, and what the player says. The announcement itself is put together from the sentences. */
-export const KEYS = { tell: 'Halt die Sprechtaste und sag die drei Sätze.', wrong: 'Nimm PMR, dort hören die Leute mit.', again: 'Ruf noch einmal, auf PMR.', linden: '„Lindenviertel von Funkbrücke 7, kommen.“', /** Whoever speaks himself: any words will do, and what he could say follows. */ like: 'Sag zum Beispiel:' };
+export const KEYS = { tell: 'Halt die Sprechtaste und sag die drei Sätze.', wrong: 'Nimm PMR, dort hören die Leute mit.', again: 'Ruf noch einmal, auf PMR.', linden: '„Lindenviertel von Funkbrücke 7, kommen.“', /** Whoever speaks himself: any words will do, and what he could say follows. */ like: 'Sag zum Beispiel:', silence: 'Du lässt die Taste los und horchst …' };
 /** Only when the player passes on himself that Petek is stuck: what the panel says, the sheet, and what Jakob asks when something is missing. */
 export const REPORT = {
-  goal: 'Gib durch, wer im Lift steckt', hint: 'Halt die Sprechtaste und gib es durch. Jakob schreibt es der Leitstelle.', wrong: 'Nimm PMR, dort hört dich Jakob.', says: '„An die Leitstelle: Zwei Personen im Lift, Sonnwendhof, Stiege 2. Wohlauf.“',
+  goal: 'Gib durch, wer im Lift steckt', hint: 'Halt die Sprechtaste und sag es Jakob auf PMR. Er schreibt es der Leitstelle.', wrong: 'Nimm PMR.', says: '„An die Leitstelle: Zwei Personen im Lift, Sonnwendhof, Stiege 2. Wohlauf.“',
   lost: 'Jakob: „Das hab ich nicht verstanden. Sag es noch einmal: Wie viele sind es, und wo?“',
-  count: { label: 'Wie viele', text: 'Zwei Personen im Lift', ask: 'Jakob: „Wie viele sitzen im Lift?“' },
-  house: { label: 'Haus', text: 'Sonnwendhof', ask: 'Jakob: „Und in welchem Haus?“' },
-  stairs: { label: 'Stiege', text: 'Stiege 2', ask: 'Jakob: „Und welche Stiege?“' },
-  well: { label: 'Zustand', text: 'Beide wohlauf', ask: 'Jakob: „Und wie geht es den beiden?“' },
+  count: { label: 'Wer', text: 'Zwei Personen, beide wohlauf', ask: 'Jakob: „Und wie viele sind es?“' },
+  lift: { label: 'Was', text: 'Stecken im Lift fest', ask: 'Jakob: „Und was ist passiert? Wo stecken sie fest?“' },
+  where: { label: 'Wo', text: 'Sonnwendhof, Stiege 2', ask: 'Jakob: „Und in welchem Haus? Auf welcher Stiege?“' },
 };
 export const WORK = { bowl: 'Schüssel wegnehmen', knob: 'Herd abdrehen', knock: 'Klopfen' };
 /** On a black picture, when the place changes or somebody comes who would be seen. */

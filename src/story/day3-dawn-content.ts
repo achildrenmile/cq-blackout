@@ -66,12 +66,12 @@ export const DIALOGS = {
   note: { speaker: 'Toni', role: 'resident', lines: ['d3-note-0'], choices: [{ id: 'ok', label: 'Und was steht drunter?', do: 'note' }] },
   // the three calls and the cards
   sort: { speaker: 'Jakob', role: 'helper', lines: ['d3-sort-0'], choices: [{ id: 'ok', label: ON, do: 'sort' }] },
-  eight: { speaker: NEIGHBOUR, role: 'radio-call', lines: [PMR, 'd3-eight-0'], choices: [{ id: 'ask', label: 'Hat sie das selber gesehen?', do: 'askEight' }] },
+  eight: { speaker: NEIGHBOUR, role: 'radio-call', lines: [PMR, 'd3-eight-0'], say: 'd3d-ask', choices: [{ id: 'ask', label: 'Hat sie das selber gesehen?', do: 'askEight' }] },
   eightCard: { speaker: NEIGHBOUR, role: 'radio-call', lines: ['d3-eight-1'], pick: true },
-  rudi: { speaker: RUDI, role: 'radio-call', lines: [CB, 'd3-rudi-0'], choices: [{ id: 'ask', label: SEEN, do: 'askRudi' }] },
-  rudiNew: { speaker: RUDI, role: 'radio-call', lines: [CB, 'd3-rudi-0', 'Rudi fährt den Tankwagen. „Milch“ heißt Diesel, weil am Funk jeder mithört.'], choices: [{ id: 'ask', label: SEEN, do: 'askRudi' }] },
+  rudi: { speaker: RUDI, role: 'radio-call', lines: [CB, 'd3-rudi-0'], say: 'd3d-ask', choices: [{ id: 'ask', label: SEEN, do: 'askRudi' }] },
+  rudiNew: { speaker: RUDI, role: 'radio-call', lines: [CB, 'd3-rudi-0', 'Rudi fährt den Tankwagen. „Milch“ heißt Diesel, weil am Funk jeder mithört.'], say: 'd3d-ask', choices: [{ id: 'ask', label: SEEN, do: 'askRudi' }] },
   rudiCard: { speaker: RUDI, role: 'radio-call', lines: ['d3-rudi-1'], pick: true },
-  see: { speaker: 'Seewalden, über 2 Meter', role: 'radio-call', lines: [HAM, 'd3-see-0'], choices: [{ id: 'ok', get label() { return `${CALLS.seewalden} von ${CALLS.player}. Verstanden, danke. Wir freuen uns mit euch. 73.`; }, do: 'seen' }] },
+  see: { speaker: 'Seewalden, über 2 Meter', role: 'radio-call', lines: [HAM, 'd3-see-0'], say: 'd3d-bye', choices: [{ id: 'ok', get label() { return `${CALLS.seewalden} von ${CALLS.player}. Verstanden, danke. Wir freuen uns mit euch. 73.`; }, do: 'seen' }] },
   back: { speaker: 'Jakob', role: 'helper', lines: ['d3-sort-no'], pick: true },
   backOwn: { speaker: 'Jakob', role: 'helper', lines: ['d3-sort-no', '„Selbst gesehen“ ist nur, was du mit deinen eigenen Augen gesehen hast.'], pick: true },
   answer: { speaker: 'Leitstelle, über Mesh', role: 'mesh', lines: [MESH, '„Bestätigt: Seewalden hat Strom. Es kommt ein Ort nach dem anderen dran. Auenbruck: Zeitpunkt unbekannt. Auch wir erfahren es nicht vorher.“'], choices: [{ id: 'ok', label: ON, do: 'tell' }] },
@@ -113,6 +113,8 @@ export const HINT: Record<'learn' | 'ask' | 'tell' | 'light' | 'far' | 'like', s
 export const SAYS: Record<'learn' | 'here' | 'ask' | 'tell' | 'all', string> = {
   learn: '„Jakob von Funkbrücke 7, kommen.“', here: '„Hier Funkbrücke 7. Ich höre, kommen.“', ask: 'An die Leitstelle: Licht in Seewalden. Unser Fahrer hat es selbst gesehen. Kommt der Strom auch zu uns?', tell: 'In Seewalden brennt Licht. Wann wir drankommen, weiß ich nicht.', all: '„An alle von Funkbrücke 7 …“',
 };
+/** Who hears the player's own words. */
+export const LISTENS: Record<DawnCall | 'yard', string> = { eight: 'Die Nachbarin hört dir zu …', rudi: 'Rudi hört dir zu …', see: 'Seewalden hört dir zu …', yard: 'Alle im Hof hören dir zu …' };
 /** Only when the player tells the yard himself: the sheet, and what Gerti asks when something is missing. Whoever names an hour is asked as well: nobody knows it. */
 export const TELL = {
   lost: 'Gerti: „Das hat hinten keiner verstanden. Sag es noch einmal: Wo brennt Licht, und was ist mit uns?“',

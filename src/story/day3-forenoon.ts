@@ -54,12 +54,12 @@ export const announcement = (chosen: readonly Sentence[]) => [CALL.begin, NOTE.f
 
 /** What has to be in it when the player says it himself: the fixed sentence, the two that were chosen, and the white cloth. Jakob asks once for the first one that is missing. */
 export const toSay = (chosen: readonly Sentence[]): SayingPart[] => [
-  { id: 'cooker', ...TELL.cooker, text: NOTE.fixed, want: 'off' }, ...ALL_SENTENCES.filter((k) => chosen.includes(k)).map((k) => ({ id: k, label: TELL[k].label, ask: k === 'heat' ? TELL.heat.ask[season()] : TELL[k].ask, text: SENTENCES[k][season()] })),
-  { id: 'cloth', ...TELL.cloth, text: TELL.cloth.text },
+  { id: 'cooker', ...TELL.cooker, text: NOTE.fixed, want: 'off' }, ...ALL_SENTENCES.filter((k) => chosen.includes(k)).map((k) => ({ id: k, label: TELL[k].label, ask: k === 'heat' ? TELL.heat.ask[season()] : TELL[k].ask, text: SENTENCES[k][season()], ...(k === 'heat' ? { want: 'off' } : k === 'lamp' ? { want: 'on' } : {}) })),
+  { id: 'cloth', ...TELL.cloth, want: 'white' },
 ];
 
 /** Who is stuck in the lift, when the player passes it on himself. */
-export const toReport = (): SayingPart[] => [{ id: 'count', ...REPORT.count, want: 'two' }, { id: 'house', ...REPORT.house }, { id: 'stairs', ...REPORT.stairs, want: 'two' }, { id: 'well', ...REPORT.well, want: 'yes' }];
+export const toReport = (): SayingPart[] => [{ id: 'count', ...REPORT.count, want: 'two' }, { id: 'lift', ...REPORT.lift, want: 'stuck' }, { id: 'where', ...REPORT.where, want: 'right' }];
 
 export type Field = 'spital' | 'linden' | 'sonnwend' | 'west' | 'mitte';
 export type FieldSays = 'open' | 'ready' | 'fine' | 'notYet' | 'silent' | 'power' | 'cloths' | 'last';
@@ -114,7 +114,7 @@ export function createForenoon(api: SectionApi<ForenoonSpot>) {
         places: goOn,
         /** Lines and ways lead the player there; windows do it by themselves (person). */
         awaits() { const b = beat(), at = b && !('ask' in b) ? whereOf(b) : null; return at && at !== 'air' && !kit.near(at) ? at : null; },
-        key() { const { state } = kit.s; if (reporting()) return { hint: reportHint(), says: REPORT.says, say: { id: 'd3m-lift', lost: REPORT.lost, parts: toReport() } }; return state === 'forenoon-tell' ? { hint: kit.s.mode === 'pmr' ? KEYS.tell : `${KEYS.wrong} ${KEYS.tell}`, says: announcement(own().chosen), say: { id: 'd3m-announce', lost: TELL.lost, parts: toSay(own().chosen) } } : state === 'forenoon-again' ? api.speaks?.('gerti') ? { hint: `${KEYS.again} ${KEYS.like} ${KEYS.linden}`, says: KEYS.linden, free: true } : { hint: KEYS.again, says: KEYS.linden } : null; },
+        key() { const { state } = kit.s; if (reporting()) return { hint: reportHint(), says: REPORT.says, say: { id: 'd3m-lift', lost: REPORT.lost, parts: toReport() } }; return state === 'forenoon-tell' ? { hint: kit.s.mode === 'pmr' ? KEYS.tell : `${KEYS.wrong} ${KEYS.tell}`, says: announcement(own().chosen), say: { id: 'd3m-announce', lost: TELL.lost, parts: toSay(own().chosen) } } : state === 'forenoon-again' ? api.speaks?.('gerti') ? { hint: `${KEYS.again} ${KEYS.like} ${KEYS.linden}`, says: KEYS.linden, listens: KEYS.silence, ...(kit.s.mode === 'pmr' ? { free: true as const } : {}) } : { hint: KEYS.again, says: KEYS.linden } : null; },
         hailed(mode) {
           const { state } = kit.s; if (mode !== 'pmr' || !heard()) return false; if (reporting()) { done('report'); return true; }
           if (state === 'forenoon-tell') { remember(); kit.enter('forenoon-cooker'); return true; }

@@ -106,4 +106,8 @@ export default {
   'Und wir': 'And us',
   'Wann wir drankommen, weiß ich nicht.': 'When it\'s our turn, I don\'t know.',
   'Gerti: „Und wir? Weißt du wirklich, wann wir drankommen?“': 'Gerti: “And us? Do you really know when it\'s our turn?”',
+  'Die Nachbarin hört dir zu …': 'The neighbour is listening to you …',
+  'Rudi hört dir zu …': 'Rudi is listening to you …',
+  'Seewalden hört dir zu …': 'Seewalden is listening to you …',
+  'Alle im Hof hören dir zu …': 'Everybody in the yard is listening to you …',
 };
