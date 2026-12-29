@@ -18,22 +18,22 @@ function vacuum(k: Kit, t: number, down?: number) {
   if (!down) { k.sway(0.31, 90, hose.frequency); k.sway(0.5, 5, motor[0].frequency); return; } // it runs against a chair leg and back
   motor.forEach((m, i) => m.frequency.exponentialRampToValueAtTime([38, 76, 230][i], t + down)); hose.frequency.setValueAtTime(1250, t); hose.frequency.exponentialRampToValueAtTime(190, t + down); all.gain.setValueAtTime(1, t); for (const [at, v] of [[0.3, 0.8], [0.6, 0.35], [1, 0]]) all.gain.linearRampToValueAtTime(v, t + down * at);
 }
+/** What is too much work to be made while it is heard lies ready as a file in public/day3, and only a build with day three has it. */
+const TAPES = ['town-cheers', 'washing-machine'] as const, shelf = new WeakMap<BaseAudioContext, Map<string, Promise<AudioBuffer | null>>>();
+function load(ctx: BaseAudioContext, name: string) {
+  let all = shelf.get(ctx); if (!all) shelf.set(ctx, (all = new Map())); const had = all.get(name), here = all; if (had) return had;
+  const one = fetch(`day3/${name}.mp3`).then((r) => (r.ok ? r.arrayBuffer().then((b) => ctx.decodeAudioData(b)) : null)).catch(() => null); all.set(name, one); void one.then((b) => { if (!b) here.delete(name); }); return one; // not loaded: the next time asks again
+}
+/** Fetches them before they are needed. */
+export const prepare = (ctx: BaseAudioContext) => Promise.all(TAPES.map((n) => load(ctx, n)));
+/** Plays one from its beginning, then from second to second round and round. */
+function tape(k: Kit, name: (typeof TAPES)[number], from: number, to: number) { void load(k.ctx, name).then((b) => { if (!b || k.over) return; const s = k.ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = from; s.loopEnd = to; s.connect(k.out); k.run(s, k.ctx.currentTime, undefined); }); }
 const breath = (k: Kit, t: number, level: number, seconds: number, to: AudioNode = k.out) => { k.puff(t, { f: k.rand(700, 1100), q: 0.8, level, attack: seconds * 0.3, decay: seconds, to }); };
 
 const recipes = {
   // ---- section 1, before dawn
-  /** The whole town, near and far. It has no end of its own: it breaks off. */
-  'town-cheers': { to: 'outside', loop: true, length: 2, level: 0.258, rise: 0.5,
-    make(k, t) {
-      const roar = k.gain(0.9), low = k.filter('bandpass', 560, 0.7, roar); k.noise(low, { rate: 0.9 }); k.sway(0.23, 0.1, roar.gain); k.sway(0.71, 0.07, roar.gain); k.sway(0.17, 90, low.frequency); const open = k.gain(0.13); k.noise(k.filter('bandpass', 1700, 0.8, open)); k.sway(0.37, 0.04, open.gain);
-      roar.gain.setValueAtTime(0.9, t); roar.gain.linearRampToValueAtTime(0.5, t + 4);
-    },
-    more(k, t) {
-      const far = k.filter('lowpass', 1100, 0.6), left = side(k, -0.7), right = side(k, 0.7), near = k.filter('lowpass', 2900, 0.6);
-      for (let i = 0; i < 6; i++) whoop(k, t + k.rand(0, 1.8), k.rand(0.7, 1.7), k.pick([150, 175, 200, 290, 330, 390]) * k.rand(0.93, 1.08), k.rand(0.35, 0.6), far); for (const to of [left, right, near]) whoop(k, t + k.rand(0, 1.5), k.rand(0.5, 1.2), k.pick([190, 230, 360, 430, 560]) * k.rand(0.94, 1.08), k.rand(0.3, 0.5), to);
-      if (k.random() < 0.6) { const at = t + k.rand(0, 1.3), f = k.rand(1700, 2300), to = k.pick([left, right]); k.tone(at, f, 0.16, { level: 0.09, to: f * 1.35, into: to, edge: 0.03 }); k.tone(at + 0.2, f * 1.3, 0.3, { level: 0.08, to: f * 0.85, into: to, edge: 0.05 }); }
-      for (let i = 0; i < 12; i++) clap(k, t + k.rand(0, 1.95), k.rand(0.12, 0.35), k.pick([left, right, near])); if (k.random() < 0.5) { const at = t + k.rand(0, 1); for (let i = 0; i < 4; i++) { k.ring(at + i * 0.21, 930, 0.12, 0.12, right); k.ring(at + i * 0.21, 1690, 0.08, 0.07, right); } } // a pot, and a spoon
-    } },
+  /** The whole town, near and far: some hundred separate calls, tools/sounds/cheering.ts. It has no end of its own: it breaks off. */
+  'town-cheers': { to: 'outside', loop: true, length: 20, level: 0.88, rise: 0.02, make(k) { tape(k, 'town-cheers', 12, 32); } },
   /** A radio that was left on two days ago, in the middle of a waltz (written for this). */
   'music-window': { to: 'outside', loop: true, length: 14.4, level: 0.361, rise: 0.08, near: 9,
     more(k, t) {
@@ -46,11 +46,8 @@ const recipes = {
     } },
   /** Nobody is holding it. */
   vacuum: { to: 'outside', loop: true, length: 5, level: 0.25, rise: 0.7, near: 7, make(k, t) { vacuum(k, t); }, more(k, t) { if (k.random() < 0.5) thud(k, t + k.rand(0.5, 4), 0.5, 300, 0.07); } },
-  'washing-machine': { to: 'outside', loop: true, length: 4, level: 0.444, rise: 0.5, near: 7,
-    more(k, t) {
-      const g = k.filter('lowpass', 900, 0.7), f = k.pick([88, 97]); k.tone(t + 0.1, f, 2.7, { level: 0.22, to: f * 1.25, type: 'sawtooth', into: g, edge: 0.35 }); k.tone(t + 0.1, f * 3, 2.7, { level: 0.08, to: f * 3.75, type: 'triangle', into: g, edge: 0.35 });
-      for (let i = 0; i < 4; i++) { const at = t + 0.3 + i * 0.68; k.puff(at, { type: 'lowpass', f: 620, q: 0.8, level: 0.6, attack: 0.16, decay: 0.34 }); thud(k, at + 0.3, 0.4, 190, 0.12); }
-    } },
+  /** The slow drum: laundry falls over and over, the motor stops and turns the other way, tools/sounds/washing-machine.ts. */
+  'washing-machine': { to: 'outside', loop: true, length: 17, level: 0.85, rise: 0.02, near: 7, make(k) { tape(k, 'washing-machine', 0, 17); } },
   /** Far away something big lets go. Dull, with the hills behind it; the silence after it is the sound. */
   'grid-bang': { to: 'outside', length: 2.4, level: 0.55, fall: 0.6,
     make(k, t) {

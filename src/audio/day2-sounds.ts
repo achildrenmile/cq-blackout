@@ -22,7 +22,7 @@ const AHEAD = 1 /* second */, clamp01 = (n: number) => Math.min(1, Math.max(0, n
 
 /** The parts a sound is built of. Whatever makes a tone is noted, so that it can be ended early. */
 function kit({ ctx, white }: Plug, out: AudioNode, random: () => number) {
-  let waiting: { t: number; does: () => void }[] = []; const sources = new Set<AudioScheduledSourceNode>(), rand = (a: number, b: number) => a + random() * (b - a), pick = <T>(list: readonly T[]) => list[Math.floor(random() * list.length)];
+  let waiting: { t: number; does: () => void }[] = [], over = false; const sources = new Set<AudioScheduledSourceNode>(), rand = (a: number, b: number) => a + random() * (b - a), pick = <T>(list: readonly T[]) => list[Math.floor(random() * list.length)];
   /** What begins later is only built shortly before: a phone has to compute every node that exists. */
   const later = (t: number, does: () => void) => { if (t < ctx.currentTime + AHEAD) does(); else waiting.push({ t, does }); };
   /** Every tick. What was missed because the page stood still is left out. */
@@ -63,7 +63,7 @@ function kit({ ctx, white }: Plug, out: AudioNode, random: () => number) {
     }
     g.gain.setTargetAtTime(0, t + seconds - 0.08, 0.02);
   }); }
-  return { ctx, out, random, rand, pick, gain, filter, noise, osc, sway, env, puff, tone, ring, engine, mumble, later, due, get size() { return sources.size; }, stop(at: number) { waiting = waiting.filter((w) => w.t < at); for (const s of sources) try { s.stop(at); } catch { /* never started */ } } };
+  return { ctx, out, random, rand, pick, gain, filter, noise, osc, sway, env, puff, tone, ring, engine, mumble, later, run, due, /** It is being stopped, nothing may begin any more. */ get over() { return over; }, get size() { return sources.size; }, stop(at: number, last = false) { over ||= last; waiting = waiting.filter((w) => w.t < at); for (const s of sources) try { s.stop(at); } catch { /* never started */ } } };
 }
 
 /** Two horns side by side, a little apart. The same moment is played outside and through the radio. */
@@ -236,7 +236,7 @@ export function createSoundboard<Name extends string = SoundName>({ plug, ear = 
   }
   let holds: { from: number; until: number; left: number }[] = []; // a silence may last longer than the sound that brings it
   function leave(v: Voice<Name>, t: number, seconds: number) {
-    v.gate.gain.setTargetAtTime(0, t, seconds / 5); v.kit.stop(t + seconds + 0.05); playing = playing.filter((o) => o !== v); leaving.push({ v, at: t + seconds + 0.1 });
+    v.gate.gain.setTargetAtTime(0, t, seconds / 5); v.kit.stop(t + seconds + 0.05, true); playing = playing.filter((o) => o !== v); leaving.push({ v, at: t + seconds + 0.1 });
   }
   function begin(name: Name, at: Point | null, level: number): boolean {
     const p = plug(); if (!p) return false; const { ctx } = p, t = ctx.currentTime + 0.03, r = sounds[name], was = playing.find((v) => v.name === name);

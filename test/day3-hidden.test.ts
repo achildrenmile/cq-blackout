@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import * as common from '../src/story/day3-content.ts';
@@ -15,7 +15,7 @@ import { parts } from '../lang/en/index.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const build = (day: '' | 'test' | '3') => { const out = mkdtempSync(path.join(tmpdir(), 'cq-day3-')); try { execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', out, '--emptyOutDir', '--logLevel', 'error'], { cwd: root, env: { ...process.env, CQ_TEST: day === 'test' ? '1' : '', CQ_DAY3: day === '3' ? '1' : '', CQ_SINGLE: '1', NODE_ENV: 'production' }, stdio: 'pipe' });
-  const files = readdirSync(out, { recursive: true, encoding: 'utf8' }).filter((f) => /\.(js|html|css)$/.test(f)); if (day !== '3') assert.deepEqual(files.filter((f) => f.includes('day3')), []); return files.map((f) => readFileSync(path.join(out, f), 'utf8')).join('\n'); } finally { rmSync(out, { recursive: true }); } };
+  const files = readdirSync(out, { recursive: true, encoding: 'utf8' }).filter((f) => /\.(js|html|css)$/.test(f)); assert.equal(existsSync(path.join(out, 'day3')), day === '3', 'its sounds lie in the build only then'); if (day !== '3') assert.deepEqual(files.filter((f) => f.includes('day3')), []); return files.map((f) => readFileSync(path.join(out, f), 'utf8')).join('\n'); } finally { rmSync(out, { recursive: true }); } };
 const strings = (v: unknown): string[] => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : []);
 const src = path.join(root, 'src'), others = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts') && !f.includes('day3')).map((f) => readFileSync(path.join(src, f), 'utf8')).join('\n');
 /** Every sentence of day three that stands nowhere else in the game, in both languages. */

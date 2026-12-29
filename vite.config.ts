@@ -11,10 +11,12 @@ let out: string; const packBins: Plugin = { name: 'pack-bins', apply: 'build', c
 // CQ_DAY3=1: a test build with the third day, which is not finished
 // The page of a test build says so, is not for search engines and has a place of its own for saves (SHELF in src/core/flags.ts).
 const DAY3 = process.env.CQ_DAY3 === '1', TRIAL = DAY3 || process.env.CQ_TEST === '1', testPage: Plugin = { name: 'test-page', transformIndexHtml: { order: 'post', handler: (html) => { if (!TRIAL) return html; const own = html.replace(/'cq-(lang|settings|view)'/g, "'cq-test-$1'").replace('<title>', '<meta name="robots" content="noindex,nofollow">\n<title>TEST '); if (own.split("'cq-test-").length !== 5 && !/noindex/.test(own)) throw new Error('index.html has changed'); return own; } } };
+/** Sounds that only day three has lie in public/day3. */
+const noDay3: Plugin = { name: 'no-day3', apply: 'build', closeBundle() { if (!DAY3) fs.rmSync(path.join(out, '../day3'), { recursive: true, force: true }); } };
 // CQ_SINGLE: one script without lazy chunks, for tools/build-site.sh
 const config = (lang?: string): UserConfig => ({
   define: { __BUILD__: JSON.stringify(version(lang)), __TRIAL__: JSON.stringify(TRIAL), __DAY3__: JSON.stringify(DAY3) },
-  plugins: [speak(lang), speechPlugin(bundle, speak, lang), testPage, ...(lang ? [] : [packBins]), pages(lang, (other, c) => bundle({ ...config(other), configFile: false, root: c.root, base: c.base, logLevel: c.logLevel, build: { ...config(other).build, outDir: c.build.outDir, assetsDir: c.build.assetsDir, emptyOutDir: false, copyPublicDir: false } }))],
+  plugins: [speak(lang), speechPlugin(bundle, speak, lang), testPage, ...(lang ? [] : [packBins, noDay3]), pages(lang, (other, c) => bundle({ ...config(other), configFile: false, root: c.root, base: c.base, logLevel: c.logLevel, build: { ...config(other).build, outDir: c.build.outDir, assetsDir: c.build.assetsDir, emptyOutDir: false, copyPublicDir: false } }))],
   worker: { plugins: () => [speak(lang)] },
   build: { chunkSizeWarningLimit: 900, ...(process.env.CQ_SINGLE ? { rolldownOptions: { output: { codeSplitting: false } } } : {}) },
 });
