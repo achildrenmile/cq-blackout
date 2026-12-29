@@ -27,7 +27,7 @@ export const SAYINGS: Sayings = {
   'd3m-lift': {
     parts: {
       count: {
-        two: { de: ['petek + ploner', 'ploner + petek', 'zwei personen', 'zwei leute', 'zwei menschen', 'zwei mann', 'zwei männer', 'zwei herren', 'zwei bewohner', 'zwei stecken', 'stecken zwei', 'zwei sitzen', 'sitzen zwei', 'zwei stehen', 'zwei drin', 'zwei im lift', 'zwei im aufzug', 'sind zwei', 'zu zweit', 'alle zwei', 'alle beide'], en: ['two people', 'two persons', 'two men', 'two residents', 'two stuck', 'two are stuck', 'two inside', 'two in the lift', 'two in the elevator', 'two of them', 'both of them', 'there are two'] },
+        two: { de: ['petek + ploner', 'ploner + petek', 'zwei personen', 'zwei leute', 'zwei menschen', 'zwei mann', 'zwei männer', 'zwei herren', 'zwei bewohner', 'zwei stecken', 'stecken zwei', 'zwei sitzen', 'sitzen zwei', 'zwei stehen', 'zwei drin', 'zwei im lift', 'zwei im aufzug', 'sind zwei', 'zu zweit', 'alle zwei', 'alle beide'], en: ['petek + ploner', 'ploner + petek', 'two people', 'two persons', 'two men', 'two residents', 'two stuck', 'two are stuck', 'two inside', 'two in the lift', 'two in the elevator', 'two of them', 'both of them', 'there are two'] },
         other: { de: ['eine person', 'ein mann', 'drei personen', 'drei leute', 'vier personen', 'vier leute'], en: ['one person', 'one man', 'three people', 'three persons', 'four people'] },
       },
       lift: {
