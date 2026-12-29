@@ -4,6 +4,9 @@ import type { Case } from '../story/types.ts';
 import type { BandId } from '../radio/band.ts';
 import type { ModeId } from '../radio/propagation.ts';
 import type { SoundName } from '../audio/day2-sounds.ts';
+import type { Sound3 } from '../audio/day3-sounds.ts';
+import type { Day3State } from '../story/day3-states.ts';
+import type { Part3 } from '../story/day3-memory.ts';
 
 /** An event that only says that something has happened. It is sent with {}. */
 type Nothing = Record<string, never>;
@@ -28,7 +31,7 @@ export type MiddayState = 'down' | 'unplug' | 'question' | 'truth' | 'air' | 'ey
 export type AfternoonState = 'crew' | 'chart' | 'carry' | 'mount' | 'cover' | 'net' | 'hat' | 'thump' | 'dusk';
 /** Its evening. */
 export type EveningState = 'storm' | 'order' | 'list' | 'door' | 'count' | 'quiet' | 'late' | 'finish';
-export type StoryState = Day1State | Day2State | MiddayState | AfternoonState | EveningState;
+export type StoryState = Day1State | Day2State | MiddayState | AfternoonState | EveningState | Day3State;
 /** The five answers of the form. */
 export type FieldId = 'who' | 'what' | 'where' | 'count' | 'urgency';
 /** Steps of putting up the node by hand, WORK in story/suspense.ts. */
@@ -44,9 +47,10 @@ export type Tone = [number, number];
 export type Settings = {
   quality: string; season: Season; weather: string /* a WeatherId or 'live' */; operator: OperatorId;
   volume: number; musicVolume: number /* percent */; minimap: boolean; hints: boolean; speak: boolean;
-  /** 1: the first evening, also when it is missing as in saves up to 0.5.1. */ day?: 1 | 2; /** Season and weather of the first evening while the second day is chosen, which has two seasons and its own weather. */ firstSeason?: Season; firstWeather?: string;
+  /** 1: the first evening, also when it is missing as in saves up to 0.5.1. 3: only in a test build. */ day?: 1 | 2 | 3; /** Season and weather of the first evening while the second day is chosen, which has two seasons and its own weather. */ firstSeason?: Season; firstWeather?: string;
 };
 
+/** Sounds that day three asks for, section 3. They are still to be made; until then nothing is heard (isSound in audio/day2-cues.ts). */
 /** A sentence without a window, story/asides.ts says what each field does. */
 export type AsideLine = {
   text: string; speaker?: string; states?: StoryState[]; when?: () => boolean;
@@ -86,7 +90,7 @@ export type RadioState = {
   /** Who is heard on the device in the hand. */
   ears: { name: string; quality: number }[];
   /** reply: Gerti waits for an answer. callable: the key calls without a message. callFirst: a message is ready. needed: the panel is of use now. */
-  reply: boolean; /** Who answers the key, if not Gerti. */ helper?: string; callable: boolean; callFirst: boolean; needed: boolean;
+  reply: boolean; /** Who answers the key, if not Gerti. */ helper?: string; /** Day three, section 4: somebody has called and waits, the key names nobody. */ answer?: boolean; /** Day three: the key is the next step and calls nobody by name: an announcement, a “now”, a text. */ step?: boolean; callable: boolean; callFirst: boolean; needed: boolean;
   current: string | null;
   readback: { id: FieldId; label: string; sent: string; heard: string; hint: boolean }[] | null;
   messages: { id: string; title: string; urgent: boolean; status: 'ready' | 'sent' }[];
@@ -195,16 +199,20 @@ export type Events = {
   'cover': CoverView | null;
   /** A house lights up on it. */ 'cover:click': Nothing;
   /** Day two: a sound from audio/day2-sounds.ts. at: where in the world, if not at its usual place; level 0..1. A loop goes on until sound:stop, a cut to another scene or the end. */
-  'sound:play': { name: SoundName; at?: Point; level?: number };
+  'sound:play': { name: SoundName | Sound3; at?: Point; level?: number };
   /** Without a name: all of them. */
-  'sound:stop': { name?: SoundName };
+  'sound:stop': { name?: SoundName | Sound3 };
   /** The next scene is somewhere else: black picture, the player is moved, then the world answers with scene:there. */
   'scene:go': { to: 'desk' | 'yard'; text: string };
   'scene:there': Nothing;
   /** Day two, evening: the sheet in the window of a dialog, null: put away. */
   'sheet': SheetView | null;
-  /** The second day is over. */
-  'evening:end': Nothing;
+  /** The second day is over. onward: straight on to the third, in a test build that has it. */
+  'evening:end': { onward?: true };
+  /** A section of the third day is over; with its evening the day is. */
+  'day3:end': { part: Part3 };
+  /** Day three, section 4: the last page lies over everything. asks: its question is open, or was answered; before that it only comes up. */ 'day3:page': { asks: boolean };
+  /** Day three, section 4: the last page is left, for the menu. What was chosen there stands in it. */ 'day3:leave': { day?: 1; season?: Season; operator?: OperatorId }; /** The sources, as on the page of day one, into this sheet. */ 'day3:credits': { into: HTMLElement };
   /** The afternoon is over. */
   'afternoon:end': Nothing;
   /** The player moves a house to another column. */

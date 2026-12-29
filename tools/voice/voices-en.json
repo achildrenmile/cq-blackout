@@ -187,5 +187,19 @@
   "made": "Male voice. A lorry driver of about fifty-five, warm, slightly gravelly masculine voice in a medium to low register, clearly male, relaxed, friendly, dry humour. Native speaker, plain everyday British English, clear pronunciation.",
   "text": "I'll tell you what I see. Right: a roundabout. And in the middle there's a fish, as big as my lorry. Now there's an underpass coming. It says three metres. I'm three metres forty.",
   "seed": 1
+ },
+ "stromberger": {
+  "sex": "f",
+  "seen": "engineer of the grid operator (day three)",
+  "made": "Female voice. A woman of about fifty, an engineer at the power grid, clear feminine voice in a medium register, dry, exact, tired, honest, calm. No rasp, no creak. Native speaker, plain everyday British English, clear pronunciation.",
+  "text": "The light earlier, that was me. The line suddenly had power, and I switched you on. The whole town, in one go. Hear it settling down? Plenty of people can talk on the radio. Hardly anyone can wait.",
+  "seed": 4
+ },
+ "resch": {
+  "sex": "f",
+  "seen": "old lady, 81, radio only (day three)",
+  "made": "Female voice. An elderly British grandmother, 85 years old, clearly female. Aged, frail, quavering, breathy, thin voice with a low pitch for a woman, worn by age. Slow, hesitant, with short pauses, warm and slightly surprised. Native speaker, plain British English.",
+  "text": "Hello? ... Can anybody hear me? There's this little box ... in my coat pocket. Goodness, there really is somebody! No, no, nothing's happened. I just wanted to see if anyone's there.",
+  "seed": 4
  }
 }

@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 // Rooms of the Leuchtturm as plain geometry. No DOM, so tools/bake-interior.ts builds the same vertices in Node.
 // Metres in site coordinates: x to the right, z out of the door, y above the floor. Faces between two rooms are open.
+/** Ceiling lamps: x, z, and how brightly each burns on the generator. */
+export const PANELS = [[0, -2.3, 2.6], [2.3, -4.7, 1.9], [-2.6, -2.3, 0], [-2.6, -4.7, 0], [6.1, -4.6, 0], [9.4, -1.6, 0], [-9.4, -4.4, 0], [0, -7.2, 1.2], [-3.7, -7.2, 0], [3.7, -7.2, 0]];
 export const FLOOR = 0.2, CEIL = 3.0, OUT = { x: 11.39, back: -8.5 };
 export const WINDOWS = [[-9.4, 1], [-6.1, 1], [-2.7, 0.7], [2.7, 0.7], [6.1, 1], [9.4, 1]], SILL = 0.9, HEAD = 2.55, DOOR = { w: 1, h: 2.1, top: 2.6 };
 export const ROOMS = { hall: [-4.2, -6, 4.2, -0.35], warm: [4.4, -6, 11, -0.35], canteen: [-11, -6, -4.4, -0.35], corridor: [-11, -8.2, 11, -6.2] };
@@ -130,7 +132,7 @@ export function buildInterior() {
 
   // ---- ceiling lamps ------------------------------------------------------------
   const panel = (x: number, z: number, lit: number) => { box(1.24, 0.06, 0.32, x, CEIL - 0.06, z, '#b9bab6', K.metal); geo(new THREE.PlaneGeometry(1.16, 0.25).rotateX(Math.PI / 2).translate(x, CEIL - 0.065, z), lit ? '#fff0d2' : '#77776f', lit ? K.glow : K.gloss, lit); };
-  panel(0, -2.3, 2.6); panel(2.3, -4.7, 1.9); panel(-2.6, -2.3, 0); panel(-2.6, -4.7, 0); panel(6.1, -4.6, 0); panel(9.4, -1.6, 0); panel(-9.4, -4.4, 0); panel(0, -7.2, 1.2); panel(-3.7, -7.2, 0); panel(3.7, -7.2, 0);
+  for (const [x, z, lit] of PANELS) panel(x, z, lit);
   const pendant = (x: number, y: number, z: number, c = '#5b6a58') => { cable([[x, CEIL, z], [x + 0.01, (CEIL + y) / 2, z], [x, y + 0.2, z]], 0.006, '#181818', 6); geo(new THREE.LatheGeometry([[0.03, 0.21], [0.05, 0.16], [0.2, 0.02], [0.21, 0], [0.19, 0.015], [0.03, 0.15]].map(([a, b]) => new THREE.Vector2(a, b)), 20).translate(x, y - 0.03, z), c, K.gloss); ball(0.055, x, y + 0.02, z, '#ffdca6', K.glow, 3.2); };
   pendant(-6.6, 2.05, -4.5); pendant(-6.4, 2.05, -1.55); pendant(-9.4, 2.05, -2.2); pendant(6.1, 2.2, -2.7, '#8a5a3a'); pendant(9.7, 2.2, -3.2, '#8a5a3a');
   // String of small bulbs in the warm room

@@ -1,0 +1,1719 @@
+{
+ "d3-up-0": {
+  "text": "Wach auf! Nein, es brennt nicht. Es leuchtet.",
+  "spoken": "Wach auf! Nein, es brennt nicht. Es leuchtet.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 205,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.57,
+   "same": 0.74
+  },
+  "heard": "Wach auf! Nein, es brennt nicht. Es leuchtet."
+ },
+ "d3-up-new": {
+  "text": "Wach auf! Ich bin die Gerti, und du bist Funkbrücke 7. Seit zwei Tagen ist alles finster. Und jetzt leuchtet da was!",
+  "spoken": "Wach auf! Ich bin die Gerti, und du bist Funkbrücke sieben. Seit zwei Tagen ist alles finster. Und jetzt leuchtet da was!",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 286,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.14,
+   "same": 0.73
+  },
+  "heard": "Wach auf! Ich bin die Gerti und du bist Funkbrücke 7. Seit zwei Tagen ist alles finster und jetzt leuchtet da was."
+ },
+ "d3-up-1": {
+  "text": "Hinter dem Berg, im Westen. Seit einer Viertelstunde schau ich hin, und es geht nicht weg.",
+  "spoken": "Hinter dem Berg, im Westen. Seit einer Viertelstunde schau ich hin, und es geht nicht weg.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 208,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.76,
+   "same": 0.84
+  },
+  "heard": "Hinter dem Berg, im Westen. Seit einer Viertelstunde schaue ich hin und es geht nicht weg."
+ },
+ "d3-up-sun": {
+  "text": "Im Westen? Das wär was Neues.",
+  "spoken": "Im Westen? Das wär was Neues.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 219,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.79,
+   "same": 0.66
+  },
+  "heard": "Im Westen? Das wär was Neues."
+ },
+ "d3-up-fire": {
+  "text": "Feuer flackert. Das da steht ganz still.",
+  "spoken": "Feuer flackert. Das da steht ganz still.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 18,
+  "pitch": 211,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.6,
+   "same": 0.62
+  },
+  "heard": "Feuer flackert. Das da steht ganz still."
+ },
+ "d3-vest": {
+  "text": "Ja, ich hab in der Zitronenfarbenen geschlafen. Die zieh ich erst aus, wenn einmal nichts mehr passiert.",
+  "spoken": "Ja, ich hab in der Zitronenfarbenen geschlafen. Die zieh ich erst aus, wenn einmal nichts mehr passiert.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 3,
+  "pitch": 118,
+  "low": 0.865,
+  "timbre": {
+   "woman": -0.7
+  },
+  "heard": "Ja, ich habe in der Zitronenfarbenen geschlafen. Die ziehe ich erst aus, wenn einmal nichts mehr passiert."
+ },
+ "d3-note-0": {
+  "text": "Ich hab's doch gesagt! Da steht es, schwarz auf weiß: „Morgen gibt es wieder Strom ...“",
+  "spoken": "Ich hab's doch gesagt! Da steht es, schwarz auf weiß: „Morgen gibt es wieder Strom ...“",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 133,
+  "low": 0.53,
+  "timbre": {
+   "woman": -0.5,
+   "same": 0.85
+  },
+  "heard": "Ich hab's doch gesagt. Da steht es, schwarz auf weiß, morgen gibt es wieder Strom."
+ },
+ "d3-note-1": {
+  "text": "„... hoffen wir. Wann und wo, weiß derzeit niemand.“ ... Das ist aber wirklich klein gedruckt.",
+  "spoken": "„... hoffen wir. Wann und wo, weiß derzeit niemand.“ ... Das ist aber wirklich klein gedruckt.",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 127,
+  "low": 0.627,
+  "timbre": {
+   "woman": -0.42,
+   "same": 0.84
+  },
+  "heard": "Hoffen wir, wann und wo weiß derzeit niemand. Das ist aber wirklich klein gedruckt."
+ },
+ "d3-sort-0": {
+  "text": "Jede Meldung will wahr sein. Frag jeden dasselbe: Hast du das selber gesehen?",
+  "spoken": "Jede Meldung will wahr sein. Frag jeden dasselbe: Hast du das selber gesehen?",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 123,
+  "low": 0.68,
+  "timbre": {
+   "woman": -0.87
+  },
+  "heard": "Jede Meldung will wahr sein. Frag jeden dasselbe. Hast du das selber gesehen?"
+ },
+ "d3-eight-0": {
+  "text": "Weitersagen: Um acht haben wir alle wieder Strom! Das weiß ich ganz sicher, von meiner Schwägerin!",
+  "spoken": "Weitersagen: Um acht haben wir alle wieder Strom! Das weiß ich ganz sicher, von meiner Schwägerin!",
+  "voice": "air1",
+  "engine": "pocket",
+  "seed": 3,
+  "pitch": 203,
+  "low": 0.018,
+  "timbre": {
+   "woman": 0.87
+  },
+  "heard": "Weitersagen, um acht haben wir alle wieder Strom. Das weiß ich ganz sicher von meiner Schwägerin."
+ },
+ "d3-eight-1": {
+  "text": "Gesehen? Nein. Sie hat's vom Friseur, und der hat's von einem mit einer Schürze. Der hat einen Zettel gehabt.",
+  "spoken": "Gesehen? Nein. Sie hat's vom Friseur, und der hat's von einem mit einer Schürze. Der hat einen Zettel gehabt.",
+  "voice": "air1",
+  "engine": "pocket",
+  "seed": 7,
+  "pitch": 213,
+  "low": 0.028,
+  "timbre": {
+   "woman": 0.76
+  },
+  "heard": "»Gesehen?« »Nein.« »Sie hat's vom Friseur und der hat's von einem mit einer Schürze. Der hat einen Zettel gehabt.«"
+ },
+ "d3-note-2": {
+  "text": "Schaut mich nicht so an! „Um acht“ hab ich nie gesagt. Das ist unterwegs dazugekommen.",
+  "spoken": "Schaut mich nicht so an! „Um acht“ hab ich nie gesagt. Das ist unterwegs dazugekommen.",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 158,
+  "low": 0.204,
+  "timbre": {
+   "woman": -0.59,
+   "same": 0.81
+  },
+  "heard": "Schaut mich nicht so an. Um acht habe ich nie gesagt. Das ist unterwegs dazugekommen."
+ },
+ "d3-rudi-0": {
+  "text": "Da ist der Milchmann! Ich bring die nächste Fuhre und steh grad oben am Pass. Unten in Seewalden brennt Licht!",
+  "spoken": "Da ist der Milchmann! Ich bring die nächste Fuhre und steh grad oben am Pass. Unten in Seewalden brennt Licht!",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.87,
+  "timbre": {
+   "woman": -0.63,
+   "same": 0.85
+  },
+  "heard": "Da ist der Milchmann. Ich bring die nächste Fuhre und steh grad oben am Pass. Unten in Seewalden brennt Licht."
+ },
+ "d3-rudi-1": {
+  "text": "Mit meinen eigenen zwei Augen! Straßenlampen, Fenster, und eine Tankstelle wie ein Christbaum!",
+  "spoken": "Mit meinen eigenen zwei Augen! Straßenlampen, Fenster, und eine Tankstelle wie ein Christbaum!",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.924,
+  "timbre": {
+   "woman": -0.72,
+   "same": 0.82
+  },
+  "heard": "Mit meinen eigenen zwei Augen, Straßenlampen, Fenster und eine Tankstelle wie ein Christbaum."
+ },
+ "d3-see-0": {
+  "text": "OE0KTF von OE0XSW. Bei uns brennt Licht! Seit einer halben Stunde, ganz ohne Ankündigung. Mehr wissen wir auch nicht. 73.",
+  "spoken": "Oscar Echo Null, Kilo, Tango, Foxtrot von Oscar Echo Null, Ex-Reh, Sierra, Whiskey. Bei uns brennt Licht! Seit einer halben Stunde, ganz ohne Ankündigung. Mehr wissen wir auch nicht. dreiundsiebzig.",
+  "voice": "seewalden",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 242,
+  "low": 0.006,
+  "timbre": {
+   "woman": 1.16,
+   "same": 0.8
+  },
+  "heard": "Oskar Echo Null Kilo Tango Foxtrot von Oskar Echo Null X-Ray Sierra Whisky Bei uns brennt Licht Seit einer halben Stunde ganz ohne Ankündigung Mehr wissen wir auch nicht 73"
+ },
+ "d3-sort-no": {
+  "text": "Selber gesehen oder nur gehört? Das ist nicht dasselbe.",
+  "spoken": "Selber gesehen oder nur gehört? Das ist nicht dasselbe.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.798,
+  "timbre": {
+   "woman": -0.77
+  },
+  "heard": "Selber gesehen oder nur gehört. Das ist nicht dasselbe."
+ },
+ "d3-tell-true": {
+  "text": "Weißt, was am Funk der schwerste Satz ist? „Das weiß ich nicht.“ Und du hast ihn grad gesagt.",
+  "spoken": "Weißt, was am Funk der schwerste Satz ist? „Das weiß ich nicht.“ Und du hast ihn grad gesagt.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 229,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.76,
+   "same": 0.72
+  },
+  "heard": "Weißt, was am Funk der schwerste Satz ist? Das weiß ich nicht. Und du hast ihn gerade gesagt."
+ },
+ "d3-boss-1": {
+  "text": "Der Hang wird heut angeschaut. Erst wenn die Fachleute Ja sagen, gehen wir hinauf. Vorher keiner, auch ich nicht.",
+  "spoken": "Der Hang wird heut angeschaut. Erst wenn die Fachleute Ja sagen, gehen wir hinauf. Vorher keiner, auch ich nicht.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 99,
+  "low": 0.963,
+  "timbre": {
+   "woman": -0.46,
+   "same": 0.89
+  },
+  "heard": "Der Hang wird heute angeschaut. Erst wenn die Fachleute Ja sagen, gehen wir hinauf. Vorher keiner, auch ich nicht."
+ },
+ "d3-boss-box": {
+  "text": "Deinen Kasten bring ich mit, Paul. Der hat bis zum Schluss Dienst gemacht, das ist quasi ein Kollege.",
+  "spoken": "Deinen Kasten bring ich mit, Paul. Der hat bis zum Schluss Dienst gemacht, das ist quasi ein Kollege.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 121,
+  "low": 0.787,
+  "timbre": {
+   "woman": -0.65,
+   "same": 0.84
+  },
+  "heard": "Deinen Kasten bringe ich mit, Paul. Der hat bis zum Schluss Dienst gemacht. Das ist quasi ein Kollege."
+ },
+ "d3-light-0": {
+  "text": "Ich leg mich jetzt hin. Das kann noch ewig dau...",
+  "spoken": "Ich leg mich jetzt hin. Das kann noch ewig dauern.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 7,
+  "pitch": 267,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.71,
+   "same": 0.66
+  },
+  "heard": "Ich lege mich jetzt hin, das kann noch ewig dauern."
+ },
+ "d3-light-1": {
+  "text": "Licht! Licht! Die Mama tanzt im Stiegenhaus!",
+  "spoken": "Licht! Licht! Die Mama tanzt im Stiegenhaus!",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 101,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.73,
+   "same": 0.77
+  },
+  "heard": "Licht, Licht, die Mama tanzt im Stiegenhaus."
+ },
+ "d3-light-2": {
+  "text": "Der Lift geht wieder! Ploner, steig ein, wir fahren!",
+  "spoken": "Der Lift geht wieder! Ploner, steig ein, wir fahren!",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 125,
+  "low": 0.748,
+  "timbre": {
+   "woman": -0.77
+  },
+  "heard": "Der Lift geht wieder. Ploner, steig ein, wir fahren."
+ },
+ "d3m-rudi-0": {
+  "text": "Da ist der Rudi. Ich steh beim Kreisverkehr im Lindenviertel. Du ... der Fisch leuchtet! Von innen! Blau!",
+  "spoken": "Da ist der Rudi. Ich steh beim Kreisverkehr im Lindenviertel. Du ... der Fisch leuchtet! Von innen! Blau!",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 98,
+  "low": 0.986,
+  "timbre": {
+   "woman": -0.62,
+   "same": 0.85
+  },
+  "heard": "Da ist der Rudi. Ich stehe beim Kreisverkehr im Lindenviertel. Du, der Fisch leuchtet. Von innen. Blau."
+ },
+ "d3m-rudi-1": {
+  "text": "Und die Fenster! Und die Auslagen! Und das Autohaus, mit allen Scheinwerfern! Und ... oh.",
+  "spoken": "Und die Fenster! Und die Auslagen! Und das Autohaus, mit allen Scheinwerfern! Und ... oh.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 104,
+  "low": 0.972,
+  "timbre": {
+   "woman": -0.52,
+   "same": 0.83
+  },
+  "heard": "Und die Fenster und die Auslagen und das Autohaus mit allen Scheinwerfern. Und oh."
+ },
+ "d3m-rudi-2": {
+  "text": "Jetzt ist er wieder finster, der Fisch.",
+  "spoken": "Jetzt ist er wieder finster, der Fisch.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 94,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.31,
+   "same": 0.73
+  },
+  "heard": "Jetzt ist er wieder finster, der Fisch."
+ },
+ "d3m-low-0": {
+  "text": "Jetzt ist es finsterer als vorher. Geht das überhaupt?",
+  "spoken": "Jetzt ist es finsterer als vorher. Geht das überhaupt?",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 157,
+  "low": 0.341,
+  "timbre": {
+   "woman": -0.53,
+   "same": 0.78
+  },
+  "heard": "Jetzt ist es finsterer als vorher. Geht das überhaupt?"
+ },
+ "d3m-low-1": {
+  "text": "Ja. Weil wir's jetzt schon einmal gehabt haben.",
+  "spoken": "Ja. Weil wir's jetzt schon einmal gehabt haben.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 5,
+  "pitch": 239,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.68,
+   "same": 0.65
+  },
+  "heard": "Ja, weil wir es jetzt schon einmal gehabt haben."
+ },
+ "d3m-lift-0": {
+  "text": "Petek hier. Ich steh im Lift. Der Lift steht auch. Weit sind wir nicht gekommen.",
+  "spoken": "Peteck hier. Ich steh im Lift. Der Lift steht auch. Weit sind wir nicht gekommen.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.851,
+  "timbre": {
+   "woman": -0.92
+  },
+  "heard": "PEDEK hier. Ich stehe im Lift. Der Lift steht auch. Weit sind wir nicht gekommen."
+ },
+ "d3a-lift-1": {
+  "text": "Der Ploner ist bei mir auf Besuch, und der Eierlikör ist auch da. Lasst euch ruhig Zeit.",
+  "spoken": "Der Ploner ist bei mir auf Besuch, und der Eierlikör ist auch da. Lasst euch ruhig Zeit.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 122,
+  "low": 0.8,
+  "timbre": {
+   "woman": -0.97
+  },
+  "heard": "Der Ploner ist bei mir auf Besuch und der Eierlikör ist auch da. Lasst euch ruhig Zeit."
+ },
+ "d3m-kofler-in": {
+  "text": "Diese Dame wollt vom Umspannwerk zum Rathaus. Ich glaub, sie ist hier besser aufgehoben.",
+  "spoken": "Diese Dame wollt vom Umspannwerk zum Rathaus. Ich glaub, sie ist hier besser aufgehoben.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 176,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.76,
+   "same": 0.82
+  },
+  "heard": "Diese Dame wollte vom Umspannwerk zum Rathaus. Ich glaube, sie ist hier besser aufgehoben."
+ },
+ "d3-strom-0": {
+  "text": "Stromberger, vom Netzbetreiber. Sagt jetzt nichts.",
+  "spoken": "Stromberger, vom Netzbetreiber. Sagt jetzt nichts.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 232,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.61,
+   "same": 0.79
+  },
+  "heard": "Stromberger vom Netzbetreiber sagt jetzt nichts."
+ },
+ "d3-boss-0": {
+  "text": "Ich sag nichts. Brandstätter, Feuerwehr.",
+  "spoken": "Ich sag nichts. Brandstätter, Feuerwehr.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 5,
+  "pitch": 96,
+  "low": 0.915,
+  "timbre": {
+   "woman": -0.39,
+   "same": 0.75
+  },
+  "heard": "Ich sag nichts. Brandstätter. Feuerwehr."
+ },
+ "d3m-why-0": {
+  "text": "Du hast nichts falsch gemacht. Das war ich. Die Leitung hat plötzlich Strom gehabt, und ich hab die ganze Stadt eingeschaltet, in einem Zug.",
+  "spoken": "Du hast nichts falsch gemacht. Das war ich. Die Leitung hat plötzlich Strom gehabt, und ich hab die ganze Stadt eingeschaltet, in einem Zug.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 172,
+  "low": 0.083,
+  "timbre": {
+   "woman": 0.59,
+   "same": 0.93
+  },
+  "heard": "Du hast nichts falsch gemacht. Das war ich. Die Leitung hat plötzlich Strom gehabt und ich habe die ganze Stadt eingeschaltet in einem Zug."
+ },
+ "d3m-strom-3": {
+  "text": "Das war zu viel auf einmal. Jetzt will alles gleichzeitig laufen. Da schaltet der Schutz ab. Kaputt ist nichts.",
+  "spoken": "Das war zu viel auf einmal. Jetzt will alles gleichzeitig laufen. Da schaltet der Schutz ab. Kaputt ist nichts.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 50,
+  "pitch": 208,
+  "low": 0.092,
+  "timbre": {
+   "woman": 0.74,
+   "same": 0.92
+  },
+  "heard": "Das war zu viel auf einmal. Jetzt will alles gleichzeitig laufen. Da schaltet der Schutz ab. Kaputt ist nichts."
+ },
+ "d3m-why-1": {
+  "text": "Einen guten. In den Bergen fängt ein Kraftwerk ganz allein an, dann kommt Ort für Ort dazu. Nur gesagt hat ihn euch keiner.",
+  "spoken": "Einen guten. In den Bergen fängt ein Kraftwerk ganz allein an, dann kommt Ort für Ort dazu. Nur gesagt hat ihn euch keiner.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 7,
+  "pitch": 182,
+  "low": 0.085,
+  "timbre": {
+   "woman": 0.59,
+   "same": 0.89
+  },
+  "heard": "Einen guten. In den Bergen fängt ein Kraftwerk ganz allein an. Dann kommt Ort für Ort dazu. Nur gesagt hat ihn euch keiner."
+ },
+ "d3m-kofler-why": {
+  "text": "Dann sagen Sie es jetzt. Wann kommt der Strom?",
+  "spoken": "Dann sagen Sie es jetzt. Wann kommt der Strom?",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.74,
+   "same": 0.77
+  },
+  "heard": "Dann sagen Sie es jetzt. Wann kommt der Strom?"
+ },
+ "d3m-why-2": {
+  "text": "Vielleicht in ein paar Minuten. Vielleicht erst am Abend. Ich weiß es auch erst, wenn die Leitung lebt.",
+  "spoken": "Vielleicht in ein paar Minuten. Vielleicht erst am Abend. Ich weiß es auch erst, wenn die Leitung lebt.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 7,
+  "pitch": 216,
+  "low": 0.061,
+  "timbre": {
+   "woman": 0.52,
+   "same": 0.87
+  },
+  "heard": "Vielleicht in ein paar Minuten. Vielleicht erst am Abend. Ich weiß es auch erst, wenn die Leitung lebt."
+ },
+ "d3m-why-3": {
+  "text": "Und dann schalt ich Viertel für Viertel. Fällt es uns noch einmal um, kommen zuerst andere dran, und ihr wartet.",
+  "spoken": "Und dann schalt ich Viertel für Viertel. Fällt es uns noch einmal um, kommen zuerst andere dran, und ihr wartet.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 184,
+  "low": 0.075,
+  "timbre": {
+   "woman": 0.75,
+   "same": 0.87
+  },
+  "heard": "Und dann schalte ich Viertel für Viertel. Fällt es uns noch einmal um, kommen zuerst andere dran und ihr wartet."
+ },
+ "d3-say-1": {
+  "text": "Drei Sätze merk ich mir. Beim vierten vergess ich den ersten. Das ist erforscht. An mir.",
+  "spoken": "Drei Sätze merk ich mir. Beim vierten vergess ich den ersten. Das ist erforscht. An mir.",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 127,
+  "low": 0.698,
+  "timbre": {
+   "woman": -0.34,
+   "same": 0.81
+  },
+  "heard": "Drei Sätze merke ich mir. Beim vierten vergesse ich den ersten. Das ist erforscht. An mir."
+ },
+ "d3m-cloth": {
+  "text": "Die Vera sagt, wer bereit ist, soll ein weißes Tuch ins Fenster hängen. Dann können auch die antworten, die kein Funkgerät haben.",
+  "spoken": "Die Wehra sagt, wer bereit ist, soll ein weißes Tuch ins Fenster hängen. Dann können auch die antworten, die kein Funkgerät haben.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 13,
+  "pitch": 117,
+  "low": 0.711,
+  "timbre": {
+   "woman": -0.81
+  },
+  "heard": "Die Vera sagt, wer bereit ist, soll ein weißes Tuch ins Fenster hängen. Dann können auch die Antworten, die kein Funkgerät haben."
+ },
+ "d3-say-four": {
+  "text": "Den Herd in den Lift, die Lampe ins Wasser, und der Boiler darf nicht fahren. Hab ich's?",
+  "spoken": "Den Herd in den Lift, die Lampe ins Wasser, und der Boiler darf nicht fahren. Hab ich's?",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 118,
+  "low": 0.922,
+  "timbre": {
+   "woman": -0.39,
+   "same": 0.85
+  },
+  "heard": "Den Herd in den Lift, die Lampe ins Wasser und der Boiler darf nicht fahren, hab ich's?"
+ },
+ "d3-echo-doubt": {
+  "text": "Und das stimmt diesmal? Gestern war auch schon alles gratis.",
+  "spoken": "Und das stimmt diesmal? Gestern war auch schon alles gratis.",
+  "voice": "air1",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 222,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.62
+  },
+  "heard": "Und das stimmt diesmal. Gestern war auch schon alles gratis."
+ },
+ "d3-mitzi-0": {
+  "text": "Der Elektroherd? Der ist seit zwei Tagen aus. ... Nein. Der ist seit zwei Tagen ein.",
+  "spoken": "Der Elektroherd? Der ist seit zwei Tagen aus. ... Nein. Der ist seit zwei Tagen ein.",
+  "voice": "mitzi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 198,
+  "low": 0.015,
+  "timbre": {
+   "woman": 0.93,
+   "same": 0.78
+  },
+  "heard": "Der Elektroherd? Der ist seit zwei Tagen aus. Nein, der ist seit zwei Tagen ein."
+ },
+ "d3m-spital-0": {
+  "text": "Spitalviertel, der Niko. Herde aus, Lampen an, Lifte stehen. Das hat die Mama kontrolliert. Bereiter geht's nicht!",
+  "spoken": "Spitalviertel, der Niko. Herde aus, Lampen an, Lifte stehen. Das hat die Mama kontrolliert. Bereiter geht's nicht!",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 103,
+  "low": 0.979,
+  "timbre": {
+   "woman": -0.76,
+   "same": 0.86
+  },
+  "heard": "Spitalviertel, der Nico. Herde aus, Lampen an, Lifte stehen. Das hat die Mama kontrolliert. Bereiter geht's nicht."
+ },
+ "d3m-petek-0": {
+  "text": "Sonnwendviertel, Petek. Na ja. Passt schon.",
+  "spoken": "Sonnwend-Viertel, Peteck. Na ja. Passt schon.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 26,
+  "pitch": 122,
+  "low": 0.77,
+  "timbre": {
+   "woman": -0.7
+  },
+  "heard": "Sonnwendviertel Petek. Naja, passt schon."
+ },
+ "d3m-petek-ask": {
+  "text": "„Passt schon“ ist kein Ja. Das ist ein Gefühl. Frag noch einmal.",
+  "spoken": "„Passt schon“ ist kein Ja. Das ist ein Gefühl. Frag noch einmal.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 3,
+  "pitch": 129,
+  "low": 0.556,
+  "timbre": {
+   "woman": -0.8
+  },
+  "heard": "Passt schon ist kein Ja, das ist ein Gefühl. Frag noch einmal."
+ },
+ "d3m-petek-1": {
+  "text": "Das heißt, die Frau Winkler im zweiten Stock dreht grad den Boiler auf. Frau Winkler! Aus, hab ich gesagt!",
+  "spoken": "Das heißt, die Frau Winkler im zweiten Stock dreht grad den Boiler auf. Frau Winkler! Aus, hab ich gesagt!",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 115,
+  "low": 0.761,
+  "timbre": {
+   "woman": -0.99
+  },
+  "heard": "Das heißt, die Frau Winkler im zweiten Stock dreht gerade den Boiler auf. Frau Winkler, aus habe ich gesagt."
+ },
+ "d3m-petek-2": {
+  "text": "So. Jetzt sag ich's, wie sich's gehört: Sonnwendviertel ist bereit.",
+  "spoken": "So. Jetzt sag ich's, wie sich's gehört: Sonnwend-Viertel ist bereit.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 9,
+  "pitch": 121,
+  "low": 0.855,
+  "timbre": {
+   "woman": -0.98
+  },
+  "heard": "»So. Jetzt sag ich's, wie sich's gehört. Sonnwendviertel ist bereit.«"
+ },
+ "d3m-kofler-0": {
+  "text": "Weststadt. Schulstraße, Zirbengasse und der untere Stollenweg: bereit. Der obere bleibt weg. Dort liegt der Strommast, das sieht man von unten.",
+  "spoken": "Weststadt. Schulstraße, Zirbengasse und der untere Stollenweg: bereit. Der obere bleibt weg. Dort liegt der Strommast, das sieht man von unten.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 198,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.8,
+   "same": 0.83
+  },
+  "heard": "Weststadt. Schulstraße, Zirbengasse und der untere Stollenweg. Bereit. Der obere bleibt weg. Dort liegt der Strommast, das sieht man von unten."
+ },
+ "d3m-kofler-poor": {
+  "text": "Weststadt: noch nicht bereit. Von jedem dritten Haus hör ich nichts. Ich schick die Freiwilligen klopfen.",
+  "spoken": "Weststadt: noch nicht bereit. Von jedem dritten Haus hör ich nichts. Ich schick die Freiwilligen klopfen.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 203,
+  "low": 0.02,
+  "timbre": {
+   "woman": 0.77,
+   "same": 0.85
+  },
+  "heard": "Weststadt. Noch nicht bereit. Von jedem dritten Haus hör ich nichts. Ich schick die freiwilligen Klopfen."
+ },
+ "d3m-early-0": {
+  "text": "Funkbrücke 7! Die Leitung lebt! Jetzt, nicht später! Wer ist bereit?",
+  "spoken": "Funkbrücke sieben! Die Leitung lebt! Jetzt, nicht später! Wer ist bereit?",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 232,
+  "low": 0.093,
+  "timbre": {
+   "woman": 0.58,
+   "same": 0.83
+  },
+  "heard": "Funkbrücke 7. Die Leitung lebt. Jetzt, nicht später. Wer ist bereit?"
+ },
+ "d3m-strom-2": {
+  "text": "Spitalviertel und Wasserwerk. Drei, zwei, eins.",
+  "spoken": "Spitalviertel und Wasserwerk. Drei, zwei, eins.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 174,
+  "low": 0.097,
+  "timbre": {
+   "woman": 0.49,
+   "same": 0.86
+  },
+  "heard": "Spitalviertel und Wasserwerk. 3, 2, 1."
+ },
+ "d3m-spital-1": {
+  "text": "Licht! In der ganzen Gasse! Und keiner schreit. Alle stehen nur da und schauen hinauf.",
+  "spoken": "Licht! In der ganzen Gasse! Und keiner schreit. Alle stehen nur da und schauen hinauf.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 104,
+  "low": 0.946,
+  "timbre": {
+   "woman": -0.53,
+   "same": 0.87
+  },
+  "heard": "Licht in der ganzen Gasse. Und keiner schreit. Alle stehen nur da und schauen hinauf."
+ },
+ "d3m-linden-h2": {
+  "text": "Es hält. Das Lindenviertel lass ich weg, bis dort wer Ja sagt. „Keine Antwort“ war genau richtig.",
+  "spoken": "Es hält. Das Lindenviertel lass ich weg, bis dort wer Ja sagt. „Keine Antwort“ war genau richtig.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 174,
+  "low": 0.048,
+  "timbre": {
+   "woman": 0.61,
+   "same": 0.9
+  },
+  "heard": "Es hält. Das Lindenviertel lasse ich weg, bis dort wer Ja sagt. Keine Antwort war genau richtig."
+ },
+ "d3m-linden-g2": {
+  "text": "Und jetzt das Lindenviertel ... Nein. Wieder weg. Das Spital hält, Gott sei Dank. „Wird schon passen“ glaub ich dir heut nicht mehr.",
+  "spoken": "Und jetzt das Lindenviertel ... Nein. Wieder weg. Das Spital hält, Gott sei Dank. „Wird schon passen“ glaub ich dir heut nicht mehr.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 176,
+  "low": 0.061,
+  "timbre": {
+   "woman": 0.67,
+   "same": 0.89
+  },
+  "heard": "Und jetzt das Lindenviertel? Nein. Wieder weg. Das Spital hält. Gott sei Dank. Wird schon passen, glaube ich dir heute nicht mehr."
+ },
+ "d3m-hold": {
+  "text": "Mehr gibt die Leitung grad nicht her. Die anderen müssen warten. Ich meld mich, und wieder ohne Vorwarnung.",
+  "spoken": "Mehr gibt die Leitung grad nicht her. Die anderen müssen warten. Ich meld mich, und wieder ohne Vorwarnung.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 12,
+  "pitch": 239,
+  "low": 0.07,
+  "timbre": {
+   "woman": 0.7,
+   "same": 0.84
+  },
+  "heard": "Mehr gibt die Leitung gerade nicht her. Die anderen müssen warten. Ich melde mich und wieder ohne Vorwarnung."
+ },
+ "d3m-toni-0": {
+  "text": "Ich? Mich kennen sie dort. Der mit dem Gratis. ... Gut. Ich les ihnen alles vor. Auch die Rückseite.",
+  "spoken": "Ich? Mich kennen sie dort. Der mit dem Gratis. ... Gut. Ich les ihnen alles vor. Auch die Rückseite.",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 126,
+  "low": 0.731,
+  "timbre": {
+   "woman": -0.59,
+   "same": 0.84
+  },
+  "heard": "Ich? Mich kennen Sie dort. Der mit dem Gratis. Gut, ich lese Ihnen alles vor. Auch die Rückseite."
+ },
+ "d3m-kofler-1": {
+  "text": "Mach ich. Aber dann steht an der großen Kreuzung keiner, und die Ampel ist finster.",
+  "spoken": "Mach ich. Aber dann steht an der großen Kreuzung keiner, und die Ampel ist finster.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 7,
+  "pitch": 221,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.73,
+   "same": 0.84
+  },
+  "heard": "Mach ich. Aber dann steht an der großen Kreuzung keiner und die Ampel ist finster."
+ },
+ "d3m-toni-cross": {
+  "text": "Die Kreuzung nehm ich! Ich hab einen Schöpflöffel, der glänzt.",
+  "spoken": "Die Kreuzung nehm ich! Ich hab einen Schöpflöffel, der glänzt.",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 144,
+  "low": 0.437,
+  "timbre": {
+   "woman": -0.48,
+   "same": 0.82
+  },
+  "heard": "Die Kreuzung nehme ich. Ich habe einen Schöpflöffel, der glänzt."
+ },
+ "d3m-jakob-1": {
+  "text": "Geh mit, ich halt die Stellung. Und wenn wer ruft, sag ich: bitte warten. Das kann ich.",
+  "spoken": "Geh mit, ich halt die Stellung. Und wenn wer ruft, sag ich: bitte warten. Das kann ich.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 121,
+  "low": 0.722,
+  "timbre": {
+   "woman": -0.72
+  },
+  "heard": "Geh mit, ich halt die Stellung. Und wenn wer ruft, sage ich, bitte warten. Das kann ich."
+ },
+ "d3m-door-0": {
+  "text": "Zuerst war Licht, dann war keins. Dabei hab ich nur die Sauna eingeschaltet! Auf der kleinsten Stufe!",
+  "spoken": "Zuerst war Licht, dann war keins. Dabei hab ich nur die Sauna eingeschaltet! Auf der kleinsten Stufe!",
+  "voice": "neighbour2",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 106,
+  "low": 0.894,
+  "timbre": {
+   "woman": -1.14
+  },
+  "heard": "Zuerst war Licht, dann war keins. Dabei habe ich nur die Sauna eingeschaltet. Auf der kleinsten Stufe."
+ },
+ "d3m-door-1": {
+  "text": "Jeder nur eine Kleinigkeit ... und alle zugleich. Oje. Ich geh und dreh sie ab.",
+  "spoken": "Jeder nur eine Kleinigkeit ... und alle zugleich. Oje. Ich geh und dreh sie ab.",
+  "voice": "neighbour2",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 98,
+  "low": 1.0,
+  "timbre": {
+   "woman": -1.1
+  },
+  "heard": "Jeder nur eine Kleinigkeit und alle zugleich. Oje, ich gehe und drehe sie ab."
+ },
+ "d3m-walk-toni": {
+  "text": "Eine von vierzig. Die anderen mach ich allein. Mich lachen sie wenigstens an.",
+  "spoken": "Eine von vierzig. Die anderen mach ich allein. Mich lachen sie wenigstens an.",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 118,
+  "low": 0.806,
+  "timbre": {
+   "woman": -0.56,
+   "same": 0.86
+  },
+  "heard": "Eine von 40. Die anderen mache ich allein, mich lachen sie wenigstens an."
+ },
+ "d3m-walk-kofler": {
+  "text": "Eine von vierzig, und schon sagt der Erste: Ich war es nicht. Das kenn ich aus dem Dienst. Gehen Sie nur, ich mach weiter.",
+  "spoken": "Eine von vierzig, und schon sagt der Erste: Ich war es nicht. Das kenn ich aus dem Dienst. Gehen Sie nur, ich mach weiter.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 5,
+  "pitch": 203,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.82,
+   "same": 0.88
+  },
+  "heard": "Eine von 40. Und schon sagt der erste, ich war es nicht. Das kenne ich aus dem Dienst. Gehen Sie nur, ich mach weiter."
+ },
+ "d3m-gerti-0": {
+  "text": "So, jetzt leg ich mich aber wirklich hin. Du brauchst mich ja nicht mehr. Weck mich, wenn das Licht da ist.",
+  "spoken": "So, jetzt leg ich mich aber wirklich hin. Du brauchst mich ja nicht mehr. Weck mich, wenn das Licht da ist.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 186,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.79,
+   "same": 0.72
+  },
+  "heard": "So, jetzt lege ich mich aber wirklich hin. Du brauchst mich ja nicht mehr. Weck mich, wenn das Licht da ist."
+ },
+ "d3m-end-0": {
+  "text": "Noch was, Funkbrücke 7. Wenn uns alles noch einmal zusammenbricht, fangen wir wieder bei null an. Ab jetzt geht's langsam.",
+  "spoken": "Noch was, Funkbrücke sieben. Wenn uns alles noch einmal zusammenbricht, fangen wir wieder bei null an. Ab jetzt geht's langsam.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 10,
+  "pitch": 186,
+  "low": 0.075,
+  "timbre": {
+   "woman": 0.61,
+   "same": 0.88
+  },
+  "heard": "Noch was? Funkbrücke 7. Wenn uns alles noch einmal zusammenbricht, fangen wir wieder bei 0 an. Ab jetzt geht's langsam."
+ },
+ "d3m-end-1": {
+  "text": "Langsam? Da draußen stehen hunderttausend Leute mit dem Finger am Schalter!",
+  "spoken": "Langsam? Da draußen stehen hunderttausend Leute mit dem Finger am Schalter!",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 120,
+  "low": 0.607,
+  "timbre": {
+   "woman": -0.66
+  },
+  "heard": "Langsam. Da draußen stehen hunderttausend Leute mit dem Finger am Schalter."
+ },
+ "d3-end-0": {
+  "text": "Fünfter? Die Mitte, das sind ja wir! Warum sind wir die Letzten?",
+  "spoken": "Fünfter? Die Mitte, das sind ja wir! Warum sind wir die Letzten?",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 116,
+  "low": 0.733,
+  "timbre": {
+   "woman": -0.64
+  },
+  "heard": "Fünfter? Die Mitte, das sind ja wir. Warum sind wir die Letzten?"
+ },
+ "d3-end-1a": {
+  "text": "Weil wir einen Generator haben, du Held. Die anderen nicht.",
+  "spoken": "Weil wir einen Generator haben, du Held. Die anderen nicht.",
+  "voice": "mitzi",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 195,
+  "low": 0.009,
+  "timbre": {
+   "woman": 1.06,
+   "same": 0.71
+  },
+  "heard": "Weil wir einen Generator haben, du Held. Die anderen nicht?"
+ },
+ "d3a-linden-toni": {
+  "text": "Lindenviertel! Ich war an jeder Tür, und ich hab alles vorgelesen. Sogar „Bitte beidseitig drucken“. Bereit!",
+  "spoken": "Lindenviertel! Ich war an jeder Tür, und ich hab alles vorgelesen. Sogar „Bitte beidseitig drucken“. Bereit!",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 130,
+  "low": 0.592,
+  "timbre": {
+   "woman": -0.48,
+   "same": 0.84
+  },
+  "heard": "Lindenviertel. Ich war an jeder Tür und ich habe alles vorgelesen. Sogar bitte beidseitig drucken. Bereit."
+ },
+ "d3a-linden-kofler": {
+  "text": "Lindenviertel: bereit. Und auf der Kreuzung steht der Toni und dirigiert, als wär's die Oper. Es funktioniert.",
+  "spoken": "Lindenviertel: bereit. Und auf der Kreuzung steht der Toni und dirigiert, als wär's die Oper. Es funktioniert.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 190,
+  "low": 0.051,
+  "timbre": {
+   "woman": 0.76,
+   "same": 0.88
+  },
+  "heard": "Lindenviertel. Bereit. Und auf der Kreuzung steht der Toni und dirigiert, als wär's die Oper. Es funktioniert."
+ },
+ "d3a-strom-0": {
+  "text": "Lindenviertel ... hält. Sonnwendviertel ... hält auch. So langsam war ich in meinem ganzen Leben noch nicht.",
+  "spoken": "Lindenviertel ... hält. Sonnwendviertel ... hält auch. So langsam war ich in meinem ganzen Leben noch nicht.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 188,
+  "low": 0.055,
+  "timbre": {
+   "woman": 0.55,
+   "same": 0.84
+  },
+  "heard": "Lindenviertel hält. Sonnwendviertel hält auch. So langsam war ich in meinem ganzen Leben noch nicht."
+ },
+ "d3a-lift-2": {
+  "text": "Petek noch einmal. Derselbe Lift. Er hat so einladend geleuchtet. Dann hat das Licht einmal gezuckt.",
+  "spoken": "Peteck noch einmal. Derselbe Lift. Er hat so einladend geleuchtet. Dann hat das Licht einmal gezuckt.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 118,
+  "low": 0.956,
+  "timbre": {
+   "woman": -0.95
+  },
+  "heard": "Petek noch einmal. Derselbe Lift. Er hat so einladend geleuchtet. Dann hat das Licht einmal gezuckt."
+ },
+ "d3a-strom-1": {
+  "text": "Da gehst du jeden Tag vorbei, gell? Das ist ein Trafo. Da steckt die ganze Weststadt drin.",
+  "spoken": "Da gehst du jeden Tag vorbei, gell? Das ist ein Trafo. Da steckt die ganze Weststadt drin.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 201,
+  "low": 0.065,
+  "timbre": {
+   "woman": 0.85,
+   "same": 0.85
+  },
+  "heard": "Da gehst du jeden Tag vorbei, gell? Das ist ein Trafo. Da steckt die ganze Weststadt drin."
+ },
+ "d3a-strom-2": {
+  "text": "Und das ist mein Zeiger. Links ist wenig, rechts ist zu viel. Sagst du einer Straße „jetzt“, springt er.",
+  "spoken": "Und das ist mein Zeiger. Links ist wenig, rechts ist zu viel. Sagst du einer Straße „jetzt“, springt er.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 9,
+  "pitch": 182,
+  "low": 0.094,
+  "timbre": {
+   "woman": 0.67,
+   "same": 0.88
+  },
+  "heard": "Und das ist mein Zeiger. Links ist wenig, rechts ist zu viel. Sagst du einer Straße jetzt, springt er."
+ },
+ "d3a-strom-3": {
+  "text": "Dann heißt es warten, bis er wieder ruhig steht. Den Strom schalte ich. Aber die Leute, die schaltest du.",
+  "spoken": "Dann heißt es warten, bis er wieder ruhig steht. Den Strom schalte ich. Aber die Leute, die schaltest du.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 182,
+  "low": 0.062,
+  "timbre": {
+   "woman": 0.76,
+   "same": 0.9
+  },
+  "heard": "Dann heißt es warten, bis er wieder ruhig steht. Den Strom schalte ich. Aber die Leute, die schaltest du."
+ },
+ "d3a-strom-on": {
+  "text": "Weststadt ist am Netz. Nur die Lampen. Schau, da liegt er wie eine Katze.",
+  "spoken": "Weststadt ist am Netz. Nur die Lampen. Schau, da liegt er wie eine Katze.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 182,
+  "low": 0.088,
+  "timbre": {
+   "woman": 0.65,
+   "same": 0.86
+  },
+  "heard": "Weststadt ist am Netz. Nur die Lampen. Schau, da liegt er wie eine Katze."
+ },
+ "d3a-heat": {
+  "text": "Weststadt ist am Netz. Hoppla. Da laufen schon Boiler, die noch gar nicht dran sind. Wir warten.",
+  "spoken": "Weststadt ist am Netz. Hoppla. Da laufen schon Boiler, die noch gar nicht dran sind. Wir warten.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 10,
+  "pitch": 218,
+  "low": 0.067,
+  "timbre": {
+   "woman": 0.71,
+   "same": 0.87
+  },
+  "heard": "Weststadt ist am Netz. Hoppla. Da laufen schon Boiler, die noch gar nicht dran sind. Wir warten."
+ },
+ "d3a-lamp-0": {
+  "text": "Die Zirbengasse sagt, bei ihnen ist nichts angekommen.",
+  "spoken": "Die Zirbengasse sagt, bei ihnen ist nichts angekommen.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 215,
+  "low": 0.01,
+  "timbre": {
+   "woman": 0.84,
+   "same": 0.84
+  },
+  "heard": "Die Zirbengasse sagt, bei ihnen ist nichts angekommen."
+ },
+ "d3a-lamp-1": {
+  "text": "Lampe eingeschaltet hat auch keiner. ... Jetzt schon. Die haben längst Strom und sitzen bei der Kerze.",
+  "spoken": "Lampe eingeschaltet hat auch keiner. ... Jetzt schon. Die haben längst Strom und sitzen bei der Kerze.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 198,
+  "low": 0.006,
+  "timbre": {
+   "woman": 0.92,
+   "same": 0.85
+  },
+  "heard": "Lampe eingeschaltet hat auch keiner. Jetzt schon. Die haben längst Strom und sitzen bei der Kerze."
+ },
+ "d3a-wait-0": {
+  "text": "Schulstraße. Dürfen wir noch was? Meine Tiefkühltruhe schaut mich so traurig an.",
+  "spoken": "Schulstraße. Dürfen wir noch was? Meine Tiefkühltruhe schaut mich so traurig an.",
+  "voice": "neighbour3",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 76,
+  "low": 0.896,
+  "timbre": {
+   "woman": -0.78
+  },
+  "heard": "Schulstraße. Dürfen wir noch was? Meine Tiefkühltruhe schaut mich so traurig an."
+ },
+ "d3a-calm": {
+  "text": "Hörst, wie er ruhiger wird? Reden können viele am Funk. Warten können die wenigsten.",
+  "spoken": "Hörst, wie er ruhiger wird? Reden können viele am Funk. Warten können die wenigsten.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 205,
+  "low": 0.042,
+  "timbre": {
+   "woman": 0.65,
+   "same": 0.8
+  },
+  "heard": "Hörst, wie er ruhiger wird? Reden können viele am Funk. Warten können die wenigsten."
+ },
+ "d3a-wait-1": {
+  "text": "Zirbengasse. Hier sind alle brav. Fast alle. Herr Gruber, ich seh Sie.",
+  "spoken": "Zirbengasse. Hier sind alle brav. Fast alle. Herr Gruber, ich seh Sie.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 201,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.74,
+   "same": 0.78
+  },
+  "heard": "Zirbengasse. Hier sind alle brav. Fast alle. Herr Gruber, ich sehe Sie."
+ },
+ "d3a-fast-0": {
+  "text": "Halt! Finger weg von der Taste! ... So. Er hat sich's noch einmal überlegt.",
+  "spoken": "Halt! Finger weg von der Taste! ... So. Er hat sich's noch einmal überlegt.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 208,
+  "low": 0.05,
+  "timbre": {
+   "woman": 0.67,
+   "same": 0.87
+  },
+  "heard": "Halt! Finger weg von der Taste. So, er hat sich's noch einmal überlegt."
+ },
+ "d3a-fast-1": {
+  "text": "Weg ist er. Macht nichts. Einmal durchatmen, und dann von vorn, mit den Lampen.",
+  "spoken": "Weg ist er. Macht nichts. Einmal durchatmen, und dann von vorn, mit den Lampen.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 11,
+  "pitch": 219,
+  "low": 0.061,
+  "timbre": {
+   "woman": 0.76,
+   "same": 0.9
+  },
+  "heard": "Weg ist er. Macht nichts, einmal durchatmen und dann von vorn mit den Lampen."
+ },
+ "d3a-strom-4": {
+  "text": "Da steht er. Und weißt, was du die meiste Zeit gemacht hast? Nichts. Genau richtig.",
+  "spoken": "Da steht er. Und weißt, was du die meiste Zeit gemacht hast? Nichts. Genau richtig.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 193,
+  "low": 0.059,
+  "timbre": {
+   "woman": 0.61,
+   "same": 0.84
+  },
+  "heard": "Da steht er. Und weißt, was du die meiste Zeit gemacht hast? Nichts. Genau richtig."
+ },
+ "d3a-drop-0": {
+  "text": "In den Bergen ist grad ein Kraftwerk ausgefallen. Der Strom reicht nicht mehr für alle.",
+  "spoken": "In den Bergen ist grad ein Kraftwerk ausgefallen. Der Strom reicht nicht mehr für alle.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 13,
+  "pitch": 203,
+  "low": 0.077,
+  "timbre": {
+   "woman": 0.69,
+   "same": 0.86
+  },
+  "heard": "In den Bergen ist gerade ein Kraftwerk ausgefallen. Der Strom reicht nicht mehr für alle."
+ },
+ "d3a-drop-1": {
+  "text": "Entweder ich schalt die ganze Weststadt ab. Oder sie geht sofort herunter, auf eine Lampe pro Haus. Sonst reißt es das Spital mit.",
+  "spoken": "Entweder ich schalt die ganze Weststadt ab. Oder sie geht sofort herunter, auf eine Lampe pro Haus. Sonst reißt es das Spital mit.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 8,
+  "pitch": 195,
+  "low": 0.092,
+  "timbre": {
+   "woman": 0.78,
+   "same": 0.86
+  },
+  "heard": "Entweder ich schalte die ganze Weststadt ab. Oder sie geht sofort herunter auf eine Lampe pro Haus. Sonst reißt es das Spital mit."
+ },
+ "d3a-drop-2": {
+  "text": "Die schalten ab! Freiwillig! Ein Haus nach dem anderen! Sogar der Herr Gruber!",
+  "spoken": "Die schalten ab! Freiwillig! Ein Haus nach dem anderen! Sogar der Herr Gruber!",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 216,
+  "low": 0.021,
+  "timbre": {
+   "woman": 0.72,
+   "same": 0.87
+  },
+  "heard": "Die schalten ab. Freiwillig. Ein Haus nach dem anderen. Sogar der Herr Gruber."
+ },
+ "d3a-drop-niko": {
+  "text": "Da hinten sind noch ein paar Häuser voll hell, da schaut keiner aufs Kästchen! Ich lauf schon! Ich klopf!",
+  "spoken": "Da hinten sind noch ein paar Häuser voll hell, da schaut keiner aufs Kästchen! Ich lauf schon! Ich klopf!",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 94,
+  "low": 0.991,
+  "timbre": {
+   "woman": -0.62,
+   "same": 0.81
+  },
+  "heard": "Da hinten sind noch ein paar Häuser voll hell. Da schaut keiner aufs Kästchen. Ich lauf schon. Ich klopf."
+ },
+ "d3a-drop-ask-0": {
+  "text": "Schulstraße. Die Tiefkühltruhe hab ich auch abgesteckt. Darf ich sie wieder anstecken?",
+  "spoken": "Schulstraße. Die Tiefkühltruhe hab ich auch abgesteckt. Darf ich sie wieder anstecken?",
+  "voice": "neighbour3",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 81,
+  "low": 0.879,
+  "timbre": {
+   "woman": -0.87
+  },
+  "heard": "Schulstraße. Die Tiefkühltruhe habe ich auch abgesteckt. Darf ich sie wieder anstecken?«"
+ },
+ "d3a-drop-ask-1": {
+  "text": "Zirbengasse. Eine Lampe haben wir. Dürften wir vielleicht eine zweite?",
+  "spoken": "Zirbengasse. Eine Lampe haben wir. Dürften wir vielleicht eine zweite?",
+  "voice": "neighbour4",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 235,
+  "low": 0.024,
+  "timbre": {
+   "woman": 0.79
+  },
+  "heard": "Zirbengasse. Eine Lampe haben wir. Dürften wir vielleicht eine zweite?"
+ },
+ "d3a-drop-3": {
+  "text": "Noch nicht ... noch nicht ... Jetzt. Er geht zurück. Das Spital hat nicht einmal geflackert.",
+  "spoken": "Noch nicht ... noch nicht ... Jetzt. Er geht zurück. Das Spital hat nicht einmal geflackert.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 177,
+  "low": 0.074,
+  "timbre": {
+   "woman": 0.61,
+   "same": 0.89
+  },
+  "heard": "Noch nicht. Noch nicht. Jetzt. Er geht zurück. Das Spital hat nicht einmal geflackert."
+ },
+ "d3a-drop-4": {
+  "text": "Ich hab schon viele Straßen abgeschaltet. Dass sich eine selber abschaltet, weil wer höflich fragt, das seh ich heut zum ersten Mal.",
+  "spoken": "Ich hab schon viele Straßen abgeschaltet. Dass sich eine selber abschaltet, weil wer höflich fragt, das seh ich heut zum ersten Mal.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 176,
+  "low": 0.066,
+  "timbre": {
+   "woman": 0.73,
+   "same": 0.9
+  },
+  "heard": "Ich habe schon viele Straßen abgeschaltet, dass sich eine selber abschaltet, weil wer höflich fragt, das sehe ich heute zum ersten Mal."
+ },
+ "d3a-shop-0": {
+  "text": "Hier hat sich jemand Batterien genommen und einen Zettel dagelassen: „Zahl ich, wenn wieder Strom ist.“ Mit Telefonnummer.",
+  "spoken": "Hier hat sich jemand Batterien genommen und einen Zettel dagelassen: „Zahl ich, wenn wieder Strom ist.“ Mit Telefonnummer.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 222,
+  "low": 0.004,
+  "timbre": {
+   "woman": 0.69,
+   "same": 0.84
+  },
+  "heard": "Hier hat sich jemand Batterien genommen und einen Zettel dagelassen. Zahl ich, wenn wieder Strom ist. Mit Telefonnummer."
+ },
+ "d3a-shop-1": {
+  "text": "Der Strom ist da, das Telefon nicht. Und wer kommt gerade gelaufen, mit der Geldbörse in der Hand?",
+  "spoken": "Der Strom ist da, das Telefon nicht. Und wer kommt gerade gelaufen, mit der Geldbörse in der Hand?",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 203,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.82,
+   "same": 0.83
+  },
+  "heard": "Der Strom ist da, das Telefon nicht. Und wer kommt gerade gelaufen mit der Geldbörse in der Hand?"
+ },
+ "d3a-shop-2": {
+  "text": "Bar. Mit Trinkgeld. Zwanzig Jahre bin ich bei der Polizei, dafür hab ich kein Formular.",
+  "spoken": "Bar. Mit Trinkgeld. Zwanzig Jahre bin ich bei der Polizei, dafür hab ich kein Formular.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 193,
+  "low": 0.03,
+  "timbre": {
+   "woman": 0.71,
+   "same": 0.85
+  },
+  "heard": "Bar mit Trinkgeld. 20 Jahre bin ich bei der Polizei. Dafür habe ich kein Formular."
+ },
+ "d3a-jakob-0": {
+  "text": "Schau, Veras Karte. Gestern haben wir gezählt, wer uns hört. Heut zählen wir, wer Licht hat.",
+  "spoken": "Schau, Wehras Karte. Gestern haben wir gezählt, wer uns hört. Heut zählen wir, wer Licht hat.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 104,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.74
+  },
+  "heard": "Schau, Veras Karte. Gestern haben wir gezählt, wer uns hört. Heute zählen wir, wer Licht hat."
+ },
+ "d3a-boss-0": {
+  "text": "Die Fachleute haben Ja gesagt, wir waren oben. Alle vier Häuser stehen. Der Zaun von Nummer neun nicht.",
+  "spoken": "Die Fachleute haben Ja gesagt, wir waren oben. Alle vier Häuser stehen. Der Zaun von Nummer neun nicht.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 99,
+  "low": 0.908,
+  "timbre": {
+   "woman": -0.49,
+   "same": 0.88
+  },
+  "heard": "Die Fachleute haben ja gesagt, wir waren oben, alle vier Häuser stehen, der Zaun von Nummer 9 nicht."
+ },
+ "d3a-boss-1": {
+  "text": "Und Pauls Kasten ist vom Fensterbrett gefallen. Antenne locker, Akku leer. Sonst fehlt ihm nichts.",
+  "spoken": "Und Pauls Kasten ist vom Fensterbrett gefallen. Antenne locker, Akku leer. Sonst fehlt ihm nichts.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 105,
+  "low": 0.892,
+  "timbre": {
+   "woman": -0.58,
+   "same": 0.9
+  },
+  "heard": "Und Pauls Kasten ist vom Fensterbrett gefallen. Antenne locker, Akku leer. Sonst fehlt ihm nichts."
+ },
+ "d3a-boss-2": {
+  "text": "Heim könnt ihr heut trotzdem noch nicht. Zuerst muss der Weg frei sein und der Mast wieder stehen.",
+  "spoken": "Heim könnt ihr heut trotzdem noch nicht. Zuerst muss der Weg frei sein und der Mast wieder stehen.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 5,
+  "pitch": 106,
+  "low": 0.939,
+  "timbre": {
+   "woman": -0.61,
+   "same": 0.88
+  },
+  "heard": "Heim könnt ihr heute trotzdem noch nicht. Zuerst muss der Weg frei sein und der Mast wieder stehen."
+ },
+ "d3a-petek-beds": {
+  "text": "Petek noch einmal. Ich hab im Haus gefragt. Wir haben elf Betten, zwei Sofas und eine Badewanne. Schickt sie herüber, die vom Stollenweg.",
+  "spoken": "Peteck noch einmal. Ich hab im Haus gefragt. Wir haben elf Betten, zwei Sofas und eine Badewanne. Schickt sie herüber, die vom Stollenweg.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 117,
+  "low": 0.88,
+  "timbre": {
+   "woman": -1.01
+  },
+  "heard": "Petek noch einmal. Ich habe im Haus gefragt. Wir haben elf Betten, zwei Sofas und eine Badewanne. Schickt sie herüber, die vom Stollenweg."
+ },
+ "d3a-end-0": {
+  "text": "Ein Strich! Ich hab einen Strich! ... Jetzt ist er wieder weg. ... Da ist er!",
+  "spoken": "Ein Strich! Ich hab einen Strich! ... Jetzt ist er wieder weg. ... Da ist er!",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 3,
+  "pitch": 137,
+  "low": 0.404,
+  "timbre": {
+   "woman": -0.7
+  },
+  "heard": "Ein Strich. Ich hab einen Strich. Jetzt ist er wieder weg. Da ist er."
+ },
+ "d3a-end-1": {
+  "text": "Funkbrücke 7? ... Die Mitte wär jetzt dran. ... Ist da noch wer?",
+  "spoken": "Funkbrücke sieben? ... Die Mitte wär jetzt dran. ... Ist da noch wer?",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 194,
+  "low": 0.069,
+  "timbre": {
+   "woman": 0.7,
+   "same": 0.8
+  },
+  "heard": "Funkbrücke 7? Die Mitte wäre jetzt dran. Ist da noch wer?"
+ },
+ "d3e-strom-0": {
+  "text": "Na Gott sei Dank. Ich hab schon geglaubt, ihr habt alle wieder ein Telefon. Ist die Mitte bereit?",
+  "spoken": "Na Gott sei Dank. Ich hab schon geglaubt, ihr habt alle wieder ein Telefon. Ist die Mitte bereit?",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 208,
+  "low": 0.043,
+  "timbre": {
+   "woman": 0.66,
+   "same": 0.91
+  },
+  "heard": "Na Gott sei Dank! Ich hab schon geglaubt, ihr habt alle wieder ein Telefon. Ist die Mitte bereit?"
+ },
+ "d3e-jakob-0": {
+  "text": "Herd aus, Boiler aus, Lampen an. Und das Waffeleisen hab ich eingesperrt.",
+  "spoken": "Herd aus, Boiler aus, Lampen an. Und das Waffeleisen hab ich eingesperrt.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 105,
+  "low": 0.912,
+  "timbre": {
+   "woman": -0.55
+  },
+  "heard": "Herd aus, Boiler aus, Lampen an. Und das Waffeleisen habe ich eingesperrt."
+ },
+ "d3e-strom-1": {
+  "text": "Die Häuser rundherum haben gleich Licht. Aber ihr hängt noch am Generator. Erst weg von ihm, dann her zu mir. Nie beides zugleich.",
+  "spoken": "Die Häuser rundherum haben gleich Licht. Aber ihr hängt noch am Generator. Erst weg von ihm, dann her zu mir. Nie beides zugleich.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 188,
+  "low": 0.089,
+  "timbre": {
+   "woman": 0.8,
+   "same": 0.89
+  },
+  "heard": "Die Häuser rundherum haben gleich Licht. Aber ihr hängt noch am Generator. Erst weg von ihm, dann her zu mir. Nie beides zugleich."
+ },
+ "d3e-jakob-1": {
+  "text": "Das grüne Lamperl da heißt Netzspannungswiederkehranzeige. Ich hab's dreimal lesen müssen. Aber es leuchtet!",
+  "spoken": "Das grüne Lamperl da heißt Netzspannungswiederkehranzeige. Ich hab's dreimal lesen müssen. Aber es leuchtet!",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 3,
+  "pitch": 124,
+  "low": 0.779,
+  "timbre": {
+   "woman": -0.8
+  },
+  "heard": "Das grüne Lamperl da heißt Netzspannungswiederkehranzeige. Ich hab's dreimal lesen müssen, aber es leuchtet."
+ },
+ "d3e-jakob-2": {
+  "text": "Und da ist der Schalter. Links der Generator, rechts das Netz. Und dazwischen ist null. Da müssen wir durch.",
+  "spoken": "Und da ist der Schalter. Links der Generator, rechts das Netz. Und dazwischen ist null. Da müssen wir durch.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 108,
+  "low": 0.831,
+  "timbre": {
+   "woman": -0.79
+  },
+  "heard": "Und da ist der Schalter. Links der Generator, rechts das Netz. Und dazwischen ist 0. Da müssen wir durch."
+ },
+ "d3e-gerti-0": {
+  "text": "Weck mich, wenn das Licht da ist, hab ich gesagt. So viel hätt's nicht sein müssen.",
+  "spoken": "Weck mich, wenn das Licht da ist, hab ich gesagt. So viel hätt's nicht sein müssen.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 216,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.97,
+   "same": 0.68
+  },
+  "heard": "Weck mich, wenn das Licht da ist, habe ich gesagt. So viel hätte es nicht sein müssen."
+ },
+ "d3e-water": {
+  "text": "Der Kaffee ist heut besonders kräftig, gell? ... Moment. Das ist kein Kaffee. Das ist das Wasser.",
+  "spoken": "Der Kaffee ist heut besonders kräftig, gell? ... Moment. Das ist kein Kaffee. Das ist das Wasser.",
+  "voice": "mitzi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 216,
+  "low": 0.013,
+  "timbre": {
+   "woman": 0.96,
+   "same": 0.83
+  },
+  "heard": "Der Kaffee ist heute besonders kräftig, gell? Moment, das ist kein Kaffee, das ist das Wasser."
+ },
+ "d3e-strom-2": {
+  "text": "Da, euer Funkgerät. Den ganzen Tag hat mir wer „bereit“ gesagt, und es hat gestimmt. Das kommt nicht oft vor.",
+  "spoken": "Da, euer Funkgerät. Den ganzen Tag hat mir wer „bereit“ gesagt, und es hat gestimmt. Das kommt nicht oft vor.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 200,
+  "low": 0.091,
+  "timbre": {
+   "woman": 0.77,
+   "same": 0.89
+  },
+  "heard": "Da euer Funkgerät den ganzen Tag hat mir wer bereit gesagt und es hat gestimmt. Das kommt nicht oft vor."
+ },
+ "d3e-strom-2b": {
+  "text": "Da, euer Funkgerät. Fast den ganzen Tag hat mir wer „bereit“ gesagt, und es hat gestimmt. Das kommt nicht oft vor.",
+  "spoken": "Da, euer Funkgerät. Fast den ganzen Tag hat mir wer „bereit“ gesagt, und es hat gestimmt. Das kommt nicht oft vor.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 198,
+  "low": 0.064,
+  "timbre": {
+   "woman": 0.63,
+   "same": 0.91
+  },
+  "heard": "Da, euer Funkgerät. Fast den ganzen Tag hat mir wer bereit gesagt und es hat gestimmt. Das kommt nicht oft vor."
+ },
+ "d3e-kofler-0": {
+  "text": "Mein eigenes geht wieder. Ich brauch das Kleine nicht mehr. ... Haben Sie noch welche? So, für daheim?",
+  "spoken": "Mein eigenes geht wieder. Ich brauch das Kleine nicht mehr. ... Haben Sie noch welche? So, für daheim?",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 184,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.81,
+   "same": 0.86
+  },
+  "heard": "Mein eigenes geht wieder. Ich brauch das Kleine nicht mehr. Haben Sie noch welche? So für daheim?"
+ },
+ "d3e-jakob-3": {
+  "text": "Fünf, sechs, und eins nimmt die Frau Kofler gleich wieder mit: sieben. Acht hab ich hergegeben. Wer seines verloren hat, wäscht ab!",
+  "spoken": "Fünf, sechs, und eins nimmt die Frau Kofler gleich wieder mit: sieben. Acht hab ich hergegeben. Wer seines verloren hat, wäscht ab!",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.828,
+  "timbre": {
+   "woman": -0.71
+  },
+  "heard": "5, 6 und 1 nimmt die Frau Kofler gleich wieder mit. 7, 8 habe ich hergegeben. Wer seines verloren hat, wäscht ab."
+ },
+ "d3e-niko-3": {
+  "text": "Den tragen wir hinauf! Ich nehm die Taschenlampe von der Mama. Und mein Handy steck ich nirgends an, versprochen!",
+  "spoken": "Den tragen wir hinauf! Ich nehm die Taschenlampe von der Mama. Und mein Handy steck ich nirgends an, versprochen!",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.828,
+  "timbre": {
+   "woman": -0.46,
+   "same": 0.83
+  },
+  "heard": "Den tragen wir hinauf. Ich nehme die Taschenlampe von der Mama und mein Handy stecke ich nirgends an, versprochen."
+ },
+ "d3e-jakob-4": {
+  "text": "Ich geh mit. Ein Funkgerät fehlt noch immer. Vielleicht liegt es am Weg.",
+  "spoken": "Ich geh mit. Ein Funkgerät fehlt noch immer. Vielleicht liegt es am Weg.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 121,
+  "low": 0.822,
+  "timbre": {
+   "woman": -0.71
+  },
+  "heard": "Ich gehe mit. Ein Funkgerät fehlt noch immer. Vielleicht liegt es am Weg."
+ },
+ "d3e-niko-1": {
+  "text": "Schön. ... Aber die Sterne sind weg.",
+  "spoken": "Schön. ... Aber die Sterne sind weg.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 105,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.49,
+   "same": 0.79
+  },
+  "heard": "Schön, aber die Sterne sind weg."
+ },
+ "d3e-niko-2": {
+  "text": "Vorgestern hab ich gedacht, so viele kann's gar nicht geben.",
+  "spoken": "Vorgestern hab ich gedacht, so viele kann's gar nicht geben.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 98,
+  "low": 0.949,
+  "timbre": {
+   "woman": -0.56,
+   "same": 0.8
+  },
+  "heard": "Vorgestern habe ich gedacht, so viele kann es gar nicht geben."
+ },
+ "d3e-resch-0": {
+  "text": "Hallo? Hört mich jemand? Da ist so ein Kasterl in meiner Manteltasche.",
+  "spoken": "Hallo? ... ... Hört mich jemand? ... ... Da ist so ein Kasterl in meiner Manteltasche.",
+  "voice": "resch",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 205,
+  "low": 0.011,
+  "timbre": {
+   "woman": 0.37,
+   "same": 0.79
+  },
+  "heard": "Hallo? Hört mich jemand? Da ist so ein Kasterl in meiner Manteltasche."
+ },
+ "d3e-net-petek": {
+  "text": "Petek. Ich bin auch noch da.",
+  "spoken": "Peteck. Ich bin auch noch da.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 16,
+  "pitch": 139,
+  "low": 0.458,
+  "timbre": {
+   "woman": -0.82
+  },
+  "heard": "Petek, ich bin auch noch da."
+ },
+ "d3e-net-kofler": {
+  "text": "Kofler. Nicht im Dienst.",
+  "spoken": "Kofler. Nicht im Dienst.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 200,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.37,
+   "same": 0.72
+  },
+  "heard": "Kofler, nicht im Dienst?"
+ },
+ "d3e-net-toni": {
+  "text": "Toni! Ich hab zwar nichts zu sagen, aber ich hör zu.",
+  "spoken": "Toni! Ich hab zwar nichts zu sagen, aber ich hör zu.",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 138,
+  "low": 0.423,
+  "timbre": {
+   "woman": -0.59,
+   "same": 0.77
+  },
+  "heard": "Toni? Ich habe zwar nichts zu sagen, aber ich höre zu."
+ },
+ "d3e-resch-1": {
+  "text": "Jessas, da seid ja ihr alle! ... Nein, nein, passiert ist nichts. Ich wollt nur schauen, ob wer da ist.",
+  "spoken": "Jessas, ... da seid ja ihr alle! ... ... Nein, ... nein, ... passiert ist nichts. ... Ich wollt nur schauen, ob wer da ist.",
+  "voice": "resch",
+  "engine": "qwen",
+  "seed": 4,
+  "pitch": 219,
+  "low": 0.004,
+  "timbre": {
+   "woman": 0.3,
+   "same": 0.8
+  },
+  "heard": "Jessas, da seid ja ihr alle. Nein, nein, passiert ist nichts. Ich wollt nur schauen, ob wer da ist."
+ },
+ "d3e-vest-end": {
+  "text": "Gut, jetzt kann ich die Zitronenfarbene wieder ausziehen.",
+  "spoken": "Gut, jetzt kann ich die Zitronen-Farbene wieder ausziehen.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 8,
+  "pitch": 123,
+  "low": 0.838,
+  "timbre": {
+   "woman": -0.84
+  },
+  "heard": "Gut, jetzt kann ich die Zitronenfarbene wieder ausziehen."
+ }
+}

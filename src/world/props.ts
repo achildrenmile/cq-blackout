@@ -1,4 +1,4 @@
-import { DAY2 } from '../core/flags.ts';
+import { DAY2, DAY3 } from '../core/flags.ts';
 import { climate } from '../core/climate.ts';
 import { pushBox, pushRound } from '../core/push.ts';
 import { inYard } from './look-ground.ts';
@@ -15,9 +15,9 @@ import type { ChunkData, ChunkInfo, CityData } from './city-data.ts';
 import type { Terrain } from './terrain.ts';
 import { createGrass } from './grass.ts';
 import { createRoadCells } from './road-cells.ts';
+import { hash, lampsAlong } from './lamp-line.ts';
 import { createFoliage } from './foliage.ts';
 import { FAR_UV, PINE, banded, barkMaterial, broadleaf, cards, leafy, pack, picked, tall, treeUniforms, type Band } from './trees.ts';
-const hash = (x: number, z: number, k = 0) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263) ^ Math.imul(k, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const paint = (g: THREE.BufferGeometry, hex: THREE.ColorRepresentation) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
 
 // Whorls of branches, each a folded card that arches down under its snow. v runs from the trunk to the tip; row 0 of the texture is the tip.
@@ -125,13 +125,11 @@ export function createProps(ctx: Context, terrain: Pick<Terrain, 'coverAt' | 'he
       const L: Thing[] = [], K: ParkedCar[] = [], fresh = !known.has(key), box = [1e9, 1e9, -1e9, -1e9]; known.add(key);
       for (const r of d.roads) {
         const walk = r.cls === 0 && r.lit && r.width >= 5, side = walk ? 3 : 1; // streets of the town have pavements, two metres wide
-        let run = hash(r.pts[0][0], r.pts[0][1]) * 20, lampAt = 12 + run;
+        for (const { x, z, a } of lampsAlong(r)) if (!data.buildingAt(x, z)) L.push({ x, z, y: terrain.heightAt(x, z), a: DAY3 && ctx.power ? a + Math.PI : a }); // the arm of the model shows away from the street; seen only where the lamp burns
         for (let i = 1; i < r.pts.length; i++) {
           const [ax, az] = r.pts[i - 1], [bx, bz] = r.pts[i], l = Math.hypot(bx - ax, bz - az); if (l < .1) continue; const ux = (bx - ax) / l, uz = (bz - az) / l;
           if (fresh) { const m = r.width + 12; box[0] = Math.min(box[0], ax - m, bx - m); box[1] = Math.min(box[1], az - m, bz - m); box[2] = Math.max(box[2], ax + m, bx + m); box[3] = Math.max(box[3], az + m, bz + m); roads.add(ax, az, bx, bz, l, r.width, side, r.width / 2 * (r.cls === 0 ? 1 : .85) + (walk ? 2 : 0)); }
           if (r.cls === 0 && r.lit) {
-            while (lampAt < l) { const o = r.width / 2 + .8, x = ax + ux * lampAt - uz * o, z = az + uz * lampAt + ux * o; if (!data.buildingAt(x, z)) L.push({ x, z, y: terrain.heightAt(x, z), a: Math.atan2(-ux, -uz) }); lampAt += 34; }
-            lampAt -= l;
             if (r.width < 7) for (let s = 3; s < l - 3; s += 6.2) { const h = hash((ax + s) * 3, az * 3 + s, 5); if (h > .20) continue; const k = hash(ax * 7 + s, bz * 7, 8) < .55 ? 1 : -1, o = Math.max(r.width / 2 - 1, 2.15) * k, x = ax + ux * s - uz * o, z = az + uz * s + ux * o; if (!data.buildingAt(x, z)) K.push(cars.place({ x, z, a: Math.atan2(-uz * k, ux * k), c: hash(x * 10, z * 10, 6) })); } // at the right-hand kerb, facing the way they drive
           }
         }

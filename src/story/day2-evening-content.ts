@@ -126,7 +126,7 @@ export const DIALOGS: Record<string, Talk<EveningAction>> = {
   gerti2: { speaker: 'Gerti', role: 'helper', lines: ['d2e-gerti-2'], choices: [{ id: 'ok', label: 'Schlafen gehen', do: 'page' }] },
   page: { speaker: 'Tag 2 ist geschafft.', role: 'notice', lines: ['Du liegst im Feldbett von heute früh, der Generator brummt. Der Strom ist noch weg. Aber alle sind da.'], choices: [{ id: 'ok', label: 'Weiterschlafen', do: 'toni' }] },
   toni: { speaker: 'Toni, ganz leise über PMR', role: 'radio-call', lines: ['d2e-end-toni'], choices: [{ id: 'ok', label: 'Was steht da drunter?', do: 'tomorrow' }] },
-  tomorrow: { speaker: 'Klick.', role: 'notice', lines: ['Tag 3 folgt.'], choices: [{ id: 'ok', label: 'Zum Menü', do: 'menu' }] },
+  tomorrow: { speaker: 'Klick.', role: 'notice', lines: ['Mehr sagt er heute nicht.'], choices: [{ id: 'ok', label: 'Zum Menü', do: 'menu' }] },
 };
 
 /** The list as it lies on the desk. note: what somebody has written beside the house. */

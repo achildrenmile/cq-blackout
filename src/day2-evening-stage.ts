@@ -10,6 +10,8 @@ import { createSheet } from './ui/day2-sheet.ts';
 import { STOPS, type StormName } from './world/day2-ground.ts';
 import type { LightName } from './world/day2-light.ts';
 import type { Offer } from './world/interior-life.ts';
+import { DAY3 } from './core/flags.ts';
+import { ONWARD } from './story/day3-content.ts';
 import type { Spawn } from './people/people.ts';
 import type { Stand } from './world/day2-world.ts';
 import type { Who } from './people/day2-cast.ts';
@@ -31,7 +33,7 @@ const ALL: Who[] = ['brandstaetter', 'kofler', 'petek', 'rudi', 'toni', 'niko'];
 
 export function createEveningStage(p: EveningParts) {
   const { bus, site, people, player, net, sky, more } = p; createSheet(bus, p.root); for (const [name, id] of [['Gerti', 'gerti'], ['Brandstätter', 'brandstaetter'], ['Rudi', 'rudi'], ['Petek', 'petek'], ['Toni', 'toni'], ['Niko', 'niko']]) p.life.knows(name, id);
-  const story = createEvening({ bus, route: (mode, [a, b]) => { p.body(); return net.route(a, b, mode); }, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), desk: () => site.world(...DESK), busy: () => p.blocked() || p.asides.busy });
+  const story = createEvening({ bus, ...(DAY3 ? { onward: ONWARD } : {}), route: (mode, [a, b]) => { p.body(); return net.route(a, b, mode); }, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), desk: () => site.world(...DESK), busy: () => p.blocked() || p.asides.busy });
   const begin = (look?: readonly [number, number]) => { const d = site.world(...DESK), q = look && site.world(...look); player.place(d.x, d.z, q ? Math.atan2(d.x - q.x, d.z - q.z) : site.yaw); }, now = new Map<Who, Stand>(); let truck = false, last: EveningState = 'storm';
   /** Brings and takes away whoever belongs to the scene. unseen: only where the player does not look. */
   function folk(unseen: boolean) {

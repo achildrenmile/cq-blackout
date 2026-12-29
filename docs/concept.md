@@ -14,7 +14,8 @@ What changed against the plan below. How it works: [architecture.md](architectur
 - Fire service, police and ambulance appear, but the player only passes messages on; the dispatch centre decides. Their point of view was reviewed in a simulation by an AI. No member of these services has checked it.
 - All voices are made on a computer.
 - Day 2 is built since version 0.6.0: [day2/technical-plan.md](day2/technical-plan.md).
-- Not built: walkable dispatch centre, day 3, English (comes as the first update).
+- Day 3 is built since version 0.7.0: [day3/technical-plan.md](day3/technical-plan.md).
+- Not built: walkable dispatch centre, English (comes as the first update).
 - Tried briefly on an iPhone and on an older Android phone (Samsung Galaxy S9), speaking a message included. Not tested: Safari on a Mac, Firefox. The test with five people and the one at a radio event are still to come.
 
 ## Goal
