@@ -1,1 +1,346 @@
-{}
+{
+ "d3-up-0": {
+  "text": "Wach auf! Nein, es brennt nicht. Es leuchtet.",
+  "spoken": "Wach auf! Nein, es brennt nicht. Es leuchtet.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 205,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.57,
+   "same": 0.74
+  },
+  "heard": "Wach auf! Nein, es brennt nicht. Es leuchtet."
+ },
+ "d3-up-new": {
+  "text": "Wach auf! Ich bin die Gerti, und du bist Funkbrücke 7. Seit zwei Tagen ist alles finster. Und jetzt leuchtet da was!",
+  "spoken": "Wach auf! Ich bin die Gerti, und du bist Funkbrücke sieben. Seit zwei Tagen ist alles finster. Und jetzt leuchtet da was!",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 286,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.14,
+   "same": 0.73
+  },
+  "heard": "Wach auf! Ich bin die Gerti und du bist Funkbrücke 7. Seit zwei Tagen ist alles finster und jetzt leuchtet da was."
+ },
+ "d3-up-1": {
+  "text": "Hinter dem Berg, im Westen. Seit einer Viertelstunde schau ich hin, und es geht nicht weg.",
+  "spoken": "Hinter dem Berg, im Westen. Seit einer Viertelstunde schau ich hin, und es geht nicht weg.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 208,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.76,
+   "same": 0.84
+  },
+  "heard": "Hinter dem Berg, im Westen. Seit einer Viertelstunde schaue ich hin und es geht nicht weg."
+ },
+ "d3-up-sun": {
+  "text": "Im Westen? Das wär was Neues.",
+  "spoken": "Im Westen? Das wär was Neues.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 219,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.79,
+   "same": 0.66
+  },
+  "heard": "Im Westen? Das wär was Neues."
+ },
+ "d3-up-fire": {
+  "text": "Feuer flackert. Das da steht ganz still.",
+  "spoken": "Feuer flackert. Das da steht ganz still.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 222,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.75,
+   "same": 0.69
+  },
+  "heard": "Feuer flackert. Das Star steht ganz still."
+ },
+ "d3-vest": {
+  "text": "Ja, ich hab in der Zitronenfarbenen geschlafen. Die zieh ich erst aus, wenn einmal nichts mehr passiert.",
+  "spoken": "Ja, ich hab in der Zitronenfarbenen geschlafen. Die zieh ich erst aus, wenn einmal nichts mehr passiert.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 3,
+  "pitch": 118,
+  "low": 0.865,
+  "timbre": {
+   "woman": -0.7
+  },
+  "heard": "Ja, ich habe in der Zitronenfarbenen geschlafen. Die ziehe ich erst aus, wenn einmal nichts mehr passiert."
+ },
+ "d3-note-0": {
+  "text": "Ich hab's doch gesagt! Da steht es, schwarz auf weiß: „Morgen gibt es wieder Strom ...“",
+  "spoken": "Ich hab's doch gesagt! Da steht es, schwarz auf weiß: „Morgen gibt es wieder Strom ...“",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 133,
+  "low": 0.53,
+  "timbre": {
+   "woman": -0.5,
+   "same": 0.85
+  },
+  "heard": "Ich hab's doch gesagt. Da steht es, schwarz auf weiß, morgen gibt es wieder Strom."
+ },
+ "d3-note-1": {
+  "text": "„... hoffen wir. Wann und wo, weiß derzeit niemand.“ ... Das ist aber wirklich klein gedruckt.",
+  "spoken": "„... hoffen wir. Wann und wo, weiß derzeit niemand.“ ... Das ist aber wirklich klein gedruckt.",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 127,
+  "low": 0.627,
+  "timbre": {
+   "woman": -0.42,
+   "same": 0.84
+  },
+  "heard": "Hoffen wir, wann und wo weiß derzeit niemand. Das ist aber wirklich klein gedruckt."
+ },
+ "d3-sort-0": {
+  "text": "Jede Meldung will wahr sein. Frag jeden dasselbe: Hast du das selber gesehen?",
+  "spoken": "Jede Meldung will wahr sein. Frag jeden dasselbe: Hast du das selber gesehen?",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 123,
+  "low": 0.68,
+  "timbre": {
+   "woman": -0.87
+  },
+  "heard": "Jede Meldung will wahr sein. Frag jeden dasselbe. Hast du das selber gesehen?"
+ },
+ "d3-eight-0": {
+  "text": "Weitersagen: Um acht haben wir alle wieder Strom! Das weiß ich ganz sicher, von meiner Schwägerin!",
+  "spoken": "Weitersagen: Um acht haben wir alle wieder Strom! Das weiß ich ganz sicher, von meiner Schwägerin!",
+  "voice": "air1",
+  "engine": "pocket",
+  "seed": 3,
+  "pitch": 203,
+  "low": 0.018,
+  "timbre": {
+   "woman": 0.87
+  },
+  "heard": "Weitersagen, um acht haben wir alle wieder Strom. Das weiß ich ganz sicher von meiner Schwägerin."
+ },
+ "d3-eight-1": {
+  "text": "Gesehen? Nein. Sie hat's vom Friseur, und der hat's von einem mit einer Schürze. Der hat einen Zettel gehabt.",
+  "spoken": "Gesehen? Nein. Sie hat's vom Friseur, und der hat's von einem mit einer Schürze. Der hat einen Zettel gehabt.",
+  "voice": "air1",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 203,
+  "low": 0.108,
+  "timbre": {
+   "woman": 0.77
+  },
+  "heard": "Gesehen. Nein, sie hat's vom Friseur und der hat's von einem mit einer Schürze. Der hat einen Zettel gehabt."
+ },
+ "d3-note-2": {
+  "text": "Schaut mich nicht so an! „Um acht“ hab ich nie gesagt. Das ist unterwegs dazugekommen.",
+  "spoken": "Schaut mich nicht so an! „Um acht“ hab ich nie gesagt. Das ist unterwegs dazugekommen.",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 158,
+  "low": 0.204,
+  "timbre": {
+   "woman": -0.59,
+   "same": 0.81
+  },
+  "heard": "Schaut mich nicht so an. Um acht habe ich nie gesagt. Das ist unterwegs dazugekommen."
+ },
+ "d3-rudi-0": {
+  "text": "Da ist der Milchmann! Ich bring die nächste Fuhre und steh grad oben am Pass. Unten in Seewalden brennt Licht!",
+  "spoken": "Da ist der Milchmann! Ich bring die nächste Fuhre und steh grad oben am Pass. Unten in Seewalden brennt Licht!",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.87,
+  "timbre": {
+   "woman": -0.63,
+   "same": 0.85
+  },
+  "heard": "Da ist der Milchmann. Ich bring die nächste Fuhre und steh grad oben am Pass. Unten in Seewalden brennt Licht."
+ },
+ "d3-rudi-1": {
+  "text": "Mit meinen eigenen zwei Augen! Straßenlampen, Fenster, und eine Tankstelle wie ein Christbaum!",
+  "spoken": "Mit meinen eigenen zwei Augen! Straßenlampen, Fenster, und eine Tankstelle wie ein Christbaum!",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.924,
+  "timbre": {
+   "woman": -0.72,
+   "same": 0.82
+  },
+  "heard": "Mit meinen eigenen zwei Augen, Straßenlampen, Fenster und eine Tankstelle wie ein Christbaum."
+ },
+ "d3-see-0": {
+  "text": "OE0KTF von OE0XSW. Bei uns brennt Licht! Seit einer halben Stunde, ganz ohne Ankündigung. Mehr wissen wir auch nicht. 73.",
+  "spoken": "Oscar Echo Null, Kilo, Tango, Foxtrot von Oscar Echo Null, Ex-Reh, Sierra, Whiskey. Bei uns brennt Licht! Seit einer halben Stunde, ganz ohne Ankündigung. Mehr wissen wir auch nicht. dreiundsiebzig.",
+  "voice": "seewalden",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 242,
+  "low": 0.006,
+  "timbre": {
+   "woman": 1.16,
+   "same": 0.8
+  },
+  "heard": "Oskar Echo Null Kilo Tango Foxtrot von Oskar Echo Null X-Ray Sierra Whisky Bei uns brennt Licht Seit einer halben Stunde ganz ohne Ankündigung Mehr wissen wir auch nicht 73"
+ },
+ "d3-sort-no": {
+  "text": "Selber gesehen oder nur gehört? Das ist nicht dasselbe.",
+  "spoken": "Selber gesehen oder nur gehört? Das ist nicht dasselbe.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.798,
+  "timbre": {
+   "woman": -0.77
+  },
+  "heard": "Selber gesehen oder nur gehört. Das ist nicht dasselbe."
+ },
+ "d3-tell-true": {
+  "text": "Weißt, was am Funk der schwerste Satz ist? „Das weiß ich nicht.“ Und du hast ihn grad gesagt.",
+  "spoken": "Weißt, was am Funk der schwerste Satz ist? „Das weiß ich nicht.“ Und du hast ihn grad gesagt.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 229,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.76,
+   "same": 0.72
+  },
+  "heard": "Weißt, was am Funk der schwerste Satz ist? Das weiß ich nicht. Und du hast ihn gerade gesagt."
+ },
+ "d3-boss-1": {
+  "text": "Der Hang wird heut angeschaut. Erst wenn die Fachleute Ja sagen, gehen wir hinauf. Vorher keiner, auch ich nicht.",
+  "spoken": "Der Hang wird heut angeschaut. Erst wenn die Fachleute Ja sagen, gehen wir hinauf. Vorher keiner, auch ich nicht.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 99,
+  "low": 0.963,
+  "timbre": {
+   "woman": -0.46,
+   "same": 0.89
+  },
+  "heard": "Der Hang wird heute angeschaut. Erst wenn die Fachleute Ja sagen, gehen wir hinauf. Vorher keiner, auch ich nicht."
+ },
+ "d3-boss-box": {
+  "text": "Deinen Kasten bring ich mit, Paul. Der hat bis zum Schluss Dienst gemacht, das ist quasi ein Kollege.",
+  "spoken": "Deinen Kasten bring ich mit, Paul. Der hat bis zum Schluss Dienst gemacht, das ist quasi ein Kollege.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 121,
+  "low": 0.787,
+  "timbre": {
+   "woman": -0.65,
+   "same": 0.84
+  },
+  "heard": "Deinen Kasten bringe ich mit, Paul. Der hat bis zum Schluss Dienst gemacht. Das ist quasi ein Kollege."
+ },
+ "d3-light-0": {
+  "text": "Ich leg mich jetzt hin. Das kann noch ewig dau...",
+  "spoken": "Ich leg mich jetzt hin. Das kann noch ewig dauern.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 204,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.79,
+   "same": 0.64
+  },
+  "heard": "Ich lege mich jetzt hin. Das kann noch ewig dauern."
+ },
+ "d3-light-1": {
+  "text": "Licht! Licht! Die Mama tanzt im Stiegenhaus!",
+  "spoken": "Licht! Licht! Die Mama tanzt im Stiegenhaus!",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 101,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.73,
+   "same": 0.77
+  },
+  "heard": "Licht, Licht, die Mama tanzt im Stiegenhaus."
+ },
+ "d3-light-2": {
+  "text": "Der Lift geht wieder! Ploner, steig ein, wir fahren!",
+  "spoken": "Der Lift geht wieder! Ploner, steig ein, wir fahren!",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 125,
+  "low": 0.748,
+  "timbre": {
+   "woman": -0.77
+  },
+  "heard": "Der Lift geht wieder. Ploner, steig ein, wir fahren."
+ },
+ "d3m-rudi-0": {
+  "text": "Da ist der Rudi. Ich steh beim Kreisverkehr im Lindenviertel. Du ... der Fisch leuchtet! Von innen! Blau!",
+  "spoken": "Da ist der Rudi. Ich steh beim Kreisverkehr im Lindenviertel. Du ... der Fisch leuchtet! Von innen! Blau!",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 98,
+  "low": 0.986,
+  "timbre": {
+   "woman": -0.62,
+   "same": 0.85
+  },
+  "heard": "Da ist der Rudi. Ich stehe beim Kreisverkehr im Lindenviertel. Du, der Fisch leuchtet. Von innen. Blau."
+ },
+ "d3m-rudi-1": {
+  "text": "Und die Fenster! Und die Auslagen! Und das Autohaus, mit allen Scheinwerfern! Und ... oh.",
+  "spoken": "Und die Fenster! Und die Auslagen! Und das Autohaus, mit allen Scheinwerfern! Und ... oh.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 104,
+  "low": 0.972,
+  "timbre": {
+   "woman": -0.52,
+   "same": 0.83
+  },
+  "heard": "Und die Fenster und die Auslagen und das Autohaus mit allen Scheinwerfern. Und oh."
+ },
+ "d3m-rudi-2": {
+  "text": "Jetzt ist er wieder finster, der Fisch.",
+  "spoken": "Jetzt ist er wieder finster, der Fisch.",
+  "voice": "rudi",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 94,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.31,
+   "same": 0.73
+  },
+  "heard": "Jetzt ist er wieder finster, der Fisch."
+ }
+}

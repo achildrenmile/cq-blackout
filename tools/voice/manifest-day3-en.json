@@ -1,1 +1,327 @@
-{}
+{
+ "d3-up-0": {
+  "text": "Wake up! No, there's no fire. There's a light.",
+  "spoken": "Wake up! No, there's no fire. There's a light.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 276,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.95,
+   "same": 0.76
+  },
+  "heard": "Wake up! No, there's no fire. There's a light!"
+ },
+ "d3-up-new": {
+  "text": "Wake up! I'm Gerti, and you're Radio Bridge 7. Everything's been dark for two days. And now there's a light out there!",
+  "spoken": "Wake up! I'm Gerti, and you're Radio Bridge 7. Everything's been dark for two days. And now there's a light out there!",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 296,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.07,
+   "same": 0.9
+  },
+  "heard": "Wake up! I'm Gertie, and you're Radio Bridge 7. Everything's been dark for two days, and now there's a light out there."
+ },
+ "d3-up-1": {
+  "text": "Behind the mountain, in the west. I've been watching it for a quarter of an hour, and it won't go away.",
+  "spoken": "Behind the mountain, in the west. I've been watching it for a quarter of an hour, and it won't go away.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 281,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.03,
+   "same": 0.81
+  },
+  "heard": "Behind the mountain, in the west. I've been watching it for a quarter of an hour and it won't go away."
+ },
+ "d3-up-sun": {
+  "text": "In the west? That would be a first.",
+  "spoken": "In the west? That would be a first.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 281,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.91,
+   "same": 0.76
+  },
+  "heard": "In the West, that would be a first."
+ },
+ "d3-up-fire": {
+  "text": "Fire flickers. That one's perfectly still.",
+  "spoken": "Fire flickers. That one's perfectly still.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.03,
+  "timbre": {
+   "woman": 0.76,
+   "same": 0.78
+  },
+  "heard": "Fire flickers, that one's perfectly still."
+ },
+ "d3-vest": {
+  "text": "Yes, I slept in the lemon-yellow one. I'm not taking it off until nothing happens for once.",
+  "spoken": "Yes, I slept in the lemon-yellow one. I'm not taking it off until nothing happens for once.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 103,
+  "low": 0.913,
+  "timbre": {
+   "woman": -0.99,
+   "same": 0.8
+  },
+  "heard": "Yes, I slept in the lemon yellow one. I'm not taking it off until nothing happens for once."
+ },
+ "d3-note-0": {
+  "text": "I told you so! Here it is, in black and white: \"The power will be back tomorrow ...\"",
+  "spoken": "I told you so! Here it is, in black and white: \"The power will be back tomorrow ...\"",
+  "voice": "air2",
+  "seed": 1,
+  "pitch": 116,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.9,
+   "same": 0.78
+  },
+  "heard": "I told you so. Here it is, in black and white. The power will be back tomorrow."
+ },
+ "d3-note-1": {
+  "text": "\"... we hope. At present nobody knows when or where.\" ... That really is very small print.",
+  "spoken": "\"... we hope. At present nobody knows when or where.\" ... That really is very small print.",
+  "voice": "air2",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.938,
+  "timbre": {
+   "woman": -0.93,
+   "same": 0.81
+  },
+  "heard": "We hope. At present, nobody knows when or where. That really is very small print."
+ },
+ "d3-sort-0": {
+  "text": "Every report wants to be true. Ask everybody the same thing: did you see it yourself?",
+  "spoken": "Every report wants to be true. Ask everybody the same thing: did you see it yourself?",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 122,
+  "low": 0.634,
+  "timbre": {
+   "woman": -1.06,
+   "same": 0.85
+  },
+  "heard": "Every report wants to be true. Ask everybody the same thing. Did you see it yourself?"
+ },
+ "d3-eight-0": {
+  "text": "Pass it on: at eight we'll all have power again! I know it for certain, from my sister-in-law!",
+  "spoken": "Pass it on: at eight we'll all have power again! I know it for certain, from my sister-in-law!",
+  "voice": "air1",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.84,
+   "same": 0.81
+  },
+  "heard": "Pass it on. At eight, we'll all have power again. I know it for certain, from my sister-in-law."
+ },
+ "d3-eight-1": {
+  "text": "Seen it? No. She got it from the hairdresser, and he got it from a man in an apron. Who had a notice.",
+  "spoken": "Seen it? No. She got it from the hairdresser, and he got it from a man in an apron. Who had a notice.",
+  "voice": "air1",
+  "seed": 1,
+  "pitch": 256,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.95,
+   "same": 0.81
+  },
+  "heard": "Seen it? No! She got it from the hairdresser and he got it from a man in an apron. Who had a notice?"
+ },
+ "d3-note-2": {
+  "text": "Don't look at me like that! I never said \"at eight\". That got added on the way.",
+  "spoken": "Don't look at me like that! I never said \"at eight\". That got added on the way.",
+  "voice": "air2",
+  "seed": 3,
+  "pitch": 129,
+  "low": 0.646,
+  "timbre": {
+   "woman": -0.98,
+   "same": 0.77
+  },
+  "heard": "Don't look at me like that. I never said at eight, that got added on the way."
+ },
+ "d3-rudi-0": {
+  "text": "Milkman here! I'm bringing the next load, and I'm up on the pass right now. Down in Seewalden the lights are on!",
+  "spoken": "Milkman here! I'm bringing the next load, and I'm up on the pass right now. Down in Seewalden the lights are on!",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 108,
+  "low": 0.922,
+  "timbre": {
+   "woman": -1.02,
+   "same": 0.83
+  },
+  "heard": "Milkman here. I'm bringing the next load, and I'm up on the pass right now. Down in Seawalden, the lights are on."
+ },
+ "d3-rudi-1": {
+  "text": "With my own two eyes! Street lamps, windows, and a petrol station like a Christmas tree!",
+  "spoken": "With my own two eyes! Street lamps, windows, and a petrol station like a Christmas tree!",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 129,
+  "low": 0.747,
+  "timbre": {
+   "woman": -1.01,
+   "same": 0.84
+  },
+  "heard": "with my own two eyes, street lamps, windows, and a petrol station like a Christmas tree."
+ },
+ "d3-see-0": {
+  "text": "OE0KTF, this is OE0XSW. We've got light! For half an hour now, with no warning at all. That's all we know, too. 73.",
+  "spoken": "Oscar Echo Zero, Kilo, Tango, Foxtrot, this is Oscar Echo Zero, X-ray, Sierra, Whiskey. We've got light! For half an hour now, with no warning at all. That's all we know, too. seventy-three.",
+  "voice": "seewalden",
+  "seed": 1,
+  "pitch": 246,
+  "low": 0.007,
+  "timbre": {
+   "woman": 1.22,
+   "same": 0.86
+  },
+  "heard": "Oscar Echo Zero. Kilo. Tango. Foxtrot. This is Oscar Echo Zero. X-Ray. Sierra. Whiskey. We've got light. For half an hour now with no warning at all. That's all we know too. 73."
+ },
+ "d3-sort-no": {
+  "text": "Seen it, or only heard about it? That's not the same thing.",
+  "spoken": "Seen it, or only heard about it? That's not the same thing.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 127,
+  "low": 0.538,
+  "timbre": {
+   "woman": -1.15,
+   "same": 0.83
+  },
+  "heard": "Seen it or only heard about it? That's not the same thing."
+ },
+ "d3-tell-true": {
+  "text": "Do you know what's the hardest sentence on the radio? \"I don't know.\" And you've just said it.",
+  "spoken": "Do you know what's the hardest sentence on the radio? \"I don't know.\" And you've just said it.",
+  "voice": "gerti",
+  "seed": 2,
+  "pitch": 258,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.07,
+   "same": 0.78
+  },
+  "heard": "Do you know what's the hardest sentence on the radio? I don't know. And you've just said it."
+ },
+ "d3-boss-1": {
+  "text": "They're checking the slope today. We only go up when the experts say yes. Nobody before that, not even me.",
+  "spoken": "They're checking the slope today. We only go up when the experts say yes. Nobody before that, not even me.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 117,
+  "low": 0.699,
+  "timbre": {
+   "woman": -0.74,
+   "same": 0.87
+  },
+  "heard": "They're checking the slope today. We only go up when the experts say yes. Nobody before that, not even me."
+ },
+ "d3-boss-box": {
+  "text": "I'll bring your box back, Paul. It stayed on duty to the very end, that practically makes it a colleague.",
+  "spoken": "I'll bring your box back, Paul. It stayed on duty to the very end, that practically makes it a colleague.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.808,
+  "timbre": {
+   "woman": -0.89,
+   "same": 0.85
+  },
+  "heard": "I'll bring your box back, Paul. It stayed on duty to the very end that practically makes it a colleague."
+ },
+ "d3-light-0": {
+  "text": "I'm going to lie down now. This could take for ev...",
+  "spoken": "I'm going to lie down now. This could take for ever.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 208,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.92,
+   "same": 0.77
+  },
+  "heard": "I'm going to lie down now. This could take forever."
+ },
+ "d3-light-1": {
+  "text": "Light! Light! My mum's dancing on the stairs!",
+  "spoken": "Light! Light! My mum's dancing on the stairs!",
+  "voice": "niko",
+  "seed": 8,
+  "pitch": 180,
+  "low": 0.027,
+  "timbre": {
+   "woman": -0.49,
+   "same": 0.72
+  },
+  "heard": "Light, light, my mum's dancing on the stairs."
+ },
+ "d3-light-2": {
+  "text": "The lift's working again! Ploner, get in, we're going for a ride!",
+  "spoken": "The lift's working again! Plohner, get in, we're going for a ride!",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 117,
+  "low": 0.793,
+  "timbre": {
+   "woman": -0.81,
+   "same": 0.78
+  },
+  "heard": "The lift's working again. Ploner, get in. We're going for a ride."
+ },
+ "d3m-rudi-0": {
+  "text": "Rudi here. I'm at the roundabout in the Linden quarter. Hey ... the fish is lit up! From inside! Blue!",
+  "spoken": "Rudi here. I'm at the roundabout in the Linden quarter. Hey ... the fish is lit up! From inside! Blue!",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 108,
+  "low": 0.84,
+  "timbre": {
+   "woman": -0.98,
+   "same": 0.87
+  },
+  "heard": "Rudy here. I'm at the roundabout in the Linden Quarter. Hey, the fish is lit up. From inside, blue."
+ },
+ "d3m-rudi-1": {
+  "text": "And the windows! And the shops! And the car dealer, with all his spotlights! And ... oh.",
+  "spoken": "And the windows! And the shops! And the car dealer, with all his spotlights! And ... oh.",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 109,
+  "low": 0.873,
+  "timbre": {
+   "woman": -0.78,
+   "same": 0.86
+  },
+  "heard": "and the windows, and the shops, and the car dealer, with all his spotlights, and oh."
+ },
+ "d3m-rudi-2": {
+  "text": "Now it's dark again, the fish.",
+  "spoken": "Now it's dark again, the fish.",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 101,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.69,
+   "same": 0.78
+  },
+  "heard": "Now it's dark again. The fish."
+ }
+}
