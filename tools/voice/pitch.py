@@ -1,5 +1,5 @@
 """Voice pitch. It says nothing about the timbre, that is timbre.py. `python tools/voice/pitch.py` measures every recording into manifest.json."""
-import json, subprocess, sys
+import json, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
@@ -24,6 +24,15 @@ def pitch(x, rate=16000):
 def low(x, rate=16000):
     """Share of voiced frames under 135 Hz: in a woman's line these are creaky or dropped parts, an ordinary end of a sentence stays above."""
     f = track(x, rate); return float((f < 135).mean()) if len(f) else 1.
+
+def rise(x, rate=16000):
+    """How far the voice goes up at the end, in semitones: the last voiced sixth of a second against the half second before it."""
+    f = track(x, rate); return round(float(12 * np.log2(np.median(f[-8:]) / np.median(f[-33:-8]))), 1) if len(f) > 16 else 0.
+
+def flat(text, x):
+    """A question that can only be heard as one by the voice (its last sentence does not begin with a question word), and the voice does not go up."""
+    last = re.split(r'(?<=[.?!:])\s+', text)[-1]
+    return last.endswith('?') and not re.match(r'((und|and|so|in|auf) )*(wo|wie|was|wann|welche\w*|where|how|what|when|which)\b', last, re.I) and rise(x) < 1.5
 
 def of(file):
     """Median pitch and share of low frames of a finished recording."""
