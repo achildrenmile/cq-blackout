@@ -869,5 +869,486 @@
    "same": 0.82
   },
   "heard": "Slowly, there are a hundred thousand people out there with a finger on the switch."
+ },
+ "d3-end-0": {
+  "text": "Fifth? The centre, that's us! Why are we last?",
+  "spoken": "Fifth? The centre, that's us! Why are we last?",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 142,
+  "low": 0.423,
+  "timbre": {
+   "woman": -0.77,
+   "same": 0.71
+  },
+  "heard": "Fifth? The center? That's us. Why are we last?"
+ },
+ "d3-end-1a": {
+  "text": "Because we've got a generator, you genius. The others haven't.",
+  "spoken": "Because we've got a generator, you genius. The others haven't.",
+  "voice": "mitzi",
+  "seed": 1,
+  "pitch": 258,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.78,
+   "same": 0.77
+  },
+  "heard": "Because we've got a generator, you genius. The others haven't."
+ },
+ "d3a-linden-toni": {
+  "text": "Linden quarter! I've been to every door, and I read out everything. Even \"Please print on both sides\". Ready!",
+  "spoken": "Linden quarter! I've been to every door, and I read out everything. Even \"Please print on both sides\". Ready!",
+  "voice": "air2",
+  "seed": 1,
+  "pitch": 144,
+  "low": 0.336,
+  "timbre": {
+   "woman": -0.92,
+   "same": 0.77
+  },
+  "heard": "Linden Quarter, I've been to every door and I read out everything, even please print on both sides. Ready?"
+ },
+ "d3a-linden-kofler": {
+  "text": "Linden quarter: ready. And Toni's at the crossing, conducting as if it were the opera. It works.",
+  "spoken": "Linden quarter: ready. And Toni's at the crossing, conducting as if it were the opera. It works.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 222,
+  "low": 0.011,
+  "timbre": {
+   "woman": 0.66,
+   "same": 0.85
+  },
+  "heard": "Linden Quarter, ready. And Tony's at the crossing, conducting as if it were the opera. It works."
+ },
+ "d3a-strom-0": {
+  "text": "Linden quarter ... holding. Sonnwend quarter ... holding too. I've never been this slow in all my life.",
+  "spoken": "Linden quarter ... holding. Zonnvend quarter ... holding too. I've never been this slow in all my life.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 186,
+  "low": 0.005,
+  "timbre": {
+   "woman": 0.57,
+   "same": 0.88
+  },
+  "heard": "Linden Quarter. Holding? Zonvan Quarter. Holding too. I've never been this slow in all my life."
+ },
+ "d3a-lift-2": {
+  "text": "Petek again. Same lift. It was lit up so invitingly. Then the lights flickered, just once.",
+  "spoken": "Peh-teck again. Same lift. It was lit up so invitingly. Then the lights flickered, just once.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 86,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.82,
+   "same": 0.88
+  },
+  "heard": "Pitek again. Same lift. It was lit up so invitingly. Then the lights flickered. Just once."
+ },
+ "d3a-strom-1": {
+  "text": "You walk past this every day, don't you? It's a transformer. The whole west side is in there.",
+  "spoken": "You walk past this every day, don't you? It's a transformer. The whole west side is in there.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 182,
+  "low": 0.007,
+  "timbre": {
+   "woman": 0.66,
+   "same": 0.82
+  },
+  "heard": "You walk past this every day, don't you? It's a transformer. The whole west side is in there."
+ },
+ "d3a-strom-2": {
+  "text": "And this is my needle. Left is a little, right is too much. When you tell a street \"now\", it jumps.",
+  "spoken": "And this is my needle. Left is a little, right is too much. When you tell a street \"now\", it jumps.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 188,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.55,
+   "same": 0.85
+  },
+  "heard": "And this is my needle. Left is a little, right is too much. When you tell a street now, it jumps."
+ },
+ "d3a-strom-3": {
+  "text": "Then you wait until it's still again. I switch the power. But you're the one who switches the people.",
+  "spoken": "Then you wait until it's still again. I switch the power. But you're the one who switches the people.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 180,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.47,
+   "same": 0.85
+  },
+  "heard": "Then you wait until it's still again. I switch the power but you're the one who switches the people."
+ },
+ "d3a-strom-on": {
+  "text": "The west side's on. Only the lamps. Look, lying there like a cat.",
+  "spoken": "The west side's on. Only the lamps. Look, lying there like a cat.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 186,
+  "low": 0.018,
+  "timbre": {
+   "woman": 0.68,
+   "same": 0.85
+  },
+  "heard": "The west side's on, only the lamps. Look, lying there like a cat."
+ },
+ "d3a-heat": {
+  "text": "The west side's on. Whoops. There are boilers running already that aren't due yet. We wait.",
+  "spoken": "The west side's on. Whoops. There are boilers running already that aren't due yet. We wait.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 182,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.56,
+   "same": 0.84
+  },
+  "heard": "The west side's on. Whoops. There are boilers running already that aren't due yet. We wait."
+ },
+ "d3a-lamp-0": {
+  "text": "Zirbengasse says nothing's arrived at their end.",
+  "spoken": "Tsirbengassa says nothing's arrived at their end.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 203,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.33,
+   "same": 0.78
+  },
+  "heard": "Serbengasa says nothing's arrived at their end."
+ },
+ "d3a-lamp-1": {
+  "text": "Nobody's switched on a lamp, either. ... Now they have. They've had power all along and were sitting by candlelight.",
+  "spoken": "Nobody's switched on a lamp, either. ... Now they have. They've had power all along and were sitting by candlelight.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 211,
+  "low": 0.008,
+  "timbre": {
+   "woman": 0.68,
+   "same": 0.84
+  },
+  "heard": "Nobody's switched on a lamp either. Now they have. They've had power all along and were sitting by candlelight."
+ },
+ "d3a-wait-0": {
+  "text": "Schulstraße. May we have a bit more? My freezer is giving me such a sad look.",
+  "spoken": "Shoolshtrassa. May we have a bit more? My freezer is giving me such a sad look.",
+  "voice": "neighbour3",
+  "seed": 1,
+  "pitch": 139,
+  "low": 0.406,
+  "timbre": {
+   "woman": -1.07,
+   "same": 0.76
+  },
+  "heard": "Schulstraße, may we have a bit more? My freezer is giving me such a sad look."
+ },
+ "d3a-calm": {
+  "text": "Hear it settling down? Plenty of people can talk on the radio. Hardly anyone can wait.",
+  "spoken": "Hear it settling down? Plenty of people can talk on the radio. Hardly anyone can wait.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 200,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.67,
+   "same": 0.89
+  },
+  "heard": "Hear it settling down? Plenty of people can talk on the radio. Hardly anyone can wait."
+ },
+ "d3a-wait-1": {
+  "text": "Zirbengasse. Everybody's behaving here. Nearly everybody. Herr Gruber, I can see you.",
+  "spoken": "Tsirbengassa. Everybody's behaving here. Nearly everybody. Herr Groober, I can see you.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 230,
+  "low": 0.005,
+  "timbre": {
+   "woman": 0.34,
+   "same": 0.78
+  },
+  "heard": "Sir Bengasa, everybody's behaving here. Nearly everybody. Herr Gruber, I can see you."
+ },
+ "d3a-fast-0": {
+  "text": "Stop! Hands off the key! ... There. It changed its mind.",
+  "spoken": "Stop! Hands off the key! ... There. It changed its mind.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 198,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.6,
+   "same": 0.8
+  },
+  "heard": "Stop. Hands off the key. There. It changed its mind."
+ },
+ "d3a-fast-1": {
+  "text": "It's gone. Never mind. Take a breath, and then from the top, starting with the lamps.",
+  "spoken": "It's gone. Never mind. Take a breath, and then from the top, starting with the lamps.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 188,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.62,
+   "same": 0.85
+  },
+  "heard": "It's gone. Never mind. Take a breath, and then from the top, starting with the lamps."
+ },
+ "d3a-strom-4": {
+  "text": "There it stands. And do you know what you did most of the time? Nothing. Exactly right.",
+  "spoken": "There it stands. And do you know what you did most of the time? Nothing. Exactly right.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 198,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.66,
+   "same": 0.84
+  },
+  "heard": "There it stands. And do you know what you did most of the time? Nothing. Exactly right."
+ },
+ "d3a-drop-0": {
+  "text": "A power plant up in the mountains has just failed. There isn't enough power for everybody any more.",
+  "spoken": "A power plant up in the mountains has just failed. There isn't enough power for everybody any more.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 211,
+  "low": 0.005,
+  "timbre": {
+   "woman": 0.5,
+   "same": 0.77
+  },
+  "heard": "A power plant up in the mountains has just failed. There isn't enough power for everybody anymore."
+ },
+ "d3a-drop-1": {
+  "text": "Either I cut off the whole west side. Or it comes down right now, to one lamp per house. Otherwise it takes the hospital with it.",
+  "spoken": "Either I cut off the whole west side. Or it comes down right now, to one lamp per house. Otherwise it takes the hospital with it.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 198,
+  "low": 0.005,
+  "timbre": {
+   "woman": 0.72,
+   "same": 0.81
+  },
+  "heard": "Either I cut off the whole west side, or it comes down right now to one lamp per house. Otherwise it takes the hospital with it."
+ },
+ "d3a-drop-2": {
+  "text": "They're switching off! Of their own accord! One house after another! Even Herr Gruber!",
+  "spoken": "They're switching off! Of their own accord! One house after another! Even Herr Groober!",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.017,
+  "timbre": {
+   "woman": 0.44,
+   "same": 0.78
+  },
+  "heard": "They're switching off, of their own accord, one house after another. Even Herr Gruber,"
+ },
+ "d3a-drop-niko": {
+  "text": "There are still a few houses all lit up back there, nobody's looking at their box! I'm running! I'm knocking!",
+  "spoken": "There are still a few houses all lit up back there, nobody's looking at their box! I'm running! I'm knocking!",
+  "voice": "niko",
+  "seed": 8,
+  "pitch": 158,
+  "low": 0.155,
+  "timbre": {
+   "woman": -0.58,
+   "same": 0.85
+  },
+  "heard": "There are still a few houses all lit up back there. Nobody's looking at their box. I'm running. I'm knocking."
+ },
+ "d3a-drop-ask-0": {
+  "text": "Schulstraße. I've unplugged the freezer as well. May I plug it back in?",
+  "spoken": "Shoolshtrassa. I've unplugged the freezer as well. May I plug it back in?",
+  "voice": "neighbour3",
+  "seed": 1,
+  "pitch": 125,
+  "low": 0.643,
+  "timbre": {
+   "woman": -1.2,
+   "same": 0.81
+  },
+  "heard": "Schulstraße. I've unplugged the freezer as well. May I plug it back in?"
+ },
+ "d3a-drop-ask-1": {
+  "text": "Zirbengasse. We've got one lamp on. Could we perhaps have a second?",
+  "spoken": "Tsirbengassa. We've got one lamp on. Could we perhaps have a second?",
+  "voice": "neighbour4",
+  "seed": 1,
+  "pitch": 281,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.1,
+   "same": 0.82
+  },
+  "heard": "Sir Bengasa, we've got one lamp on. Could we perhaps have a second?"
+ },
+ "d3a-drop-3": {
+  "text": "Not yet ... not yet ... Now. It's going back. The hospital didn't even flicker.",
+  "spoken": "Not yet ... not yet ... Now. It's going back. The hospital didn't even flicker.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 176,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.7,
+   "same": 0.83
+  },
+  "heard": "Not yet. Not yet. Now. It's going back. The hospital didn't even flicker."
+ },
+ "d3a-drop-4": {
+  "text": "I've switched off plenty of streets. One that switches itself off because somebody asks politely, that's a first for me.",
+  "spoken": "I've switched off plenty of streets. One that switches itself off because somebody asks politely, that's a first for me.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 205,
+  "low": 0.006,
+  "timbre": {
+   "woman": 0.56,
+   "same": 0.81
+  },
+  "heard": "I've switched off plenty of streets. One that switches itself off because somebody asks politely. That's a first for me."
+ },
+ "d3a-shop-0": {
+  "text": "Somebody helped himself to batteries here and left a note: \"Will pay when the power's back.\" With a phone number.",
+  "spoken": "Somebody helped himself to batteries here and left a note: \"Will pay when the power's back.\" With a phone number.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 211,
+  "low": 0.025,
+  "timbre": {
+   "woman": 0.79,
+   "same": 0.8
+  },
+  "heard": "Somebody helped himself to batteries here and left a note. We'll pay when the power's back. With a phone number."
+ },
+ "d3a-shop-1": {
+  "text": "The power's back, the phone isn't. And guess who's just come running, wallet in hand?",
+  "spoken": "The power's back, the phone isn't. And guess who's just come running, wallet in hand?",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 237,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.68,
+   "same": 0.83
+  },
+  "heard": "The power's back. The phone isn't. And guess who's just come running? Wallet in hand?"
+ },
+ "d3a-shop-2": {
+  "text": "Cash. With a tip. Twenty years I've been with the police, and I haven't got a form for that.",
+  "spoken": "Cash. With a tip. Twenty years I've been with the police, and I haven't got a form for that.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 200,
+  "low": 0.013,
+  "timbre": {
+   "woman": 0.36,
+   "same": 0.8
+  },
+  "heard": "Cash? With a tip. 20 years I've been with the police, and I haven't got a form for that."
+ },
+ "d3a-jakob-0": {
+  "text": "Look, Vera's map. Yesterday we counted who can hear us. Today we're counting who has light.",
+  "spoken": "Look, Vera's map. Yesterday we counted who can hear us. Today we're counting who has light.",
+  "voice": "jakob",
+  "seed": 2,
+  "pitch": 131,
+  "low": 0.544,
+  "timbre": {
+   "woman": -1.08,
+   "same": 0.86
+  },
+  "heard": "Look Vera's map. Yesterday we counted who can hear us. Today we're counting who has light."
+ },
+ "d3a-boss-0": {
+  "text": "The experts said yes, we went up. All four houses are standing. The fence of number nine isn't.",
+  "spoken": "The experts said yes, we went up. All four houses are standing. The fence of number nine isn't.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 134,
+  "low": 0.525,
+  "timbre": {
+   "woman": -0.72,
+   "same": 0.88
+  },
+  "heard": "The experts said, yes, we went up. All four houses are standing. The fence of number nine isn't."
+ },
+ "d3a-boss-1": {
+  "text": "And Paul's box fell off the window sill. Antenna loose, battery flat. Otherwise there's nothing wrong with it.",
+  "spoken": "And Paul's box fell off the window sill. Antenna loose, battery flat. Otherwise there's nothing wrong with it.",
+  "voice": "brandstaetter",
+  "seed": 3,
+  "pitch": 133,
+  "low": 0.526,
+  "timbre": {
+   "woman": -0.71,
+   "same": 0.87
+  },
+  "heard": "And Paul's box fell off the window sill. Antenna loose, battery flat. Otherwise, there's nothing wrong with it."
+ },
+ "d3a-boss-2": {
+  "text": "You still can't go home today, though. The road has to be cleared first, and the pole put back up.",
+  "spoken": "You still can't go home today, though. The road has to be cleared first, and the pole put back up.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.746,
+  "timbre": {
+   "woman": -0.72,
+   "same": 0.88
+  },
+  "heard": "You still can't go home today, though. The road has to be cleared first and the pole put back up."
+ },
+ "d3a-petek-beds": {
+  "text": "Petek again. I've asked around the building. We've got eleven beds, two sofas and a bathtub. Send them over, the Stollenweg people.",
+  "spoken": "Peh-teck again. I've asked around the building. We've got eleven beds, two sofas and a bathtub. Send them over, the Shtollenveg people.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 96,
+  "low": 0.947,
+  "timbre": {
+   "woman": -0.91,
+   "same": 0.9
+  },
+  "heard": "P-Tech again. I've asked around the building. We've got 11 beds, two sofas, and a bathtub. Send them over, the Stolen-V people."
+ },
+ "d3a-end-0": {
+  "text": "One bar! I've got one bar! ... Now it's gone again. ... There it is!",
+  "spoken": "One bar! I've got one bar! ... Now it's gone again. ... There it is!",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 127,
+  "low": 0.51,
+  "timbre": {
+   "woman": -0.95,
+   "same": 0.76
+  },
+  "heard": "One bar. I've got one bar. Now it's gone again. There it is."
+ },
+ "d3a-end-1": {
+  "text": "Radio Bridge 7? ... The centre's next now. ... Is anybody still there?",
+  "spoken": "Radio Bridge 7? ... The centre's next now. ... Is anybody still there?",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 190,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.61,
+   "same": 0.83
+  },
+  "heard": "Radio Bridge 7? The center's next, now. Is anybody still there?"
  }
 }

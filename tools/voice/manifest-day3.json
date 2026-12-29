@@ -918,5 +918,515 @@
    "woman": -0.66
   },
   "heard": "Langsam. Da draußen stehen hunderttausend Leute mit dem Finger am Schalter."
+ },
+ "d3-end-0": {
+  "text": "Fünfter? Die Mitte, das sind ja wir! Warum sind wir die Letzten?",
+  "spoken": "Fünfter? Die Mitte, das sind ja wir! Warum sind wir die Letzten?",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 116,
+  "low": 0.733,
+  "timbre": {
+   "woman": -0.64
+  },
+  "heard": "Fünfter? Die Mitte, das sind ja wir. Warum sind wir die Letzten?"
+ },
+ "d3-end-1a": {
+  "text": "Weil wir einen Generator haben, du Held. Die anderen nicht.",
+  "spoken": "Weil wir einen Generator haben, du Held. Die anderen nicht.",
+  "voice": "mitzi",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 195,
+  "low": 0.009,
+  "timbre": {
+   "woman": 1.06,
+   "same": 0.71
+  },
+  "heard": "Weil wir einen Generator haben, du Held. Die anderen nicht?"
+ },
+ "d3a-linden-toni": {
+  "text": "Lindenviertel! Ich war an jeder Tür, und ich hab alles vorgelesen. Sogar „Bitte beidseitig drucken“. Bereit!",
+  "spoken": "Lindenviertel! Ich war an jeder Tür, und ich hab alles vorgelesen. Sogar „Bitte beidseitig drucken“. Bereit!",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 130,
+  "low": 0.592,
+  "timbre": {
+   "woman": -0.48,
+   "same": 0.84
+  },
+  "heard": "Lindenviertel. Ich war an jeder Tür und ich habe alles vorgelesen. Sogar bitte beidseitig drucken. Bereit."
+ },
+ "d3a-linden-kofler": {
+  "text": "Lindenviertel: bereit. Und auf der Kreuzung steht der Toni und dirigiert, als wär's die Oper. Es funktioniert.",
+  "spoken": "Lindenviertel: bereit. Und auf der Kreuzung steht der Toni und dirigiert, als wär's die Oper. Es funktioniert.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 190,
+  "low": 0.051,
+  "timbre": {
+   "woman": 0.76,
+   "same": 0.88
+  },
+  "heard": "Lindenviertel. Bereit. Und auf der Kreuzung steht der Toni und dirigiert, als wär's die Oper. Es funktioniert."
+ },
+ "d3a-strom-0": {
+  "text": "Lindenviertel ... hält. Sonnwendviertel ... hält auch. So langsam war ich in meinem ganzen Leben noch nicht.",
+  "spoken": "Lindenviertel ... hält. Sonnwendviertel ... hält auch. So langsam war ich in meinem ganzen Leben noch nicht.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 188,
+  "low": 0.055,
+  "timbre": {
+   "woman": 0.55,
+   "same": 0.84
+  },
+  "heard": "Lindenviertel hält. Sonnwendviertel hält auch. So langsam war ich in meinem ganzen Leben noch nicht."
+ },
+ "d3a-lift-2": {
+  "text": "Petek noch einmal. Derselbe Lift. Er hat so einladend geleuchtet. Dann hat das Licht einmal gezuckt.",
+  "spoken": "Peteck noch einmal. Derselbe Lift. Er hat so einladend geleuchtet. Dann hat das Licht einmal gezuckt.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 118,
+  "low": 0.956,
+  "timbre": {
+   "woman": -0.95
+  },
+  "heard": "Petek noch einmal. Derselbe Lift. Er hat so einladend geleuchtet. Dann hat das Licht einmal gezuckt."
+ },
+ "d3a-strom-1": {
+  "text": "Da gehst du jeden Tag vorbei, gell? Das ist ein Trafo. Da steckt die ganze Weststadt drin.",
+  "spoken": "Da gehst du jeden Tag vorbei, gell? Das ist ein Trafo. Da steckt die ganze Weststadt drin.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 201,
+  "low": 0.065,
+  "timbre": {
+   "woman": 0.85,
+   "same": 0.85
+  },
+  "heard": "Da gehst du jeden Tag vorbei, gell? Das ist ein Trafo. Da steckt die ganze Weststadt drin."
+ },
+ "d3a-strom-2": {
+  "text": "Und das ist mein Zeiger. Links ist wenig, rechts ist zu viel. Sagst du einer Straße „jetzt“, springt er.",
+  "spoken": "Und das ist mein Zeiger. Links ist wenig, rechts ist zu viel. Sagst du einer Straße „jetzt“, springt er.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 4,
+  "pitch": 195,
+  "low": 0.11,
+  "timbre": {
+   "woman": 0.79,
+   "same": 0.87
+  },
+  "heard": "Und das ist mein Zeiger. Links ist wenig, rechts ist zu viel. »Sagst du einer Straße jetzt?« springt er."
+ },
+ "d3a-strom-3": {
+  "text": "Dann heißt es warten, bis er wieder ruhig steht. Den Strom schalte ich. Aber die Leute, die schaltest du.",
+  "spoken": "Dann heißt es warten, bis er wieder ruhig steht. Den Strom schalte ich. Aber die Leute, die schaltest du.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 182,
+  "low": 0.062,
+  "timbre": {
+   "woman": 0.76,
+   "same": 0.9
+  },
+  "heard": "Dann heißt es warten, bis er wieder ruhig steht. Den Strom schalte ich. Aber die Leute, die schaltest du."
+ },
+ "d3a-strom-on": {
+  "text": "Weststadt ist am Netz. Nur die Lampen. Schau, da liegt er wie eine Katze.",
+  "spoken": "Weststadt ist am Netz. Nur die Lampen. Schau, da liegt er wie eine Katze.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 182,
+  "low": 0.088,
+  "timbre": {
+   "woman": 0.65,
+   "same": 0.86
+  },
+  "heard": "Weststadt ist am Netz. Nur die Lampen. Schau, da liegt er wie eine Katze."
+ },
+ "d3a-heat": {
+  "text": "Weststadt ist am Netz. Hoppla. Da laufen schon Boiler, die noch gar nicht dran sind. Wir warten.",
+  "spoken": "Weststadt ist am Netz. Hoppla. Da laufen schon Boiler, die noch gar nicht dran sind. Wir warten.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 186,
+  "low": 0.125,
+  "timbre": {
+   "woman": 0.65,
+   "same": 0.89
+  },
+  "heard": "Weststadt ist am Netz. Hoppla, da laufen schon Boiler, die noch gar nicht dran sind. Wir warten."
+ },
+ "d3a-lamp-0": {
+  "text": "Die Zirbengasse sagt, bei ihnen ist nichts angekommen.",
+  "spoken": "Die Zirbengasse sagt, bei ihnen ist nichts angekommen.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 215,
+  "low": 0.01,
+  "timbre": {
+   "woman": 0.84,
+   "same": 0.84
+  },
+  "heard": "Die Zirbengasse sagt, bei ihnen ist nichts angekommen."
+ },
+ "d3a-lamp-1": {
+  "text": "Lampe eingeschaltet hat auch keiner. ... Jetzt schon. Die haben längst Strom und sitzen bei der Kerze.",
+  "spoken": "Lampe eingeschaltet hat auch keiner. ... Jetzt schon. Die haben längst Strom und sitzen bei der Kerze.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 198,
+  "low": 0.006,
+  "timbre": {
+   "woman": 0.92,
+   "same": 0.85
+  },
+  "heard": "Lampe eingeschaltet hat auch keiner. Jetzt schon. Die haben längst Strom und sitzen bei der Kerze."
+ },
+ "d3a-wait-0": {
+  "text": "Schulstraße. Dürfen wir noch was? Meine Tiefkühltruhe schaut mich so traurig an.",
+  "spoken": "Schulstraße. Dürfen wir noch was? Meine Tiefkühltruhe schaut mich so traurig an.",
+  "voice": "neighbour3",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 76,
+  "low": 0.896,
+  "timbre": {
+   "woman": -0.78
+  },
+  "heard": "Schulstraße. Dürfen wir noch was? Meine Tiefkühltruhe schaut mich so traurig an."
+ },
+ "d3a-calm": {
+  "text": "Hörst, wie er ruhiger wird? Reden können viele am Funk. Warten können die wenigsten.",
+  "spoken": "Hörst, wie er ruhiger wird? Reden können viele am Funk. Warten können die wenigsten.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 205,
+  "low": 0.042,
+  "timbre": {
+   "woman": 0.65,
+   "same": 0.8
+  },
+  "heard": "Hörst, wie er ruhiger wird? Reden können viele am Funk. Warten können die wenigsten."
+ },
+ "d3a-wait-1": {
+  "text": "Zirbengasse. Hier sind alle brav. Fast alle. Herr Gruber, ich seh Sie.",
+  "spoken": "Zirbengasse. Hier sind alle brav. Fast alle. Herr Gruber, ich seh Sie.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 201,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.74,
+   "same": 0.78
+  },
+  "heard": "Zirbengasse. Hier sind alle brav. Fast alle. Herr Gruber, ich sehe Sie."
+ },
+ "d3a-fast-0": {
+  "text": "Halt! Finger weg von der Taste! ... So. Er hat sich's noch einmal überlegt.",
+  "spoken": "Halt! Finger weg von der Taste! ... So. Er hat sich's noch einmal überlegt.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 208,
+  "low": 0.05,
+  "timbre": {
+   "woman": 0.67,
+   "same": 0.87
+  },
+  "heard": "Halt! Finger weg von der Taste. So, er hat sich's noch einmal überlegt."
+ },
+ "d3a-fast-1": {
+  "text": "Weg ist er. Macht nichts. Einmal durchatmen, und dann von vorn, mit den Lampen.",
+  "spoken": "Weg ist er. Macht nichts. Einmal durchatmen, und dann von vorn, mit den Lampen.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 192,
+  "low": 0.14,
+  "timbre": {
+   "woman": 0.54,
+   "same": 0.9
+  },
+  "heard": "Weg ist er. Macht nichts. Einmal durchatmen und dann von vorn mit den Lampen."
+ },
+ "d3a-strom-4": {
+  "text": "Da steht er. Und weißt, was du die meiste Zeit gemacht hast? Nichts. Genau richtig.",
+  "spoken": "Da steht er. Und weißt, was du die meiste Zeit gemacht hast? Nichts. Genau richtig.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 193,
+  "low": 0.059,
+  "timbre": {
+   "woman": 0.61,
+   "same": 0.84
+  },
+  "heard": "Da steht er. Und weißt, was du die meiste Zeit gemacht hast? Nichts. Genau richtig."
+ },
+ "d3a-drop-0": {
+  "text": "In den Bergen ist grad ein Kraftwerk ausgefallen. Der Strom reicht nicht mehr für alle.",
+  "spoken": "In den Bergen ist grad ein Kraftwerk ausgefallen. Der Strom reicht nicht mehr für alle.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 200,
+  "low": 0.209,
+  "timbre": {
+   "woman": 0.58,
+   "same": 0.85
+  },
+  "heard": "In den Bergen ist gerade ein Kraftwerk ausgefallen. Der Strom reicht nicht mehr für alle."
+ },
+ "d3a-drop-1": {
+  "text": "Entweder ich schalt die ganze Weststadt ab. Oder sie geht sofort herunter, auf eine Lampe pro Haus. Sonst reißt es das Spital mit.",
+  "spoken": "Entweder ich schalt die ganze Weststadt ab. Oder sie geht sofort herunter, auf eine Lampe pro Haus. Sonst reißt es das Spital mit.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 176,
+  "low": 0.13,
+  "timbre": {
+   "woman": 0.63,
+   "same": 0.9
+  },
+  "heard": "Entweder ich schalte die ganze Weststadt ab. Oder sie geht sofort herunter auf eine Lampe pro Haus, sonst reißt es das Spital mit."
+ },
+ "d3a-drop-2": {
+  "text": "Die schalten ab! Freiwillig! Ein Haus nach dem anderen! Sogar der Herr Gruber!",
+  "spoken": "Die schalten ab! Freiwillig! Ein Haus nach dem anderen! Sogar der Herr Gruber!",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 216,
+  "low": 0.021,
+  "timbre": {
+   "woman": 0.72,
+   "same": 0.87
+  },
+  "heard": "Die schalten ab. Freiwillig. Ein Haus nach dem anderen. Sogar der Herr Gruber."
+ },
+ "d3a-drop-niko": {
+  "text": "Da hinten sind noch ein paar Häuser voll hell, da schaut keiner aufs Kästchen! Ich lauf schon! Ich klopf!",
+  "spoken": "Da hinten sind noch ein paar Häuser voll hell, da schaut keiner aufs Kästchen! Ich lauf schon! Ich klopf!",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 94,
+  "low": 0.991,
+  "timbre": {
+   "woman": -0.62,
+   "same": 0.81
+  },
+  "heard": "Da hinten sind noch ein paar Häuser voll hell. Da schaut keiner aufs Kästchen. Ich lauf schon. Ich klopf."
+ },
+ "d3a-drop-ask-0": {
+  "text": "Schulstraße. Die Tiefkühltruhe hab ich auch abgesteckt. Darf ich sie wieder anstecken?",
+  "spoken": "Schulstraße. Die Tiefkühltruhe hab ich auch abgesteckt. Darf ich sie wieder anstecken?",
+  "voice": "neighbour3",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 81,
+  "low": 0.879,
+  "timbre": {
+   "woman": -0.87
+  },
+  "heard": "Schulstraße. Die Tiefkühltruhe habe ich auch abgesteckt. Darf ich sie wieder anstecken?«"
+ },
+ "d3a-drop-ask-1": {
+  "text": "Zirbengasse. Eine Lampe haben wir. Dürften wir vielleicht eine zweite?",
+  "spoken": "Zirbengasse. Eine Lampe haben wir. Dürften wir vielleicht eine zweite?",
+  "voice": "neighbour4",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 235,
+  "low": 0.024,
+  "timbre": {
+   "woman": 0.79
+  },
+  "heard": "Zirbengasse. Eine Lampe haben wir. Dürften wir vielleicht eine zweite?"
+ },
+ "d3a-drop-3": {
+  "text": "Noch nicht ... noch nicht ... Jetzt. Er geht zurück. Das Spital hat nicht einmal geflackert.",
+  "spoken": "Noch nicht ... noch nicht ... Jetzt. Er geht zurück. Das Spital hat nicht einmal geflackert.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 177,
+  "low": 0.074,
+  "timbre": {
+   "woman": 0.61,
+   "same": 0.89
+  },
+  "heard": "Noch nicht. Noch nicht. Jetzt. Er geht zurück. Das Spital hat nicht einmal geflackert."
+ },
+ "d3a-drop-4": {
+  "text": "Ich hab schon viele Straßen abgeschaltet. Dass sich eine selber abschaltet, weil wer höflich fragt, das seh ich heut zum ersten Mal.",
+  "spoken": "Ich hab schon viele Straßen abgeschaltet. Dass sich eine selber abschaltet, weil wer höflich fragt, das seh ich heut zum ersten Mal.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 176,
+  "low": 0.066,
+  "timbre": {
+   "woman": 0.73,
+   "same": 0.9
+  },
+  "heard": "Ich habe schon viele Straßen abgeschaltet, dass sich eine selber abschaltet, weil wer höflich fragt, das sehe ich heute zum ersten Mal."
+ },
+ "d3a-shop-0": {
+  "text": "Hier hat sich jemand Batterien genommen und einen Zettel dagelassen: „Zahl ich, wenn wieder Strom ist.“ Mit Telefonnummer.",
+  "spoken": "Hier hat sich jemand Batterien genommen und einen Zettel dagelassen: „Zahl ich, wenn wieder Strom ist.“ Mit Telefonnummer.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 222,
+  "low": 0.004,
+  "timbre": {
+   "woman": 0.69,
+   "same": 0.84
+  },
+  "heard": "Hier hat sich jemand Batterien genommen und einen Zettel dagelassen. Zahl ich, wenn wieder Strom ist. Mit Telefonnummer."
+ },
+ "d3a-shop-1": {
+  "text": "Der Strom ist da, das Telefon nicht. Und wer kommt gerade gelaufen, mit der Geldbörse in der Hand?",
+  "spoken": "Der Strom ist da, das Telefon nicht. Und wer kommt gerade gelaufen, mit der Geldbörse in der Hand?",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 203,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.82,
+   "same": 0.83
+  },
+  "heard": "Der Strom ist da, das Telefon nicht. Und wer kommt gerade gelaufen mit der Geldbörse in der Hand?"
+ },
+ "d3a-shop-2": {
+  "text": "Bar. Mit Trinkgeld. Zwanzig Jahre bin ich bei der Polizei, dafür hab ich kein Formular.",
+  "spoken": "Bar. Mit Trinkgeld. Zwanzig Jahre bin ich bei der Polizei, dafür hab ich kein Formular.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 193,
+  "low": 0.03,
+  "timbre": {
+   "woman": 0.71,
+   "same": 0.85
+  },
+  "heard": "Bar mit Trinkgeld. 20 Jahre bin ich bei der Polizei. Dafür habe ich kein Formular."
+ },
+ "d3a-jakob-0": {
+  "text": "Schau, Veras Karte. Gestern haben wir gezählt, wer uns hört. Heut zählen wir, wer Licht hat.",
+  "spoken": "Schau, Wehras Karte. Gestern haben wir gezählt, wer uns hört. Heut zählen wir, wer Licht hat.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 104,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.74
+  },
+  "heard": "Schau, Veras Karte. Gestern haben wir gezählt, wer uns hört. Heute zählen wir, wer Licht hat."
+ },
+ "d3a-boss-0": {
+  "text": "Die Fachleute haben Ja gesagt, wir waren oben. Alle vier Häuser stehen. Der Zaun von Nummer neun nicht.",
+  "spoken": "Die Fachleute haben Ja gesagt, wir waren oben. Alle vier Häuser stehen. Der Zaun von Nummer neun nicht.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 99,
+  "low": 0.908,
+  "timbre": {
+   "woman": -0.49,
+   "same": 0.88
+  },
+  "heard": "Die Fachleute haben ja gesagt, wir waren oben, alle vier Häuser stehen, der Zaun von Nummer 9 nicht."
+ },
+ "d3a-boss-1": {
+  "text": "Und Pauls Kasten ist vom Fensterbrett gefallen. Antenne locker, Akku leer. Sonst fehlt ihm nichts.",
+  "spoken": "Und Pauls Kasten ist vom Fensterbrett gefallen. Antenne locker, Akku leer. Sonst fehlt ihm nichts.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 105,
+  "low": 0.892,
+  "timbre": {
+   "woman": -0.58,
+   "same": 0.9
+  },
+  "heard": "Und Pauls Kasten ist vom Fensterbrett gefallen. Antenne locker, Akku leer. Sonst fehlt ihm nichts."
+ },
+ "d3a-boss-2": {
+  "text": "Heim könnt ihr heut trotzdem noch nicht. Zuerst muss der Weg frei sein und der Mast wieder stehen.",
+  "spoken": "Heim könnt ihr heut trotzdem noch nicht. Zuerst muss der Weg frei sein und der Mast wieder stehen.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 5,
+  "pitch": 106,
+  "low": 0.939,
+  "timbre": {
+   "woman": -0.61,
+   "same": 0.88
+  },
+  "heard": "Heim könnt ihr heute trotzdem noch nicht. Zuerst muss der Weg frei sein und der Mast wieder stehen."
+ },
+ "d3a-petek-beds": {
+  "text": "Petek noch einmal. Ich hab im Haus gefragt. Wir haben elf Betten, zwei Sofas und eine Badewanne. Schickt sie herüber, die vom Stollenweg.",
+  "spoken": "Peteck noch einmal. Ich hab im Haus gefragt. Wir haben elf Betten, zwei Sofas und eine Badewanne. Schickt sie herüber, die vom Stollenweg.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 117,
+  "low": 0.88,
+  "timbre": {
+   "woman": -1.01
+  },
+  "heard": "Petek noch einmal. Ich habe im Haus gefragt. Wir haben elf Betten, zwei Sofas und eine Badewanne. Schickt sie herüber, die vom Stollenweg."
+ },
+ "d3a-end-0": {
+  "text": "Ein Strich! Ich hab einen Strich! ... Jetzt ist er wieder weg. ... Da ist er!",
+  "spoken": "Ein Strich! Ich hab einen Strich! ... Jetzt ist er wieder weg. ... Da ist er!",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 3,
+  "pitch": 137,
+  "low": 0.404,
+  "timbre": {
+   "woman": -0.7
+  },
+  "heard": "Ein Strich. Ich hab einen Strich. Jetzt ist er wieder weg. Da ist er."
+ },
+ "d3a-end-1": {
+  "text": "Funkbrücke 7? ... Die Mitte wär jetzt dran. ... Ist da noch wer?",
+  "spoken": "Funkbrücke sieben? ... Die Mitte wär jetzt dran. ... Ist da noch wer?",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 194,
+  "low": 0.069,
+  "timbre": {
+   "woman": 0.7,
+   "same": 0.8
+  },
+  "heard": "Funkbrücke 7? Die Mitte wäre jetzt dran. Ist da noch wer?"
  }
 }
