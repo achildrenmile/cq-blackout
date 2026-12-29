@@ -15,6 +15,10 @@ import type { Point } from './core/events.ts';
 import type { Handed } from './story/day2-memory.ts';
 import type { Offer } from './world/interior-life.ts';
 
+/** Everybody of this day who stands in the hall at some time. */
+const GUESTS = ['toni', 'gerti', 'brandstaetter', 'girl', 'kofler', 'stromberger', 'jakob-out', 'mitzi-out', 'niko', 'paul'];
+const DOOR = -1.6; // metres of the yard: whoever stands between here and the door would shut it
+
 export type Today3 = ReturnType<typeof createToday3>;
 export { goesOn3, type SavedDay3 };
 export const title3 = (part: Part3) => ({ dawn: DAWN, forenoon: FORENOON, afternoon: AFTERNOON, evening: EVENING })[part];
@@ -33,6 +37,8 @@ export function createToday3(p: Parts3 & { keep(): void; settle(id: string): voi
   });
   p.bus.on('day3:end', () => p.bus.emit('sound:stop', {})); // the next section brings its own sounds
   const now = () => whole.now;
+  /** The player walks round whoever stands in the hall, as he does round those who are always there, and not into his face. */
+  function bodies() { const room = p.site.interior; for (const id of GUESTS) { const at = p.people?.position(id), q = at && !at.walking ? p.site.local(at.x, at.z) : null; room?.person(id, q && q.z < DOOR && room.covers(q.x, q.z) ? q : null); } }
   return {
     get part() { return whole.part; }, get story() { return now().story; }, get linked() { return now().linked; },
     nameFor: (who?: string | null) => PARTS3.map((id) => whole.sections[id].story.script.DIALOGS[who ?? '']?.speaker).find(Boolean) ?? now().story.nameFor(),
@@ -40,7 +46,7 @@ export function createToday3(p: Parts3 & { keep(): void; settle(id: string): voi
     start(from: Part3, known: Day3Memory, handed: Handed | null) { settle(from); whole.start(from, known, handed); },
     restore(save: SavedDay3 | null | undefined) { if (!goesOn3(save)) return false; settle(save.part); const ok = whole.restore(save); if (whole.turning) now().settled(); /* the page was closed between two sections */ return ok; },
     focus: (own: Offer, seen: (q: Point) => number): Offer => (whole.turning ? null : now().focus(own, seen)),
-    update(dt: number) { if (whole.update()) now().update(dt); },
+    update(dt: number) { if (whole.update()) now().update(dt); bodies(); },
     save: () => whole.save(),
   };
 }
