@@ -1,6 +1,6 @@
 """Speaks every line of the game once, offline, and writes public/voice/<id>.mp3.
 
-python tools/voice/generate.py [--engine pocket|qwen] [--only id,id] [--voice gerti] [--force] [--takes 4] [--day2 | --day3]
+python tools/voice/generate.py [--engine pocket|qwen] [--only id,id] [--voice gerti] [--force] [--takes 4] [--day2 | --day3 | --asks]
 
 Only new or changed lines are generated. Each take is transcribed with Whisper; the first take without
 a word error, in the right pitch, on the right side of timbre.py and without low or creaky parts wins, otherwise the best one. tools/voice/README.md explains the setup.
@@ -24,11 +24,13 @@ GOAL = {'resch': (6.8, 9.4)}  # German, English
 LOW = {'stromberger': .1}
 
 def leftover(folder, ids, day):
-    """Files without a line. All days lie in one folder: what begins with d and a number belongs to a later day, and each run only looks at its own."""
-    return [f for f in folder.glob('*.mp3') if f.stem not in ids and (f.stem.startswith(f'd{day[-1]}') if day else not re.match(r'd\d', f.stem))]
+    """Files without a line. All days lie in one folder: what begins with d and a number belongs to a later day, and each run only looks at its own. The questions (--asks) have names of days two and three, their run removes nothing and the others leave them alone."""
+    if day == 'asks': return []
+    asks = {l['id'] for l in json.loads(subprocess.run(['node', str(HERE / 'lines.ts'), 'asks'], capture_output=True, text=True, check=True).stdout)}
+    return [f for f in folder.glob('*.mp3') if f.stem not in ids and f.stem not in asks and (f.stem.startswith(f'd{day[-1]}') if day else not re.match(r'd\d', f.stem))]
 
 def days(p):
-    for d in ('day2', 'day3'): p.add_argument(f'--{d}', dest='day', action='store_const', const=d, default='', help=f'the lines of {d}')
+    for d in ('day2', 'day3', 'asks'): p.add_argument(f'--{d}', dest='day', action='store_const', const=d, default='', help=f'the lines of {d}' if d != 'asks' else 'the questions after the player has spoken himself, days two and three')
 
 def tempo(pace, most=17):
     """Fast takes are slowed down a little, at the same pitch. most: signs a second."""
@@ -146,8 +148,8 @@ def main():
             slow, fast = PACE.get(l['voice'], (7, 21)); rate = tempo(pace, 7 if l['voice'] in PACE else 17); score = errors + (5 if not slow < pace * (rate if l['voice'] in PACE else 1) < fast else 0)  # a take that drags or races is a failed one
             end = finished(a, engine.rate, l['id'], rate); hz = end['pitch']; score += 0 if l['range'][0] <= hz <= l['range'][1] else 20
             female = l['range'][0] > 165; woman, same = timbre.judge(end['x'], l['voice'])  # pitch alone is not enough: a high voice with a dark throat is heard as a man on the radio
-            wrong = [n for n, bad in dict(side=(woman if female else -woman) < timbre.SIDE, stranger=same is not None and same < timbre.SAME + .02, low=female and end['low'] > LOW.get(l['voice'], .05)).items() if bad]
-            score += 20 * ('side' in wrong) + 3 * ('stranger' in wrong) + (3 + 10 * end['low']) * ('low' in wrong)
+            wrong = [n for n, bad in dict(side=(woman if female else -woman) < timbre.SIDE, stranger=same is not None and same < timbre.SAME + .02, low=female and end['low'] > LOW.get(l['voice'], .05), flat=o.day == 'asks' and pitch.flat(l['text'], end['x'])).items() if bad]
+            score += 20 * ('side' in wrong) + 3 * ('stranger' in wrong) + (3 + 10 * end['low']) * ('low' in wrong) + ('flat' in wrong)
             if best is None or score < best[0]: best = (score, a, seed, heard, errors, pace, wrong, rate)
             if score == 0: break
         encode(cut(best[1], engine.rate, l['id']), engine.rate, str(OUT / f"{l['id']}.mp3"), best[7])

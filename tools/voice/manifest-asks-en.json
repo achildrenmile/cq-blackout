@@ -1,0 +1,236 @@
+{
+ "d2m-ask-lost": {
+  "text": "We did not understand you. What would you like to know? Over.",
+  "spoken": "We did not understand you. What would you like to know? Over.",
+  "voice": "leitstelle",
+  "seed": 2,
+  "pitch": 111,
+  "low": 0.841,
+  "timbre": {
+   "woman": -1.27,
+   "same": 0.83
+  },
+  "heard": "We did not understand you. What would you like to know? Over."
+ },
+ "d2m-ask-shop": {
+  "text": "Where is that supposed to be? Over.",
+  "spoken": "Where is that supposed to be? Over.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 114,
+  "low": 1.0,
+  "timbre": {
+   "woman": -1.06,
+   "same": 0.68
+  },
+  "heard": "Where is that supposed to be? Over."
+ },
+ "d2m-ask-free": {
+  "text": "And what about the supermarket? Over.",
+  "spoken": "And what about the supermarket? Over.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 83,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.99,
+   "same": 0.72
+  },
+  "heard": "And what about the supermarket? Over."
+ },
+ "d3m-ask-lost": {
+  "text": "That didn't come through. Say it again, and start with the cooker.",
+  "spoken": "That didn't come through. Say it again, and start with the cooker.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.688,
+  "timbre": {
+   "woman": -1.17,
+   "same": 0.81
+  },
+  "heard": "That didn't come through. Say it again and start with the cooker."
+ },
+ "d3m-ask-cooker": {
+  "text": "And the cooker? Tell them the cooker has to be off.",
+  "spoken": "And the cooker? Tell them the cooker has to be off.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 140,
+  "low": 0.429,
+  "timbre": {
+   "woman": -1.04,
+   "same": 0.84
+  },
+  "heard": "And the cooker? Tell them the cooker has to be off."
+ },
+ "d3m-ask-heat-winter": {
+  "text": "And the electric heaters?",
+  "spoken": "And the electric heaters?",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 146,
+  "low": 0.452,
+  "timbre": {
+   "woman": -1.05,
+   "same": 0.66
+  },
+  "heard": "And the electric heaters?"
+ },
+ "d3m-ask-heat-summer": {
+  "text": "And the air conditioners?",
+  "spoken": "And the air conditioners?",
+  "voice": "jakob",
+  "seed": 2,
+  "pitch": 103,
+  "low": 0.787,
+  "timbre": {
+   "woman": -0.92,
+   "same": 0.69
+  },
+  "heard": "And the air conditioners?"
+ },
+ "d3m-ask-lamp": {
+  "text": "And how will they know the power is back?",
+  "spoken": "And how will they know the power is back?",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.696,
+  "timbre": {
+   "woman": -0.99,
+   "same": 0.65
+  },
+  "heard": "And how will they know the power is back?"
+ },
+ "d3m-ask-lift": {
+  "text": "And the lift?",
+  "spoken": "And the lift?",
+  "voice": "jakob",
+  "seed": 2,
+  "pitch": 83,
+  "low": 0.762,
+  "timbre": {
+   "woman": -0.65,
+   "same": 0.64
+  },
+  "heard": "And the lift?"
+ },
+ "d3m-ask-water": {
+  "text": "And the first water?",
+  "spoken": "And the first water?",
+  "voice": "jakob",
+  "seed": 3,
+  "pitch": 113,
+  "low": 0.778,
+  "timbre": {
+   "woman": -0.9,
+   "same": 0.67
+  },
+  "heard": "And the first water?"
+ },
+ "d3d-ask-lost": {
+  "text": "Nobody at the back caught that. Say it again: where is there light, and what about us?",
+  "spoken": "Nobody at the back caught that. Say it again: where is there light, and what about us?",
+  "voice": "gerti",
+  "seed": 4,
+  "pitch": 242,
+  "low": 0.007,
+  "timbre": {
+   "woman": 1.02,
+   "same": 0.79
+  },
+  "heard": "Nobody at the back caught that. Say it again, where is there light, and what about us?"
+ },
+ "d3d-ask-light": {
+  "text": "So where is there light now?",
+  "spoken": "So where is there light now?",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 229,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.82,
+   "same": 0.63
+  },
+  "heard": "So where is there light now?"
+ },
+ "d3d-ask-when": {
+  "text": "And us? Do you really know when it's our turn?",
+  "spoken": "And us? Do you really know when it's our turn?",
+  "voice": "gerti",
+  "seed": 6,
+  "pitch": 269,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.01,
+   "same": 0.81
+  },
+  "heard": "And us. Do you really know when it's our turn?"
+ },
+ "d3m-ask-report-lost": {
+  "text": "I didn't catch that. Say it again: how many are there, and where?",
+  "spoken": "I didn't catch that. Say it again: how many are there, and where?",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 117,
+  "low": 0.655,
+  "timbre": {
+   "woman": -0.99,
+   "same": 0.77
+  },
+  "heard": "I didn't catch that. Say it again. How many are there? And where?"
+ },
+ "d3m-ask-report-count": {
+  "text": "And how many are there?",
+  "spoken": "And how many are there?",
+  "voice": "jakob",
+  "seed": 3,
+  "pitch": 108,
+  "low": 0.725,
+  "timbre": {
+   "woman": -0.81,
+   "same": 0.6
+  },
+  "heard": "And how many are there?"
+ },
+ "d3m-ask-report-lift": {
+  "text": "And what happened? Where are they stuck?",
+  "spoken": "And what happened? Where are they stuck?",
+  "voice": "jakob",
+  "seed": 2,
+  "pitch": 123,
+  "low": 0.603,
+  "timbre": {
+   "woman": -1.03,
+   "same": 0.81
+  },
+  "heard": "And what happened? Where are they stuck?"
+ },
+ "d3m-ask-report-where": {
+  "text": "And in which house? Which staircase?",
+  "spoken": "And in which house? Which staircase?",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 107,
+  "low": 0.902,
+  "timbre": {
+   "woman": -0.95,
+   "same": 0.76
+  },
+  "heard": "And in which house? Which staircase?"
+ },
+ "d3m-ask-cloth": {
+  "text": "And the white cloth? How do they tell us they're ready?",
+  "spoken": "And the white cloth? How do they tell us they're ready?",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 158,
+  "low": 0.348,
+  "timbre": {
+   "woman": -0.91,
+   "same": 0.66
+  },
+  "heard": "And the white cloth? How do they tell us they're ready?"
+ }
+}
