@@ -208,6 +208,6 @@ test('English men sound like men and women like women, also over the radio', sil
 
 test('every English speaker has a planned voice of the right sex', async () => {
   const plan = JSON.parse(readFileSync(new URL('../tools/voice/voices-en.json', import.meta.url), 'utf8')) as Record<string, { sex: string; made: string }>, { GENDER } = en.lines;
-  assert.deepEqual(Object.keys(plan).sort(), [...new Set([...all(en), ...day2Lines(), ...day3Lines().filter((l) => l.voice !== 'resch') /* her voice has not been chosen yet */].map((l) => l.voice))].sort());
+  assert.deepEqual(Object.keys(plan).sort(), [...new Set([...all(en), ...day2Lines(), ...day3Lines()].map((l) => l.voice))].sort());
   for (const [who, v] of Object.entries(plan)) { assert.equal(v.sex, GENDER[who] ?? GENDER2[who] ?? GENDER3[who], who); assert.match(v.made, v.sex === 'f' ? /^Female voice\./ : /^Male voice\./, who); assert.doesNotMatch(v.made, v.sex === 'f' ? /\bmasculine\b/ : /\bfeminine\b/, who); }
 });

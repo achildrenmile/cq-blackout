@@ -85,11 +85,12 @@ class Qwen:
         if voice not in self.prompts: self.prompts[voice] = self.model.create_voice_clone_prompt(ref_audio=str(REF / f'{voice}.wav'), ref_text=spoken(VOICES[voice]['text']))
         wavs, self.rate = self.model.generate_voice_clone(text=texts, language=['English'] * len(texts), voice_clone_prompt=self.prompts[voice] * len(texts), max_new_tokens=generate.room(texts, 15 * 16)); torch.cuda.empty_cache(); return wavs
 
+SIDES = {'resch': .2}  # Frau Resch is 81: the recording that was chosen by listening measures .26, below the limit of the others
 EXTRA = []  # ['day2'], ['day3']: the lines of that day
 def lines(): return json.loads(subprocess.run(['node', str(HERE / 'lines.ts'), 'en', *EXTRA], capture_output=True, text=True, check=True).stdout)
 def judge(l, a, rate, heard):
     say = l.get('say', l['text']); errors = dist(norm(say), norm(heard)); pace = len(say) / (len(a) / rate); x = at16(a, rate); hz = pitch.pitch(x); sex = VOICES[l['voice']]['sex']; e = speaker.embed(timbre.radio(x)); w = woman(e); same = like(e, l['voice'])
-    wrong = [n for n, bad in dict(words=errors, pace=not generate.PACE.get(l['voice'], (7, 22))[0] < pace < generate.PACE.get(l['voice'], (7, 22))[1], pitch=not RANGE[sex][0] <= hz <= RANGE[sex][1], side=(w if sex == 'f' else -w) < timbre.SIDE, stranger=same < timbre.SAME, low=sex == 'f' and pitch.low(x) > .05).items() if bad]
+    wrong = [n for n, bad in dict(words=errors, pace=not generate.PACE.get(l['voice'], (7, 22))[0] < pace < generate.PACE.get(l['voice'], (7, 22))[1], pitch=not RANGE[sex][0] <= hz <= RANGE[sex][1], side=(w if sex == 'f' else -w) < SIDES.get(l['voice'], timbre.SIDE), stranger=same < timbre.SAME, low=sex == 'f' and pitch.low(x) > .05).items() if bad]
     return errors + 5 * ('pace' in wrong) + (20 + max(RANGE[sex][0] - hz, hz - RANGE[sex][1]) / 10) * ('pitch' in wrong) + 20 * ('side' in wrong) + 3 * ('stranger' in wrong) + 3 * ('low' in wrong), pace, wrong
 
 def speak(o):

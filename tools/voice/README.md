@@ -54,7 +54,7 @@ nice $PY tools/voice/generate.py --day2 --engine qwen --only d2-niko-0 --force -
 - The recordings lie in `public-day3/voice/`, because the third day is not finished: only a build with `CQ_DAY3=1` takes them along (`day3-files` in `vite.config.ts`). When it goes into the normal build, move them to `public/voice/` and change the path in `generate.py`, `recorded.ts`, `mark.ts` and `test/day3-voice.test.ts`.
 - The list for the game is `src/audio/day3-recorded.ts`, the measures are in `manifest-day3.json` and `manifest-day3-en.json`, the test is `test/day3-voice.test.ts`.
 - `d3-light-0`: Gerti falls silent inside the last word. It is spoken whole, `CUT` in `generate.py` takes the end off.
-- Frau Stromberger was chosen by listening, and so was the German voice of Frau Resch. She has no English one yet: her lines are left out there with a message, and because the game plays a line only when both languages are recorded, she is silent until then. `PACE` in `generate.py` keeps her slow.
+- Frau Stromberger was chosen by listening, and so was Frau Resch. She is 81: in English she has an exception for the timbre, `SIDES` in `english.py`. `PACE` in `generate.py` keeps her slow.
 
 ## English
 
