@@ -4,9 +4,7 @@ import test from 'node:test';
 import '../lang/node.ts';
 import { createBus, type Bus } from '../src/core/bus.ts';
 import type { Dialog, Events, RadioState, SayWindow } from '../src/core/events.ts';
-import type { Mic } from '../src/speech/mic.ts';
 import { PARTS, SAYINGS } from '../src/speech/sayings/index.ts';
-import { createSpeech } from '../src/speech/speech.ts';
 import { understanding, type Ways } from '../src/speech/understand.ts';
 import * as EN from '../src/speech/words-en.ts';
 import * as DE from '../src/speech/words.ts';
@@ -17,11 +15,12 @@ import { ALL_SENTENCES, announcement } from '../src/story/day3-forenoon.ts';
 import { setClimate } from '../src/core/climate.ts';
 import { hear, type Saying } from '../src/story/saying.ts';
 import { createSayWindow } from '../src/story/say-window.ts';
+import { engine, soon } from './fake-voice.ts';
 import { createMiddayGame } from './play-midday.ts';
 import { createGame, play } from './play-day2.ts';
 import { createGame3, play3, type Game3 } from './play-day3.ts';
 
-const soon = (ms = 5) => new Promise((go) => setTimeout(go, ms)), U = { de: understanding(DE), en: understanding(EN) };
+const U = { de: understanding(DE), en: understanding(EN) };
 const heard = (id: string, lang: keyof Ways, text: string) => U[lang].hearParts(text, SAYINGS[id], lang);
 
 // ---- the words ----
@@ -55,6 +54,20 @@ const TELL: Record<'de' | 'en', [string, string | null][]> = {
   ],
 };
 for (const lang of ['de', 'en'] as const) test(`day two, "tell" (${lang}): right, partial, wrong and in dialect`, () => { for (const [text, want] of TELL[lang]) assert.equal(heard('d2m-tell', lang, text).choice, want, text); });
+
+test('opposites that sound alike are never taken for each other, in both languages, nor a denial for its opposite', () => {
+  const says = (lang: 'de' | 'en', way: string, text: string) => U[lang].hearParts(text, { parts: { p: { yes: { de: [way], en: [way] } } }, words: { de: [], en: [] } }, lang).p === 'yes';
+  const DE_NO = [['herd einschalten', 'herd abschalten'], ['herd einschalten', 'herd ausschalten'], ['herd abschalten', 'herd einschalten'], ['herd abschalten', 'herd anschalten'], ['herd ausschalten', 'herd ein schalten'], ['aufdrehen', 'abdrehen'], ['abdrehen', 'aufdrehen'], ['anstecken', 'abstecken'], ['anstecken', 'ausstecken'], ['herd aus', 'herd auf'], ['eingeschaltet', 'ausgeschaltet'], ['ist klar', 'unklar'], ['spital viertel nicht bereit', 'spital viertel ist bereit'], ['spital viertel ist bereit', 'spital viertel nicht bereit'], ['licht ist da', 'nicht ist da'], ['das licht', 'das nicht'], ['sechzehn leute', 'siebzehn leute']];
+  const EN_NO = [['cooker on', 'cooker off'], ['cooker off', 'cooker on'], ['turn on the cooker', 'turn off the cooker'], ['hospital quarter is not ready', 'hospital quarter is ready'], ['hospital quarter is ready', 'hospital quarter is not ready'], ['plugged', 'unplugged'], ['turn left', 'turn right'], ['sixteen people', 'sixty people'], ['power up', 'power down']];
+  for (const [way, text] of DE_NO) assert.equal(says('de', way, text), false, `${text} is not "${way}"`); for (const [way, text] of EN_NO) assert.equal(says('en', way, text), false, `${text} is not "${way}"`);
+  for (const [way, text] of [...DE_NO, ...EN_NO]) { assert.ok(says('de', way, way), way); assert.ok(says('en', way, way), way); }
+  for (const [way, text] of [['herd ausschalten', 'herd aus schalten'], ['herd ausschalten', 'herdausschalten'], ['heizstrahler aus', 'heizstrahla aus'], ['einschalten', 'einschaltn'], ['nicht bereit', 'net bereit']]) assert.ok(says('de', way, text), `${text} is still "${way}"`); assert.ok(says('en', 'air conditioners off', 'air conditioner off'));
+  assert.equal(heard('d3m-announce', 'de', 'herd abschalten').cooker, 'off'); assert.equal(heard('d3m-announce', 'de', 'herd einschalten').cooker, 'on'); assert.equal(heard('d3m-announce', 'en', 'switch the cooker off').cooker, 'off'); assert.equal(heard('d3m-announce', 'en', 'switch the cooker on').cooker, 'on');
+});
+test('the recogniser is given the usual words and the names as it writes them, but only for the sayings', () => {
+  for (const [lang, words] of [['de', ['strom', 'licht', 'bereit', 'x', 'ray']], ['en', ['um', 'x', 'ray', 'see walden', 'strong burger']]] as const) { const list = U[lang].sayingGrammar(SAYINGS['d3m-announce'], lang); for (const w of words.slice(0, 5)) if (!w.includes(' ')) assert.ok(list.includes(w), w); }
+  assert.ok(U.en.sayingGrammar({ parts: {}, words: { de: [], en: ['seewalden'] } }, 'en').includes('see walden')); assert.equal(U.en.certain([['see', 1], ['walden', 0.5]], true), 'seewalden'); assert.equal(U.en.certain([['see', 1], ['walden', 1]]), 'see walden', 'day one as before');
+});
 
 const TOLD: Record<'de' | 'en', [string, Record<string, string>][]> = {
   de: [
@@ -125,14 +138,6 @@ test('window: no microphone, no answer of the recogniser, a tap while he speaks,
 });
 
 // ---- the two examples, played with the real story ----
-/** Microphone and recogniser are fakes, the rest is the game. said: what the next words will be. */
-async function engine(bus: Bus) {
-  const mic = { open: 0 }, e = { said: '', mic, lists: [] as string[][] };
-  const speech = createSpeech(bus, { streets: [], request: () => undefined, bytes: 1e6, rate: () => 48000, have: async () => null, make: async () => ({ prepare(_, list) { e.lists.push(list!); }, start() {}, feed() {}, async stop() { return e.said.split(' ').filter(Boolean).map((w): [string, number] => [w, 1]); }, close() {} }),
-    mic: async () => { mic.open++; let live = true; return { get live() { return live; }, rate: 48000, record(fn) { fn(new Float32Array(9).fill(0.1)); }, async pause() {}, close() { if (live) mic.open--; live = false; } } as Mic; } });
-  bus.emit('speech:want', { what: 'on' }); await soon(); bus.emit('speech:want', { what: 'load' }); await soon(); assert.equal(speech.state, 'ready');
-  return { ...e, speech, set said(t: string) { e.said = t; }, async speak(text: string) { e.said = text; bus.emit('speech:key', { on: true }); await soon(); assert.equal(mic.open, 1); bus.emit('speech:key', { on: false }); await soon(); assert.equal(mic.open, 0); } };
-}
 const plain = (t: string) => t.toLowerCase().replace(/[^\p{L}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
 test('day two: he tells everybody himself, and a wrong rumour comes back', async () => {
   const bus = createBus(), out: string[] = [], emit = bus.emit.bind(bus); bus.emit = ((t: keyof Events, ...d: unknown[]) => { out.push(JSON.stringify([t, d[0]])); return (emit as (...a: unknown[]) => void)(t, ...d); }) as Bus['emit'];

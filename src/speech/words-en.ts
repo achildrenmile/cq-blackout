@@ -55,6 +55,18 @@ export const SAID: Words['SAID'] = {
     who: { bewohner: ['residents', 'resident', 'people', 'persons', 'neighbours', 'in the building'], fink: ['frau fink', 'fink'], team: TEAM },
     what: { pumpen: ['water out of the cellar', 'pump the water', 'pump out', 'pumped out', 'water in the cellar', 'cellar', 'basement', 'flooded', 'flooding', 'pump', 'pumps'], trinkwasser: ['drinking water', 'water to drink'], strom: [...POWER, ...GENERATOR] },
   },
+  // day two
+  water: {
+    who: { stock: ['residents', 'resident', 'people', 'persons', 'neighbours', 'third floor'], haus: ['the whole building', 'whole building', 'whole house', 'entire building', 'everyone in the building'], petek: ['herr petek', 'petek'] },
+    what: { loesch: ['water for a fire', 'water to put out', 'water for firefighting', 'fire water'], wasser: ['drinking water', 'water to drink', 'something to drink', 'water'], pumpe: ['new pump', 'pump'] },
+  },
+};
+/** What counts in one message only. Herr Petek says "and soon", over seventy are the years, and four are the bottles they have left. */
+export const OWN: Words['OWN'] = {
+  water: {
+    urgent: ['soon'], calm: ['not so soon', 'during the day', 'some time today', 'later today', 'in the course of the day'], before: /^(over|above)$/, after: /^(bottles?|buckets?|floors?|storeys?)$/,
+    inside: { 'Sonnwendhof, third floor': { of: 'Sonnwendhof', at: ['third floor', 'third storey'] }, 'Sonnwendhof, cellar': { of: 'Sonnwendhof', at: ['cellar', 'basement'] } },
+  },
 };
 /** Cases with a family: its name, and which words beside it say who of them is meant. The name alone can be any of them. */
 const SIR = ['herr', 'her', 'mister', 'mr'], MADAM = ['frau', 'missus', 'mrs', 'misses', 'miss'], FAMILY_WORDS = ['family'];
@@ -107,9 +119,16 @@ export const HEARD: Record<string, string[]> = {
   leuchtturm: ['lighthouse', 'load term', 'lloyds term', 'look term', 'like term', 'loiter'], mitte: ['mitte', 'mitty'], föhrenkogel: ['fur vogel', 'fern vogel', 'fern cocoa', 'fur cocoa'], sonnwendhof: ['son wend hof', 'sun wend hof', 'sun went half', 'sun went off'], kogelhof: ['vogel hof', 'cocoa hof'], lindenhof: ['linden hof', 'linden half'], stadtplatz: ['stat platz', 'state platz'],
   karl: ['carl'], traudl: ['trowel', 'trotta'], hermine: ['hermione', 'her mean'], petek: ['pet tech', 'patek'],
 };
-const BACK = Object.entries(HEARD).flatMap(([name, list]) => list.map((s): [string[], string] => [s.split(' '), name])).sort((a, b) => b[0].length - a[0].length);
-/** Puts the names back together. of: the word of an entry, join: what the entries of a name become. */
-export function names<T>(words: T[], of: (w: T) => string = (w) => w as string, join: (part: T[], name: string) => T = (_, name) => name as T) { const out: T[] = []; for (let i = 0; i < words.length;) { const hit = BACK.find(([s]) => s.every((w, k) => i + k < words.length && of(words[i + k]) === w)); out.push(hit ? join(words.slice(i, i + hit[0].length), hit[1]) : words[i]); i += hit ? hit[0].length : 1; } return out; }
+const back = (heard: typeof HEARD) => Object.entries(heard).flatMap(([name, list]) => list.map((s): [string[], string] => [s.split(' '), name])).sort((a, b) => b[0].length - a[0].length), BACK = back(HEARD);
+/** The names of days two and three. Guesses that no recogniser has checked yet, and only for the sayings: day one puts nothing else together than before. */
+const HEARD_LATER: typeof HEARD = {
+  ...HEARD, seewalden: ['see walden', 'sea walden', 'zay walden'], stromberger: ['strom burger', 'strong burger', 'storm burger'], brandstätter: ['brand stetter', 'brand setter'], sonnwend: ['son wend', 'sun wend'], schulstraße: ['school strasse', 'shoe strasse'], stollenweg: ['stolen vague', 'stolen wig', 'stollen vague'], zirbengasse: ['serbian gas', 'turban gas'], ploner: ['ploner', 'plow nor'], gerti: ['gerti', 'gertie', 'gerty'], rudi: ['rudi', 'rudy'], toni: ['toni', 'tony'], niko: ['niko', 'nico'], jakob: ['jakob', 'jacob'],
+};
+/** What is often said in the sayings and stands neither in PHRASES.all nor in CHAT. */
+export const TALK = `um uh yeah hi attention everybody everyone anybody somebody people power light lights lamp switch switched plug ready really sure clear sorry great understood course calling listening ahead speaking test keep hang true own yourself myself once too yet same else any anything enough already it'll we'll you'll that'll we've you're who's quarter centre side lift elevator staircase herr frau left right boiler heaters cooker hospital x ray`.split(/\s+/);
+const BACK_LATER = back(HEARD_LATER);
+/** Puts the names back together. later: also those of days two and three. of: the word of an entry, join: what the entries of a name become. */
+export function names<T>(words: T[], of: (w: T) => string = (w) => w as string, join: (part: T[], name: string) => T = (_, name) => name as T, later = false) { const out: T[] = []; for (let i = 0; i < words.length;) { const hit = (later ? BACK_LATER : BACK).find(([s]) => s.every((w, k) => i + k < words.length && of(words[i + k]) === w)); out.push(hit ? join(words.slice(i, i + hit[0].length), hit[1]) : words[i]); i += hit ? hit[0].length : 1; } return out; }
 
 /** A word roughly as it sounds, so that spelling does not matter. */
 export function sound(word: string) {
@@ -122,7 +141,7 @@ export const NO_COUNT = { after: /^(years?|oclock|euros?|pounds?|dollars?|degree
 /** "one" that counts nothing: the other one, this one, no one. */
 export const PRONOUN = (words: string[], i: number) => words[i] === 'one' && (['the', 'other', 'this', 'that', 'no', 'any', 'which', 'another', 'every', 'each', 'some', 'last', 'next', 'new'].includes(words[i - 1]) || ['of', 'more', 'day', 'moment', 'second', 'minute'].includes(words[i + 1]));
 /** The names as the recogniser writes them, for its list of words. */
-export const written = (phrase: string) => phrase.split(' ').reduce((all, w) => all.flatMap((a) => (HEARD[w] ?? [w]).map((x) => [...a, x])), [[]] as string[][]).map((a) => a.join(' '));
+export const written = (phrase: string, later = false) => phrase.split(' ').reduce((all, w) => all.flatMap((a) => ((later ? HEARD_LATER : HEARD)[w] ?? [w]).map((x) => [...a, x])), [[]] as string[][]).map((a) => a.join(' '));
 export const saidStreet = (s: string) => (HEARD[s.toLowerCase()] ? written(s.toLowerCase()) : []), SPELL = SPELT.filter((w) => !/^(alfa|juliett|whisky|callsign)$/.test(w));
 
 const PLAIN = {
@@ -142,8 +161,9 @@ const PLAIN = {
   birth: ['lena berger', 'lena berger twenty nine', 'frau berger', 'missus berger', 'herr berger', 'mister berger', 'the berger family', 'his daughter', 'twenty nine years old', 'is having her baby', 'and her husband', 'with her husband', 'two people', 'a ride to the hospital', 'needs to go to the hospital', 'take her to the hospital', 'to the hospital', 'the yellow house', 'a lift home', 'some kind of medicine', 'some medicine', 'at lindengasse'],
   interpreter: ['a family from poland', 'the family from poland', 'a polish family', 'five people', 'four people', 'someone who speaks polish', 'somebody who speaks polish', 'someone who knows polish', 'speaks polish', 'an interpreter', 'a translator', 'nobody understands them', 'a room for the night', 'a lift home', 'the radio team'],
   cellar: ['sonnwendhof', 'at the sonnwendhof', 'sonnwendhof residents', 'residents of the sonnwendhof', 'twelve residents', 'eighteen residents', 'twelve people', 'eighteen people', 'water in the cellar', 'the water is rising', 'the cellar is flooded', 'the basement is flooded', 'pump the water out of the cellar', 'pump out the cellar', 'the pump has no power', 'a pump', 'nobody in the cellar', 'nobody is hurt', 'drinking water', 'power for the building', 'frau fink', 'lindenhof care home'],
+  water: ['sonnwendhof', 'sonnwendhof third floor', 'at the sonnwendhof on the third floor', 'on the third floor of the sonnwendhof', 'residents on the third floor', 'twelve residents', 'twelve people', 'twenty people', 'need drinking water', 'urgently need drinking water', 'drinking water for twelve people', 'have no water', 'without drinking water', 'most of them over seventy', 'four bottles', 'and soon', 'soon please', 'during the day', 'the pump has no power', 'the pump is not working', 'in the cellar of the sonnwendhof', 'the whole building', 'water for a fire'],
 };
-export const PHRASES = Object.fromEntries(Object.entries(PLAIN).map(([id, list]) => [id, list.flatMap(written)]));
+export const PHRASES = Object.fromEntries(Object.entries(PLAIN).map(([id, list]) => [id, list.flatMap((p) => written(p))]));
 /** The most usual words of any talk. Without them Vosk has to press whatever it hears into the words above, and finds an emergency in a chat about supper. */
 export const CHAT = `i you he she it we they me him her us them my your his our their mine yours this that these those the a an is am are was were be been being have has had do does did done will would can could shall should may might must
   go goes going went gone come comes coming came get gets getting got make makes made say says said see seen look looks looking hear hears listen stand sit stay stayed give gave take took find found think thought know knew want wanted like liked play playing eat eating drink sleep work working buy bought wait turn put let bring leave start stop help tell ask talk try call run walk

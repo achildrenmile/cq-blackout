@@ -83,7 +83,7 @@ export function createSpeech(bus: Bus, { streets, request, mic: ask = openMic, r
     try {
       await mic!.pause(short ? 0 : undefined); if (talk !== mine) return; const words = mine.id === GERTI ? [] : await engine!.stop(); if (talk !== mine) return; talk = null; drop(); /* with the microphone open an iPhone plays the answer too softly */
       if (short) { bus.emit('speech:heard', { heard: null, short: true }); return; }
-      const id = mine.id!, v = vocabulary(id); if (v) { bus.emit('speech:heard', { heard: null, said: { id, parts: hearParts(certain(words), v, lang) } }); return; } const r = id === GERTI ? null : request(id); bus.emit('speech:heard', { heard: r ? understand(certain(words), r, id, { streets, asked: due?.asked }) : null });
+      const id = mine.id!, v = vocabulary(id); if (v) { bus.emit('speech:heard', { heard: null, said: { id, parts: hearParts(certain(words, true), v, lang) } }); return; } const r = id === GERTI ? null : request(id); bus.emit('speech:heard', { heard: r ? understand(certain(words), r, id, { streets, asked: due?.asked }) : null });
     } catch (e) { if (talk === mine) fail('broken', undefined, e); }
   }
 
