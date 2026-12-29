@@ -1,12 +1,12 @@
 // What somebody asks back on the radio panel when the player has spoken himself on days two and three and something was missing (story/saying.ts). On the panel the same words stand behind a name: `Jakob: „…“`.
-// They are recorded all at once, in both languages, later: put the id into RECORDED_SAYINGS as soon as both files are there (public/voice/<id>.mp3 and public/voice/en/<id>.mp3). Until then a question is only read.
+// A new one: put the id into RECORDED_SAYINGS as soon as both files are there (public/voice/<id>.mp3 and public/voice/en/<id>.mp3). Until then a question is only read.
 // Not in here: what the windows with choices say (say-window.ts), that is a notice and no voice, and the questions of the dispatch centre about a message with five fields, they are put together while the game runs.
 import { LANG } from '../core/lang.ts';
 import type { VoiceLine } from './voice-lines.ts';
 
 /** who: the voice, a key of GENDER in voice-lines.ts, GENDER2 or GENDER3. They come over the radio, except those of `near`. */
 export type SayingLine = { id: string; who: string; de: string; en: string };
-export const RECORDED_SAYINGS: string[] = [];
+export const RECORDED_SAYINGS: string[] = ['d2m-ask-lost', 'd2m-ask-shop', 'd2m-ask-free', 'd3m-ask-lost', 'd3m-ask-cooker', 'd3m-ask-heat-winter', 'd3m-ask-heat-summer', 'd3m-ask-lamp', 'd3m-ask-lift', 'd3m-ask-water', 'd3d-ask-lost', 'd3d-ask-light', 'd3d-ask-when', 'd3m-ask-report-lost', 'd3m-ask-report-count', 'd3m-ask-report-lift', 'd3m-ask-report-where', 'd3m-ask-cloth'];
 export const SAYING_LINES = (): SayingLine[] => [ // a function, so that the bundler can leave it out where the day is missing
   // day two, midday: the question to the dispatch centre on 2 m
   { id: 'd2m-ask-lost', who: 'leitstelle', de: 'Wir haben Sie nicht verstanden. Was wollen Sie wissen? Kommen.', en: 'We did not understand you. What would you like to know? Over.' },

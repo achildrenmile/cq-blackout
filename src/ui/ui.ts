@@ -213,7 +213,7 @@ export function createUI(bus: Bus, options: Options = {}) {
           h('button', { type: 'button', disabled: !!r.busy, onclick: () => bus.emit('radio:readback', { ok: false }) }, 'Nein, berichtigen ', h('kbd', {}, 'N')),
           h('button', { type: 'button', disabled: !!r.busy, onclick: () => bus.emit('radio:readback', { ok: true }) }, 'Stimmt alles ', h('kbd', {}, 'J'))));
     }
-    crib.hidden = !r.crib; if (r.crib) crib.replaceChildren(h('p', {}, 'Sag es mit deinen Worten:'), h('table', {}, h('tbody', {}, r.crib.map((c) => h('tr', { class: c.open ? 'asked' : undefined }, h('th', { scope: 'row' }, c.label), h('td', {}, c.text, c.got ? h('b', { class: 'got', role: 'img', 'aria-label': 'verstanden' }, ' ✓') : null))))), btn('Lieber mit der Taste senden', () => (r.say ? bus.emit('radio:call', {}) : sendMessage())));
+    crib.hidden = !r.crib; crib.classList.toggle('later', DAY2 && (settings.day ?? 1) > 1); if (r.crib) crib.replaceChildren(h('p', {}, 'Sag es mit deinen Worten:'), h('table', {}, h('tbody', {}, r.crib.map((c) => h('tr', { class: c.open ? 'asked' : undefined }, h('th', { scope: 'row' }, c.label), h('td', {}, c.text, c.got ? h('b', { class: 'got', role: 'img', 'aria-label': 'verstanden' }, ' ✓') : null))))), btn('Lieber mit der Taste senden', () => (r.say ? bus.emit('radio:call', {}) : sendMessage())));
     byKey.hidden = !(DAY2 && (settings.day ?? 1) > 1 && r.speak && r.free && !r.still && !r.busy);
     const mesh = r.mode === 'mesh';
     const ok = canSend(), call = canCall();

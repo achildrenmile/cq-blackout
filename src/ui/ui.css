@@ -606,6 +606,12 @@ html, body { overscroll-behavior: none; } /* a pull in a dialog must not reload 
   .cq-ui .crib button { margin-top: 5px; min-height: 36px; padding: 4px; font-size: 14px; } .cq-ui .by-key { min-height: 36px; padding: 4px; font-size: 14px; }
 }
 @media (max-height: 480px) and (max-width: 640px) { .cq-ui .crib button { position: sticky; bottom: 0; background: var(--panel); } } /* a very small phone: always in view while the sheet scrolls */
+@media (max-height: 480px) and (max-width: 640px) and (orientation: landscape) { /* and beside the talk key instead of above it, so that the devices stay in view */
+  .cq-ui .crib.later button { position: absolute; left: var(--l); bottom: var(--b); width: calc((100% - var(--l) - var(--r)) * 0.36); height: 52px; margin: 0; line-height: 1.15; }
+  .cq-ui .radio:has(.crib.later:not([hidden])) :is(.meter, .dev-line) { display: none; } /* as with the readback: he cannot scroll while he holds the key */
+  .cq-ui .radio:has(.crib.later:not([hidden])) .ptt { margin-left: calc(36% + 6px); min-height: 52px !important; padding: 4px 8px; line-height: 1.2; }
+  .cq-ui .radio:has(.by-key:not([hidden])) { gap: 4px; } .cq-ui .by-key { align-self: flex-start; width: 36%; height: 52px; margin-bottom: -56px; line-height: 1.15; } .cq-ui .by-key:not([hidden]) + .ptt { margin-left: calc(36% + 6px); min-height: 52px !important; padding: 4px 8px; line-height: 1.2; }
+}
 @media (max-height: 480px) and (min-width: 641px) { /* held sideways: the button for the key stands beside the radio, above the one to walk on, and the sheet gets the width of the readback */
   .cq-ui .radio:has(.crib:not([hidden])) { width: min(440px, calc(100% - var(--l) - var(--r) - 290px)); } /* room for the stick and the two buttons */
   .cq-ui.radio-open:has(.crib:not([hidden])) .toasts { left: calc((100% - 440px) / 2); width: calc(100% - 480px); }

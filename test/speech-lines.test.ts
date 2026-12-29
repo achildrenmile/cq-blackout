@@ -28,6 +28,9 @@ test('the list: ids by the part of the day, known voices, nothing twice, and wha
   for (const l of all) { assert.match(l.id, /^d[23][dmae]-ask-/); assert.ok(sex[l.who], l.who); }
   for (const id of RECORDED_SAYINGS) { assert.ok(ids.includes(id), id); for (const f of ['', 'en/']) assert.ok(existsSync(new URL(`public/voice/${f}${id}.mp3`, root)), f + id); }
 });
+test('what a recording says is the text of today, by the same voice', () => {
+  for (const [lang, file] of [['de', 'manifest-asks.json'], ['en', 'manifest-asks-en.json']] as const) { const made = JSON.parse(readFileSync(new URL(`tools/voice/${file}`, root), 'utf8')); for (const l of SAYING_LINES()) if (RECORDED_SAYINGS.includes(l.id)) { assert.equal(made[l.id]?.text, l[lang], `${l.id}: record it again`); assert.equal(made[l.id].voice, l.who); } }
+});
 test('a recorded question is played when the answer comes, one that is not recorded is only read, and it stops when the key goes down', async () => {
   const say = async (recorded: string[], more: Partial<RadioState> = {}) => {
     const bus = createBus(), played: string[] = []; let hushed = 0; createVoice(bus, { say: async (data) => { played.push(String(await data)); return true; }, hush() { hushed++; } }, { lines: sayingLines(recorded), load: async (id) => id as never });
