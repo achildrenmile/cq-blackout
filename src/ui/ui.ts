@@ -4,7 +4,7 @@ import * as key from './talk-key.ts';
 import { DAY2, DAY3, SHELF, TRIAL } from '../core/flags.ts';
 import { DAY_NAME as THIRD } from '../story/day3-content.ts';
 import { MORNING } from '../story/day2-content.ts';
-import type { AsideLine, Dialog, EventName, Events, Form, FormField, LogbookRow, OperatorId, Point, RadioState, Season, Settings, Summary, Work } from '../core/events.ts';
+import type { SayWindow, AsideLine, Dialog, EventName, Events, Form, FormField, LogbookRow, OperatorId, Point, RadioState, Season, Settings, Summary, Work } from '../core/events.ts';
 import type { ModeId } from '../radio/propagation.ts';
 import type { DeviceId, GroupId } from '../radio/operators.ts';
 import type { Progress } from '../story/progress.ts';
@@ -145,13 +145,15 @@ export function createUI(bus: Bus, options: Options = {}) {
       const h0 = held;
       held = null;
       clearTimeout(h0.timer);
-      ptt.classList.remove('down');
+      ptt.classList.remove('down'); sayBtn.classList.remove('down');
       bus.emit('radio:ptt', { on: false });
       if (h0.speak) { bus.emit('speech:key', { on: false, short: performance.now() - h0.at < HOLD_MS }); return; }
       if (!h0.sent) toast('Taste gedrückt halten, solange du sprichst.');
       return;
     }
-    if (held || !st.radioOpen || blocked()) return;
+    if (held) return;
+    if (st.story === 'dialog' && !st.pause && say?.ready) { sayBtn.classList.add('down'); held = { speak: true, at: performance.now() }; bus.emit('radio:ptt', { on: true }); bus.emit('speech:key', { on: true }); return; }
+    if (!st.radioOpen || blocked()) return;
     if (!canSend() && !canCall()) { if (!st.radio?.busy) fumbled(); return; }
     if (st.radio!.mode === 'mesh') { send(); return; }
     ptt.classList.add('down');
@@ -209,7 +211,7 @@ export function createUI(bus: Bus, options: Options = {}) {
           h('button', { type: 'button', disabled: !!r.busy, onclick: () => bus.emit('radio:readback', { ok: false }) }, 'Nein, berichtigen ', h('kbd', {}, 'N')),
           h('button', { type: 'button', disabled: !!r.busy, onclick: () => bus.emit('radio:readback', { ok: true }) }, 'Stimmt alles ', h('kbd', {}, 'J'))));
     }
-    crib.hidden = !r.crib; if (r.crib) crib.replaceChildren(h('p', {}, 'Sag es mit deinen Worten:'), h('table', {}, h('tbody', {}, r.crib.map((c) => h('tr', { class: c.open ? 'asked' : undefined }, h('th', { scope: 'row' }, c.label), h('td', {}, c.text, c.got ? h('b', { class: 'got', role: 'img', 'aria-label': 'verstanden' }, ' ✓') : null))))), btn('Lieber mit der Taste senden', sendMessage));
+    crib.hidden = !r.crib; if (r.crib) crib.replaceChildren(h('p', {}, 'Sag es mit deinen Worten:'), h('table', {}, h('tbody', {}, r.crib.map((c) => h('tr', { class: c.open ? 'asked' : undefined }, h('th', { scope: 'row' }, c.label), h('td', {}, c.text, c.got ? h('b', { class: 'got', role: 'img', 'aria-label': 'verstanden' }, ' ✓') : null))))), btn('Lieber mit der Taste senden', () => (r.say ? bus.emit('radio:call', {}) : sendMessage())));
     const mesh = r.mode === 'mesh';
     const ok = canSend(), call = canCall();
     earsBox.hidden = !r.ears?.length; earsBox.replaceChildren(...(r.ears ?? []).map((e) => h('span', { class: e.quality < 0.1 ? 'gone' : undefined }, e.name, h('i', { class: 'heard', 'aria-hidden': 'true' }, Array.from({ length: 5 }, (_, i) => h('i', { class: i < Math.round(e.quality * 5) ? 'on' : undefined }))), h('em', {}, e.quality < 0.1 ? 'nicht zu hören' : e.quality < 0.45 ? 'schwach' : 'gut'))));
@@ -298,12 +300,12 @@ export function createUI(bus: Bus, options: Options = {}) {
   // The player says the message himself. Off by default; before anything is loaded it says how much, see src/speech/switch.ts.
   let speech: Events['speech:state'] = { state: 'off', text: '' }, kept = false, live = false; const speakSwitch = () => (options.speech ? h('div', { class: 'speak' }) : null), titleSpeak = speakSwitch(), pauseSpeak = speakSwitch(), speakRow = (box: HTMLElement | null) => (box ? [h('span', {}, 'Selbst sprechen (Test)'), box] : []);
   function renderSpeech() {
-    for (const box of [titleSpeak, pauseSpeak]) { if (!box) continue; if (morning) { box.replaceChildren(h('p', {}, DAY3 && settings.day === 3 ? 'An diesem Tag geht das noch nicht. Halte die Sprechtaste wie gewohnt gedrückt, dann geht deine Meldung hinaus.' : 'Am zweiten Tag geht das noch nicht. Halte die Sprechtaste wie gewohnt gedrückt, dann geht deine Meldung hinaus.')); continue; } const focus = box.contains(document.activeElement), { state } = speech, set = (what: Events['speech:want']['what']) => () => bus.emit('speech:want', { what });
+    for (const box of [titleSpeak, pauseSpeak]) { if (!box) continue; const focus = box.contains(document.activeElement), { state } = speech, set = (what: Events['speech:want']['what']) => () => bus.emit('speech:want', { what });
       box.replaceChildren(h('div', { class: 'segment' }, ...(state === 'asked' ? [btn('Jetzt laden', set('load')), btn('Doch nicht', set('off'))] : [btn('Aus', set('off')), btn('Ein', set('on'))])), h('p', { role: 'status' }, speech.text || 'Du sprichst deine Meldungen selbst ins Mikrofon, statt nur die Taste zu halten.', ...(state === 'asked' ? [' ', link('https://oeradio.at/datenschutz/', 'Datenschutz')] : [])), ...(kept && state !== 'loading' ? [btn('Sprachdateien löschen', set('delete'))] : []));
       if (state !== 'asked') [...box.firstElementChild!.children].forEach((b, i) => b.setAttribute('aria-pressed', String((state === 'loading' || state === 'ready') === !!i))); if (focus) box.querySelector('button')!.focus({ preventScroll: true }); }
   }
   on('speech:state', (e) => { const say = e.state === 'failed' && !e.quiet; speech = e; renderSpeech(); if (settings.speak !== e.keep && e.keep !== undefined) setSettings({ speak: e.keep }); if (say && !blocked()) toast(e.text); });
-  on('speech:on', () => { live = false; }); on('speech:live', () => { live = true; renderRadio(); });
+  on('speech:on', () => { live = false; }); on('speech:live', () => { live = true; renderRadio(); renderSay(); });
   on('speech:files', (e) => { kept = e.have; renderSpeech(); });
   const titleCredits = h('div', { class: 'sheet', hidden: true });
   const back = () => btn('Zurück', () => { early = null; showLoading(); showPage('home'); }, 'back');
@@ -324,9 +326,18 @@ export function createUI(bus: Bus, options: Options = {}) {
   const dlgRole = h('span');
   const dlgLine = h('p', { class: 'line', 'aria-live': 'polite' });
   const dlgChoices = h('div', { class: 'choices' });
+  // One of the choices may be said instead of tapped (story/say-window.ts). The choices stay where they are, they are the way back.
+  let say: SayWindow | null = null; const sayText = h('span'), sayBtn = h('button', { type: 'button', class: 'say-key', tabindex: '-1' }, icon('send'), sayText, h('kbd', {}, 'T')), sayNote = h('p', { role: 'status' }), sayBox = h('div', { class: 'say-row', hidden: true }, sayBtn, sayNote);
+  sayBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!e.button) press(true); }); sayBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+  function renderSay() {
+    sayBox.hidden = !say || !talk || talk.i < talk.lines.length - 1; if (!say) return;
+    sayBtn.hidden = !say.ready && say.live === 'no'; sayText.textContent = say.live === 'talks' ? (live ? 'Sprich jetzt …' : 'Moment, das Mikrofon geht auf …') : say.live === 'thinks' ? 'Einen Moment …' : 'Halten und selbst sprechen'; sayBtn.setAttribute('aria-disabled', String(!say.ready)); sayNote.textContent = say.text; sayNote.hidden = !say.text;
+    [...dlgChoices.children].forEach((b, i) => b.classList.toggle('picked', !!say!.picked && talk!.choices[i]?.id === say!.picked));
+  }
+  on('say:state', (w) => { say = w; renderSay(); });
   const desk = createDesk(bus); // receiver and screens of the radio desk, part of the dialog so that keys, focus and pause are the same
   const cover = DAY2 ? createCover(bus) : null; cover?.watch(dlgChoices); // the map of the afternoon of day two
-  const dialog = overlay('dialog', 'Gespräch', h('div', { class: 'box' }, h('header', {}, dlgName, dlgRole), desk.el, ...(cover ? [cover.el] : []), dlgLine, dlgChoices)); dialog.addEventListener('wheel', desk.wheel, { passive: false });
+  const dialog = overlay('dialog', 'Gespräch', h('div', { class: 'box' }, h('header', {}, dlgName, dlgRole), desk.el, ...(cover ? [cover.el] : []), dlgLine, sayBox, dlgChoices)); dialog.addEventListener('wheel', desk.wheel, { passive: false });
 
   const form = overlay('form', 'Meldung schreiben');
   const logList = h('ol', { class: 'log' });
@@ -503,6 +514,7 @@ export function createUI(bus: Bus, options: Options = {}) {
     dlgChoices.replaceChildren(...(last
       ? talk!.choices.map((c, i) => h('button', { type: 'button', onclick: () => choose(c.id) }, h('kbd', {}, i + 1), h('span', {}, c.label)))
       : [h('button', { type: 'button', class: 'next', onclick: advance }, h('span', {}, 'Weiter'))]));
+    renderSay();
     if (!st.pause) requestAnimationFrame(() => { if (talk && !dialog.hidden && !dialog.inert) (desk.handle ?? dlgChoices.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true }); });
   }
   on('dialog:heard', ({ text }) => { const at = shownAt; if (talk && talk.lines[talk.i] === text) setTimeout(() => { if (talk && at === shownAt && st.story === 'dialog' && !st.pause && !st.open && talk.i < talk.lines.length - 1) { guard = 150; talk.i += 1; renderLine(); } }, 420); }); // whoever listens need not press anything
@@ -670,6 +682,7 @@ export function createUI(bus: Bus, options: Options = {}) {
     if (st.open && ((st.open === 'log' && e.code === 'KeyL') || (st.open === 'map' && e.code === 'KeyM'))) { if (!e.repeat) toggle(st.open); return true; }
     if (st.story !== 'dialog') return false;
     if (desk.key(e)) return true;
+    if (e.code === 'KeyT' && say) { if (!e.repeat) press(true); return true; }
     if (e.repeat) return ['KeyE', 'Space', 'Enter'].includes(e.code);
     if (e.code === 'ArrowDown' || e.code === 'ArrowUp') { moveFocus(e.code === 'ArrowDown' ? 1 : -1); return true; }
     const t = talk!, last = t.i >= t.lines.length - 1;

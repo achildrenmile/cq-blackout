@@ -6,6 +6,11 @@ import type { FieldId, Heard } from '../core/events.ts';
 import type { Case } from '../story/types.ts';
 
 type Entry = { word: string; sure: number };
+/** Ways to say something in each language, see sayings/day2-midday.ts for how they are written. */
+export type Ways = { de: string[]; en: string[] };
+/** The words around one saying of a day (src/story/saying.ts): the ways to say each option of each part, and what else may come. */
+export type Vocabulary = { parts: Record<string, Record<string, Ways>>; words: Ways };
+export type Sayings = Record<string, Vocabulary>;
 /** What a file with the words of a language offers. What each of them is for stands there. */
 export type Words = {
   SAID: Record<string, { who?: Record<string, string[]>; what?: Record<string, string[]> }>;
@@ -27,7 +32,9 @@ export type Languages = [Fits<typeof import('./words.ts')>, Fits<typeof import('
 
 /** With a list of words Vosk hears one of them in every noise. Words it is less sure of than this count as not understood. */
 export const SURE = 0.6;
-/** W: all of words.ts or words-en.ts. -> { certain, sound, alike, numberOf, understand, grammar } */
+/** So many words the pieces of a way may lie apart. */
+const REACH = 12;
+/** W: all of words.ts or words-en.ts. -> { certain, sound, alike, numberOf, understand, grammar } for the messages with five answers, { hearParts, sayingGrammar } for the sayings of days two and three */
 export function understanding(W: Words) {
   const { ARTICLES, CALM, CHAT, EMPTY, FAMILY, MEASURES, NOT, NUMBERS, ONE_OF, PHRASES, PLACES, SAID, SEVERAL, SPELT, STREET, UNITS, URGENT, VERY, sound } = W;
 
@@ -76,6 +83,7 @@ export function understanding(W: Words) {
     for (const [id, list] of Object.entries(options)) { const at = find(words, list, free); if (at && at.score > 0.95) return { id, ...at }; if (at && at.score > (best?.score ?? 0)) best = { id, ...at }; }
     return best;
   }
+  const DENY = new Set([...NOT.filter((w) => w !== 'weniger' && w !== 'less'), 'keiner', 'keinen', 'nie', 'dont']);
   const isUnit = (word = '', units = UNITS) => units.some((u) => word === u || u.length > 5 && (word.startsWith(u) || alike(word, u) >= 0.86));
   const SPELLING = new Set(SPELT), letter = (w: string) => SPELLING.has(w) || W.LETTER.test(w);
 
@@ -163,5 +171,28 @@ export function understanding(W: Words) {
     const numbers = W.SPOKEN, where = request.options.where.map((o) => o.label), own = [...new Set(where.map((l) => /(\S+(?:gasse|straße|weg)) \d+$/i.exec(l)?.[1]).filter((s) => s !== undefined))].flatMap((s) => W.saidStreet(s)), said = Object.values(SAID[id]).flatMap((f) => Object.values(f).flat()).flatMap((s) => W.written(s));
     return [...new Set([...PHRASES.all, ...(PHRASES[id] ?? []), ...said, ...numbers, ...own.flatMap((s) => [s, `${s} ${W.NUMBER_WORD}`, ...numbers.map((n) => `${s} ${n}`), ...(W.NUMBER_FIRST ? numbers.map((n) => `${n} ${s}`) : [])]), ...(SEVERAL[0].like.test(String(where)) ? numbers.slice(1, 13).map((n) => `${SEVERAL[0].heads[0]} ${n}`) : []), ...(own.length ? streets.flatMap((s) => W.saidStreet(s)) : []), ...W.SPELL, ...(chat ? CHAT : []), '[unk]'])];
   }
-  return { certain, sound, alike, numberOf, understand, grammar };
+  // ---- sayings of days two and three ----
+  const pieces = (way: string) => way.split(' + ');
+  /** Every place where a phrase stands. The short words in it have to be the same: "cooker on" is not "cooker off". */
+  function places(words: string[], phrase: string) {
+    const out: Found[] = [], used = new Set<number>(), own = phrase.split(' ');
+    for (;;) { const at = find(words, [phrase], (i) => !used.has(i)); if (!at) return out; for (let i = at.from; i < at.to; i++) used.add(i); if (at.to - at.from !== own.length || own.every((w, i) => w.length > 4 || w === words[at.from + i])) out.push(at); }
+  }
+  /** Every piece of the way is there, near the first one and not on top of another, and nothing denies it: "der Herd ist nicht aus" is no "Herd aus". */
+  function goes(words: string[], way: string) {
+    const [first, ...rest] = pieces(way.replace(/'/g, '')), own = way.replace(/'/g, '').split(' ').some((w) => DENY.has(w)), others = rest.map((p) => places(words, p));
+    return places(words, first).some((at) => {
+      const hits = [at]; for (const list of others) { const free = list.filter((e) => hits.every((x) => e.to <= x.from || e.from >= x.to)).sort((a, b) => Math.abs(a.from - at.from) - Math.abs(b.from - at.from)); if (!free.length) return false; hits.push(free[0]); }
+      const from = Math.min(...hits.map((e) => e.from)), to = Math.max(...hits.map((e) => e.to)); return to - from <= REACH && (own || !words.slice(Math.max(0, from - 2), to).some((w) => DENY.has(w)));
+    });
+  }
+  /** What was said of a saying: the option of each part, null when it was not said. Of several options the first one in the list counts. */
+  function hearParts(text: string, { parts }: Vocabulary, lang: keyof Ways): Record<string, string | null> {
+    const words = split(text).map((w) => (['net', 'ned'].includes(w) ? 'nicht' : w)); return Object.fromEntries(Object.entries(parts).map(([part, options]) => [part, Object.keys(options).find((id) => options[id][lang].some((way) => goes(words, way))) ?? null]));
+  }
+  /** The words that can come in a saying, for Vosk. */
+  function sayingGrammar({ parts, words }: Vocabulary, lang: keyof Ways) {
+    const ways = Object.values(parts).flatMap((o) => Object.values(o).flatMap((w) => w[lang].flatMap(pieces))); return [...new Set([...PHRASES.all, ...[...words[lang], ...ways].flatMap((p) => W.written(p)), ...W.SPOKEN, ...CHAT, '[unk]'])];
+  }
+  return { certain, sound, alike, numberOf, understand, grammar, hearParts, sayingGrammar };
 }

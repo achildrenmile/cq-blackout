@@ -33,7 +33,7 @@ export function createWindows({ bus, exchange: { heardBy, facts, questionText },
     if (via === 'ham') lines = [...lines, ANSWER.bye];
     if (via === 'ham') choices = choices.map((c, i) => (i ? c : { ...c, label: `${c.label} 73, ${CALLS.player}.` }));
     const as = d.hub && script.REQUESTS[d.hub].arrives.how === 'text' && s.linked ? { speaker: `${d.speaker.split(',')[0]}, über Mesh`, role: 'mesh', silent: true } : via === 'mesh' ? { speaker: `${d.speaker}, über Mesh`, role: 'mesh', silent: true } : via === 'relay' ? { speaker: passes, role: 'relay', silent: true } : { speaker: via === 'ham' ? `${d.speaker}, ${CALLS.leitstelle}` : d.speaker, role: d.role };
-    return { ...as, lines: via === 'relay' ? lines.map((l) => `„${l}“`) : [...lines], choices: choices.map(({ id: c, label }) => ({ id: c, label })) };
+    return { ...as, ...(d.say && !('silent' in as) ? { say: d.say } : {}), lines: via === 'relay' ? lines.map((l) => `„${l}“`) : [...lines], choices: choices.map(({ id: c, label }) => ({ id: c, label })) };
   }
   function show() {
     const m = s.modal;

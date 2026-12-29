@@ -12,6 +12,7 @@ import { RADIO } from './day2-midday-content.ts';
 import { handOver, sameClock, takeOver, type Handed } from './day2-memory.ts';
 import { memory3Of, type Day3Memory, type Part3 } from './day3-memory.ts';
 import { createExchange, type Exchange, type LogEntry, type RadioAction, type Shared } from './exchange.ts';
+import type { Saying } from './saying.ts';
 import { createWindows } from './windows.ts';
 import type { Bus } from '../core/bus.ts';
 import type { AsideLine, EventName, Events, OperatorId, Point, Stand, StoryState } from '../core/events.ts';
@@ -35,7 +36,7 @@ export type Place = { indoors: boolean; name: string; go: string };
 /** Something that is done by holding the action key. at: only there; whoever walks away lets go. */
 export type Job<Spot extends string> = { text: string; at: Spot; seconds: number; done(): void };
 /** The next step is on the radio. hint: what the panel says; says: what the player says when he presses the key. */
-export type Key = { hint: string; says: string; /** Section 4: somebody has called and waits, whoever it is; the key says so and names nobody. */ answer?: boolean; /** It is a call for Jakob, and the key says so. */ jakob?: true; /** On PMR he may say it himself, in any words. */ free?: true };
+export type Key = { hint: string; says: string; /** Section 4: somebody has called and waits, whoever it is; the key says so and names nobody. */ answer?: boolean; /** It is a call for Jakob, and the key says so. */ jakob?: true; /** On PMR he may say it himself, in any words. */ free?: true; /** On PMR he may say it himself, and this has to be in it. */ say?: Saying };
 
 /** The section as it is saved: plain JSON, ids and numbers, no sentences. own: what only this section needs. */
 export type SectionState<P extends Part3, St extends string, Act extends string, Dlg extends string, Own extends object> = Omit<Shared, 'timers'> & {
@@ -96,7 +97,7 @@ export function createSection<P extends Part3, St extends StateOf<P> & StoryStat
   // ---- radio and windows ------------------------------------------------
   const exchange = createExchange({
     bus, api, toast: (text) => bus.emit('toast', { text }), open: (m, front) => windows.open(m, front), say: (id) => windows.say(id), words: { passes: (text) => `Vera gibt weiter: „${text}“`, readsBack: 'Vera sagt dir, was die Leitstelle verstanden hat. Stimmt alles?', listens: 'Jakob hört dir zu …' },
-    intro: () => s.mode === 'pmr' && !!story.key?.()?.free && !!api.speaks?.('gerti'), invites: () => story.key?.()?.hint ?? '', helper: 'Jakob', answers: () => !s.modal && !!story.key?.()?.answer, steps: () => { const k = s.modal ? null : story.key?.(); return !!k && !k.answer && !k.jakob; }, slow: () => false, locked: () => false, occupied: () => null, order: () => 'Eins nach dem andern', callable: () => callable(), needed: () => !s.modal && (!!story.key?.() || ready().length > 0),
+    intro: () => s.mode === 'pmr' && !!story.key?.()?.free && !!api.speaks?.('gerti'), invites: () => story.key?.()?.hint ?? '', saying: () => (s.mode === 'pmr' && !s.modal ? story.key?.()?.say ?? null : null), helper: 'Jakob', answers: () => !s.modal && !!story.key?.()?.answer, steps: () => { const k = s.modal ? null : story.key?.(); return !!k && !k.answer && !k.jakob; }, slow: () => false, locked: () => false, occupied: () => null, order: () => 'Eins nach dem andern', callable: () => callable(), needed: () => !s.modal && (!!story.key?.() || ready().length > 0),
     ears: () => (s.mode === 'pmr' ? [{ name: 'Jakob', quality: api.signal?.() ?? 1 }] : []), sending() {},
     silence() { if (s.fails >= FAILS_UNTIL_RELAY) { s.relay = true; s.fails = 0; bus.emit('toast', { text: DESK.vera }); } objective(); }, delivered(id) { story.delivered?.(id); objective(); },
   });
@@ -152,7 +153,7 @@ export function createSection<P extends Part3, St extends StateOf<P> & StoryStat
   listen('dialog:choice', (e) => choose(e.id), true);
   listen('radio:mode', (e) => { if (exchange.tune(e.mode) !== null) radio([HANDHELD[e.mode].about, story.key?.()?.hint].filter(Boolean).join(' ')); });
   listen('radio:send', (e) => exchange.send(e.messageId)); listen('radio:readback', (e) => exchange.answerReadback(!!e.ok)); listen('radio:call', press);
-  listen('speech:on', (e) => exchange.speaking(!!e.on)); listen('speech:heard', (e) => exchange.spoken(e.heard, e.short)); listen('speech:state', (e) => { if (e.state !== 'loading' && s.tx.phase === 'idle' && !s.tx.busy) radio(words()); });
+  listen('speech:on', (e) => exchange.speaking(!!e.on)); listen('speech:heard', (e) => exchange.spoken(e.heard, e.short, e.said)); listen('speech:state', (e) => { if (e.state !== 'loading' && s.tx.phase === 'idle' && !s.tx.busy) radio(words()); });
   listen('player:interact', (e) => { const j = story.job?.(); if (e.id === WORK_ID && j && !s.modal && near(j.at, REACH)) held = true; }); listen('input:release', () => { held = false; });
   { const fn = (e: Events['aside']) => passing(e); bus.on('aside', fn); offs.push(() => bus.off('aside', fn)); }
 

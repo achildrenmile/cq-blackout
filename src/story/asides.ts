@@ -10,8 +10,8 @@ type Current = { l: AsideLine; t: number; heard: boolean | null; least: number }
 const LATE = 12; // seconds before the end of `wait`
 export type Asides = ReturnType<typeof createAsides>;
 /** say(text, quality) -> Promise, true when the recording was heard to its end; speaking(), blocked(), state() of the game. */
-export function createAsides({ bus, say, stop = null, hold = () => false, speaking = () => false, blocked = () => false, state = () => null }: {
-  bus: Bus; say(text: string, quality?: number): Promise<boolean>; stop?: (() => void) | null; hold?(): boolean; speaking?(): boolean; blocked?(): boolean; state?(): StoryState | null;
+export function createAsides({ bus, say, stop = null, hold = () => false, speaking = () => false, mic = () => false, blocked = () => false, state = () => null }: {
+  bus: Bus; say(text: string, quality?: number): Promise<boolean>; stop?: (() => void) | null; hold?(): boolean; speaking?(): boolean; /** The player speaks himself: nobody begins to talk over his open microphone. */ mic?(): boolean; blocked?(): boolean; state?(): StoryState | null;
 }) {
   let list: AsideLine[] = [], cur: Current | null = null, gap = 0;
   const early = () => !!cur && cur.heard !== true && cur.t < cur.least * 0.8; // not heard, and no time to read it
@@ -41,7 +41,7 @@ export function createAsides({ bus, say, stop = null, hold = () => false, speaki
         const was = cur && cur.t < cur.least * 0.8 ? cur.l : null; hide(); list = [...(was ? [was] : []), ...list].filter((l) => l.keep); gap = 0.6; return;
       }
       if (cur) { cur.t += dt; if (!valid(cur.l)) hide(); else if (cur.heard === true ? (gap += dt) > 0.35 : cur.heard === false && cur.t > cur.least) { hide(); gap = 0.25; } else if (cur.heard !== true) gap = 0; return; }
-      if ((gap -= dt) > 0 || speaking()) return; list = list.filter(valid); const late = (l: AsideLine) => l.wait !== undefined && l.wait < LATE, i = list.findIndex((l) => ready(l) || late(l));
+      if ((gap -= dt) > 0 || speaking() || mic()) return; list = list.filter(valid); const late = (l: AsideLine) => l.wait !== undefined && l.wait < LATE, i = list.findIndex((l) => ready(l) || late(l));
       if (i >= 0) { gap = 0; const [l] = list.splice(i, 1); begin(ready(l) ? l : { ...l, quiet: true, signal: false, calm: false }); }
     },
   };
