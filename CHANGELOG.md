@@ -2,6 +2,20 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
+## Next
+
+**Deutsch**
+- „Selbst sprechen (Test)“ geht jetzt an allen drei Tagen. Du rufst, meldest, fragst und weist den Weg mit deiner Stimme und deinen eigenen Worten, wo du sonst die Sprechtaste hältst oder am Funk eine Antwort antippst.
+- Fehlt etwas, wird einmal nachgefragt, danach geht es weiter. Die Taste und die Antworten zum Antippen bleiben immer da.
+- Texte über Mesh tippst du weiterhin. Wo es auf den Augenblick ankommt, drückst du die Taste.
+- Die Nachfragen am zweiten und dritten Tag sind vorerst nur zu lesen.
+
+**English**
+- “Speak yourself (test)” now works on all three days. You call, report, ask and give directions with your voice and in your own words, wherever you would otherwise hold the talk key or tap an answer on the radio.
+- If something is missing you are asked once, then it goes on. The key and the answers to tap are always there too.
+- Texts over mesh are still typed. Where the moment counts, you press the key.
+- For now the questions that come back on the second and third day can only be read.
+
 ## 0.7.0
 
 **Deutsch**
