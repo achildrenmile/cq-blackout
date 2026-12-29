@@ -89,7 +89,7 @@ export function createAfternoon(api: AfternoonApi) {
   /** Said while the player works. Once; but whoever closes the game before it is over hears it again. */
   function call(name: string) { if (s.told.includes(name)) return; s.told.push(name); s.due.push(name); bus.emit('aside:say', { lines: [lineOf(name)] }); }
   let saying: string | null = null;
-  function aside({ text }: { text?: string | null }) { if (saying) s.due = s.due.filter((n) => n !== saying); saying = (text && s.due.find((n) => SAY[n].text === text)) || null; }
+  function aside({ text, cut }: { text?: string | null; /** only hidden: still to be said */ cut?: boolean }) { if (saying && !cut) s.due = s.due.filter((n) => n !== saying); saying = (text && s.due.find((n) => SAY[n].text === text)) || null; }
 
   // ---- radio and windows ------------------------------------------------
   const exchange = createExchange({

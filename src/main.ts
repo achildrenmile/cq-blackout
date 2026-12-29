@@ -51,7 +51,7 @@ import { createDay2Sound } from './audio/day2-cues.ts';
 import type { Last } from './day2-stage.ts';
 import { byAir, createToday, goesOn, type SavedDay, type Today } from './day2-day.ts';
 import { memoryFrom } from './story/day2-memory.ts';
-import { isPart } from './story/day2-whole.ts';
+import { isPart, type Result } from './story/day2-whole.ts';
 import { MORNING, WAKE_UP } from './story/day2-content.ts';
 import type { Case } from './story/types.ts';
 import * as day1 from './story/day1-content.ts';
@@ -82,6 +82,7 @@ type Shelf = {
   settings: Partial<Settings>; progress: Kept; name: string; hints: Record<string, number | boolean | undefined>; way: Plan; draw: Partial<Draw>; view: { key: string; src: FileReader['result'] };
   save: { story: SavedState; player?: Point & { yaw: number }; taken?: boolean; weather?: WeatherId; moments?: Parameters<Moments['restore']>[0]; logbook?: LogbookRow[] };
   /** Day two: the save, and what is known about the evening before. */ save2: { story: SavedDay; player?: Point & { yaw: number }; logbook?: LogbookRow[] }; last: Last;
+  /** What day two has handed on. */ two: Result;
 };
 type Moments = ReturnType<typeof createMoments>;
 /** The way on foot. goal: what the pin stands on, if that is not the next step. */
@@ -232,7 +233,7 @@ async function boot() {
   bus.on('seek', (d) => { const was = seek; seek = d; if (d?.kind === 'voice' && !was) plead = d.said; if (was?.kind === 'voice' && !d) { audio.squelch(); voice.stop(); } if (d?.kind === 'voice' && d.said !== plead) { plead = d.said; voice.line(d.said, { quality: d.quality }); } });
   bus.on('radio:state', (r) => { contact = r.busy || r.listening || r.speaking || r.phase !== 'idle'; }); // on the air, or waiting for an answer: nobody talks into it
   bus.on('work', (d) => { if (!work?.held && d?.held) slideIn = 0; work = d; });
-  if (DAY2) bus.on('end', ({ summary }) => store.set('last', { first: summary.cases[0], lift: summary.cases.includes('lift') }));
+  if (DAY2) bus.on('end', ({ summary }) => store.set('last', { first: summary.cases[0], lift: summary.cases.includes('lift'), cases: summary.cases, vary: summary.vary }));
   /** Day two has no opening and no closing scene yet. */
   function wake(resume: boolean) {
     audio.unlock(); playing = true; reset(); music.reset(); const s = resume ? store.get('save2') : null;
@@ -250,7 +251,7 @@ async function boot() {
   });
   bus.on('ui:skip', () => { opening.skip(); closing.skip(); });
   bus.on('closing:start', (e) => { incidents.reset(); outage.reset(); site.setPower(1); begin(); way = guide = null; closing.start(e).then(() => bus.emit('closing:done', {})); });
-  if (DAY2) bus.on('evening:end', () => { store.drop('save2'); playing = false; location.reload(); });
+  if (DAY2) bus.on('evening:end', () => { if (today) store.set('two', today.result); /* kept for the day after */ store.drop('save2'); playing = false; location.reload(); });
   bus.on('ui:restart', () => { if (DAY2 && today) { store.drop('save2'); wake(false); return; } store.drop('save'); reset(); begin(); playing = true; story.start(); });
   bus.on('ui:pause', ({ on }) => { paused = on; });
   bus.on('end', () => store.drop('save'));

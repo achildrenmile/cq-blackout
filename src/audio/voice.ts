@@ -8,7 +8,7 @@ export type Voice = ReturnType<typeof createVoice>;
 /** opts: lines from voiceLines(), load(id) -> Promise<ArrayBuffer|null> (default: fetch voice/<id>.mp3). */
 export function createVoice(bus: Bus, audio: Pick<Sound, 'say' | 'hush'>, { lines: all, load = fetchLine }: { lines: VoiceLine[]; load?: (id: string) => Promise<Bytes> }) {
   const lines = all.filter((l) => !l.pending); // what is not recorded yet is only read
-  const byText = new Map(lines.map((l) => [l.text, l]));
+  const byText = new Map(lines.flatMap((l) => [l.text, l.shown ?? l.text].map((t) => [t, l] as const)));
   const files = new Map<string, Promise<Bytes>>(); // id -> promise of the bytes; all lines together are about 1 MB
   let current: VoiceLine | null = null; // dialog line on screen
   let turn = 0;
@@ -23,7 +23,7 @@ export function createVoice(bus: Bus, audio: Pick<Sound, 'say' | 'hush'>, { line
   async function speak(list: VoiceLine[], heard?: () => void) {
     const mine = ++turn;
     list.forEach((l) => file(l.id));
-    for (const l of list) if (mine !== turn || !(await audio.say(file(l.id), { radio: l.radio, door: l.door }))) return;
+    for (const l of list) if (mine !== turn || !(await audio.say(file(l.id), { radio: l.radio, door: l.door, ...(l.quality ? { quality: l.quality } : {}) }))) return;
     heard?.();
   }
   function stop() { turn++; current = null; audio.hush(); }

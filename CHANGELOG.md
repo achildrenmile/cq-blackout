@@ -2,6 +2,16 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
+## 0.6.1
+
+**Deutsch**
+- Am zweiten Tag hörst du Rudi jetzt auch, wenn er sich verfährt. Bisher waren vier seiner Sätze nur zu lesen. Weil er weit weg ist, reißt seine Stimme dabei ab.
+- Kürzt du am zweiten Tag den Weg zum Node ab, während Jakob funkt, geht seine Nachricht vom Elektrohändler nicht mehr verloren. Du hörst sie spätestens am Node.
+
+**English**
+- On the second day you now hear Rudi when he gets lost, too. Until now four of his lines could only be read. Because he is far away, his voice keeps breaking up.
+- If you skip the walk to the node on the second day while Jakob is on the radio, his news about the electrical shop is no longer lost. You hear it at the node at the latest.
+
 ## 0.6.0
 
 **Deutsch**

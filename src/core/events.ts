@@ -167,7 +167,7 @@ export type Events = {
   'clock': { text: string };
   'toast': { text: string; wait?: boolean; when?: () => boolean };
   'aside:say': { lines: AsideLine[] };
-  'aside': { text: null } | { text: string; speaker?: string; signal: boolean; tone?: 'message' };
+  'aside': { text: null; /** It was hidden or interrupted before there was time to hear it. */ cut?: true } | { text: string; speaker?: string; signal: boolean; tone?: 'message' };
   'aside:signal': { quality: number };
   'seek': Seek | null;
   'work': Work | null;
