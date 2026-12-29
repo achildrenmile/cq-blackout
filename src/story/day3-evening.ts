@@ -1,7 +1,7 @@
 // Day three, section 4, evening, "Null": what happens, without DOM and three.js, to the end of the game. Texts: day3-evening-content.ts. Clock, radio, windows, save: day3-section.ts. In the world: day3-evening-stage.ts.
 // Nobody waits for a button here who only wants to say something: those lines are said in passing (`aside`), and own.at says which of them are over. places() is only asked when nobody speaks any more.
 import { AGAIN, BEGINS, DIALOGS, GOALS, LABELS, LAST, PAGE, PLACES, RADIO, SAY, TEXTS, WHO, WORK } from './day3-evening-content.ts';
-import { createSection, type Job, type SectionApi } from './day3-section.ts';
+import { createSection, type Job, type Key, type SectionApi } from './day3-section.ts';
 import type { Talk } from './types.ts';
 import type { Day3Memory } from './day3-memory.ts';
 import type { AsideLine } from '../core/events.ts';
@@ -57,6 +57,14 @@ export const createEvening3 = (api: SectionApi<EveningSpot>) => createSection({
     const niko = () => (kit.s.memory.played.two ? kit.s.memory.before.niko : null), told = (name: string) => kit.s.told.includes(name);
     /** On the hill, once Niko has said what he had to say. */ const arrived = () => own().at > 0;
 
+    /** Somebody has called and waits for the player; both may be answered in his own words, whatever they are (`free`), on PMR, where they are. */
+    const waiting = (): Key | null => {
+      const { state, mode } = kit.s, o = own(), call: Partial<Key> = { answer: true, listens: RADIO.listens, ...(mode === 'pmr' ? { free: true } : {}) }; if (state === 'evening-ready' && !o.at) return { hint: mode === 'pmr' && api.speaks?.('gerti') ? RADIO.speak : RADIO.calls, says: RADIO.here, ...call };
+      return state === 'evening-call' && o.open ? { hint: o.late || !quiet ? RADIO.late : RADIO.open, says: RADIO.hear, ...call } : null; // on the hill nobody tells the player what to do
+    };
+    /** Only tapped, or the microphone has failed: that is the key as always, and she has her answer. Nothing is asked and nothing is explained, least of all on the hill. */
+    kit.on('speech:heard', ({ short }) => { const w = short && kit.s.tx.speaking ? waiting() : null; if (w) { kit.exchange.spoken(null); kit.exchange.transmit('hailed', w.says); } });
+
     return {
       begin() { go('evening-ready'); },
       goals: {
@@ -64,10 +72,7 @@ export const createEvening3 = (api: SectionApi<EveningSpot>) => createSection({
         'evening-light': () => ({ text: GOALS['evening-light'], at: 'porch' }), 'evening-seven': () => ({ text: GOALS['evening-seven'], at: 'desk' }), 'evening-door': () => ({ text: GOALS['evening-door'], at: 'door' }), 'evening-way': () => ({ text: GOALS['evening-way'], at: 'hill' }),
         'evening-town': () => ({ text: GOALS['evening-town'] }), 'evening-call': () => ({ text: GOALS['evening-call'] }), 'evening-quiet': () => (own().at && !kit.near('rock', 7) ? { text: PLACES.rock.go, at: 'rock' } : { text: GOALS['evening-quiet'] }), 'evening-vest': () => ({ text: GOALS['evening-vest'] }), 'evening-page': () => ({ text: GOALS['evening-page'] }),
       },
-      key() {
-        const { state } = kit.s, o = own(); if (state === 'evening-ready' && !o.at) return { hint: RADIO.calls, says: RADIO.here, answer: true };
-        return state === 'evening-call' && o.open ? { hint: o.late || !quiet ? RADIO.late : '', says: RADIO.hear, answer: true } : null; // on the hill nobody tells the player what to do
-      },
+      key: waiting,
       hailed(mode) {
         const { state } = kit.s, o = own(); if (mode !== 'pmr') return false;
         if (state === 'evening-ready' && !o.at) { o.at = 1; say('strom0'); kit.say('ready'); return true; }
@@ -108,7 +113,7 @@ export const createEvening3 = (api: SectionApi<EveningSpot>) => createSection({
         view() { own().at = 1; say('niko1', 'niko2', 'ahead'); }, beep() { own().at = 1; say('fox'); },
         /** The call comes to the right device, whatever the player has in his hand. */
         /** Her radio opens before she speaks. */ crackle() { sound('radio-crackle'); }, resch() { if (kit.s.tx.busy) { kit.after(1, 'resch'); return; } const o = own(); o.at = 3; o.open = quiet = true; kit.exchange.tune('pmr'); kit.radio(RADIO.open); say('resch0'); kit.after(T.late, 'late'); },
-        late() { if (own().open) { own().late = true; kit.radio(RADIO.late); } }, vest() { own().at = 1; }, black() { go('evening-page'); kit.say('radio'); },
+        late() { if (kit.s.tx.busy) { kit.after(1, 'late'); return; } /* he is just answering */ if (own().open) { own().late = true; kit.radio(RADIO.late); } }, vest() { own().at = 1; }, black() { go('evening-page'); kit.say('radio'); },
       },
       picks: () => WHERE.map((id) => ({ id, label: LABELS[id] })), picked(_, id) { const at = WHERE.find((w) => w === id); if (at) kit.s.memory.evening.radio = at; kit.end(); },
     };

@@ -44,7 +44,7 @@ export default {
   'Auf null schalten': 'Switch to zero', 'Generator abstellen': 'Stop the generator', 'Auf Netz schalten': 'Switch to grid', 'Pauls Kasten aufstellen': 'Set up Paul\'s box',
   // radio
   '„Funkbrücke 7 hört.“': '“Radio Bridge 7, listening.”', '„Hier Funkbrücke 7. Ich hör Sie gut!“': '“This is Radio Bridge 7. I can hear you well!”',
-  'Frau Stromberger wartet auf dich.': 'Frau Stromberger is waiting for you.', 'Sie wartet auf eine Antwort.': 'She is waiting for an answer.', 'Gerti am Funktisch hört dich.': 'Gerti can hear you from the radio desk.',
+  'Frau Stromberger wartet auf dich.': 'Frau Stromberger is waiting for you.', 'Frau Stromberger wartet auf dich. Sag zum Beispiel: „Funkbrücke 7 hört.“': 'Frau Stromberger is waiting for you. Say, for example: “Radio Bridge 7, listening.”', 'Sie wartet auf eine Antwort.': 'She is waiting for an answer.', 'Sie hört dir zu …': 'She is listening to you …', 'Gerti am Funktisch hört dich.': 'Gerti can hear you from the radio desk.',
   // goals and places
   'Antworte Frau Stromberger auf PMR': 'Answer Frau Stromberger on PMR', 'Schalt den Leuchtturm vom Generator aufs Netz um': 'Switch the Leuchtturm from the generator to the grid', 'Geh zu Gerti an die Tür': 'Go to Gerti at the door', 'Geh hinein zum Funktisch': 'Go inside to the radio desk', 'Geh zu Niko und Paul': 'Go to Niko and Paul',
   'Bring Pauls Kasten „Fuchs“ auf den Föhrenkogel': 'Take Paul\'s box, “Fox”, up the Föhrenkogel', 'Schau auf die Stadt': 'Look at the town', 'Bleib noch ein bissl': 'Stay a little longer',

@@ -8,7 +8,7 @@ export default {
   'Lindenviertel ... hält. Sonnwendviertel ... hält auch. So langsam war ich in meinem ganzen Leben noch nicht.': 'Linden quarter ... holding. Sonnwend quarter ... holding too. I\'ve never been this slow in all my life.',
   '„Der Fisch leuchtet. Ich sag nichts mehr. Ich schau ihn nur an.“': '“The fish is lit up. I\'m not saying another word. I\'m just looking at it.”',
   'Petek noch einmal. Derselbe Lift. Er hat so einladend geleuchtet. Dann hat das Licht einmal gezuckt.': 'Petek again. Same lift. It was lit up so invitingly. Then the lights flickered, just once.',
-  'An die Leitstelle: noch einmal der Lift im Sonnwendhof.': 'To dispatch: the Sonnwendhof lift again.',
+  'Über PMR an Jakob, für die Leitstelle: noch einmal der Lift im Sonnwendhof.': 'By PMR to Jakob, for dispatch: the Sonnwendhof lift again.', 'Leitstelle, über Mesh': 'Dispatch, over mesh',
   '„Feuerwehr: Wir kennen den Weg.“': '“Fire brigade: we know the way.”',
   'In die Schulstraße': 'To Schulstraße',
   'Im Umspannwerk steht jetzt ihr Kollege.': 'Her colleague is standing in at the substation now.',
