@@ -214,7 +214,7 @@
   .cq-ui .dialog .box:has(.say-row:not([hidden])) { position: relative; } .cq-ui .dialog .box:has(.say-row:not([hidden])) .choices:has(button:nth-child(3)) { grid-template-columns: 1fr 1fr; gap: 6px; } .cq-ui .dialog .box:has(.say-row:not([hidden])) > header { min-height: 40px; }
   .cq-ui .dialog .say-row { position: absolute; top: 8px; right: 16px; margin: 0; max-width: calc(100% - 32px); flex-flow: row-reverse nowrap; background: #1e2427; } .cq-ui .say-key { flex: none; min-height: 44px; padding: 4px 14px; } .cq-ui .dialog .say-row p { flex: 0 1 auto; font-size: 14px; }
 }
-@media (max-height: 340px) { .cq-ui .dialog .box:has(.say-row:not([hidden])) .choices button { padding: 5px 10px; font-size: 14px; line-height: 1.22; } }
+@media (max-height: 340px) { .cq-ui .dialog .say-row p { font-size: 13px; line-height: 1.1; } .cq-ui .dialog .box:has(.say-row:not([hidden])) .choices button { padding: 5px 10px; font-size: 14px; line-height: 1.22; } }
 .cq-ui .choices .picked { outline: 2px solid #8fd694; outline-offset: -2px; }
 .cq-ui .speak p { margin: 6px 0 10px; font-size: 15px; line-height: 1.35; color: #c1c0b8; max-width: 34em; }
 .cq-ui .readback .differs td { color: var(--accent); font-weight: 650; }
