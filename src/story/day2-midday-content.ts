@@ -110,17 +110,17 @@ export const DIALOGS: Record<string, Talk<MiddayAction>> = {
   nikoWhere: { speaker: 'Jakob', role: 'helper', lines: ['d2m-niko-where'], choices: [{ id: 'ok', label: 'Dann ruf ich ihn.', do: 'callNiko' }] },
   nikoShy: { speaker: NIKO_AIR, role: 'radio-call', lines: ['d2m-niko-shy'], choices: [{ id: 'ok', label: EYES, do: 'shop' }] },
   shopQuick: { speaker: NIKO_AIR, role: 'radio-call', lines: ['d2m-shop-quick', 'd2m-niko-mine'], pick: true },
-  shopSlow: { speaker: NIKO_AIR, role: 'radio-call', lines: ['d2m-shop-slow-0'], choices: [{ id: 'ask', label: 'Ist wem was passiert?', do: 'shopHurt' }, { id: 'back', label: 'Geh da nicht hinein. Bleib am Rand.', do: 'shopMine' }] },
+  shopSlow: { speaker: NIKO_AIR, role: 'radio-call', say: 'd2m-crowd', lines: ['d2m-shop-slow-0'], choices: [{ id: 'ask', label: 'Ist wem was passiert?', do: 'shopHurt' }, { id: 'back', label: 'Geh da nicht hinein. Bleib am Rand.', do: 'shopMine' }] },
   shopHurt: { speaker: NIKO_AIR, role: 'radio-call', lines: ['d2m-shop-slow-1', 'd2m-niko-mine'], pick: true },
   shopMine: { speaker: NIKO_AIR, role: 'radio-call', lines: ['d2m-niko-edge', 'd2m-niko-mine'], pick: true },
   assign: { speaker: 'Leitstelle', role: 'dispatch', lines: ['„Der Krisenstab hat dem Leuchtturm Mitte einen Tankwagen zugeteilt. Er ist schon in der Stadt. Der Fahrer kennt sich nicht aus und hört auf CB, Kanal 9. Bitte weisen Sie ihn ein. Die Ladung nicht am Funk nennen.“'], choices: [{ id: 'ok', label: 'Verstanden, wir weisen ihn ein.', do: 'cb' }] },
   cb: { speaker: 'Jakob', role: 'helper', lines: ['d2m-cb-0', 'd2m-cb-1'], choices: [{ id: 'ok', label: 'Dann ruf ich ihn.', do: 'callRudi' }] },
   // The driver: what he asks. The answers are in ASKS.
-  fish: { speaker: RUDI, role: 'radio-call', lines: ['d2m-rudi-0', 'd2m-rudi-1', 'd2m-rudi-2'], pick: true },
-  bridge: { speaker: RUDI, role: 'radio-call', lines: ['d2m-bridge-0'], pick: true },
-  tower: { speaker: RUDI, role: 'radio-call', lines: ['d2m-tower-0'], pick: true },
-  lost: { speaker: RUDI, role: 'radio-call', lines: ['d2m-lost-0'], pick: true },
-  towers: { speaker: RUDI, role: 'radio-call', lines: ['d2m-tower-1'], pick: true },
+  fish: { speaker: RUDI, role: 'radio-call', say: 'd2m-fish', lines: ['d2m-rudi-0', 'd2m-rudi-1', 'd2m-rudi-2'], pick: true },
+  bridge: { speaker: RUDI, role: 'radio-call', say: 'd2m-bridge', lines: ['d2m-bridge-0'], pick: true },
+  tower: { speaker: RUDI, role: 'radio-call', say: 'd2m-tower', lines: ['d2m-tower-0'], pick: true },
+  lost: { speaker: RUDI, role: 'radio-call', say: 'd2m-lost', lines: ['d2m-lost-0'], pick: true },
+  towers: { speaker: RUDI, role: 'radio-call', say: 'd2m-towers', lines: ['d2m-tower-1'], pick: true },
   // … and what he says to the right answer
   fishOk: { speaker: RUDI, role: 'radio-call', lines: ['d2m-fish-ok'], choices: [{ id: 'ok', label: 'Sag mir, was als Nächstes kommt.', do: 'go' }] },
   bridgeOk: { speaker: RUDI, role: 'radio-call', lines: ['d2m-bridge-ok'], choices: [{ id: 'ok', label: 'Gern. Fahr nur.', do: 'go' }] },
@@ -133,7 +133,7 @@ export const DIALOGS: Record<string, Talk<MiddayAction>> = {
   cornerStern: { speaker: RUDI, role: 'radio-call', lines: ['d2m-corner-0'], choices: [{ id: 'ok', label: 'Niko, ich brauch dich an der Ecke. Kannst du winken?', do: 'waveStern' }] },
   waveKind: { speaker: 'Niko', role: 'resident', lines: ['d2m-wave-kind'], choices: [{ id: 'ok', label: 'Dann los, an die Ecke!', do: 'go' }] },
   waveStern: { speaker: NIKO_AIR, role: 'radio-call', lines: ['d2m-wave-stern'], choices: [{ id: 'ok', label: 'Dann los, an die Ecke!', do: 'go' }] },
-  gate: { speaker: RUDI, role: 'radio-call', lines: ['d2m-corner-1'], choices: [{ id: 'land', label: 'Landung frei! Und hup einmal.', do: 'landing' }, { id: 'left', label: 'Links hinein. Und hup einmal, dann wissen wir, dass du es bist.', do: 'landing' }] },
+  gate: { speaker: RUDI, role: 'radio-call', say: 'd2m-gate', lines: ['d2m-corner-1'], choices: [{ id: 'land', label: 'Landung frei! Und hup einmal.', do: 'landing' }, { id: 'left', label: 'Links hinein. Und hup einmal, dann wissen wir, dass du es bist.', do: 'landing' }] },
   blast: { speaker: 'Im Funkgerät und vor dem Fenster', role: 'notice', lines: ['blast'], choices: [{ id: 'ok', label: 'Das war er!', do: 'horn' }] },
   horn: { speaker: RUDI, role: 'radio-call', lines: ['d2m-horn'], choices: [{ id: 'ok', label: 'Ja. Zweimal.', do: 'landed' }] },
   // Der Generator steht
@@ -179,6 +179,13 @@ export const RADIO = {
   asking: 'Du schreibst: {0}', written: 'Zugestellt. Die Leitstelle schreibt etwas …', lostText: 'Nicht zugestellt. Geh näher zum Leuchtturm.', noise: 'Nur Rauschen. Schick es übers Mesh-Gerät.', notHere: 'Die Leitstelle hört dich hier nicht. Nimm das Mesh-Gerät.',
   all: 'alle', toAll: '„An alle von Funkbrücke 7 …“', onPmr: 'Die Leute hören auf PMR. Stell auf PMR.', nikoCall: '„Niko von Funkbrücke 7, kommen.“', nikoPmr: 'Niko hat ein PMR-Gerät. Stell auf PMR.', rudiCall: '„Rudi von Leuchtturm Mitte, kommen.“', rudiCb: 'Der Fahrer hört auf CB, Kanal 9. Stell auf CB.', said: 'Du hast es allen gesagt. Alles still.', on: 'Rudi ist am Funk.',
   noRoof: 'Nur Krachen. Die lange Antenne hängt am Funktisch.', answers: 'Jakob antwortet.', far: 'Nur Rauschen. Hier hört dich Jakob nicht. Geh ein paar Schritte.', alive: 'Jakob: „Ich hör dich. Mach nur weiter.“', nobody: 'Auf diesem Gerät antwortet grad keiner.',
+  // … when he says it himself. The driver has no name yet: nobody has told it.
+  sayQuestion: 'Halt die Sprechtaste und frag, ob beim Supermarkt wirklich alles gratis ist.', sayNiko: 'Halt die Sprechtaste und ruf Niko mit deinen Worten, zum Beispiel: „Niko von Funkbrücke 7, kommen.“', sayDriver: 'Halt die Sprechtaste und ruf den Fahrer mit deinen Worten, zum Beispiel: „Fahrer von Leuchtturm Mitte, kommen.“', listens: 'Du lässt die Taste los und horchst …',
+};
+/** The question to the dispatch centre in his own words, only on 2 m: what has to be in it, and what the dispatch centre asks when it is missing. */
+export const ASKING = {
+  lost: 'Leitstelle: „Wir haben Sie nicht verstanden. Was wollen Sie wissen? Kommen.“',
+  shop: { label: 'Wo', text: 'Beim Supermarkt.', ask: 'Leitstelle: „Wo soll das sein? Kommen.“' }, free: { label: 'Was', text: 'Ist dort wirklich alles gratis?', ask: 'Leitstelle: „Und was ist mit dem Supermarkt? Kommen.“' },
 };
 /** Rows of the radio diary. */
 export const LOG: Record<'question' | 'answer' | 'short' | 'shop' | 'wrong' | 'assign' | 'rudi' | 'there', { from: string; to: string; text: string; status: string }> = {
