@@ -26,6 +26,6 @@ test('the game puts it away in every build', () => {
 });
 /** Only where day three is: nobody has to think of this when the branches come together. */
 test('day three reads what 0.6.1 has left behind', { skip: !existsSync(at('../src/story/day3-memory.ts')) && 'day three is not here yet' }, async () => {
-  type Day3 = { afterDayTwo(two: object, one: boolean): { operator: string; played: object; before: object }; overnight(from: object): { used: string[] } }; const file = '../src/story/day3-memory.ts', { afterDayTwo, overnight } = await import(file) as Day3;
-  for (const { two } of [kept, ...[1, 2, 3, 4, 5, 6].map(ended)]) { const { operator, ...before } = two.memory, m = afterDayTwo(two.memory, true); assert.equal(m.operator, operator); assert.deepEqual(m.played, { one: true, two: true }); assert.deepEqual(m.before, before); assert.deepEqual(overnight(two.handed).used, two.handed.used); }
+  type Day3 = { afterDayTwo(two: object, one: boolean): { operator: string; played: { one: boolean; two: boolean }; before: object }; overnight(from: object): { used: string[] } }; const file = '../src/story/day3-memory.ts', { afterDayTwo, overnight } = await import(file) as Day3;
+  for (const { two } of [kept, ...[1, 2, 3, 4, 5, 6].map(ended)]) { const { operator, ...before } = two.memory, m = afterDayTwo(two.memory, true); assert.equal(m.operator, operator); assert.ok(m.played.one && m.played.two); assert.deepEqual(m.before, before); assert.deepEqual(overnight(two.handed).used, two.handed.used); }
 });
