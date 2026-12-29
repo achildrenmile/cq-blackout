@@ -6,9 +6,9 @@ import { STEP } from '../src/story/day2-evening-content.ts';
 import { told, HOUSES } from '../src/story/day2-list.ts';
 import { talkKey } from '../src/ui/talk-key.ts';
 import type { Day2Memory } from '../src/story/day2-memory.ts';
-import type { Events, SheetView } from '../src/core/events.ts';
+import type { Events, SheetView, Season } from '../src/core/events.ts';
 
-export type Way = { /** What the player may say himself. */ speaks?(id: string | null): boolean; season?: 'winter' | 'summer'; memory?: Partial<Day2Memory>; ploner?: 'petek' | 'cake'; /** What he tries when one is missing. */ tries?: ('nine' | 'ploner')[]; paul?: 'brave' | 'new'; bed?: 'now' | 'wake'; /** Writes something wrong first. */ wrong?: boolean; /** Notices that only two of number nine are here. */ sharp?: boolean; /** No text gets out from the desk. */ deaf?: boolean; /** Walks away whenever he can. */ strays?: boolean;
+export type Way = { /** What the player may say himself. */ speaks?(id: string | null): boolean; season?: Season; memory?: Partial<Day2Memory>; ploner?: 'petek' | 'cake'; /** What he tries when one is missing. */ tries?: ('nine' | 'ploner')[]; paul?: 'brave' | 'new'; bed?: 'now' | 'wake'; /** Writes something wrong first. */ wrong?: boolean; /** Notices that only two of number nine are here. */ sharp?: boolean; /** No text gets out from the desk. */ deaf?: boolean; /** Walks away whenever he can. */ strays?: boolean;
   /** The section has begun already, in a whole day. */ running?: boolean; /** Called after every step. */ each?(g: Game): void };
 export type Game = ReturnType<typeof createGame>;
 export function createGame(way: Way = {}, on: Bus = createBus()) {

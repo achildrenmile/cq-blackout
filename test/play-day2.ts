@@ -4,9 +4,9 @@ import { setClimate } from '../src/core/climate.ts';
 import { createDay2, type SavedDay2, type Yesterday } from '../src/story/day2.ts';
 import { talkKey } from '../src/ui/talk-key.ts';
 import { REQUESTS } from '../src/story/day2-content.ts';
-import type { Events, FormValues, OperatorId } from '../src/core/events.ts';
+import type { Events, FormValues, OperatorId, Season } from '../src/core/events.ts';
 
-export type Way = { /** The player speaks himself wherever it is offered: the recogniser knows these ids and never understands a word. */ speaks?(id: string | null): boolean; season?: 'winter' | 'summer'; operator?: OperatorId; yesterday?: Yesterday; pick?: 'water' | 'node'; niko?: 'stern' | 'kind'; ask?: boolean; walk?: boolean; early?: boolean; ready?: boolean; slip?: boolean; wrong?: FormValues; order?: ('antenna' | 'battery' | 'switch')[]; skipLesson?: boolean;
+export type Way = { /** The player speaks himself wherever it is offered: the recogniser knows these ids and never understands a word. */ speaks?(id: string | null): boolean; season?: Season; operator?: OperatorId; yesterday?: Yesterday; pick?: 'water' | 'node'; niko?: 'stern' | 'kind'; ask?: boolean; walk?: boolean; early?: boolean; ready?: boolean; slip?: boolean; wrong?: FormValues; order?: ('antenna' | 'battery' | 'switch')[]; skipLesson?: boolean;
   /** The section has begun already, in a whole day. */ running?: boolean; /** Called after every step. */ each?(g: Game): void };
 export type Game = ReturnType<typeof createGame>;
 const JAKOB = { x: 0, z: 0 }, NODE = { x: 700, z: 0 };

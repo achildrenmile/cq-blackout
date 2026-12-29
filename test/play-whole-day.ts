@@ -8,9 +8,9 @@ import * as morning from './play-day2.ts';
 import * as midday from './play-midday.ts';
 import * as afternoon from './play-day2-afternoon.ts';
 import * as evening from './play-day2-evening.ts';
-import type { SheetView } from '../src/core/events.ts';
+import type { SheetView, Season } from '../src/core/events.ts';
 
-export type Day = { morning: morning.Way; midday: midday.Noon; afternoon: afternoon.Way; evening: evening.Way; season: 'winter' | 'summer' };
+export type Day = { morning: morning.Way; midday: midday.Noon; afternoon: afternoon.Way; evening: evening.Way; season: Season };
 type Any = Pick<Section, 'start' | 'restore'> & { snapshot(): object; readonly result: Section['result']; readonly log: unknown[]; rows: Section['rows'] };
 /** A story as a section, without a world. */
 const bare = (s: unknown): Section => { const { start, restore, snapshot, rows } = s as Any, story = s as Any; return { start, restore, save: snapshot, leave() {}, rows, get result() { return story.result; }, get log() { return story.log; } }; };
