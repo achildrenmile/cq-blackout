@@ -74,7 +74,7 @@ Then for everybody, *text only*, dispatch centre over mesh:
 | `d2e-boss-winter` | Brandstätter | Wir räumen nicht, weil was passiert ist. Wir räumen, damit nichts passiert. | winter |
 | `d2e-boss-summer` | Brandstätter | Jetzt haben wir noch Zeit. Wenn der Schlamm kommt, haben wir keine mehr. | summer |
 | `d2e-boss-1` | Brandstätter | Du führst die Liste. Fertig ist einer erst, wenn er da bei euch durch die Tür geht. | all |
-| `d2e-kofler-0` | Frau Kofler | Ich steh unten an der Straße. Hinauf kommt mir keiner mehr, auch nicht wegen der Katze. Drum dürfen Sie die Hausnummern heut am Funk sagen. | all |
+| `d2e-kofler-0` | Frau Kofler | Ich stell mich jetzt unten an die Straße. Hinauf kommt mir keiner mehr, auch nicht wegen der Katze. Drum dürfen Sie die Hausnummern heut am Funk sagen. | all |
 | `d2e-gerti-0` | Gerti | Und ich setz mich neben dich. Aber reden tust du. | all |
 
 Jakob stands at the door with a pencil. **The list**, one sheet:
