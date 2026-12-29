@@ -12,7 +12,7 @@ import { createGame3, play3, type Game3, type Way3 } from './play-day3.ts';
 const DAYS = 200, minutes = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3);
 function chance(seed: number): Way3 {
   const roll = createRng(seed), pick = <T>(...of: readonly T[]) => of[Math.floor(roll() * of.length)], yes = () => roll() < 0.5;
-  return { season: pick('winter', 'summer'), roll, strays: yes(), clumsy: yes(), memory: { operator: pick('free', 'ham'), played: { one: yes(), two: yes() }, before: { first: pick('water', 'node'), niko: pick('kind', 'stern'), rumour: pick('quick', 'slow'), light: pick('fish', 'lost', 'horn'), kofler: pick('trusts', 'honest', 'evasive'), nodes: pick('good', 'medium', 'poor', null), leak2: yes(), petekSeen: yes(), ploner: pick('petek', 'cake', null) } } };
+  return { season: pick('winter', 'spring', 'summer', 'autumn'), roll, strays: yes(), clumsy: yes(), memory: { operator: pick('free', 'ham'), played: { one: yes(), two: yes() }, before: { first: pick('water', 'node'), niko: pick('kind', 'stern'), rumour: pick('quick', 'slow'), light: pick('fish', 'lost', 'horn'), kofler: pick('trusts', 'honest', 'evasive'), nodes: pick('good', 'medium', 'poor', null), leak2: yes(), petekSeen: yes(), ploner: pick('petek', 'cake', null) } } };
 }
 test(`${DAYS} days by chance reach the end, and the clock never goes back`, () => {
   const linden = new Set<string>();
@@ -24,7 +24,7 @@ test(`${DAYS} days by chance reach the end, and the clock never goes back`, () =
 });
 /** The day with a save at every step. */
 function steps(way: () => Way3) { const all: { save: ReturnType<Game3['save']>; dialog: string; logs: string[]; pos: { x: number; z: number }; inside: boolean }[] = []; const g = createGame3(way()); play3(g, { each: (e) => { all.push({ save: e.save(), dialog: JSON.stringify(e.whole.turning ? null : e.dialog), logs: [...e.logs], pos: { ...e.pos }, inside: e.world.inside }); } }); return all; }
-for (const [seed, season] of [[3, 'winter'], [8, 'summer']] as const) test(`a reload at every step of a day in ${season}: the same place, the same window, and on to the end`, () => {
+for (const [seed, season] of [[3, 'winter'], [5, 'spring'], [8, 'summer'], [11, 'autumn']] as const) test(`a reload at every step of a day in ${season}: the same place, the same window, and on to the end`, () => {
   const way = () => ({ ...chance(seed), season }), all = steps(way); assert.deepEqual([...new Set(all.map((s) => s.save.part))], PARTS3); assert.equal(all.filter((s) => s.save.story === null).length, 3, 'closed while the picture was dark');
   all.forEach(({ save, dialog, logs, pos, inside }, i) => {
     const why = `${i} ${save.part}`, make = () => { const g = createGame3(way()); Object.assign(g.pos, pos); g.world.inside = inside; return g; }, g = make(); assert.ok(goesOn3(save)); assert.ok(g.whole.restore(save), why); assert.deepEqual(g.save(), save, why); assert.deepEqual(g.logs, logs, why); if (!g.whole.turning) assert.equal(JSON.stringify(g.dialog), dialog, why);

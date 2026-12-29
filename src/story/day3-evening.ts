@@ -1,6 +1,7 @@
 // Day three, section 4, evening, "Null": what happens, without DOM and three.js, to the end of the game. Texts: day3-evening-content.ts. Clock, radio, windows, save: day3-section.ts. In the world: day3-evening-stage.ts.
 // Nobody waits for a button here who only wants to say something: those lines are said in passing (`aside`), and own.at says which of them are over. places() is only asked when nobody speaks any more.
 import { AGAIN, BEGINS, DIALOGS, GOALS, LABELS, LAST, PAGE, PLACES, RADIO, SAY, TEXTS, WHO, WORK } from './day3-evening-content.ts';
+import { climate } from '../core/climate.ts';
 import { createSection, type Job, type Key, type SectionApi } from './day3-section.ts';
 import type { Talk } from './types.ts';
 import type { Day3Memory } from './day3-memory.ts';
@@ -30,7 +31,7 @@ const ASIDES: Record<string, () => AsideLine> = {
   cabinet: () => reads(TEXTS.cabinet), enough: () => reads(TEXTS.enough), just: () => reads(TEXTS.just), jakob1: () => says('jakob', 'd3e-jakob-1'), jakob2: () => says('jakob', 'd3e-jakob-2'), again: () => reads(TEXTS.again), silence: () => ({ speaker: WHO.gerti, text: AGAIN.silence, voice: 'gerti', keep: true }), gerti: () => says('gerti', 'd3e-gerti-0'),
   water: () => says('mitzi', 'd3e-water'), honest: () => says('strom', 'd3e-strom-2'), guess: () => says('strom', 'd3e-strom-2b'), kofler: () => says('kofler', 'd3e-kofler-0'), toni: () => reads(TEXTS.toni),
   paul: () => reads(TEXTS.paul), niko3: () => says('niko', 'd3e-niko-3'), shopLight: () => reads(TEXTS.shopLight), shopBoard: () => reads(TEXTS.shopBoard), kind: () => reads(TEXTS.kind), stern: () => reads(TEXTS.stern),
-  niko1: () => says('niko', 'd3e-niko-1'), niko2: () => says('niko', 'd3e-niko-2'), ahead: () => reads(TEXTS.ahead),
+  niko1: () => says('niko', 'd3e-niko-1'), niko2: () => says('niko', 'd3e-niko-2'), niko1b: () => says('niko', 'd3e-niko-1b'), ahead: () => reads(TEXTS.ahead),
   fox: () => ({ ...reads(TEXTS.fox), tone: 'message' }), resch0: () => says('unknown', 'd3e-resch-0'), petek: () => says('petekAir', 'd3e-net-petek'), koflerAir: () => says('koflerAir', 'd3e-net-kofler'), toniAir: () => says('toniAir', 'd3e-net-toni'), still: () => ({ speaker: WHO.gertiAir, text: AGAIN.still, voice: 'gerti', keep: true, signal: true }), resch1: () => says('resch', 'd3e-resch-1'),
   vest: () => says('jakob', 'd3e-vest-end'),
 };
@@ -110,7 +111,7 @@ export const createEvening3 = (api: SectionApi<EveningSpot>) => createSection({
         fine() { own().at = 2; say('shout', 'strom1'); }, ready() { own().at = 2; say('strom1'); },
         /** Everything is off, and nobody has said anything yet. */ still() { own().at = 1; }, clap() { own().at = 1; sound('clap-indoors'); },
         wash() { kit.s.memory.evening.washed = true; own().at = 3; }, later() { kit.s.memory.evening.washed = false; own().at = 3; say('toni'); }, up() { go('evening-way'); },
-        view() { own().at = 1; say('niko1', 'niko2', 'ahead'); }, beep() { own().at = 1; say('fox'); },
+        view() { own().at = 1; say(...(api.clearSky?.() ?? climate.weather === 'clear' ? ['niko1', 'niko2'] : ['niko1b']), 'ahead'); }, beep() { own().at = 1; say('fox'); },
         /** The call comes to the right device, whatever the player has in his hand. */
         /** Her radio opens before she speaks. */ crackle() { sound('radio-crackle'); }, resch() { if (kit.s.tx.busy) { kit.after(1, 'resch'); return; } const o = own(); o.at = 3; o.open = quiet = true; kit.exchange.tune('pmr'); kit.radio(RADIO.open); say('resch0'); kit.after(T.late, 'late'); },
         late() { if (kit.s.tx.busy) { kit.after(1, 'late'); return; } /* he is just answering */ if (own().open) { own().late = true; kit.radio(RADIO.late); } }, vest() { own().at = 1; }, black() { go('evening-page'); kit.say('radio'); },

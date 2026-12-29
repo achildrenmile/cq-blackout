@@ -9,11 +9,11 @@ import { BEGINS } from '../src/story/day3-dawn-content.ts';
 import { memory3Of, type Loose3 } from '../src/story/day3-memory.ts';
 import { createGrid } from '../src/world/day3-grid.ts';
 import { city, terrain, coverAt } from './real-map.ts';
-import type { Events, Point, RadioState } from '../src/core/events.ts';
+import type { Events, Point, RadioState, Season } from '../src/core/events.ts';
 registerHooks({ load: (url, context, next) => (url.includes('.css') ? { format: 'module', source: 'export default ""', shortCircuit: true } : next(url, context)) });
 const { createAfternoon3Stage, MAP } = await import('../src/day3-afternoon-stage.ts'), { BEFORE, CRATE, HUT } = await import('../src/world/day3-hut.ts');
 
-function world(season: 'winter' | 'summer') {
+function world(season: Season) {
   setClimate(season); climate.start = BEGINS[season]; const nothing: unknown = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? [][Symbol.iterator] : nothing), apply: () => nothing, construct: () => nothing as object, set: () => true });
   const page = globalThis as { document?: unknown; Node?: unknown }; page.document ??= nothing; page.Node ??= class {};
   const bus = createBus(), power = createGrid(), here = new Map<string, Point>(), sounds: string[] = [], jumped: string[] = [], house = { x: -1353, z: -45 }; let dialog: Events['dialog'] | null = null, radio: RadioState = null!, ended = false, playing = false;
@@ -33,7 +33,7 @@ function world(season: 'winter' | 'summer') {
     },
   };
 }
-for (const [season, memory] of [['winter', { before: { nodes: 'poor' }, forenoon: { lamp: false, heat: false } }], ['summer', { before: { nodes: 'good' } }]] as ['winter' | 'summer', Loose3][]) test(`the whole section in ${season}: the west goes down to one lamp in a house and comes back, the hospital stays lit, nobody vanishes in sight`, () => {
+for (const [season, memory] of [['winter', { before: { nodes: 'poor' }, forenoon: { lamp: false, heat: false } }], ['summer', { before: { nodes: 'good' } }], ['spring', { before: { nodes: 'good' } }], ['autumn', { before: { nodes: 'poor' }, forenoon: { lamp: false } }]] as [Season, Loose3][]) test(`the whole section in ${season}: the west goes down to one lamp in a house and comes back, the hospital stays lit, nobody vanishes in sight`, () => {
   const w = world(season), saves: { state: string; save: string; here: string[]; west: number }[] = []; w.stage.start(memory3Of(memory), null); let low = 0, candles = false, seen = '';
   for (let n = 0; n < 2500 && !w.ended; n++) {
     w.act(); w.tick(0.5); assert.equal(w.power.now('spital'), 'on'); assert.ok(w.power.lit('spital') > 0.7); assert.equal(w.power.lit('mitte'), 0); const { state } = w.story; candles ||= w.power.now('west') === 'on' && w.power.snapshot().candles; if (state === 'afternoon-tremble') low = Math.max(low, w.power.look('west').saving);

@@ -2,7 +2,6 @@
 export const RECORDED3: string[] = [
   'd3-up-0',
   'd3-up-new',
-  'd3-up-1',
   'd3-up-sun',
   'd3-up-fire',
   'd3-vest',
@@ -12,7 +11,6 @@ export const RECORDED3: string[] = [
   'd3-eight-0',
   'd3-eight-1',
   'd3-note-2',
-  'd3-rudi-0',
   'd3-rudi-1',
   'd3-see-0',
   'd3-sort-no',
@@ -48,7 +46,6 @@ export const RECORDED3: string[] = [
   'd3m-petek-ask',
   'd3m-petek-1',
   'd3m-petek-2',
-  'd3m-kofler-0',
   'd3m-kofler-poor',
   'd3m-early-0',
   'd3m-strom-2',

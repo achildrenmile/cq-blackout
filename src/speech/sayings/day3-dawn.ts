@@ -34,8 +34,8 @@ export const SAYINGS: Sayings = {
       light: {
         /** No news of a light. */ doubts: { de: TOWN.de.flatMap((t) => [`nicht ob in ${t}`, `nicht ob ${t}`, `nicht ob es in ${t}`, `nicht ob licht in ${t}`, `nicht ob strom in ${t}`, `nicht ob das licht in ${t}`, `nicht ob der strom in ${t}`, `in ${t} ist es finster`, `in ${t} ist es auch finster`, `in ${t} ist es auch dunkel`]), en: TOWN.en.flatMap((t) => [`dark in ${t}`, ...['if', 'whether'].flatMap((w) => ["there's light", 'there is light', 'the light is on', 'the lights are on', "there's power", 'there is power'].map((l) => `don't know ${w} ${l} + ${t}`)), `don't know if ${t}`, `don't know whether ${t}`]) },
         seen: {
-          de: [...TOWN.de, ...TOWN.de.map((t) => `nicht in ${t}`), 'licht + hinter dem berg', 'strom + hinter dem berg', 'licht + nachbarort', 'strom + nachbarort'],
-          en: [...TOWN.en, ...TOWN.en.map((t) => `don't know in ${t}`), 'light + behind the mountain', 'power + behind the mountain', 'lights + behind the mountain', 'light + next town', 'power + next town'],
+          de: [...TOWN.de, ...TOWN.de.map((t) => `nicht in ${t}`), 'licht + hinter dem berg', 'strom + hinter dem berg', 'licht + im westen', 'strom + im westen', 'licht + nachbarort', 'strom + nachbarort'],
+          en: [...TOWN.en, ...TOWN.en.map((t) => `don't know in ${t}`), 'light + behind the mountain', 'power + behind the mountain', 'lights + behind the mountain', 'light + in the west', 'lights + in the west', 'power + in the west', 'light + next town', 'power + next town'],
         },
       },
       when: {
@@ -50,8 +50,8 @@ export const SAYINGS: Sayings = {
       },
     },
     words: {
-      de: ['an alle von funk brücke sieben', 'an alle', 'in see walten brennt licht', 'in see walten gibt es strom', 'see walten hat wieder strom', 'see walten hat licht', 'dort brennt licht', 'da brennt licht', 'das licht hinter dem berg', 'der strom ist wieder da', 'wann wir drankommen weiß ich nicht', 'wann wir dran sind', 'wann wir strom kriegen', 'wann der strom zu uns kommt', 'wann er zu uns kommt', 'das weiß ich nicht', 'bei uns', 'und wir', 'der fahrer hat es selber gesehen', 'unser fahrer hat es gesehen', 'kein feuer', 'es brennt nicht'],
-      en: ['to everyone from radio bridge seven', 'to everyone', "there's light in seewalden", 'there is light in seewalden', 'the lights are on in seewalden', 'seewalden has power', 'seewalden has power again', 'the light behind the mountain', 'the power is back', "when it's our turn", "when it's our turn i don't know", "i don't know when it's our turn", "we don't know when", 'when we get power', 'when it comes to us', 'and us', 'our driver saw it himself', "it's not a fire"],
+      de: ['an alle von funk brücke sieben', 'an alle', 'in see walten brennt licht', 'in see walten gibt es strom', 'see walten hat wieder strom', 'see walten hat licht', 'dort brennt licht', 'da brennt licht', 'das licht hinter dem berg', 'das licht im westen', 'der strom ist wieder da', 'wann wir drankommen weiß ich nicht', 'wann wir dran sind', 'wann wir strom kriegen', 'wann der strom zu uns kommt', 'wann er zu uns kommt', 'das weiß ich nicht', 'bei uns', 'und wir', 'der fahrer hat es selber gesehen', 'unser fahrer hat es gesehen', 'kein feuer', 'es brennt nicht'],
+      en: ['to everyone from radio bridge seven', 'to everyone', "there's light in seewalden", 'there is light in seewalden', 'the lights are on in seewalden', 'seewalden has power', 'seewalden has power again', 'the light behind the mountain', 'the light in the west', 'the power is back', "when it's our turn", "when it's our turn i don't know", "i don't know when it's our turn", "we don't know when", 'when we get power', 'when it comes to us', 'and us', 'our driver saw it himself', "it's not a fire"],
     },
   },
 };

@@ -2,7 +2,7 @@
 // Every scene is a list of beats, one after the other: a line in passing, a window, or something that happens. A beat waits until the player is where it takes place, until everybody stands there and nobody else speaks. `own.done` says which are over, so a reload goes on in the middle of a list.
 import { AIR, BEGINS, CALL, CHOOSE, DIALOGS, GOALS, KEYS, NAMES, NOTE, PLACES, REPORT, SAY, SENTENCES, TELL, TEXTS, WEAK, WORK } from './day3-forenoon-content.ts';
 import type { SayingPart } from './saying.ts';
-import { createSection, season, type Kit, type SectionApi } from './day3-section.ts';
+import { createSection, heating, type Kit, type SectionApi } from './day3-section.ts';
 import type { AsideLine } from '../core/events.ts';
 import type { AnswersOf, Day3Memory } from './day3-memory.ts';
 
@@ -50,11 +50,11 @@ const THEN: Partial<Record<ForenoonState, ForenoonState>> = { 'forenoon-low': 'f
 const WALK = 12 /* minutes there or back */, EARLY = 14 /* seconds until she calls, if the player does not */, HEARD = 0.15 /* quality on PMR */;
 
 /** The announcement, as the player says it. */
-export const announcement = (chosen: readonly Sentence[]) => [CALL.begin, NOTE.fixed, ...ALL_SENTENCES.filter((k) => chosen.includes(k)).map((k) => SENTENCES[k][season()]), CALL.cloth].join(' ');
+export const announcement = (chosen: readonly Sentence[]) => [CALL.begin, NOTE.fixed, ...ALL_SENTENCES.filter((k) => chosen.includes(k)).map((k) => SENTENCES[k][heating()]), CALL.cloth].join(' ');
 
 /** What has to be in it when the player says it himself: the fixed sentence, the two that were chosen, and the white cloth. Jakob asks once for the first one that is missing. */
 export const toSay = (chosen: readonly Sentence[]): SayingPart[] => [
-  { id: 'cooker', ...TELL.cooker, text: NOTE.fixed, want: 'off' }, ...ALL_SENTENCES.filter((k) => chosen.includes(k)).map((k) => ({ id: k, label: TELL[k].label, ask: k === 'heat' ? TELL.heat.ask[season()] : TELL[k].ask, text: SENTENCES[k][season()], ...(k === 'heat' ? { want: 'off' } : k === 'lamp' ? { want: 'on' } : {}) })),
+  { id: 'cooker', ...TELL.cooker, text: NOTE.fixed, want: 'off' }, ...ALL_SENTENCES.filter((k) => chosen.includes(k)).map((k) => ({ id: k, label: TELL[k].label, ask: k === 'heat' ? TELL.heat.ask[heating()] : TELL[k].ask, text: SENTENCES[k][heating()], ...(k === 'heat' ? { want: 'off' } : k === 'lamp' ? { want: 'on' } : {}) })),
   { id: 'cloth', ...TELL.cloth, want: 'white' },
 ];
 
@@ -125,10 +125,10 @@ export function createForenoon(api: SectionApi<ForenoonSpot>) {
           if (state !== 'forenoon-cooker' || beat() || own().grips > 1) return null; return { text: own().grips ? WORK.knob : WORK.bowl, at: 'kitchen', seconds: 0.9, done() { own().grips++; } };
         },
         picks(id) {
-          const rest = ALL_SENTENCES.filter((e) => !own().chosen.includes(e)).map((e) => ({ id: e as string, label: SENTENCES[e][season()] })); return id === 'enough' ? [{ id: 'enough', label: CHOOSE.enough }, ...rest] : rest;
+          const rest = ALL_SENTENCES.filter((e) => !own().chosen.includes(e)).map((e) => ({ id: e as string, label: SENTENCES[e][heating()] })); return id === 'enough' ? [{ id: 'enough', label: CHOOSE.enough }, ...rest] : rest;
         },
         picked(dialog, id) { const o = own(); if (dialog === 'choose') { const k = ALL_SENTENCES.find((e) => e === id); if (k) o.chosen.push(k); return; } o.settled = true; o.four = id !== 'enough'; done('enough'); },
-        told: { how: () => (own().chosen.length ? CHOOSE.second : CHOOSE.first), chosen: () => [NOTE.fixed, ...ALL_SENTENCES.filter((e) => own().chosen.includes(e)).map((e) => SENTENCES[e][season()])].join(' ') },
+        told: { how: () => (own().chosen.length ? CHOOSE.second : CHOOSE.first), chosen: () => [NOTE.fixed, ...ALL_SENTENCES.filter((e) => own().chosen.includes(e)).map((e) => SENTENCES[e][heating()])].join(' ') },
         actions: {
           seen: answered('talk'), liftSent: answered('lift'), passOn: answered('lift', () => { own().report = true; kit.radio(reportHint()); }), plan: () => done(kit.s.memory.dawn.plugs ? 'minePlug' : 'mine'), lent: answered('when'), trusted: answered('doubt'),
           tooEasy: answered('fine', () => { own().easy = true; }), asked: answered('fine'), askedAgain: answered('noYes'), westDone: () => done(kit.s.memory.before.nodes === 'poor' ? 'westPoor' : 'west'),
