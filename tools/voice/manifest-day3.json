@@ -1428,5 +1428,292 @@
    "same": 0.8
   },
   "heard": "Funkbrücke 7? Die Mitte wäre jetzt dran. Ist da noch wer?"
+ },
+ "d3e-strom-0": {
+  "text": "Na Gott sei Dank. Ich hab schon geglaubt, ihr habt alle wieder ein Telefon. Ist die Mitte bereit?",
+  "spoken": "Na Gott sei Dank. Ich hab schon geglaubt, ihr habt alle wieder ein Telefon. Ist die Mitte bereit?",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 208,
+  "low": 0.043,
+  "timbre": {
+   "woman": 0.66,
+   "same": 0.91
+  },
+  "heard": "Na Gott sei Dank! Ich hab schon geglaubt, ihr habt alle wieder ein Telefon. Ist die Mitte bereit?"
+ },
+ "d3e-jakob-0": {
+  "text": "Herd aus, Boiler aus, Lampen an. Und das Waffeleisen hab ich eingesperrt.",
+  "spoken": "Herd aus, Boiler aus, Lampen an. Und das Waffeleisen hab ich eingesperrt.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 105,
+  "low": 0.912,
+  "timbre": {
+   "woman": -0.55
+  },
+  "heard": "Herd aus, Boiler aus, Lampen an. Und das Waffeleisen habe ich eingesperrt."
+ },
+ "d3e-strom-1": {
+  "text": "Die Häuser rundherum haben gleich Licht. Aber ihr hängt noch am Generator. Erst weg von ihm, dann her zu mir. Nie beides zugleich.",
+  "spoken": "Die Häuser rundherum haben gleich Licht. Aber ihr hängt noch am Generator. Erst weg von ihm, dann her zu mir. Nie beides zugleich.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 188,
+  "low": 0.089,
+  "timbre": {
+   "woman": 0.8,
+   "same": 0.89
+  },
+  "heard": "Die Häuser rundherum haben gleich Licht. Aber ihr hängt noch am Generator. Erst weg von ihm, dann her zu mir. Nie beides zugleich."
+ },
+ "d3e-jakob-1": {
+  "text": "Das grüne Lamperl da heißt Netzspannungswiederkehranzeige. Ich hab's dreimal lesen müssen. Aber es leuchtet!",
+  "spoken": "Das grüne Lamperl da heißt Netzspannungswiederkehranzeige. Ich hab's dreimal lesen müssen. Aber es leuchtet!",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 3,
+  "pitch": 124,
+  "low": 0.779,
+  "timbre": {
+   "woman": -0.8
+  },
+  "heard": "Das grüne Lamperl da heißt Netzspannungswiederkehranzeige. Ich hab's dreimal lesen müssen, aber es leuchtet."
+ },
+ "d3e-jakob-2": {
+  "text": "Und da ist der Schalter. Links der Generator, rechts das Netz. Und dazwischen ist null. Da müssen wir durch.",
+  "spoken": "Und da ist der Schalter. Links der Generator, rechts das Netz. Und dazwischen ist null. Da müssen wir durch.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 108,
+  "low": 0.831,
+  "timbre": {
+   "woman": -0.79
+  },
+  "heard": "Und da ist der Schalter. Links der Generator, rechts das Netz. Und dazwischen ist 0. Da müssen wir durch."
+ },
+ "d3e-gerti-0": {
+  "text": "Weck mich, wenn das Licht da ist, hab ich gesagt. So viel hätt's nicht sein müssen.",
+  "spoken": "Weck mich, wenn das Licht da ist, hab ich gesagt. So viel hätt's nicht sein müssen.",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 216,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.97,
+   "same": 0.68
+  },
+  "heard": "Weck mich, wenn das Licht da ist, habe ich gesagt. So viel hätte es nicht sein müssen."
+ },
+ "d3e-water": {
+  "text": "Der Kaffee ist heut besonders kräftig, gell? ... Moment. Das ist kein Kaffee. Das ist das Wasser.",
+  "spoken": "Der Kaffee ist heut besonders kräftig, gell? ... Moment. Das ist kein Kaffee. Das ist das Wasser.",
+  "voice": "mitzi",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 216,
+  "low": 0.013,
+  "timbre": {
+   "woman": 0.96,
+   "same": 0.83
+  },
+  "heard": "Der Kaffee ist heute besonders kräftig, gell? Moment, das ist kein Kaffee, das ist das Wasser."
+ },
+ "d3e-strom-2": {
+  "text": "Da, euer Funkgerät. Den ganzen Tag hat mir wer „bereit“ gesagt, und es hat gestimmt. Das kommt nicht oft vor.",
+  "spoken": "Da, euer Funkgerät. Den ganzen Tag hat mir wer „bereit“ gesagt, und es hat gestimmt. Das kommt nicht oft vor.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 200,
+  "low": 0.091,
+  "timbre": {
+   "woman": 0.77,
+   "same": 0.89
+  },
+  "heard": "Da euer Funkgerät den ganzen Tag hat mir wer bereit gesagt und es hat gestimmt. Das kommt nicht oft vor."
+ },
+ "d3e-strom-2b": {
+  "text": "Da, euer Funkgerät. Fast den ganzen Tag hat mir wer „bereit“ gesagt, und es hat gestimmt. Das kommt nicht oft vor.",
+  "spoken": "Da, euer Funkgerät. Fast den ganzen Tag hat mir wer „bereit“ gesagt, und es hat gestimmt. Das kommt nicht oft vor.",
+  "voice": "stromberger",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 198,
+  "low": 0.064,
+  "timbre": {
+   "woman": 0.63,
+   "same": 0.91
+  },
+  "heard": "Da, euer Funkgerät. Fast den ganzen Tag hat mir wer bereit gesagt und es hat gestimmt. Das kommt nicht oft vor."
+ },
+ "d3e-kofler-0": {
+  "text": "Mein eigenes geht wieder. Ich brauch das Kleine nicht mehr. ... Haben Sie noch welche? So, für daheim?",
+  "spoken": "Mein eigenes geht wieder. Ich brauch das Kleine nicht mehr. ... Haben Sie noch welche? So, für daheim?",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 184,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.81,
+   "same": 0.86
+  },
+  "heard": "Mein eigenes geht wieder. Ich brauch das Kleine nicht mehr. Haben Sie noch welche? So für daheim?"
+ },
+ "d3e-jakob-3": {
+  "text": "Fünf, sechs, und eins nimmt die Frau Kofler gleich wieder mit: sieben. Acht hab ich hergegeben. Wer seines verloren hat, wäscht ab!",
+  "spoken": "Fünf, sechs, und eins nimmt die Frau Kofler gleich wieder mit: sieben. Acht hab ich hergegeben. Wer seines verloren hat, wäscht ab!",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.828,
+  "timbre": {
+   "woman": -0.71
+  },
+  "heard": "5, 6 und 1 nimmt die Frau Kofler gleich wieder mit. 7, 8 habe ich hergegeben. Wer seines verloren hat, wäscht ab."
+ },
+ "d3e-niko-3": {
+  "text": "Den tragen wir hinauf! Ich nehm die Taschenlampe von der Mama. Und mein Handy steck ich nirgends an, versprochen!",
+  "spoken": "Den tragen wir hinauf! Ich nehm die Taschenlampe von der Mama. Und mein Handy steck ich nirgends an, versprochen!",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.828,
+  "timbre": {
+   "woman": -0.46,
+   "same": 0.83
+  },
+  "heard": "Den tragen wir hinauf. Ich nehme die Taschenlampe von der Mama und mein Handy stecke ich nirgends an, versprochen."
+ },
+ "d3e-jakob-4": {
+  "text": "Ich geh mit. Ein Funkgerät fehlt noch immer. Vielleicht liegt es am Weg.",
+  "spoken": "Ich geh mit. Ein Funkgerät fehlt noch immer. Vielleicht liegt es am Weg.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 121,
+  "low": 0.822,
+  "timbre": {
+   "woman": -0.71
+  },
+  "heard": "Ich gehe mit. Ein Funkgerät fehlt noch immer. Vielleicht liegt es am Weg."
+ },
+ "d3e-niko-1": {
+  "text": "Schön. ... Aber die Sterne sind weg.",
+  "spoken": "Schön. ... Aber die Sterne sind weg.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 105,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.49,
+   "same": 0.79
+  },
+  "heard": "Schön, aber die Sterne sind weg."
+ },
+ "d3e-niko-2": {
+  "text": "Vorgestern hab ich gedacht, so viele kann's gar nicht geben.",
+  "spoken": "Vorgestern hab ich gedacht, so viele kann's gar nicht geben.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 98,
+  "low": 0.949,
+  "timbre": {
+   "woman": -0.56,
+   "same": 0.8
+  },
+  "heard": "Vorgestern habe ich gedacht, so viele kann es gar nicht geben."
+ },
+ "d3e-resch-0": {
+  "text": "Hallo? Hört mich jemand? Da ist so ein Kasterl in meiner Manteltasche.",
+  "spoken": "Hallo? Hört mich jemand? Da ist so ein Kasterl in meiner Manteltasche.",
+  "voice": "resch",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 199,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.41,
+   "same": 0.87
+  },
+  "heard": "Hallo? Hört mich jemand? Da ist so ein Kaster in meiner Manteltasche."
+ },
+ "d3e-net-petek": {
+  "text": "Petek. Ich bin auch noch da.",
+  "spoken": "Peteck. Ich bin auch noch da.",
+  "voice": "petek",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.829,
+  "timbre": {
+   "woman": -0.68
+  },
+  "heard": "Pidek. Ich bin auch noch da."
+ },
+ "d3e-net-kofler": {
+  "text": "Kofler. Nicht im Dienst.",
+  "spoken": "Kofler. Nicht im Dienst.",
+  "voice": "kofler",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 200,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.37,
+   "same": 0.72
+  },
+  "heard": "Kofler, nicht im Dienst?"
+ },
+ "d3e-net-toni": {
+  "text": "Toni! Ich hab zwar nichts zu sagen, aber ich hör zu.",
+  "spoken": "Toni! Ich hab zwar nichts zu sagen, aber ich hör zu.",
+  "voice": "air2",
+  "engine": "qwen",
+  "seed": 3,
+  "pitch": 138,
+  "low": 0.423,
+  "timbre": {
+   "woman": -0.59,
+   "same": 0.77
+  },
+  "heard": "Toni? Ich habe zwar nichts zu sagen, aber ich höre zu."
+ },
+ "d3e-resch-1": {
+  "text": "Jessas, da seid ja ihr alle! ... Nein, nein, passiert ist nichts. Ich wollt nur schauen, ob wer da ist.",
+  "spoken": "Jessas, da seid ja ihr alle! ... Nein, nein, passiert ist nichts. Ich wollt nur schauen, ob wer da ist.",
+  "voice": "resch",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 206,
+  "low": 0.019,
+  "timbre": {
+   "woman": 0.44,
+   "same": 0.84
+  },
+  "heard": "Jessas? Da seid ja ihr alle? Nein, nein, passiert ist nichts. Ich wollt nur schauen, ob wer da ist."
+ },
+ "d3e-vest-end": {
+  "text": "Gut, jetzt kann ich die Zitronenfarbene wieder ausziehen.",
+  "spoken": "Gut, jetzt kann ich die Zitronenfarbene wieder ausziehen.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 4,
+  "pitch": 122,
+  "low": 0.693,
+  "timbre": {
+   "woman": -0.73
+  },
+  "heard": "Gut, jetzt kann ich die Zitronenfarbe wieder ausziehen."
  }
 }

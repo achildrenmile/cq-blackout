@@ -1350,5 +1350,278 @@
    "same": 0.83
   },
   "heard": "Radio Bridge 7? The center's next, now. Is anybody still there?"
+ },
+ "d3e-strom-0": {
+  "text": "Thank goodness. I was starting to think you'd all got your phones back. Is the centre ready?",
+  "spoken": "Thank goodness. I was starting to think you'd all got your phones back. Is the centre ready?",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 211,
+  "low": 0.007,
+  "timbre": {
+   "woman": 0.69,
+   "same": 0.89
+  },
+  "heard": "Thank goodness. I was starting to think you'd all got your phones back. Is the center ready?"
+ },
+ "d3e-jakob-0": {
+  "text": "Cooker off, boiler off, lamps on. And I've locked up the waffle iron.",
+  "spoken": "Cooker off, boiler off, lamps on. And I've locked up the waffle iron.",
+  "voice": "jakob",
+  "seed": 2,
+  "pitch": 117,
+  "low": 0.736,
+  "timbre": {
+   "woman": -1.02,
+   "same": 0.82
+  },
+  "heard": "cooker off, boiler off, lamps on, and I've locked up the waffle iron."
+ },
+ "d3e-strom-1": {
+  "text": "The houses around you will have light in a moment. But you're still on the generator. First off that, then over to me. Never both at once.",
+  "spoken": "The houses around you will have light in a moment. But you're still on the generator. First off that, then over to me. Never both at once.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 172,
+  "low": 0.004,
+  "timbre": {
+   "woman": 0.71,
+   "same": 0.87
+  },
+  "heard": "The houses around you will have light in a moment, but you're still on the generator. First off that, then over to me. Never both at once."
+ },
+ "d3e-jakob-1": {
+  "text": "That little green light is called a mains voltage return indicator. I had to read it three times. But it's on!",
+  "spoken": "That little green light is called a mains voltage return indicator. I had to read it three times. But it's on!",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 118,
+  "low": 0.668,
+  "timbre": {
+   "woman": -1.17,
+   "same": 0.86
+  },
+  "heard": "That little green light is called a mains voltage return indicator. I had to read it three times, but it's on."
+ },
+ "d3e-jakob-2": {
+  "text": "And here's the switch. Generator on the left, grid on the right. And in between is zero. We have to go through that.",
+  "spoken": "And here's the switch. Generator on the left, grid on the right. And in between is zero. We have to go through that.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 139,
+  "low": 0.448,
+  "timbre": {
+   "woman": -1.06,
+   "same": 0.81
+  },
+  "heard": "And here's the switch. Generator on the left, grid on the right, and in between is zero. We have to go through that."
+ },
+ "d3e-gerti-0": {
+  "text": "Wake me when the lights are on, I said. It didn't have to be this bright.",
+  "spoken": "Wake me when the lights are on, I said. It didn't have to be this bright.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 235,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.04,
+   "same": 0.82
+  },
+  "heard": "Wake me when the lights are on, I said. It didn't have to be this bright."
+ },
+ "d3e-water": {
+  "text": "The coffee's extra strong today, isn't it? ... Hang on. That's not coffee. That's the water.",
+  "spoken": "The coffee's extra strong today, isn't it? ... Hang on. That's not coffee. That's the water.",
+  "voice": "mitzi",
+  "seed": 1,
+  "pitch": 258,
+  "low": 0.006,
+  "timbre": {
+   "woman": 0.8,
+   "same": 0.82
+  },
+  "heard": "The coffee's extra strong today, isn't it? Hang on, that's not coffee. That's the water."
+ },
+ "d3e-strom-2": {
+  "text": "Here's your radio. All day long somebody told me \"ready\", and it was true. That doesn't happen often.",
+  "spoken": "Here's your radio. All day long somebody told me \"ready\", and it was true. That doesn't happen often.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 190,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.66,
+   "same": 0.87
+  },
+  "heard": "Here's your radio. All day long, somebody told me ready. And it was true. That doesn't happen often."
+ },
+ "d3e-strom-2b": {
+  "text": "Here's your radio. Nearly all day long somebody told me \"ready\", and it was true. That doesn't happen often.",
+  "spoken": "Here's your radio. Nearly all day long somebody told me \"ready\", and it was true. That doesn't happen often.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 188,
+  "low": 0.005,
+  "timbre": {
+   "woman": 0.65,
+   "same": 0.88
+  },
+  "heard": "Here's your radio. Nearly all day long somebody told me ready, and it was true. That doesn't happen often."
+ },
+ "d3e-kofler-0": {
+  "text": "Mine's working again. I don't need the little one any more. ... Have you got any more? Just, you know, for home?",
+  "spoken": "Mine's working again. I don't need the little one any more. ... Have you got any more? Just, you know, for home?",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 219,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.69,
+   "same": 0.86
+  },
+  "heard": "Mine's working again. I don't need the little one anymore. Have you got any more? Just, you know, for home."
+ },
+ "d3e-jakob-3": {
+  "text": "Five, six, and Frau Kofler's taking one straight home again: seven. I lent out eight. Whoever lost theirs does the washing-up!",
+  "spoken": "Five, six, and Frau Kofler's taking one straight home again: seven. I lent out eight. Whoever lost theirs does the washing-up!",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 127,
+  "low": 0.55,
+  "timbre": {
+   "woman": -1.14,
+   "same": 0.87
+  },
+  "heard": "Five, six, and Frau Kofler's taking one straight home again. Seven, I lent out eight. Whoever lost theirs does the washing up."
+ },
+ "d3e-niko-3": {
+  "text": "We'll carry it up! I'll take my mum's torch. And I won't plug my phone in anywhere, promise!",
+  "spoken": "We'll carry it up! I'll take my mum's torch. And I won't plug my phone in anywhere, promise!",
+  "voice": "niko",
+  "seed": 9,
+  "pitch": 155,
+  "low": 0.247,
+  "timbre": {
+   "woman": -0.6,
+   "same": 0.8
+  },
+  "heard": "We'll carry it up, I'll take my mom's torch, and I won't plug my phone in anywhere. Promise."
+ },
+ "d3e-jakob-4": {
+  "text": "I'm coming too. One radio's still missing. Maybe it's lying by the path.",
+  "spoken": "I'm coming too. One radio's still missing. Maybe it's lying by the path.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 107,
+  "low": 0.888,
+  "timbre": {
+   "woman": -1.12,
+   "same": 0.89
+  },
+  "heard": "I'm coming too. One radio's still missing? Maybe it's lying by the path."
+ },
+ "d3e-niko-1": {
+  "text": "Beautiful. ... But the stars are gone.",
+  "spoken": "Beautiful. ... But the stars are gone.",
+  "voice": "niko",
+  "seed": 1,
+  "pitch": 152,
+  "low": 0.276,
+  "timbre": {
+   "woman": -0.45,
+   "same": 0.7
+  },
+  "heard": "Beautiful, but the stars are gone."
+ },
+ "d3e-niko-2": {
+  "text": "The day before yesterday I thought there can't possibly be that many.",
+  "spoken": "The day before yesterday I thought there can't possibly be that many.",
+  "voice": "niko",
+  "seed": 3,
+  "pitch": 153,
+  "low": 0.25,
+  "timbre": {
+   "woman": -0.67,
+   "same": 0.72
+  },
+  "heard": "The day before yesterday I thought there can't possibly be that many."
+ },
+ "d3e-resch-0": {
+  "text": "Hello? Can anybody hear me? There's this little box in my coat pocket.",
+  "spoken": "Hello? Can anybody hear me? There's this little box in my coat pocket.",
+  "voice": "resch",
+  "seed": 8,
+  "pitch": 222,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.28,
+   "same": 0.82
+  },
+  "heard": "Hello? Can anybody hear me? There's this little box in my coat pocket."
+ },
+ "d3e-net-petek": {
+  "text": "Petek. I'm still here too.",
+  "spoken": "Peh-teck. I'm still here too.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 96,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.72,
+   "same": 0.69
+  },
+  "heard": "Pitek, I'm still here too."
+ },
+ "d3e-net-kofler": {
+  "text": "Kofler. Off duty.",
+  "spoken": "Kofler. Off duty.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 218,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.46,
+   "same": 0.76
+  },
+  "heard": "Kofler. Off duty."
+ },
+ "d3e-net-toni": {
+  "text": "Toni! I've got nothing to say, but I'm listening.",
+  "spoken": "Toni! I've got nothing to say, but I'm listening.",
+  "voice": "air2",
+  "seed": 1,
+  "pitch": 131,
+  "low": 0.519,
+  "timbre": {
+   "woman": -0.99,
+   "same": 0.77
+  },
+  "heard": "Tony, I've got nothing to say, but I'm listening."
+ },
+ "d3e-resch-1": {
+  "text": "Goodness, you're all there! ... No, no, nothing's happened. I just wanted to see if anyone's there.",
+  "spoken": "Goodness, you're all there! ... No, no, nothing's happened. I just wanted to see if anyone's there.",
+  "voice": "resch",
+  "seed": 7,
+  "pitch": 241,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.27,
+   "same": 0.79
+  },
+  "heard": "Goodness, you're all there. No, no, nothing's happened. I just wanted to see if anyone's there."
+ },
+ "d3e-vest-end": {
+  "text": "Right, now I can take the lemon-yellow one off again.",
+  "spoken": "Right, now I can take the lemon-yellow one off again.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 99,
+  "low": 0.992,
+  "timbre": {
+   "woman": -1.05,
+   "same": 0.8
+  },
+  "heard": "Right now I can take the lemon yellow one off again."
  }
 }
