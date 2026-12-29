@@ -5,7 +5,7 @@ import { climate } from '../core/climate.ts';
 import { HANDHELD, operatorOf } from '../radio/operators.ts';
 import { garble } from '../radio/band.ts';
 import { DIALOGS as MORNING, REQUESTS, SAY as MORNING_SAY, JAKOB_AIR } from './day2-content.ts';
-import { ASKS, BLAST, DIALOGS, GOALS, LOG, MAP_TEXT, MESH, NOON, RADIO, SAY, SCENE, STILL_THERE, THANKS, WORK, YARD } from './day2-midday-content.ts';
+import { ASKS, BLAST, DIALOGS, GOALS, LOG, MAP_TEXT, MESH, NOON, RADIO, SAY, SCENE, STILL_THERE, THANKS, WEAK, WORK, YARD } from './day2-midday-content.ts';
 import { barsOf } from '../radio/moving.ts';
 import { drive, heardAt, roll, setOut, stop, STEPS, type Moving, type Ride, type Step } from './guide.ts';
 import { createExchange, type RadioAction, type Shared } from './exchange.ts';
@@ -48,7 +48,7 @@ type Incoming = { [K in Handled]: { type: K } & Events[K] }[Handled];
 
 const CLOCK_SPEED = 6, BEFORE_TEN = 9 * 60 + 55; // game seconds per real second; until the time cut it is never ten, because people wait for ten
 const T = { transmit: 1.6, answer: 2.6, wrong: 2, sorry: 3.6, niko: 2.4, euro: 6, cut: 1.2, black: 2.6, look: 4, silence: 2.4, horn: 1.6, engine: 2.6, kofler: 2.2, end: 4 }; // seconds
-const NEAR = 4.5, DESK = 6, REACH = 3.4, YARD_WIDE = 16, GLOW = 25, PLUG = 1.1, HOSE = 2.6, WEAK = 150; // metres to somebody; from the radio desk; to what is held; the yard; seconds until the map helps; seconds of holding; how much of his words is missing far away, see garble()
+const NEAR = 4.5, DESK = 6, REACH = 3.4, YARD_WIDE = 16, GLOW = 25, PLUG = 1.1, HOSE = 2.6; // metres to somebody; from the radio desk; to what is held; the yard; seconds until the map helps; seconds of holding; how much of his words is missing far away, see garble()
 /** The windows in which the driver asks, by step, and what follows the right answer. */
 const OK: Partial<Record<string, string>> = { fish: 'fishOk', bridge: 'bridgeOk', tower: 'towerOk', lost: 'lostOk', towers: 'towersOk' };
 /** Who speaks in person here, and where: he waits until the player stands in front of him. */

@@ -227,7 +227,7 @@ export function createEvening(api: EveningApi) {
   const offs = HANDLED.map((type) => { const fn = (data: Events[Handled]) => handle({ ...data, type } as Incoming); bus.on(type, fn); return () => bus.off(type, fn); });
   const LEVEL: Record<EveningState, number> = { storm: 0.25, order: 0.2, list: 0.3, door: 0.25, count: 0.5, quiet: 0.3, late: 0.05, finish: 0 };
   return {
-    get state() { return s.state; }, get operator(): OperatorId { return s.operator; }, get script() { return script; }, get cases() { return s.cases; }, get tension() { return s.modal ? Math.min(0.3, LEVEL[s.state]) : LEVEL[s.state]; }, get result(): Result { return { memory: clone(s.memory), handed: handOver(s) }; }, get log() { return clone(s.log); }, rows: (log: LogEntry[]) => exchange.rows(log),
+    get state() { return s.state; }, get operator(): OperatorId { return s.operator; }, get script() { return script; }, get cases() { return s.cases; }, get tension() { return s.modal ? Math.min(0.3, LEVEL[s.state]) : LEVEL[s.state]; }, get result(): Result { return { memory: { ...clone(s.memory), ploner: s.ploner ?? s.memory.ploner }, handed: handOver(s) }; }, get log() { return clone(s.log); }, rows: (log: LogEntry[]) => exchange.rows(log),
     start, handle, update, snapshot, restore, pass, nameFor: (who?: string | null) => DIALOGS[who!]?.speaker ?? NAMES.leitstelle, dispose() { offs.forEach((f) => f()); },
   };
 }

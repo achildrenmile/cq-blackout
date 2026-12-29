@@ -11,7 +11,7 @@ import { freshSheet, sheetOf, STEPS, sums, told, wrongAt } from '../src/story/da
 const text = (id: string) => SAY[id].text, run = (way: Way, save?: SavedEvening) => { const g = createGame(way), done = play(g, way, save); return { g, done, end: g.story.snapshot(), said: g.seen.said.join('\n') }; };
 /** Everything that can be remembered, 2304 days. */
 const memories: Day2Memory[] = [];
-for (const operator of ['free', 'ham'] as const) for (const first of ['water', 'node'] as const) for (const kofler of ['trusts', 'honest', 'evasive'] as const) for (const nodes of ['good', 'medium', 'poor', null] as const) for (const leak2 of [false, true]) for (const petekSeen of [false, true]) for (const niko of ['kind', 'stern'] as const) for (const rumour of ['quick', 'slow'] as const) for (const light of ['fish', 'lost', 'horn'] as const) memories.push({ operator, first, kofler, nodes, leak2, petekSeen, niko, rumour, light });
+for (const operator of ['free', 'ham'] as const) for (const first of ['water', 'node'] as const) for (const kofler of ['trusts', 'honest', 'evasive'] as const) for (const nodes of ['good', 'medium', 'poor', null] as const) for (const leak2 of [false, true]) for (const petekSeen of [false, true]) for (const niko of ['kind', 'stern'] as const) for (const rumour of ['quick', 'slow'] as const) for (const light of ['fish', 'lost', 'horn'] as const) memories.push({ operator, first, kofler, nodes, leak2, petekSeen, niko, rumour, light, ploner: null });
 const pageOf = (g: ReturnType<typeof createGame>) => { let lines: string[] = []; g.bus.on('sheet', (v) => { if (v?.kind === 'page') lines = v.lines; }); return () => lines; };
 
 test('every day that can be remembered reaches the end in winter and summer, and its page tells exactly its choices', () => {
@@ -101,7 +101,7 @@ test('the wrong device never ends anything: it says where to call, as often as h
 test('when no text gets out from the desk, Vera passes the warning on', () => { const { end, g } = run({ memory: { operator: 'ham' }, deaf: true }); assert.equal(end.state, 'finish'); assert.ok(g.seen.toasts.includes(RADIO.vera)); });
 test('whatever is missing in the memory becomes the harmless answer', () => {
   const m = memoryOf(null); assert.deepEqual([m.niko, m.rumour, m.light, m.nodes, m.kofler], ['kind', 'quick', 'horn', null, 'trusts']); assert.equal(run({ memory: {} }).end.state, 'finish');
-  const p = memoryFrom(new URLSearchParams('part=evening&first=node&kofler=evasive&leak2&nodes=poor&niko=stern&rumour=slow&light=lost&petek'), 'ham'); assert.deepEqual(p, { operator: 'ham', first: 'node', kofler: 'evasive', nodes: 'poor', leak2: true, petekSeen: true, niko: 'stern', rumour: 'slow', light: 'lost' });
+  const p = memoryFrom(new URLSearchParams('part=evening&first=node&kofler=evasive&leak2&nodes=poor&niko=stern&rumour=slow&light=lost&petek'), 'ham'); assert.deepEqual(p, { operator: 'ham', first: 'node', kofler: 'evasive', nodes: 'poor', leak2: true, petekSeen: true, niko: 'stern', rumour: 'slow', light: 'lost', ploner: null });
 });
 test('whoever sits or stands at the desk waits for the player, also after a reload; what comes over the radio does not', () => {
   for (const operator of ['free', 'ham'] as const) {

@@ -1,0 +1,43 @@
+{
+  "two": {
+    "memory": {
+      "operator": "free",
+      "first": "node",
+      "niko": "kind",
+      "rumour": "quick",
+      "light": "lost",
+      "kofler": "trusts",
+      "nodes": "medium",
+      "leak2": false,
+      "petekSeen": false,
+      "ploner": "petek"
+    },
+    "handed": {
+      "clock": 1270,
+      "used": [
+        "mesh",
+        "pmr",
+        "cb"
+      ],
+      "cells": {
+        "pmr": 92.63200000000784,
+        "mesh": 97.54800000000081,
+        "cb": 96.92000000000274
+      }
+    }
+  },
+  "last": {
+    "first": "insulin",
+    "lift": true,
+    "cases": [
+      "insulin",
+      "blankets",
+      "lift"
+    ],
+    "vary": {
+      "insulin": 0,
+      "blankets": 1,
+      "lift": 0
+    }
+  }
+}

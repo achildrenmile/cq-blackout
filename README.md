@@ -77,6 +77,9 @@ That is the heart of the game. With PMR, mesh, CB, 2 m and 70 cm the game does n
     <td><img src="docs/img/farm.jpg" alt="A farm at night with cows behind the open gate, the fire brigade has brought a generator, Gerti says on the radio that the milking machine is running"><br><sub>Help has arrived: at the Kogelhof the milking machine is running again.<br><em lang="de">Die Hilfe ist da: Am Kogelhof läuft die Melkmaschine wieder.</em></sub></td>
   </tr>
   <tr>
+    <td colspan="2" align="center"><img src="docs/img/second-day.jpg" width="60%" alt="Early morning on the snowy hill: the mast of the mesh node leans to one side, far below lies the dark town with a single light, a first red strip of dawn above the mountains"><br><sub>The second day begins on the hill: the node has gone silent, and somebody has to look why.<br><em lang="de">Der zweite Tag beginnt am Berg: Der Node ist verstummt, und jemand muss nachsehen, warum.</em></sub></td>
+  </tr>
+  <tr>
     <td colspan="2" align="center"><img src="docs/img/birth.jpg" width="60%" alt="Herr Berger with round glasses and a brown coat in front of the lit Leuchtturm: Thank you. One day I'll tell the little one: we called the ambulance by radio."><br><sub>Herr Berger is about to become a grandad, and no phone works.<br><em lang="de">Herr Berger wird Opa, und kein Telefon geht.</em></sub></td>
   </tr>
 </table>
