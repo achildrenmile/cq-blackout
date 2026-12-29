@@ -76,11 +76,11 @@ export const TEXTS = {
 };
 /** What the hands do: hold the action key. */
 export const WORK = { zero: 'Auf null schalten' /* d3x-116 */, stop: 'Generator abstellen' /* d3x-117 */, grid: 'Auf Netz schalten' /* d3x-118 */, fox: 'Pauls Kasten aufstellen' /* d3x-129 */ };
-/** The two answers on the radio, and the words of the panel around them. open: Frau Resch waits, and nobody tells the player what to do; late: only when somebody has waited for a long time. speak: for whoever says it himself; any words will do. */
+/** The two answers on the radio, and the words of the panel around them. open: Frau Resch waits, and nobody tells the player what to do; late: only when somebody has waited for a long time. speak: for whoever says it himself; any words will do. listens: she has no name yet on the hill. */
 export const RADIO = {
   here: '„Funkbrücke 7 hört.“', // d3x-109
   hear: '„Hier Funkbrücke 7. Ich hör Sie gut!“', // d3x-133
-  calls: 'Frau Stromberger wartet auf dich.', speak: 'Frau Stromberger wartet auf dich. Sag zum Beispiel: „Funkbrücke 7 hört.“', open: 'Bereit.', late: 'Sie wartet auf eine Antwort.', desk: 'Gerti am Funktisch hört dich.',
+  calls: 'Frau Stromberger wartet auf dich.', speak: 'Frau Stromberger wartet auf dich. Sag zum Beispiel: „Funkbrücke 7 hört.“', open: 'Bereit.', late: 'Sie wartet auf eine Antwort.', desk: 'Gerti am Funktisch hört dich.', listens: 'Sie hört dir zu …',
 };
 export const GOALS: Record<EveningState3, string> = {
   'evening-ready': 'Antworte Frau Stromberger auf PMR', 'evening-zero': 'Schalt den Leuchtturm vom Generator aufs Netz um', 'evening-dark': 'Schalt den Leuchtturm vom Generator aufs Netz um', 'evening-light': 'Geh zu Gerti an die Tür', 'evening-seven': 'Geh hinein zum Funktisch', 'evening-door': 'Geh zu Niko und Paul',

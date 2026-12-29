@@ -2,20 +2,20 @@
 // The two answers on the radio (to Frau Stromberger, and on the hill) are no part of this: there any words will do.
 import type { Sayings } from '../understand.ts';
 export const SAYINGS: Sayings = {
-  /** "Ist die Mitte bereit?" wrong: not yet, or another quarter; no choice of the window, so it is asked once more. ready stands before fine: "passt schon, die Mitte ist bereit" is a clear answer. */
+  /** "Ist die Mitte bereit?" A bare yes is neither of the two. wrong: not yet, another quarter, or a question; no choice of the window, so it is asked once more. ready stands before fine: "passt schon, die Mitte ist bereit" is a clear answer. */
   'd3e-ready': {
     parts: { choice: {
       wrong: {
-        de: ['nicht bereit', 'noch nicht', 'nicht fertig', 'nicht so weit', 'west stadt ist bereit', 'linden viertel ist bereit', 'spital viertel ist bereit', 'nein'],
-        en: ['not ready', 'not yet', "aren't ready", "isn't ready", 'west side is ready', 'linden quarter is ready', 'hospital quarter is ready'],
+        de: ['nicht bereit', 'noch nicht', 'nicht fertig', 'nicht so weit', 'west stadt ist bereit', 'linden viertel ist bereit', 'spital viertel ist bereit', 'nein', 'passt nicht', 'passt noch nicht', 'sind sie bereit'],
+        en: ['not ready', 'not yet', "aren't ready", "isn't ready", 'west side is ready', 'linden quarter is ready', 'hospital quarter is ready', 'not fine', 'are you ready'],
       },
       ready: {
         de: ['bereit', 'mitte ist bereit', 'wir sind bereit', 'wir sind so weit', 'sind so weit', 'ist so weit', 'fertig', 'kann losgehen', 'kanns losgehen', 'es kann los gehen'],
         en: ['ready', 'the centre is ready', "we're ready", 'all set', 'good to go', 'ready to go'],
       },
       fine: {
-        de: ['passt schon', 'passt', 'wird schon', 'wird schon passen', 'wird schon gehen', 'geht schon', 'glaub schon', 'glaube schon', 'denk schon', 'eh', 'ja'],
-        en: ['should be fine', 'fine', "it's fine", 'should be okay', 'okay', 'should be all right', 'i think so', 'i guess so', 'probably', 'yes', 'yeah'],
+        de: ['passt schon', 'passt', 'wird schon', 'wird schon passen', 'wird schon gehen', 'geht schon', 'glaub schon', 'glaube schon', 'denk schon', 'schaut gut aus', 'sieht gut aus'],
+        en: ['should be fine', 'fine', "it's fine", 'should be okay', 'okay', 'should be all right', 'i think so', 'i guess so', 'probably', 'looks good', 'good enough', 'that will work'],
       },
     } },
     words: {

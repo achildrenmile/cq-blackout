@@ -57,10 +57,10 @@ export const createEvening3 = (api: SectionApi<EveningSpot>) => createSection({
     const niko = () => (kit.s.memory.played.two ? kit.s.memory.before.niko : null), told = (name: string) => kit.s.told.includes(name);
     /** On the hill, once Niko has said what he had to say. */ const arrived = () => own().at > 0;
 
-    /** Somebody has called and waits for the player; both may be answered in his own words, whatever they are (`free`). */
+    /** Somebody has called and waits for the player; both may be answered in his own words, whatever they are (`free`), on PMR, where they are. */
     const waiting = (): Key | null => {
-      const { state } = kit.s, o = own(); if (state === 'evening-ready' && !o.at) return { hint: api.speaks?.('gerti') ? RADIO.speak : RADIO.calls, says: RADIO.here, answer: true, free: true };
-      return state === 'evening-call' && o.open ? { hint: o.late || !quiet ? RADIO.late : RADIO.open, says: RADIO.hear, answer: true, free: true } : null; // on the hill nobody tells the player what to do
+      const { state, mode } = kit.s, o = own(), call: Partial<Key> = { answer: true, listens: RADIO.listens, ...(mode === 'pmr' ? { free: true } : {}) }; if (state === 'evening-ready' && !o.at) return { hint: mode === 'pmr' && api.speaks?.('gerti') ? RADIO.speak : RADIO.calls, says: RADIO.here, ...call };
+      return state === 'evening-call' && o.open ? { hint: o.late || !quiet ? RADIO.late : RADIO.open, says: RADIO.hear, ...call } : null; // on the hill nobody tells the player what to do
     };
     /** Only tapped, or the microphone has failed: that is the key as always, and she has her answer. Nothing is asked and nothing is explained, least of all on the hill. */
     kit.on('speech:heard', ({ short }) => { const w = short && kit.s.tx.speaking ? waiting() : null; if (w) { kit.exchange.spoken(null); kit.exchange.transmit('hailed', w.says); } });

@@ -1,7 +1,22 @@
 // Day three, afternoon: how people say what has to be said there, see day2-midday.ts for how to write it. The ids begin with d3a-
 // Not here: "jetzt" at the needle, where the moment counts and the microphone opens too late, and the request over mesh, which is typed.
 import type { Sayings } from '../understand.ts';
+const LIFT = { de: ['lift', 'aufzug'], en: ['lift', 'lifts', 'elevator'] }, pairs = (things: string[], what: string[]) => things.flatMap((t) => what.map((w) => `${t} + ${w}`));
 export const SAYINGS: Sayings = {
+  /** For the dispatch centre: the lift, and where. Herr Petek stands for the house only when it is clear that he is stuck in the lift. wrong: it is running again. */
+  'd3a-lift': {
+    parts: { choice: {
+      wrong: { de: pairs(LIFT.de, ['geht wieder', 'fährt wieder', 'funktioniert wieder']), en: pairs(LIFT.en, ['is working', 'is running', 'works again', 'working again']) },
+      ok: {
+        de: [...pairs(LIFT.de, ['sonnwendhof', 'sonn wend hof', 'sonnen hof']), ...pairs(pairs(LIFT.de, ['petek', 'peter']), ['steckt', 'stecken', 'fest', 'gefangen', 'eingesperrt'])],
+        en: [...pairs(LIFT.en, ['sonnwendhof']), ...pairs(pairs(LIFT.en, ['petek']), ['stuck', 'trapped'])],
+      },
+    } },
+    words: {
+      de: ['an die leitstelle', 'leitstelle', 'noch einmal der lift im sonn wend hof', 'schon wieder der lift', 'der gleiche lift', 'steckt schon wieder', 'im lift stecken geblieben', 'im aufzug stecken geblieben', 'stiege zwei', 'herr peter', 'hängt wieder', 'bitte'],
+      en: ['to dispatch', 'the lift at the sonnwendhof again', 'the same lift again', 'stuck in the lift again', 'stuck in the elevator again', 'is stuck again', 'once more', 'staircase two', 'please'],
+    },
+  },
   /** To Frau Stromberger, before she switches the west on. ok: the only choice. wrong: not yet, or another quarter; no choice of the window, so it is asked once more. */
   'd3a-ready': {
     parts: { choice: {
@@ -19,11 +34,11 @@ export const SAYINGS: Sayings = {
       en: ['the west side is ready', 'west side ready', 'west side', 'everything is ready', 'the west is ready', 'all the houses are ready', 'everybody said yes', 'they are ready'],
     },
   },
-  /** To Frau Kofler: have they switched on a lamp at all? */
+  /** To Frau Kofler: have they switched on a lamp at all? One lamp: "alle Lampen ausschalten" is something else, and the beginning of the verb is easily misheard. */
   'd3a-lamp': {
     parts: { choice: { ok: {
-      de: ['lampe', 'lampen', 'keine lampe', 'licht + eingeschaltet', 'licht + aufgedreht', 'licht + einschalten', 'licht + aufdrehen', 'licht + angemacht', 'schalter', 'licht schalter'],
-      en: ['lamp', 'lamps', 'no lamp', 'light + on', 'lights + on', 'light switch'],
+      de: ['lampe', 'keine lampe', 'licht an', 'licht + eingeschaltet', 'licht + aufgedreht', 'licht + einschalten', 'licht + aufdrehen', 'licht + angemacht', 'schalter', 'licht schalter'],
+      en: ['lamp', 'no lamp', 'light + on', 'lights + on', 'light switch'],
     } } },
     words: {
       de: ['haben sie eine lampe eingeschaltet', 'hat wer eine lampe eingeschaltet', 'hat jemand eine lampe eingeschaltet', 'ist eine lampe eingeschaltet', 'frau koffer', 'haben sie das licht aufgedreht', 'sie sollen eine lampe einschalten'],
