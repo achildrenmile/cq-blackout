@@ -3,6 +3,8 @@ import { raw } from '../core/post.ts';
 import type { Context } from '../core/context.ts';
 import { climate } from '../core/climate.ts';
 import { air } from '../core/weather.ts';
+import { DAY2 } from '../core/flags.ts';
+import type { LightName } from './day2-light.ts';
 import * as THREE from 'three';
 import { BASE_Y } from '../core/geo.ts';
 import { PLACES } from './places.ts';
@@ -22,6 +24,7 @@ float cloudAt(vec3 n){ vec2 p = n.xz / (max(n.y, 0.0) + 0.16); float d = fbm(p *
 export type Sky = ReturnType<typeof createSky>;
 export function createSky(ctx: Context) {
   const { scene, camera, quality, rng, bus } = ctx, [snow0, snow1] = SNOWLINE[climate.season], murk = { value: 30000 }, cover = { value: 0.6 };
+  const day = DAY2 ? ctx.day : undefined; // only day two has daylight (day2-light.ts), the sky of the evening stays as it is
   const fog = scene.fog = new THREE.FogExp2(HAZE, 1.6 / quality.viewDistance);
   const hemi = new THREE.HemisphereLight(0x8b99b0, climate.snow ? 0x3f444a : 0x262a26, climate.snow ? 0.8 : 1.5); scene.add(hemi);
   const moon = new THREE.DirectionalLight(0xc6d3ea, 1.75);
@@ -71,12 +74,13 @@ export function createSky(ctx: Context) {
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });
+    if (DAY2) day?.begin({ moon, hemi, back, fog, haze: HAZE, murk, veil: stars.material.uniforms.veil as { value: number }, dir: MOON_DIR, side: SIDE, upward: UPWARD }, dome.material);
     warm();
   }
 
   loadFar().then(({ position, normal, index, ball }) => {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(normal, 3)); g.setIndex(new THREE.BufferAttribute(index, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(ball[0], ball[1], ball[2]), ball[3]);
-    back.add(new THREE.Mesh(g, new THREE.ShaderMaterial({
+    const peaks = new THREE.ShaderMaterial({
       uniforms: { moon: { value: MOON_DIR }, haze: { value: HAZE }, murk },
       vertexShader: 'varying vec3 n, w; void main(){ n = normal; w = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
       fragmentShader: `varying vec3 n, w; uniform vec3 moon, haze; uniform float murk;
@@ -89,7 +93,7 @@ export function createSky(ctx: Context) {
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
-    }))); warm();
+    }); if (DAY2) day?.peaks(peaks); back.add(new THREE.Mesh(g, peaks)); warm();
   }).catch((e) => console.warn('mountain backdrop missing', e));
 
   // Snowfall: a box of flakes that wraps around the camera in the shader.
@@ -139,11 +143,14 @@ export function createSky(ctx: Context) {
       fragmentShader: 'varying vec3 c; varying float a; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(min(c, vec3(1.0)) * (1.1 - r), a * smoothstep(0.5, 0.36, r)); ' + raw() + ' }' })) as THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial> & { floorAt: THREE.Vector4 };
     hail.floorAt = floor.value; hail.frustumCulled = false; hail.renderOrder = 5; hail.visible = false; scene.add(hail);
   }
+  if (DAY2) day?.falling([flakes, rain, hail]);
   // Lightning far away: a soft double flash over everything, thunder some seconds later.
   const flash = !climate.snow ? new THREE.HemisphereLight(0xb9c8ff, 0x4a5570, 0) : null; let strike = 4, since = 9; if (flash) scene.add(flash);
 
   return {
     moon, hemi, back,
+    /** Day two: how far the early morning has come, 0 night to 1 just before sunrise. */ get dawn() { return (DAY2 && day?.dawn) || 0; }, set dawn(k) { if (DAY2 && day) day.dawn = k; },
+    /** Day two: asks for the light of a time of day, which comes softly within so many seconds (0 at once). */ ask(name: LightName, seconds?: number) { if (DAY2) day?.ask(name, seconds); }, get light(): LightName { return (DAY2 && day?.name) || 'night'; },
     dim: { hemi: 1, moon: 1, fog: 1, clear: 0 }, // the opening steers light and mist with these; clear 1: the clouds open and the stars come out
     get flash() { return flash?.intensity ?? 0; },
     renderBack(renderer: THREE.WebGLRenderer) {
@@ -153,10 +160,10 @@ export function createSky(ctx: Context) {
     },
     /** Light, mist and clouds for the weather of this moment. */
     live(cloud: number, fall: number, mist: number) {
-      const { dim } = this, k = Math.max(0, (cloud - 0.1) / 0.9) * (1 - dim.clear), low = quality.viewDistance; fog.color.copy(HAZE.copy(NIGHT).lerp(MIST, mist)); cover.value = lerp(0.6, 0.2, k);
+      const { dim } = this, k = Math.max(0, (cloud - 0.1) / 0.9) * (1 - dim.clear), low = quality.viewDistance; HAZE.copy(NIGHT).lerp(MIST, mist); fog.color.copy(HAZE); cover.value = lerp(0.6, 0.2, k);
       const thin = lerp(1.6, 2.2, fall) / low; fog.density = lerp(thin, Math.max(thin, 0.028 + 0.022 * flakes.material.uniforms.gust.value), mist ** 1.6) * (mist > 0.2 ? dim.fog : 1); murk.value = 1 / lerp(1 / 30000, 1 / 9000, fall) * lerp(1, 0.08, mist);
       moon.intensity = 1.75 * (climate.snow ? 1 : 1.5) * lerp(1.1, 0.2, k) * lerp(1, 0.4, mist) * dim.moon; hemi.intensity = base * lerp(0.85, 1.25, Math.max(k, mist)) * dim.hemi; // clouds and fog spread what the moon gives
-      stars.material.uniforms.veil.value = Math.max(mist, k * k) - 3.4 * dim.clear; const d = dome.material.uniforms; d.cloud.value = k; d.fog.value = mist;
+      stars.material.uniforms.veil.value = Math.max(mist, k * k) - 3.4 * dim.clear; const d = dome.material.uniforms; d.cloud.value = k; d.fog.value = mist; if (DAY2) day?.paint(fall, mist);
     },
     update(dt: number, t: number, p: THREE.Vector3Like) {
       // Snap to texels so shadows do not shimmer while walking.
@@ -164,7 +171,7 @@ export function createSky(ctx: Context) {
       moon.target.position.set(p.x, p.y, p.z).addScaledVector(SIDE, Math.round(a / s) * s - a).addScaledVector(UPWARD, Math.round(b / s) * s - b); moon.position.copy(moon.target.position).addScaledVector(MOON_DIR, 200);
       const u = flakes.material.uniforms; u.t.value = t; u.eye.value.copy(camera.position); u.px.value = ctx.renderer.getPixelRatio(); camera.getWorldDirection(u.look.value); u.look.value.y -= .1;
       const k = air.cloud, wet = air.fall, mist = Math.min(1, air.fog); this.live(k, wet, mist);
-      if (quality.name === 'low') { const top = 1 - Math.min(1, Math.max(0, (Math.hypot(p.x - PLACES.kogel.x, p.z - PLACES.kogel.z) - 30) / 150)); moon.intensity *= 1 + 0.8 * top; hemi.intensity *= 1 + 0.6 * top; } // on a phone the hilltop would be nearly black
+      if (quality.name === 'low' && !(DAY2 && day?.day)) { const top = 1 - Math.min(1, Math.max(0, (Math.hypot(p.x - PLACES.kogel.x, p.z - PLACES.kogel.z) - 30) / 150)); moon.intensity *= 1 + 0.8 * top; hemi.intensity *= 1 + 0.6 * top; } // on a phone the hilltop would be nearly black
       u.fall.value += dt * (climate.snow ? 1 + air.wind : 1); u.slant.value = climate.snow ? 0 : 0.5 + air.wind * 2.9; u.drift.value += dt * (climate.snow ? 0.4 + air.wind * 2.4 + 7 * u.gust.value : u.slant.value); u.gust.value = Math.min(1, Math.max(0, air.wind * wet - 0.5) * 2);
       if (climate.snow) flakes.geometry.setDrawRange(0, Math.round(N * wet)); else rain!.geometry.setDrawRange(0, Math.round(rain!.geometry.attributes.end.count / 2 * wet) * 2);
       if (hail && (hail.visible = air.hail > 0.02)) { hail.geometry.setDrawRange(0, Math.round(hail.geometry.attributes.position.count * air.hail)); const e = 2, h = ctx.heightAt; if (h) hail.floorAt.set(h(p.x, p.z), (h(p.x + e, p.z) - h(p.x - e, p.z)) / 4, (h(p.x, p.z + e) - h(p.x, p.z - e)) / 4, 0); }

@@ -42,15 +42,17 @@ type Without<T> = { [K in keyof T]?: undefined };
 export type PersonCase = Every & InFront & Without<InTurn & { call: Call }> & { arrives: { how: 'person'; person: string; figure?: Figure; brings?: Figure; from?: undefined }; dialogs: { ask: string; again: string; wait: string; soon: string; sent: string; first?: undefined } };
 export type TextCase = Every & InTurn & Without<InFront & { call: Call }> & { arrives: { how: 'text'; from?: undefined; brings?: undefined; figure?: undefined }; dialogs: { ask: string; sent: string; first?: undefined } };
 export type CallCase = Every & InTurn & Without<InFront> & { call: Call; arrives: { how: 'call'; from: string; brings?: undefined; figure?: undefined }; dialogs: { first: string; ask: string; sent: string } };
-export type Case = PersonCase | TextCase | CallCase;
-/** How a case comes in, in this order in every evening. */
-export type Slot = Case['arrives']['how'];
+/** Told over the radio at once, or written already: day two. from: where it comes from. */
+export type PlainCase = Every & Without<InFront & InTurn & { call: Call }> & { arrives: { how: 'radio'; from: string; brings?: undefined; figure?: undefined }; dialogs: { ask: string; sent: string; first?: undefined } };
+export type Case = PersonCase | TextCase | CallCase | PlainCase;
+/** How a case of the evening comes in, in this order. */
+export type Slot = Exclude<Case, PlainCase>['arrives']['how'];
 
 /** A question of the form, FIELDS in day1-content.ts. ask: the dispatch centre asks for it with these words. */
 export type Field = Omit<FormField, 'type' | 'options'> & { ask: string; type?: FormField['type'] };
 
 // ---- dialogs ----
-export type Role = 'mentor' | 'resident' | 'helper' | 'dispatch' | 'radio-call';
+export type Role = 'mentor' | 'resident' | 'helper' | 'dispatch' | 'radio-call' | 'notice' | 'mesh';
 /** do: the name of an action of the story that plays it. */
 export type DialogChoice<Do extends string = string> = { id: string; label: string; do: Do };
 export type Spoken = { speaker: string; role: Role; lines: string[]; voice?: string /* who speaks, for the recording, when the name does not say it */ };

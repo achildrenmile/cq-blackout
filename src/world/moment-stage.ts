@@ -36,7 +36,7 @@ export function createStage(ctx: Context, { terrain, people, sound, torch }: { t
     pool.position.set(p.x, terrain.heightAt(p.x, p.z) + .05, p.z); const e = .8, h = terrain.heightAt; up.set(h(p.x - e, p.z) - h(p.x + e, p.z), 2 * e, h(p.x, p.z - e) - h(p.x, p.z + e)).normalize(); pool.quaternion.setFromUnitVectors(Y, up); pool.scale.setScalar(climate.snow ? 5.5 : 4);
     pool.material.uniforms.c.value.setRGB(...c).multiplyScalar(k * (climate.snow ? .30 : .11)); lampLight.value[LAMP].set(p.x, y, p.z, 2.2 * k); lampColor.value[LAMP].setRGB(...c);
   }
-  const on = new Map<string, Shown>(), id = (m: string | null, i: number) => `way-${m}-${i}`; let flash = -1, me: Point | null = null, lit = false, greet: High & { t: number } | null = null;
+  const on = new Map<string, Shown>(), id = (m: string | null, i: number) => `way-${m}-${i}`; let flash = -1, me: Point | null = null, lit = false, greet: High & { t: number } | null = null, white: High & { k: number } | null = null;
   const morse = (t: number) => BLINK[Math.floor(t / DIT)] ?? 0, LOOP = BLINK.length * DIT + 1.6;
   return {
     show(m: string, spot: Meeting) {
@@ -55,6 +55,8 @@ export function createStage(ctx: Context, { terrain, people, sound, torch }: { t
     },
     /** A greeting to the player on the hill: the child's light far below. */
     greetFrom(spot: High | null) { greet = spot && { ...spot, t: 0 }; },
+    /** Day two: a white light where none should be. k: how bright. */
+    glow(spot: High & { k: number } | null) { white = spot; },
     /** speaker: who is talking now, by the name on the screen; beacon: the lamp of the node; home: the flood light of the yard seen from the hill, k 0 to 1. */
     update(dt: number, player: THREE.Vector3, speaker: string | undefined, beacon: THREE.Vector3 | null, home: High & { k: number } | null) {
       const me = player; let i = 0; px.value = ctx.renderer.getPixelRatio() * innerHeight / (2 * Math.tan(ctx.camera.fov * Math.PI / 360)); let lamp: [Point, number, Rgb, number, V3] | null = null;
@@ -75,6 +77,7 @@ export function createStage(ctx: Context, { terrain, people, sound, torch }: { t
         }
       }
       if (beacon) put(i++, beacon.x, beacon.y, beacon.z, .42, [.16, 1, .40], .8); // the lamp of the node
+      if (white) { put(i++, white.x, white.y, white.z, (ctx.quality.name === 'low' ? 5 : 3.2) * (1 + Math.max(0, me.distanceTo(new THREE.Vector3(white.x, white.y, white.z)) - 20) / 40), WHITE, white.k); lamp ??= [white, white.y, WHITE, white.k, [white.x, white.y, white.z]]; }
       if (home) { const c = ctx.camera.position, n = .12, big = ctx.quality.name === 'low'; put(i++, c.x + (home.x - c.x) * n, c.y + (home.y - c.y) * n, c.z + (home.z - c.z) * n, (big ? 80 : 20) * n, WARM, home.k * (big ? 2 : 1.4)); } // on phones the yard itself is too far away to be drawn; so the glow hangs in the same direction, close by
       if (greet && (greet.t += dt) < 26) { const k = morse(greet.t % LOOP); put(i++, greet.x, greet.y, greet.z, 9, WHITE, k * 1.3); } else greet = null;
       while (i < N) siz[i++] = 0; for (const n of ['position', 'glow', 'size']) g.attributes[n].needsUpdate = true;

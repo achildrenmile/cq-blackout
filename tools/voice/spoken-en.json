@@ -12,6 +12,16 @@
   "You're very weak here, over": "You're very weak here! Over",
   "Jakob": "Yakob"
  },
+ "day2": {
+  "Petek": "Peh-teck",
+  "Brandstätter": "Brandshtetter",
+  "Stollenweg": "Shtollenveg",
+  "Zirbengasse": "Tsirbengassa",
+  "Schulstraße": "Shoolshtrassa",
+  "Lindenstraße": "Lindenshtrassa",
+  "Sternstraße": "Shternshtrassa",
+  "Ahornstraße": "Ahornshtrassa"
+ },
  "names": [
   "berger",
   "bergers",
@@ -56,7 +66,20 @@
   "mia",
   "jonas",
   "resi",
-  "minki"
+  "minki",
+  "niko",
+  "kofler",
+  "brandstätter",
+  "rudi",
+  "toni",
+  "ploner",
+  "ahornstraße",
+  "lindenstraße",
+  "zirbengasse",
+  "schulstraße",
+  "stollenweg",
+  "gertis",
+  "sternstraße"
  ],
  "same": {
   "oskar": "oscar",
@@ -85,6 +108,13 @@
   "alright": "all right",
   "centre": "center",
   "kilometre": "kilometer",
-  "antenna": "aerial"
+  "antenna": "aerial",
+  "moms": "mum",
+  "rumour": "rumor",
+  "rumours": "rumors",
+  "hmm": "hm",
+  "marvellous": "marvelous",
+  "schoolteacher": "school teacher",
+  "minigolf": "mini golf"
  }
 }

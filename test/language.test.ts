@@ -16,6 +16,7 @@ import { page, speak } from '../lang/plugin.ts';
 import { texts, translate } from '../lang/texts.ts';
 import { parts } from '../lang/en/index.ts';
 import type { VoiceLine } from '../src/audio/voice-lines.ts';
+import { GENDER2, day2Lines } from '../src/audio/day2-lines.ts';
 import { createBus } from '../src/core/bus.ts';
 import type { Full } from './story-day1.test.ts';
 
@@ -30,7 +31,7 @@ const load = async (lang: string) => {
 type Modules = Awaited<ReturnType<typeof load>>;
 const de = await load('de'), en = await load('en');
 const GERMAN = /[„äüÄÜ]|ß(?!e\b)|ö(?!hrenkogel)|\b(?:der|das|und|oder|nicht|ist|sind|ein|eine|wir|ich|mit|auf|dem|bei|noch|nach|wird|Leitstelle|Funk\w*|Strom|Meldung|Decken|Uhr|kommen)\b/;
-const english = (text: unknown, where: string) => assert.doesNotMatch(String(text).replace('Südhang', ''), GERMAN, `German in ${where}: ${text}`);
+const english = (text: unknown, where: string) => assert.doesNotMatch(String(text).replace('Südhang', '').replaceAll('Brandstätter', '') /* names */, GERMAN, `German in ${where}: ${text}`);
 
 test('every German text has an English one, and no English one is left over', () => {
   assert.equal(report('en'), '');
@@ -102,7 +103,7 @@ const all = (m: Modules) => m.lines.voiceLines({ ...m.content, TALK: m.talk.TALK
 test('every spoken line exists in both languages, under the same id and by the same person', () => {
   const pick = (l: VoiceLine) => [l.id, l.voice, l.radio, !!l.door]; assert.deepEqual(all(en).map(pick), all(de).map(pick));
   for (const l of all(en)) english(l.text, l.id);
-  const story = translate(read('src/story/day1.ts'), 'src/story/day1.ts', LANGUAGES.en); for (const p of en.lines.PHRASES) assert.ok(story.includes(p), p);
+  const story = ['src/story/exchange.ts', 'src/story/day1.ts'].map((f) => translate(read(f), f, LANGUAGES.en)).join('\n'); for (const p of en.lines.PHRASES) assert.ok(story.includes(p), p);
 });
 
 // ---- the same game in both languages ----
@@ -193,7 +194,7 @@ const recordings = new URL('../public/voice/en/', import.meta.url), silent = { s
 test('English recordings, as soon as there are any, belong to the present lines', silent, () => {
   const manifest = JSON.parse(readFileSync(new URL('../tools/voice/manifest-en.json', import.meta.url), 'utf8'));
   for (const l of all(en)) { assert.ok(existsSync(new URL(`${l.id}.mp3`, recordings)), `no recording of ${l.id}`); assert.equal(manifest[l.id]?.text, l.text, `the text of ${l.id} has changed`); assert.equal(manifest[l.id].voice, l.voice, l.id); }
-  const ids = new Set(all(en).map((l) => `${l.id}.mp3`)); assert.deepEqual(readdirSync(recordings).filter((f) => !ids.has(f)), [], 'a file without a line');
+  const ids = new Set(all(en).map((l) => `${l.id}.mp3`)); assert.deepEqual(readdirSync(recordings).filter((f) => !/^d\d/.test(f) /* day2-voice.test.ts */ && !ids.has(f)), [], 'a file without a line');
 });
 
 test('English men sound like men and women like women, also over the radio', silent, () => {
@@ -206,6 +207,6 @@ test('English men sound like men and women like women, also over the radio', sil
 
 test('every English speaker has a planned voice of the right sex', async () => {
   const plan = JSON.parse(readFileSync(new URL('../tools/voice/voices-en.json', import.meta.url), 'utf8')) as Record<string, { sex: string; made: string }>, { GENDER } = en.lines;
-  assert.deepEqual(Object.keys(plan).sort(), [...new Set(all(en).map((l) => l.voice))].sort());
-  for (const [who, v] of Object.entries(plan)) { assert.equal(v.sex, GENDER[who], who); assert.match(v.made, v.sex === 'f' ? /^Female voice\./ : /^Male voice\./, who); assert.doesNotMatch(v.made, v.sex === 'f' ? /\bmasculine\b/ : /\bfeminine\b/, who); }
+  assert.deepEqual(Object.keys(plan).sort(), [...new Set([...all(en), ...day2Lines()].map((l) => l.voice))].sort());
+  for (const [who, v] of Object.entries(plan)) { assert.equal(v.sex, GENDER[who] ?? GENDER2[who], who); assert.match(v.made, v.sex === 'f' ? /^Female voice\./ : /^Male voice\./, who); assert.doesNotMatch(v.made, v.sex === 'f' ? /\bmasculine\b/ : /\bfeminine\b/, who); }
 });

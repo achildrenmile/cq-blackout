@@ -3,6 +3,7 @@
 import type { Case } from '../story/types.ts';
 import type { BandId } from '../radio/band.ts';
 import type { ModeId } from '../radio/propagation.ts';
+import type { SoundName } from '../audio/day2-sounds.ts';
 
 /** An event that only says that something has happened. It is sent with {}. */
 type Nothing = Record<string, never>;
@@ -17,12 +18,22 @@ export type Choice = { id: string; label: string };
 export type Season = 'winter' | 'spring' | 'summer' | 'autumn';
 export type WeatherId = 'clear' | 'cloudy' | 'wet' | 'storm' | 'heavy' | 'fog';
 export type OperatorId = 'free' | 'ham';
-export type StoryState = 'intro' | 'request' | 'compose' | 'send1' | 'advice' | 'climb' | 'place' | 'return' | 'send2' | 'dispatch' | 'arrival' | 'done';
+/** The first evening. */
+export type Day1State = 'intro' | 'request' | 'compose' | 'send1' | 'advice' | 'climb' | 'place' | 'return' | 'send2' | 'dispatch' | 'arrival' | 'done';
+/** The morning of the second day. */
+export type Day2State = 'wake' | 'lesson' | 'desk' | 'pick' | 'report' | 'way' | 'light' | 'repair' | 'live' | 'sunrise' | 'pause';
+/** Midday of the second day. */
+export type MiddayState = 'down' | 'unplug' | 'question' | 'truth' | 'air' | 'eyes' | 'cut' | 'cb' | 'drive' | 'milk' | 'hose' | 'noon' | 'over';
+/** Its afternoon. */
+export type AfternoonState = 'crew' | 'chart' | 'carry' | 'mount' | 'cover' | 'net' | 'hat' | 'thump' | 'dusk';
+/** Its evening. */
+export type EveningState = 'storm' | 'order' | 'list' | 'door' | 'count' | 'quiet' | 'late' | 'finish';
+export type StoryState = Day1State | Day2State | MiddayState | AfternoonState | EveningState;
 /** The five answers of the form. */
 export type FieldId = 'who' | 'what' | 'where' | 'count' | 'urgency';
 /** Steps of putting up the node by hand, WORK in story/suspense.ts. */
 export type BuildStep = 'stand' | 'mast' | 'on' | 'link' | 'gust' | 'hush';
-export type Vehicle = 'ambulance' | 'car' | 'fire';
+export type Vehicle = 'ambulance' | 'car' | 'fire' | 'tank';
 /** One full battery while the light is out: for the radio desk or for the lamp. */
 export type BatteryUse = 'radio' | 'lamp';
 /** What a contact at the radio desk sends, played by audio.signal(). */
@@ -33,6 +44,7 @@ export type Tone = [number, number];
 export type Settings = {
   quality: string; season: Season; weather: string /* a WeatherId or 'live' */; operator: OperatorId;
   volume: number; musicVolume: number /* percent */; minimap: boolean; hints: boolean; speak: boolean;
+  /** 1: the first evening, also when it is missing as in saves up to 0.5.1. */ day?: 1 | 2; /** Season and weather of the first evening while the second day is chosen, which has two seasons and its own weather. */ firstSeason?: Season; firstWeather?: string;
 };
 
 /** A sentence without a window, story/asides.ts says what each field does. */
@@ -45,6 +57,17 @@ export type AsideLine = {
   full?: string; q?: number; cut?: boolean; tone?: 'message';
 };
 
+/** A drawn map with houses and places for nodes. edge: it lies outside, in this direction. n: the number of the choice that takes this place, null: it cannot be taken now. chosen: a node stands or will stand there. */
+export type CoverView = {
+  size: [w: number, h: number]; streets: { name: string; line: [x: number, z: number][] }[]; houses: { id: number; street: string; x: number; z: number }[]; trees: [x: number, z: number][];
+  places: { id: string; name: string; who: 'you' | 'niko'; x: number; z: number; edge?: 'right' | 'top'; n: number | null; chosen: boolean }[];
+  /** Ids of the houses that are reached, null: nobody knows yet. */ reached: number[] | null; /** They light up one after the other. */ fill: boolean; home: number | null; /** Houses whose boxes pass on what is written in `home`, when no node reaches it. */ via: number[]; counts: string[];
+};
+/** What lies on the desk in the evening of day two: the list of the street, or the page at the end of the day. open: it can be written on. at: the column of a house, labels: for a screen reader, one for each column. */
+export type SheetView = { kind: 'page'; lines: string[] } | {
+  kind: 'list'; open: boolean; title: string; all: string; note: string; columns: { id: string; name: string; sum: number }[];
+  rows: { id: string; name: string; who: string; note: string; n: number; at: string; pointed: boolean; labels: string[] }[];
+};
 export type Dialog = { speaker: string; role?: string; silent?: boolean; lines: string[]; choices: Choice[] };
 
 /** What stands on the sheet: the id of an option, or a number, as text from the form and as a number from the story. A field that was never filled in is missing. */
@@ -63,7 +86,7 @@ export type RadioState = {
   /** Who is heard on the device in the hand. */
   ears: { name: string; quality: number }[];
   /** reply: Gerti waits for an answer. callable: the key calls without a message. callFirst: a message is ready. needed: the panel is of use now. */
-  reply: boolean; callable: boolean; callFirst: boolean; needed: boolean;
+  reply: boolean; /** Who answers the key, if not Gerti. */ helper?: string; callable: boolean; callFirst: boolean; needed: boolean;
   current: string | null;
   readback: { id: FieldId; label: string; sent: string; heard: string; hint: boolean }[] | null;
   messages: { id: string; title: string; urgent: boolean; status: 'ready' | 'sent' }[];
@@ -107,7 +130,7 @@ export type LogbookRow = {
 export type Events = {
   // Interface -> game
   'ui:awake': Nothing;
-  'ui:start': { continue: boolean };
+  'ui:start': { continue: boolean; day?: 1 | 2 };
   'ui:restart': Nothing;
   'ui:pause': On;
   'ui:skip': Nothing;
@@ -164,6 +187,42 @@ export type Events = {
   'node:build': { step: BuildStep; k: number; held: boolean };
   'node:step': { step: BuildStep };
   'node:placed': Stand & Restored;
+  /** Day two. The node stands on the hill: faults that can be seen, and whether it works. */
+  'node:morning': { antenna: boolean; snow: boolean; on: boolean; works: boolean };
+  /** Day two: who is where. niko: at the node, or gone. */
+  'morning:cast': { gerti: boolean; niko: boolean; vera: boolean };
+  /** Day two, afternoon: the drawn map in the window of a dialog, null: put away. */
+  'cover': CoverView | null;
+  /** A house lights up on it. */ 'cover:click': Nothing;
+  /** Day two: a sound from audio/day2-sounds.ts. at: where in the world, if not at its usual place; level 0..1. A loop goes on until sound:stop, a cut to another scene or the end. */
+  'sound:play': { name: SoundName; at?: Point; level?: number };
+  /** Without a name: all of them. */
+  'sound:stop': { name?: SoundName };
+  /** The next scene is somewhere else: black picture, the player is moved, then the world answers with scene:there. */
+  'scene:go': { to: 'desk' | 'yard'; text: string };
+  'scene:there': Nothing;
+  /** Day two, evening: the sheet in the window of a dialog, null: put away. */
+  'sheet': SheetView | null;
+  /** The second day is over. */
+  'evening:end': Nothing;
+  /** The afternoon is over. */
+  'afternoon:end': Nothing;
+  /** The player moves a house to another column. */
+  'sheet:put': { house: string; column: string };
+  /** The morning is over, midday begins. */
+  'morning:end': Nothing;
+  /** Midday: who is where. kofler: she stands with the player instead of at the drive. */
+  'midday:cast': { jakob: 'yard' | 'tent' | 'desk'; vera: boolean; niko: 'gone' | 'door' | 'yard'; gerti: boolean; rudi: boolean; kofler: boolean };
+  /** The generator stops, or runs again. */
+  'midday:light': On & Restored;
+  /** Black, and some hours later. */
+  'midday:cut': { text: string };
+  /** The truck in front of the house, through the radio and the window at once. */
+  'midday:horn': Nothing;
+  /** Vera's map with the bars of the driver, null while he drives. glow: the place to look at, 'bars' for how well he is heard. */
+  'guide': { map: 'first' | 'fixed'; bars: number | null; glow: string | null; text: string } | null;
+  /** Day two is over for now. */
+  'midday:end': Nothing;
   'light:out': { restored: boolean };
   'light:on': Nothing;
   'light:battery': { what: BatteryUse; restored: boolean };

@@ -99,11 +99,15 @@ Gerti, Frau Moser, Mitzi, Frau Sommer, Herr Wallner, Frau Kern, Herr Lackner, a 
 
 In English everybody speaks with Qwen3-TTS. Those voices were invented too (`Qwen3-TTS-12Hz-1.7B-VoiceDesign`), from the descriptions in `tools/voice/voices-en.json`; made with `tools/voice/english.py`, files in `public/voice/en/`.
 
+Day two adds Niko, Frau Kofler, Brandstätter and Rudi, invented in the same way in both languages. Its recordings lie with the others; their names begin with `d2`.
+
 Compared and not used: Piper `thorsten-high` and `kerstin-medium` (CC0, clearly more misheard words).
 
 ## Music and far sounds
 
 `public/music/*.mp3` is composed and rendered by `tools/music/make.py` for this game: no samples, no model, MIT like the code.
+
+The sounds of the second day (generator, truck, storm, stream, crowd and others) are made in the browser by `src/audio/day2-sounds.ts`: no recordings, no samples, MIT like the code.
 
 ## Not used
 

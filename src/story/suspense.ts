@@ -4,7 +4,7 @@
 import { ASIDES, CHOICES, DIALOGS, GREETING, HAIL, NIGHT, TRAFFIC, TRUCKER } from './day1-content.ts';
 import { broken } from './broken.ts';
 import type { Bus } from '../core/bus.ts';
-import type { AsideLine, BatteryUse, BuildStep, Events, Point, RadioState, Seek, Stand, StoryState, Work } from '../core/events.ts';
+import type { AsideLine, BatteryUse, BuildStep, Events, Point, RadioState, Seek, Stand, Day1State, Work } from '../core/events.ts';
 import type { ActionName, DayApi, State } from './day1.ts';
 import type { Told } from './draw.ts';
 import type { PersonCase } from './types.ts';
@@ -32,7 +32,7 @@ const near = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
  *   signal(id, late) -> 0..1 how well 'gerti' or a caller is heard; clearer(id, late) -> {x, z} where he is heard better; light() -> can the light fail
  */
 export type Host = {
-  bus: Bus; api: DayApi; s(): State; script(): Told; after(t: number, action: ActionName): void; dialog(id: string): void; objective(): void; enter(state: StoryState): void;
+  bus: Bus; api: DayApi; s(): State; script(): Told; after(t: number, action: ActionName): void; dialog(id: string): void; objective(): void; enter(state: Day1State): void;
   distanceTo(id: string): number | null; first(): string; placed(): void; free(): boolean;
 };
 export function createSuspense(host: Host) {

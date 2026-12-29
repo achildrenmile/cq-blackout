@@ -10,6 +10,7 @@ import { approach } from './routes.ts';
 import { createLife } from './interior-life.ts';
 import { createDoors } from './doors.ts';
 import { climate } from '../core/climate.ts';
+import { DAY2 } from '../core/flags.ts';
 import { PLACES, fireAt } from './places.ts';
 import { lampColor, lampLight } from './look-air.ts';
 // People and vehicles around the Leuchtturm and what they do when help is on its way.
@@ -34,7 +35,7 @@ export async function createScene(ctx: Context, { terrain, city, site }: World) 
   const life = createLife(ctx, { site, people, moserAt }), doors = createDoors(ctx, terrain, city.data); bus.on('player:interact', ({ id }) => { if (id === 'door') doors.knock(); });
   const chat = people && createYardTalk({ bus, people, crowd: Object.fromEntries(crowd.filter(([id]) => id !== 'moser').map(([id, , x, z, at]) => [id, out + Math.atan2(at[0] - x, at[1] - z)])) });
   let me: Point | null = null, mine: (() => Point[] | null | undefined) | null = null, calm: (() => boolean) | null = null, hellos = 0; const free = (x: number, z: number) => !city.data.buildingAt(x, z) && ![[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].some(([a, c]) => city.data.buildingAt(x + a, z + c));
-  const patrol = people && (await load<typeof import('../people/patrol.ts')>('patrol'))?.createPatrol(people, { world: W, facing: out, count: rounds, centre: PLACES.leitstelle, clear: free, way: () => mine?.(), quiet: () => !!calm?.(), greet: () => bus.emit('toast', { text: HELLO[hellos++ % HELLO.length], wait: true }), busy: () => (life.moser() ? [] : [people.position('moser')]) });
+  const patrol = people && (await load<typeof import('../people/patrol.ts')>('patrol'))?.createPatrol(people, { world: W, facing: out, count: rounds, centre: PLACES.leitstelle, clear: free, way: () => mine?.(), quiet: () => !!calm?.(), greet: () => { if (!DAY2 || climate.start > 12 * 60) bus.emit('toast', { text: HELLO[hellos++ % HELLO.length], wait: true }); /* words of the evening; on day two they only wave */ }, busy: () => (life.moser() ? [] : [people.position('moser')]) });
   const path = approach(city.data, site.front.x, site.front.z, 200);
   const parked: string[] = [], alive = new Set<string>(), stage: { on: boolean; at: Point | null } = { on: false, at: null }; // the ambulance belongs to the closing scene
   const slot = (id: string) => { if (!parked.includes(id)) parked.push(id); return W(-6 - 5 * parked.indexOf(id), 19.7); }; // side by side in front of the house
@@ -56,7 +57,7 @@ export async function createScene(ctx: Context, { terrain, city, site }: World) 
     solid<P extends Point>(p: P, r: number) { for (const [id, , x, z] of people ? crowd : []) if (id !== 'moser') { const o = W(x, z), dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz) || 0.001; if (d < 0.3 + r) { p.x = o.x + (dx / d) * (0.3 + r); p.z = o.z + (dz / d) * (0.3 + r); } } return p; },
     collide<P extends Point>(p: P, r: number) {
       const push = (o: Point, k: number) => { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz) || 0.001; if (d < k + r) { p.x = o.x + (dx / d) * (k + r); p.z = o.z + (dz / d) * (k + r); } };
-      if (site.inside > 0.3) return p; for (const [id, , x, z] of people ? crowd : []) if (id !== 'moser' || life.outside()) push(W(x, z), 0.3); for (const o of patrol?.positions() ?? []) push(o, 0.28); cars?.collide(p, r); return p;
+      if (site.inside > 0.3) return p; for (const [id, , x, z] of people ? crowd : []) if ((id !== 'moser' || life.outside()) && !people!.isAway(id)) push(W(x, z), 0.3); for (const o of patrol?.positions() ?? []) push(o, 0.28); cars?.collide(p, r); return p;
     },
     update(dt: number, t: number, p: Point, state: string) { me = p; life.update(p, state); if (!stage.on) chat?.update(dt, p, state); doors.update(stage.at ?? p); const seen = site.view.outdoors; doors.mesh.visible = seen; for (const [id] of crowd) if (id !== 'moser' || life.outside()) people?.setHidden(id, !seen); patrol?.update(dt, p, Math.hypot(p.x - site.front.x, p.z - site.front.z), seen && !stage.on); people?.update(dt); cars?.update(dt, t, stage.on ? null : p); },
   };

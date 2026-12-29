@@ -45,5 +45,25 @@
   "text": "Bitte helfen Sie mir! Meine Mutter ist weg. Wie das Licht ausgegangen ist, war sie noch da.",
   "made": "Weibliche Stimme. Eine Frau um die 40, deutsche Muttersprachlerin, helle, klare, weiche Frauenstimme in hoher Stimmlage, reiner Klang, ohne Rauheit, ohne Hauch, ohne Knarren. Akzentfreies Hochdeutsch, aufgeregt, erschrocken, schnell, bittend. Klare Aussprache.",
   "seed": 4
+ },
+ "niko": {
+  "text": "Ach, nicht erschrecken! Ich bin der Niko. Ich stehl nichts, ich schwör's! Ich hab nur mein Handy angesteckt. Die Mama hat Nachtdienst im Spital, und ich hör nichts von ihr.",
+  "made": "Männliche Stimme. Ein junger Mann um die 19, deutscher Muttersprachler, klare, jugendliche Männerstimme in mittlerer Tenorlage, eindeutig männlich, nicht kindlich. Akzentfreies Hochdeutsch, nervös, ehrlich, warmherzig und lebhaft. Klare Aussprache.",
+  "seed": 4
+ },
+ "kofler": {
+  "text": "Kofler, Polizei. Sie sind der Funk? Na gut. Mein eigenes Gerät ist seit einer Stunde still. Haben Sie noch eines von den kleinen?",
+  "made": "Weibliche Stimme. Eine Frau um die 38, deutsche Muttersprachlerin, klare, feste Frauenstimme, eindeutig weiblich, ohne Rauheit. Akzentfreies Hochdeutsch, sachlich, etwas skeptisch, trocken humorvoll. Klare Aussprache.",
+  "seed": 1
+ },
+ "brandstaetter": {
+  "text": "Brandstätter, Feuerwehr. Der Funkmast hat keinen Strom mehr. Von Gerät zu Gerät geht's noch, aber nicht bis zur Leitstelle. Also, der Reihe nach.",
+  "made": "Männliche Stimme. Ein Mann um die 55, deutscher Muttersprachler, tiefe, warme, volle Männerstimme. Akzentfreies Hochdeutsch, ruhig, knapp, erfahren, freundlich. Klare Aussprache.",
+  "seed": 1
+ },
+ "rudi": {
+  "text": "Ich sag dir, was ich seh. Also: ein Kreisverkehr. Und mittendrin ein Fisch, so groß wie mein Laster. Jetzt kommt eine Unterführung. Drei Meter steht drauf. Ich bin drei Meter vierzig.",
+  "made": "Männliche Stimme. Ein Mann um die 55, Lastwagenfahrer aus Österreich, warme, leicht raue Männerstimme in mittlerer bis tiefer Lage, eindeutig männlich. Deutsch mit leichter österreichischer Alltagsfärbung, gemütlich, entspannt, trocken humorvoll. Klare Aussprache.",
+  "seed": 6
  }
 }

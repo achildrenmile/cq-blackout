@@ -1,6 +1,7 @@
 import { raw } from '../core/post.ts';
 // Vehicles that follow road paths: rounded corners, braking before curves and at the end, wheels and body on the terrain.
 import * as THREE from 'three';
+import { DAY2 } from '../core/flags.ts';
 import type { Context, HeightAt } from '../core/context.ts';
 import type { Point, Vehicle } from '../core/events.ts';
 import { pushBox } from '../core/push.ts';
@@ -17,7 +18,7 @@ type Car = {
 };
 export type Vehicles = ReturnType<typeof createVehicles>;
 
-const SPEC: Record<Vehicle, Spec> = { car: { vmax: 12.5, acc: 2.0, dec: 2.4, lat: 2.4 }, ambulance: { vmax: 14, acc: 1.8, dec: 2.3, lat: 2.2 }, fire: { vmax: 12, acc: 1.3, dec: 1.9, lat: 1.7 } };
+const SPEC: Partial<Record<Vehicle, Spec>> & Record<'fire', Spec> = { car: { vmax: 12.5, acc: 2.0, dec: 2.4, lat: 2.4 }, ambulance: { vmax: 14, acc: 1.8, dec: 2.3, lat: 2.2 }, fire: { vmax: 12, acc: 1.3, dec: 1.9, lat: 1.7 } };
 const TAU = Math.PI * 2, BODY = 0.38; // radius of the player
 const wrap = (a: number) => a - TAU * Math.round(a / TAU);
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -33,7 +34,7 @@ export function createVehicles(ctx: Context, terrain: { heightAt: HeightAt }) {
   const spot = low() ? null : new THREE.SpotLight(0xffe9c8, 0, 42, 0.5, 1, 1.3);
   if (spot) { spot.castShadow = false; group.add(spot, spot.target); }
 
-  const beam = beamTexture(); const glowMap = glowTexture();
+  const beam = beamTexture(); const glowMap = glowTexture(), under = DAY2 && ctx.day ? boxShadow() : glowMap; // by day one sees where a vehicle touches the ground
   const poolGeo = new THREE.PlaneGeometry(1, 1, 6, 10).rotateX(-Math.PI / 2);
 
   function bodyMaterial(v: Car) {
@@ -55,7 +56,7 @@ export function createVehicles(ctx: Context, terrain: { heightAt: HeightAt }) {
 
   function spawn({ id, kind = 'car', x, z, heading = 0, speed = 0 }: { id: string; kind?: Vehicle; x: number; z: number; heading?: number; speed?: number }) {
     remove(id);
-    const m = vehicleModel(kind); const v = { id, kind, m, spec: SPEC[kind] ?? SPEC.car, x, z, heading, speed, spin: 0, steer: 0, pitch: 0, roll: 0, lean: 0, y: terrain.heightAt(x, z), blue: false, lamps: true, path: null, phase: Math.random(), root: new THREE.Group(), brake: 0 } as Car; // the rest follows below
+    const m = vehicleModel(kind); const v = { id, kind, m, spec: SPEC[kind] ?? SPEC.fire, x, z, heading, speed, spin: 0, steer: 0, pitch: 0, roll: 0, lean: 0, y: terrain.heightAt(x, z), blue: false, lamps: true, path: null, phase: Math.random(), root: new THREE.Group(), brake: 0 } as Car; // the rest follows below
     const mat = bodyMaterial(v);
     v.body = new THREE.Mesh(m.body, mat); v.body.castShadow = !!ctx.quality.shadows; v.body.receiveShadow = !!ctx.quality.shadows;
     const dual = m.wheels.dual !== undefined;
@@ -64,7 +65,7 @@ export function createVehicles(ctx: Context, terrain: { heightAt: HeightAt }) {
     v.tilt = new THREE.Group(); v.tilt.add(v.body, v.decals); v.root.add(v.tilt, v.wheels);
     // Light pool on the road, contact shadow and lamp halos.
     v.pool = new THREE.Mesh(poolGeo.clone(), new THREE.MeshBasicMaterial({ map: beam, color: 0xffe2b4, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
-    v.shadow = new THREE.Mesh(poolGeo.clone(), new THREE.MeshBasicMaterial({ map: glowMap, color: 0x000000, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    v.shadow = new THREE.Mesh(poolGeo.clone(), new THREE.MeshBasicMaterial({ map: under, side: DAY2 && ctx.day ? THREE.DoubleSide : THREE.FrontSide, color: 0x000000, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     v.pool.renderOrder = 2; v.shadow.renderOrder = 1; v.pool.frustumCulled = v.shadow.frustumCulled = false; group.add(v.pool, v.shadow);
     v.halo = halos(m, glowMap); v.tilt.add(v.halo);
     list.set(id, v); group.add(v.root); settle(v, 1); lamps(v, 0); return v.root;
@@ -135,6 +136,7 @@ export function createVehicles(ctx: Context, terrain: { heightAt: HeightAt }) {
     v.wheels.instanceMatrix.needsUpdate = true;
     drape(v.pool, v, v.m.noseZ + 7.2, 7.5, 14.5, s, co, 0.05); drape(v.shadow, v, (v.m.noseZ * 2 - v.m.length) / 2, v.m.width * 1.5, v.m.length * 1.16, s, co, 0.03);
   }
+  // This turns the plane upside down, so on day one neither the shadow nor the light on the road is seen. Day two shows the shadow from both sides.
   function drape(mesh: THREE.Mesh, v: Car, lz: number, w: number, l: number, s: number, co: number, lift: number) {
     const a0 = mesh.geometry.attributes.position; const base = poolGeo.attributes.position; if (!mesh.visible) return;
     for (let i = 0; i < a0.count; i++) { const lx = base.getX(i) * w; const z = lz - base.getZ(i) * l; const x = v.x + z * s + lx * co; const zz = v.z + z * co - lx * s; a0.setXYZ(i, x, terrain.heightAt(x, zz) + lift, zz); }
@@ -219,3 +221,10 @@ function texture(n: number, f: (x: number, y: number) => number) { const d = new
 const glowTexture = () => texture(48, (x: number, y: number) => { const r = Math.hypot(x - 0.5, y - 0.5) * 2; const k = Math.max(0, 1 - r); return k * k * (3 - 2 * k); });
 // Low beam seen from above: v = 0 at the bumper after the plane is laid flat.
 const beamTexture = () => texture(64, (x: number, y: number) => { const l = y; const spread = 0.13 + l * 0.33; const s = (o: number) => Math.exp(-(((x - 0.5 - o) / spread) ** 2) * 2.2); return (s(-0.1) + s(0.1)) * 0.62 * Math.min(1, l * 7) * (1 - l) ** 1.5 * Math.min(1, x * 8, (1 - x) * 8); });
+
+/** Dark under the whole vehicle, soft at the edge. */
+function boxShadow() {
+  const N = 48, a = new Uint8Array(N * N * 4), soft = (u: number, from: number) => { const k = clamp((1 - Math.abs(u)) / (1 - from), 0, 1); return k * k * (3 - 2 * k); };
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) a.set([255, 255, 255, 235 * soft((i + .5) / N * 2 - 1, .5) * soft((j + .5) / N * 2 - 1, .78)], (i + j * N) * 4);
+  const t = new THREE.DataTexture(a, N, N); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+}

@@ -62,12 +62,12 @@ test('behind strange doors speaks nobody the player knows from somewhere else', 
 
 test('every voice file belongs to a line', () => {
   const ids = new Set(lines.map((l) => l.id));
-  const extra = readdirSync(new URL('public/voice/', root)).filter((f) => f.endsWith('.mp3') && !ids.has(f.slice(0, -4)));
+  const extra = readdirSync(new URL('public/voice/', root)).filter((f) => f.endsWith('.mp3') && !/^d\d/.test(f) /* day2-voice.test.ts */ && !ids.has(f.slice(0, -4)));
   assert.deepEqual(extra, [], again);
 });
 
 test('fixed phrases of the dispatch centre are the ones in the story', () => {
-  const story = readFileSync(new URL('src/story/day1.ts', root), 'utf8');
+  const story = ['exchange', 'day1'].map((f) => readFileSync(new URL(`src/story/${f}.ts`, root), 'utf8')).join('\n');
   for (const p of PHRASES) assert.ok(story.includes(p), p);
 });
 
