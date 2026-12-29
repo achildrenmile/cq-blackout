@@ -8,6 +8,7 @@ import { isSound, createSoundboard, type Plug } from '../src/audio/day2-sounds.t
 import { isSound3, SOUNDS3, type Sound3 } from '../src/audio/day3-sounds.ts';
 import { createBus, type Bus } from '../src/core/bus.ts';
 import { setClimate } from '../src/core/climate.ts';
+import { air } from '../src/core/weather.ts';
 import { clockwork, type Param } from './sound-clock.ts';
 import { createGame3, play3 } from './play-day3.ts';
 
@@ -17,10 +18,10 @@ function setup(o: { speaking?: () => boolean } = {}) {
   const run = (seconds: number) => { const end = w.c.currentTime + seconds; while (w.c.currentTime < end) { w.go(Math.min(end, w.c.currentTime + 0.1)); board.update(); } }; return { w, plug, board, run };
 }
 /** The cues beside a story. */
-function listen(bus: Bus, state: () => string, inside = 0) {
+function listen(bus: Bus, state: () => string, inside = 0, ear = { x: 0, z: 0, yaw: 0 }) {
   let engine = true; bus.on('sound:play', ({ name }) => { if (name === 'generator-ends') engine = false; }); // as the hands do it in world/day3-power.ts
-  const { w, plug } = setup(), day = createDay3Sound({ bus, audio: { plug: () => plug as ReturnType<ReturnType<typeof createAudio>['plug']>, speaking: false }, ear: () => ({ x: 0, z: 0, yaw: 0 }), inside: () => inside, engine: () => engine, state, local: (x, z) => ({ x, z }) });
-  return { w, day, names: () => [...day.board.names].sort(), run(seconds: number) { for (let t = 0; t < seconds; t += 0.1) { w.go(w.c.currentTime + 0.1); day.update(0.1); } } };
+  const { w, plug } = setup(), day = createDay3Sound({ bus, audio: { plug: () => plug as ReturnType<ReturnType<typeof createAudio>['plug']>, speaking: false }, ear: () => ear, inside: () => inside, engine: () => engine, state, local: (x, z) => ({ x, z }) });
+  return { w, plug, day, names: () => [...day.board.names].sort(), run(seconds: number) { for (let t = 0; t < seconds; t += 0.1) { w.go(w.c.currentTime + 0.1); day.update(0.1); } } };
 }
 const roar = (bus: Bus) => { for (const name of ['town-cheers', 'music-window', 'vacuum', 'washing-machine'] as const) bus.emit('sound:play', { name, level: 0.5 }); };
 
@@ -69,6 +70,12 @@ test('the hum follows the needle, and it is only heard at the hut', () => {
 test('summer: the street comes back with every "jetzt" and is gone when it was too soon twice', () => {
   setClimate('summer'); const bus = createBus(); let state = 'afternoon-hut'; const e = listen(bus, () => state); bus.emit('sound:play', { name: 'clack' }); state = 'afternoon-needle'; e.run(1.5); assert.deepEqual(e.names(), []); bus.emit('sound:play', { name: 'fridges' }); e.run(5); assert.deepEqual(e.names(), ['summer-street']);
   bus.emit('sound:play', { name: 'clack' }); e.run(1.5); assert.deepEqual(e.names(), []); bus.emit('sound:play', { name: 'fridges' }); e.run(5); assert.deepEqual(e.names(), ['summer-street']); state = 'afternoon-hold'; e.run(2); assert.deepEqual(e.names(), []); setClimate('winter'); state = 'afternoon-drop'; e.run(1); assert.deepEqual(e.names(), []);
+});
+test('the street with its power back: a fan only in summer, none of it in autumn and winter, and less of it in the rain', () => {
+  const heard = (season: string) => { setClimate(season); const e = listen(createBus(), () => 'afternoon-drop', 0, { x: -1815, z: -218, yaw: 0 }); e.run(1); return e; };
+  for (const [season, names] of [['winter', []], ['spring', ['spring-street']], ['summer', ['summer-street']], ['autumn', []]] as const) assert.deepEqual(heard(season).names(), names, season);
+  const loud = () => { const { w, plug, day, run } = heard('summer'); run(3); assert.ok(day.board.names.length); const before = (node: unknown) => [...w.links].filter(([, to]) => to.has(node as object)).at(-1)![0]; return (before(before(plug.outside)) as unknown as { gain: Param }).gain.value; /* the volume stands before the direction */ };
+  const dry = loud(); try { air.fall = 1; const wet = loud(); assert.ok(Math.abs(wet / dry - 0.4) < 0.01, `${wet} instead of ${dry}`); } finally { air.fall = 0; }
 });
 test('a pause ends all of it, a new game and the end of a section too', () => {
   const bus = createBus(), e = listen(bus, () => 'dawn-light'); roar(bus); e.run(1); bus.emit('ui:pause', { on: true }); e.day.update(0.1, false); assert.deepEqual(e.names(), []); bus.emit('ui:pause', { on: false }); e.run(0.3); assert.equal(e.names().length, 4); bus.emit('day3:end', { part: 'dawn' }); e.run(1); assert.equal(e.w.alive.length, 0); roar(bus); e.run(1); bus.emit('ui:restart', {}); e.run(1); assert.equal(e.w.alive.length, 0);

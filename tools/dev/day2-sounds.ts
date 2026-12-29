@@ -22,7 +22,7 @@ const DAY3: Record<string, [string, string][]> = {
   'morgen-1': [['town-cheers', 'Die ganze Stadt jubelt'], ['music-window', 'Musik aus einem offenen Fenster'], ['vacuum', 'Ein Staubsauger läuft von selbst'], ['washing-machine', 'Eine Waschmaschine']],
   'morgen-2': [['grid-bang', 'Der Knall, dumpf und weit weg'], ['vacuum-stops', 'Der Staubsauger läuft aus'], ['scene-bang', 'Alles zusammen: Jubel, Knall, Stille']],
   vormittag: [['d3-hall-breath', 'Einer atmet auf, dann alle'], ['d3-bowl', 'Plastikschüssel von der Herdplatte'], ['d3-knob', 'Der Herdknopf auf null'], ['d3-cloths', 'Weiße Tücher an den Fenstern']],
-  'nachmittag-1': [['clack', 'Der Schalter in der Hütte'], ['scene-hum', 'Der Trafo: ruhig, rau, gefährlich, wieder ruhig'], ['fridges', 'Kühlschränke springen an'], ['summer-street', 'Straße mit Strom (Sommer)']],
+  'nachmittag-1': [['clack', 'Der Schalter in der Hütte'], ['scene-hum', 'Der Trafo: ruhig, rau, gefährlich, wieder ruhig'], ['fridges', 'Kühlschränke springen an'], ['summer-street', 'Straße mit Strom (Sommer)'], ['spring-street', 'Straße mit Strom (Frühling, ohne Ventilator)']],
   'nachmittag-2': [['switches', 'Lichtschalter in den Häusern'], ['scene-switches', 'Ein Haus nach dem anderen dreht ab'], ['pings', 'Ein Ping, ein zweiter, dann vierzig']],
   'abend-1': [['switch-rotary', 'Der Drehschalter'], ['generator-ends', 'Der Generator hört für immer auf'], ['mains-on', 'Das Netz ist da'], ['clap-indoors', 'Klatschen im Haus'], ['scene-zero', 'Alles zusammen: null, Stille, Netz, Klatschen']],
   'abend-2': [['fridge-home', 'Der Kühlschrank im Leuchtturm'], ['town-hum', 'Die helle Stadt von oben'], ['radio-crackle', 'Knistern vor dem letzten Ruf'], ['zip', 'Der Reißverschluss, das letzte Geräusch']],
