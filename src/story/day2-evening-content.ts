@@ -76,7 +76,7 @@ const news = (id: string, what: string): PlainCase => ({
 /** The one message to the dispatch centre: the warning from the next valley. PURE: so the bundler can leave it out of the normal game. */
 export const REQUESTS: Record<'snow' | 'mud', PlainCase> = { snow: /* @__PURE__ */ news('snow', 'Schwerer, nasser Schnee, eine Lawine ist auf eine gesperrte Straße abgegangen'), mud: /* @__PURE__ */ news('mud', 'Schweres Gewitter, ein Hang ist auf eine gesperrte Straße abgerutscht') };
 
-/** lines: names of SAY, SEEN or TOLD, or a text that is only read. pick: the choices come from day2-evening.ts. In the windows of STEP the list can be written on. */
+/** lines: names of SAY, SEEN or TOLD, or a text that is only read. pick: the choices come from day2-evening.ts. In the windows of STEP the list can be written on. say: the choice may be spoken, where it goes over the radio and something depends on it. */
 export const DIALOGS: Record<string, Talk<EveningAction>> = {
   // with the exam the player fetches the warning himself
   warn: { speaker: `Seewalden, ${CALLS.seewalden}`, role: 'radio-call', lines: ['d2e-warn-winter', 'd2e-warn-summer', 'd2e-warn-over'], choices: [{ id: 'ok', label: `Verstanden, danke. 73, ${CALLS.player}.`, do: 'pass' }] },
@@ -90,9 +90,9 @@ export const DIALOGS: Record<string, Talk<EveningAction>> = {
   // the messages
   m3: { speaker: FIRE, role: 'mesh', lines: ['„Nr. 3: 4 Leute und der Hund gehen los. Der Hund zieht vorn.“'], pick: true },
   hole11: { speaker: FIRE, role: 'mesh', lines: ['„Nr. 11: … Leute, gehen los.“'], choices: [{ id: 'ok', label: 'Bitte die Zahl noch einmal.', do: 'again11' }] },
-  weak: { speaker: BOSS_AIR, role: 'radio-call', lines: ['d2e-weak'], choices: [{ id: 'ok', label: 'Nummer – elf. – Wie – viele?', do: 'm11' }] },
+  weak: { speaker: BOSS_AIR, role: 'radio-call', lines: ['d2e-weak'], say: 'd2e-eleven', choices: [{ id: 'ok', label: 'Nummer – elf. – Wie – viele?', do: 'm11' }] },
   m11: { speaker: BOSS_AIR, role: 'radio-call', lines: ['d2e-list-11'], pick: true },
-  ploner: { speaker: BOSS_AIR, role: 'radio-call', lines: ['d2e-list-5'], choices: [{ id: 'petek', label: 'Herr Petek, kennen Sie den Herrn Ploner?', do: 'plonerPetek' }, { id: 'cake', label: 'Sag ihm, wir haben ein Bett am Fenster. Und Torte.', do: 'plonerCake' }] },
+  ploner: { speaker: BOSS_AIR, role: 'radio-call', lines: ['d2e-list-5'], say: 'd2e-ploner', choices: [{ id: 'petek', label: 'Herr Petek, kennen Sie den Herrn Ploner?', do: 'plonerPetek' }, { id: 'cake', label: 'Sag ihm, wir haben ein Bett am Fenster. Und Torte.', do: 'plonerCake' }] },
   plonerPetek: { speaker: 'Herr Petek, über Funk', role: 'radio-call', lines: ['d2e-ploner-petek'], choices: [{ id: 'ok', label: 'Das hat er gehört, glaub ich.', do: 'm5' }] },
   plonerCake: { speaker: BOSS_AIR, role: 'radio-call', lines: ['d2e-ploner-cake'], choices: [{ id: 'ok', label: 'Wir heben ihm ein Stück auf.', do: 'm5' }] },
   m5: { speaker: FIRE, role: 'mesh', lines: ['„Nr. 5: 1 Person geht los. Den Sessel hat er zugesperrt.“'], pick: true },
@@ -106,12 +106,12 @@ export const DIALOGS: Record<string, Talk<EveningAction>> = {
   in2: { speaker: HALL, role: 'notice', lines: ['Herr Ploner kommt herein und sucht das Bett am Fenster. Und da ist die Nr. 9: Paul an der Hand seiner Mama.'], pick: true },
   thirteen: { speaker: 'Jakob', role: 'helper', lines: ['d2e-count-0'], choices: [{ id: 'ok', label: 'Dreizehn? Es müssen vierzehn sein.', do: 'whichHouse' }] },
   whichHouse: { speaker: BOSS_AIR, role: 'radio-call', lines: ['d2e-count-1'], choices: [{ id: 'ok', label: 'Moment. Ich schau auf die Liste.', do: 'who' }] },
-  who: { speaker: SHEET, role: 'notice', lines: ['count'], pick: true },
+  who: { speaker: SHEET, role: 'notice', lines: ['count'], pick: true, say: 'd2e-who' },
   nine: { speaker: BOSS_AIR, role: 'radio-call', lines: ['d2e-count-nine'], choices: [{ id: 'ok', label: 'Nicht zu Fuß …', do: 'who' }] },
   notPloner: { speaker: 'Jakob', role: 'helper', lines: ['d2e-count-ploner'], choices: [{ id: 'ok', label: 'Dann fehlt wer anderer.', do: 'who' }] },
   rudiHere: { speaker: RUDI, role: 'radio-call', lines: ['d2e-rudi-1'], choices: [{ id: 'ok', label: 'Jakob, schau in den Hof!', do: 'fourteen' }] },
-  fourteen: { speaker: 'Jakob', role: 'helper', lines: ['d2e-count-2'], choices: [{ id: 'ok', label: 'Brandstätter, es sind alle da. Vierzehn.', do: 'home' }] },
-  home: { speaker: BOSS_AIR, role: 'radio-call', lines: ['d2e-boss-2'], choices: [{ id: 'ok', label: 'Leitstelle, von Funkbrücke 7: vierzehn von vierzehn sind da.', do: 'resch' }] },
+  fourteen: { speaker: 'Jakob', role: 'helper', lines: ['d2e-count-2'], say: 'd2e-all-here', choices: [{ id: 'ok', label: 'Brandstätter, es sind alle da. Vierzehn.', do: 'home' }] },
+  home: { speaker: BOSS_AIR, role: 'radio-call', lines: ['d2e-boss-2'], say: 'd2e-report', choices: [{ id: 'ok', label: 'Leitstelle, von Funkbrücke 7: vierzehn von vierzehn sind da.', do: 'resch' }] },
   resch: { speaker: HALL, role: 'notice', lines: ['Alle klatschen. Frau Resch kommt an Rudis Arm herein und fragt, auf wen die vielen Leute warten.'], choices: [{ id: 'ok', label: 'Auf Sie, Frau Resch.', do: 'tea' }] },
   // the slope
   tea: { speaker: HALL, role: 'notice', lines: ['tea'], choices: [{ id: 'ok', label: 'Ein Stück Torte nehmen', do: 'rumble' }] },
@@ -148,6 +148,8 @@ export const GOALS = {
 export const RADIO = {
   fetch: `Auf 2 Meter ruft ${CALLS.seewalden}, über das Relais am Berg.`, rudi: 'Rudi hört auf CB, Kanal 9.', callSeewalden: `„${CALLS.seewalden} von ${CALLS.player}, Funkbrücke 7. Ich höre, kommen.“`, callRudi: '„Rudi, wo bist du? Hast du Frau Resch?“', callOther: '„Hier Funkbrücke 7, kommen.“', write: 'Du schreibst an alle: „Ist da wer?“',
   notHere: 'Da antwortet niemand.', asText: 'Die Warnung geht als Text hinaus. Nimm das Mesh-Gerät.', heard: 'Der Node hat dich gehört. Alle lesen mit.', vera: 'Vera steht am Parkhausdach und gibt weiter.',
+  /** For whoever speaks himself. spell: how the callsign is spoken; sheet: what stands before the words for Rudi; again: the one question. */
+  spell: 'Sag zum Beispiel: „Seewalden von Funkbrücke 7, kommen.“ Das Rufzeichen spricht man so: {0}.', sheet: 'Ruf', again: 'Auf Kanal 9 rührt sich niemand. Ruf ihn beim Namen: Rudi.', listens: 'Du lässt die Taste los und horchst …',
 };
 
 /** The page at the end of the day: what each choice has done. */
