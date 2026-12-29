@@ -11,18 +11,21 @@ export type Ways = { de: string[]; en: string[] };
 /** The words around one saying of a day (src/story/saying.ts): the ways to say each option of each part, and what else may come. */
 export type Vocabulary = { parts: Record<string, Record<string, Ways>>; words: Ways };
 export type Sayings = Record<string, Vocabulary>;
+/** What counts in one message only, so that no other one hears it. urgent, calm: said word for word. before, after: a number beside these is no answer to "how many". inside: a place that is named by its house (a key of PLACES) and a part of it, in any order; when only the place was asked for, the part is enough. */
+export type OwnWords = { urgent?: string[]; calm?: string[]; before?: RegExp; after?: RegExp; inside?: Record<string, { of: string; at: string[] }> };
 /** What a file with the words of a language offers. What each of them is for stands there. */
 export type Words = {
   SAID: Record<string, { who?: Record<string, string[]>; what?: Record<string, string[]> }>;
   FAMILY: Record<string, { name: string; first: string; ids: Record<string, string[]> }>;
   PLACES: Record<string, string[]>;
+  OWN: Record<string, OwnWords>;
   SEVERAL: { like: RegExp; heads: string[]; which: Record<string, string | number>; number?: 'always' | boolean; loose?: boolean; label(which: string | number): string | null }[];
   PHRASES: Record<string, string[]>; NUMBERS: Map<string, number>; ONE_OF: Record<string, string[]>; ARTICLES: Record<string, number>;
   URGENT: string[]; CALM: string[]; SOON: string[]; NOT: string[]; VERY: string[]; UNITS: string[]; MEASURES: string[]; SPELT: string[]; CHAT: string[]; SPOKEN: string[]; SPELL: string[]; EMPTY: Set<string>;
   STREET: RegExp; LETTER: RegExp; MANY: RegExp; TONIGHT: RegExp; TODAY: RegExp; NO_COUNT: { after: RegExp; before: RegExp };
   OWN_CALL: string; CHANNEL: string; NUMBER_WORD: string; NUMBER_FIRST: boolean; HOW: string; ONCE: string;
-  sound(word: string): string; written(phrase: string): string[]; saidStreet(street: string): string[]; PRONOUN(words: string[], i: number): boolean; compose(words: string[], nums: Nums): void;
-  names<T>(words: T[], of?: (w: T) => string, join?: (part: T[], name: string) => T): T[];
+  sound(word: string): string; written(phrase: string, later?: boolean): string[]; TALK: string[]; saidStreet(street: string): string[]; PRONOUN(words: string[], i: number): boolean; compose(words: string[], nums: Nums): void;
+  names<T>(words: T[], of?: (w: T) => string, join?: (part: T[], name: string) => T, later?: boolean): T[];
 };
 /** The number that stands at each word. Without one every comparison is false, so the rules ask `nums[i]! > 0` without looking first. */
 export type Nums = (number | null | undefined)[];
@@ -36,7 +39,7 @@ export const SURE = 0.6;
 const REACH = 12;
 /** W: all of words.ts or words-en.ts. -> { certain, sound, alike, numberOf, understand, grammar } for the messages with five answers, { hearParts, sayingGrammar } for the sayings of days two and three */
 export function understanding(W: Words) {
-  const { ARTICLES, CALM, CHAT, EMPTY, FAMILY, MEASURES, NOT, NUMBERS, ONE_OF, PHRASES, PLACES, SAID, SEVERAL, SPELT, STREET, UNITS, URGENT, VERY, sound } = W;
+  const { ARTICLES, CALM, CHAT, EMPTY, FAMILY, MEASURES, NOT, NUMBERS, ONE_OF, OWN, PHRASES, PLACES, SAID, SEVERAL, SPELT, STREET, UNITS, URGENT, VERY, sound } = W;
 
   /** 1 = the same, 0 = nothing in common. */
   function alike(a: string, b: string) {
@@ -60,18 +63,18 @@ export function understanding(W: Words) {
   }
 
   /** What the recogniser has heard, [[word, how sure]], as text. The words of a name share their certainty: it may waver between several that all mean this name. */
-  const certain = (list: [string, number][]) => W.names<Entry>(list.map(([word, sure]) => ({ word, sure })), (e) => e.word, (part, word) => ({ word, sure: Math.max(...part.map((e) => e.sure)) })).map((e) => (e.sure < SURE ? '[unk]' : e.word)).join(' ');
-  const split = (text: string) => W.names(text.toLowerCase().replace(/['’]/g, '').replace(/\[unk\]/g, ' · ').replace(/(\d+)\s*[x×](?!\w)/g, '$1 mal').replace(/(\d+)\s?([a-z])(?=[\s.,!?]|$)/g, '$1').replace(/[-–/]/g, ' ').replace(/[^\p{L}\p{N}·\s]/gu, ' ').split(/\s+/).filter(Boolean));
+  const certain = (list: [string, number][], later = false) => W.names<Entry>(list.map(([word, sure]) => ({ word, sure })), (e) => e.word, (part, word) => ({ word, sure: Math.max(...part.map((e) => e.sure)) }), later).map((e) => (e.sure < SURE ? '[unk]' : e.word)).join(' ');
+  const split = (text: string, later = false) => W.names(text.toLowerCase().replace(/['’]/g, '').replace(/\[unk\]/g, ' · ').replace(/(\d+)\s*[x×](?!\w)/g, '$1 mal').replace(/(\d+)\s?([a-z])(?=[\s.,!?]|$)/g, '$1').replace(/[-–/]/g, ' ').replace(/[^\p{L}\p{N}·\s]/gu, ' ').split(/\s+/).filter(Boolean), undefined, undefined, later);
 
   type Found = { from: number; to: number; score: number };
   /** Where one of the phrases stands: { from, to } or null. Words may be torn apart or grown together. */
-  function find(words: string[], phrases: string[], free: (i: number) => boolean = () => true) {
+  function find(words: string[], phrases: string[], free: (i: number) => boolean = () => true, turned?: (part: string[], phrase: string[]) => boolean) {
     let best: Found | null = null;
     for (const p of phrases) {
       const n = p.split(' ').length, target = p.replace(/ /g, '');
       for (let k = Math.max(1, n - 1); k <= n + 1; k++) for (let i = 0; i + k <= words.length; i++) {
         if (k !== n && target.length < 6 || !Array.from({ length: k }, (_, j) => i + j).every(free)) continue;
-        const part = words.slice(i, i + k), a = alike(part.join(''), target); if (a < (k === n ? near(target) : Math.max(0.88, near(target))) || k === n && n > 1 && part.some((w, j) => alike(w, p.split(' ')[j]) < 0.5)) continue; if (a > (best?.score ?? 0)) best = { from: i, to: i + k, score: a };
+        const part = words.slice(i, i + k), a = alike(part.join(''), target); if (a < (k === n ? near(target) : Math.max(0.88, near(target))) || k === n && n > 1 && part.some((w, j) => alike(w, p.split(' ')[j]) < 0.5) || turned?.(part, p.split(' '))) continue; if (a > (best?.score ?? 0)) best = { from: i, to: i + k, score: a };
       }
     }
     return best;
@@ -95,7 +98,7 @@ export function understanding(W: Words) {
   function understand(text: string, request: Pick<Case, 'options' | 'answer'>, id: string, { asked = null, streets = [] }: { asked?: FieldId[] | null; streets?: string[] } = {}) {
     const words = split(text), used = new Set<number>(), use = (from: number, to: number) => { for (let i = from; i < to; i++) used.add(i); }, out: Record<FieldId, Heard | null> = { who: null, what: null, where: null, count: null, urgency: null };
     const nums: Nums = words.map(numberOf), { options } = request, places = options.where.map((o) => ({ id: o.id, label: o.label, street: /(\S+(?:gasse|straße|weg|platz)) (\d+)$/i.exec(o.label) })), known = places.flatMap((p) => (p.street ? [p.street[1]] : []));
-    W.compose(words, nums);
+    W.compose(words, nums); const own = OWN[id] ?? {}, exact = (list: string[] = []) => list.some((p) => { const say = p.split(' ').map(sound); return words.some((_, i) => say.every((w, k) => w === sound(words[i + k] ?? ''))); });
 
     // Numbers nobody has to count: in a callsign (own or spelt), the channel, somebody's age, the time.
     const old: Record<string, string> = Object.fromEntries(options.who.map((o) => [/, (\d\d)\b/.exec(o.label)?.[1], o.id]).filter(([n]) => n)), aged: (string | null | undefined)[] = [];
@@ -103,7 +106,7 @@ export function understanding(W: Words) {
       const near = alike(words[i], W.OWN_CALL) >= 0.75 ? 1 : alike(words[i] + (words[i + 1] ?? ''), W.OWN_CALL) >= 0.75 ? 2 : words[i] === W.CHANNEL ? 1 : 0;
       if (near) use(i, i + near + (nums[i + near] != null ? 1 : 0));
       if (letter(words[i])) { let to = i + 1; while (nums[to] != null && !isUnit(words[to + 1])) to++; let from = i; while (nums[from - 1] != null) from--; use(from, to); }
-      if (nums[i] != null && (old[nums[i]!] || W.NO_COUNT.after.test(words[i + 1] ?? '') || W.NO_COUNT.before.test(words[i - 1] ?? ''))) { use(i, i + 1); if (old[nums[i]!]) aged.push(old[nums[i]!]); }
+      if (nums[i] != null && (old[nums[i]!] || W.NO_COUNT.after.test(words[i + 1] ?? '') || W.NO_COUNT.before.test(words[i - 1] ?? '') || own.after?.test(words[i + 1] ?? '') || own.before?.test(words[i - 1] ?? ''))) { use(i, i + 1); if (old[nums[i]!]) aged.push(old[nums[i]!]); }
     }
 
     // Where: one of several of a kind, a street with its number, else a place by its name.
@@ -143,15 +146,16 @@ export function understanding(W: Words) {
     if (!out.where) {
       const taken = new Set([by, what].flatMap((e) => (e ? Array.from({ length: e.to - e.from }, (_, k) => e.from + k) : []))), right = request.answer.where;
       for (const p of [...places].sort((a, b) => +(b.id === right) - +(a.id === right))) { // a name that has already said who or what says where only if it is the place of the case: the chemist's boxes stand in the Leuchtturm
+        const part = own.inside?.[p.label]; if (part && !out.where && exact(part.at) && (asked?.length === 1 && asked[0] === 'where' || find(words, PLACES[part.of]))) out.where = { id: p.id };
         const at = !out.where && !p.street && find(words, PLACES[p.label] ?? [], (i) => p.id === right || !taken.has(i)); if (at) out.where = { id: p.id };
       }
     }
 
     // How urgent
     const calm = find(words, CALM), hot = words.findIndex((w, i) => words[i - 1] !== W.HOW && URGENT.some((u) => alike(w, u) >= Math.max(0.8, bar(u))));
-    const soon = hot < 0 && find(words, W.SOON); if (calm) out.urgency = { id: 'normal' };
+    const soon = hot < 0 && find(words, W.SOON); if (calm || exact(own.calm)) out.urgency = { id: 'normal' };
     else if (hot >= 0) out.urgency = { id: NOT.includes(words[hot - 1]) || NOT.includes(words[hot - 2]) && VERY.includes(words[hot - 1]) ? 'normal' : 'dringend' };
-    else if (soon) out.urgency = { id: 'dringend' };
+    else if (soon || exact(own.urgent)) out.urgency = { id: 'dringend' };
     else if (W.TONIGHT.test(words.join(' '))) out.urgency = { id: 'normal' };
     else if (W.TODAY.test(words.join(' '))) out.urgency = { id: 'dringend' };
 
@@ -173,10 +177,20 @@ export function understanding(W: Words) {
   }
   // ---- sayings of days two and three ----
   const pieces = (way: string) => way.split(' + ');
+  /** Two that sound alike and mean the opposite: einschalten, abschalten; herd ein, herdaus. Somewhere in them stand two different particles, and what comes behind is the same. */
+  const PARTICLES = ['ein', 'aus', 'ab', 'auf', 'an', 'zu', 'on', 'off', 'in', 'out', 'up', 'down'];
+  function opposite(a: string, b: string) {
+    if (a === b) return false;
+    for (let i = 0; i <= Math.min(a.length, b.length) && (!i || a[i - 1] === b[i - 1]); i++) for (const p of PARTICLES) if (a.startsWith(p, i)) for (const q of PARTICLES) if (p !== q && b.startsWith(q, i)) { const x = a.slice(i + p.length), y = b.slice(i + q.length); if (x === y || x && y && alike(x, y) >= 0.75) return true; }
+    const bare = (long: string, short: string) => ['un', ...PARTICLES].some((p) => long.startsWith(p) && long.slice(p.length) === short); return bare(a, b) || bare(b, a);
+  }
+  /** The words sound like the phrase, but say something else: only one of the two denies (ist, nicht; licht, nicht), a particle is another one, or a number is. */
+  const turned = (part: string[], phrase: string[]) => part.some((w) => DENY.has(w)) !== phrase.some((w) => DENY.has(w)) || opposite(part.join(''), phrase.join(''))
+    || part.length === phrase.length && part.some((w, i) => opposite(w, phrase[i]) || NUMBERS.has(phrase[i]) && NUMBERS.get(phrase[i]) !== (numberOf(w) ?? NUMBERS.get(phrase[i])));
   /** Every place where a phrase stands. The short words in it have to be the same: "cooker on" is not "cooker off". */
   function places(words: string[], phrase: string) {
     const out: Found[] = [], used = new Set<number>(), own = phrase.split(' ');
-    for (;;) { const at = find(words, [phrase], (i) => !used.has(i)); if (!at) return out; for (let i = at.from; i < at.to; i++) used.add(i); if (at.to - at.from !== own.length || own.every((w, i) => w.length > 4 || w === words[at.from + i])) out.push(at); }
+    for (;;) { const at = find(words, [phrase], (i) => !used.has(i), turned); if (!at) return out; for (let i = at.from; i < at.to; i++) used.add(i); if (at.to - at.from !== own.length || own.every((w, i) => w.length > 4 || w === words[at.from + i])) out.push(at); }
   }
   /** Every piece of the way is there, near the first one and not on top of another, and nothing denies it: "der Herd ist nicht aus" is no "Herd aus". */
   function goes(words: string[], way: string) {
@@ -188,11 +202,11 @@ export function understanding(W: Words) {
   }
   /** What was said of a saying: the option of each part, null when it was not said. Of several options the first one in the list counts. */
   function hearParts(text: string, { parts }: Vocabulary, lang: keyof Ways): Record<string, string | null> {
-    const words = split(text).map((w) => (['net', 'ned'].includes(w) ? 'nicht' : w)); return Object.fromEntries(Object.entries(parts).map(([part, options]) => [part, Object.keys(options).find((id) => options[id][lang].some((way) => goes(words, way))) ?? null]));
+    const words = split(text, true).map((w) => (['net', 'ned'].includes(w) ? 'nicht' : w)); return Object.fromEntries(Object.entries(parts).map(([part, options]) => [part, Object.keys(options).find((id) => options[id][lang].some((way) => goes(words, way))) ?? null]));
   }
   /** The words that can come in a saying, for Vosk. */
   function sayingGrammar({ parts, words }: Vocabulary, lang: keyof Ways) {
-    const ways = Object.values(parts).flatMap((o) => Object.values(o).flatMap((w) => w[lang].flatMap(pieces))); return [...new Set([...PHRASES.all, ...[...words[lang], ...ways].flatMap((p) => W.written(p)), ...W.SPOKEN, ...CHAT, '[unk]'])];
+    const ways = Object.values(parts).flatMap((o) => Object.values(o).flatMap((w) => w[lang].flatMap(pieces))); return [...new Set([...PHRASES.all, ...[...words[lang], ...ways].flatMap((p) => W.written(p, true)), ...W.SPOKEN, ...CHAT, ...W.TALK.flatMap((p) => W.written(p, true)), '[unk]'])];
   }
   return { certain, sound, alike, numberOf, understand, grammar, hearParts, sayingGrammar };
 }
