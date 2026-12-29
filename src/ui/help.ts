@@ -43,7 +43,7 @@ export const HELP: Part[] = [
     'Du kannst ihn auch spielen, ohne den ersten Abend zu kennen. Er spielt im Winter oder im Sommer, und das Wetter gehört zur Geschichte.',
     'Was du in der Früh entscheidest, merkt man am Abend noch. Hörst du auf, geht es beim nächsten Mal an derselben Stelle weiter.',
     'Der erste Abend, der zweite und der dritte Tag werden getrennt gespeichert.',
-    '„Selbst sprechen“ gibt es bisher nur am ersten Abend. An den anderen Tagen hältst du die Sprechtaste gedrückt.',
+    '„Selbst sprechen“ gibt es am ersten Abend bei jeder Meldung, am zweiten und dritten Tag bisher nur an einzelnen Stellen. Sonst hältst du die Sprechtaste gedrückt.',
   ]],
   ['Der dritte Tag', [
     'Am dritten Tag geht die Geschichte zu Ende. Er beginnt, bevor es hell wird, und geht bis in den Abend. Auch ihn wählst du vor dem Start bei „Tag“.',

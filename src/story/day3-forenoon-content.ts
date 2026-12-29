@@ -90,6 +90,16 @@ export const SENTENCES: Record<'heat' | 'lamp' | 'lift' | 'water', BySeason<stri
 };
 export const CHOOSE = { first: '„Herd aus“ ist fix. Such noch zwei Sätze aus', second: 'Einer noch', enough: 'Das reicht. Drei Sätze.' };
 /** What goes out: the sentences between begin and cloth, so that "er" is the power, whichever two were chosen. */
+/** Only when the player says the announcement himself: the names on the sheet, and what Jakob asks when something is missing. */
+export const TELL = {
+  lost: 'Jakob: „Das ist nicht angekommen. Sag es noch einmal, und fang mit dem Herd an.“',
+  cooker: { label: 'Herd', ask: 'Jakob: „Und der Herd? Sag ihnen, der Herd muss aus sein.“' },
+  heat: { label: 'Boiler', ask: { winter: 'Jakob: „Und die Heizstrahler?“', summer: 'Jakob: „Und die Klimageräte?“' } },
+  lamp: { label: 'Lampe', ask: 'Jakob: „Und wie merken sie, dass der Strom da ist?“' },
+  lift: { label: 'Lift', ask: 'Jakob: „Und der Lift?“' },
+  water: { label: 'Wasser', ask: 'Jakob: „Und das erste Wasser?“' },
+  cloth: { label: 'Tuch', text: 'Wer bereit ist, hängt ein weißes Tuch ins Fenster.', ask: 'Jakob: „Und das weiße Tuch? Wie sagen sie uns, dass sie bereit sind?“' },
+};
 export const CALL = { begin: '„An alle von Funkbrücke 7. Bevor der Strom kommt:', cloth: 'Und wer bereit ist, hängt ein weißes Tuch ins Fenster.“' };
 
 const TONI = 'Toni', KOFLER = 'Frau Kofler, auf Sie hören die Leute.', PETEK_AIR = 'Herr Petek, über Funk', STROM_AIR = 'Frau Stromberger, über Funk', STROM = 'Frau Stromberger', TO_GIRL = 'Frau Stromberger, zu dem Mädchen', ASK_AGAIN = '„Passt schon“, was heißt das?', LINDEN = 'Verstanden. Lindenviertel, bitte kommen.', PLAN = 'Gibt es denn einen Plan?', HELPS = 'helper';

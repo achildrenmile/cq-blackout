@@ -1,6 +1,6 @@
 // Plays day three without a browser, for day3-whole.test.ts: the four stories on one bus, joined by story/day3-whole.ts as in the game. The player does what he is told: he goes where the pin is, answers, presses the talk key (ui/talk-key.ts, the same as in ui.ts) and holds the action key.
 // It knows no section. A section that is built is played by it at once; only a new kind of task (a list, a needle) needs a line in `tasks`.
-import { createBus } from '../src/core/bus.ts';
+import { createBus, type Bus } from '../src/core/bus.ts';
 import { climate, setClimate } from '../src/core/climate.ts';
 import { createAfternoon3 } from '../src/story/day3-afternoon.ts';
 import { createDawn } from '../src/story/day3-dawn.ts';
@@ -16,19 +16,19 @@ import type { Events, RadioState } from '../src/core/events.ts';
 import type { ModeId } from '../src/radio/propagation.ts';
 
 /** Everything that differs from one player to the next. roll: 0..1, which answer. */
-export type Way3 = { season?: 'winter' | 'summer'; memory?: Loose3; handed?: Handed | null; roll?(): number; /** Walks away whenever nothing holds him. */ strays?: boolean; /** Tries every device before the right one. */ clumsy?: boolean };
+export type Way3 = { season?: 'winter' | 'summer'; memory?: Loose3; handed?: Handed | null; roll?(): number; /** Walks away whenever nothing holds him. */ strays?: boolean; /** Tries every device before the right one. */ clumsy?: boolean; /** The player speaks himself wherever it is offered, see speech-sayings.test.ts. voice: with the voice, else with the key. */ voice?: boolean; speaks?(id: string | null): boolean; bus?: Bus };
 /** Every place is somewhere else, 40 m apart. */
 const FAR = { x: 900, z: 900 };
 type Bare = Pick<ReturnType<typeof createDawn>, 'result' | 'log' | 'rows' | 'update' | 'key' | 'tension' | 'script'> & { readonly state: string; readonly waitsAt: string | null; readonly awaits: string | null; places: Record<string, { indoors: boolean }>; person: Partial<Record<string, string>>; readonly job: { at: string; seconds: number } | null; start: Section3['start']; restore(save: never): boolean; snapshot(): object; /** Section 3. */ needle?(): { reading: { mood: string } } | null };
 export type Game3 = ReturnType<typeof createGame3>;
 export function createGame3(way: Way3 = {}) {
   setClimate(way.season ?? 'winter'); climate.start = BEGINS[season()]; // as main.ts does
-  const bus = createBus(), pos = { x: 0, z: 0 }, places = new Map<string, { x: number; z: number }>(), world = { inside: false, busy: false, ready: true, signal: 1 };
+  const bus = way.bus ?? createBus(), pos = { x: 0, z: 0 }, places = new Map<string, { x: number; z: number }>(), world = { inside: false, busy: false, ready: true, signal: 1 };
   const titles: Part3[] = [], logs: string[] = [], clocks: string[] = [], windows: string[] = [], said: string[] = [], goals: string[] = []; let dialog: Events['dialog'] | null = null, pin: { x: number; z: number } | null = null, radio: RadioState = null!, dark: (() => void) | null = null, kept: SavedDay3 | null = null, ends = 0;
   bus.on('dialog', (d) => { dialog = d; windows.push(d.speaker); said.push(...d.lines); }); bus.on('dialog:close', () => { dialog = null; }); bus.on('radio:state', (r) => { radio = r; }); bus.on('clock', ({ text }) => { clocks.push(text); }); bus.on('objective', ({ text, target }) => { goals.push(text); pin = target ?? null; });
   bus.on('log:reset', () => { logs.length = 0; }); bus.on('log:add', (l) => { logs.push(`${l.time} ${l.text}`); }); bus.on('day3:end', ({ part }) => { if (part === 'evening') ends++; });
   const spot = (id: string) => { if (!places.has(id)) places.set(id, { x: 40 * (places.size + 1), z: 0 }); return places.get(id)!; };
-  const api = (on: SectionApi<string>['bus']): SectionApi<string> => ({ bus: on, route: (mode) => ({ ok: mode === 'mesh' || mode === 'vhf', weakest: 0.8 }), playerPos: () => ({ ...pos, yaw: 0 }), inside: () => world.inside, spot, busy: () => world.busy, ready: () => world.ready, signal: () => world.signal });
+  const api = (on: SectionApi<string>['bus']): SectionApi<string> => ({ bus: on, route: (mode) => ({ ok: mode === 'mesh' || mode === 'vhf', weakest: 0.8 }), playerPos: () => ({ ...pos, yaw: 0 }), inside: () => world.inside, spot, busy: () => world.busy, ready: () => world.ready, signal: () => world.signal, ...(way.speaks ? { speaks: way.speaks } : {}) });
   const bare = (s: Bare): Section3 & { story: Bare } => ({ story: s, start: s.start, restore: s.restore, save: s.snapshot, leave() {}, rows: s.rows, get result() { return s.result; }, get log() { return s.log; } });
   const whole = createWhole3({ bus, title: (part, change) => { titles.push(part); dark = change; }, keep: () => { kept = JSON.parse(JSON.stringify(whole.save())); },
     make: (of) => ({ dawn: bare(createDawn(api(of('dawn'))) as Bare), forenoon: bare(createForenoon(api(of('forenoon'))) as Bare), afternoon: bare(createAfternoon3(api(of('afternoon'))) as Bare), evening: bare(createEvening3(api(of('evening'))) as Bare) }) });
@@ -39,7 +39,7 @@ export function createGame3(way: Way3 = {}) {
     /** Stands before somebody, on his side of the wall. */ goTo(id: string, indoors = whole.now.story.places[id].indoors) { Object.assign(pos, spot(id)); world.inside = indoors; }, away() { Object.assign(pos, FAR); world.inside = false; },
     tick(seconds: number) { for (let t = 0; t < seconds; t += 0.1) { whole.now.story.update(0.1); whole.update(); } },
     /** As ui.fade: what happens in the dark comes a moment later, and the game goes on asking meanwhile. */ pass() { whole.update(); whole.update(); const change = dark; dark = null; change?.(); whole.update(); },
-    talk() { const does = talkKey(radio); if (does === 'call') bus.emit('radio:call', {}); else if (does) bus.emit('radio:send', { messageId: radio.current }); return does; },
+    talk() { if (way.voice && radio.speak) { const what = radio.say ?? 'any'; let n = 0; while (radio.speak && !radio.busy && n < 9) { n++; bus.emit('speech:on', { on: true }); bus.emit('speech:on', { on: false }); bus.emit('speech:heard', { heard: null }); } return `voice:${what} ${n}`; } const does = talkKey(radio); if (does === 'call') bus.emit('radio:call', {}); else if (does) bus.emit('radio:send', { messageId: radio.current }); return does; },
   };
 }
 /** One step of the player. -> what he has done, null: he waits */

@@ -1,6 +1,7 @@
 // Day three, section 2, late morning, "Noch einmal": what happens, without DOM and three.js. Texts: day3-forenoon-content.ts. Clock, radio, windows, save: day3-section.ts.
 // Every scene is a list of beats, one after the other: a line in passing, a window, or something that happens. A beat waits until the player is where it takes place, until everybody stands there and nobody else speaks. `own.done` says which are over, so a reload goes on in the middle of a list.
-import { AIR, BEGINS, CALL, CHOOSE, DIALOGS, GOALS, KEYS, NAMES, NOTE, PLACES, SAY, SENTENCES, TEXTS, WEAK, WORK } from './day3-forenoon-content.ts';
+import { AIR, BEGINS, CALL, CHOOSE, DIALOGS, GOALS, KEYS, NAMES, NOTE, PLACES, SAY, SENTENCES, TELL, TEXTS, WEAK, WORK } from './day3-forenoon-content.ts';
+import type { SayingPart } from './saying.ts';
 import { createSection, season, type Kit, type SectionApi } from './day3-section.ts';
 import type { AsideLine } from '../core/events.ts';
 import type { AnswersOf, Day3Memory } from './day3-memory.ts';
@@ -50,6 +51,12 @@ const WALK = 12 /* minutes there or back */, EARLY = 14 /* seconds until she cal
 
 /** The announcement, as the player says it. */
 export const announcement = (chosen: readonly Sentence[]) => [CALL.begin, NOTE.fixed, ...ALL_SENTENCES.filter((k) => chosen.includes(k)).map((k) => SENTENCES[k][season()]), CALL.cloth].join(' ');
+
+/** What has to be in it when the player says it himself: the fixed sentence, the two that were chosen, and the white cloth. Jakob asks once for the first one that is missing. */
+export const toSay = (chosen: readonly Sentence[]): SayingPart[] => [
+  { id: 'cooker', ...TELL.cooker, text: NOTE.fixed, want: 'off' }, ...ALL_SENTENCES.filter((k) => chosen.includes(k)).map((k) => ({ id: k, label: TELL[k].label, ask: k === 'heat' ? TELL.heat.ask[season()] : TELL[k].ask, text: SENTENCES[k][season()] })),
+  { id: 'cloth', ...TELL.cloth, text: TELL.cloth.text },
+];
 
 export type Field = 'spital' | 'linden' | 'sonnwend' | 'west' | 'mitte';
 export type FieldSays = 'open' | 'ready' | 'fine' | 'notYet' | 'silent' | 'power' | 'cloths' | 'last';
@@ -102,7 +109,7 @@ export function createForenoon(api: SectionApi<ForenoonSpot>) {
         places: goOn,
         /** Lines and ways lead the player there; windows do it by themselves (person). */
         awaits() { const b = beat(), at = b && !('ask' in b) ? whereOf(b) : null; return at && at !== 'air' && !kit.near(at) ? at : null; },
-        key() { const { state } = kit.s; return state === 'forenoon-tell' ? { hint: kit.s.mode === 'pmr' ? KEYS.tell : `${KEYS.wrong} ${KEYS.tell}`, says: announcement(own().chosen), free: true } : state === 'forenoon-again' ? { hint: KEYS.again, says: KEYS.linden } : null; },
+        key() { const { state } = kit.s; return state === 'forenoon-tell' ? { hint: kit.s.mode === 'pmr' ? KEYS.tell : `${KEYS.wrong} ${KEYS.tell}`, says: announcement(own().chosen), say: { id: 'd3m-announce', lost: TELL.lost, parts: toSay(own().chosen) } } : state === 'forenoon-again' ? { hint: KEYS.again, says: KEYS.linden } : null; },
         hailed(mode) {
           const { state } = kit.s; if (mode !== 'pmr' || !heard()) return false;
           if (state === 'forenoon-tell') { remember(); kit.enter('forenoon-cooker'); return true; }
