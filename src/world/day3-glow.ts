@@ -5,7 +5,7 @@ const FAR = 76000; // metres
 type Shine = { turn: number; wide: number; high: number; fall: number; k: number; low: number[]; top: number[] };
 /** From the yard the houses in the west reach 9 to 13 degrees, so it has to be seen well above them. */
 export const SEEWALDEN: Shine = { turn: 90, wide: 1.15, high: 0.75, fall: 2.6, k: 1.0, low: [1.0, 0.80, 0.56], top: [0.62, 0.70, 0.86] };
-export const SUNRISE: Shine = { turn: -58, wide: 1.3, high: 0.42, fall: 4.0, k: 0.8, low: [1.0, 0.72, 0.52], top: [0.50, 0.66, 0.92] };
+export const SUNRISE: Shine = { turn: -58, wide: 1.3, high: 0.6, fall: 3.2, k: 1.0, low: [1.0, 0.72, 0.52], top: [0.50, 0.66, 0.92] };
 const vec = (c: number[]) => `vec3(${c.map((v) => v.toFixed(2)).join(', ')})`;
 export function createGlow(back: THREE.Object3D, { turn, wide, high, fall, k: full, low, top }: Shine) {
   const k = { value: 0 }, mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 1, 24, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { k },
