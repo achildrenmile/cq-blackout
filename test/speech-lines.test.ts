@@ -26,6 +26,7 @@ for (const lang of ['de', 'en'] as const) test(`every question of a saying is in
 test('the list: ids by the part of the day, known voices, nothing twice, and what counts as recorded is there in both languages', () => {
   const all = SAYING_LINES(), ids = all.map((l) => l.id), sex = { ...GENDER, ...GENDER2, ...GENDER3 }; assert.equal(new Set(ids).size, ids.length);
   for (const l of all) { assert.match(l.id, /^d[23][dmae]-ask-/); assert.ok(sex[l.who], l.who); }
+  for (const l of sayingLines()) assert.equal(l.radio, l.voice !== 'gerti', `${l.id}: Gerti stands beside him, all others are on the radio`);
   for (const id of RECORDED_SAYINGS) { assert.ok(ids.includes(id), id); for (const f of ['', 'en/']) assert.ok(existsSync(new URL(`public/voice/${f}${id}.mp3`, root)), f + id); }
 });
 test('what a recording says is the text of today, by the same voice', () => {
