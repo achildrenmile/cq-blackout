@@ -32,7 +32,7 @@ export const SAYINGS: Sayings = {
   'd3d-tell': {
     parts: {
       light: {
-        /** No news of a light. */ doubts: { de: TOWN.de.flatMap((t) => [`nicht ob in ${t}`, `nicht ob ${t}`, `in ${t} ist es finster`, `in ${t} ist es auch finster`, `in ${t} ist es auch dunkel`]), en: TOWN.en.flatMap((t) => [`dark in ${t}`]) },
+        /** No news of a light. */ doubts: { de: TOWN.de.flatMap((t) => [`nicht ob in ${t}`, `nicht ob ${t}`, `nicht ob es in ${t}`, `nicht ob licht in ${t}`, `nicht ob strom in ${t}`, `nicht ob das licht in ${t}`, `nicht ob der strom in ${t}`, `in ${t} ist es finster`, `in ${t} ist es auch finster`, `in ${t} ist es auch dunkel`]), en: TOWN.en.flatMap((t) => [`dark in ${t}`, ...['if', 'whether'].flatMap((w) => ["there's light", 'there is light', 'the light is on', 'the lights are on', "there's power", 'there is power'].map((l) => `don't know ${w} ${l} + ${t}`)), `don't know if ${t}`, `don't know whether ${t}`]) },
         seen: {
           de: [...TOWN.de, ...TOWN.de.map((t) => `nicht in ${t}`), 'licht + hinter dem berg', 'strom + hinter dem berg', 'licht + nachbarort', 'strom + nachbarort'],
           en: [...TOWN.en, ...TOWN.en.map((t) => `don't know in ${t}`), 'light + behind the mountain', 'power + behind the mountain', 'lights + behind the mountain', 'light + next town', 'power + next town'],

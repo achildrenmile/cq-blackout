@@ -77,7 +77,7 @@ const TOLD: Record<'de' | 'en', [string, Record<string, string>][]> = {
     ['tuts den herd abdrehen und an lampe einschalten und wer bereit ist hängt was weißes ins fenster', { cooker: 'off', lamp: 'on', cloth: 'white' }],
     ['nicht mit dem lift fahren herd aus heizstrahler aus', { cooker: 'off', heat: 'off', lift: 'no' }], ['fahrts ned mit dem aufzug', { lift: 'no' }], ['nehmt die stiege statt lift', { lift: 'no' }],
     ['mit dem lift fahren', {}], ['der herd ist nicht aus', {}], ['den herd nicht einschalten', { cooker: 'off' }], ['den herd einschalten', { cooker: 'on' }],
-    ['lasst das wasser laufen bis es klar ist', { water: 'run' }], ['ein weißes tuch', { cloth: 'white' }], ['weißes tuch ins fenster', { cloth: 'white' }], ['heizstrahler einschalten', {}], ['der herd', {}], ['heute gibt es suppe', {}], ['[unk]', {}],
+    ['lasst das wasser laufen bis es klar ist', { water: 'run' }], ['ein weißes tuch', { cloth: 'white' }], ['weißes tuch ins fenster', { cloth: 'white' }], ['heizstrahler einschalten', { heat: 'on' }], ['der herd', {}], ['heute gibt es suppe', {}], ['[unk]', {}],
   ],
   en: [
     ['turn off the cooker and the heaters off please', { cooker: 'off', heat: 'off' }], ["don't use the lift and leave one lamp on", { lift: 'no', lamp: 'on' }], ['take the stairs', { lift: 'no' }], ['use the lift', {}],

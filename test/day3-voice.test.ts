@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import '../lang/node.ts';
+import { SAYING_LINES } from '../src/audio/saying-lines.ts';
 import { GENDER3, RECORDED3, day3Lines } from '../src/audio/day3-lines.ts';
 import { GENDER2 } from '../src/audio/day2-lines.ts';
 import { GENDER, PITCH } from '../src/audio/voice-lines.ts';
@@ -37,7 +38,7 @@ test('every person of day three has a voice in both languages', () => {
   }
 });
 test('each recording of day three belongs to a line, its name begins with d3, and all are marked as made by AI', () => {
-  const ids = new Set(day3Lines().map((l) => `${l.id}.mp3`)); for (const id of ids) assert.match(id, /^d3/); // so generate.py for one day leaves the files of the other alone
+  const ids = new Set([...day3Lines(), ...SAYING_LINES().filter((l) => l.id.startsWith('d3'))].map((l) => `${l.id}.mp3`)); for (const id of ids) assert.match(id, /^d3/); // so generate.py for one day leaves the files of the other alone
   for (const d of ['public/voice/', 'public/voice/en/']) assert.deepEqual(readdirSync(at(d)).filter((f) => /^d3.*\.mp3$/.test(f) && !ids.has(f)), [], 'a file without a line');
   assert.deepEqual(recordings().filter((f) => !marked(readFileSync(f))).map(String), [], 'run node tools/voice/mark.ts');
 });

@@ -4,7 +4,7 @@
 import { LANG } from '../core/lang.ts';
 import type { VoiceLine } from './voice-lines.ts';
 
-/** who: the voice, a key of GENDER in voice-lines.ts, GENDER2 or GENDER3. All of them come over the radio. */
+/** who: the voice, a key of GENDER in voice-lines.ts, GENDER2 or GENDER3. They come over the radio, except those of `near`. */
 export type SayingLine = { id: string; who: string; de: string; en: string };
 export const RECORDED_SAYINGS: string[] = [];
 export const SAYING_LINES = (): SayingLine[] => [ // a function, so that the bundler can leave it out where the day is missing
@@ -20,6 +20,15 @@ export const SAYING_LINES = (): SayingLine[] => [ // a function, so that the bun
   { id: 'd3m-ask-lamp', who: 'jakob', de: 'Und wie merken sie, dass der Strom da ist?', en: 'And how will they know the power is back?' },
   { id: 'd3m-ask-lift', who: 'jakob', de: 'Und der Lift?', en: 'And the lift?' },
   { id: 'd3m-ask-water', who: 'jakob', de: 'Und das erste Wasser?', en: 'And the first water?' },
+  { id: 'd3d-ask-lost', who: 'gerti', de: 'Das hat hinten keiner verstanden. Sag es noch einmal: Wo brennt Licht, und was ist mit uns?', en: 'Nobody at the back caught that. Say it again: where is there light, and what about us?' },
+  { id: 'd3d-ask-light', who: 'gerti', de: 'Und wo brennt jetzt Licht?', en: 'So where is there light now?' },
+  { id: 'd3d-ask-when', who: 'gerti', de: 'Und wir? Weißt du wirklich, wann wir drankommen?', en: "And us? Do you really know when it's our turn?" },
+  { id: 'd3m-ask-report-lost', who: 'jakob', de: 'Das hab ich nicht verstanden. Sag es noch einmal: Wie viele sind es, und wo?', en: "I didn't catch that. Say it again: how many are there, and where?" },
+  { id: 'd3m-ask-report-count', who: 'jakob', de: 'Und wie viele sind es?', en: 'And how many are there?' },
+  { id: 'd3m-ask-report-lift', who: 'jakob', de: 'Und was ist passiert? Wo stecken sie fest?', en: 'And what happened? Where are they stuck?' },
+  { id: 'd3m-ask-report-where', who: 'jakob', de: 'Und in welchem Haus? Auf welcher Stiege?', en: 'And in which house? Which staircase?' },
   { id: 'd3m-ask-cloth', who: 'jakob', de: 'Und das weiße Tuch? Wie sagen sie uns, dass sie bereit sind?', en: "And the white cloth? How do they tell us they're ready?" },
 ];
-export const sayingLines = (recorded = RECORDED_SAYINGS): VoiceLine[] => SAYING_LINES().map((l) => ({ id: l.id, text: LANG === 'de' ? l.de : l.en, voice: l.who, radio: true, asks: true, ...(recorded.includes(l.id) ? {} : { pending: true }) }));
+/** Asked by somebody who stands beside the player, not over the radio: Gerti in the yard, early on day three. */
+const near = (id: string) => id.startsWith('d3d-');
+export const sayingLines = (recorded = RECORDED_SAYINGS): VoiceLine[] => SAYING_LINES().map((l) => ({ id: l.id, text: LANG === 'de' ? l.de : l.en, voice: l.who, radio: !near(l.id), asks: true, ...(recorded.includes(l.id) ? {} : { pending: true }) }));
