@@ -30,6 +30,10 @@ def folder(day):
 def days(p):
     for d in ('day2', 'day3'): p.add_argument(f'--{d}', dest='day', action='store_const', const=d, default='', help=f'the lines of {d}')
 
+def finished(a, rate, id, tempo):
+    """Pitch and low share of a take as it will be in the game: at full loudness the quiet ends of sentences count too."""
+    with tempfile.NamedTemporaryFile(suffix='.mp3') as f: encode(cut(a, rate, id), rate, f.name, tempo); return pitch.of(f.name)
+
 def cut(a, rate, id): return a[:len(a) - int(CUT[id] * rate)] if id in CUT else a
 
 def wanted(only, id):
@@ -124,13 +128,13 @@ def main():
             ref, hyp = hear.norm(l.get('say', l['text'])), hear.norm(heard); errors = hear.dist(ref, hyp); pace = len(l.get('say', l['text'])) / (len(a) / engine.rate)
             slow, fast = PACE.get(l['voice'], (7, 21)); score = errors + (5 if not slow < pace < fast else 0)  # a take that drags or races is a failed one
             x = a if engine.rate == 16000 else np.interp(np.arange(0, len(a), engine.rate / 16000), np.arange(len(a)), a).astype(np.float32)
-            hz = pitch.pitch(x); score += 0 if l['range'][0] <= hz <= l['range'][1] else 20
+            end = finished(a, engine.rate, l['id'], min(1, max(.88, 17 / pace))); hz = end['pitch']; score += 0 if l['range'][0] <= hz <= l['range'][1] else 20
             female = l['range'][0] > 165; woman, same = timbre.judge(x, l['voice'])  # pitch alone is not enough: a high voice with a dark throat is heard as a man on the radio
-            wrong = [n for n, bad in dict(side=(woman if female else -woman) < timbre.SIDE, stranger=same is not None and same < timbre.SAME + .02, low=female and pitch.low(x) > .05).items() if bad]
-            score += 20 * ('side' in wrong) + 3 * ('stranger' in wrong) + 3 * ('low' in wrong)
+            wrong = [n for n, bad in dict(side=(woman if female else -woman) < timbre.SIDE, stranger=same is not None and same < timbre.SAME + .02, low=female and end['low'] > .05).items() if bad]
+            score += 20 * ('side' in wrong) + 3 * ('stranger' in wrong) + (3 + 10 * end['low']) * ('low' in wrong)
             if best is None or score < best[0]: best = (score, a, seed, heard, errors, pace, wrong)
             if score == 0: break
-        tempo = min(1, max(0.88, 17 / best[5]))  # fast takes are slowed down a little, listeners are about 12
+        tempo = min(1, max(.88, 17 / best[5]))  # fast takes are slowed down a little, listeners are about 12
         encode(cut(best[1], engine.rate, l['id']), engine.rate, str(OUT / f"{l['id']}.mp3"), tempo)
         done = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}  # both engines may run side by side
         done[l['id']] = {**want, 'seed': best[2], **pitch.of(OUT / f"{l['id']}.mp3"), 'timbre': timbre.of(OUT / f"{l['id']}.mp3", l['voice']), **({} if o.quick else {'heard': best[3]})}
