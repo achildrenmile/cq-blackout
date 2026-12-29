@@ -17,12 +17,15 @@ const DAY2: Record<string, [string, string][]> = {
   nachmittag: [['pmr-babble', 'Drei reden gleichzeitig auf PMR'], ['far-thump', 'Wumm (Winter)'], ['brook', 'Der Bach wird lauter (Sommer)'], ['winch', 'Seilwinde']],
   abend: [['storm-snow', 'Wind und Schnee (Winter)'], ['storm-rain', 'Wind und Regen (Sommer)'], ['thunder-far', 'Ferner Donner (Sommer)'], ['door-people', 'Die Tür, Leute kommen herein'], ['slope', 'Der Hang, weit weg'], ['cups', 'Die Häferl zittern']],
 };
-/** Day three. What begins with "scene-" is several sounds together, as in the game. */
+/** Day three, each file at most a minute. What begins with "scene-" is several sounds together, as in the game. */
 const DAY3: Record<string, [string, string][]> = {
-  morgen: [['town-cheers', 'Die ganze Stadt jubelt'], ['music-window', 'Musik aus einem offenen Fenster'], ['vacuum', 'Ein Staubsauger läuft von selbst'], ['washing-machine', 'Eine Waschmaschine'], ['grid-bang', 'Der Knall, dumpf und weit weg'], ['vacuum-stops', 'Der Staubsauger läuft aus'], ['scene-bang', 'Alles zusammen: Jubel, Knall, Stille']],
+  'morgen-1': [['town-cheers', 'Die ganze Stadt jubelt'], ['music-window', 'Musik aus einem offenen Fenster'], ['vacuum', 'Ein Staubsauger läuft von selbst'], ['washing-machine', 'Eine Waschmaschine']],
+  'morgen-2': [['grid-bang', 'Der Knall, dumpf und weit weg'], ['vacuum-stops', 'Der Staubsauger läuft aus'], ['scene-bang', 'Alles zusammen: Jubel, Knall, Stille']],
   vormittag: [['d3-hall-breath', 'Einer atmet auf, dann alle'], ['d3-bowl', 'Plastikschüssel von der Herdplatte'], ['d3-knob', 'Der Herdknopf auf null'], ['d3-cloths', 'Weiße Tücher an den Fenstern']],
-  nachmittag: [['clack', 'Der Schalter in der Hütte'], ['scene-hum', 'Der Trafo: ruhig, rau, gefährlich, wieder ruhig'], ['fridges', 'Kühlschränke springen an'], ['summer-street', 'Straße mit Strom (Sommer)'], ['switches', 'Lichtschalter in den Häusern'], ['scene-switches', 'Ein Haus nach dem anderen dreht ab'], ['pings', 'Ein Ping, ein zweiter, dann vierzig']],
-  abend: [['switch-rotary', 'Der Drehschalter'], ['generator-ends', 'Der Generator hört für immer auf'], ['mains-on', 'Das Netz ist da'], ['clap-indoors', 'Klatschen im Haus'], ['scene-zero', 'Alles zusammen: null, Stille, Netz, Klatschen'], ['fridge-home', 'Der Kühlschrank im Leuchtturm'], ['town-hum', 'Die helle Stadt von oben'], ['radio-crackle', 'Knistern vor dem letzten Ruf'], ['zip', 'Der Reißverschluss, das letzte Geräusch']],
+  'nachmittag-1': [['clack', 'Der Schalter in der Hütte'], ['scene-hum', 'Der Trafo: ruhig, rau, gefährlich, wieder ruhig'], ['fridges', 'Kühlschränke springen an'], ['summer-street', 'Straße mit Strom (Sommer)']],
+  'nachmittag-2': [['switches', 'Lichtschalter in den Häusern'], ['scene-switches', 'Ein Haus nach dem anderen dreht ab'], ['pings', 'Ein Ping, ein zweiter, dann vierzig']],
+  'abend-1': [['switch-rotary', 'Der Drehschalter'], ['generator-ends', 'Der Generator hört für immer auf'], ['mains-on', 'Das Netz ist da'], ['clap-indoors', 'Klatschen im Haus'], ['scene-zero', 'Alles zusammen: null, Stille, Netz, Klatschen']],
+  'abend-2': [['fridge-home', 'Der Kühlschrank im Leuchtturm'], ['town-hum', 'Die helle Stadt von oben'], ['radio-crackle', 'Knistern vor dem letzten Ruf'], ['zip', 'Der Reißverschluss, das letzte Geräusch']],
 };
 const SECTIONS = THREE ? DAY3 : DAY2;
 /** Seconds, sound, level. stop: everything breaks off in so many seconds. */
@@ -35,7 +38,7 @@ const SCENES: Record<string, Scene> = {
 };
 type Way = { inside?: number; speaking?: boolean; voice?: string; until?: number };
 type Render = { left: string; right: string; ms: number; play: number; sources: number; seconds: number; stop: number };
-const RATE = 44100, LOOP = 16, TAIL = 4, [base, out, only] = process.argv.slice(2); if (!base || !out) throw new Error('address and folder are needed');
+const RATE = 44100, LOOP = THREE ? 12 : 16, TAIL = 4, [base, out, only] = process.argv.slice(2); if (!base || !out) throw new Error('address and folder are needed');
 fs.mkdirSync(out, { recursive: true }); const page = await browser({ w: 390, h: 844, mobile: true }); await page.cmd('Page.navigate', { url: `${base}/LICENSE` }); await new Promise((r) => setTimeout(r, 1500));
 
 /** Runs in the page. name null: nothing but the graph of the game, or a voice. */
