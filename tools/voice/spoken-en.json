@@ -79,7 +79,15 @@
   "schulstraße",
   "stollenweg",
   "gertis",
-  "sternstraße"
+  "sternstraße",
+  "gruber",
+  "winkler",
+  "stromberger",
+  "linden",
+  "sonnwend",
+  "strom",
+  "brand",
+  "paul"
  ],
  "same": {
   "oskar": "oscar",
@@ -116,5 +124,11 @@
   "marvellous": "marvelous",
   "schoolteacher": "school teacher",
   "minigolf": "mini golf"
+ },
+ "day3": {
+  "Sonnwend": "Zonnvend",
+  "Gruber": "Groober",
+  "Ploner": "Plohner",
+  "for ev...": "for ever."
  }
 }
