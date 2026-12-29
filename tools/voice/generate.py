@@ -16,6 +16,8 @@ HERE = Path(__file__).parent; ROOT = HERE.parents[1]; OUT = ROOT / 'public/voice
 MANIFEST = HERE / 'manifest.json'
 # Seconds taken off the end: somebody falls silent in the middle of the last word
 CUT = {'d3-light-0': .32}
+# Signs a second that a take may have, where it is not the usual: Frau Resch is 81 and speaks as slowly as in the recording that was chosen (6.5)
+PACE = {'resch': (4.5, 9)}
 
 def leftover(folder, ids, day):
     """Files without a line. Both days lie in one folder: what begins with d and a number belongs to a later day, and each run only looks at its own."""
@@ -120,7 +122,7 @@ def main():
             if not o.quick:
                 with tempfile.NamedTemporaryFile(suffix='.wav') as f: sf.write(f.name, a, engine.rate); heard = hear.hear_all([f.name])[0]
             ref, hyp = hear.norm(l.get('say', l['text'])), hear.norm(heard); errors = hear.dist(ref, hyp); pace = len(l.get('say', l['text'])) / (len(a) / engine.rate)
-            score = errors + (5 if not 7 < pace < 21 else 0)  # a take that drags or races is a failed one
+            slow, fast = PACE.get(l['voice'], (7, 21)); score = errors + (5 if not slow < pace < fast else 0)  # a take that drags or races is a failed one
             x = a if engine.rate == 16000 else np.interp(np.arange(0, len(a), engine.rate / 16000), np.arange(len(a)), a).astype(np.float32)
             hz = pitch.pitch(x); score += 0 if l['range'][0] <= hz <= l['range'][1] else 20
             female = l['range'][0] > 165; woman, same = timbre.judge(x, l['voice'])  # pitch alone is not enough: a high voice with a dark throat is heard as a man on the radio

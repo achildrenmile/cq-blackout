@@ -28,10 +28,10 @@ for (const [name, folder, file, lines] of [['German', 'public-day3/voice/', 'man
     }
   });
 }
-test('every person of day three, except Frau Resch who has not been chosen yet, has a voice in both languages', () => {
+test('every person of day three has a voice in both languages, except for the English one of Frau Resch, which has not been chosen yet', () => {
   const own = json('tools/voice/voices.json'), en = json('tools/voice/voices-en.json'), library = readFileSync(at('tools/voice/generate.py'), 'utf8').match(/VOICES = dict\(([^)]*)\)/)![1];
-  for (const v of new Set(day3Lines().map((l) => l.voice))) if (v !== 'resch') {
-    assert.ok(v in own ? existsSync(at(`tools/voice/voices/${v}.wav`)) : new RegExp(`\\b${v}=`).test(library), `no German voice for ${v}`); assert.ok(v in en && existsSync(at(`tools/voice/voices-en/${v}.wav`)), `no English voice for ${v}`);
+  for (const v of new Set(day3Lines().map((l) => l.voice))) {
+    assert.ok(v in own ? existsSync(at(`tools/voice/voices/${v}.wav`)) : new RegExp(`\\b${v}=`).test(library), `no German voice for ${v}`); if (v !== 'resch') assert.ok(v in en && existsSync(at(`tools/voice/voices-en/${v}.wav`)), `no English voice for ${v}`);
   }
 });
 test('each recording of day three belongs to a line, its name begins with d3, and all are marked as made by AI', () => {
