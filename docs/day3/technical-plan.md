@@ -60,6 +60,8 @@ Up to you:
 
 Three silences are kept there and not by the sections: `dawn-dark`, `evening-dark`, and from `evening-quiet` to the end. All loops are over, the music breaks off (`silent`), no siren begins (`still`), and generator, wind and crickets step back (`hush`).
 
+The cheering and the washing machine are files in `public/day3`, because some hundred voices are too much work for a phone. They are computed by `tools/sounds/` (no recording, no AI voice; the command stands in each file), fetched when the day begins, and left out of a build without day three (`vite.config.ts`).
+
 Measuring and MP3s to listen to: `CQ_SOUNDS=3 node tools/dev/day2-sounds.ts <address> <folder>`.
 
 ## Try it

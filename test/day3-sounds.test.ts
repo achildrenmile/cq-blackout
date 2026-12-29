@@ -1,6 +1,7 @@
 // The sounds of day three: each ends and leaves nothing behind, loops stay in their scenes, and the three silences are silent. How loud they are is measured by tools/dev/day2-sounds.ts with CQ_SOUNDS=3 in a browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { createAudio } from '../src/audio/audio.ts';
 import { createDay3Sound } from '../src/audio/day3-cues.ts';
 import { isSound, createSoundboard, type Plug } from '../src/audio/day2-sounds.ts';
@@ -78,4 +79,13 @@ test('the whole day in one go: nothing sounds on from one section into the next'
 test('no siren far away in a silence, nor in the scene before one; the generator is asked, not remembered', () => {
   let state = 'evening-ready'; const e = listen(createBus(), () => state); assert.ok(!e.day.still); for (state of ['dawn-light', 'dawn-plugs', 'dawn-dark', 'evening-zero', 'evening-dark', 'evening-town', 'evening-call', 'evening-quiet', 'evening-vest', 'evening-page']) assert.ok(e.day.still, state);
   const bus = createBus(), after = listen(bus, () => 'evening-dark'); bus.emit('sound:play', { name: 'generator-ends' }); bus.emit('ui:start', { continue: true }); assert.ok(after.day.hush < 0.5, 'a reload does not start it');
+});
+test('the two sounds from a file: fetched once, played round and round, and never begun after the bang', async () => {
+  for (const f of ['town-cheers', 'washing-machine']) assert.ok(existsSync(new URL(`../public/day3/${f}.mp3`, import.meta.url)), f);
+  const real = globalThis.fetch, asked: string[] = []; let answer = () => {}; const gate = new Promise<void>((done) => { answer = done; }); globalThis.fetch = (async (f: string) => { asked.push(f); await gate; return new Response(new Uint8Array(8)); }) as unknown as typeof fetch; const soon = () => new Promise((done) => setTimeout(done, 5));
+  try {
+    const bus = createBus(); let state = 'dawn-later'; const e = listen(bus, () => state); e.w.c.decodeAudioData = async () => ({ duration: 33 }); e.run(1); assert.deepEqual(asked, ['day3/town-cheers.mp3', 'day3/washing-machine.mp3'], 'before they are needed');
+    state = 'dawn-light'; bus.emit('sound:play', { name: 'town-cheers' }); e.run(1); assert.equal(e.w.alive.length, 0, 'not there yet'); state = 'dawn-dark'; bus.emit('sound:stop', {}); e.run(0.3); answer(); await soon(); assert.equal(e.w.sources.length, 0, 'too late: it stays silent');
+    state = 'dawn-light'; bus.emit('sound:play', { name: 'town-cheers' }); e.run(0.2); await soon(); assert.equal(e.w.alive.length, 1); e.run(60); assert.equal(e.w.alive.length, 1); assert.equal(asked.length, 2); state = 'dawn-dark'; bus.emit('sound:stop', {}); assert.ok(e.w.alive[0].to <= e.w.c.currentTime + 0.14, 'it breaks off'); e.run(0.3); assert.equal(e.w.alive.length, 0);
+  } finally { globalThis.fetch = real; }
 });
