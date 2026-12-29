@@ -80,8 +80,8 @@ test('who speaks himself says the announcement in his own words, whoever does no
   for (const speaks of [true, false]) {
     const g = createGame3(), bus = createBus(), said: string[] = []; g.whole.start('forenoon', memory3Of()); const save = (g.save().story as unknown) as { state: string }; save.state = 'forenoon-tell'; let radio: RadioState = null!; bus.on('radio:state', (r) => { radio = r; if (r.busy && r.text) said.push(r.text); });
     const story = createForenoon({ bus, route: () => ({ ok: true, weakest: 1 }), playerPos: () => ({ x: 0, z: 0, yaw: 0 }), inside: () => true, spot: () => ({ x: 0, z: 0 }), signal: () => 1, speaks: () => speaks }); assert.ok(story.restore(save as never)); const go = (n: number) => { for (let i = 0; i < n * 10; i++) story.update(0.1); };
-    go(1); assert.equal(!!radio.speak, speaks); assert.equal(!!radio.free, speaks);
-    if (speaks) { bus.emit('speech:on', { on: true }); go(2); assert.equal(story.state, 'forenoon-tell', 'as long as he speaks'); bus.emit('speech:on', { on: false }); bus.emit('speech:heard', { heard: null }); } else bus.emit('radio:call', {});
+    go(1); assert.equal(!!radio.speak, speaks); assert.equal(radio.say, speaks ? 'd3m-announce' : undefined);
+    if (speaks) { bus.emit('speech:on', { on: true }); go(2); assert.equal(story.state, 'forenoon-tell', 'as long as he speaks'); bus.emit('speech:on', { on: false }); bus.emit('speech:heard', { heard: null, said: { id: 'd3m-announce', parts: { cooker: 'off', cloth: 'white' } } }); } else bus.emit('radio:call', {});
     go(9); assert.notEqual(story.state, 'forenoon-tell', `speaks: ${speaks}`); assert.equal(said.some((t) => t.startsWith(CALL.begin)), !speaks); story.dispose();
   }
 });
