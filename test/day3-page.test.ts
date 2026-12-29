@@ -28,3 +28,6 @@ test(`${DAYS} days by chance: the page says what was done, and nothing else`, ()
   for (const name of ['plugs', 'lift', 'lamp', 'heat', 'coffee', 'honest', 'guess', 'toni', 'kofler', 'hasty', 'calm', 'pressed', 'waited', 'washed', 'ladle'] as const) assert.ok(seen.has(PAGE[name]), `${name} never came up`);
 });
 test('a day one of 0.5.1 without its emergencies: the page has its last line and no gap', () => { assert.deepEqual(pageOf(memory3Of({ played: { one: true } }), null).days[0].lines, [PAGE.fox]); });
+test('day two was played before its result was kept (0.6.0): nobody else has done it, and nothing is claimed about it', () => {
+  const two = (played: Loose3['played']) => pageOf(memory3Of({ played }), null).days[1].lines; assert.deepEqual(two({ early: true }), [PAGE.fourteen]); assert.deepEqual(two({}), [PAGE.others]); assert.ok(two({ two: true, early: true }).length > 2, 'a result counts more than a trace');
+});

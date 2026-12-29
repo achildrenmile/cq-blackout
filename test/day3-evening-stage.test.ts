@@ -72,3 +72,8 @@ test('whoever sits on the boulder gets a figure of his own, its trousers further
   tuck(null); tuck(root); const own = mesh.geometry as THREE.BufferGeometry, z = (g: THREE.BufferGeometry) => [0, 1, 2, 3].map((i) => +g.attributes.position.getZ(i).toFixed(3)); assert.notEqual(own, shared);
   assert.deepEqual(z(own), [-0.095, -0.16, -0.154, 0.1]); assert.deepEqual(z(shared), [-0.15, -0.16, -0.154, 0.1]); tuck(root); assert.equal(mesh.geometry, own); mesh.geometry = shared; tuck(root); assert.equal(mesh.geometry, own);
 });
+test('a reload after the last answer: the page comes back answered, and nothing is asked again', async () => {
+  const w = world('winter', { shortcut: true }); w.stage.start(memory3Of(), null); await w.run(900); assert.equal(w.ended, 1); assert.ok(w.stage.story.over); const save = JSON.parse(JSON.stringify(w.stage.save()));
+  const h = world('winter', { shortcut: true }), pages: boolean[] = []; let windows = 0; h.bus.on('day3:page', ({ asks }) => { pages.push(asks); }); h.bus.on('dialog', () => { windows++; });
+  assert.ok(h.stage.restore(save as never)); await h.run(3).catch(() => {}); assert.deepEqual(pages, [false, true]); assert.equal(windows, 0); assert.equal(h.ended, 0);
+});

@@ -16,7 +16,7 @@ import type { Power, PowerSave } from './world/day3-power.ts';
 export type Parts3 = MiddayParts & AfternoonParts & { power: Power | null };
 type Told = ReturnType<typeof createSection>;
 /** The story of any section, as far as the stage and the day need it. */
-export type Story3 = Pick<Told, 'result' | 'log' | 'rows' | 'script' | 'tension' | 'pass' | 'update' | 'nameFor' | 'key'> & { readonly state: StoryState; readonly job: { text: string; at: string } | null; start: Told['start']; restore(save?: never): boolean; snapshot(): object };
+export type Story3 = Pick<Told, 'result' | 'log' | 'rows' | 'script' | 'tension' | 'pass' | 'update' | 'nameFor' | 'key'> & { readonly state: StoryState; readonly over: boolean; readonly job: { text: string; at: string } | null; start: Told['start']; restore(save?: never): boolean; snapshot(): object };
 export type Stage3 = Section3 & { story: Story3; linked: boolean; weather: BySeason<WeatherId>; focus(own: Offer, seen: (q: Point) => number): Offer; update(dt: number): void; /** Light and power of the scene, at once. */ settled(): void };
 export type Scene3<Spot extends string, St extends StoryState> = {
   /** World coordinates of every place, site.world(x, z) for those at the Leuchtturm. */ spots: Record<Spot, Point>;

@@ -30,11 +30,11 @@ export type AnswersOf<P extends Part3> = Answers[P];
 
 export type Day3Memory = Answers & {
   operator: OperatorId;
-  /** Which days were played to their end in this browser. Whoever has not played day two is told what happened, and the last page keeps silent about it. */ played: { one: boolean; two: boolean };
+  /** Which days were played to their end in this browser. Whoever has not played day two is told what happened, and the last page keeps silent about it. */ played: { one: boolean; two: boolean; /** Day two may have been played, but its result is lost (up to 0.6.0): the page does not say that it was somebody else. */ early: boolean };
   /** The answers of day two; the harmless ones if it was not played. */ before: Omit<Day2Memory, 'operator'>;
 };
 /** A memory before it was looked at: from a save, an address or a test. */
-export type Loose3 = { [P in Part3]?: { [K in keyof Answers[P]]?: unknown } } & { operator?: unknown; played?: { one?: unknown; two?: unknown }; before?: Partial<Record<keyof Day2Memory, unknown>> };
+export type Loose3 = { [P in Part3]?: { [K in keyof Answers[P]]?: unknown } } & { operator?: unknown; played?: { one?: unknown; two?: unknown; early?: unknown }; before?: Partial<Record<keyof Day2Memory, unknown>> };
 
 const object = (v: unknown) => (v && typeof v === 'object' ? v as Record<string, unknown> : {});
 /** Compared as text, so that the address can hold numbers and yes or no too. */
@@ -42,7 +42,7 @@ function answersOf(part: Part3, data: unknown) { const given = object(data); ret
 /** Any object, for example a damaged save: what is missing or unknown becomes the harmless answer. */
 export function memory3Of(data?: Loose3 | null): Day3Memory {
   const d = object(data), played = object(d.played), { operator: _, ...before } = memoryOf(object(d.before));
-  return { operator: d.operator === 'ham' ? 'ham' : 'free', played: { one: played.one === true, two: played.two === true }, before, ...Object.fromEntries(PARTS3.map((p) => [p, answersOf(p, d[p])])) as Answers };
+  return { operator: d.operator === 'ham' ? 'ham' : 'free', played: { one: played.one === true, two: played.two === true, early: played.two !== true && played.early === true }, before, ...Object.fromEntries(PARTS3.map((p) => [p, answersOf(p, d[p])])) as Answers };
 }
 /** The end of day two becomes the beginning of day three. */
 export const afterDayTwo = (two: Day2Memory, one: boolean): Day3Memory => memory3Of({ operator: two.operator, played: { one, two: true }, before: two });
