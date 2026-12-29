@@ -72,11 +72,11 @@ test('every section has its goal, and a pin that can be reached', () => {
 
 // ---- what day two hands on ----
 test('day three knows what was decided on day two, the night charges the batteries and sets the clock', () => {
-  const two = { ...freshMemory(), operator: 'ham' as const, nodes: 'poor' as const, ploner: 'cake' as const, kofler: 'evasive' as const }, m = afterDayTwo(two, true); assert.equal(m.operator, 'ham'); assert.deepEqual(m.played, { one: true, two: true }); assert.equal(m.before.nodes, 'poor'); assert.equal(m.before.ploner, 'cake');
+  const two = { ...freshMemory(), operator: 'ham' as const, nodes: 'poor' as const, ploner: 'cake' as const, kofler: 'evasive' as const }, m = afterDayTwo(two, true); assert.equal(m.operator, 'ham'); assert.deepEqual(m.played, { one: true, two: true, early: false }); assert.equal(m.before.nodes, 'poor'); assert.equal(m.before.ploner, 'cake');
   const g = createGame3(); g.whole.start('dawn', m, overnight({ clock: 22 * 60, used: ['cb'], cells: { pmr: 40 } })); const { handed, memory } = g.whole.now.result; assert.ok(Math.abs(handed.clock - climate.start) < 1); assert.deepEqual(handed.used, ['cb']); assert.equal((g.save().story as { battery: number }).battery, 100); assert.deepEqual(memory.before, m.before);
 });
 test('a direct start, a damaged memory and the address of a test build', () => {
-  const m = memory3Of(); assert.deepEqual(m.played, { one: false, two: false }); assert.deepEqual(m.dawn, { plugs: 0 }); assert.equal(m.forenoon.heat && m.forenoon.lamp && !m.forenoon.lift && !m.forenoon.water, true, 'two sentences');
+  const m = memory3Of(); assert.deepEqual(m.played, { one: false, two: false, early: false }); assert.deepEqual(m.dawn, { plugs: 0 }); assert.equal(m.forenoon.heat && m.forenoon.lamp && !m.forenoon.lift && !m.forenoon.water, true, 'two sentences');
   assert.deepEqual(memory3Of({ dawn: { plugs: 7 }, before: { nodes: 'gold' }, evening: 5 } as Loose3), m); assert.deepEqual(memory3Of(JSON.parse(JSON.stringify(m))), m);
   const f = memory3From(new URLSearchParams('operator=ham&nodes=poor&leak2&forenoon.linden=guess&forenoon.lift=true&afternoon.hasty=2&dawn.plugs=nonsense'), m); assert.equal(f.operator, 'ham'); assert.equal(f.before.nodes, 'poor'); assert.equal(f.before.leak2, true); assert.equal(f.forenoon.linden, 'guess'); assert.equal(f.forenoon.lift, true); assert.equal(f.afternoon.hasty, 2); assert.equal(f.dawn.plugs, 0);
   const part: Part3 = 'evening'; assert.ok(PARTS3.includes(part));
