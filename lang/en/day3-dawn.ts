@@ -97,4 +97,17 @@ export default {
   'An die Leitstelle: Licht in Seewalden. Unser Fahrer hat es selbst gesehen. Kommt der Strom auch zu uns?': 'To dispatch: light in Seewalden. Our driver saw it himself. Is the power coming to us too?',
   'In Seewalden brennt Licht. Wann wir drankommen, weiß ich nicht.': 'There\'s light in Seewalden. When it\'s our turn, I don\'t know.',
   '„{0} von {1}, Funkbrücke 7. Ich höre, kommen.“': '“{0}, this is {1}, Radio Bridge 7. Go ahead, over.”',
+  // the player says it himself
+  'Sag zum Beispiel:': 'Say for example:',
+  'Gerti: „Das hat hinten keiner verstanden. Sag es noch einmal: Wo brennt Licht, und was ist mit uns?“': 'Gerti: “Nobody at the back caught that. Say it again: where is there light, and what about us?”',
+  'Licht': 'Light',
+  'In Seewalden brennt Licht.': 'There\'s light in Seewalden.',
+  'Gerti: „Und wo brennt jetzt Licht?“': 'Gerti: “So where is there light now?”',
+  'Und wir': 'And us',
+  'Wann wir drankommen, weiß ich nicht.': 'When it\'s our turn, I don\'t know.',
+  'Gerti: „Und wir? Weißt du wirklich, wann wir drankommen?“': 'Gerti: “And us? Do you really know when it\'s our turn?”',
+  'Die Nachbarin hört dir zu …': 'The neighbour is listening to you …',
+  'Rudi hört dir zu …': 'Rudi is listening to you …',
+  'Seewalden hört dir zu …': 'Seewalden is listening to you …',
+  'Alle im Hof hören dir zu …': 'Everybody in the yard is listening to you …',
 };

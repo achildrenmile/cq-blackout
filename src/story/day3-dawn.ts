@@ -2,9 +2,10 @@
 // Two rules of this section: whatever follows "in passing" (asides) is decided in places(), which only runs when nobody speaks, so a reload finds its way from any step. And the bang belongs to Rudi: his "oh" is the end of his sentence, only then it gets dark.
 import { SAY as DAY2 } from './day2-content.ts';
 import { RADIO } from './day2-midday-content.ts';
-import { BEGINS, CARDS, DESK, DEVICE, DIALOGS, FIELDS, GOALS, HINT, hereHam, PLACES, PLUGS, SAY, SAYS, TEXT, VOICES } from './day3-dawn-content.ts';
+import { BEGINS, CARDS, DESK, DEVICE, DIALOGS, FIELDS, GOALS, HINT, hereHam, LISTENS, PLACES, PLUGS, SAY, SAYS, TELL, TEXT, VOICES } from './day3-dawn-content.ts';
 import { createSection, season, type Kit, type SectionApi, type Story } from './day3-section.ts';
 import type { AsideLine } from '../core/events.ts';
+import type { SayingPart } from './saying.ts';
 
 /** One name for each scene; it begins with the name of the section. */
 export type DawnState = 'dawn-wake' | 'dawn-glow' | 'dawn-learn' | 'dawn-note' | 'dawn-sort' | 'dawn-ask' | 'dawn-tell' | 'dawn-wait' | 'dawn-later' | 'dawn-light' | 'dawn-plugs' | 'dawn-dark';
@@ -24,6 +25,8 @@ type Own = {
 /** What the stage does for this story and no other section needs. Without it, in the tests, everything happens at once. */
 export type DawnApi = SectionApi<DawnSpot> & { /** A black picture; change() comes a moment later, in the dark. */ cut?(text: string, change: () => void): void };
 
+/** What the yard has to hear when the player says it himself: where the light is, and that nobody knows when it is our turn. */
+export const toTell = (): SayingPart[] => [{ id: 'light', ...TELL.light, want: 'seen' }, { id: 'when', ...TELL.when, want: 'unknown' }];
 const RIGHT: Record<DawnCard, DawnField> = { eight: 'told', light: 'other' };
 const CARD_OF: Partial<Record<Dlg, DawnCard>> = { eightCard: 'eight', rudiCard: 'light' };
 /** Seconds: into Gerti's sentence; nobody says a word; until the lamps go brown if nobody presses the key; until Rudi speaks if nobody touches the reel; of the brown light at most; of silence after the bang. */
@@ -70,7 +73,7 @@ function story(kit: Kit<'dawn', DawnState, DawnAction3, DawnSpot, Dlg, Own>, api
   function put(field: DawnField) {
     const { own } = kit.s, { card } = own; if (!card) return;
     if (field !== RIGHT[card]) { own.wrong.push(field); kit.say(field === 'own' ? 'backOwn' : 'back'); return; } // it lies there no more, so the third try is the right one at the latest
-    own.done.push(card === 'eight' ? 'eight' : 'rudi'); own.card = null; own.wrong = []; desk(); if (card === 'eight') kit.aside('added');
+    own.done.push(card === 'eight' ? 'eight' : 'rudi'); own.card = null; own.wrong = []; desk(); lead(); if (card === 'eight') kit.aside('added');
   }
   /** What lies on the desk while a card is in the hand: paper above the words of the window, also after a reload. */
   function desk() {
@@ -90,13 +93,18 @@ function story(kit: Kit<'dawn', DawnState, DawnAction3, DawnSpot, Dlg, Own>, api
   /** Nobody hears him, but the key never does nothing. */
   const deaf = (text: string) => { kit.toast(text); return true; };
 
-  return {
+  /** A call or its answer in his own words: any will do, so the panel gives an example. Without his voice the key is as it was. */
+  const free = (hint: string, says: string) => (api.speaks?.('gerti') ? { hint: `${hint} ${HINT.like} ${says}`, says, free: true as const } : { hint, says });
+
+  /** What is to be done now, on the panel: a window has just closed, and the scene is still the same. */
+  const lead = () => { kit.radio(self.key!()?.hint); };
+  const self: Story<DawnState, DawnAction3, DawnSpot> = {
     begin() { kit.s.memory.dawn.plugs = 0; kit.enter('dawn-wake'); kit.say(known() ? 'wake' : 'story'); },
     actions: {
       wake() { kit.say('wake'); }, up, sun() { kit.aside('sun'); }, fire() { kit.aside('fire'); },
       vest() { if (known()) { kit.enter('dawn-note'); kit.say('note'); } else { kit.enter('dawn-learn'); kit.say('learn'); } },
-      practise() { kit.s.own.practise = true; }, more() { kit.say('learnMore'); }, learned() { kit.enter('dawn-note'); kit.say('note'); },
-      note() { kit.aside('small'); }, sort() { kit.s.own.open = true; }, askEight() { take('eightCard'); }, askRudi() { take('rudiCard'); }, seen() { kit.s.own.done.push('see'); },
+      practise() { kit.s.own.practise = true; lead(); }, more() { kit.say('learnMore'); }, learned() { kit.enter('dawn-note'); kit.say('note'); },
+      note() { kit.aside('small'); }, sort() { kit.s.own.open = true; lead(); }, askEight() { take('eightCard'); }, askRudi() { take('rudiCard'); }, seen() { kit.s.own.done.push('see'); lead(); },
       tell() { kit.enter('dawn-tell'); }, hour, light() { if (api.covered?.()) { hidden = true; kit.after(0.5, 'light'); return; } if (hidden) { hidden = false; kit.after(TIME.light, 'light'); return; } kit.enter('dawn-light'); kit.after(TIME.hush, 'cheer'); },
       cheer() { for (const name of ['niko', 'petek', 'fish', ...(known() ? [] : ['what'])]) kit.aside(name); }, shout() { kit.aside('loud'); }, brown() { if (kit.s.state !== 'dawn-light') return; if (kit.s.modal || kit.s.waits.length || kit.s.tx.busy || api.busy?.()) kit.after(2, 'brown'); else brown(); },
       rudi() { if (kit.s.state === 'dawn-plugs') kit.aside('oh'); }, /** By itself, never under the map or into Rudi's words. */ bang() { if (kit.s.state === 'dawn-plugs' && api.busy?.()) kit.after(0.5, 'bang'); else bang(); }, quiet() { if (kit.s.memory.dawn.plugs) kit.aside('lost'); kit.aside('dark'); },
@@ -107,9 +115,9 @@ function story(kit: Kit<'dawn', DawnState, DawnAction3, DawnSpot, Dlg, Own>, api
       'dawn-light': () => ({ text: GOALS['dawn-light'] }), 'dawn-plugs': () => ({ text: GOALS['dawn-plugs'] }), 'dawn-dark': () => ({ text: GOALS['dawn-dark'] }),
     },
     key() {
-      const { state, own, mode } = kit.s; if (state === 'dawn-learn') return own.practise ? { hint: HINT.learn, says: SAYS.learn, jakob: true } : null; if (state === 'dawn-ask') return { hint: HINT.ask, says: mode === 'mesh' ? SAYS.ask : SAYS.here };
-      if (sorting()) { const open = calls(); return open.length ? { hint: kit.near('desk') ? open.map((c) => HINT.calls[c]).join(' ') : HINT.far, says: mode === 'vhf' ? hereHam() : SAYS.here } : null; }
-      if (state === 'dawn-tell') return told('us') && !told('hard') && kit.near('yard') ? { hint: HINT.tell, says: mode === 'pmr' ? SAYS.tell : SAYS.here } : null; if (state === 'dawn-light') return own.cheered && !told('loud') ? { hint: HINT.light, says: SAYS.all } : null; return null;
+      const { state, own, mode } = kit.s; if (state === 'dawn-learn') return own.practise ? { ...(mode === 'pmr' ? free(HINT.learn, SAYS.learn) : { hint: HINT.learn, says: SAYS.learn }), jakob: true } : null; if (state === 'dawn-ask') return { hint: HINT.ask, says: mode === 'mesh' ? SAYS.ask : SAYS.here };
+      if (sorting()) { const open = calls(), says = mode === 'vhf' ? hereHam() : SAYS.here; if (!open.length) return null; if (!kit.near('desk')) return { hint: HINT.far, says }; const hint = open.map((c) => HINT.calls[c]).join(' '); return open.some((c) => DEVICE[c] === mode) ? { ...free(hint, says), listens: LISTENS[open.find((c) => DEVICE[c] === mode)!] } : { hint, says }; }
+      if (state === 'dawn-tell') return told('us') && !told('hard') && kit.near('yard') ? { hint: HINT.tell, says: mode === 'pmr' ? SAYS.tell : SAYS.here, listens: LISTENS.yard, say: { id: 'd3d-tell', lost: TELL.lost, parts: toTell() } } : null; if (state === 'dawn-light') return own.cheered && !told('loud') ? { hint: HINT.light, says: SAYS.all } : null; return null;
     },
     hailed(mode) {
       const { state, own } = kit.s; if (state === 'dawn-plugs' || (state === 'dawn-light' && (!own.cheered || told('loud')))) return deaf(TEXT.loud); if (state === 'dawn-dark') return deaf(RADIO.nobody); if (state === 'dawn-light') { kit.say('shout'); return true; }
@@ -138,4 +146,5 @@ function story(kit: Kit<'dawn', DawnState, DawnAction3, DawnSpot, Dlg, Own>, api
     /** The minute of radio of day two, recorded there. */
     told: Object.fromEntries(['d2-learn-0', 'd2-learn-1', 'd2-learn-2', 'd2-learn-3', 'd2-learn-4'].map((id) => [id, () => DAY2[id].text])),
   };
+  return self;
 }

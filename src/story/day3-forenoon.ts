@@ -1,6 +1,6 @@
 // Day three, section 2, late morning, "Noch einmal": what happens, without DOM and three.js. Texts: day3-forenoon-content.ts. Clock, radio, windows, save: day3-section.ts.
 // Every scene is a list of beats, one after the other: a line in passing, a window, or something that happens. A beat waits until the player is where it takes place, until everybody stands there and nobody else speaks. `own.done` says which are over, so a reload goes on in the middle of a list.
-import { AIR, BEGINS, CALL, CHOOSE, DIALOGS, GOALS, KEYS, NAMES, NOTE, PLACES, SAY, SENTENCES, TELL, TEXTS, WEAK, WORK } from './day3-forenoon-content.ts';
+import { AIR, BEGINS, CALL, CHOOSE, DIALOGS, GOALS, KEYS, NAMES, NOTE, PLACES, REPORT, SAY, SENTENCES, TELL, TEXTS, WEAK, WORK } from './day3-forenoon-content.ts';
 import type { SayingPart } from './saying.ts';
 import { createSection, season, type Kit, type SectionApi } from './day3-section.ts';
 import type { AsideLine } from '../core/events.ts';
@@ -9,13 +9,13 @@ import type { AnswersOf, Day3Memory } from './day3-memory.ts';
 /** One name for each scene; it begins with the name of the section. */
 export const FORENOON_STATES = ['forenoon-low', 'forenoon-why', 'forenoon-note', 'forenoon-tell', 'forenoon-cooker', 'forenoon-call', 'forenoon-again', 'forenoon-early', 'forenoon-light', 'forenoon-send', 'forenoon-way', 'forenoon-door', 'forenoon-back', 'forenoon-cloths'] as const;
 export type ForenoonState = (typeof FORENOON_STATES)[number];
-export type ForenoonAction3 = 'seen' | 'liftSent' | 'plan' | 'lent' | 'trusted' | 'tooEasy' | 'asked' | 'askedAgain' | 'westDone' | 'reported' | 'honest' | 'guess' | 'toni' | 'kofler' | 'along' | 'sauna' | 'early';
+export type ForenoonAction3 = 'seen' | 'liftSent' | 'passOn' | 'plan' | 'lent' | 'trusted' | 'tooEasy' | 'asked' | 'askedAgain' | 'westDone' | 'reported' | 'honest' | 'guess' | 'toni' | 'kofler' | 'along' | 'sauna' | 'early';
 export type ForenoonSpot = keyof typeof PLACES;
 export type ForenoonDialog = keyof typeof DIALOGS;
 export type Sentence = keyof typeof SENTENCES;
 export const ALL_SENTENCES: readonly Sentence[] = ['heat', 'lamp', 'lift', 'water'];
-/** What only this section needs in its save. done: beats that are over. chosen: sentences beside the fixed one. four: a fourth was tried. easy: "Passt schon" was taken for a yes. grips: at the cooker, 0 to 2. */
-export type ForenoonOwn = { done: string[]; chosen: Sentence[]; settled: boolean; four: boolean; easy: boolean; grips: number; knocked: boolean };
+/** What only this section needs in its save. done: beats that are over. chosen: sentences beside the fixed one. four: a fourth was tried. easy: "Passt schon" was taken for a yes. grips: at the cooker, 0 to 2. report: he passes on himself who is stuck in the lift. */
+export type ForenoonOwn = { done: string[]; chosen: Sentence[]; settled: boolean; four: boolean; easy: boolean; grips: number; knocked: boolean; report?: boolean };
 type OwnKit = Kit<'forenoon', ForenoonState, ForenoonAction3, ForenoonSpot, ForenoonDialog, ForenoonOwn>;
 
 /** at: who speaks stands there. air: it comes through the radio, wherever the player can hear it. */
@@ -28,7 +28,7 @@ const ask = (at: ForenoonSpot | 'air', id: ForenoonDialog): Beat => ({ ask: id, 
 export function beatsOf(state: ForenoonState, own: ForenoonOwn, memory: Day3Memory): Beat[] {
   const { linden, walked } = memory.forenoon, poor = memory.before.nodes === 'poor';
   switch (state) {
-    case 'forenoon-low': return [...say('hall', 'girl', 'd3m-low-0', 'd3m-low-1'), ask('hall', 'talk'), ask('air', 'lift'), ...say('air', 'noted')];
+    case 'forenoon-low': return [...say('hall', 'girl', 'd3m-low-0', 'd3m-low-1'), ask('hall', 'talk'), ask('air', 'lift'), ...(own.report ? [{ on: 'report' }] : []), ...say('air', 'noted')];
     case 'forenoon-why': return [...say('hall', 'd3m-kofler-in', 'd3-strom-0', 'd3-boss-0'), ask('hall', memory.dawn.plugs ? 'minePlug' : 'mine'), ...say('hall', 'd3m-why-1', 'd3m-kofler-why'), ask('hall', 'when')];
     case 'forenoon-note': return [...say('desk', 'flat', 'note-fixed', 'note-last', 'd3-say-1', 'd3m-cloth'), ...(own.chosen.length < 2 ? [ask('desk', 'choose')] : own.settled ? [] : [ask('desk', 'enough')]), ...(own.four ? say('desk', 'd3-say-four') : [])];
     case 'forenoon-cooker': return [...(memory.before.rumour === 'slow' ? [ask('air', 'doubt')] : []), ...say('kitchen', 'd3-mitzi-0', 'bowl')];
@@ -43,8 +43,8 @@ export function beatsOf(state: ForenoonState, own: ForenoonOwn, memory: Day3Memo
     default: return []; // the talk key is the next step
   }
 }
-/** Where a beat that only happens has to happen. */
-const PLACE_OF: Partial<Record<string, ForenoonSpot>> = { arrived: 'door', home: 'yard' };
+/** Where a beat that only happens has to happen. `report` is none: it waits for the talk key. */
+const PLACE_OF: Partial<Record<string, ForenoonSpot | 'air'>> = { arrived: 'door', home: 'yard', report: 'air' };
 /** The scene after the last beat. The others go on by themselves: talk key, hands, the end. */
 const THEN: Partial<Record<ForenoonState, ForenoonState>> = { 'forenoon-low': 'forenoon-why', 'forenoon-why': 'forenoon-note', 'forenoon-note': 'forenoon-tell', 'forenoon-call': 'forenoon-again', 'forenoon-early': 'forenoon-light', 'forenoon-light': 'forenoon-send', 'forenoon-send': 'forenoon-way', 'forenoon-way': 'forenoon-door', 'forenoon-back': 'forenoon-cloths' };
 const WALK = 12 /* minutes there or back */, EARLY = 14 /* seconds until she calls, if the player does not */, HEARD = 0.15 /* quality on PMR */;
@@ -54,9 +54,12 @@ export const announcement = (chosen: readonly Sentence[]) => [CALL.begin, NOTE.f
 
 /** What has to be in it when the player says it himself: the fixed sentence, the two that were chosen, and the white cloth. Jakob asks once for the first one that is missing. */
 export const toSay = (chosen: readonly Sentence[]): SayingPart[] => [
-  { id: 'cooker', ...TELL.cooker, text: NOTE.fixed, want: 'off' }, ...ALL_SENTENCES.filter((k) => chosen.includes(k)).map((k) => ({ id: k, label: TELL[k].label, ask: k === 'heat' ? TELL.heat.ask[season()] : TELL[k].ask, text: SENTENCES[k][season()] })),
-  { id: 'cloth', ...TELL.cloth, text: TELL.cloth.text },
+  { id: 'cooker', ...TELL.cooker, text: NOTE.fixed, want: 'off' }, ...ALL_SENTENCES.filter((k) => chosen.includes(k)).map((k) => ({ id: k, label: TELL[k].label, ask: k === 'heat' ? TELL.heat.ask[season()] : TELL[k].ask, text: SENTENCES[k][season()], ...(k === 'heat' ? { want: 'off' } : k === 'lamp' ? { want: 'on' } : {}) })),
+  { id: 'cloth', ...TELL.cloth, want: 'white' },
 ];
+
+/** Who is stuck in the lift, when the player passes it on himself. */
+export const toReport = (): SayingPart[] => [{ id: 'count', ...REPORT.count, want: 'two' }, { id: 'lift', ...REPORT.lift, want: 'stuck' }, { id: 'where', ...REPORT.where, want: 'right' }];
 
 export type Field = 'spital' | 'linden' | 'sonnwend' | 'west' | 'mitte';
 export type FieldSays = 'open' | 'ready' | 'fine' | 'notYet' | 'silent' | 'power' | 'cloths' | 'last';
@@ -83,13 +86,15 @@ export function createForenoon(api: SectionApi<ForenoonSpot>) {
   const whereOf = (b: Beat): ForenoonSpot | 'air' | null => ('on' in b ? PLACE_OF[b.on] ?? null : b.at);
   /** What the announcement leaves out has consequences later, so all four are written down. */
   function remember() { const m: AnswersOf<'forenoon'> = kit.s.memory.forenoon; for (const k of ALL_SENTENCES) m[k] = own().chosen.includes(k); }
+  /** The next step is to pass on what Petek has said. */
+  const reporting = () => { const b = beat(); return !!b && 'on' in b && b.on === 'report'; }, reportHint = () => (kit.s.mode === 'pmr' ? REPORT.hint : `${REPORT.wrong} ${REPORT.hint}`);
   /** Something happens without words. The stage sees it in `done`. */
   const happens: Record<string, () => void> = { arrived: () => kit.pass(WALK), home: () => kit.pass(WALK) };
   function goOn() {
     const { state } = kit.s, b = beat();
     if (!b) { const next = THEN[state]; if (next) { kit.enter(next); if (next === 'forenoon-again') kit.after(EARLY, 'early'); } else if (state === 'forenoon-cooker' && own().grips > 1) kit.enter('forenoon-call'); else if (state === 'forenoon-door' && own().knocked) kit.enter('forenoon-back'); else if (state === 'forenoon-cloths') kit.end(); return; }
-    const at = whereOf(b); if (at === 'air') { if (!heard()) return; if (kit.s.mode !== 'pmr') { kit.exchange.tune('pmr'); kit.radio(); } } else if (at && !('ask' in b) && (!kit.near(at) || !(api.ready?.() ?? true))) return;
-    if ('ask' in b) { kit.say(b.ask); return; } done(nameOf(b)); if ('say' in b) kit.aside(b.say); else happens[b.on]?.();
+    if (reporting()) return; const at = whereOf(b); if (at === 'air') { if (!heard()) return; if (kit.s.mode !== 'pmr') { kit.exchange.tune('pmr'); kit.radio(); } } else if (at && !('ask' in b) && (!kit.near(at) || !(api.ready?.() ?? true))) return;
+    if ('ask' in b) { kit.say(b.ask === 'lift' && api.speaks?.('d3m-lift') ? 'liftSay' : b.ask); return; } done(nameOf(b)); if ('say' in b) kit.aside(b.say); else happens[b.on]?.();
   }
   const answered = (id: ForenoonDialog, more?: () => void) => () => { done(id); more?.(); };
   const section = createSection({
@@ -99,7 +104,7 @@ export function createForenoon(api: SectionApi<ForenoonSpot>) {
     own: (): ForenoonOwn => ({ done: [], chosen: [], settled: false, four: false, easy: false, grips: 0, knocked: false }),
     fits: (o) => Array.isArray(o.done) && Array.isArray(o.chosen) && o.chosen.length < 3 && o.chosen.every((k) => ALL_SENTENCES.includes(k)) && typeof o.grips === 'number',
     story: (k: OwnKit) => {
-      kit = k; const goal = (state: ForenoonState, at?: ForenoonSpot) => () => { const b = beat(), air = b ? whereOf(b) === 'air' : state === 'forenoon-tell' || state === 'forenoon-again'; /* what comes next comes by radio, or goes out */ if (air && !heard()) return { text: WEAK, at: 'desk' as const }; return { text: GOALS[state], ...(at ? { at } : {}) }; };
+      kit = k; const goal = (state: ForenoonState, at?: ForenoonSpot) => () => { const b = beat(), air = b ? whereOf(b) === 'air' : state === 'forenoon-tell' || state === 'forenoon-again'; /* what comes next comes by radio, or goes out */ if (air && !heard()) return { text: WEAK, at: 'desk' as const }; return { text: reporting() ? REPORT.goal : GOALS[state], ...(at ? { at } : {}) }; };
       return {
         begin() { kit.enter('forenoon-low'); },
         goals: {
@@ -109,9 +114,9 @@ export function createForenoon(api: SectionApi<ForenoonSpot>) {
         places: goOn,
         /** Lines and ways lead the player there; windows do it by themselves (person). */
         awaits() { const b = beat(), at = b && !('ask' in b) ? whereOf(b) : null; return at && at !== 'air' && !kit.near(at) ? at : null; },
-        key() { const { state } = kit.s; return state === 'forenoon-tell' ? { hint: kit.s.mode === 'pmr' ? KEYS.tell : `${KEYS.wrong} ${KEYS.tell}`, says: announcement(own().chosen), say: { id: 'd3m-announce', lost: TELL.lost, parts: toSay(own().chosen) } } : state === 'forenoon-again' ? { hint: KEYS.again, says: KEYS.linden } : null; },
+        key() { const { state } = kit.s; if (reporting()) return { hint: reportHint(), says: REPORT.says, say: { id: 'd3m-lift', lost: REPORT.lost, parts: toReport() } }; return state === 'forenoon-tell' ? { hint: kit.s.mode === 'pmr' ? KEYS.tell : `${KEYS.wrong} ${KEYS.tell}`, says: announcement(own().chosen), say: { id: 'd3m-announce', lost: TELL.lost, parts: toSay(own().chosen) } } : state === 'forenoon-again' ? api.speaks?.('gerti') ? { hint: `${KEYS.again} ${KEYS.like} ${KEYS.linden}`, says: KEYS.linden, listens: KEYS.silence, ...(kit.s.mode === 'pmr' ? { free: true as const } : {}) } : { hint: KEYS.again, says: KEYS.linden } : null; },
         hailed(mode) {
-          const { state } = kit.s; if (mode !== 'pmr' || !heard()) return false;
+          const { state } = kit.s; if (mode !== 'pmr' || !heard()) return false; if (reporting()) { done('report'); return true; }
           if (state === 'forenoon-tell') { remember(); kit.enter('forenoon-cooker'); return true; }
           if (state === 'forenoon-again') { kit.enter('forenoon-early'); return true; } return false;
         },
@@ -125,11 +130,11 @@ export function createForenoon(api: SectionApi<ForenoonSpot>) {
         picked(dialog, id) { const o = own(); if (dialog === 'choose') { const k = ALL_SENTENCES.find((e) => e === id); if (k) o.chosen.push(k); return; } o.settled = true; o.four = id !== 'enough'; done('enough'); },
         told: { how: () => (own().chosen.length ? CHOOSE.second : CHOOSE.first), chosen: () => [NOTE.fixed, ...ALL_SENTENCES.filter((e) => own().chosen.includes(e)).map((e) => SENTENCES[e][season()])].join(' ') },
         actions: {
-          seen: answered('talk'), liftSent: answered('lift'), plan: () => done(kit.s.memory.dawn.plugs ? 'minePlug' : 'mine'), lent: answered('when'), trusted: answered('doubt'),
+          seen: answered('talk'), liftSent: answered('lift'), passOn: answered('lift', () => { own().report = true; kit.radio(reportHint()); }), plan: () => done(kit.s.memory.dawn.plugs ? 'minePlug' : 'mine'), lent: answered('when'), trusted: answered('doubt'),
           tooEasy: answered('fine', () => { own().easy = true; }), asked: answered('fine'), askedAgain: answered('noYes'), westDone: () => done(kit.s.memory.before.nodes === 'poor' ? 'westPoor' : 'west'),
           reported: () => done(kit.s.memory.before.nodes === 'poor' ? 'early' : 'earlyWest'), honest: answered('linden', () => { kit.s.memory.forenoon.linden = 'honest'; }), guess: answered('linden', () => { kit.s.memory.forenoon.linden = 'guess'; }),
           toni: answered('who', () => { kit.s.memory.forenoon.walked = 'toni'; }), kofler: answered('who', () => { kit.s.memory.forenoon.walked = 'kofler'; }), along: answered('along'), sauna: answered('sauna'),
-          early() { if (kit.s.state !== 'forenoon-again') return; if (kit.s.tx.busy) kit.after(3, 'early'); /* he is calling: that ends in the same way */ else kit.enter('forenoon-early'); },
+          early() { if (kit.s.state !== 'forenoon-again') return; if (kit.s.tx.busy) kit.after(3, 'early'); /* he is calling or speaking, and nobody cuts him off: that ends in the same way */ else kit.enter('forenoon-early'); },
         },
       };
     },
