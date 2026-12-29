@@ -2,7 +2,7 @@
 import { h } from './dom.ts';
 const PHONE = '(max-width: 640px), (max-height: 480px)';
 const STYLE = `
-@media ${PHONE} { .cq-ui.beneath.touch:not(.radio-open) .toasts, .cq-ui.beneath.touch.radio-open .toasts { top: calc(var(--low) + 6px); } }
+@media ${PHONE} { .cq-ui.beneath.touch:not(.radio-open) .toasts, .cq-ui.beneath.touch.radio-open .toasts { top: calc(var(--low) + 6px); } .cq-ui.beneath.touch.radio-open .toast.aside { padding: 6px 12px; font-size: 15px; line-height: 1.3; } }
 @media (min-width: 641px) and (max-height: 480px) { .cq-ui.beneath.touch:not(.radio-open) .toasts:has(.aside:not([hidden])) { top: calc(var(--low) + 6px); } .cq-ui.beneath.touch.radio-open .toasts { left: calc(var(--l) + 144px); transform: none; width: calc(100% - var(--l) - var(--r) - 144px - 348px); } }`;
 /** where: for `top` in the style of the panel. */
 export const UNDER = 'max(calc(var(--t) + 56px), calc(var(--goal, 104px) + 8px))';
