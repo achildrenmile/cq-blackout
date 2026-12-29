@@ -1,8 +1,10 @@
-// node day3.ts <tag> <w>x<h> <pc|mobile> [port]: plays day three with real input, in a test build (CQ_DAY3=1). It does what the game tells it: walks to the arrow, answers, presses the talk key, holds the action key, watches the needle, reads the last page and leaves it for the menu.
+// node day3.ts <tag> <w>x<h> <pc|mobile> [port]: plays day three with real input, in a test build (CQ_TEST=1). It does what the game tells it: walks to the arrow, answers, presses the talk key, holds the action key, watches the needle, reads the last page and leaves it for the menu.
 // One picture per scene, and an error of the page is written down with the scene in which it came. The sizes to look at: 1280x720 pc, 844x390 mobile, 568x320 mobile.
 // Env: CQ_LANG=de|en, CQ_SEASON=winter|summer, CQ_OPERATOR=free|ham, CQ_PART=dawn|forenoon|afternoon|evening where to begin, CQ_END=<section> stops when it is over, CQ_DAY='nodes=poor&dawn.news=eight' what is remembered, CQ_CHOICE=0,1,.. which answers, in turn (default the first),
 // CQ_PACE=hurried takes every shortcut, says "jetzt" too early once and presses the talk key while the west holds on; CQ_PACE=reading takes the time a person needs to read; without it he is quick but patient.
-// CQ_ONWARD=1 begins at the end of day two and goes straight on, CQ_RELOAD=1 closes the page in every scene, CQ_JOINTS=1 closes it while the picture is dark, CQ_WINDOWS=1 a picture of every window as well, CQ_FAST=1 no pictures, CQ_Q=low|medium|high.
+// CQ_ONWARD=1 begins at the end of day two and goes straight on, CQ_RELOAD=1 closes the page in every scene, CQ_JOINTS=1 closes it while the picture is dark, CQ_WINDOWS=1 a picture of every window as well, CQ_FAST=1 no pictures, CQ_SOUND=1 listens to every sentence to its end, compares what is heard with what is shown and writes both to <tag>-heard.json, CQ_Q=low|medium|high.
+import fs from 'node:fs';
+import '../../lang/node.ts';
 import { human, sleep } from './human.ts';
 import type { Part3 } from '../../src/story/day3-memory.ts';
 const E = process.env, [tag, size = '1280x720', dev, port = 5500] = process.argv.slice(2), [w, h] = size.split('x').map(Number), mobile = dev === 'mobile', en = E.CQ_LANG === 'en', T = (de: string, e: string) => (en ? e : de);
@@ -31,7 +33,22 @@ let noted = 0; const errors = (where: string) => { for (; noted < g.b.bad.length
 const MENU = `!!document.querySelector('.title')?.offsetParent&&!localStorage.getItem('cq-test-save3')`, PAGE = `(()=>{const p=document.querySelector('.three-days');if(!p||p.hidden)return null;return{text:p.innerText,asks:p.querySelectorAll('.question button').length,ways:p.querySelectorAll('.ways button').length}})()`;
 /** The device a scene wants; in all others the one in the hand first, then one after the other. */
 const DEVICE: Record<string, string> = { 'dawn-learn': 'pmr', 'dawn-ask': 'mesh', 'dawn-tell': 'pmr', 'forenoon-tell': 'pmr', 'forenoon-again': 'pmr', 'afternoon-needle': 'pmr', 'afternoon-drop': 'mesh', 'afternoon-tremble': 'pmr', 'evening-ready': 'pmr', 'evening-call': 'pmr' }, ALL = ['pmr', 'mesh', 'vhf', 'cb'];
-await g.open(); await g.must(T('Neues Spiel', 'New game')); await g.must(T('Spiel starten', 'Start game')); await sleep(1800);
+// Which file was played while which words were on the screen. The files are told apart by the address they came from.
+const sound = E.CQ_SOUND === '1', CARRY = `(()=>{const from=window.__from=new WeakMap(),f=window.fetch;window.fetch=async(...a)=>{const r=await f(...a),b=r.arrayBuffer.bind(r);r.arrayBuffer=async()=>{const d=await b();from.set(d,String(r.url));return d};return r}})()`;
+const LISTEN = `(()=>{const c=__cq,a=c.audio,say=a.say,log=window.__heard=[],now=()=>Math.round(performance.now());a.say=function(data,o){const r={what:'say',at:now(),id:null,ok:null,state:c.today?.story.state};log.push(r);const p=say.call(this,data,o);Promise.resolve(data).then((d)=>{r.id=d&&(window.__from.get(d)??'?').split('/').pop().replace('.mp3','')});p.then((ok)=>{r.ok=ok;r.ms=now()-r.at});return p};
+ c.bus.on('dialog:line',({text,silent})=>log.push({what:'dialog',at:now(),text,silent:!!silent,state:c.today?.story.state}));c.bus.on('aside',({text})=>text&&log.push({what:'aside',at:now(),text,state:c.today?.story.state}));c.bus.on('radio:ptt',({on})=>on&&log.push({what:'ptt',at:now()}))})()`;
+type Heard = { what: 'say' | 'dialog' | 'aside' | 'ptt'; at: number; id?: string | null; ok?: boolean | null; ms?: number; text?: string; silent?: boolean; state?: string };
+const of = en ? '?lang=en' : '', { day3Lines } = await import(`../../src/audio/day3-lines.ts${of}`) as typeof import('../../src/audio/day3-lines.ts'), LINES = new Map(day3Lines().map((l) => [l.id, l.text]));
+const { day2Lines } = await import(`../../src/audio/day2-lines.ts${of}`) as typeof import('../../src/audio/day2-lines.ts'), OLDER = new Map(day2Lines().map((l) => [l.id, l.text])); // Jakob shows the radio with his sentences of day two; from the first evening there are Gerti's calls, `hail-…`
+/** What was wrong between the ear and the eye. */
+async function listened() {
+  const log = await g.ev<Heard[]>('window.__heard??[]'), said = log.filter((e) => e.what === 'say'), texts = new Set(LINES.values()); fs.writeFileSync(`${tag}-heard.json`, JSON.stringify(log));
+  for (const e of log) if ((e.what === 'dialog' || e.what === 'aside') && !e.silent && texts.has(e.text!)) { const v = said.find((r) => r.at >= e.at - 40 && r.at < e.at + 1500 && r.id && LINES.get(r.id) === e.text); if (!v) problems.add(`silent in ${e.state}: ${e.text}`); }
+  for (const r of said) { const shown = log.filter((e) => e.text && e.at <= r.at + 40).at(-1)?.text; const line = LINES.get(r.id ?? '') ?? OLDER.get(r.id ?? ''); if (!r.id) problems.add(`no file for ${shown}`); else if (line ? shown !== line : !r.id.startsWith('hail')) problems.add(`${r.id} is heard while the screen says ${shown}`); if (r.ok === false) { const next = log.find((e) => e !== r && e.at >= r.at + (r.ms ?? 0) - 60); problems.add(`cut off after ${r.ms} ms: ${r.id} in ${r.state}, then ${next?.what} ${next?.id ?? next?.text ?? ''}`); } }
+  g.log('HEARD', new Set(said.filter((r) => r.ok && LINES.has(r.id!)).map((r) => r.id)).size, 'of', LINES.size, 'lines to their end');
+}
+if (sound) await g.b.cmd('Page.addScriptToEvaluateOnNewDocument', { source: CARRY });
+await g.open(); if (sound) await g.ev(LISTEN); await g.must(T('Neues Spiel', 'New game')); await g.must(T('Spiel starten', 'Start game')); await sleep(1800);
 if (E.CQ_ONWARD) { await g.ev(`void setTimeout(()=>__cq.bus.emit('evening:end',{onward:true}),50)`); await sleep(1500); await g.ready(); const s = await g.ev<{ third: string; season: string; day: number }>(`({third:__cq.today.part,season:__cq.climate.season,day:JSON.parse(localStorage.getItem('cq-test-settings')).day})`); if (s.third !== 'dawn' || s.day !== 3 || s.season !== (E.CQ_SEASON ?? 'winter')) problems.add(`day three did not follow: ${JSON.stringify(s)}`); await sleep(2500); if (await g.ev(`!!document.querySelector('.title')?.offsetParent`)) problems.add('the menu is in the way after day two'); }
 let state = '', part = '', key = '', move = '', since = Date.now(), still = Date.now(), begun = Date.now(), calls = 0, grips = 0, nearest = 1e9, answered = false, left = false; const T0 = Date.now(), once = new Set<string>();
 const done = (p: string) => { times.push(`${p} ${((Date.now() - begun) / 1000).toFixed(0)} s`); begun = Date.now(); }, first = (what: string) => !once.has(what) && !!once.add(what);
@@ -81,7 +98,7 @@ while (true) {
   if (page && !left) {
     if (key !== 'the last page') { key = 'the last page'; still = Date.now(); g.log('PAGE', page.text.replace(/\s*\n\s*/g, ' | ')); await sleep(1500); } else if (Date.now() - still > 60e3) { problems.add('the last page cannot be left'); break; }
     if (page.asks) { if (first('page')) { await sleep(3000); await free('last page'); } await picture('evening-page'); if (E.CQ_LAST && first('every answer')) { await everyAnswer(); still = Date.now(); } if (E.CQ_RELOAD && first('reload page')) { await g.b.cmd('Page.reload'); await goOn('on the last page'); await sleep(800); if (!(await g.ev(PAGE))) problems.add('reload on the last page: it is gone'); continue; } await read(page.text, page.asks); const i = Math.min(page.asks - 1, answers.shift() ?? 0); if (hurried && !mobile) await g.press(`Digit${i + 1}`); else await hitOne(`document.querySelectorAll('.three-days .question button')[${i}]`); await sleep(500); continue; }
-    if (page.ways) { if (first('ways')) await free('ways on'); answered = true; if (!(await g.ev(`!!localStorage.getItem('cq-test-save3')`))) problems.add('a reload now would lose the last page'); await picture('evening-page-ways'); await read(page.text.slice(-600)); left = await hitOne(`[...document.querySelectorAll('.three-days .ways button')].at(-1)`); if (left) { g.log('LEFT the last page'); still = Date.now(); } await sleep(1500); continue; }
+    if (page.ways) { if (sound && first('listened')) await listened(); /* leaving loads the page again */ if (first('ways')) await free('ways on'); answered = true; if (!(await g.ev(`!!localStorage.getItem('cq-test-save3')`))) problems.add('a reload now would lose the last page'); await picture('evening-page-ways'); await read(page.text.slice(-600)); left = await hitOne(`[...document.querySelectorAll('.three-days .ways button')].at(-1)`); if (left) { g.log('LEFT the last page'); still = Date.now(); } await sleep(1500); continue; }
     await sleep(200); continue;
   }
   if (part === 'evening' && await g.ev<boolean>(MENU).catch(() => false)) { done(part); if (!answered) problems.add('back in the menu without the last page'); await picture('menu-after'); break; }
@@ -97,6 +114,7 @@ while (true) {
   if (n.state === 'forenoon-cloths' && Date.now() - since > 13e3) await picture('forenoon-cloths-all'); // one after the other, until they hang everywhere
   if (E.CQ_RELOAD && !closed.has(key)) { closed.add(key); await g.b.cmd('Page.reload'); await goOn(`in ${key}`); const b = await now(); if (b?.state !== n.state || (n.modal && b.modal !== n.modal)) problems.add(`reload in ${key}: ${b?.state} ${b?.modal}`); continue; }
   if (s.pause) { await g.hit(T('Weiterspielen', 'Keep playing')); await sleep(400); continue; }
+  if (sound && (s.dialog || n.key) && await g.ev<boolean>(`(()=>{const l=window.__heard.filter((e)=>e.what!=='ptt').at(-1);return __cq.audio.speaking||!!l&&(l.what!=='say'?performance.now()-l.at<700:l.ok===null)||!!document.querySelector('.toast.aside:not([hidden])')&&!document.querySelector('.dialog .box')?.offsetParent})()`)) { still = Date.now(); await sleep(150); continue; }
   if (s.dialog) { const d = await g.ev<{ line: string; count: number }>(`({line:document.querySelector('.dialog .line').innerText,count:document.querySelectorAll('.dialog .choices button').length})`); await read(d.line, d.count); await hitOne(`document.querySelectorAll('.dialog .choices button')[${Math.min(d.count - 1, d.count > 1 ? answers.shift() ?? 0 : 0)}]`); await sleep(350); continue; }
   if (n.busy) { await sleep(200); continue; }
   const to = await g.ev<{ x: number; z: number } | null>('__cq.ui.target'), far = to ? Math.hypot(to.x - s.x, to.z - s.z) : 0;
@@ -105,7 +123,7 @@ while (true) {
   if (n.phase === 'readback') { const same = await g.ev<boolean>(`[...document.querySelectorAll('.readback tbody tr')].every((r)=>r.children[1].textContent===r.children[2].textContent)`); await read('', 2); await g.hit(same ? T('Stimmt alles', 'All correct') : T('Nein, berichtigen', 'No, correct it')); await sleep(400); continue; }
   if (n.state === 'afternoon-needle' && n.needle) { // Frau Stromberger: one street after the other, and only when the needle stands still
     if (far > 3 && to) { await go(to, 1.5); continue; }
-    if (n.needle.open > 1 && first(`street ${n.needle.done}`)) { if (mobile) await hitOne(`[...document.querySelectorAll('.needle .streets button:not([disabled])')].at(-1)`); else await g.press('KeyE'); await sleep(300); continue; } // another street than the one it offers
+    if (n.needle.open > 1 && first(`street ${n.needle.done}`)) { if (mobile) await hitOne(`[...document.querySelectorAll('.needle .streets button:not([disabled])')].filter((e)=>e.offsetParent).at(-1)`); else await g.press('KeyE'); await sleep(300); continue; } // another street than the one it offers
     if (!n.key || (n.needle.mood !== 'still' && !(hurried && n.needle.done === 1 && first('too early')))) { await sleep(150); continue; }
     g.log('NOW', n.needle.mood, 'done', n.needle.done); await talk('pmr'); await audit('needle with the radio open'); await sleep(800); continue;
   }
@@ -120,5 +138,5 @@ while (true) {
   }
   if (to && (far > 1.5 || await door(to))) await go(to, 1.5, true); else await sleep(300);
 }
-errors(key); const sorted = fps.filter((f) => f > 0).sort((a, b) => a - b); g.log('TIME', times.join(', ')); g.log('FPS', sorted[0], 'median', sorted[sorted.length >> 1]); g.log('SEEN', shots.size, [...shots].join(' '));
+errors(key); if (sound && first('listened')) await listened(); const sorted = fps.filter((f) => f > 0).sort((a, b) => a - b); g.log('TIME', times.join(', ')); g.log('FPS', sorted[0], 'median', sorted[sorted.length >> 1]); g.log('SEEN', shots.size, [...shots].join(' '));
 console.log(problems.size ? `PROBLEMS ${problems.size}\n${[...problems].join('\n')}` : 'OK'); g.close(); process.exit(problems.size ? 2 : 0);
