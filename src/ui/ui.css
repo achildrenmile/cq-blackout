@@ -206,6 +206,7 @@
 .cq-ui .readback thead th:first-child { width: 24%; }
 /* The player says the message himself: his sheet stays in view */
 .cq-ui .crib { margin-top: 8px; } .cq-ui .crib .got { color: #8fd694; } .cq-ui .crib .asked td { color: var(--accent); font-weight: 650; } .cq-ui .crib p { margin: 0 0 2px; font-size: 15px; } .cq-ui .crib th { width: 34%; } .cq-ui .crib button { margin-top: 8px; width: 100%; min-height: 44px; background: none; font-size: 15px; } .cq-ui .radio:has(.crib:not([hidden])) :is(.modes, .ears, .messages) { display: none; }
+.cq-ui .by-key { flex: none; min-height: 44px; background: none; font-size: 15px; } .cq-ui .by-key[hidden] { display: none; }
 .cq-ui .say-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 10px; } .cq-ui .say-row[hidden] { display: none; } .cq-ui .say-row p { flex: 1 1 200px; margin: 0; font-size: 15px; line-height: 1.3; color: #c1c0b8; }
 .cq-ui .say-key { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 8px 18px; font-weight: 650; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .cq-ui .say-key[hidden] { display: none; } .cq-ui .say-key svg { width: 20px; height: 20px; } .cq-ui .say-key.down { background: var(--accent); color: #1a1408; } .cq-ui .say-key[aria-disabled=true]:not(.down) { opacity: .7; }
 .cq-ui .dialog .box:has(.say-row:not([hidden])) > :is(.line, .say-row, .choices) { flex: none; }
@@ -602,13 +603,14 @@ html, body { overscroll-behavior: none; } /* a pull in a dialog must not reload 
 /* Little height: the sheet for a spoken message as a few words in a row, so that all of it is in view while he speaks */
 @media (max-height: 760px) {
   .cq-ui .crib { margin-top: 0; } .cq-ui .crib > p, .cq-ui .crib th { display: none; } .cq-ui .crib tbody { display: flex; flex-wrap: wrap; gap: 4px; } .cq-ui .crib tr { display: block; padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; } .cq-ui .crib tr.asked { order: -1; border-color: var(--accent); } .cq-ui .crib td { display: block; padding: 0 !important; border: 0; font-size: 14px; line-height: 1.25; }
-  .cq-ui .crib button { margin-top: 5px; min-height: 36px; padding: 4px; font-size: 14px; }
+  .cq-ui .crib button { margin-top: 5px; min-height: 36px; padding: 4px; font-size: 14px; } .cq-ui .by-key { min-height: 36px; padding: 4px; font-size: 14px; }
 }
 @media (max-height: 480px) and (max-width: 640px) { .cq-ui .crib button { position: sticky; bottom: 0; background: var(--panel); } } /* a very small phone: always in view while the sheet scrolls */
 @media (max-height: 480px) and (min-width: 641px) { /* held sideways: the button for the key stands beside the radio, above the one to walk on, and the sheet gets the width of the readback */
   .cq-ui .radio:has(.crib:not([hidden])) { width: min(440px, calc(100% - var(--l) - var(--r) - 290px)); } /* room for the stick and the two buttons */
   .cq-ui.radio-open:has(.crib:not([hidden])) .toasts { left: calc((100% - 440px) / 2); width: calc(100% - 480px); }
   .cq-ui .crib button { position: absolute; right: calc(100% + 10px); bottom: calc(var(--b) + 60px); width: 130px; min-height: 48px; margin: 0; padding: 4px 8px; background: var(--panel); line-height: 1.2; }
+  .cq-ui .by-key { position: absolute; right: calc(100% + 10px); bottom: calc(var(--b) + 60px); width: 130px; min-height: 48px; padding: 4px 8px; background: var(--panel); line-height: 1.2; }
 }
 /* Nothing in the radio panel has to be scrolled or lies under something else (tools/dev/panel.ts looks at the hardest states in all sizes) */
 .cq-ui .crib { margin-top: 0; }

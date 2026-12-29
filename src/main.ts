@@ -48,6 +48,7 @@ import { voiceLines } from './audio/voice-lines.ts';
 import { day2Lines } from './audio/day2-lines.ts';
 import { DAY2, DAY3, SHELF, TRIAL } from './core/flags.ts';
 import { day3Lines } from './audio/day3-lines.ts';
+import { sayingLines } from './audio/saying-lines.ts';
 import { createToday3, goesOn3, morning3, title3, type SavedDay3, type Today3 } from './day3-day.ts';
 import { afterDayTwo, isPart3, memory3From, memory3Of, overnight } from './story/day3-memory.ts';
 import { choseTwo, firstEvening, inDay3 } from './story/day3-saves.ts';
@@ -118,7 +119,7 @@ const onward = DAY3 && third && passage('take'); // straight on from the end of 
 const LINES = voiceLines({ ...day1, TALK, DOORS, CONTACTS }); // all sentences, before the ones for the season are picked
 dress({ dialogs: day1.DIALOGS, requests: day1.REQUESTS, summary: day1.SUMMARY, closing: day1.CLOSING, TALK, DOORS }, climate.season);
 declare const __TRIAL__: boolean; // the value itself: with TRIAL the build would still write out files that nobody loads
-const quality = pickQuality(params), bus = createBus(), saved = store.get(DAY3 && third ? 'save3' : DAY2 && second ? 'save2' : 'save'); if (DAY2 && second) LINES.push(...day2Lines()); if (DAY3 && third) LINES.push(...day3Lines());
+const quality = pickQuality(params), bus = createBus(), saved = store.get(DAY3 && third ? 'save3' : DAY2 && second ? 'save2' : 'save'); if (DAY2 && second) LINES.push(...day2Lines()); if (DAY3 && third) LINES.push(...day3Lines()); if (DAY2 && second) LINES.push(...sayingLines());
 let routeOnMap: () => Point[] | null = () => null, linked = () => false, operator = operatorOf(params.get('operator') ?? prefs.operator);
 const progress = createProgress(bus, store, climate); // hears the end before the end page is drawn
 let logbook: ReturnType<typeof createLogbook> | null = null, weatherNow: () => { label: string; temperature: number } = () => null!; // both from boot() on

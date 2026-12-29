@@ -18,7 +18,7 @@ const KNOWN_AIR: Record<string, number> = { seewalden: 1, hochau: 1 }; // the pl
 export const PENDING: string[] = [];
 
 /** pending: not recorded yet. stranger: may share a voice with somebody else. say: how it is spelled for the recording. door: heard through wood. */
-export type VoiceLine = { id: string; text: string; voice: string; radio: boolean; door?: boolean; stranger?: boolean; pending?: boolean; say?: string; /** What stands on the screen if the signal is weak and letters are missing; the recording is whole. */ shown?: string; /** How well it comes in, below 0.9 the voice tears off. */ quality?: number };
+export type VoiceLine = { id: string; text: string; voice: string; radio: boolean; door?: boolean; stranger?: boolean; pending?: boolean; /** Days two and three: a question on the radio panel after the player has spoken himself, see saying-lines.ts. */ asks?: boolean; say?: string; /** What stands on the screen if the signal is weak and letters are missing; the recording is whole. */ shown?: string; /** How well it comes in, below 0.9 the voice tears off. */ quality?: number };
 /** What day1-content.ts offers, and what people say in the street (world/talk.ts). */
 export type Script = {
   DIALOGS: Record<string, Talk>; REQUESTS: Record<string, Case>; FIELDS: Field[];

@@ -53,7 +53,7 @@ export function createVoice(bus: Bus, audio: Pick<Sound, 'say' | 'hush'>, { line
     const answered = busy && !r.busy && r.mode !== 'mesh' && !r.relay;
     busy = r.busy;
     if (!answered) return;
-    const heard = lines.filter((l) => l.voice === 'leitstelle' && r.text?.includes(l.text)).sort((a, b) => r.text.indexOf(a.text) - r.text.indexOf(b.text));
+    const heard = lines.filter((l) => (l.voice === 'leitstelle' || l.asks) && r.text?.includes(l.text)).sort((a, b) => r.text.indexOf(a.text) - r.text.indexOf(b.text));
     if (heard.length) speak(heard);
   });
 

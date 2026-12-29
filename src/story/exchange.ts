@@ -57,6 +57,8 @@ export type Host = {
   intro(): boolean; invites(): string;
   /** Days two and three: the next step is a call with something to say in it, see saying.ts. */
   saying?(): Saying | null;
+  /** Days two and three: the next step is a call in any words, on the device in the hand (not mesh). Default: whoever answers an `intro` on PMR. */ free?(): boolean;
+  /** Who hears the player's own words now, if not the one in `words.listens`. */ listens?(): string | undefined;
   /** The message that matters most: before its answer there is silence. */
   slow(id: string | null): boolean;
   /** Somebody else is about to speak, the key waits. */
@@ -209,7 +211,8 @@ export function createExchange(host: Host) {
   }
   // ---- the player says the message himself (src/speech) ----
   /** The answer to somebody who calls may be said too, in any words: nobody checks them, and the player learns whether his microphone works. */
-  const greeting = () => host.intro() && s.mode === 'pmr' && s.tx.phase === 'idle' && !!api.speaks?.('gerti');
+  const greeting = () => (host.free ? host.free() && talking() && callable() && !occupied() && !host.locked() : host.intro() && s.mode === 'pmr') && s.tx.phase === 'idle' && !!api.speaks?.('gerti');
+  const called = () => host.intro() || !!host.free?.(), listens = () => host.listens?.() ?? host.words.listens;
   /** So may the call before a message: the dispatch centre answers it whatever the words. Not where the key would call a helper. */
   const hailing = () => !host.intro() && s.tx.phase === 'idle' && talking() && ready().length > 0 && !occupied() && !callable() && !host.locked() && !!api.speaks?.('gerti');
   /** What has to be said now, if the player may say it himself. The key does the same without it. */
@@ -222,7 +225,7 @@ export function createExchange(host: Host) {
   function speaking(on: boolean) {
     const { tx } = s; if (on ? !speakable() || tx.busy || s.modal : !tx.speaking) return;
     tx.recording = on; if (on) { tx.busy = tx.speaking = true; if (!s.used.includes(s.mode)) s.used.push(s.mode); drain(HANDHELD[s.mode].device, 0.7); }
-    s.timers = s.timers.filter((t) => t.action !== 'unheard'); after(on ? T.speech : T.think, 'unheard'); radio(on ? 'Du sprichst. Lass die Taste los, wenn du fertig bist.' : host.intro() || saying() ? host.words.listens : tx.phase === 'idle' ? 'Du lässt die Taste los und horchst …' : 'Die Leitstelle hört dir zu …');
+    s.timers = s.timers.filter((t) => t.action !== 'unheard'); after(on ? T.speech : T.think, 'unheard'); radio(on ? 'Du sprichst. Lass die Taste los, wenn du fertig bist.' : called() || saying() ? listens() : tx.phase === 'idle' ? 'Du lässt die Taste los und horchst …' : 'Die Leitstelle hört dir zu …');
   }
   /** heard: the five answers of understand(), null for those that were not said; nothing at all when the recogniser has failed. */
   function spoken(heard: Record<FieldId, Heard | null> | null, short?: boolean, said?: { id: string; parts: Said }) {
@@ -230,9 +233,9 @@ export function createExchange(host: Host) {
     tx.speaking = false; s.timers = s.timers.filter((t) => t.action !== 'unheard'); if (short) { tx.busy = tx.recording = false; radio(speakable() ? 'Halt die Taste gedrückt, solange du sprichst.' : host.saying?.() ? host.invites() : tx.phase === 'idle' ? lastWords() : goAhead()); return; }
     const w = saying(); if (w) {
       const { state, ask } = hear(w, tx.say, said?.id === w.id ? said.parts : null); tx.recording = false; if (ask) { tx.say = state; tx.busy = false; radio(ask); return; }
-      tx.say = null; w.then?.(state.got); after(0.6, 'hailed'); radio(host.words.listens); return;
+      tx.say = null; w.then?.(state.got); after(0.6, 'hailed'); radio(listens()); return;
     }
-    if (host.intro()) { tx.recording = false; after(0.6, 'hailed'); radio(host.words.listens); return; }
+    if (called()) { tx.recording = false; after(0.6, 'hailed'); radio(listens()); return; }
     if (tx.phase === 'idle') { tx.recording = tx.busy = false; if (!hailing()) { radio(lastWords()); return; } tx.id = ready()[0]; sameMessage(); tx.phase = 'call'; tx.busy = true; host.sending(); after(0.6, 'txCall'); radio('Du lässt die Taste los und horchst …'); return; }
     if (!check()) return;
     const { values } = s.req[tx.id!], given: Partial<Record<FieldId, Given>> = { ...tx.given }; tx.givenFor = tx.id;
