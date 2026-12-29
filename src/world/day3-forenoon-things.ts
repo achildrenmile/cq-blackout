@@ -29,11 +29,14 @@ export function sillsAround(city: Pick<CityData, 'near'>, at: Point, metres: num
 }
 
 /** A white sheet out of the window: its upper half hangs in front of the dark glass and only the lower one on the pale wall, so that it is seen without searching. Its upper edge is the origin, it swings on it. */
-const TOP = 0.78, LONG = 1.55, WIDE = 1.2, SWING = 90; // metres: above the sill, down, across; how many of the nearest ones move
-function sheet() { const g = new THREE.PlaneGeometry(WIDE, LONG, 14, 6).translate(0, -LONG / 2, 0.1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + 0.035 * Math.sin(p.getX(i) * 18) * Math.min(1, -p.getY(i) * 2)); g.computeVertexNormals(); return g; }
+const TOP = 0.85, LONG = 1.9, WIDE = 1.35, SWING = 90; // metres: above the sill, down, across; how many of the nearest ones move
+function sheet() {
+  const tint = (q: THREE.BufferGeometry, v: number) => { q.setAttribute('color', new THREE.Float32BufferAttribute(new Array(q.attributes.position.count * 3).fill(v), 3)); return q; }, shade = tint(new THREE.PlaneGeometry(WIDE, LONG).translate(0.1, -LONG / 2 - 0.12, 0.03), 0.22); // its shadow on the wall, which the town does not cast for things this small: on a pale wall it draws the edge of the cloth
+  const g = new THREE.PlaneGeometry(WIDE, LONG, 14, 6).translate(0, -LONG / 2, 0.1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + 0.035 * Math.sin(p.getX(i) * 18) * Math.min(1, -p.getY(i) * 2)); g.computeVertexNormals(); return mergeGeometries([tint(g, 1), shade]);
+}
 /** The cloths of the town. show(): who is ready hangs his out, one after the other. */
 export function createCloths(scene: THREE.Object3D, most: number) {
-  const mesh = new THREE.InstancedMesh(sheet(), new THREE.MeshLambertMaterial({ color: climate.season === 'summer' ? 0xcccbc6 : 0xd6d5ce, side: THREE.DoubleSide, emissive: climate.season === 'summer' ? 0x000000 : 0x1c1c1a }) /* in the summer sun a full white shines like a lamp */, most), M = new THREE.Matrix4(); mesh.frustumCulled = false; mesh.count = 0; mesh.visible = false; scene.add(mesh); let list: Sill[] = [], out = 0, perSecond = 0, time = 0; const tilt = new THREE.Matrix4();
+  const mesh = new THREE.InstancedMesh(sheet(), new THREE.MeshLambertMaterial({ vertexColors: true, color: climate.season === 'summer' ? 0xb2b8bd : 0xe2e7ea, side: THREE.DoubleSide, emissive: climate.season === 'summer' ? 0x000000 : 0x1c1c1a }) /* in the summer sun a full white shines like a lamp */, most), M = new THREE.Matrix4(); mesh.frustumCulled = false; mesh.count = 0; mesh.visible = false; scene.add(mesh); let list: Sill[] = [], out = 0, perSecond = 0, time = 0; const tilt = new THREE.Matrix4();
   const put = (i: number) => { const s = list[i]; mesh.setMatrixAt(i, M.makeRotationY(Math.atan2(s.nx, s.nz)).multiply(tilt.makeRotationX(i < SWING ? -0.07 - 0.06 * Math.sin(time * 1.3 + i * 1.7) : 0)).setPosition(s.x, s.y + TOP, s.z)); /* only away from the wall */ };
   return {
     /** seconds: until the last one hangs there; 0 at once. */

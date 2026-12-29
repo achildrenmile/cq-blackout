@@ -5,6 +5,7 @@ import { sees } from './day2-stage.ts';
 import { CAST } from './people/day2-cast.ts';
 import { CAST3, type Dress } from './people/day3-cast.ts';
 import { climate } from './core/climate.ts';
+import { ease } from './core/talk.ts';
 import { createForenoon, planOf, type ForenoonOwn, type ForenoonSpot, type ForenoonState } from './story/day3-forenoon.ts';
 import { CUTS, NAMES } from './story/day3-forenoon-content.ts';
 import { createPlan } from './ui/day3-forenoon-plan.ts';
@@ -40,6 +41,7 @@ export function folkOf(state: ForenoonState, own: ForenoonOwn, { walked }: Pick<
 }
 /** Sounds that still have to be made; audio/day2-cues.ts leaves a name it does not know alone. */
 type Wish = 'd3-hall-breath' | 'd3-bowl' | 'd3-knob' | 'd3-cloths' | 'd3-pencil';
+const CLOSE = 90; // metres around the yard
 const PATIENCE = 2.5, SLOW = 14; // seconds until somebody comes behind a cut; until somebody who got stuck on his way is put in his place
 
 export function createForenoonStage(p: Parts3) {
@@ -83,9 +85,15 @@ export function createForenoonStage(p: Parts3) {
   /** Cloths: a few opposite while the quarters report, two at the door, and in the end everywhere. */
   function hang(dt: number, now: boolean) {
     if (!p.town?.data || !site.group?.parent) return; const { state, own } = { state: story.state, own: story.now.own }, all = own.done.includes('cloths'), kind = all ? 'all' : own.done.includes('cloth-door') ? 'door' : own.done.includes('freed') && state !== 'forenoon-door' ? 'few' : '';
-    if (kind !== hung) { hung = kind; cloths ??= kind ? createCloths(site.group.parent, 420) : null; const near = (at: Point, metres: number, share: number, most: number) => sillsAround(p.town.data, at, metres, share, most); if (all && !now) sound('d3-cloths');
-      cloths?.show(!kind ? [] : kind === 'all' ? near(site.front, 260, 0.34, 420) : kind === 'door' ? near(FAR, 22, 1, 40).filter((s) => s.nx * DOOR.nx + s.nz * DOOR.nz > 0.9).slice(0, 2) : near(site.front, 90, 0.12, 8), now ? 0 : kind === 'all' ? 9 : 2.5); }
+    if (kind !== hung) { hung = kind; cloths ??= kind ? createCloths(site.group.parent, 640) : null; const near = (at: Point, metres: number, share: number, most: number) => sillsAround(p.town.data, at, metres, share, most); if (all && !now) { sound('d3-cloths'); glance = 2.5; yaw.v = 0; seenYaw = player.yaw; }
+      cloths?.show(!kind ? [] : kind === 'all' ? [...near(site.front, CLOSE, 0.7, 220), ...near(site.front, 260, 0.34, 420).filter((s) => s.far > CLOSE)] /* the quarter around the yard hangs out most, there the player sees them */ : kind === 'door' ? near(FAR, 22, 1, 40).filter((s) => s.nx * DOOR.nx + s.nz * DOOR.nz > 0.9).slice(0, 2) : near(site.front, 90, 0.12, 8), now ? 0 : kind === 'all' ? 9 : 2.5); }
     cloths?.update(dt, site.view.outdoors);
+  }
+  /** The eyes go to the houses where most of the cloths come out, also when the player was in the yard before the cut could turn him. Whoever looks round himself is left alone. */
+  let glance = 0, seenYaw = 0; const yaw = { x: 0, v: 0 };
+  function look(dt: number) {
+    if (glance <= 0 || cut || p.blocked()) return; if (Math.abs(player.yaw - seenYaw) > 1e-4) { glance = 0; return; } glance -= dt; const to = face(site.world(...YARD), site.world(...LOOK_OUT)) - player.yaw;
+    yaw.x = player.yaw; ease(yaw, yaw.x + to - 2 * Math.PI * Math.round(to / (2 * Math.PI)), 0.6, dt); player.turn(yaw.x, player.pitch); seenYaw = player.yaw;
   }
   function show(dt: number, now: boolean) {
     const { own } = story.now; hang(dt, now);
@@ -101,11 +109,11 @@ export function createForenoonStage(p: Parts3) {
     light: { 'forenoon-low': day, 'forenoon-why': day, 'forenoon-note': day, 'forenoon-tell': day, 'forenoon-cooker': day, 'forenoon-call': day, 'forenoon-again': day, 'forenoon-early': day, 'forenoon-light': day, 'forenoon-send': day, 'forenoon-way': day, 'forenoon-door': day, 'forenoon-back': day, 'forenoon-cloths': day },
     power: { 'forenoon-send': lit, 'forenoon-way': lit, 'forenoon-door': lit, 'forenoon-back': lit, 'forenoon-cloths': lit }, // in 'forenoon-light' it comes on while the player listens
     /** The state of the story comes only after this, so everybody is put in his place with the first update. */
-    enter() { for (const id of [...here.keys()]) put(id, null); fresh = true; cut = false; reached = null; hung = ''; waiting = 0; },
+    enter() { for (const id of [...here.keys()]) put(id, null); fresh = true; cut = false; reached = null; hung = ''; waiting = 0; glance = 0; },
     leave() { for (const id of [...here.keys()]) put(id, null); plan?.(null); cooker?.show(false); cloths?.show([], 0); hung = ''; },
     ready: () => !fresh && !cut && !missing().length,
     update(dt) {
-      if (fresh) { settle(); show(0, true); fresh = false; return; } travel(); if (!cut) arrange(dt); show(dt, false);
+      if (fresh) { settle(); show(0, true); fresh = false; return; } travel(); if (!cut) arrange(dt); show(dt, false); look(dt);
       for (const [id, h] of here) { people?.setHidden(id, indoors(h.stand) ? !site.view.rooms : !site.view.outdoors); if (h.phase === 'here' && h.stand.on) { const q = spot(h.stand); people?.face(id, Math.atan2(player.pos.x - q.x, player.pos.z - q.z)); } }
       people?.setAway([...(here.has('kofler') ? ['police1'] : []), ...(here.has('jakob-out') ? ['jakob'] : [])]); // each of them is in one place only
     },
