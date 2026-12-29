@@ -14,7 +14,7 @@ const paint = (g: THREE.BufferGeometry, hex: number, stripes = false) => {
 };
 const box = (w: number, h: number, d: number, at: P3, hex: number) => paint(new THREE.BoxGeometry(w, h, d).translate(...at), hex);
 /** Cloth that hangs over somebody, open in front (+z), with folds that grow towards the ground. */
-function drape(rings: Ring[], hex: number, stripes = true) {
+export function drape(rings: Ring[], hex: number, stripes = true) {
   const N = 22, P: number[] = [], I: number[] = [], top = rings[0][0], low = rings.at(-1)![0];
   for (const [y, rx, rz, open] of rings) for (let i = 0; i <= N; i++) { const a = open + (i / N) * (Math.PI * 2 - 2 * open), f = 1 + 0.07 * ((top - y) / (top - low)) * Math.sin(a * 9 + 1); P.push(Math.sin(a) * rx * f, y, Math.cos(a) * rz * f); }
   for (let j = 0; j < rings.length - 1; j++) for (let i = 0; i < N; i++) { const q = j * (N + 1) + i; I.push(q, q + N + 1, q + 1, q + 1, q + N + 1, q + N + 2); }
