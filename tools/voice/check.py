@@ -24,7 +24,7 @@ if day:
     for l in lines:
         if l['id'] not in files: continue
         p, t = pitch.of(files[l['id']]), timbre.of(files[l['id']], l['voice']); female = l['range'][0] > 165; same = t.get('same'); rows[l['voice']].append((p['pitch'], p['low'], t['woman'], same))
-        wrong = [n for n, bad in dict(pitch=not l['range'][0] <= p['pitch'] <= l['range'][1], side=(t['woman'] if female else -t['woman']) < timbre.SIDE, stranger=same is not None and same < timbre.SAME, low=female and p['low'] > .05).items() if bad]
+        wrong = [n for n, bad in dict(pitch=not l['range'][0] <= p['pitch'] <= l['range'][1], side=(t['woman'] if female else -t['woman']) < timbre.SIDE, stranger=same is not None and same < timbre.SAME, low=female and p['low'] > generate.LOW.get(l['voice'], .05)).items() if bad]
         if wrong: print(l['id'], wrong, p, t)
     for v, r in rows.items():
         hz, low, woman, same = zip(*r); print(f"{v:14} lines {len(r):3}  pitch {min(hz)} to {max(hz)}  low at most {max(low):.2f}  woman {min(woman):5.2f} to {max(woman):5.2f}  same from {'(library voice)' if None in same else min(same)}")

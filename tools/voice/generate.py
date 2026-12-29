@@ -18,6 +18,8 @@ MANIFEST = HERE / 'manifest.json'
 CUT = {'d3-light-0': .32}
 # Signs a second that a take may have, where it is not the usual: Frau Resch is 81 and speaks as slowly as in the recording that was chosen (6.5)
 PACE = {'resch': (4.5, 9)}
+# The most of a woman's line that may lie below 135 Hz, in German. Frau Stromberger was chosen by listening, and the chosen recording itself measures .088: her voice goes low at the end of a sentence. Hers alone may have .1
+LOW = {'stromberger': .1}
 
 def leftover(folder, ids, day):
     """Files without a line. Both days lie in one folder: what begins with d and a number belongs to a later day, and each run only looks at its own."""
@@ -130,7 +132,7 @@ def main():
             x = a if engine.rate == 16000 else np.interp(np.arange(0, len(a), engine.rate / 16000), np.arange(len(a)), a).astype(np.float32)
             end = finished(a, engine.rate, l['id'], min(1, max(.88, 17 / pace))); hz = end['pitch']; score += 0 if l['range'][0] <= hz <= l['range'][1] else 20
             female = l['range'][0] > 165; woman, same = timbre.judge(x, l['voice'])  # pitch alone is not enough: a high voice with a dark throat is heard as a man on the radio
-            wrong = [n for n, bad in dict(side=(woman if female else -woman) < timbre.SIDE, stranger=same is not None and same < timbre.SAME + .02, low=female and end['low'] > .05).items() if bad]
+            wrong = [n for n, bad in dict(side=(woman if female else -woman) < timbre.SIDE, stranger=same is not None and same < timbre.SAME + .02, low=female and end['low'] > LOW.get(l['voice'], .05)).items() if bad]
             score += 20 * ('side' in wrong) + 3 * ('stranger' in wrong) + (3 + 10 * end['low']) * ('low' in wrong)
             if best is None or score < best[0]: best = (score, a, seed, heard, errors, pace, wrong)
             if score == 0: break
