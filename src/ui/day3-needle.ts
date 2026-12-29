@@ -25,6 +25,8 @@ const STYLE = `
  .cq-ui .needle { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 0 12px; align-items: start; width: auto; right: var(--r); padding: 0; background: none; } .cq-ui .needle .gauge, .cq-ui .needle :is(.streets, .map):not(:empty) { padding: 4px 8px 6px; border-radius: 6px; background: #14181ae0; }
  .cq-ui .needle .arc svg { max-width: 116px; } .cq-ui .needle .ends { font-size: 12px; } .cq-ui .needle .word { font-size: 15px; line-height: 1.2; } .cq-ui .needle .streets { grid-column: 2; gap: 3px; margin: 0; } .cq-ui .needle .map { grid-area: 1 / 2; } /* in the place of the streets */ .cq-ui .needle .west { margin: 0; } .cq-ui .needle .streets button { padding: 2px 5px; font-size: 13px; } .cq-ui .needle .streets button.done { display: none; }
 }
+/* Upright the last two streets stand in a row of their own below, so that a long line fits between them and the open radio. */
+@media (max-width: 640px) and (min-height: 481px) { .cq-ui .needle { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 6px; } .cq-ui .needle .gauge { grid-area: 1 / 1 / span 2; } .cq-ui .needle .map { grid-area: 1 / 2 / span 2; } .cq-ui .needle .streets { display: contents; } }
 @media (min-width: 641px) and (max-height: 480px) { .cq-ui .needle { right: calc(var(--r) + 348px); } .cq-ui .needle .streets { grid-template-columns: repeat(auto-fit, minmax(98px, 1fr)); } .cq-ui .needle .west { max-width: 152px; } }`;
 
 export function createNeedle(bus: Bus, root: HTMLElement) {
