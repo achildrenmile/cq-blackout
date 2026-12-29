@@ -14,7 +14,8 @@ export function createAsides({ bus, say, stop = null, hold = () => false, speaki
   bus: Bus; say(text: string, quality?: number): Promise<boolean>; stop?: (() => void) | null; hold?(): boolean; speaking?(): boolean; blocked?(): boolean; state?(): StoryState | null;
 }) {
   let list: AsideLine[] = [], cur: Current | null = null, gap = 0;
-  const hide = () => { if (cur) { cur = null; bus.emit('aside', { text: null }); } };
+  const early = () => !!cur && cur.heard !== true && cur.t < cur.least * 0.8; // not heard, and no time to read it
+  const hide = () => { if (cur) { const cut = early(); cur = null; bus.emit('aside', { text: null, ...(cut ? { cut } : {}) }); } };
   const ready = (l: AsideLine) => !(l.calm && hold());
   const valid = (l: AsideLine) => (!l.states || l.states.includes(state()!)) && (!l.when || l.when());
   function add(lines: AsideLine[]) { // an answer to the player comes at once; what it interrupts is said afterwards

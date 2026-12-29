@@ -6,6 +6,8 @@ import type { MiddayAction } from './day2-midday.ts';
 import type { Step } from './guide.ts';
 import type { Talk } from './types.ts';
 
+/** Hz beside the voice, see garble in radio/band.ts: how much of the words is missing in a line with `weak`. The screen and the search for the recording (audio/day2-lines.ts) share it. */
+export const WEAK = 150;
 /** who: key of GENDER in audio/voice-lines.ts or GENDER2 in audio/day2-lines.ts. radio: through the radio. weak: he is far away, the text has gaps, the recording has none. */
 export type MiddayLine = { who: string; text: string; radio?: boolean; weak?: boolean };
 /** Every spoken line under the name of its recording. */
