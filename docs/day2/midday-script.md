@@ -203,7 +203,7 @@ Closing button: „Danke, Adler.“ / „Danke, Niko. Das ist viel wert.“ (no 
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2m-bridge-0` | Rudi, **Radio** | Jetzt kommt eine Unterführung. Drei Meter steht drauf. Ich bin drei Meter vierzig. | all |
+| `d2m-bridge-0` | Rudi, **Radio** | Jetzt kommt eine Unterführung. Drei Meter steht drauf. Mein Laster ist drei Meter vierzig hoch. | all |
 
 | Answer | | Reaction |
 |---|---|---|
@@ -214,7 +214,7 @@ Closing button: „Danke, Adler.“ / „Danke, Niko. Das ist viel wert.“ (no 
 | ID | Speaker | Line | When |
 |---|---|---|---|
 | `d2m-bridge-ok` | Rudi, **Radio** | Rechts, den Bach entlang. Mein Dach sagt danke. | all |
-| `d2m-bridge-slow` | Rudi, **Radio** | Langsam bin ich auch drei Meter vierzig. | asked |
+| `d2m-bridge-slow` | Rudi, **Radio** | Langsam ist der Laster auch drei Meter vierzig hoch. | asked |
 | `d2m-bridge-air` | Rudi, **Radio** | Vierzig Zentimeter Luft? Dann fahr ich auf den Felgen. | asked |
 
 ### 4c: Der Turm (the mix-up)

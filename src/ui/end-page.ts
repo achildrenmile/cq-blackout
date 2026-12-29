@@ -9,8 +9,8 @@ export const HOBBY = [
   'Mesh: ein kleines LoRa-Gerät und freie Software. Mit dem zweiten Gerät wird ein Netz daraus.',
   'Amateurfunk braucht eine Prüfung und reicht um die ganze Welt. Funkklubs in deiner Nähe helfen dir.',
 ];
-/** What the buttons do. teaser: the way to the card; ways: names from the radio log. */
-type Act = { season(id: Season): void; operator(id: OperatorId): void; again(): void; credits(): void; collection?: (() => void) | null; teaser?: HTMLElement | null; ways?: string[] };
+/** What the buttons do. second: on to the second day; teaser: the way to the card; ways: names from the radio log. */
+type Act = { season(id: Season): void; operator(id: OperatorId): void; again(): void; credits(): void; second?(): void; collection?: (() => void) | null; teaser?: HTMLElement | null; ways?: string[] };
 /**
  * summary: from day1.ts. next: { season, untried: [[name, text]] }.
  */
@@ -36,6 +36,7 @@ export function endPage(summary: Summary, next: { season: Season; untried: [name
         h('h3', {}, 'Das weißt du jetzt'), h('ul', { class: 'learned' }, summary.learned.map((l) => h('li', {}, l)))),
       h('div', { class: 'ways' },
         act.teaser,
+        act.second && way('Zum zweiten Tag', 'Am nächsten Morgen ist der Strom immer noch weg, und Gerti weckt dich.', act.second),
         h('h3', {}, 'Und noch einmal, aber anders'),
         way('Noch einmal, andere Notfälle', 'Neue Leute, neue Meldungen', act.again, 'primary'),
         way('Andere Jahreszeit', `Weiter im ${SEASONS[next.season].label}`, () => act.season(next.season)),

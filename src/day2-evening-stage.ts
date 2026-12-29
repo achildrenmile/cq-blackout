@@ -24,19 +24,21 @@ const AIR: Record<EveningState, [winter: LightName, summer: LightName, storm: St
   storm: ['dusk', 'gather', 'first'], order: ['dusk', 'gather', 'first'], list: ['dusk', 'dusk', 'strong'], door: ['night', 'dusk', 'heavy'], count: ['night', 'night', 'heavy'], quiet: ['night', 'night', 'strong'], late: ['night', 'night', 'after'], finish: ['night', 'night', 'after'],
 };
 const at = (x: number, z: number, more: Omit<Stand, 'at' | 'room'> = {}): Stand => ({ at: [x, z], room: HALL, to: DESK, ...more });
-const BOSS = at(0.9, -2.6), KOFLER = at(0.1, -1.9), PETEK = at(3.6, -2.0, { pose: 'cup' }), NIGHT = { petek: PETEK, kofler: at(1.0, -2.5), rudi: at(2.35, -0.76, { sit: 0.45, to: [2.35, -3] }), toni: at(-3.1, -2.4, { to: [-2, -3.4] }), niko: at(-2.0, -3.4, { to: [-3.1, -2.4] }) };
+const ENTRY = [0.05, -0.8] as const, BOSS = at(0.9, -2.6), KOFLER = at(1.5, -1.8), PETEK = at(-0.6, -1.4, { pose: 'cup' }), NIGHT = { petek: PETEK, kofler: at(1.0, -2.5), rudi: at(2.35, -0.76, { sit: 0.45, to: [2.35, -3] }), toni: at(-3.1, -2.4, { to: [-2, -3.4] }), niko: at(-2.0, -3.4, { to: [-3.1, -2.4] }) };
 /** Who is in the hall beside those who are always there. Upstairs in the Stollenweg nobody is seen. */
 const HERE: Record<EveningState, Partial<Record<Who, Stand>>> = { storm: { brandstaetter: BOSS, kofler: KOFLER }, order: { brandstaetter: BOSS, kofler: KOFLER }, list: {}, door: {}, count: {}, quiet: { brandstaetter: BOSS, petek: PETEK }, late: NIGHT, finish: NIGHT };
+/** Between these scenes and the ones before lie an hour or two: a cut, not a walk. */
+const CUTS: EveningState[] = ['door', 'quiet', 'late'], RISE = 900; // milliseconds until the picture is back
 const ALL: Who[] = ['brandstaetter', 'kofler', 'petek', 'rudi', 'toni', 'niko'];
 
 export function createEveningStage(p: EveningParts) {
   const { bus, site, people, player, net, sky, more } = p; createSheet(bus, p.root); for (const [name, id] of [['Gerti', 'gerti'], ['Brandstätter', 'brandstaetter'], ['Rudi', 'rudi'], ['Petek', 'petek'], ['Toni', 'toni'], ['Niko', 'niko']]) p.life.knows(name, id);
   const story = createEvening({ bus, ...(DAY3 ? { onward: ONWARD } : {}), route: (mode, [a, b]) => { p.body(); return net.route(a, b, mode); }, playerPos: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }), desk: () => site.world(...DESK), busy: () => p.blocked() || p.asides.busy });
-  const begin = () => { const d = site.world(...DESK); player.place(d.x, d.z, site.yaw); }, now = new Map<Who, Stand>(); let truck = false;
+  const begin = (look?: readonly [number, number]) => { const d = site.world(...DESK), q = look && site.world(...look); player.place(d.x, d.z, q ? Math.atan2(d.x - q.x, d.z - q.z) : site.yaw); }, now = new Map<Who, Stand>(); let truck = false, last: EveningState = 'storm';
   /** Brings and takes away whoever belongs to the scene. unseen: only where the player does not look. */
   function folk(unseen: boolean) {
     if (!more) return; const s = story.state, hidden = (o?: Stand) => !unseen || !o?.at || !sees(p, o.at);
-    for (const who of ALL) { const was = now.get(who), next = HERE[s][who]; if (was === next || !hidden(was) || !hidden(next)) continue; more.put(who, next ?? null); if (next) now.set(who, next); else now.delete(who); if (who === 'kofler') p.life.stands('Kofler', next ? 'kofler' : 'police1'); }
+    for (const who of ALL) { const was = now.get(who), next = HERE[s][who]; if (was === next || !hidden(was) || !hidden(next)) continue; more.put(who, next ?? null); if (next) now.set(who, next); else now.delete(who); }
     const early = s === 'storm' || s === 'order', home = s === 'quiet' || s === 'late' || s === 'finish', clear = (kind: 'tank' | 'fire') => !unseen || !sees(p, STOPS[kind].at);
     if (early || home) { if (!more.crew.here && clear('fire')) more.crew.park(); } else if (more.crew.here && !more.crew.moves) { if (unseen) more.crew.leave(); else more.crew.gone(); } // up to the Stollenweg and home again
     if ((truck || home) && !more.truck.here && clear('tank')) more.truck.park(); // Frau Resch sits in front
@@ -44,8 +46,17 @@ export function createEveningStage(p: EveningParts) {
   function air(seconds?: number) { const [winter, summer, storm] = AIR[story.state]; sky.ask(climate.season === 'summer' ? summer : winter, seconds); more?.storm.ask(storm, seconds === 0); more?.brook.flood(!climate.snow && AIR[story.state][1] === 'night' ? 1 : 0); }
   function scene() {
     people?.remove('gerti'); people?.spawn({ id: 'gerti', role: 'resident', model: 'woman2', look: { face: 1 }, ...site.world(...GERTI_AT), facing: site.yaw, room: HALL });
-    hillWorks(p); p.life.stands('Kofler', 'police1'); now.clear(); truck = false;
+    hillWorks(p); p.life.stands('Kofler', 'kofler'); now.clear(); truck = false; last = 'storm';
   }
+  /** Brandstätter comes in from the snow while the others already have their tea. */
+  function comesIn() { const [b, d] = [BOSS.at!, DESK].map(([x, z]) => site.world(x, z)); more?.put('brandstaetter', { ...BOSS, at: ENTRY }); people?.walkTo('brandstaetter', b.x, b.z, () => people.face('brandstaetter', Math.atan2(d.x - b.x, d.z - b.z))); }
+  /** One frame, and everybody is where he belongs; the picture comes out of the dark. */
+  function dark() { folk(false); const veil = document.createElement('div'); veil.className = 'd2e-dark'; p.root.prepend(veil); setTimeout(() => veil.remove(), RISE); }
+  /** Hours later: the player stands at his desk again and looks to the door and the others, before somebody speaks. */
+  function cut() {
+    begin(last === 'door' ? ENTRY : [0.5, -1.7]); air(0); dark(); if (last === 'quiet') comesIn();
+  }
+  bus.on('objective', () => { if (story.state === last) return; last = story.state; if (CUTS.includes(last)) cut(); else if (last === 'list') { folk(true); if (now.size) dark(); /* they leave for the Stollenweg, also under his eyes */ } });
   bus.on('dialog', ({ speaker, choices }) => {
     const is = (id: 'rudiHere' | 'rumble') => speaker === DIALOGS[id].speaker && choices[0]?.label === DIALOGS[id].choices![0].label;
     if (is('rudiHere')) truck = true; if (is('rumble')) more?.storm.rumble(player.pos); // the same moment as its sound, audio/day2-cues.ts
@@ -54,10 +65,10 @@ export function createEveningStage(p: EveningParts) {
     story, linked: true, get result() { return story.result; }, get log() { return story.log; }, rows: story.rows,
     leave() { p.root.removeAttribute('data-night'); people?.remove('gerti'); now.clear(); },
     start(memory: Day2Memory, handed: Handed | null) { scene(); begin(); story.start(memory, handed); air(0); folk(false); },
-    restore(save: SavedEvening) { scene(); const ok = story.restore(save); if (ok) { air(0); folk(false); } return ok; },
+    restore(save: SavedEvening) { scene(); const ok = story.restore(save); if (ok) { const { state, tried, call } = story.snapshot(); truck = state === 'count' && !!tried?.includes('rudi') && call !== 'rudi'; /* Rudi has answered: he is here */ air(0); folk(false); } return ok; },
     focus: (own: Offer): Offer => (own && ['in:board', 'in:phones'].includes(own[0]) ? own : null),
     update(dt: number) {
-      air(); folk(true); p.asides.update(dt); p.root.toggleAttribute('data-night', story.state === 'finish'); people?.setHidden('gerti', !site.view.rooms); people?.setAway(now.has('kofler') ? ['vera', 'police1'] : ['vera']); // each of them is in one place only
+      air(); folk(true); p.asides.update(dt); p.root.toggleAttribute('data-night', story.state === 'finish'); people?.setHidden('gerti', !site.view.rooms); people?.setAway(['vera', 'police1']); // Frau Kofler is in the hall, and later up at the Stollenweg
     },
     /** The page at the end is saved too: it goes when the player leaves it. */
     save: () => story.snapshot(),

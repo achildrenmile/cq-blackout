@@ -50,7 +50,7 @@ export function createDay2World(ctx: Context, { site, people, cars, path, height
   return {
     put, truck, crew: vehicle('fire'), storm, brook, has: (who: Who) => here.has(who),
     /** Everything away that a section has asked for: at its beginning. */
-    clean() { for (const who of [...here.keys()]) put(who, null); for (const kind of [...wheels]) { cars?.remove(`d2:${kind}`); wheels.delete(kind); } storm.ask(null); brook.flood(0); },
+    clean() { for (const who of [...here.keys()]) put(who, null); for (const kind of [...wheels]) { cars?.remove(`d2:${kind}`); wheels.delete(kind); } cars?.remove('water'); /* the car of the morning stands where the fire engine will */ storm.ask(null); brook.flood(0); },
     collide: brookBlocks,
     update(dt: number, t: number, p: Point) { brook.update(t, p); storm.update(dt, t); for (const [who, stand] of here) people?.setHidden(who, stand.room ? !site.view.rooms : !site.view.outdoors); },
   };

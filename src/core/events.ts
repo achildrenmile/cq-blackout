@@ -47,7 +47,7 @@ export type Tone = [number, number];
 export type Settings = {
   quality: string; season: Season; weather: string /* a WeatherId or 'live' */; operator: OperatorId;
   volume: number; musicVolume: number /* percent */; minimap: boolean; hints: boolean; speak: boolean;
-  /** 1: the first evening, also when it is missing as in saves up to 0.5.1. 3: only in a test build. */ day?: 1 | 2 | 3;
+  /** 1: the first evening, also when it is missing as in saves up to 0.5.1. 3: only in a test build. */ day?: 1 | 2 | 3; /** Season and weather of the first evening while the second day is chosen, which has two seasons and its own weather. */ firstSeason?: Season; firstWeather?: string;
 };
 
 /** Sounds that day three asks for, section 3. They are still to be made; until then nothing is heard (isSound in audio/day2-cues.ts). */

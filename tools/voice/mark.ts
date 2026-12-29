@@ -16,7 +16,7 @@ export const sound = (b: Buffer) => (b.toString('latin1', 0, 3) === 'ID3' ? b.su
 export const marked = (b: Buffer) => b.subarray(0, TAG.length).equals(TAG);
 export const mark = (b: Buffer) => Buffer.concat([TAG, sound(b)]);
 
-/** All recordings, German and English. */
+/** All recordings, German and English, of both days. */
 export function recordings(root = new URL('../../public/voice/', import.meta.url)) {
   return [root, new URL('en/', root)].filter((d) => fs.existsSync(d)).flatMap((d) => fs.readdirSync(d).filter((f) => f.endsWith('.mp3')).map((f) => new URL(f, d)));
 }

@@ -11,7 +11,7 @@ export async function browser({ w, h, mobile = false }: { w: number; h: number; 
   const port = 20000 + (process.pid % 9000), S = process.cwd(), profile = `${S}/chr-${port}`;
   // On GitHub (CI is set) there is no graphics card: the installed Chrome computes the picture in software.
   const [exe, extra] = process.env.CI ? [[process.env.CHROME, '/usr/bin/google-chrome', '/usr/bin/chromium'].find((f) => f && fs.existsSync(f)), ['--no-sandbox', '--disable-dev-shm-usage', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']] : [process.env.CHROME ?? fileURLToPath(new URL('chrome.sh', import.meta.url)), ['--use-angle=vulkan', '--enable-features=Vulkan']];
-  const ch = spawn(exe!, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', ...extra, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', 'about:blank'], { stdio: 'ignore' }) as ChildProcess;
+  const ch = spawn(exe!, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', ...extra, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio', 'about:blank'], { stdio: 'ignore' }) as ChildProcess;
   process.on('exit', () => ch.kill()); for (const s of ['SIGINT', 'SIGTERM']) process.once(s, () => process.exit(1));
   let tab: Tab | undefined; for (let i = 0; i < 300 && !tab; i++) { await sleep(150); try { tab = ((await (await fetch(`http://127.0.0.1:${port}/json`)).json()) as Tab[]).find((t) => t.type === 'page'); } catch {} }
   if (!tab) throw new Error('the browser has not opened a page within 45 seconds');

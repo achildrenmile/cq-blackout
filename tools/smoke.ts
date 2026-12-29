@@ -79,7 +79,7 @@ async function secondDay() {
   const press = (text: string) => page.locator('.cq-ui button:visible', { hasText: text }).first().click({ timeout: 60000 }), ready = () => page.waitForFunction(() => window.__cq?.ready, null, { timeout: 60000 });
   try {
     await page.goto(`${base}/?test&q=low&lang=de`, { timeout: 60000 }); await ready(); await press('Neues Spiel'); await press('Zweiter Tag'); await page.waitForFunction(() => window.__cq?.ready && !!(window.__cq as { today?: object }).today, null, { timeout: 60000 });
-    await press('Neues Spiel'); await press('Spiel starten'); await page.waitForFunction(() => (window.__cq as { today?: { part?: string } }).today?.part === 'morning' && document.querySelector('.cq-ui .dialog')?.textContent?.includes('Gerti'), null, { timeout: patience, polling: 100 });
+    await press('Spiel starten'); /* the same page of the menu is open again */ await page.waitForFunction(() => (window.__cq as { today?: { part?: string } }).today?.part === 'morning' && document.querySelector('.cq-ui .dialog')?.textContent?.includes('Gerti'), null, { timeout: patience, polling: 100 });
     console.log(`day two: Gerti wakes the player after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   } catch (e) { bad((e as Error).message.split('\n').slice(0, 3).join(' ')); }
   await ctx.close();

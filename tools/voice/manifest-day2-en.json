@@ -1,0 +1,2316 @@
+{
+ "d2-wake-0": {
+  "text": "Good morning. Yes, it's me, Gerti. Shorter in real life, aren't I?",
+  "spoken": "Good morning. Yes, it's me, Gerti. Shorter in real life, aren't I?",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 281,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.99,
+   "same": 0.82
+  },
+  "heard": "Good morning. Yes, it's me, Gertie. Shorter in real life, aren't I?"
+ },
+ "d2-wake-new": {
+  "text": "Good morning. I'm Gerti. And you're Radio Bridge 7, it says so on your radio.",
+  "spoken": "Good morning. I'm Gerti. And you're Radio Bridge 7, it says so on your radio.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 271,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.98,
+   "same": 0.86
+  },
+  "heard": "Good morning, I'm Gertie, and you're Radio Bridge 7, it says so on your radio."
+ },
+ "d2-wake-1": {
+  "text": "I've been on the radio all night. Now I sound like an old wireless myself.",
+  "spoken": "I've been on the radio all night. Now I sound like an old wireless myself.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 200,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.9,
+   "same": 0.83
+  },
+  "heard": "I've been on the radio all night. Now I sound like an old wireless myself."
+ },
+ "d2-wake-2": {
+  "text": "I need to lie down for two hours. You're taking over.",
+  "spoken": "I need to lie down for two hours. You're taking over.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.97,
+   "same": 0.81
+  },
+  "heard": "I need to lie down for two hours. You're taking over?"
+ },
+ "d2-wake-alone": {
+  "text": "Nobody's alone here. Jakob's awake, and you get my note.",
+  "spoken": "Nobody's alone here. Yakob's awake, and you get my note.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 281,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.91,
+   "same": 0.81
+  },
+  "heard": "Nobody's alone here. Jakob's awake, and you get my note."
+ },
+ "d2-wake-ok": {
+  "text": "Nobody ever says yes that quickly. Here, take my note.",
+  "spoken": "Nobody ever says yes that quickly. Here, take my note.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.05,
+   "same": 0.83
+  },
+  "heard": "Nobody ever says yes that quickly. Here, take my note."
+ },
+ "d2-wake-3": {
+  "text": "And only wake me if there's a fire. No, even then it's the fire brigade first.",
+  "spoken": "And only wake me if there's a fire. No, even then it's the fire brigade first.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.017,
+  "timbre": {
+   "woman": 1.08,
+   "same": 0.87
+  },
+  "heard": "And only wake me if there's a fire. No, even then it's the fire brigade first."
+ },
+ "d2-learn-0": {
+  "text": "Hello, I'm Jakob. Give me one minute and you can use a radio.",
+  "spoken": "Hello, I'm Yakob. Give me one minute and you can use a radio.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 139,
+  "low": 0.478,
+  "timbre": {
+   "woman": -0.91,
+   "same": 0.73
+  },
+  "heard": "Hello, I'm Jakob. Give me one minute and you can use a radio."
+ },
+ "d2-learn-1": {
+  "text": "This one's for talking. Hold the key, speak, let go. Try it, I'll just pop round the corner.",
+  "spoken": "This one's for talking. Hold the key, speak, let go. Try it, I'll just pop round the corner.",
+  "voice": "jakob",
+  "seed": 4,
+  "pitch": 133,
+  "low": 0.542,
+  "timbre": {
+   "woman": -0.99,
+   "same": 0.84
+  },
+  "heard": "This one's for talking. Hold the key. Speak. Let go. Try it. I'll just pop round the corner."
+ },
+ "d2-learn-2": {
+  "text": "I can hear you! Always press first, wait a moment, then talk. Or the first word gets lost.",
+  "spoken": "I can hear you! Always press first, wait a moment, then talk. Or the first word gets lost.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.71,
+  "timbre": {
+   "woman": -1.04,
+   "same": 0.82
+  },
+  "heard": "I can hear you. Always press first, wait a moment, then talk, or the first word gets lost."
+ },
+ "d2-learn-3": {
+  "text": "And this one writes. The message hops from box to box, with no phone network at all. A box like that is called a node, and all of them together are a mesh.",
+  "spoken": "And this one writes. The message hops from box to box, with no phone network at all. A box like that is called a node, and all of them together are a mesh.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 120,
+  "low": 0.725,
+  "timbre": {
+   "woman": -1.15,
+   "same": 0.82
+  },
+  "heard": "And this one writes, the message hops from box to box with no phone network at all. A box like that is called a node, and all of them together are a mesh."
+ },
+ "d2-learn-4": {
+  "text": "We don't send anybody out. We pass things on, and dispatch decides.",
+  "spoken": "We don't send anybody out. We pass things on, and dispatch decides.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.687,
+  "timbre": {
+   "woman": -1.23,
+   "same": 0.83
+  },
+  "heard": "We don't send anybody out. We pass things on and dispatch decides."
+ },
+ "d2-desk-0": {
+  "text": "Good that you're here. The node on the Föhrenkogel has been silent since three this morning.",
+  "spoken": "Good that you're here. The node on the Fur-en-kogel has been silent since three this morning.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 116,
+  "low": 0.749,
+  "timbre": {
+   "woman": -0.95,
+   "same": 0.81
+  },
+  "heard": "Good that you're here. The node on the fernkogel has been silent since three this morning."
+ },
+ "d2-desk-1": {
+  "text": "Two messages are waiting. I've got one here. And the other one is calling you right now.",
+  "spoken": "Two messages are waiting. I've got one here. And the other one is calling you right now.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 140,
+  "low": 0.459,
+  "timbre": {
+   "woman": -1.2,
+   "same": 0.84
+  },
+  "heard": "Two messages are waiting. I've got one here. And the other one is calling you right now."
+ },
+ "d2-water-0": {
+  "text": "Radio Bridge 7? Petek here, from the Sonnwendhof. Yes, the one with the lift.",
+  "spoken": "Radio Bridge 7? Peh-teck here, from the Sonnwendhof. Yes, the one with the lift.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 102,
+  "low": 0.967,
+  "timbre": {
+   "woman": -0.76,
+   "same": 0.87
+  },
+  "heard": "Radio Bridge 7. Patek here. From the Sunwindhof. Yes, the one with the lift."
+ },
+ "d2-water-new": {
+  "text": "Hello, can anyone hear me? Petek, from the Sonnwendhof. This is my granddaughter's radio.",
+  "spoken": "Hello, can anyone hear me? Peh-teck, from the Sonnwendhof. This is my granddaughter's radio.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 91,
+  "low": 0.746,
+  "timbre": {
+   "woman": -0.96,
+   "same": 0.85
+  },
+  "heard": "Hello, can anyone hear me? Pete Tech, from the Sunwindhof. This is my granddaughter's radio."
+ },
+ "d2-water-1": {
+  "text": "We've got a pump that pushes the water up. With no power there's not a drop on the third floor.",
+  "spoken": "We've got a pump that pushes the water up. With no power there's not a drop on the third floor.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 87,
+  "low": 1.0,
+  "timbre": {
+   "woman": -1.06,
+   "same": 0.79
+  },
+  "heard": "We've got a pump that pushes the water up. With no power, there's not a drop on the third floor."
+ },
+ "d2-water-2": {
+  "text": "There are twelve people up there, most of them over seventy. They need drinking water, and soon.",
+  "spoken": "There are twelve people up there, most of them over seventy. They need drinking water, and soon.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 107,
+  "low": 0.976,
+  "timbre": {
+   "woman": -0.89,
+   "same": 0.86
+  },
+  "heard": "There are 12 people up there, most of them over 70. They need drinking water, and soon."
+ },
+ "d2-water-stairs": {
+  "text": "Three floors, with a walking frame? And the lift's nothing but a box these days.",
+  "spoken": "Three floors, with a walking frame? And the lift's nothing but a box these days.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 98,
+  "low": 0.96,
+  "timbre": {
+   "woman": -0.99,
+   "same": 0.86
+  },
+  "heard": "three floors with a walking frame, and the lift's nothing but a box these days."
+ },
+ "d2-water-left": {
+  "text": "Four bottles. And some egg liqueur, but they won't part with that.",
+  "spoken": "Four bottles. And some egg liqueur, but they won't part with that.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 90,
+  "low": 1.0,
+  "timbre": {
+   "woman": -1.01,
+   "same": 0.77
+  },
+  "heard": "Four bottles and some egg liqueur, but they won't part with that."
+ },
+ "d2-pick-0": {
+  "text": "My message is about the diesel. I won't say on open radio how little we have left. Anybody can listen in.",
+  "spoken": "My message is about the diesel. I won't say on open radio how little we have left. Anybody can listen in.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 127,
+  "low": 0.593,
+  "timbre": {
+   "woman": -1.13,
+   "same": 0.84
+  },
+  "heard": "My message is about the diesel. I won't say on open radio how little we have left. Anybody can listen in?"
+ },
+ "d2-pick-1": {
+  "text": "That has to go in writing, and for that we need the node. The crisis team plans the fuel tankers early in the morning.",
+  "spoken": "That has to go in writing, and for that we need the node. The crisis team plans the fuel tankers early in the morning.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 128,
+  "low": 0.733,
+  "timbre": {
+   "woman": -1.16,
+   "same": 0.86
+  },
+  "heard": "That has to go in writing, and for that, we need the node. The crisis team plans the fuel tankers early in the morning."
+ },
+ "d2-pick-vera": {
+  "text": "For the water, Vera could go up on the car park roof and pass on what you say. It just takes a while.",
+  "spoken": "For the water, Vera could go up on the car park roof and pass on what you say. It just takes a while.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.839,
+  "timbre": {
+   "woman": -1.11,
+   "same": 0.82
+  },
+  "heard": "For the water, Vera could go up on the car park roof and pass on what you say. It just takes a while."
+ },
+ "d2-pick-ham": {
+  "text": "For the water, amateur radio will get you across, only just. It'll take a while, though.",
+  "spoken": "For the water, amateur radio will get you across, only just. It'll take a while, though.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 130,
+  "low": 0.611,
+  "timbre": {
+   "woman": -0.95,
+   "same": 0.77
+  },
+  "heard": "For the water, amateur radio will get you across, only just. It'll take a while, though."
+ },
+ "d2-pick-2": {
+  "text": "Water first, or the node first? Neither of them is wrong.",
+  "spoken": "Water first, or the node first? Neither of them is wrong.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.598,
+  "timbre": {
+   "woman": -1.02,
+   "same": 0.72
+  },
+  "heard": "Water first or the node first, neither of them is wrong."
+ },
+ "d2-pick-water": {
+  "text": "Right. Then we'll go easy on the diesel until you're up there.",
+  "spoken": "Right. Then we'll go easy on the diesel until you're up there.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 150,
+  "low": 0.264,
+  "timbre": {
+   "woman": -1.07,
+   "same": 0.81
+  },
+  "heard": "Right. Then we'll go easy on the diesel until you're up there."
+ },
+ "d2-pick-node": {
+  "text": "Right. But tell Herr Petek yourself. That's only fair.",
+  "spoken": "Right. But tell Herr Peh-teck yourself. That's only fair.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 134,
+  "low": 0.5,
+  "timbre": {
+   "woman": -1.05,
+   "same": 0.81
+  },
+  "heard": "Right? But tell Herr Patek yourself that's only fair."
+ },
+ "d2-water-wait": {
+  "text": "Wait? Oh, marvellous. Then I'll be carrying buckets. With my back!",
+  "spoken": "Wait? Oh, marvellous. Then I'll be carrying buckets. With my back!",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.892,
+  "timbre": {
+   "woman": -0.7,
+   "same": 0.81
+  },
+  "heard": "Wait. Oh, marvelous. Then I'll be carrying buckets with my back."
+ },
+ "d2-pack-winter": {
+  "text": "Here, a full battery and a flask of tea. Keep the battery inside your jacket, it doesn't like the cold.",
+  "spoken": "Here, a full battery and a flask of tea. Keep the battery inside your jacket, it doesn't like the cold.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 112,
+  "low": 0.765,
+  "timbre": {
+   "woman": -1.08,
+   "same": 0.84
+  },
+  "heard": "Here, a full battery and a flask of tea. Keep the battery inside your jacket, it doesn't like the cold."
+ },
+ "d2-pack-summer": {
+  "text": "Here, a full battery and a bottle of juice. The juice is for you, the battery's for the node.",
+  "spoken": "Here, a full battery and a bottle of juice. The juice is for you, the battery's for the node.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 131,
+  "low": 0.52,
+  "timbre": {
+   "woman": -1.18,
+   "same": 0.83
+  },
+  "heard": "Here a full battery and a bottle of juice. The juice is for you, the battery is for the node."
+ },
+ "d2-water-sent": {
+  "text": "Drinking water for twelve people, understood. The council will bring containers, helpers will carry them up.",
+  "spoken": "Drinking water for twelve people, understood. The council will bring containers, helpers will carry them up.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 107,
+  "low": 0.91,
+  "timbre": {
+   "woman": -1.19,
+   "same": 0.81
+  },
+  "heard": "Drinking water for 12 people understood. The council will bring containers, helpers will carry them up."
+ },
+ "d2-water-thanks": {
+  "text": "That quick? Do drop by some time. They might part with that egg liqueur after all.",
+  "spoken": "That quick? Do drop by some time. They might part with that egg liqueur after all.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 103,
+  "low": 0.968,
+  "timbre": {
+   "woman": -0.96,
+   "same": 0.83
+  },
+  "heard": "That quick? Do drop by sometime. They might part with that egg liqueur after all."
+ },
+ "d2-water-late": {
+  "text": "At last. I'm sorry I was so grumpy. Six buckets, three floors, that's what it does to you.",
+  "spoken": "At last. I'm sorry I was so grumpy. Six buckets, three floors, that's what it does to you.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 79,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.84,
+   "same": 0.89
+  },
+  "heard": "At last. I'm sorry I was so grumpy. Six buckets, three floors. That's what it does to you."
+ },
+ "d2-slip": {
+  "text": "Hang on. Read it again, line by line. Something came across differently.",
+  "spoken": "Hang on. Read it again, line by line. Something came across differently.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 105,
+  "low": 0.675,
+  "timbre": {
+   "woman": -1.08,
+   "same": 0.81
+  },
+  "heard": "Hang on, read it again line by line. Something came across differently."
+ },
+ "d2-way-winter": {
+  "text": "Listen, the weather's turning. There's snow coming from the south, wet and heavy. It'll be bad by the evening, they say.",
+  "spoken": "Listen, the weather's turning. There's snow coming from the south, wet and heavy. It'll be bad by the evening, they say.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 130,
+  "low": 0.576,
+  "timbre": {
+   "woman": -1.11,
+   "same": 0.89
+  },
+  "heard": "Listen, the weather's turning. There's snow coming from the south, wet and heavy. It'll be bad by the evening, they say."
+ },
+ "d2-way-summer": {
+  "text": "Listen, the weather's turning. So early, and I'm sweating already. There'll be thunder by the evening, says my knee.",
+  "spoken": "Listen, the weather's turning. So early, and I'm sweating already. There'll be thunder by the evening, says my knee.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 114,
+  "low": 0.73,
+  "timbre": {
+   "woman": -1.08,
+   "same": 0.84
+  },
+  "heard": "Listen, the weather's turning. So early, and I'm sweating already. There'll be thunder by the evening, says my knee."
+ },
+ "d2-way-window": {
+  "text": "And the window's been smashed at the electrical shop. The police have that in hand, it's none of our business.",
+  "spoken": "And the window's been smashed at the electrical shop. The police have that in hand, it's none of our business.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 120,
+  "low": 0.66,
+  "timbre": {
+   "woman": -1.13,
+   "same": 0.86
+  },
+  "heard": "And the window's been smashed at the electrical shop. The police have that in hand. It's none of our business."
+ },
+ "d2-water-bucket": {
+  "text": "Petek. Second bucket. I just thought I should mention it.",
+  "spoken": "Peh-teck. Second bucket. I just thought I should mention it.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 107,
+  "low": 0.855,
+  "timbre": {
+   "woman": -1.1,
+   "same": 0.81
+  },
+  "heard": "P-Tech, second bucket. I just thought I should mention it."
+ },
+ "d2-hail-0": {
+  "text": "I can hear you well. Off you go, I'll hold the fort down here.",
+  "spoken": "I can hear you well. Off you go, I'll hold the fort down here.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 98,
+  "low": 0.922,
+  "timbre": {
+   "woman": -0.81,
+   "same": 0.76
+  },
+  "heard": "I can hear you well, off you go. I'll hold the fort down here."
+ },
+ "d2-hail-1": {
+  "text": "Still here. And Gerti's snoring, you can hear it out in the stairwell.",
+  "spoken": "Still here. And Gerti's snoring, you can hear it out in the stairwell.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.644,
+  "timbre": {
+   "woman": -0.99,
+   "same": 0.83
+  },
+  "heard": "Still here? And Gertie's snoring. You can hear it out in the stairwell."
+ },
+ "d2-light-0": {
+  "text": "White? Our lamp's green. Then there's somebody up there.",
+  "spoken": "White? Our lamp's green. Then there's somebody up there.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 140,
+  "low": 0.442,
+  "timbre": {
+   "woman": -0.92,
+   "same": 0.79
+  },
+  "heard": "White are lamps green. Then there's somebody up there."
+ },
+ "d2-light-1": {
+  "text": "Go up slowly. And if it feels wrong, turn round.",
+  "spoken": "Go up slowly. And if it feels wrong, turn round.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 109,
+  "low": 0.873,
+  "timbre": {
+   "woman": -1.03,
+   "same": 0.77
+  },
+  "heard": "Go up slowly, and if it feels wrong, turn round."
+ },
+ "d2-niko-0": {
+  "text": "Don't be scared! I'm Niko. I'm not stealing anything, I swear!",
+  "spoken": "Don't be scared! I'm Niko. I'm not stealing anything, I swear!",
+  "voice": "niko",
+  "seed": 16,
+  "pitch": 160,
+  "low": 0.275,
+  "timbre": {
+   "woman": -0.53,
+   "same": 0.68
+  },
+  "heard": "Don't be scared. I'm Nico. I'm not stealing anything. I swear."
+ },
+ "d2-niko-1": {
+  "text": "I only plugged my phone in. Mum's on the night shift at the hospital, and I can't get hold of her.",
+  "spoken": "I only plugged my phone in. Mum's on the night shift at the hospital, and I can't get hold of her.",
+  "voice": "niko",
+  "seed": 1,
+  "pitch": 148,
+  "low": 0.4,
+  "timbre": {
+   "woman": -0.63,
+   "same": 0.82
+  },
+  "heard": "I only plugged my phone in. Mom's on the night shift at the hospital and I can't get hold of her."
+ },
+ "d2-niko-2": {
+  "text": "And then the green lamp went out. So I quickly switched it off. Was that me?",
+  "spoken": "And then the green lamp went out. So I quickly switched it off. Was that me?",
+  "voice": "niko",
+  "seed": 4,
+  "pitch": 162,
+  "low": 0.161,
+  "timbre": {
+   "woman": -0.58,
+   "same": 0.8
+  },
+  "heard": "And then the green lamp went out, so I quickly switched it off. Was that me?"
+ },
+ "d2-niko-sorry": {
+  "text": "I didn't know that. Honestly. Can I make up for it?",
+  "spoken": "I didn't know that. Honestly. Can I make up for it?",
+  "voice": "niko",
+  "seed": 1,
+  "pitch": 158,
+  "low": 0.034,
+  "timbre": {
+   "woman": -0.49,
+   "same": 0.62
+  },
+  "heard": "I didn't know that, honestly. Can I make up for it?"
+ },
+ "d2-niko-help": {
+  "text": "Really? Tell me what to do. I'll hold anything that can be held.",
+  "spoken": "Really? Tell me what to do. I'll hold anything that can be held.",
+  "voice": "niko",
+  "seed": 29,
+  "pitch": 159,
+  "low": 0.264,
+  "timbre": {
+   "woman": -0.58,
+   "same": 0.82
+  },
+  "heard": "Really? Tell me what to do. I'll hold anything that can be held."
+ },
+ "d2-fix-0": {
+  "text": "That box needs next to nothing. But plug a phone in and it drinks like a fish.",
+  "spoken": "That box needs next to nothing. But plug a phone in and it drinks like a fish.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 140,
+  "low": 0.426,
+  "timbre": {
+   "woman": -1.16,
+   "same": 0.83
+  },
+  "heard": "That box needs next to nothing, but plug a phone in and it drinks like a fish."
+ },
+ "d2-fix-1": {
+  "text": "Look at Gerti's note. And do it in that order.",
+  "spoken": "Look at Gerti's note. And do it in that order.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 104,
+  "low": 0.917,
+  "timbre": {
+   "woman": -0.91,
+   "same": 0.76
+  },
+  "heard": "Look at Gertie's note and do it in that order."
+ },
+ "d2-fix-antenna": {
+  "text": "Stop, the aerial first! Without it the transmitter can break.",
+  "spoken": "Stop, the aerial first! Without it the transmitter can break.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 137,
+  "low": 0.473,
+  "timbre": {
+   "woman": -1.08,
+   "same": 0.79
+  },
+  "heard": "Stop the aerial first. Without it the transmitter can break."
+ },
+ "d2-live-0": {
+  "text": "Green! Everybody's writing at once down here. It's like Christmas Day!",
+  "spoken": "Green! Everybody's writing at once down here. It's like Christmas Day!",
+  "voice": "jakob",
+  "seed": 3,
+  "pitch": 158,
+  "low": 0.369,
+  "timbre": {
+   "woman": -1.07,
+   "same": 0.76
+  },
+  "heard": "Green. Everybody's writing at once down here. It's like Christmas Day."
+ },
+ "d2-niko-mama": {
+  "text": "She's fine! And she's telling me off already. Then she really is fine.",
+  "spoken": "She's fine! And she's telling me off already. Then she really is fine.",
+  "voice": "niko",
+  "seed": 5,
+  "pitch": 145,
+  "low": 0.336,
+  "timbre": {
+   "woman": -0.49,
+   "same": 0.64
+  },
+  "heard": "She's fine. And she's telling me off already. Then she really is fine."
+ },
+ "d2-end-sky": {
+  "text": "Look at the sky. Red here and black over there. Something's coming, Gran always says.",
+  "spoken": "Look at the sky. Red here and black over there. Something's coming, Gran always says.",
+  "voice": "niko",
+  "seed": 2,
+  "pitch": 146,
+  "low": 0.38,
+  "timbre": {
+   "woman": -0.53,
+   "same": 0.78
+  },
+  "heard": "Look at the sky, red here and black over there. Something's coming, Gran always says."
+ },
+ "d2-end-rumour": {
+  "text": "Everyone, it's all free at the supermarket! Pass it on!",
+  "spoken": "Everyone, it's all free at the supermarket! Pass it on!",
+  "voice": "air2",
+  "seed": 1,
+  "pitch": 122,
+  "low": 0.772,
+  "timbre": {
+   "woman": -0.81,
+   "same": 0.79
+  },
+  "heard": "Everyone. It's all free at the supermarket. Pass it on."
+ },
+ "d2-end-run": {
+  "text": "Free? I've got to tell the others!",
+  "spoken": "Free? I've got to tell the others!",
+  "voice": "niko",
+  "seed": 8,
+  "pitch": 160,
+  "low": 0.089,
+  "timbre": {
+   "woman": -0.59,
+   "same": 0.68
+  },
+  "heard": "Free? I've got to tell the others."
+ },
+ "d2-end-heard": {
+  "text": "Well, him on the radio! You heard it yourself!",
+  "spoken": "Well, him on the radio! You heard it yourself!",
+  "voice": "niko",
+  "seed": 21,
+  "pitch": 160,
+  "low": 0.022,
+  "timbre": {
+   "woman": -0.54,
+   "same": 0.73
+  },
+  "heard": "Well, him on the radio, you heard it yourself."
+ },
+ "d2-end-0": {
+  "text": "Radio Bridge 7? People have started running out of the door here. What's going on?",
+  "spoken": "Radio Bridge 7? People have started running out of the door here. What's going on?",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 96,
+  "low": 0.833,
+  "timbre": {
+   "woman": -1.13,
+   "same": 0.78
+  },
+  "heard": "Radio Bridge 7? People have started running out of the door here. What's going on?"
+ },
+ "d2-end-1": {
+  "text": "And listen ... the generator just coughed. Please come down.",
+  "spoken": "And listen ... the generator just coughed. Please come down.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 157,
+  "low": 0.326,
+  "timbre": {
+   "woman": -1.01,
+   "same": 0.79
+  },
+  "heard": "And listen, the generator just coughed. Please come down."
+ },
+ "d2m-gen-0": {
+  "text": "There you are! Three kettles, fourteen phones and a waffle iron. I'd be coughing too.",
+  "spoken": "There you are! Three kettles, fourteen phones and a waffle iron. I'd be coughing too.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 130,
+  "low": 0.582,
+  "timbre": {
+   "woman": -1.09,
+   "same": 0.84
+  },
+  "heard": "There you are. Three kettles, 14 phones, and a waffle iron. I'd be coughing too."
+ },
+ "d2m-gen-1": {
+  "text": "If we unplug what we can, it'll last us longer. The two of us will be done in no time.",
+  "spoken": "If we unplug what we can, it'll last us longer. The two of us will be done in no time.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 129,
+  "low": 0.578,
+  "timbre": {
+   "woman": -1.12,
+   "same": 0.83
+  },
+  "heard": "If we unplug what we can, it'll last us longer. The two of us will be done in no time."
+ },
+ "d2m-gen-2": {
+  "text": "And out there everyone's running to the supermarket. I'll believe the free part when dispatch says so.",
+  "spoken": "And out there everyone's running to the supermarket. I'll believe the free part when dispatch says so.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 113,
+  "low": 0.734,
+  "timbre": {
+   "woman": -1.03,
+   "same": 0.81
+  },
+  "heard": "And out there, everyone's running to the supermarket. I'll believe the free part when Dispatch says so."
+ },
+ "d2m-gen-3": {
+  "text": "The generator first, or the rumour first? Both are burning issues. Well, nothing's actually burning yet.",
+  "spoken": "The generator first, or the rumour first? Both are burning issues. Well, nothing's actually burning yet.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 98,
+  "low": 0.808,
+  "timbre": {
+   "woman": -1.0,
+   "same": 0.87
+  },
+  "heard": "The generator first or the rumor first? Both are burning issues. Well, nothing's actually burning yet."
+ },
+ "d2m-gen-save": {
+  "text": "Good. You take the kettles. I'll take the waffle iron, I don't trust anyone with that.",
+  "spoken": "Good. You take the kettles. I'll take the waffle iron, I don't trust anyone with that.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 142,
+  "low": 0.454,
+  "timbre": {
+   "woman": -1.24,
+   "same": 0.85
+  },
+  "heard": "Good. You take the kettles. I'll take the waffle iron. I don't trust anyone with that."
+ },
+ "d2m-gen-ask": {
+  "text": "Good. Then I'll do the unplugging on my own. Starting with the waffle iron, that one hurts most.",
+  "spoken": "Good. Then I'll do the unplugging on my own. Starting with the waffle iron, that one hurts most.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 109,
+  "low": 0.845,
+  "timbre": {
+   "woman": -1.15,
+   "same": 0.82
+  },
+  "heard": "Good! Then I'll do the unplugging on my own, starting with the waffle iron, that one hurts most."
+ },
+ "d2m-ask-ham": {
+  "text": "We'll send you that in writing. Too many people are listening here.",
+  "spoken": "We'll send you that in writing. Too many people are listening here.",
+  "voice": "leitstelle",
+  "seed": 1,
+  "pitch": 112,
+  "low": 0.915,
+  "timbre": {
+   "woman": -1.23,
+   "same": 0.83
+  },
+  "heard": "We'll send you that in writing. Too many people are listening here."
+ },
+ "d2m-say-0": {
+  "text": "Well, look at that. So there's a bit of truth in it, and the rest is made up.",
+  "spoken": "Well, look at that. So there's a bit of truth in it, and the rest is made up.",
+  "voice": "jakob",
+  "seed": 2,
+  "pitch": 107,
+  "low": 0.604,
+  "timbre": {
+   "woman": -1.18,
+   "same": 0.85
+  },
+  "heard": "Well, look at that. So there's a bit of truth in it, and the rest is made up."
+ },
+ "d2m-say-1": {
+  "text": "Tell them on PMR. Keep it short, so people can pass it on. And remember, everyone listens there.",
+  "spoken": "Tell them on P M R. Keep it short, so people can pass it on. And remember, everyone listens there.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 113,
+  "low": 0.574,
+  "timbre": {
+   "woman": -1.1,
+   "same": 0.83
+  },
+  "heard": "Tell them on PMR, keep it short so people can pass it on. And remember, everyone listens there."
+ },
+ "d2m-say-wrong": {
+  "text": "Nothing at all? Then what's this note on the door? It says ten o'clock, and bags!",
+  "spoken": "Nothing at all? Then what's this note on the door? It says ten o'clock, and bags!",
+  "voice": "air1",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.05,
+   "same": 0.8
+  },
+  "heard": "Nothing at all? Then what's this note on the door? It says 10 o'clock. And bags."
+ },
+ "d2m-say-sorry": {
+  "text": "Er ... the free thing, that was me. I only read half the note. Sorry, everyone.",
+  "spoken": "Er ... the free thing, that was me. I only read half the note. Sorry, everyone.",
+  "voice": "air2",
+  "seed": 2,
+  "pitch": 121,
+  "low": 0.712,
+  "timbre": {
+   "woman": -1.07,
+   "same": 0.84
+  },
+  "heard": "Er, the free thing? That was me. I only read half the note. Sorry, everyone."
+ },
+ "d2m-niko-back": {
+  "text": "Radio Bridge 7? This is Niko. A little boy lent me his radio. He says I have to be called Eagle.",
+  "spoken": "Radio Bridge 7? This is Niko. A little boy lent me his radio. He says I have to be called Eagle.",
+  "voice": "niko",
+  "seed": 4,
+  "pitch": 160,
+  "low": 0.17,
+  "timbre": {
+   "woman": -0.64,
+   "same": 0.77
+  },
+  "heard": "Radio Bridge 7? This is Nico. A little boy lent me his radio. He says I have to be called Eagle."
+ },
+ "d2m-niko-where": {
+  "text": "Niko's got a radio, it belongs to a boy who calls himself Eagle. But he won't call on his own. He's ashamed.",
+  "spoken": "Niko's got a radio, it belongs to a boy who calls himself Eagle. But he won't call on his own. He's ashamed.",
+  "voice": "jakob",
+  "seed": 4,
+  "pitch": 105,
+  "low": 0.877,
+  "timbre": {
+   "woman": -1.06,
+   "same": 0.83
+  },
+  "heard": "Niko's got a radio. It belongs to a boy who calls himself Eagle, but he won't call on his own. He's ashamed."
+ },
+ "d2m-niko-shy": {
+  "text": "Yes? ... I thought you weren't talking to me any more.",
+  "spoken": "Yes? ... I thought you weren't talking to me any more.",
+  "voice": "niko",
+  "seed": 4,
+  "pitch": 155,
+  "low": 0.071,
+  "timbre": {
+   "woman": -0.5,
+   "same": 0.73
+  },
+  "heard": "Yes, I thought you weren't talking to me anymore."
+ },
+ "d2m-shop-quick": {
+  "text": "Forty people, all nicely in line. One window is broken. But the one who did it is sweeping it up himself.",
+  "spoken": "Forty people, all nicely in line. One window is broken. But the one who did it is sweeping it up himself.",
+  "voice": "niko",
+  "seed": 5,
+  "pitch": 165,
+  "low": 0.075,
+  "timbre": {
+   "woman": -0.65,
+   "same": 0.85
+  },
+  "heard": "Forty people, all nicely in line. One window is broken, but the one who did it is sweeping it up himself."
+ },
+ "d2m-shop-slow-0": {
+  "text": "There's over a hundred here, and they're pushing from the back. Three windows are broken. And two people are fighting over a bag of pasta.",
+  "spoken": "There's over a hundred here, and they're pushing from the back. Three windows are broken. And two people are fighting over a bag of pasta.",
+  "voice": "niko",
+  "seed": 1,
+  "pitch": 148,
+  "low": 0.272,
+  "timbre": {
+   "woman": -0.77,
+   "same": 0.84
+  },
+  "heard": "There's over a hundred here, and they're pushing from the back. Three windows are broken, and two people are fighting over a bag of pasta."
+ },
+ "d2m-shop-slow-1": {
+  "text": "Now it's burst! Nobody's hurt. A granny is sharing out the pasta, like a schoolteacher.",
+  "spoken": "Now it's burst! Nobody's hurt. A granny is sharing out the pasta, like a schoolteacher.",
+  "voice": "niko",
+  "seed": 4,
+  "pitch": 139,
+  "low": 0.357,
+  "timbre": {
+   "woman": -0.57,
+   "same": 0.7
+  },
+  "heard": "Now it's burst. Nobody's hurt. A granny is sharing out the pasta like a school teacher."
+ },
+ "d2m-niko-edge": {
+  "text": "All right, I'll stay outside. I can see everything from here anyway.",
+  "spoken": "All right, I'll stay outside. I can see everything from here anyway.",
+  "voice": "niko",
+  "seed": 1,
+  "pitch": 160,
+  "low": 0.211,
+  "timbre": {
+   "woman": -0.72,
+   "same": 0.75
+  },
+  "heard": "Alright, I'll stay outside. I can see everything from here anyway."
+ },
+ "d2m-niko-mine": {
+  "text": "I passed it on as well, to eight people. I'll tell the same eight now how it really is.",
+  "spoken": "I passed it on as well, to eight people. I'll tell the same eight now how it really is.",
+  "voice": "niko",
+  "seed": 5,
+  "pitch": 162,
+  "low": 0.147,
+  "timbre": {
+   "woman": -0.72,
+   "same": 0.81
+  },
+  "heard": "I passed it on as well, to eight people. I'll tell the same eight now how it really is."
+ },
+ "d2m-cb-0": {
+  "text": "CB, that's what lorry drivers use! So that's why Vera bolted that long aerial to the roof.",
+  "spoken": "C B, that's what lorry drivers use! So that's why Vera bolted that long aerial to the roof.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 96,
+  "low": 0.92,
+  "timbre": {
+   "woman": -1.11,
+   "same": 0.85
+  },
+  "heard": "CB, that's what lorry drivers use, so that's why Vera bolted that long aerial to the roof."
+ },
+ "d2m-cb-1": {
+  "text": "Here, Vera's map. She only draws what you can see from the road.",
+  "spoken": "Here, Vera's map. She only draws what you can see from the road.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 136,
+  "low": 0.434,
+  "timbre": {
+   "woman": -1.05,
+   "same": 0.84
+  },
+  "heard": "Here, Vera's map, she only draws what you can see from the road."
+ },
+ "d2m-rudi-0": {
+  "text": "Leuchtturm Mitte, this is Rudi. I'm ... the milkman. You know what I mean.",
+  "spoken": "Loychtturm Mitte, this is Rudi. I'm ... the milkman. You know what I mean.",
+  "voice": "rudi",
+  "seed": 3,
+  "pitch": 112,
+  "low": 0.939,
+  "timbre": {
+   "woman": -0.91,
+   "same": 0.84
+  },
+  "heard": "\"Loytch term midi. This is Rudy. I'm the milkman.\" You know what I mean?"
+ },
+ "d2m-rudi-1": {
+  "text": "The satnav keeps sending me down lanes I don't fit into. And street names mean nothing to me.",
+  "spoken": "The satnav keeps sending me down lanes I don't fit into. And street names mean nothing to me.",
+  "voice": "rudi",
+  "seed": 3,
+  "pitch": 112,
+  "low": 0.724,
+  "timbre": {
+   "woman": -1.03,
+   "same": 0.79
+  },
+  "heard": "The Satnav keeps sending me down lanes I don't fit into, and street names mean nothing to me."
+ },
+ "d2m-rudi-2": {
+  "text": "I'll tell you what I see. Right: a roundabout. And in the middle there's a fish, as big as my lorry.",
+  "spoken": "I'll tell you what I see. Right: a roundabout. And in the middle there's a fish, as big as my lorry.",
+  "voice": "rudi",
+  "seed": 2,
+  "pitch": 115,
+  "low": 0.693,
+  "timbre": {
+   "woman": -1.09,
+   "same": 0.88
+  },
+  "heard": "I'll tell you what I see. Right? A roundabout. And in the middle there's a fish as big as my lorry."
+ },
+ "d2m-fish-ok": {
+  "text": "Follow the fish. Nobody's ever given me directions like that.",
+  "spoken": "Follow the fish. Nobody's ever given me directions like that.",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 120,
+  "low": 0.826,
+  "timbre": {
+   "woman": -0.9,
+   "same": 0.77
+  },
+  "heard": "Follow the fish. Nobody's ever given me directions like that."
+ },
+ "d2m-fish-second": {
+  "text": "The second, counting from where? I've gone round three times now. The fish and I are on first-name terms.",
+  "spoken": "The second, counting from where? I've gone round three times now. The fish and I are on first-name terms.",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 116,
+  "low": 0.685,
+  "timbre": {
+   "woman": -1.04,
+   "same": 0.88
+  },
+  "heard": "The second counting from where. I've gone round three times now. The fish and I are on first name terms."
+ },
+ "d2m-fish-street": {
+  "text": "Sternstraße, Ahornstraße ... There's a fish here, I'm telling you!",
+  "spoken": "Shternshtrassa, Ahornshtrassa ... There's a fish here, I'm telling you!",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 125,
+  "low": 0.721,
+  "timbre": {
+   "woman": -0.99,
+   "same": 0.77
+  },
+  "heard": "Sternstrasse, Ahornstrasse, there's a fish here, I'm telling you."
+ },
+ "d2m-bridge-0": {
+  "text": "Now there's an underpass coming. It says three metres. My lorry is three metres forty high.",
+  "spoken": "Now there's an underpass coming. It says three metres. My lorry is three metres forty high.",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 115,
+  "low": 0.799,
+  "timbre": {
+   "woman": -1.07,
+   "same": 0.83
+  },
+  "heard": "Now there's an underpass coming. It says three meters. My lorry is three meters 40 high."
+ },
+ "d2m-bridge-ok": {
+  "text": "Right, along the stream. My roof says thank you.",
+  "spoken": "Right, along the stream. My roof says thank you.",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 105,
+  "low": 0.775,
+  "timbre": {
+   "woman": -1.1,
+   "same": 0.81
+  },
+  "heard": "Right along the stream my roof says thank you."
+ },
+ "d2m-bridge-slow": {
+  "text": "Going slowly, the lorry's still three metres forty high.",
+  "spoken": "Going slowly, the lorry's still three metres forty high.",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 114,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.91,
+   "same": 0.84
+  },
+  "heard": "Going slowly, the lorry's still 3 meters 40 high."
+ },
+ "d2m-bridge-air": {
+  "text": "Forty centimetres of air? Then I'd be driving on the rims.",
+  "spoken": "Forty centimetres of air? Then I'd be driving on the rims.",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.733,
+  "timbre": {
+   "woman": -1.08,
+   "same": 0.78
+  },
+  "heard": "40 centimeters of air, then I'd be driving on the rims."
+ },
+ "d2m-tower-0": {
+  "text": "There's a church tower. With those onions on top. What now?",
+  "spoken": "There's a church tower. With those onions on top. What now?",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 98,
+  "low": 0.918,
+  "timbre": {
+   "woman": -1.06,
+   "same": 0.81
+  },
+  "heard": "There's a church tower with those onions on top. What now?"
+ },
+ "d2m-tower-more": {
+  "text": "It's white. And the clock has stopped. It's a tower!",
+  "spoken": "It's white. And the clock has stopped. It's a tower!",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 109,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.78,
+   "same": 0.75
+  },
+  "heard": "It's white, and the clock has stopped. It's a tower."
+ },
+ "d2m-tower-left": {
+  "text": "Left at the tower. I'm on it.",
+  "spoken": "Left at the tower. I'm on it.",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 108,
+  "low": 0.87,
+  "timbre": {
+   "woman": -0.79,
+   "same": 0.76
+  },
+  "heard": "Left at the tower, I'm on it."
+ },
+ "d2m-lost-0": {
+  "text": "Listen, it's getting narrower and narrower. Now I'm standing in front of a minigolf course. Is that right?",
+  "spoken": "Listen, it's getting narrower and narrower. Now I'm standing in front of a minigolf course. Is that right?",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 108,
+  "low": 0.899,
+  "timbre": {
+   "woman": -0.89,
+   "same": 0.85
+  },
+  "heard": "Listen, it's getting narrower and narrower. Now I'm standing in front of a mini-golf course, is that right?"
+ },
+ "d2m-lost-1": {
+  "text": "You're getting scratchy as well. Was that the wrong tower?",
+  "spoken": "You're getting scratchy as well. Was that the wrong tower?",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 132,
+  "low": 0.565,
+  "timbre": {
+   "woman": -1.0,
+   "same": 0.7
+  },
+  "heard": "You're getting scratchy as well. Was that the wrong tower?"
+ },
+ "d2m-lost-golf": {
+  "text": "Hole three, two strokes. And now seriously, please.",
+  "spoken": "Hole three, two strokes. And now seriously, please.",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 118,
+  "low": 0.598,
+  "timbre": {
+   "woman": -0.87,
+   "same": 0.78
+  },
+  "heard": "Hole three, two strokes, and now seriously, please."
+ },
+ "d2m-lost-on": {
+  "text": "The only way on is through the windmill. And that's half a metre high.",
+  "spoken": "The only way on is through the windmill. And that's half a metre high.",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.931,
+  "timbre": {
+   "woman": -1.05,
+   "same": 0.8
+  },
+  "heard": "The only way on is through the windmill, and that's half a meter high."
+ },
+ "d2m-vera": {
+  "text": "Vera! How many onion towers have we got? ... Two. And she only drew one.",
+  "spoken": "Vera! How many onion towers have we got? ... Two. And she only drew one.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 138,
+  "low": 0.485,
+  "timbre": {
+   "woman": -1.11,
+   "same": 0.85
+  },
+  "heard": "\"Vera? How many onion towers have we got?\" \"Two.\" And she only drew one."
+ },
+ "d2m-tower-1": {
+  "text": "Right, I'm back at the tower. And there's another one sticking up further on. Which one's mine?",
+  "spoken": "Right, I'm back at the tower. And there's another one sticking up further on. Which one's mine?",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 125,
+  "low": 0.702,
+  "timbre": {
+   "woman": -1.06,
+   "same": 0.8
+  },
+  "heard": "Right? I'm back at the tower. And there's another one sticking up further on. Which one's mine?"
+ },
+ "d2m-tower-two": {
+  "text": "That's the one I'm standing at. And I've already been to the minigolf today.",
+  "spoken": "That's the one I'm standing at. And I've already been to the minigolf today.",
+  "voice": "rudi",
+  "seed": 7,
+  "pitch": 100,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.98,
+   "same": 0.84
+  },
+  "heard": "That's the one I'm standing at, and I've already been to the Minigolf today."
+ },
+ "d2m-tower-ok": {
+  "text": "One, two, three onions! Left. And I can hear you again as if you were sitting next to me.",
+  "spoken": "One, two, three onions! Left. And I can hear you again as if you were sitting next to me.",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 106,
+  "low": 0.951,
+  "timbre": {
+   "woman": -0.89,
+   "same": 0.86
+  },
+  "heard": "One, two, three onions. Left, and I can hear you again as if you were sitting next to me."
+ },
+ "d2m-corner-0": {
+  "text": "Now all the houses look the same. Have you got somebody who can wave?",
+  "spoken": "Now all the houses look the same. Have you got somebody who can wave?",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 152,
+  "low": 0.36,
+  "timbre": {
+   "woman": -1.0,
+   "same": 0.71
+  },
+  "heard": "Now all the houses look the same. Have you got somebody who can wave?"
+ },
+ "d2m-wave-kind": {
+  "text": "You bet! I've still got my mum's torch.",
+  "spoken": "You bet! I've still got my mum's torch.",
+  "voice": "niko",
+  "seed": 2,
+  "pitch": 143,
+  "low": 0.245,
+  "timbre": {
+   "woman": -0.59,
+   "same": 0.66
+  },
+  "heard": "You bet. I've still got my mom's torch."
+ },
+ "d2m-wave-stern": {
+  "text": "You need me? I'm on my way!",
+  "spoken": "You need me? I'm on my way!",
+  "voice": "niko",
+  "seed": 11,
+  "pitch": 161,
+  "low": 0.097,
+  "timbre": {
+   "woman": -0.66,
+   "same": 0.67
+  },
+  "heard": "You need me? I'm on my way."
+ },
+ "d2m-corner-1": {
+  "text": "There's somebody up ahead waving a light about as if I were a plane. Am I cleared to land?",
+  "spoken": "There's somebody up ahead waving a light about as if I were a plane. Am I cleared to land?",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 107,
+  "low": 0.872,
+  "timbre": {
+   "woman": -1.07,
+   "same": 0.8
+  },
+  "heard": "There's somebody up ahead waving a light about as if I were a plane. Am I cleared to land?"
+ },
+ "d2m-horn": {
+  "text": "Well? Did you hear me?",
+  "spoken": "Well? Did you hear me?",
+  "voice": "rudi",
+  "seed": 12,
+  "pitch": 112,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.69,
+   "same": 0.59
+  },
+  "heard": "Well, did you hear me?"
+ },
+ "d2m-dark-0": {
+  "text": "I switched the generator off before it could suck in air. Otherwise it might not start again later.",
+  "spoken": "I switched the generator off before it could suck in air. Otherwise it might not start again later.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.717,
+  "timbre": {
+   "woman": -1.14,
+   "same": 0.86
+  },
+  "heard": "I switched the generator off before it could suck in air, otherwise it might not start again later."
+ },
+ "d2m-dark-1": {
+  "text": "What's happened? It's gone so quiet all of a sudden! And why did nobody wake me?",
+  "spoken": "What's happened? It's gone so quiet all of a sudden! And why did nobody wake me?",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 246,
+  "low": 0.028,
+  "timbre": {
+   "woman": 0.9,
+   "same": 0.8
+  },
+  "heard": "What's happened? It's gone so quiet all of a sudden. And why did nobody wake me?"
+ },
+ "d2m-milk-0": {
+  "text": "Hello, everyone! Now, which of you drinks that much milk?",
+  "spoken": "Hello, everyone! Now, which of you drinks that much milk?",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 144,
+  "low": 0.421,
+  "timbre": {
+   "woman": -0.99,
+   "same": 0.73
+  },
+  "heard": "Hello everyone now. Which of you drinks that much milk?"
+ },
+ "d2m-milk-1": {
+  "text": "Fish, stream, three onions. That's how I'll always come from now on. And I'm listening on channel 9 if you need me.",
+  "spoken": "Fish, stream, three onions. That's how I'll always come from now on. And I'm listening on channel 9 if you need me.",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 101,
+  "low": 0.955,
+  "timbre": {
+   "woman": -0.99,
+   "same": 0.83
+  },
+  "heard": "Fish, stream, three onions. That's how I'll always come from now on, and I'm listening on channel 9 if you need me."
+ },
+ "d2m-kofler-shop": {
+  "text": "There's been a break-in on Lindenstraße, at the little shop. Somebody knew that nobody was there.",
+  "spoken": "There's been a break-in on Lindenshtrassa, at the little shop. Somebody knew that nobody was there.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 219,
+  "low": 0.005,
+  "timbre": {
+   "woman": 0.77,
+   "same": 0.85
+  },
+  "heard": "There's been a break-in on Linden's Trassa at the little shop. Somebody knew that nobody was there."
+ },
+ "d2m-kofler-honest": {
+  "text": "Hm. Thank you for telling me. Not many people do.",
+  "spoken": "Hm. Thank you for telling me. Not many people do.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 200,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.49,
+   "same": 0.75
+  },
+  "heard": "Hmm, thank you for telling me. Not many people do."
+ },
+ "d2m-kofler-evade": {
+  "text": "Yes. And one of them talks.",
+  "spoken": "Yes. And one of them talks.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 200,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.54,
+   "same": 0.67
+  },
+  "heard": "Yes, and one of them talks."
+ },
+ "d2m-end-0": {
+  "text": "I do have a radio of my own.",
+  "spoken": "I do have a radio of my own.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 198,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.43,
+   "same": 0.78
+  },
+  "heard": "I do have a radio of my own."
+ },
+ "d2m-end-1": {
+  "text": "But in the west of town I can only hear my colleagues round the corner now. Not dispatch.",
+  "spoken": "But in the west of town I can only hear my colleagues round the corner now. Not dispatch.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 225,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.6,
+   "same": 0.83
+  },
+  "heard": "But in the west of town, I can only hear my colleagues round the corner now, not dispatch."
+ },
+ "d2m-end-2": {
+  "text": "And the helpers over there have no radio at all. Those little ones of yours: have you got any more?",
+  "spoken": "And the helpers over there have no radio at all. Those little ones of yours: have you got any more?",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 222,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.67,
+   "same": 0.86
+  },
+  "heard": "And the helpers over there have no radio at all. Those little ones of yours, have you got any more?"
+ },
+ "d2a-kofler-good": {
+  "text": "I'm back. Come with me. Somebody who thinks before they talk on the radio is somebody I can use.",
+  "spoken": "I'm back. Come with me. Somebody who thinks before they talk on the radio is somebody I can use.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 271,
+  "low": 0.01,
+  "timbre": {
+   "woman": 0.56,
+   "same": 0.82
+  },
+  "heard": "I'm back. Come with me. Somebody who thinks before they talk on the radio is somebody I can use."
+ },
+ "d2a-kofler-honest": {
+  "text": "I'm back. Come with me. You made a mistake and owned up to it at once. That's good enough for me.",
+  "spoken": "I'm back. Come with me. You made a mistake and owned up to it at once. That's good enough for me.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 219,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.48,
+   "same": 0.75
+  },
+  "heard": "I'm back. Come with me. You made a mistake and owned up to it at once. That's good enough for me."
+ },
+ "d2a-kofler-cool": {
+  "text": "I'm back. Come with me. And please: what you don't say, nobody can hear.",
+  "spoken": "I'm back. Come with me. And please: what you don't say, nobody can hear.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.68,
+   "same": 0.81
+  },
+  "heard": "I'm back. Come with me, and please, what you don't say, nobody can hear."
+ },
+ "d2a-boss-0": {
+  "text": "Brandstätter, fire brigade. It means “where the fire was”. Yes, that's really my name.",
+  "spoken": "Brandshtetter, fire brigade. It means “where the fire was”. Yes, that's really my name.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 107,
+  "low": 0.867,
+  "timbre": {
+   "woman": -0.85,
+   "same": 0.89
+  },
+  "heard": "Branch Titter, Fire Brigade. It means where the fire was. Yes, that's really my name."
+ },
+ "d2a-boss-1": {
+  "text": "The radio mast in the west has lost its power. Set to set still works, but we can't reach dispatch.",
+  "spoken": "The radio mast in the west has lost its power. Set to set still works, but we can't reach dispatch.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 130,
+  "low": 0.538,
+  "timbre": {
+   "woman": -0.74,
+   "same": 0.89
+  },
+  "heard": "The radio mast in the West has lost its power. Set to set still works, but we can't reach dispatch."
+ },
+ "d2a-kofler-0": {
+  "text": "And there are twenty volunteers out there going from door to door. They haven't got a radio at all.",
+  "spoken": "And there are twenty volunteers out there going from door to door. They haven't got a radio at all.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 225,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.54,
+   "same": 0.76
+  },
+  "heard": "And there are 20 volunteers out there going from door to door. They haven't got a radio at all."
+ },
+ "d2a-boss-ham": {
+  "text": "Am I allowed to talk into that myself? ... Only with the exam. Right, then I'll tell you and you pass it on.",
+  "spoken": "Am I allowed to talk into that myself? ... Only with the exam. Right, then I'll tell you and you pass it on.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 118,
+  "low": 0.683,
+  "timbre": {
+   "woman": -0.79,
+   "same": 0.85
+  },
+  "heard": "Am I allowed to talk into that myself? Only with the exam. Right, then I'll tell you and you pass it on."
+ },
+ "d2a-sets": {
+  "text": "Eight radios, all charged. Anyone who loses theirs does the washing-up tonight.",
+  "spoken": "Eight radios, all charged. Anyone who loses theirs does the washing-up tonight.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 127,
+  "low": 0.635,
+  "timbre": {
+   "woman": -1.12,
+   "same": 0.85
+  },
+  "heard": "Eight radios, all charged. Anyone who loses theirs does the washing up tonight."
+ },
+ "d2a-map-0": {
+  "text": "We've got two nodes left. Inside the houses in the west hardly anything gets through.",
+  "spoken": "We've got two nodes left. Inside the houses in the west hardly anything gets through.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 135,
+  "low": 0.5,
+  "timbre": {
+   "woman": -0.98,
+   "same": 0.85
+  },
+  "heard": "We've got two nodes left. Inside the houses in the west hardly anything gets through."
+ },
+ "d2a-map-1": {
+  "text": "I'll carry one! Up where it's steep. You take the other.",
+  "spoken": "I'll carry one! Up where it's steep. You take the other.",
+  "voice": "niko",
+  "seed": 11,
+  "pitch": 142,
+  "low": 0.425,
+  "timbre": {
+   "woman": -0.75,
+   "same": 0.73
+  },
+  "heard": "I'll carry one, up where it's steep. You take the other."
+ },
+ "d2a-map-2": {
+  "text": "The hunting stand in the wood, that's it! You can't get any higher!",
+  "spoken": "The hunting stand in the wood, that's it! You can't get any higher!",
+  "voice": "niko",
+  "seed": 11,
+  "pitch": 160,
+  "low": 0.22,
+  "timbre": {
+   "woman": -0.61,
+   "same": 0.76
+  },
+  "heard": "The hunting stand in the wood. That's it. You can't get any higher."
+ },
+ "d2a-map-3": {
+  "text": "High is good. But look at what's standing in front of it, too. And if anything cracks or rumbles, you come straight down, Niko!",
+  "spoken": "High is good. But look at what's standing in front of it, too. And if anything cracks or rumbles, you come straight down, Niko!",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 118,
+  "low": 0.738,
+  "timbre": {
+   "woman": -1.22,
+   "same": 0.83
+  },
+  "heard": "High is good. But look at what's standing in front of it, too. And if anything cracks or rumbles, you come straight down? Nico."
+ },
+ "d2a-hail-0": {
+  "text": "I can hear you, loud and clear. All quiet here. Well, nearly.",
+  "spoken": "I can hear you, loud and clear. All quiet here. Well, nearly.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 103,
+  "low": 0.885,
+  "timbre": {
+   "woman": -0.96,
+   "same": 0.74
+  },
+  "heard": "I can hear you loud and clear, all quiet here. Well, nearly?"
+ },
+ "d2a-hail-1": {
+  "text": "Still here. If anything comes up, I'll call you.",
+  "spoken": "Still here. If anything comes up, I'll call you.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 142,
+  "low": 0.383,
+  "timbre": {
+   "woman": -0.96,
+   "same": 0.77
+  },
+  "heard": "Still here. If anything comes up, I'll call you."
+ },
+ "d2a-petek-glad": {
+  "text": "Do come in! A box for the window? Just put it next to the egg liqueur.",
+  "spoken": "Do come in! A box for the window? Just put it next to the egg liqueur.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 94,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.86,
+   "same": 0.85
+  },
+  "heard": "Do come in. A box for the window. Just put it next to the egg liqueur."
+ },
+ "d2a-petek-gruff": {
+  "text": "So it's you! I'm not carrying anything else today, not with my back. But I'll open the window for you.",
+  "spoken": "So it's you! I'm not carrying anything else today, not with my back. But I'll open the window for you.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 107,
+  "low": 0.914,
+  "timbre": {
+   "woman": -0.94,
+   "same": 0.83
+  },
+  "heard": "So it's you. I'm not carrying anything else today, not with my back. But I'll open the window for you."
+ },
+ "d2a-niko-wood": {
+  "text": "I'm right at the top! But ... all I can see is trees.",
+  "spoken": "I'm right at the top! But ... all I can see is trees.",
+  "voice": "niko",
+  "seed": 6,
+  "pitch": 160,
+  "low": 0.188,
+  "timbre": {
+   "woman": -0.62,
+   "same": 0.77
+  },
+  "heard": "I'm right at the top, but all I can see is trees."
+ },
+ "d2a-niko-street": {
+  "text": "The box is up! A lady held the ladder for me, and a boy told me which way was left.",
+  "spoken": "The box is up! A lady held the ladder for me, and a boy told me which way was left.",
+  "voice": "niko",
+  "seed": 1,
+  "pitch": 160,
+  "low": 0.167,
+  "timbre": {
+   "woman": -0.65,
+   "same": 0.81
+  },
+  "heard": "The box is up, a lady held the ladder for me, and a boy told me which way was left."
+ },
+ "d2a-cover-good": {
+  "text": "Look at the map! Nearly every house is lit up. Vera just did a little dance.",
+  "spoken": "Look at the map! Nearly every house is lit up. Vera just did a little dance.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 122,
+  "low": 0.566,
+  "timbre": {
+   "woman": -1.07,
+   "same": 0.87
+  },
+  "heard": "Look at the map. Nearly every house is lit up. Vera just did a little dance."
+ },
+ "d2a-cover-medium": {
+  "text": "Nice, a lot of it works already! There are only some gaps left in Zirbengasse.",
+  "spoken": "Nice, a lot of it works already! There are only some gaps left in Tsirbengassa.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 104,
+  "low": 0.672,
+  "timbre": {
+   "woman": -1.04,
+   "same": 0.84
+  },
+  "heard": "Nice. A lot of it works already. There are only some gaps left in Serbengasa."
+ },
+ "d2a-cover-school": {
+  "text": "Nice, a lot of it works already! There are only some gaps left in Schulstraße.",
+  "spoken": "Nice, a lot of it works already! There are only some gaps left in Shoolshtrassa.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 104,
+  "low": 0.923,
+  "timbre": {
+   "woman": -1.1,
+   "same": 0.82
+  },
+  "heard": "Nice. A lot of it works already. There are only some gaps left in Schulstrasse,"
+ },
+ "d2a-cover-poor": {
+  "text": "Hm. One house in three stays dark. There's something in the way.",
+  "spoken": "Hm. One house in three stays dark. There's something in the way.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 103,
+  "low": 0.771,
+  "timbre": {
+   "woman": -1.12,
+   "same": 0.79
+  },
+  "heard": "Hmm, one house in three stays dark? There's something in the way?"
+ },
+ "d2a-net-0": {
+  "text": "Now they're all talking at once! Somebody has to say whose turn it is. You do it.",
+  "spoken": "Now they're all talking at once! Somebody has to say whose turn it is. You do it.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 147,
+  "low": 0.394,
+  "timbre": {
+   "woman": -1.19,
+   "same": 0.83
+  },
+  "heard": "Now they're all talking at once. Somebody has to say whose turn it is. You do it."
+ },
+ "d2a-net-kofler": {
+  "text": "There's a van across the road by the school. The ambulance can't get past, and there's no sign of the driver.",
+  "spoken": "There's a van across the road by the school. The ambulance can't get past, and there's no sign of the driver.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 200,
+  "low": 0.005,
+  "timbre": {
+   "woman": 0.38,
+   "same": 0.78
+  },
+  "heard": "There's a van across the road by the school. The ambulance can't get past, and there's no sign of the driver."
+ },
+ "d2a-net-boss": {
+  "text": "We're by the stream, two of us and a winch. What do you need?",
+  "spoken": "We're by the stream, two of us and a winch. What do you need?",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 116,
+  "low": 0.811,
+  "timbre": {
+   "woman": -0.71,
+   "same": 0.84
+  },
+  "heard": "We're by the stream, two of us and a winch. What do you need?"
+ },
+ "d2a-net-toni": {
+  "text": "Toni here. The one with the ... well, with the free stuff. I've got forty soups in my wheelbarrow!",
+  "spoken": "Toni here. The one with the ... well, with the free stuff. I've got forty soups in my wheelbarrow!",
+  "voice": "air2",
+  "seed": 1,
+  "pitch": 113,
+  "low": 0.747,
+  "timbre": {
+   "woman": -0.93,
+   "same": 0.83
+  },
+  "heard": "Tony here, the one with the, well, with the free stuff. I've got 40 soups in my wheelbarrow."
+ },
+ "d2a-net-push": {
+  "text": "I'll try! ... No. And now I've spilt a soup. Thirty-nine.",
+  "spoken": "I'll try! ... No. And now I've spilt a soup. Thirty-nine.",
+  "voice": "air2",
+  "seed": 1,
+  "pitch": 112,
+  "low": 0.937,
+  "timbre": {
+   "woman": -0.99,
+   "same": 0.82
+  },
+  "heard": "I'll try. No. And now I've spilt a soup. 39."
+ },
+ "d2a-net-done": {
+  "text": "The van's out of the way, the ambulance is through. That's how it works when people talk one at a time.",
+  "spoken": "The van's out of the way, the ambulance is through. That's how it works when people talk one at a time.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 129,
+  "low": 0.586,
+  "timbre": {
+   "woman": -0.61,
+   "same": 0.86
+  },
+  "heard": "The van's out of the way, the ambulance is through, that's how it works when people talk one at a time."
+ },
+ "d2a-net-empty": {
+  "text": "And which houses in Stollenweg are empty? Then I won't leave any soup there.",
+  "spoken": "And which houses in Shtollenveg are empty? Then I won't leave any soup there.",
+  "voice": "air2",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.842,
+  "timbre": {
+   "woman": -1.04,
+   "same": 0.76
+  },
+  "heard": "And which houses in Stallenweg are empty, then I won't leave any soup there."
+ },
+ "d2a-leak-learned": {
+  "text": "Well done. The first time it's a mistake, the second time it would be a habit.",
+  "spoken": "Well done. The first time it's a mistake, the second time it would be a habit.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 200,
+  "low": 0.007,
+  "timbre": {
+   "woman": 0.67,
+   "same": 0.82
+  },
+  "heard": "Well done! The first time it's a mistake, the second time it would be a habit."
+ },
+ "d2a-leak-new": {
+  "text": "That was an invitation to the wrong people. I'll see to it that somebody stands there.",
+  "spoken": "That was an invitation to the wrong people. I'll see to it that somebody stands there.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 216,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.72,
+   "same": 0.77
+  },
+  "heard": "That was an invitation to the wrong people. I'll see to it that somebody stands there."
+ },
+ "d2a-leak-again": {
+  "text": "We've had that once today already. I'll put somebody there. Again.",
+  "spoken": "We've had that once today already. I'll put somebody there. Again.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 213,
+  "low": 0.008,
+  "timbre": {
+   "woman": 0.76,
+   "same": 0.79
+  },
+  "heard": "We've had that once today already. I'll put somebody there again."
+ },
+ "d2a-boss-hat": {
+  "text": "I've just written to dispatch. With one of those little boxes! Hats off. And in my case that means helmet off.",
+  "spoken": "I've just written to dispatch. With one of those little boxes! Hats off. And in my case that means helmet off.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 134,
+  "low": 0.503,
+  "timbre": {
+   "woman": -0.78,
+   "same": 0.89
+  },
+  "heard": "I've just written to dispatch with one of those little boxes, hats off. And in my case, that means helmet off."
+ },
+ "d2a-end-winter": {
+  "text": "Boom? ... That's no eagle. That's the snow on the slope.",
+  "spoken": "Boom? ... That's no eagle. That's the snow on the slope.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 101,
+  "low": 0.926,
+  "timbre": {
+   "woman": -0.56,
+   "same": 0.81
+  },
+  "heard": "Boom. That's no eagle. That's the snow on the slope."
+ },
+ "d2a-end-summer": {
+  "text": "Brown? We haven't had a drop of rain down here. Up there they have.",
+  "spoken": "Brown? We haven't had a drop of rain down here. Up there they have.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 132,
+  "low": 0.513,
+  "timbre": {
+   "woman": -0.53,
+   "same": 0.85
+  },
+  "heard": "Brown? We haven't had a drop of rain down here. Up there they have."
+ },
+ "d2a-end-0": {
+  "text": "Show me on the map where the boy lives.",
+  "spoken": "Show me on the map where the boy lives.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 116,
+  "low": 0.52,
+  "timbre": {
+   "woman": -0.71,
+   "same": 0.78
+  },
+  "heard": "Show me on the map where the boy lives."
+ },
+ "d2e-warn-winter": {
+  "text": "OE0KTF, this is OE0XSW. It's been snowing here since midday, wet and heavy. An avalanche has come down on the road. The road was closed, nobody is hurt.",
+  "spoken": "Oscar Echo Zero, Kilo, Tango, Foxtrot, this is Oscar Echo Zero, X-ray, Sierra, Whiskey. It's been snowing here since midday, wet and heavy. An avalanche has come down on the road. The road was closed, nobody is hurt.",
+  "voice": "seewalden",
+  "seed": 1,
+  "pitch": 262,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.28,
+   "same": 0.85
+  },
+  "heard": "Oscar Echo Zero, Kilo, Tango, Foxtrot. This is Oscar Echo Zero, X-Ray, Sierra, Whiskey. It's been snowing here since midday, wet and heavy. An avalanche has come down on the road. The road was closed. Nobody is hurt."
+ },
+ "d2e-warn-summer": {
+  "text": "OE0KTF, this is OE0XSW. The thunderstorm has just been here. The slope has slipped, there's mud and rock on the road. It was closed, nobody is hurt.",
+  "spoken": "Oscar Echo Zero, Kilo, Tango, Foxtrot, this is Oscar Echo Zero, X-ray, Sierra, Whiskey. The thunderstorm has just been here. The slope has slipped, there's mud and rock on the road. It was closed, nobody is hurt.",
+  "voice": "seewalden",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.005,
+  "timbre": {
+   "woman": 1.24,
+   "same": 0.89
+  },
+  "heard": "Oscar Echo Zero Kilo Tango Foxtrot, this is Oscar Echo Zero X-Ray Sierra Whiskey. The thunderstorm has just been here. The slope has slipped, there's mud and rock on the road. It was closed, nobody is hurt."
+ },
+ "d2e-warn-over": {
+  "text": "Now it's moving over to you. Take care of yourselves. 73.",
+  "spoken": "Now it's moving over to you. Take care of yourselves. seventy-three.",
+  "voice": "seewalden",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.0,
+  "timbre": {
+   "woman": 1.06,
+   "same": 0.82
+  },
+  "heard": "Now it's moving over to you. Take care of yourselves, 73."
+ },
+ "d2e-boss-0": {
+  "text": "Right. The upper end, four houses, fourteen people. We go from door to door.",
+  "spoken": "Right. The upper end, four houses, fourteen people. We go from door to door.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 144,
+  "low": 0.447,
+  "timbre": {
+   "woman": -0.74,
+   "same": 0.85
+  },
+  "heard": "Right? The upper end, four houses, 14 people. We go from door to door."
+ },
+ "d2e-boss-winter": {
+  "text": "We're not getting people out because something has happened. We're getting them out so that nothing does.",
+  "spoken": "We're not getting people out because something has happened. We're getting them out so that nothing does.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 145,
+  "low": 0.433,
+  "timbre": {
+   "woman": -0.75,
+   "same": 0.82
+  },
+  "heard": "We're not getting people out because something has happened. We're getting them out so that nothing does."
+ },
+ "d2e-boss-summer": {
+  "text": "Right now we still have time. When the mud comes, we won't.",
+  "spoken": "Right now we still have time. When the mud comes, we won't.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 117,
+  "low": 0.79,
+  "timbre": {
+   "woman": -0.84,
+   "same": 0.88
+  },
+  "heard": "Right now, we still have time. When the mud comes, we won't."
+ },
+ "d2e-boss-1": {
+  "text": "You keep the list. Nobody's done until they walk through your door here.",
+  "spoken": "You keep the list. Nobody's done until they walk through your door here.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 113,
+  "low": 0.804,
+  "timbre": {
+   "woman": -0.66,
+   "same": 0.87
+  },
+  "heard": "You keep the list. Nobody's done until they walk through your door here."
+ },
+ "d2e-kofler-0": {
+  "text": "I'm going to stand down at the road now. Nobody gets past me, not even for the cat. That's why you may say the house numbers on the radio tonight.",
+  "spoken": "I'm going to stand down at the road now. Nobody gets past me, not even for the cat. That's why you may say the house numbers on the radio tonight.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.73,
+   "same": 0.87
+  },
+  "heard": "I'm going to stand down at the road now. Nobody gets past me, not even for the cat. That's why you may say the house number's on the radio tonight."
+ },
+ "d2e-gerti-0": {
+  "text": "And I'll sit down next to you. But you do the talking.",
+  "spoken": "And I'll sit down next to you. But you do the talking.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 234,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.94,
+   "same": 0.73
+  },
+  "heard": "And I'll sit down next to you, but you do the talking."
+ },
+ "d2e-weak": {
+  "text": "I can hardly hear you! Once more, slowly!",
+  "spoken": "I can hardly hear you! Once more, slowly!",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 117,
+  "low": 0.772,
+  "timbre": {
+   "woman": -0.64,
+   "same": 0.79
+  },
+  "heard": "I can hardly hear you. Once more, slowly."
+ },
+ "d2e-list-11": {
+  "text": "Number eleven, six people, on foot. It's the mother's birthday today. The cake is coming too, there was no arguing.",
+  "spoken": "Number eleven, six people, on foot. It's the mother's birthday today. The cake is coming too, there was no arguing.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 120,
+  "low": 0.659,
+  "timbre": {
+   "woman": -0.9,
+   "same": 0.9
+  },
+  "heard": "Number 11, six people on foot. It's the mother's birthday today. The cake is coming too. There was no arguing."
+ },
+ "d2e-list-5": {
+  "text": "Number five. Herr Ploner is sitting in his armchair and won't leave. He's seen worse weather, he says.",
+  "spoken": "Number five. Herr Ploner is sitting in his armchair and won't leave. He's seen worse weather, he says.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 123,
+  "low": 0.604,
+  "timbre": {
+   "woman": -0.63,
+   "same": 0.86
+  },
+  "heard": "Number five, Herr Ploner is sitting in his armchair and won't leave. He's seen worse weather, he says."
+ },
+ "d2e-ploner-petek": {
+  "text": "Ploner, you old mule! I'm coming over too, with the egg liqueur. If you're not there, I'll drink yours as well!",
+  "spoken": "Ploner, you old mule! I'm coming over too, with the egg liqueur. If you're not there, I'll drink yours as well!",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 101,
+  "low": 0.894,
+  "timbre": {
+   "woman": -0.97,
+   "same": 0.86
+  },
+  "heard": "Plowner, you old mule, I'm coming over too with the egg liqueur. If you're not there, I'll drink yours as well."
+ },
+ "d2e-ploner-cake": {
+  "text": "He's asking what kind. ... Walnut. ... He's already got one shoe on.",
+  "spoken": "He's asking what kind. ... Walnut. ... He's already got one shoe on.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 127,
+  "low": 0.614,
+  "timbre": {
+   "woman": -0.8,
+   "same": 0.84
+  },
+  "heard": "He's asking what kind. Walnut. He's already got one shoe on."
+ },
+ "d2e-rudi-0": {
+  "text": "Milkman here. I'm down at the roadblock. There's room for a lady up front with me.",
+  "spoken": "Milkman here. I'm down at the roadblock. There's room for a lady up front with me.",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.911,
+  "timbre": {
+   "woman": -0.91,
+   "same": 0.79
+  },
+  "heard": "Milkman here. I'm down at the roadblock. There's room for a lady up front with me."
+ },
+ "d2e-count-0": {
+  "text": "Thirteen. I counted twice. The dog as well, but separately.",
+  "spoken": "Thirteen. I counted twice. The dog as well, but separately.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 112,
+  "low": 0.812,
+  "timbre": {
+   "woman": -1.14,
+   "same": 0.85
+  },
+  "heard": "13. I counted twice the dog as well, but separately."
+ },
+ "d2e-count-1": {
+  "text": "Thirteen? Then I'm going back up. Tell me which house.",
+  "spoken": "Thirteen? Then I'm going back up. Tell me which house.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 130,
+  "low": 0.548,
+  "timbre": {
+   "woman": -0.72,
+   "same": 0.81
+  },
+  "heard": "Thirteen, then I'm going back up. Tell me which house."
+ },
+ "d2e-count-nine": {
+  "text": "I locked up number nine myself, there's nobody left in there. Think: who didn't go on foot?",
+  "spoken": "I locked up number nine myself, there's nobody left in there. Think: who didn't go on foot?",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 103,
+  "low": 0.933,
+  "timbre": {
+   "woman": -0.76,
+   "same": 0.89
+  },
+  "heard": "I locked up number nine myself. There's nobody left in there. Think, who didn't go on foot?"
+ },
+ "d2e-count-ploner": {
+  "text": "Ploner? He's sitting next to me, explaining how to count.",
+  "spoken": "Ploner? He's sitting next to me, explaining how to count.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 132,
+  "low": 0.517,
+  "timbre": {
+   "woman": -1.08,
+   "same": 0.84
+  },
+  "heard": "Ploner? He's sitting next to me, explaining how to count."
+ },
+ "d2e-rudi-1": {
+  "text": "Of course I have! We're already in your yard. She's just finishing her story.",
+  "spoken": "Of course I have! We're already in your yard. She's just finishing her story.",
+  "voice": "rudi",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.797,
+  "timbre": {
+   "woman": -1.0,
+   "same": 0.86
+  },
+  "heard": "Of course I have. We're already in your yard. She's just finishing her story."
+ },
+ "d2e-count-2": {
+  "text": "Fourteen!",
+  "spoken": "Fourteen!",
+  "voice": "jakob",
+  "seed": 6,
+  "pitch": 105,
+  "low": 1.0,
+  "timbre": {
+   "woman": -0.91,
+   "same": 0.64
+  },
+  "heard": "14."
+ },
+ "d2e-boss-2": {
+  "text": "Fourteen. There's nobody left up there. We're coming home.",
+  "spoken": "Fourteen. There's nobody left up there. We're coming home.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 120,
+  "low": 0.66,
+  "timbre": {
+   "woman": -0.78,
+   "same": 0.84
+  },
+  "heard": "14. There's nobody left up there. We're coming home."
+ },
+ "d2e-silence-0": {
+  "text": "Now it's come down. And nobody was there.",
+  "spoken": "Now it's come down. And nobody was there.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 107,
+  "low": 0.747,
+  "timbre": {
+   "woman": -0.56,
+   "same": 0.8
+  },
+  "heard": "Now it's come down and nobody was there."
+ },
+ "d2e-kofler-1": {
+  "text": "This morning I would still have asked if you're with the radio people. I'm not asking any more.",
+  "spoken": "This morning I would still have asked if you're with the radio people. I'm not asking any more.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 213,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.45,
+   "same": 0.77
+  },
+  "heard": "This morning I would still have asked if you're with the radio people. I'm not asking anymore."
+ },
+ "d2e-gerti-1": {
+  "text": "Right. You're going to lie down for two hours now. I'm taking over.",
+  "spoken": "Right. You're going to lie down for two hours now. I'm taking over.",
+  "voice": "gerti",
+  "seed": 2,
+  "pitch": 235,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.96,
+   "same": 0.8
+  },
+  "heard": "Right. You're going to lie down for two hours now. I'm taking over."
+ },
+ "d2e-gerti-2": {
+  "text": "And if there's a fire, I'll wake the fire brigade first. I know.",
+  "spoken": "And if there's a fire, I'll wake the fire brigade first. I know.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 267,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.85,
+   "same": 0.78
+  },
+  "heard": "And if there's a fire, I'll wake the fire brigade first. I know."
+ },
+ "d2e-end-toni": {
+  "text": "Everybody! The power's back tomorrow! ... Hang on. There's something else written underneath.",
+  "spoken": "Everybody! The power's back tomorrow! ... Hang on. There's something else written underneath.",
+  "voice": "air2",
+  "seed": 1,
+  "pitch": 146,
+  "low": 0.346,
+  "timbre": {
+   "woman": -0.95,
+   "same": 0.8
+  },
+  "heard": "Everybody? The power's back tomorrow? Hang on, there's something else written underneath."
+ }
+}

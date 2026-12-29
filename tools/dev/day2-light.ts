@@ -1,4 +1,4 @@
-// node day2-light.ts <folder> <port> [w]x[h] [pc|mobile]: pictures of every light of day two and what a picture costs, in a build with CQ_TEST=1. Run it from a folder for scraps.
+// node day2-light.ts <folder> <port> [w]x[h] [pc|mobile]: pictures of every light of day two and what a picture costs,. Run it from a folder for scraps.
 // Env: CQ_SEASON=winter|summer, CQ_Q=low|medium|high, CQ_LIGHTS=noon,dusk only these, CQ_SPOTS=yard,hill only these, CQ_MEASURE=1 numbers instead of pictures.
 import { browser, sleep } from './cdp.ts';
 import type { LightName } from '../../src/world/day2-light.ts';

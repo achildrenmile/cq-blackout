@@ -2,7 +2,7 @@
 // Env: CQ_LANG=de|en, CQ_SEASON=winter|summer, CQ_OPERATOR=free|ham, CQ_FIRST=water|node, CQ_NIKO=stern|kind, CQ_BEGIN=generator|rumour, CQ_TELL=a|b|c, CQ_KOFLER=honest|evasive, CQ_WRONG=1 tries every wrong answer first,
 // CQ_READ=1 takes the time a person needs, CQ_RELOAD=1 closes the page in every scene and goes on, CQ_SIZES=1 looks at the interface on all SIZES in every scene, CQ_FAST=1 no pictures, CQ_Q quality.
 import { sleep } from './human.ts';
-import { gone, reload, rise, seat, sit, SIZES } from './day2.ts';
+import { gone, hearOut, reload, rise, seat, sit, SIZES } from './day2.ts';
 import { ASKS } from '../../src/story/day2-midday-content.ts';
 import type { Step } from '../../src/story/guide.ts';
 import type { SavedMidday } from '../../src/story/day2-midday.ts';
@@ -36,7 +36,7 @@ while (Date.now() - begun < 1500e3) {
   if (s.pause) { await g.hit(T('Weiterspielen', 'Keep playing')); await sleep(400); continue; }
   if (s.dialog && st.modal) {
     const text = await g.ev<string>(`document.querySelector('.dialog .line').innerText`), n = await g.ev<number>(`[...document.querySelectorAll('.dialog .choices button:not(.next)')].filter((e)=>e.offsetParent).length`);
-    if (line !== text) { line = text; if (read) await sleep(700 + text.length * 66); } const id = st.modal.id, asks = ASKS[id as Step];
+    if (line !== text) { line = text; if (await hearOut(700 + text.length * 66)) continue; } const id = st.modal.id, asks = ASKS[id as Step];
     if (!n) { if (mobile) await g.hit('.dialog .next'); else await g.press('Space'); await sleep(250); continue; }
     let i = 0; if (asks) { const open = asks.answers.filter((a) => !st.ride!.tried.includes(a.id)), right = open.findIndex((a) => a.right), wrong = open.findIndex((a) => !a.right); i = E.CQ_WRONG && wrong >= 0 ? wrong : right; }
     else if (id === 'cough') i = E.CQ_BEGIN === 'rumour' ? 1 : 0; else if (id === 'tell') i = 'abc'.indexOf(E.CQ_TELL ?? 'b'); else if (id === 'wrong') i = 1; else if (id === 'koflerShop') i = E.CQ_KOFLER === 'evasive' ? 1 : 0;
