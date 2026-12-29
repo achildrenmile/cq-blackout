@@ -73,7 +73,7 @@ function story(kit: Kit<'dawn', DawnState, DawnAction3, DawnSpot, Dlg, Own>, api
   function put(field: DawnField) {
     const { own } = kit.s, { card } = own; if (!card) return;
     if (field !== RIGHT[card]) { own.wrong.push(field); kit.say(field === 'own' ? 'backOwn' : 'back'); return; } // it lies there no more, so the third try is the right one at the latest
-    own.done.push(card === 'eight' ? 'eight' : 'rudi'); own.card = null; own.wrong = []; desk(); if (card === 'eight') kit.aside('added');
+    own.done.push(card === 'eight' ? 'eight' : 'rudi'); own.card = null; own.wrong = []; desk(); lead(); if (card === 'eight') kit.aside('added');
   }
   /** What lies on the desk while a card is in the hand: paper above the words of the window, also after a reload. */
   function desk() {
@@ -96,13 +96,15 @@ function story(kit: Kit<'dawn', DawnState, DawnAction3, DawnSpot, Dlg, Own>, api
   /** A call or its answer in his own words: any will do, so the panel gives an example. Without his voice the key is as it was. */
   const free = (hint: string, says: string) => (api.speaks?.('gerti') ? { hint: `${hint} ${HINT.like} ${says}`, says, free: true as const } : { hint, says });
 
-  return {
+  /** What is to be done now, on the panel: a window has just closed, and the scene is still the same. */
+  const lead = () => { kit.radio(self.key!()?.hint); };
+  const self: Story<DawnState, DawnAction3, DawnSpot> = {
     begin() { kit.s.memory.dawn.plugs = 0; kit.enter('dawn-wake'); kit.say(known() ? 'wake' : 'story'); },
     actions: {
       wake() { kit.say('wake'); }, up, sun() { kit.aside('sun'); }, fire() { kit.aside('fire'); },
       vest() { if (known()) { kit.enter('dawn-note'); kit.say('note'); } else { kit.enter('dawn-learn'); kit.say('learn'); } },
-      practise() { kit.s.own.practise = true; }, more() { kit.say('learnMore'); }, learned() { kit.enter('dawn-note'); kit.say('note'); },
-      note() { kit.aside('small'); }, sort() { kit.s.own.open = true; }, askEight() { take('eightCard'); }, askRudi() { take('rudiCard'); }, seen() { kit.s.own.done.push('see'); },
+      practise() { kit.s.own.practise = true; lead(); }, more() { kit.say('learnMore'); }, learned() { kit.enter('dawn-note'); kit.say('note'); },
+      note() { kit.aside('small'); }, sort() { kit.s.own.open = true; lead(); }, askEight() { take('eightCard'); }, askRudi() { take('rudiCard'); }, seen() { kit.s.own.done.push('see'); lead(); },
       tell() { kit.enter('dawn-tell'); }, hour, light() { if (api.covered?.()) { hidden = true; kit.after(0.5, 'light'); return; } if (hidden) { hidden = false; kit.after(TIME.light, 'light'); return; } kit.enter('dawn-light'); kit.after(TIME.hush, 'cheer'); },
       cheer() { for (const name of ['niko', 'petek', 'fish', ...(known() ? [] : ['what'])]) kit.aside(name); }, shout() { kit.aside('loud'); }, brown() { if (kit.s.state !== 'dawn-light') return; if (kit.s.modal || kit.s.waits.length || kit.s.tx.busy || api.busy?.()) kit.after(2, 'brown'); else brown(); },
       rudi() { if (kit.s.state === 'dawn-plugs') kit.aside('oh'); }, /** By itself, never under the map or into Rudi's words. */ bang() { if (kit.s.state === 'dawn-plugs' && api.busy?.()) kit.after(0.5, 'bang'); else bang(); }, quiet() { if (kit.s.memory.dawn.plugs) kit.aside('lost'); kit.aside('dark'); },
@@ -144,4 +146,5 @@ function story(kit: Kit<'dawn', DawnState, DawnAction3, DawnSpot, Dlg, Own>, api
     /** The minute of radio of day two, recorded there. */
     told: Object.fromEntries(['d2-learn-0', 'd2-learn-1', 'd2-learn-2', 'd2-learn-3', 'd2-learn-4'].map((id) => [id, () => DAY2[id].text])),
   };
+  return self;
 }

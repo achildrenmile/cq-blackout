@@ -1,7 +1,7 @@
 // Day three, early morning: how people say what has to be said there, see day2-midday.ts for how to write it. The ids begin with d3d-
 import type { Sayings } from '../understand.ts';
-/** Vosk does not know "Seewalden"; these sound like it. */
-const TOWN = { de: ['see walten', 'see walter', 'see wald', 'see wälder'], en: ['see walden', 'sea walden', 'sea wall den'] };
+/** Vosk does not know "Seewalden"; these sound like it. The English ones stand in words-en.ts. */
+const TOWN = { de: ['see walten', 'see walter', 'see wald', 'see wälder'], en: ['seewalden'] };
 export const SAYINGS: Sayings = {
   /** To the neighbour and to Rudi: seen or only heard? One list for both. Whoever takes it as seen has asked nothing. */
   'd3d-ask': {
@@ -51,7 +51,7 @@ export const SAYINGS: Sayings = {
     },
     words: {
       de: ['an alle von funk brücke sieben', 'an alle', 'in see walten brennt licht', 'in see walten gibt es strom', 'see walten hat wieder strom', 'see walten hat licht', 'dort brennt licht', 'da brennt licht', 'das licht hinter dem berg', 'der strom ist wieder da', 'wann wir drankommen weiß ich nicht', 'wann wir dran sind', 'wann wir strom kriegen', 'wann der strom zu uns kommt', 'wann er zu uns kommt', 'das weiß ich nicht', 'bei uns', 'und wir', 'der fahrer hat es selber gesehen', 'unser fahrer hat es gesehen', 'kein feuer', 'es brennt nicht'],
-      en: ['to everyone from radio bridge seven', 'to everyone', "there's light in see walden", 'there is light in see walden', 'the lights are on in see walden', 'see walden has power', 'see walden has power again', 'the light behind the mountain', 'the power is back', "when it's our turn", "when it's our turn i don't know", "i don't know when it's our turn", "we don't know when", 'when we get power', 'when it comes to us', 'and us', 'our driver saw it himself', "it's not a fire"],
+      en: ['to everyone from radio bridge seven', 'to everyone', "there's light in seewalden", 'there is light in seewalden', 'the lights are on in seewalden', 'seewalden has power', 'seewalden has power again', 'the light behind the mountain', 'the power is back', "when it's our turn", "when it's our turn i don't know", "i don't know when it's our turn", "we don't know when", 'when we get power', 'when it comes to us', 'and us', 'our driver saw it himself', "it's not a fire"],
     },
   },
 };

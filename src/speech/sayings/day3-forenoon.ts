@@ -4,30 +4,30 @@ const each = (names: string[], says: string[]) => names.flatMap((n) => says.map(
 // ---- the announcement ----
 const OFF = { de: ['aus', 'ab', 'ausschalten', 'abschalten', 'abdrehen', 'abstecken', 'aus stecken'], en: ['off', 'unplug'] };
 const COOKER = { de: ['herd', 'herde', 'ofen', 'herdplatte', 'herdplatten'], en: ['cooker', 'cookers', 'stove', 'stoves', 'oven', 'ovens'] };
-/** "Alles weg vom Herd und den Boiler aus" says nothing about the cooker being off, so "aus" stands beside it, or after the other things in the same breath. */
+/** "Alles weg vom Herd und den Boiler aus" says nothing about the cooker being off, so "aus" stands beside it, or it is clear that the cooker is meant. */
 const COOKER_OFF = {
-  de: [...each(COOKER.de, ['aus', 'ab', 'bitte aus', 'bitte ab', 'muss aus', 'müssen aus', 'soll aus', 'und boiler aus', 'und den boiler aus', 'und heizstrahler aus', 'und die heizstrahler aus', 'und klimageräte aus']), ...both(COOKER.de, ['ausschalten', 'abschalten', 'abdrehen', 'abstecken']), 'stecker vom herd', 'herd + nicht + einschalten'],
+  de: [...each(COOKER.de, ['aus', 'ab', 'bitte aus', 'bitte ab', 'muss aus', 'müssen aus', 'soll aus']), 'den herd und den boiler aus', 'den herd und die heizstrahler aus', 'den herd und die heizung aus', 'den herd und die klima geräte aus', ...both(COOKER.de, ['ausschalten', 'abschalten', 'abdrehen', 'abstecken']), 'stecker vom herd', 'herd + nicht + einschalten'],
   en: [...each(COOKER.en, ['off', 'has to be off', 'have to be off', 'must be off', 'and boiler off', 'and the boiler off', 'and heaters off', 'and the heaters off', 'switched off', 'turned off']), ...['turn off', 'switch off'].flatMap((v) => COOKER.en.flatMap((c) => [`${v} ${c}`, `${v} the ${c}`, `${v} your ${c}`, `${v} all ${c}`])), ...COOKER.en.flatMap((c) => [`unplug ${c}`, `unplug the ${c}`, `unplug your ${c}`]), "cooker + don't + on", "stove + don't + on"],
 };
 const HEAT = { de: ['heizstrahler', 'heizung', 'heizungen', 'boiler', 'klima geräte', 'klima gerät', 'klimaanlage', 'klimaanlagen'], en: ['heater', 'heaters', 'heating', 'boiler', 'boilers', 'air conditioner', 'air conditioners', 'air conditioning'] };
 // ---- the quarters ----
 /** How the names are said, and how the recogniser writes them. */
-const Q = { de: { spital: ['spital', 'krankenhaus'], sonn: ['sonn wend', 'sonnen viertel'], west: ['weststadt', 'west'], linden: ['linden viertel', 'linden'] }, en: { spital: ['hospital'], sonn: ['sun wend', 'son wend'], west: ['west'], linden: ['linden quarter', 'linden'] } };
+const Q = { de: { spital: ['spital', 'krankenhaus'], sonn: ['sonn wend', 'sonnen viertel'], west: ['weststadt', 'west'], linden: ['linden viertel', 'linden'] }, en: { spital: ['hospital'], sonn: ['sonnwend'], west: ['west'], linden: ['linden quarter', 'linden'] } };
 const IS = { de: ['ist bereit', 'ist auch bereit', 'ist jetzt bereit', 'sind bereit', 'sind auch bereit', 'bereit', 'auch bereit', 'auch'], en: ['is ready', 'is ready too', 'is also ready', 'are ready', 'ready', 'ready too', 'too'] };
 /** The name in the middle of a list of those that are ready. */
-const AMONG = { de: ['und spital viertel', 'spital viertel', 'und sonn wend viertel', 'sonn wend viertel'], en: ['and hospital quarter', 'hospital quarter', 'and sun wend quarter', 'sun wend quarter', 'and son wend quarter', 'son wend quarter'] };
+const AMONG = { de: ['und spital viertel', 'spital viertel', 'und sonn wend viertel', 'sonn wend viertel'], en: ['and hospital quarter', 'hospital quarter', 'and sonnwend quarter', 'sonnwend quarter'] };
 const LINDEN = { de: [...each(Q.de.linden, IS.de), ...each(['linden viertel'], [...AMONG.de, 'und weststadt', 'weststadt'])], en: [...each(Q.en.linden, IS.en), ...each(['linden quarter'], [...AMONG.en, 'and west side', 'west side'])] };
 const WEST = { de: [...each(['weststadt', 'west'], IS.de), ...each(['weststadt'], AMONG.de)], en: [...each(['west side', 'west'], IS.en), ...each(['west side'], AMONG.en)] };
 /** All of them taken back at once. A single "nicht bereit" may belong to a quarter that really is not. */
 const NONE = { de: ['sind nicht bereit', 'sind noch nicht bereit'], en: ['are not ready', 'are not ready yet'] };
-const QUARTERS = { de: ['spital viertel ist bereit', 'sonn wend viertel ist bereit', 'spital viertel und sonn wend viertel sind bereit', 'spital viertel sonn wend viertel und weststadt sind bereit', 'weststadt ist bereit', 'linden viertel keine antwort', 'linden viertel antwortet nicht', 'weststadt noch nicht', 'frau', 'hier funk brücke sieben', 'bereit', 'sind bereit', 'und'], en: ['hospital quarter is ready', 'sun wend quarter is ready', 'hospital quarter and sun wend quarter are ready', 'hospital quarter sun wend quarter and west side are ready', 'west side is ready', 'linden quarter no answer', "linden quarter doesn't answer", 'west side not yet', 'radio bridge seven here', 'ready', 'are ready', 'and'] };
+const QUARTERS = { de: ['spital viertel ist bereit', 'sonn wend viertel ist bereit', 'spital viertel und sonn wend viertel sind bereit', 'spital viertel sonn wend viertel und weststadt sind bereit', 'weststadt ist bereit', 'linden viertel keine antwort', 'linden viertel antwortet nicht', 'weststadt noch nicht', 'frau', 'hier funk brücke sieben', 'bereit', 'sind bereit', 'und'], en: ['hospital quarter is ready', 'sonnwend quarter is ready', 'hospital quarter and sonnwend quarter are ready', 'hospital quarter sonnwend quarter and west side are ready', 'west side is ready', 'linden quarter no answer', "linden quarter doesn't answer", 'west side not yet', 'radio bridge seven here', 'ready', 'are ready', 'and'] };
 
 export const SAYINGS: Sayings = {
   /** Who is stuck in the lift, for the dispatch centre. The staircase and how they are stand on the sheet and are not asked for; a wrong staircase is. */
   'd3m-lift': {
     parts: {
       count: {
-        two: { de: ['zwei personen', 'zwei leute', 'zwei menschen', 'zwei mann', 'zwei männer', 'zwei herren', 'zwei bewohner', 'zwei stecken', 'stecken zwei', 'zwei sitzen', 'sitzen zwei', 'zwei stehen', 'zwei drin', 'zwei im lift', 'zwei im aufzug', 'sind zwei', 'zu zweit', 'alle zwei', 'alle beide'], en: ['two people', 'two persons', 'two men', 'two residents', 'two stuck', 'two are stuck', 'two inside', 'two in the lift', 'two in the elevator', 'two of them', 'both of them', 'there are two'] },
+        two: { de: ['zwei personen', 'zwei leute', 'zwei menschen', 'zwei mann', 'zwei männer', 'zwei herren', 'zwei bewohner', 'zwei stecken', 'stecken zwei', 'zwei sitzen', 'sitzen zwei', 'zwei stehen', 'zwei drin', 'zwei im lift', 'zwei im aufzug', 'sind zwei', 'zu zweit', 'alle zwei', 'alle beide'], en: ['two people', 'two persons', 'two men', 'two residents', 'two stuck', 'two are stuck', 'two inside', 'two in the lift', 'two in the elevator', 'two of them', 'both of them', 'there are two', 'petek + ploner'] },
         other: { de: ['eine person', 'ein mann', 'drei personen', 'drei leute', 'vier personen', 'vier leute'], en: ['one person', 'one man', 'three people', 'three persons', 'four people'] },
       },
       lift: {
@@ -57,11 +57,11 @@ export const SAYINGS: Sayings = {
     parts: {
       cooker: {
         mine: { de: ['mein herd ist'], en: ['my cooker is', 'my stove is'] },
-        on: { de: each(['herd', 'herde', 'ofen'], ['ein', 'an', 'einschalten', 'aufdrehen']), en: ['cooker on', 'stove on', 'turn on the cooker', 'switch on the cooker', 'turn on the stove', 'switch on the stove'] },
+        on: { de: each(['herd', 'herde', 'ofen'], ['ein', 'an', 'auf', 'einschalten', 'anschalten', 'aufdrehen']), en: ['cooker', 'stove', 'oven'].flatMap((c) => [`${c} on`, `turn on the ${c}`, `switch on the ${c}`]) },
         off: COOKER_OFF,
       },
       heat: {
-        on: { de: each(HEAT.de, ['ein', 'an', 'einschalten', 'aufdrehen']), en: each(HEAT.en, ['on']) },
+        on: { de: each(HEAT.de, ['ein', 'an', 'einschalten', 'aufdrehen']), en: each(['heater', 'heaters', 'heating', 'boiler', 'boilers', 'conditioner', 'conditioners', 'conditioning'], ['on']) },
         off: { de: [...both(HEAT.de, OFF.de), 'stecker + heizstrahler', 'stecker + boiler'], en: both(HEAT.en, OFF.en) },
       },
       lamp: {
@@ -106,7 +106,7 @@ export const SAYINGS: Sayings = {
         en: ['ready understood', 'understood', 'ready', 'all clear', 'got it', 'copy that', 'noted', 'great thanks', 'fine thanks', 'fine thank you', 'all right thanks', "that's done"],
       },
     } },
-    words: { de: ['passt schon was heißt das', 'passt schon', 'herr', 'sonn wend viertel', 'seid ihr bereit ja oder nein', 'hier funk brücke sieben', 'sonn wend viertel bereit verstanden'], en: ['should be fine what does that mean', 'should be fine', "it'll do", 'sun wend quarter', 'are you ready yes or no', 'radio bridge seven here', 'sun wend quarter ready understood'] },
+    words: { de: ['passt schon was heißt das', 'passt schon', 'herr', 'sonn wend viertel', 'seid ihr bereit ja oder nein', 'hier funk brücke sieben', 'sonn wend viertel bereit verstanden'], en: ['should be fine what does that mean', 'should be fine', "it'll do", 'sonnwend quarter', 'are you ready yes or no', 'radio bridge seven here', 'sonnwend quarter ready understood'] },
   },
   /** To Frau Stromberger. Both quarters have to be named; whoever adds one that has not said yes is asked again. */
   'd3m-early': {
