@@ -20,7 +20,7 @@ const PROBE = `(()=>{const KEY='cq-dev-takes',words=WORDS,takes=JSON.parse(sessi
  window.__takes={takes,shown,get busy(){return live.size>0||!!window.__cq?.audio.speaking}}})()`;
 
 export async function listen(g: Human, en: boolean) {
-  const q = en ? '?lang=en' : '', { day2Lines } = await import(`../../src/audio/day2-lines.ts${q}`) as { day2Lines(): VoiceLine[] }, lines = day2Lines(), words = Object.fromEntries(lines.map((l) => [l.id, l.text]));
+  const q = en ? '?lang=en' : '', { day2Lines } = await import(`../../src/audio/day2-lines.ts${q}`) as { day2Lines(): VoiceLine[] }, lines = day2Lines(), words = Object.fromEntries(lines.map((l) => [l.id, l.shown ?? l.text]));
   await g.b.cmd('Page.addScriptToEvaluateOnNewDocument', { source: PROBE.replace('WORDS', () => JSON.stringify(words)) });
   const read = () => g.ev<{ takes: Take[]; shown: string[] }>('({takes:__takes.takes,shown:__takes.shown})');
   return {

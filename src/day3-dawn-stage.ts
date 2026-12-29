@@ -45,7 +45,7 @@ const EVERYBODY: Who[] = ['gerti', 'jakob-out', 'toni', 'brandstaetter', 'paul']
 export function createDawnStage(p: Parts3) {
   const { bus, site, people, life, player, sky, stage } = p, state = () => scene3.story.state as DawnState, spot = (id: DawnSpot) => site.world(...AT[id]);
   if (p.root) createSheet(bus, p.root); /* none in the cardboard world */ for (const [name, id] of [['Gerti', 'gerti'], ['Toni', 'toni'], ['Brandstätter', 'brandstaetter']]) life.knows(name, id);
-  const here = new Map<Who, Stand>(); let fresh = true, waiting = 0, veil = 0, was: DawnState | null = null, run = 0, reel: Reel | null = null, folk: Folk | null = null, time = 0, stood: 'yard' | 'street' | null = null, hugging = false, settled = 0; const rest = new Map<string, number>(), tall = new Map<string, number>();
+  const here = new Map<Who, Stand>(); let fresh = true, waiting = 0, veil = 0, was: DawnState | null = null, run = 0, reel: Reel | null = null, folk: Folk | null = null, time = 0, stood: 'yard' | 'street' | null = null, hugging = false, settled = 0, spared = 0; const rest = new Map<string, number>(), tall = new Map<string, number>();
   /** Sounds that are not made yet are asked for by the name they will have; the soundboard ignores what it does not know. */
   const play = (name: string, level = 1, at?: DawnSpot) => bus.emit('sound:play', { name: name as SoundName, level, ...(at ? { at: spot(at) } : {}) });
 
@@ -94,8 +94,8 @@ export function createDawnStage(p: Parts3) {
   function wrap(dt: number) {
     const s = state(), west = LOOK_WEST.includes(s), later = LATER.includes(s); for (const id of NEIGHBOURS) { const q = people?.position(id); if (!q) continue; if (west) { if (!rest.has(id)) rest.set(id, q.facing); people!.face(id, -Math.PI / 2); } else if (rest.has(id)) { people!.face(id, rest.get(id)!); rest.delete(id); } }
     if (!folk) return; time += dt; folk.see(site.view.outdoors || (here.has('toni') && !!here.get('toni')!.room && site.view.rooms)); folk.capes.visible = site.view.outdoors && !warm(); if (stood === 'street' && !hugging && cheers()) hug();
-    const wrapped = WRAPPED.map((_, i) => wrappedId(i)).filter((id) => people?.position(id)); if (site.view.outdoors && site.inside < 0.02) for (const id of wrapped) { const q = people!.position(id)!, dx = player.pos.x - q.x, dz = player.pos.z - q.z, d = Math.hypot(dx, dz); if (d < 0.6) player.nudge(dx / (d || 1), dz / (d || 1), 0.6 - d); } // nobody walks through them
-    const covered = [...wrapped, ...NEIGHBOURS, ...(here.has('gerti') && !here.get('gerti')!.room && !later ? ['gerti'] : [])]; folk.cover(covered.flatMap((id) => { const b = inYard(id); if (!b) return []; if (time < 3 || time < settled || !tall.has(id)) { const e = people!.eyes(id); if (e) tall.set(id, e.y - site.group.position.y - b.y); } return [{ ...b, eyes: tall.get(id) ?? 1.7 }]; }));
+    const wrapped = WRAPPED.map((_, i) => wrappedId(i)).filter((id) => people?.position(id)), crowd = [...wrapped, ...NEIGHBOURS]; if (crowd.length !== spared) { spared = crowd.length; people?.spare(crowd); } /* those who only stand there cost a weak phone less */ if (site.view.outdoors && site.inside < 0.02) for (const id of wrapped) { const q = people!.position(id)!, dx = player.pos.x - q.x, dz = player.pos.z - q.z, d = Math.hypot(dx, dz); if (d < 0.6) player.nudge(dx / (d || 1), dz / (d || 1), 0.6 - d); } // nobody walks through them
+    const covered = [...crowd, ...(here.has('gerti') && !here.get('gerti')!.room && !later ? ['gerti'] : [])]; folk.cover(covered.flatMap((id) => { const b = inYard(id); if (!b) return []; if (time < 3 || time < settled || !tall.has(id)) { const e = people!.eyes(id); if (e) tall.set(id, e.y - site.group.position.y - b.y); } return [{ ...b, eyes: tall.get(id) ?? 1.7 }]; }));
     const t = here.get('toni'); folk.tie(t && (t.room ? site.view.rooms : site.view.outdoors) ? inYard('toni') : null, t?.room ?? null);
   }
 
@@ -124,7 +124,7 @@ export function createDawnStage(p: Parts3) {
     begin: { ...site.world(4.1, -3.2), yaw: site.yaw - 0.9 }, weather: { winter: 'clear', summer: 'clear' },
     light: { 'dawn-wake': NIGHT, 'dawn-glow': NIGHT, 'dawn-learn': NIGHT, 'dawn-note': NIGHT, 'dawn-sort': NIGHT, 'dawn-ask': NIGHT, 'dawn-tell': NIGHT, 'dawn-wait': NIGHT, 'dawn-later': NIGHT, 'dawn-light': NIGHT, 'dawn-plugs': NIGHT, 'dawn-dark': NIGHT }, power: { 'dawn-light': ALL, 'dawn-plugs': ALL },
     enter() { for (const who of [...here.keys()]) put(who, null); fresh = true; was = null; waiting = veil = 0; scatter(); rest.clear(); tall.clear(); time = 0; if (site.group && !folk) folk = createFolk(site.group); if (site.group && !reel) { const w = site.world(...WALL); reel = createReel(site.group, { x: WALL[0], y: p.heightAt(w.x, w.z) - site.group.position.y, z: WALL[1] }, Math.atan2(...AWAY)); } },
-    leave() { scatter(); for (const who of [...here.keys()]) put(who, null); for (const [id, facing] of rest) people?.face(id, facing); rest.clear(); reel?.remove(); folk?.remove(); reel = folk = null; was = null; sky3(null); p.power?.relief(null); bus.emit('sheet', null); },
+    leave() { scatter(); people?.spare(null); spared = 0; for (const who of [...here.keys()]) put(who, null); for (const [id, facing] of rest) people?.face(id, facing); rest.clear(); reel?.remove(); folk?.remove(); reel = folk = null; was = null; sky3(null); p.power?.relief(null); bus.emit('sheet', null); },
     ready: () => !fresh && veil <= 0 && !open().length,
     update(dt) {
       arrange(dt); wrap(dt); light(dt); people?.setAway(here.has('jakob-out') ? ['jakob'] : []); // he is in one place only

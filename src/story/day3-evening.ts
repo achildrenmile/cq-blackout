@@ -122,7 +122,7 @@ export function pageOf(m: Day3Memory, results: readonly string[] | null): Page3 
   return {
     head: PAGE.head, lead: PAGE.lead, days: [
       day(PAGE.one, m.played.one, [...(results ?? []), PAGE.fox]),
-      day(PAGE.two, m.played.two, [b.first === 'water' ? PAGE.water : PAGE.node, b.kofler === 'trusts' ? PAGE.shop : PAGE.board, ...(b.nodes ? [b.nodes === 'good' ? PAGE.reached : PAGE.ran] : []), PAGE.fourteen]),
+      m.played.early ? { title: PAGE.two, lines: [PAGE.fourteen] } : day(PAGE.two, m.played.two, [b.first === 'water' ? PAGE.water : PAGE.node, b.kofler === 'trusts' ? PAGE.shop : PAGE.board, ...(b.nodes ? [b.nodes === 'good' ? PAGE.reached : PAGE.ran] : []), PAGE.fourteen]),
       day(PAGE.three, true, [PAGE.unknown, ...when(m.dawn.plugs > 0, PAGE.plugs), ...when(!f.lift, PAGE.lift), ...when(!f.lamp, PAGE.lamp), ...when(!f.heat, PAGE.heat), ...when(!f.water, PAGE.coffee), f.linden === 'honest' ? PAGE.honest : PAGE.guess, f.walked === 'toni' ? PAGE.toni : PAGE.kofler,
         m.afternoon.hasty ? PAGE.hasty : PAGE.calm, PAGE.quarter, m.afternoon.rescue === 'waited' ? PAGE.waited : PAGE.pressed, m.evening.washed ? PAGE.washed : PAGE.ladle, PAGE.bath]),
     ],

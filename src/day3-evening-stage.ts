@@ -93,6 +93,7 @@ export function createEvening3Stage(p: Parts3) {
   function showPage(atOnce: boolean) {
     if (!page) { page = createLastPage(bus, p.root, { now: { season: season(), operator: memory().operator }, line: lastLine }); bus.emit('day3:page', { asks: false }); }
     if (!page.open) { page.show(pageOf(memory(), results()), atOnce); black = atOnce ? 0.1 : 1.8; } if (asked) { page.ask(asked.question, asked.choices); asked = null; }
+    else if (stage!.story.over && !page.done) { page.answered(memory().evening.radio); bus.emit('day3:page', { asks: true }); }
   }
   bus.on('dialog', (d) => { if (stage?.story.state === 'evening-page') { asked = { question: d.lines.join(' '), choices: d.choices }; bus.emit('day3:page', { asks: true }); /* in the same moment, so that the window itself is never seen */ } });
   // Gerti comes to the door only when it is really still; she wears the night around her

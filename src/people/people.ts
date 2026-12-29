@@ -28,6 +28,7 @@ type Somebody = {
   scale: number; girth: number; tint: number[] | null; root: THREE.Group; room: Rgb | null; sit: number; hidden: boolean; look0: Look; pose0: Pose | null; poseK: number;
   child?: boolean; late?: boolean; show?: number; wish?: Pose | null; held?: boolean; attend?: boolean; mood?: number; look?: boolean; last?: number; stepping?: boolean | Point; stepAcc?: number; life?: number; calm?: number;
   propKind?: Pose | null; prop?: THREE.Mesh | null; box?: THREE.Mesh; bx?: number; bz?: number; slope?: THREE.Quaternion;
+  /** Only while sparing: where he stood when his bones were last worked out; still: they are as they were in the last picture; fresh: the graphics card does not have them yet. */ at?: number[]; still?: boolean; fresh?: boolean;
 };
 /** What build() adds once the files are there. */
 type Body = { m: Model; bones: THREE.Bone[]; mesh: THREE.SkinnedMesh; ownMaterial: THREE.Material | null; gear?: THREE.Mesh<THREE.BufferGeometry, THREE.Material>; pose: Float32Array; from: Float32Array; live: Float32Array; carryQ: [number, number[]][] };
@@ -55,7 +56,7 @@ export function createPeople(ctx: Context, terrain: { heightAt: HeightAt }) {
   const rng = ctx.rng ? mulberry(Math.floor(ctx.rng() * 2 ** 31)) : mulberry(7);
   const group = new THREE.Group(); group.name = 'people'; scene.add(group);
   const people = new Map<string, Person>();
-  let gone: readonly string[] = []; const models = new Map<string, Promise<Model>>(), here = new Set<string>();
+  let gone: readonly string[] = [], quiet: Set<string> | null = null; const models = new Map<string, Promise<Model>>(), here = new Set<string>();
   let anims: Anims = null!; /* there before the first body is built */ let frame = 0; let crowdNo = 0; let disposed = false;
 
   const animReady = loadClips().then(({ head, data }) => {
@@ -147,6 +148,11 @@ export function createPeople(ctx: Context, terrain: { heightAt: HeightAt }) {
     sample(p, p.pose); p.live.set(p.pose); apply(p);
   }
 
+  /** Bones and skin are worked out again only when he has moved. The picture is the same, the processor of a phone has less to do. */
+  function thrifty(p: Built) {
+    const hips = p.bones[0], skin = p.mesh.skeleton, world = hips.updateMatrixWorld, send = skin.update; p.at = [];
+    hips.updateMatrixWorld = function (force) { if (!p.still) world.call(this, force); }; skin.update = function () { if (p.fresh === false) return; p.fresh = false; send.call(this); };
+  }
   function show(p: Person, k: number) { p.show = k; p.ownMaterial!.userData.show.value = k; if (p.gear) p.gear.visible = k > 0.6; } // somebody whose files came after the first picture
   function warmGear(room: Rgb) { return new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, color: new THREE.Color(...room).multiplyScalar(0.8) }); }
 
@@ -254,6 +260,8 @@ export function createPeople(ctx: Context, terrain: { heightAt: HeightAt }) {
   function sit(id: string, height: number) { const p = people.get(id); if (p) p.sit = height; }
   /** Day two: who is somewhere else for now, whatever the rooms and the yard say about him. The whole list each time. */
   function setAway(ids: readonly string[]) { gone = ids; }
+  /** For a yard full of people on a weak phone: nobody's bones are worked out twice, and these, who only stand there, move in every second or third picture. Whoever talks, walks or is spoken to does so in every picture. null: as always. */
+  function spare(ids: readonly string[] | null) { quiet = ids && q().name === 'low' ? new Set(ids) : null; }
   const isAway = (id: string) => gone.includes(id);
   function setHidden(id: string, on: boolean) { const p = people.get(id); if (p) p.hidden = on; }
   /** 'warm', 'cup', 'radio' (PMR set at the mouth), 'listen' (broadcast receiver), 'text' (phone with a mesh tag), 'fold', 'greet' or null. */
@@ -353,9 +361,11 @@ export function createPeople(ctx: Context, terrain: { heightAt: HeightAt }) {
       p.mesh.castShadow = !!q().shadows && dist < 32 && !p.room;
       p.acc += dt; p.stepAcc = (p.stepAcc ?? 0) + step;
       sph.center.set(p.x, p.y + 1, p.z); sph.radius = 1.6;
-      const seen = p.root.visible && (dist < 12 || frustum.intersectsSphere(sph));
-      const every = !seen ? 10 : dist > 90 ? 6 : dist > 40 ? 3 : q().name === 'low' && dist > 14 ? 2 : 1;
-      if ((frame + Math.floor(p.seed * 60)) % every === 0) { animate(p, p.acc, p.stepAcc, dist); p.acc = 0; p.stepAcc = 0; }
+      const calm = quiet?.has(p.id) && !p.stepping && p.action !== 'talk' && !p.attend;
+      const seen = p.root.visible && (dist < 12 && !calm || frustum.intersectsSphere(sph));
+      const every = !seen ? 10 : dist > 90 ? 6 : dist > 40 ? 3 : calm ? (dist > 9 ? 3 : dist > 4 ? 2 : 1) : q().name === 'low' && dist > 14 ? 2 : 1, turn = (frame + Math.floor(p.seed * 60)) % every === 0;
+      if (quiet) { if (!p.at) thrifty(p); const [x, y, z, a] = p.at!; p.still = !turn && x === p.x && y === p.y && z === p.z && a === p.facing; if (!p.still) { p.at = [p.x, p.y, p.z, p.facing]; p.fresh = true; } } else if (p.at) { p.still = false; p.fresh = true; }
+      if (turn) { animate(p, p.acc, p.stepAcc, dist); p.acc = 0; p.stepAcc = 0; }
       if (p.carryK > 0.02 && !p.box) { p.box = typeof p.load === 'string' ? loads[p.load].clone() : p.load; p.root.add(p.box); }
       if (p.box) {
         p.box.visible = p.carryK > 0.3;
@@ -372,7 +382,7 @@ export function createPeople(ctx: Context, terrain: { heightAt: HeightAt }) {
   // The first scene needs these two; everybody else is on the way as well (or long here, if preloadPeople() ran early).
   preloadPeople(q().name); const ready = Promise.all(['resident', 'helper'].map(loadModel)).then(() => {});
   return {
-    ready, group, spawn, prepare, setAction, setPose, hold, walkTo, face, lookAt, attend, mood, sit, setHidden, setAway, isAway, remove, update,
+    ready, group, spawn, prepare, setAction, setPose, hold, walkTo, face, lookAt, attend, mood, sit, setHidden, setAway, spare, isAway, remove, update,
     position: (id: string) => { const p = people.get(id); return p && { x: p.x, y: p.y, z: p.z, facing: p.facing, walking: !!p.target }; },
     /** Where the eyes are, also of somebody who sits. */
     eyes(id: string) { const p = people.get(id); if (!p) return null; const b = p.ready && p.bones[anims.index.Head]; if (!b) return { x: p.x, y: p.y + (p.sit ? 1.2 : 1.6) * p.scale, z: p.z }; p.root.updateMatrixWorld(true); va.setFromMatrixPosition(b.matrixWorld); return { x: va.x, y: va.y + 0.08, z: va.z }; },

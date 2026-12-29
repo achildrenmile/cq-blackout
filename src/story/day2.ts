@@ -49,6 +49,7 @@ type Incoming = { [K in Handled]: { type: K } & Events[K] }[Handled];
 export const LATEST = 9 * 60 + 20;
 const CLOCK_SPEED = 6, FAILS_UNTIL_RELAY = 3; // game seconds per real second; calls without an answer
 const T = { transmit: 1.6, vera: 2.5, back: 6, link: 3.4, town: 3, mama: 4, sky: 3.5 }; // seconds
+const NEWS = 'd2-way-window'; // must be heard, see waits()
 const FAR = 9, GLOW = 85, SEEN = 62, TOP = 9, BUCKET = 240, NIKO = 15, HINT = 25; // metres to the node: a light is seen, at the latest, somebody is met, Herr Petek calls; somebody can be talked to; seconds without an idea
 const clone = <X>(v: X): X => JSON.parse(JSON.stringify(v));
 const fill = (text: string, value: string) => text.replace('{0}', value);
@@ -77,8 +78,10 @@ export function createDay2(api: Day2Api) {
   /** The sentences of these names that fit this game; whatever is no name is only read. */
   const told = (names: string[]) => names.filter((n) => { const w = SAY[n]?.when; return !w || APPLIES[w](); }).map((n) => SAY[n]?.text ?? n);
   /** The states in which a line that is said on the way still makes sense, by the beginning of its name. */
-  const FITS: [name: string, states: Day2State[]][] = [['d2-way', ['way']], ['d2-water-bucket', ['way']], ['light', ['light']], ['d2-light', ['light']], ['d2-live', ['live']], ['town', ['live']], ['mama', ['live']]];
+  const FITS: [name: string, states: Day2State[]][] = [[NEWS, ['way', 'live']], ['d2-way', ['way']], ['d2-water-bucket', ['way']], ['light', ['light']], ['d2-light', ['light']], ['d2-live', ['live']], ['town', ['live']], ['mama', ['live']]];
   const statesOf = (name: string) => FITS.find(([n]) => name.startsWith(n))?.[1];
+  /** Does this line still have to be said, now or later? The news of the shop window waits for the node if it did not come through on the way. */
+  const waits = (name: string, state: Day2State) => (statesOf(name)?.includes(state) ?? true) || (name === NEWS && (state === 'light' || state === 'repair'));
   const OWN: Record<string, AsideLine> = {
     light: { speaker: LIGHT.speaker, text: LIGHT.text, quiet: true, now: true, keep: true }, mama: { speaker: MESH.hospital, text: MESH.mama, quiet: true, keep: true, tone: 'message' },
     town0: { speaker: MESH.everybody, text: MESH.town[0], quiet: true, tone: 'message' }, town1: { speaker: MESH.everybody, text: MESH.town[1], quiet: true, tone: 'message' },
@@ -90,8 +93,8 @@ export function createDay2(api: Day2Api) {
     s.told.push(...list); s.due.push(...list); bus.emit('aside:say', { lines: list.map(lineOf) });
   }
   let saying: string | null = null;
-  /** A line begins, or the last one is over. */
-  function aside({ text }: { text?: string | null }) { if (saying) s.due = s.due.filter((n) => n !== saying); saying = (text && s.due.find((n) => lineOf(n).text === text)) || null; }
+  /** A line begins, or the last one is over. cut: it was only hidden, so it is still to be said. */
+  function aside({ text, cut }: { text?: string | null; cut?: boolean }) { if (saying && !cut) s.due = s.due.filter((n) => n !== saying); saying = (text && s.due.find((n) => lineOf(n).text === text)) || null; }
   const open = (id: string) => s.req[id].status !== 'done';
 
   // ---- radio and windows ------------------------------------------------
@@ -139,7 +142,7 @@ export function createDay2(api: Day2Api) {
     bus.emit('node:morning', { antenna: s.repair.antenna, snow: s.repair.snow, on: s.repair.on, works: s.linked });
     bus.emit('morning:cast', { gerti: ['wake', 'lesson', 'desk', 'pick', 'report'].includes(s.state), niko: !s.ran, vera: !s.relay });
   }
-  function enter(state: Day2State) { s.state = state; s.due = s.due.filter((n) => statesOf(n)?.includes(state) ?? true); idle = 0; objective(); world(); radio(); }
+  function enter(state: Day2State) { s.state = state; s.due = s.due.filter((n) => waits(n, state)); idle = 0; objective(); world(); radio(); }
   const working = (d: Events['work']) => bus.emit('work', d);
 
   // ---- the node ---------------------------------------------------------
@@ -189,7 +192,7 @@ export function createDay2(api: Day2Api) {
     advice() { say('fix'); }, repair() { enter('repair'); },
     linked() {
       if (s.modal || s.tx.phase !== 'idle' || s.tx.busy) { after(1, 'linked'); return; } // not into a contact on the other device
-      s.linked = true; exchange.log('player', 'mentor', 'node', [], 'linked'); s.mode = 'mesh'; enter('live'); radio(lastWords()); call(['d2-live-0']); after(T.town, 'town');
+      s.linked = true; exchange.log('player', 'mentor', 'node', [], 'linked'); s.mode = 'mesh'; enter('live'); radio(lastWords()); if (s.due.includes(NEWS)) for (const k of ['told', 'due'] as const) s[k] = s[k].filter((n) => n !== NEWS); call(['d2-live-0', NEWS]); after(T.town, 'town');
     },
     town() { call(['town0', 'town1']); },
     dieselDone() { after(T.mama, 'mama'); call(['mama']); },
@@ -266,7 +269,7 @@ export function createDay2(api: Day2Api) {
     if (s.modal || s.queue.length) return; const d = away('node'), near = s.state === 'way' && d < SEEN; // so near, the light goes before the news
     if (api.busy?.(near)) return;
     if (s.state === 'way') {
-      const news = ['d2-way-winter', 'd2-way-summer', 'd2-way-window'].filter((n) => (!SAY[n].when || APPLIES[SAY[n].when!]()) && !s.told.includes(n)); if (!near && news.length && away('jakob') > FAR) { call(news); return; } // over the radio, so not while he stands in front of the player
+      const news = ['d2-way-winter', 'd2-way-summer', NEWS].filter((n) => (!SAY[n].when || APPLIES[SAY[n].when!]()) && !s.told.includes(n)); if (!near && news.length && away('jakob') > FAR) { call(news); return; } // over the radio, so not while he stands in front of the player
       if (!s.told.includes('path') && api.onward?.()) { s.told.push('path'); say('path'); return; }
       if (d < GLOW) { enter('light'); call(['light', 'd2-light-0', 'd2-light-1']); }
       else if (d < BUCKET && s.petek === 'upset' && s.req.water.status === 'ready') call(['d2-water-bucket']);
@@ -293,9 +296,9 @@ export function createDay2(api: Day2Api) {
     const known = (m: State2['modal']) => !!m && (m.kind === 'form' ? Object.hasOwn(REQUESTS, m.id) : Object.hasOwn(DIALOGS, m.id));
     s = { ...fresh(), ...clone(data), started: true } as State2; s.operator = operatorOf(s.operator); s.queue = s.queue.filter(known); if (!known(s.modal)) s.modal = s.queue.shift() ?? null; s.timers = s.timers.filter((t) => Object.hasOwn(actions, t.action));
     if (!climate.snow) { s.repair.snow = false; if (s.repair.job === 'snow') s.repair.job = null; } // begun in winter, continued in summer
-    s.due = s.due.filter((n) => (Object.hasOwn(OWN, n) || Object.hasOwn(SAY, n)) && (statesOf(n)?.includes(s.state) ?? true));
+    s.due = s.due.filter((n) => (Object.hasOwn(OWN, n) || Object.hasOwn(SAY, n)) && waits(n, s.state));
     begin(); if (!exchange.modes().includes(s.mode)) s.mode = 'pmr'; bus.emit('log:reset', {}); for (const e of s.log) { const w = exchange.written(e); if (w) bus.emit('log:add', w); }
-    bus.emit('dialog:close', {}); exchange.replay(); objective(); world(); radio(); windows.show(); if (s.due.length) bus.emit('aside:say', { lines: s.due.map(lineOf) }); return true;
+    bus.emit('dialog:close', {}); exchange.replay(); objective(); world(); radio(); windows.show(); const lines = s.due.map(lineOf).filter((l) => l.states?.includes(s.state) ?? true); if (lines.length) bus.emit('aside:say', { lines }); return true;
   }
 
   const offs = HANDLED.map((type) => { const fn = (data: Events[Handled]) => handle({ ...data, type } as Incoming); bus.on(type, fn); return () => bus.off(type, fn); }); bus.on('aside', aside); offs.push(() => bus.off('aside', aside));

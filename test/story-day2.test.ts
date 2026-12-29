@@ -87,7 +87,7 @@ test('what was not heard to the end before the game was closed is said again, th
   const g = until({ pick: 'node' }, (e) => e.story.state === 'way' && says(e, 'd2-way-window')); g.bus.emit('aside', { text: text('d2-way-winter'), signal: true }); g.bus.emit('aside', { text: null }); g.bus.emit('aside', { text: text('d2-way-window'), signal: true }); // the second line is running
   const h = createGame({}); assert.ok(h.story.restore(g.story.snapshot())); assert.ok(!says(h, 'd2-way-winter')); assert.ok(says(h, 'd2-way-window'));
   for (const [state, id] of [['light', 'd2-light-1'], ['live', 'd2-live-0']] as const) { const a = until({}, (e) => e.story.state === state && says(e, id)), b = createGame({}); b.story.restore(a.story.snapshot()); assert.ok(says(b, id), id); }
-  const late = until({}, (e) => e.story.state === 'repair').story.snapshot(); assert.deepEqual(late.due, []); // no weather report at the node
+  const late = until({}, (e) => e.story.state === 'repair').story.snapshot(); assert.deepEqual(late.due, ['d2-way-window']); // no weather report at the node, only the news waits: test/day2-spoken.test.ts
 });
 test('a winter morning that goes on in summer has no snow on the antenna', () => {
   const save = until({}, (e) => e.story.state === 'repair').story.snapshot(); assert.equal(save.repair!.snow, true); save.repair!.job = 'snow'; const g = createGame({ season: 'summer' }); g.pos.x = 700; assert.ok(g.story.restore(save)); assert.equal(g.story.snapshot().repair!.snow, false); play(g, { season: 'summer' }, g.story.snapshot()); assert.equal(g.story.state, 'pause');

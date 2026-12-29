@@ -31,3 +31,10 @@ test('by a click, a key, or from anywhere else: the page shows the last line and
 test('no key reaches the game, and none answers before the question can be read', (t) => {
   const p = open(t); p.press({ key: '1' }); assert.deepEqual(p.ids, []); p.later(); p.press({ key: '1', repeat: true }); assert.deepEqual(p.ids, []); for (const key of ['Escape', 'm', 'l', 'r', 't', ' ', 'Tab', 'Enter', '9', '1']) assert.equal(p.press({ key }), false, key); assert.deepEqual(p.ids, ['charger']); p.page.remove();
 });
+test('a click or a touch counts no earlier than a key does', (t) => {
+  const p = open(t), click = () => p.root.all('button').find((b) => b.textContent === 'B')!.heard.click(); click(); assert.deepEqual(p.ids, []); assert.ok(!p.page.done); p.later(); click(); assert.deepEqual(p.ids, ['pocket']); assert.ok(p.page.done); p.page.remove();
+});
+test('answered before a reload: the last line and the ways on are there again, without the question', (t) => {
+  const p = open(t); p.page.remove(); const page = createLastPage(p.bus, p.root as unknown as HTMLElement, { now: { season: 'winter', operator: 'free' }, line: (id) => `line ${id}` }); page.show({ head: 'h', lead: 'l', days: [] }, true); page.answered('bedside');
+  assert.ok(p.root.textContent.includes('line bedside')); assert.deepEqual(p.ids, []); assert.ok(page.done); page.remove();
+});

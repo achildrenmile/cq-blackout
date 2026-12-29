@@ -40,7 +40,7 @@ type Keep = Parameters<typeof createKeepsake>[0];
 type Learned = NonNullable<Parameters<typeof createHints>[0]>;
 /** What main.ts knows and the interface asks for. evening, name: for the card at the end; next: what to play then; speech: this version can listen. */
 type Options = Partial<Settings> & {
-  root?: HTMLElement; canContinue?: boolean; /** The day that is not chosen has a save too. */ otherWaits?: boolean; speech?: boolean; learned?: Learned['learned']; saveLearned?: Learned['save'];
+  root?: HTMLElement; canContinue?: boolean; /** This day has a save. */ waits?(day: 1 | 2 | 3): boolean; speech?: boolean; learned?: Learned['learned']; saveLearned?: Learned['save'];
   path?(): Point[] | null; linked?(): boolean; logbook?(): LogbookRow[]; collection?: Progress['collection']; evening?(summary: Summary): Keep['evening']; name?: Keep['name']; next?(): Parameters<typeof endPage>[1];
 };
 /** What is on the screen. story: what the story has opened, open: what the player has opened. free: the mouse belongs to the player, not to the view. */
@@ -285,8 +285,8 @@ export function createUI(bus: Bus, options: Options = {}) {
   const seasonGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Jahreszeit' }, (Object.entries(SEASONS) as [Season, typeof SEASONS[Season]][]).map(([id, s]) => btn(s.label, () => rebuild({ season: id, weather: weatherChoices(id).some(([w]) => w === settings.weather) ? settings.weather : LIVE }))));
   const weatherGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wetter' }, weatherChoices(settings.season).map(([id, label]) => btn(label, () => rebuild({ weather: id }))));
   const rebuild = (change: Partial<Settings>) => { if (Object.entries(change).every(([k, v]) => settings[k as keyof Settings] === v)) return; ui.setLoading(0); setSettings(change); };
-  /** Each day has its own save. If the other one has one, the menu begins where it can be continued. */
-  const toDay = (day: 1 | 2 | 3) => { if (day === (settings.day ?? 1)) return; showPage(options.otherWaits ? 'home' : 'setup', false); rebuild(day > 1 && (settings.day ?? 1) > 1 ? { day } : day > 1 ? { day, firstSeason: settings.season, firstWeather: settings.weather } : { day, season: settings.firstSeason ?? settings.season, weather: settings.firstWeather ?? settings.weather }); };
+  /** Each day has its own save. If the chosen one has one, the menu begins where it can be continued, and asks before it begins anew. */
+  const toDay = (day: 1 | 2 | 3) => { if (day === (settings.day ?? 1)) return; showPage(options.waits?.(day) ? 'home' : 'setup', false); rebuild(day > 1 && (settings.day ?? 1) > 1 ? { day } : day > 1 ? { day, firstSeason: settings.season, firstWeather: settings.weather } : { day, season: settings.firstSeason ?? settings.season, weather: settings.firstWeather ?? settings.weather }); };
   // Who you are changes the story from the next start on, not the world.
   const operatorGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wer funkt' }, (Object.entries(OPERATORS) as [OperatorId, typeof OPERATORS['free']][]).map(([id, o]) => btn(h('span', {}, o.label.replace(/funk(?=pr)/, '$&\u00AD') /* may break there on a narrow phone */, h('small', {}, o.sub)), () => setSettings({ operator: id }))));
   // The second and third day play in winter or summer, and their weather belongs to the story.
@@ -834,8 +834,8 @@ export function createUI(bus: Bus, options: Options = {}) {
       loading = { on: progress < 1, done: progress }; startBtn.disabled = continueBtn.disabled = !!text; if (text) early = null;
       showLoading(text); if (!loading.on && early !== null && st.title) { const resume = early; early = null; begin(resume); }
     },
-    /** Begins by itself as soon as the world stands: day three after day two. */
-    ...(DAY3 ? { startSoon() { early = false; showLoading(); } } : {}),
+    /** Begins by itself as soon as the world stands: day three after day two. Nobody has touched this page yet, so the first touch asks for the whole screen and for the sound. A finger counts when it is lifted. */
+    ...(DAY3 ? { startSoon() { early = false; showLoading(); root.addEventListener('pointerup', () => { fullScreen(); bus.emit('ui:awake', {}); }, { once: true, capture: true }); } } : {}),
     /** The sound is asleep until the next touch: say so. */
     soundWaits(on: boolean) { putSoundHint(); soundHint.hidden = !on; },
     setCanContinue(v: boolean) { continueBtn.hidden = !v; newBtn.classList.toggle('primary', !v); },
