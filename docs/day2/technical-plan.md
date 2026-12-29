@@ -169,7 +169,7 @@ Nothing new has to be saved on day one.
 - All 58 ids stand in `PENDING` until the recordings come, last of all.
 - **`PENDING` works for German only.** `test/language.test.ts` asks for a file for each English line, and `tools/voice/voices-en.json` must hold exactly the voices in use. Without a change the first day-two line turns the tests red. So: the English test skips pending lines too, and Niko gets his planned English voice.
 - `lang/check.ts` looks at all of `src/`, flag or not. The English texts are therefore written together with the German ones.
-- `src/speech/words.ts` and `words-en.ts` do not know the water message. Until they do, `speaks()` returns false for it and "Selbst sprechen" falls back to holding the key.
+- The message about the water has its words in `src/speech/words.ts` and `words-en.ts`; what counts only there (bald, the third floor, the bottles that are left) stands in `OWN`. Everything else that is said on day two is a saying, see [architecture.md](../architecture.md#speaking-oneself-a-test).
 
 ## Tests
 

@@ -8,13 +8,13 @@ import { talkKey } from '../src/ui/talk-key.ts';
 import type { Day2Memory } from '../src/story/day2-memory.ts';
 import type { Events, SheetView } from '../src/core/events.ts';
 
-export type Way = { season?: 'winter' | 'summer'; memory?: Partial<Day2Memory>; ploner?: 'petek' | 'cake'; /** What he tries when one is missing. */ tries?: ('nine' | 'ploner')[]; paul?: 'brave' | 'new'; bed?: 'now' | 'wake'; /** Writes something wrong first. */ wrong?: boolean; /** Notices that only two of number nine are here. */ sharp?: boolean; /** No text gets out from the desk. */ deaf?: boolean; /** Walks away whenever he can. */ strays?: boolean;
+export type Way = { /** What the player may say himself. */ speaks?(id: string | null): boolean; season?: 'winter' | 'summer'; memory?: Partial<Day2Memory>; ploner?: 'petek' | 'cake'; /** What he tries when one is missing. */ tries?: ('nine' | 'ploner')[]; paul?: 'brave' | 'new'; bed?: 'now' | 'wake'; /** Writes something wrong first. */ wrong?: boolean; /** Notices that only two of number nine are here. */ sharp?: boolean; /** No text gets out from the desk. */ deaf?: boolean; /** Walks away whenever he can. */ strays?: boolean;
   /** The section has begun already, in a whole day. */ running?: boolean; /** Called after every step. */ each?(g: Game): void };
 export type Game = ReturnType<typeof createGame>;
 export function createGame(way: Way = {}, on: Bus = createBus()) {
   setClimate(way.season ?? 'winter'); const bus = on, pos = { x: 0, z: 0 }, seen = { said: [] as string[], toasts: [] as string[], goals: [] as string[], contacts: [] as string[], ends: 0 };
   let dialog: Events['dialog'] | null = null, radio: Events['radio:state'] = null!, sheet: SheetView | null = null;
-  const story = createEvening({ bus, route: (mode) => ({ ok: mode === 'vhf' || (mode === 'mesh' && !way.deaf), weakest: 0.8 }), playerPos: () => ({ ...pos, yaw: 0 }), desk: () => ({ x: 0, z: 0 }) });
+  const story = createEvening({ bus, ...(way.speaks ? { speaks: way.speaks } : {}), route: (mode) => ({ ok: mode === 'vhf' || (mode === 'mesh' && !way.deaf), weakest: 0.8 }), playerPos: () => ({ ...pos, yaw: 0 }), desk: () => ({ x: 0, z: 0 }) });
   bus.on('dialog', (d) => { dialog = d; seen.said.push(...d.lines.map((l) => `${d.speaker}: ${l}`)); }); bus.on('dialog:close', () => { dialog = null; }); bus.on('radio:state', (r) => { radio = r; }); bus.on('toast', ({ text }) => seen.toasts.push(text));
   bus.on('objective', ({ text }) => { if (seen.goals.at(-1) !== text) seen.goals.push(text); }); bus.on('sheet', (v) => { sheet = v; }); bus.on('evening:end', () => { seen.ends++; }); bus.on('radio:contact', ({ who, mode }) => { seen.contacts.push(`${who}:${mode}`); });
   return { bus, story, seen, pos, get dialog() { return dialog; }, get radio() { return radio; }, get sheet() { return sheet; }, get id() { return story.snapshot().modal?.id ?? null; },

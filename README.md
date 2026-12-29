@@ -119,7 +119,7 @@ At the start you choose who you are. The rules shown are the Austrian ones.
 - **Contacts run as they do on the air:** both callsigns, a report, the message, the readback, 73. All callsigns are invented, OE0 and three letters. PMR, CB and mesh have none.
 - **At the desk you really tune.** On 80 metres and over the satellite you turn the dial until the noise becomes a voice.
 - **Spoken is not written.** The dispatch centre reads a spoken message back, and it may have heard wrong. You compare. A mesh text arrives exactly as you typed it.
-- **You can say it yourself.** With “Speak yourself (test)” in the settings you call dispatch and pass on the message with your own voice, in your own words. Dispatch says what it has understood and asks once if something is missing. The game loads about 50 MB for it once. Your voice is turned into text on your own device; nothing is stored or sent. So far it works on the first evening only.
+- **You can say it yourself.** With “Speak yourself (test)” in the settings you call dispatch and pass on the message with your own voice, in your own words. Dispatch says what it has understood and asks once if something is missing. The game loads about 50 MB for it once. Your voice is turned into text on your own device; nothing is stored or sent. It works on all three days; the key and the answers to tap are always there too.
 
 ## Who does what
 

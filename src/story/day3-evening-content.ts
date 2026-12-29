@@ -52,7 +52,7 @@ export const WHO = {
 };
 /** lines: names of SAY, or a text that is only read. */
 export const DIALOGS = {
-  ready: { speaker: 'Jakob', role: 'helper', lines: ['d3e-jakob-0'], choices: [{ id: 'fine', label: 'Passt schon.' /* d3x-110 */, do: 'fine' }, { id: 'ready', label: 'Mitte ist bereit.' /* d3x-111 */, do: 'ready' }] },
+  ready: { speaker: 'Jakob', role: 'helper', say: 'd3e-ready', lines: ['d3e-jakob-0'], choices: [{ id: 'fine', label: 'Passt schon.' /* d3x-110 */, do: 'fine' }, { id: 'ready', label: 'Mitte ist bereit.' /* d3x-111 */, do: 'ready' }] },
   seven: { speaker: 'Jakob', role: 'helper', lines: ['d3e-jakob-3'], choices: [{ id: 'wash', label: 'Ich wasch ab.' /* d3x-120 */, do: 'wash' }, { id: 'later', label: 'Das taucht schon wieder auf.' /* d3x-121 */, do: 'later' }] },
   up: { speaker: 'Jakob', role: 'helper', lines: ['d3e-jakob-4'], choices: [{ id: 'up', label: 'Auf den Föhrenkogel' /* d3x-124 */, do: 'up' }] },
   /** Drawn on the page about the three days (ui/day3-page.ts). */
@@ -76,11 +76,11 @@ export const TEXTS = {
 };
 /** What the hands do: hold the action key. */
 export const WORK = { zero: 'Auf null schalten' /* d3x-116 */, stop: 'Generator abstellen' /* d3x-117 */, grid: 'Auf Netz schalten' /* d3x-118 */, fox: 'Pauls Kasten aufstellen' /* d3x-129 */ };
-/** The two answers on the radio, and the words of the panel around them. open: Frau Resch waits, and nobody tells the player what to do; late: only when somebody has waited for a long time. */
+/** The two answers on the radio, and the words of the panel around them. open: Frau Resch waits, and nobody tells the player what to do; late: only when somebody has waited for a long time. speak: for whoever says it himself; any words will do. listens: she has no name yet on the hill. */
 export const RADIO = {
   here: '„Funkbrücke 7 hört.“', // d3x-109
   hear: '„Hier Funkbrücke 7. Ich hör Sie gut!“', // d3x-133
-  calls: 'Frau Stromberger wartet auf dich.', open: 'Bereit.', late: 'Sie wartet auf eine Antwort.', desk: 'Gerti am Funktisch hört dich.',
+  calls: 'Frau Stromberger wartet auf dich.', speak: 'Frau Stromberger wartet auf dich. Sag zum Beispiel: „Funkbrücke 7 hört.“', open: 'Bereit.', late: 'Sie wartet auf eine Antwort.', desk: 'Gerti am Funktisch hört dich.', listens: 'Sie hört dir zu …',
 };
 export const GOALS: Record<EveningState3, string> = {
   'evening-ready': 'Antworte Frau Stromberger auf PMR', 'evening-zero': 'Schalt den Leuchtturm vom Generator aufs Netz um', 'evening-dark': 'Schalt den Leuchtturm vom Generator aufs Netz um', 'evening-light': 'Geh zu Gerti an die Tür', 'evening-seven': 'Geh hinein zum Funktisch', 'evening-door': 'Geh zu Niko und Paul',

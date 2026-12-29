@@ -93,7 +93,7 @@ export const WORD: Record<Teller, string> = { kofler: 'Kofler, bitte.', boss: 'B
 export const WAIT = 'Alle anderen: Pause.';
 const winch = 'Brandstätter für Kofler: Bei der Schule wartet Arbeit für die Seilwinde.';
 
-/** lines: names of SAY, or a text that is only read. Where `pick` stands, day2-afternoon.ts puts in the choices. */
+/** lines: names of SAY, or a text that is only read. Where `pick` stands, day2-afternoon.ts puts in the choices. say: the choice may be spoken, where it goes over the radio and something depends on it. */
 export const DIALOGS: Record<string, Talk<AfternoonAction>> = {
   kofler: { speaker: 'Frau Kofler', role: 'resident', lines: ['d2a-kofler'], choices: [{ id: 'ok', label: 'Ich komm.', do: 'boss' }] },
   boss: { speaker: BOSS, role: 'resident', lines: ['d2a-boss-0', 'd2a-boss-1'], choices: [{ id: 'ok', label: 'Und wer ist dort?', do: 'volunteers' }] },
@@ -118,14 +118,14 @@ export const DIALOGS: Record<string, Talk<AfternoonAction>> = {
   move: { speaker: MAP, role: 'notice', lines: ['Welcher Node kommt wohin? Die Vera hilft beim Tragen.'], pick: true },
   babble: { speaker: 'Drei Stimmen auf einmal, über PMR', role: 'radio-call', lines: ['„Hier Kof… …winde… …uppe für vier… …quer!“'], choices: [{ id: 'ok', label: 'Was war denn das?', do: 'net' }] },
   net: { speaker: 'Jakob', role: 'helper', lines: ['d2a-net-0'], pick: true },
-  word: { speaker: 'Funkbrücke 7, am PMR', role: 'notice', lines: ['Wer ist dran?'], pick: true },
+  word: { speaker: 'Funkbrücke 7, am PMR', role: 'notice', lines: ['Wer ist dran?'], pick: true, say: 'd2a-word' },
   wordKofler: { speaker: KOFLER_AIR, role: 'radio-call', lines: ['d2a-net-kofler'], choices: [{ id: 'ok', label: 'Verstanden, Kofler.', do: 'nextWord' }] },
   wordBoss: { speaker: BOSS_AIR, role: 'radio-call', lines: ['d2a-net-boss'], choices: [{ id: 'ok', label: 'Verstanden, Brandstätter.', do: 'nextWord' }] },
   wordToni: { speaker: TONI_AIR, role: 'radio-call', lines: ['d2a-net-toni'], choices: [{ id: 'ok', label: 'Verstanden, Toni.', do: 'nextWord' }] },
-  whoHelps: { speaker: 'Funkbrücke 7, am PMR', role: 'notice', lines: ['Wer hilft wem?'], choices: [{ id: 'boss', label: winch, do: 'netDone' }, { id: 'toni', label: 'Toni für Kofler: Kannst du den Wagen wegschieben?', do: 'push' }] },
-  push: { speaker: TONI_AIR, role: 'radio-call', lines: ['d2a-net-push'], choices: [{ id: 'boss', label: winch, do: 'netDone' }] },
+  whoHelps: { speaker: 'Funkbrücke 7, am PMR', role: 'notice', lines: ['Wer hilft wem?'], say: 'd2a-winch', choices: [{ id: 'boss', label: winch, do: 'netDone' }, { id: 'toni', label: 'Toni für Kofler: Kannst du den Wagen wegschieben?', do: 'push' }] },
+  push: { speaker: TONI_AIR, role: 'radio-call', lines: ['d2a-net-push'], say: 'd2a-winch', choices: [{ id: 'boss', label: winch, do: 'netDone' }] },
   netDone: { speaker: BOSS_AIR, role: 'radio-call', lines: ['d2a-net-done'], choices: [{ id: 'ok', label: 'Danke, Brandstätter. Toni, bitte.', do: 'empty' }] },
-  empty: { speaker: TONI_AIR, role: 'radio-call', lines: ['d2a-net-empty'], choices: [{ id: 'careful', label: 'Nicht am Funk, Toni. Komm kurz her, dann zeig ich\'s dir auf der Karte.', do: 'careful' }, { id: 'told', label: 'Nummer eins und sieben. Dort ist niemand.', do: 'leaked' }] },
+  empty: { speaker: TONI_AIR, role: 'radio-call', lines: ['d2a-net-empty'], say: 'd2a-empty', choices: [{ id: 'careful', label: 'Nicht am Funk, Toni. Komm kurz her, dann zeig ich\'s dir auf der Karte.', do: 'careful' }, { id: 'told', label: 'Nummer eins und sieben. Dort ist niemand.', do: 'leaked' }] },
   gscheit: { speaker: TONI_AIR, role: 'radio-call', lines: ['„Ah. Weil da jeder mithört. Gscheit.“'], choices: [{ id: 'ok', label: 'Genau deshalb.', do: 'west' }] },
   learned: { speaker: KOFLER_AIR, role: 'radio-call', lines: ['d2a-leak-learned'], choices: [{ id: 'ok', label: 'Danke, Frau Kofler.', do: 'west' }] },
   leakNew: { speaker: KOFLER_AIR, role: 'radio-call', lines: ['d2a-leak-new'], choices: [{ id: 'ok', label: 'Das hätt ich nicht sagen sollen.', do: 'west' }] },

@@ -5,7 +5,7 @@ import { climate } from '../core/climate.ts';
 import { HANDHELD, operatorOf } from '../radio/operators.ts';
 import { garble } from '../radio/band.ts';
 import { DIALOGS as MORNING, REQUESTS, SAY as MORNING_SAY, JAKOB_AIR } from './day2-content.ts';
-import { ASKS, BLAST, DIALOGS, GOALS, LOG, MAP_TEXT, MESH, NOON, RADIO, SAY, SCENE, STILL_THERE, THANKS, WEAK, WORK, YARD } from './day2-midday-content.ts';
+import { ASKING, ASKS, BLAST, DIALOGS, GOALS, LOG, MAP_TEXT, MESH, NOON, RADIO, SAY, SCENE, STILL_THERE, THANKS, WEAK, WORK, YARD } from './day2-midday-content.ts';
 import { barsOf } from '../radio/moving.ts';
 import { drive, heardAt, roll, setOut, stop, STEPS, type Moving, type Ride, type Step } from './guide.ts';
 import { createExchange, type RadioAction, type Shared } from './exchange.ts';
@@ -13,12 +13,14 @@ import { createWindows } from './windows.ts';
 import type { Bus } from '../core/bus.ts';
 import type { AsideLine, EventName, Events, MiddayState, OperatorId, Point, RadioState, Stand } from '../core/events.ts';
 import type { ModeId } from '../radio/propagation.ts';
+import type { Saying } from './saying.ts';
 import { LATEST } from './day2.ts';
 import { freshMemory, handOver, memoryOf, takeOver, type Day2Memory, type Handed } from './day2-memory.ts';
 
 /** What the story asks of the world. route, onward, busy: as in day2.ts. spot: where somebody is met or something is done. driver: the tank truck, heard at the radio desk. */
 export type MiddayApi = {
   bus: Bus; route(mode: ModeId, between: [from: string, to: string]): { ok?: boolean; weakest?: number | { quality?: number } | null } | null | undefined;
+  /** The player may say it himself, with 'gerti' in any words (speech/speech.ts). */ speaks?(id: string | null): boolean;
   playerPos(): Stand | null; spot(id: Spot): Point; driver: Moving; onward?(): boolean; busy?(): boolean;
   /** Where the arrow points instead of the spot itself: to the door as long as a wall is in between. */ door?(id: Spot): (Point & { label: string; through: boolean }) | null;
   /** The player is in the house. */ inside(): boolean; /** Everybody stands where he belongs, nobody is still to come or go. */ ready?(): boolean; /** How well Jakob is heard, 0..1. */ signal?(): number; /** A window, the map or the diary covers the picture. */ blocked?(): boolean;
@@ -42,7 +44,7 @@ export type SavedMidday = Partial<StateNoon>;
 export type Midday = ReturnType<typeof createMidday>;
 
 export const NOON_STATES: MiddayState[] = ['down', 'unplug', 'question', 'truth', 'air', 'eyes', 'cut', 'cb', 'drive', 'milk', 'hose', 'noon', 'over'];
-const HANDLED = ['dialog:choice', 'radio:mode', 'radio:send', 'radio:call', 'player:interact', 'input:release'] as const satisfies EventName[];
+const HANDLED = ['dialog:choice', 'radio:mode', 'radio:send', 'radio:call', 'player:interact', 'input:release', 'speech:on', 'speech:heard', 'speech:state'] as const satisfies EventName[];
 type Handled = (typeof HANDLED)[number];
 type Incoming = { [K in Handled]: { type: K } & Events[K] }[Handled];
 
@@ -56,6 +58,8 @@ const PERSON: Partial<Record<MiddayAction, Spot>> = { nikoWhere: 'desk', cb: 'de
 /** Nothing to do on the radio, but the key is alive. */
 const IDLE: MiddayState[] = ['down', 'unplug', 'truth', 'milk', 'hose', 'noon'];
 const THANKED = ['shopQuick', 'shopHurt', 'shopMine'];
+/** The question to the dispatch centre on 2 m. On mesh it is typed. */
+const QUESTION: Saying = { id: 'd2m-question', lost: ASKING.lost, parts: [{ id: 'shop', ...ASKING.shop }, { id: 'free', ...ASKING.free, want: 'free' }] };
 const clone = <X>(v: X): X => JSON.parse(JSON.stringify(v));
 const fill = (text: string, value: string) => text.replace('{0}', value);
 
@@ -96,15 +100,22 @@ export function createMidday(api: MiddayApi) {
   function aside({ text }: { text?: string | null }) { if (reading && !s.modal && !api.blocked?.()) s.due = s.due.filter((n) => n !== reading); /* a window only hides it, then it comes again */ reading = (text && s.due.find((n) => lineOf(n)?.text === text)) || null; }
 
   // ---- radio and windows ------------------------------------------------
+  /** What he may say himself now, and what the panel tells him. The call to everybody stays on the key: what he has to tell is said in the window that opens with it. */
+  function own(): { /** null: a call in any words, whoever calls is answered. */ say: Saying | null; hint: string } | null {
+    if (!s.key || s.modal) return null;
+    if (s.state === 'question') return ['vhf', 'uhf'].includes(s.mode) && exchange.route().ok ? { say: QUESTION, hint: RADIO.sayQuestion } : null;
+    return s.state === 'eyes' && s.mode === 'pmr' ? { say: null, hint: RADIO.sayNiko } : s.state === 'cb' && s.mode === 'cb' ? { say: null, hint: RADIO.sayDriver } : null;
+  }
+  const speaks = () => { const o = own(); return !!o && !!api.speaks?.(o.say?.id ?? 'gerti'); }, about = () => (speaks() ? own()!.hint : HANDHELD[s.mode].about);
   /** The question to the dispatch centre stands on the radio panel like a message that is ready. */
   const panel: Bus = { ...bus, emit(type, ...data) {
     if (type !== 'radio:state' || s.state !== 'question' || !s.key) { bus.emit(type, ...data); return; }
     bus.emit('radio:state', { ...(data[0] as RadioState), current: 'question', messages: [{ id: 'question', title: MESH.title, urgent: false, status: 'ready' }] });
   } };
   const exchange = createExchange({
-    bus: panel, api: { route: api.route, now }, toast, open: (m, front) => windows.open(m, front), say: (id) => say(id), words: { passes: (text) => text, readsBack: '', listens: '' },
-    intro: () => false, invites: () => '', slow: () => false, locked: () => false, occupied: () => null, order: () => '', sending() {}, silence() {}, delivered() {},
-    /** Who answers the key. */ get helper() { return s.state === 'eyes' ? 'Niko' : s.state === 'air' ? RADIO.all : 'Jakob'; }, callable: () => (s.key ? s.state !== 'question' : IDLE.includes(s.state)), needed: () => s.key,
+    bus: panel, api: { route: api.route, now, speaks: api.speaks }, toast, open: (m, front) => windows.open(m, front), say: (id) => say(id), words: { passes: (text) => text, readsBack: '', listens: RADIO.listens },
+    intro: () => false, invites: about, saying: () => own()?.say ?? null, free: () => own()?.say === null, slow: () => false, locked: () => false, occupied: () => null, order: () => '', sending() {}, silence() {}, delivered() {},
+    /** Who answers the key. */ get helper() { return s.state === 'eyes' ? 'Niko' : s.state === 'air' ? RADIO.all : 'Jakob'; }, callable: () => (s.key ? s.state !== 'question' || speaks() : IDLE.includes(s.state)), needed: () => s.key,
     ears: () => { const quality = s.mode === 'cb' ? strength() : null; return quality === null ? [] : [{ name: MAP_TEXT.name, quality }]; },
   });
   const { clock, radio, drain } = exchange;
@@ -138,7 +149,7 @@ export function createMidday(api: MiddayApi) {
     const open = s.state === 'drive' || (s.state === 'cb' && (s.key || s.modal?.id === 'cb')), id = s.modal?.id as Step, ask = !!s.modal && ASKS[id], heard = strength(), bars = heard === null ? null : barsOf(heard), state = s.state !== 'drive' ? MAP_TEXT.waits : s.ride!.to ? MAP_TEXT.drives : MAP_TEXT.stands;
     const next: Events['guide'] = open ? { map: s.map, bars, glow: ask && idle > GLOW ? ask.map : null, text: state } : null, key = JSON.stringify(next); if (key === shown) return; shown = key; bus.emit('guide', next);
   }
-  function enter(state: MiddayState, key = false) { s.state = state; s.key = key; idle = 0; objective(); world(); radio(HANDHELD[s.mode].about); map(); }
+  function enter(state: MiddayState, key = false) { s.state = state; s.key = key; idle = 0; objective(); world(); radio(about()); map(); }
   const working = (d: Events['work']) => bus.emit('work', d);
 
   // ---- work with the hands ----------------------------------------------
@@ -233,10 +244,13 @@ export function createMidday(api: MiddayApi) {
     if (!s.started) return;
     switch (e.type) {
       case 'dialog:choice': choose(e.id); break;
-      case 'radio:mode': if (exchange.tune(e.mode) !== null) { objective(); radio(HANDHELD[e.mode].about); } break;
+      case 'radio:mode': if (exchange.tune(e.mode) !== null) { objective(); radio(about()); } break;
       case 'radio:send': case 'radio:call': press(); break;
       case 'player:interact': if (!s.modal && job() && e.id === `d2m:${s.state}` && near(s.state === 'hose' ? 'rudi' : 'tent', REACH)) held = true; break;
       case 'input:release': held = false; break;
+      case 'speech:on': exchange.speaking(!!e.on); break;
+      case 'speech:heard': exchange.spoken(e.heard, e.short, e.said); break;
+      case 'speech:state': if (e.state !== 'loading' && !s.tx.busy) radio(own() ? about() : undefined); break;
     }
     pump(); map();
   }

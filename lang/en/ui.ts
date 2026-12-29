@@ -168,7 +168,7 @@ export default {
   'Du kannst ihn auch spielen, ohne den ersten Abend zu kennen. Er spielt im Winter oder im Sommer, und das Wetter gehört zur Geschichte.': "You can play it without knowing the first evening. It plays in winter or in summer, and the weather is part of the story.",
   'Was du in der Früh entscheidest, merkt man am Abend noch. Hörst du auf, geht es beim nächsten Mal an derselben Stelle weiter.': "What you decide in the morning still matters in the evening. If you stop, you go on from the same place next time.",
   'Der erste Abend, der zweite und der dritte Tag werden getrennt gespeichert.': 'The first evening, the second and the third day are saved separately.',
-  '„Selbst sprechen“ gibt es am ersten Abend bei jeder Meldung, am zweiten und dritten Tag bisher nur an einzelnen Stellen. Sonst hältst du die Sprechtaste gedrückt.': '“Speak yourself” is there for every message on the first evening, and so far only in a few places on the second and third day. Everywhere else you hold the talk key.',
+  '„Selbst sprechen“ gibt es an allen drei Tagen, wo du etwas über Funk sagst. Die Taste und die Antworten zum Antippen bleiben immer da. Texte über Mesh tippst du, und wo es auf den Augenblick ankommt, drückst du die Taste.': '“Speak yourself” is there on all three days, wherever you say something on the radio. The key and the answers to tap are always there too. Texts over mesh are typed, and where the moment counts you press the key.',
   'Einen Moment …': 'One moment …',
   // src/story/say-window.ts
   'Das war nicht zu verstehen. Sag es noch einmal, oder tipp deine Antwort an.': "That couldn't be understood. Say it again, or tap your answer.",

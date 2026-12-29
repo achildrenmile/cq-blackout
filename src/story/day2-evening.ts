@@ -1,6 +1,7 @@
 // The evening of day two: state machine without DOM and three.js, beside day2.ts. Texts live in day2-evening-content.ts, the list of the fourteen in day2-list.ts, the message to the dispatch centre goes through exchange.ts, windows are in windows.ts.
 // It begins with what the sections before have left behind (day2-memory.ts). Nobody can lose, no clock runs down: the slope comes only when everybody has arrived, whenever that is.
 import { climate } from '../core/climate.ts';
+import { CALLS, phonetic } from '../radio/callsigns.ts';
 import { HANDHELD } from '../radio/operators.ts';
 import { NAMES } from './day1-content.ts';
 import { DIALOGS, EVENING, GOALS, LATER, LIST, PAGE, RADIO, REQUESTS, SAY, SEEN, SEEWALDEN, STEP, TOLD, WHO } from './day2-evening-content.ts';
@@ -8,13 +9,14 @@ import { freshMemory, handOver, memoryOf, sameClock, takeOver, type Day2Memory, 
 import type { Result } from './day2-whole.ts';
 import { COLUMNS, freshSheet, HOUSES, isColumn, isHouse, PEOPLE, sheetOf, sums, told as written, wrongAt, type Column, type House, type Sheet } from './day2-list.ts';
 import { createExchange, type LogEntry, type RadioAction, type Shared } from './exchange.ts';
+import type { Saying } from './saying.ts';
 import { createWindows } from './windows.ts';
 import type { Bus } from '../core/bus.ts';
 import type { EveningState, EventName, Events, OperatorId, Point, SheetView, Stand } from '../core/events.ts';
 import type { ModeId } from '../radio/propagation.ts';
 
 /** What the story asks of the world. */
-export type EveningApi = { bus: Bus; route(mode: ModeId, between: [from: string, to: string]): { ok?: boolean; weakest?: number | { quality?: number } | null } | null | undefined; playerPos(): Stand | null; /** The radio desk: there the others sit and stand. */ desk(): Point; busy?(): boolean; /** What stands on the button that goes straight on to day three; without it there is none. */ onward?: string };
+export type EveningApi = { bus: Bus; route(mode: ModeId, between: [from: string, to: string]): { ok?: boolean; weakest?: number | { quality?: number } | null } | null | undefined; playerPos(): Stand | null; /** The radio desk: there the others sit and stand. */ desk(): Point; busy?(): boolean; /** The player can say this himself, see src/speech. */ speaks?(id: string | null): boolean; /** What stands on the button that goes straight on to day three; without it there is none. */ onward?: string };
 export type EveningAction = 'desk' | 'pass' | 'order' | 'boss' | 'kofler' | 'gerti' | 'sheet' | 'first' | 'again11' | 'm11' | 'plonerPetek' | 'plonerCake' | 'm5' | 'nine' | 'm9' | 'door' | 'in1' | 'whichHouse' | 'who' | 'fourteen' | 'home' | 'resch'
   | 'tea' | 'rumble' | 'last' | 'silence' | 'paul' | 'night' | 'kofler1' | 'gerti1' | 'gerti2' | 'page' | 'toni' | 'tomorrow' | 'menu' | RadioAction;
 type Missing = keyof typeof WHO;
@@ -33,7 +35,7 @@ export type SavedEvening = Partial<EveningSave> & { begun?: number };
 export type Evening = ReturnType<typeof createEvening>;
 
 export const EVENING_STATES: EveningState[] = ['storm', 'order', 'list', 'door', 'count', 'quiet', 'late', 'finish'];
-const HANDLED = ['dialog:choice', 'sheet:put', 'radio:mode', 'radio:send', 'radio:readback', 'radio:call'] as const satisfies EventName[];
+const HANDLED = ['dialog:choice', 'sheet:put', 'radio:mode', 'radio:send', 'radio:readback', 'radio:call', 'speech:on', 'speech:heard', 'speech:state'] as const satisfies EventName[];
 type Handled = (typeof HANDLED)[number];
 type Incoming = { [K in Handled]: { type: K } & Events[K] }[Handled];
 
@@ -86,8 +88,8 @@ export function createEvening(api: EveningApi) {
 
   // ---- radio and windows ------------------------------------------------
   const exchange = createExchange({
-    bus, api, toast: (text) => bus.emit('toast', { text }), open: (m, front) => windows.open(m, front), say: (id) => say(id), words: { passes: (text) => `Vera gibt weiter: „${text}“`, readsBack: '', listens: '' },
-    intro: () => false, invites: () => '', helper: 'Jakob', slow: () => false, locked: () => false, occupied: () => null, order: () => '', callable: () => callable(), needed: () => !s.modal && (!!s.call || ready().length > 0),
+    bus, api, toast: (text) => bus.emit('toast', { text }), open: (m, front) => windows.open(m, front), say: (id) => say(id), words: { passes: (text) => `Vera gibt weiter: „${text}“`, readsBack: '', listens: RADIO.listens },
+    intro: () => false, invites: () => words(), saying: () => (s.modal ? null : calls()), free: () => !s.modal && abroad(), helper: 'Jakob', slow: () => false, locked: () => false, occupied: () => null, order: () => '', callable: () => callable(), needed: () => !s.modal && (!!s.call || ready().length > 0),
     fits: () => s.mode === 'mesh', ears: () => [], sending() {},
     silence() { if (s.fails >= FAILS_UNTIL_RELAY) { s.relay = true; s.fails = 0; bus.emit('toast', { text: RADIO.vera }); } objective(); },
     delivered() { write('sent'); objective(); },
@@ -104,6 +106,12 @@ export function createEvening(api: EveningApi) {
   const unsent = () => s.cases.some((id) => s.req[id].status === 'ready');
   const callable = () => (!!s.call || unsent()) && s.tx.phase === 'idle' && !ready().length;
   const picks = (id: string) => (id === 'who' ? MISSING.filter((m) => !s.tried.includes(m)).map((m) => ({ id: m as string, label: WHO[m] })) : [{ id: 'done', label: LIST.done }]);
+
+  /** Whoever is to be called also hears the player's own voice, on his own device. Seewalden in any words ('gerti' in speech.ts), nobody shall fail because of the alphabet; Rudi by his name. */
+  const abroad = () => s.call === 'seewalden' && s.mode === 'vhf';
+  function calls(): Saying | null {
+    return s.call === 'rudi' && s.mode === 'cb' ? { id: 'd2e-call-rudi', parts: [{ id: 'who', label: RADIO.sheet, text: RADIO.callRudi, ask: RADIO.again }], lost: RADIO.again } : null;
+  }
 
   // ---- the list ---------------------------------------------------------
   const count = (n: number) => (n === 1 ? LIST.person : fill(LIST.people, n));
@@ -136,13 +144,13 @@ export function createEvening(api: EveningApi) {
   // ---- output -----------------------------------------------------------
   const objective = () => bus.emit('objective', { text: s.call === 'seewalden' ? GOALS.fetch : s.call === 'rudi' ? GOALS.rudi : s.waits ? GOALS.desk : unsent() ? GOALS.pass : GOALS[s.state], ...(s.waits ? { target: { ...api.desk(), label: GOALS.table } } : {}) });
   function enter(state: EveningState) { s.state = state; objective(); radio(); }
-  const words = () => (s.call === 'seewalden' ? RADIO.fetch : s.call === 'rudi' ? RADIO.rudi : unsent() ? RADIO.asText : lastWords());
+  const words = () => (s.call === 'seewalden' ? abroad() && api.speaks?.('gerti') ? `${RADIO.fetch} ${fill(RADIO.spell, phonetic(CALLS.seewalden))}` : RADIO.fetch : s.call === 'rudi' ? RADIO.rudi : unsent() ? RADIO.asText : lastWords());
 
   // ---- what choices and timers set off ----------------------------------
   const opens = (id: string) => () => { say(id); };
   const actions: Record<EveningAction, () => void> = {
     ...exchange.actions,
-    desk() { if (s.tx.busy) { after(1, 'desk'); return; } if (s.operator !== 'ham') { write('news'); return; } s.call = 'seewalden'; objective(); radio(RADIO.fetch); },
+    desk() { if (s.tx.busy) { after(1, 'desk'); return; } if (s.operator !== 'ham') { write('news'); return; } s.call = 'seewalden'; objective(); radio(words()); },
     pass() { for (const id of s.cases) if (s.req[id].status === 'new') s.req[id].status = 'ready'; s.mode = 'mesh'; objective(); radio(lastWords()); },
     order() { enter('order'); write('order'); },
     boss: opens('boss'), kofler: opens('kofler'), gerti: opens('gerti'), sheet: opens('sheet'),
@@ -193,6 +201,9 @@ export function createEvening(api: EveningApi) {
       case 'radio:send': exchange.send(e.messageId); break;
       case 'radio:readback': exchange.answerReadback(!!e.ok); break;
       case 'radio:call': hail(); break;
+      case 'speech:on': exchange.speaking(!!e.on); break;
+      case 'speech:heard': exchange.spoken(e.heard, e.short, e.said); break;
+      case 'speech:state': if (e.state !== 'loading' && s.tx.phase === 'idle' && !s.tx.busy) radio(s.call ? words() : undefined); break;
     }
     pump(); table();
   }
