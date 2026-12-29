@@ -5,7 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { VoiceLine } from '../../src/audio/voice-lines.ts';
 
-const day = process.argv.includes('day3') ? 'day3' : 'day2', voice = day === 'day3' ? '../../public-day3/voice/' : '../../public/voice/';
+const day = process.argv.includes('day3') ? 'day3' : 'day2', voice = '../../public/voice/';
 const at = (file: string) => new URL(file, import.meta.url), json = (file: string) => (existsSync(at(file)) ? JSON.parse(readFileSync(at(file), 'utf8')) : {}) as Record<string, { text: string; voice: string }>;
 const lines = (...args: string[]): VoiceLine[] => JSON.parse(execFileSync(process.execPath, [fileURLToPath(at('lines.ts')), day, ...args], { encoding: 'utf8' }));
 /** Ids whose recording in one language fits the line. */

@@ -18,7 +18,7 @@ function vacuum(k: Kit, t: number, down?: number) {
   if (!down) { k.sway(0.31, 90, hose.frequency); k.sway(0.5, 5, motor[0].frequency); return; } // it runs against a chair leg and back
   motor.forEach((m, i) => m.frequency.exponentialRampToValueAtTime([38, 76, 230][i], t + down)); hose.frequency.setValueAtTime(1250, t); hose.frequency.exponentialRampToValueAtTime(190, t + down); all.gain.setValueAtTime(1, t); for (const [at, v] of [[0.3, 0.8], [0.6, 0.35], [1, 0]]) all.gain.linearRampToValueAtTime(v, t + down * at);
 }
-/** What is too much work to be made while it is heard lies ready as a file in public/day3, and only a build with day three has it. */
+/** What is too much work to be made while it is heard lies ready as a file in public/day3. */
 const TAPES = ['town-cheers', 'washing-machine'] as const, shelf = new WeakMap<BaseAudioContext, Map<string, Promise<AudioBuffer | null>>>();
 function load(ctx: BaseAudioContext, name: string) {
   let all = shelf.get(ctx); if (!all) shelf.set(ctx, (all = new Map())); const had = all.get(name), here = all; if (had) return had;

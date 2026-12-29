@@ -2,6 +2,28 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
+## 0.7.0
+
+**Deutsch**
+- Der dritte Tag ist da, und mit ihm das Ende der Geschichte: Hinter dem Berg leuchtet es, und keiner weiß, wann der Strom nach Auenbruck zurückkommt. Er dauert ungefähr eine halbe Stunde, vom frühen Morgen bis in den Abend.
+- Du findest ihn unter „Neues Spiel“ bei „Tag“ und am Ende des zweiten Tages. Die ersten beiden Tage musst du dafür nicht gespielt haben. Hast du sie gespielt, erinnern sich die Leute an manches, was du entschieden hast.
+- Er spielt im Winter oder im Sommer, mit und ohne Amateurfunkprüfung. Das Wetter gehört zur Geschichte.
+- Jeder gesprochene Satz ist zu hören, auf Deutsch und auf Englisch. Neu sind die Stimmen von Frau Stromberger und Frau Resch. Auch sie sind mit KI erzeugt.
+- Der dritte Tag wird getrennt gespeichert. Deine anderen Spielstände bleiben, wie sie sind.
+- „Selbst sprechen“ geht auch am dritten Tag noch nicht. Dort hältst du die Sprechtaste wie gewohnt.
+- In niedrigen Fenstern am PC ist der Knopf zum Starten jetzt gleich zu sehen. Bisher musstest du dafür scrollen.
+- Von Netzbetreibern und Einsatzorganisationen hat den dritten Tag niemand geprüft. Was erfunden ist oder was wir nicht belegen konnten, steht in [docs/day3/facts.md](https://github.com/achildrenmile/cq-blackout/blob/main/docs/day3/facts.md#7-invented-or-not-verified).
+
+**English**
+- The third day is here, and with it the end of the story: there is a glow behind the mountain, and nobody knows when the power will come back to Auenbruck. It takes about half an hour, from early morning into the evening.
+- Pick it under “New game”, at “Day”, or at the end of the second day. You don't need to have played the first two days. If you have, people remember some of what you decided.
+- It plays in winter or in summer, with and without the amateur radio exam. The weather belongs to the story.
+- Every spoken line can be heard, in German and in English. The voices of Frau Stromberger and Frau Resch are new. They are AI-generated too.
+- The third day has its own saved game; your other ones stay as they are.
+- “Speak yourself” does not work on the third day yet either. There you hold the talk key as usual.
+- In low windows on a PC you now see the button to start right away. Until now you had to scroll for it.
+- Nobody from a grid operator or the emergency services has checked the third day. What is invented or could not be verified is listed in [docs/day3/facts.md](https://github.com/achildrenmile/cq-blackout/blob/main/docs/day3/facts.md#7-invented-or-not-verified).
+
 ## 0.6.1
 
 **Deutsch**

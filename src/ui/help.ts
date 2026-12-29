@@ -1,4 +1,3 @@
-import { DAY3 } from '../core/flags.ts';
 // The help sheet, opened from the title and from the pause menu. Plain data, ui.ts draws it: [heading, sentences, [term, meaning] pairs, sentences after them]. The player is about 12 and may never have used a radio.
 // Who may use which radio: every sentence about it stands here, hints.ts takes its hint from here too.
 export const LICENCE = {
@@ -43,13 +42,13 @@ export const HELP: Part[] = [
     'Am zweiten Tag geht es weiter, vom frühen Morgen bis in die Nacht. Er dauert ungefähr eine halbe Stunde. Du wählst ihn vor dem Start bei „Tag“.',
     'Du kannst ihn auch spielen, ohne den ersten Abend zu kennen. Er spielt im Winter oder im Sommer, und das Wetter gehört zur Geschichte.',
     'Was du in der Früh entscheidest, merkt man am Abend noch. Hörst du auf, geht es beim nächsten Mal an derselben Stelle weiter.',
-    DAY3 ? 'Der erste Abend, der zweite und der dritte Tag werden getrennt gespeichert.' : 'Der erste Abend und der zweite Tag werden getrennt gespeichert.',
-    DAY3 ? '„Selbst sprechen“ gibt es bisher nur am ersten Abend. An den anderen Tagen hältst du die Sprechtaste gedrückt.' : '„Selbst sprechen“ gibt es bisher nur am ersten Abend. Am zweiten Tag hältst du die Sprechtaste gedrückt.',
+    'Der erste Abend, der zweite und der dritte Tag werden getrennt gespeichert.',
+    '„Selbst sprechen“ gibt es bisher nur am ersten Abend. An den anderen Tagen hältst du die Sprechtaste gedrückt.',
   ]],
-  ...(DAY3 ? [['Der dritte Tag', [
+  ['Der dritte Tag', [
     'Am dritten Tag geht die Geschichte zu Ende. Er beginnt, bevor es hell wird, und geht bis in den Abend. Auch ihn wählst du vor dem Start bei „Tag“.',
     'Du kannst ihn auch spielen, ohne die ersten beiden Tage zu kennen. Hast du sie gespielt, erinnern sich die Leute an manches, was du entschieden hast.',
-  ]] satisfies Part] : []),
+  ]],
   ['Welcher Funk kann was?', [LICENCE.intro]],
   [LICENCE.free.name, [LICENCE.free.about], LICENCE.free.devices],
   [LICENCE.ham.name, [LICENCE.ham.about], LICENCE.ham.devices, LICENCE.ham.more],

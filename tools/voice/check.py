@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import generate, hear
 
-day = next((a[2:] for a in sys.argv if a in ('--day2', '--day3')), ''); folder = generate.folder(day) if day else Path(sys.argv[1])
+day = next((a[2:] for a in sys.argv if a in ('--day2', '--day3')), ''); folder = generate.OUT if day else Path(sys.argv[1])
 lines = json.loads(subprocess.run(['node', str(Path(__file__).parent / 'lines.ts'), *([day] if day else [])], capture_output=True, text=True, check=True).stdout)
 total = defaultdict(lambda: [0, 0])
 files = {l['id']: f for l in lines if (f := next((p for e in ('mp3', 'wav') if (p := folder / f"{l['id']}.{e}").exists()), None))}

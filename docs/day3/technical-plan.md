@@ -1,6 +1,6 @@
 # Day three: how it is built
 
-What happens is in [script.md](script.md), facts and coordinates in [facts.md](facts.md). This page is for whoever builds a section. Day three is only in a build with `CQ_DAY3=1`. That is always a test build (`TRIAL`): "Testversion", noindex, its own saves.
+What happens is in [script.md](script.md), facts and coordinates in [facts.md](facts.md). This page is for whoever builds a section. Since 0.7.0 day three is part of the normal game. To begin with a section, or to switch the power by key, take a test build (`CQ_TEST=1`): "Testversion", noindex, its own saves.
 
 ## One section, four files, one builder
 
@@ -60,13 +60,13 @@ Up to you:
 
 Three silences are kept there and not by the sections: `dawn-dark`, `evening-dark`, and from `evening-quiet` to the end. All loops are over, the music breaks off (`silent`), no siren begins (`still`), and generator, wind and crickets step back (`hush`).
 
-The cheering and the washing machine are files in `public/day3`, because some hundred voices are too much work for a phone. They are computed by `tools/sounds/` (no recording, no AI voice; the command stands in each file), fetched when the day begins, and left out of a build without day three (`vite.config.ts`).
+The cheering and the washing machine are files in `public/day3`, because some hundred voices are too much work for a phone. They are computed by `tools/sounds/` (no recording, no AI voice; the command stands in each file), and fetched when the day begins.
 
 Measuring and MP3s to listen to: `CQ_SOUNDS=3 node tools/dev/day2-sounds.ts <address> <folder>`.
 
 ## Try it
 
-- `CQ_DAY3=1 npx vite build --outDir <folder>`, then `?day=3&part=forenoon&season=winter&operator=ham&forenoon.linden=guess&nodes=poor`. With `&test&power` keys 1 to 8 switch power and light; without `power` they answer in windows as always.
+- `CQ_TEST=1 npx vite build --outDir <folder>`, then `?day=3&part=forenoon&season=winter&operator=ham&forenoon.linden=guess&nodes=poor`. With `&test&power` keys 1 to 8 switch power and light; without `power` they answer in windows as always.
 - `node tools/dev/day3.ts <tag> 1280x720 pc <port>` plays that build in the browser with real input; the options are in its first lines.
 - `node --test test/day3-whole.test.ts test/day3-world.test.ts` plays the whole day and checks the rules above on every section, also on yours. The player in `test/play-day3.ts` uses the real key logic. It goes, answers, calls and holds; a new kind of task, such as the needle, needs one more line in `step()`.
-- `test/day3-hidden.test.ts` builds the game and looks for texts of day three where they must not be.
+- `test/day3-hidden.test.ts` builds the game and checks that all of day three is in it, and the keys for its power only in a test build.

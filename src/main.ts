@@ -116,7 +116,7 @@ if (DAY3 && third) climate.start = morning3();
 const onward = DAY3 && third && passage('take'); // straight on from the end of day two: the page was loaded again for the new day and begins by itself
 const LINES = voiceLines({ ...day1, TALK, DOORS, CONTACTS }); // all sentences, before the ones for the season are picked
 dress({ dialogs: day1.DIALOGS, requests: day1.REQUESTS, summary: day1.SUMMARY, closing: day1.CLOSING, TALK, DOORS }, climate.season);
-declare const __DAY3__: boolean; // the value itself: with DAY3 the build would still write out files that nobody loads
+declare const __TRIAL__: boolean; // the value itself: with TRIAL the build would still write out files that nobody loads
 const quality = pickQuality(params), bus = createBus(), saved = store.get(DAY3 && third ? 'save3' : DAY2 && second ? 'save2' : 'save'); if (DAY2 && second) LINES.push(...day2Lines()); if (DAY3 && third) LINES.push(...day3Lines());
 let routeOnMap: () => Point[] | null = () => null, linked = () => false, operator = operatorOf(params.get('operator') ?? prefs.operator);
 const progress = createProgress(bus, store, climate); // hears the end before the end page is drawn
@@ -157,7 +157,7 @@ async function boot() {
   addEventListener('resize', resize); resize();
 
   mark('start'); post?.compile();
-  const weather = createWeather({ onChange: (e) => bus.emit('weather', e) }), daylight = DAY2 && second ? await import('./world/day2-light.ts') : null, grid = __DAY3__ && third ? await import('./world/day3-power.ts') : null, sky = (DAY3 && grid && (ctx.power = grid.createPower(ctx)), DAY2 && daylight && (ctx.day = daylight.createDaylight(ctx)), createSky(ctx)), terrain = await loadTerrain(ctx); ctx.heightAt = terrain.heightAt; ui.setLoading(0.15); await breathe();
+  const weather = createWeather({ onChange: (e) => bus.emit('weather', e) }), daylight = DAY2 && second ? await import('./world/day2-light.ts') : null, grid = DAY3 && third ? await import('./world/day3-power.ts') : null, sky = (DAY3 && grid && (ctx.power = grid.createPower(ctx)), DAY2 && daylight && (ctx.day = daylight.createDaylight(ctx)), createSky(ctx)), terrain = await loadTerrain(ctx); ctx.heightAt = terrain.heightAt; ui.setLoading(0.15); await breathe();
   mark('terrain');
   const rooms = prepareInterior(quality.name), city = await loadCity(ctx, terrain); await rooms; ui.setLoading(0.35); await breathe();
   mark('city'); if (loud.volume && loud.musicVolume) wakeUp(); // the music of the title, once the town has been loaded: ready for the first touch
@@ -249,7 +249,7 @@ async function boot() {
   function wake3(day: Today3, resume: boolean) {
     audio.unlock(); playing = true; reset(); music.reset(); const s = resume ? store.get('save3') : null;
     if (s && day.restore(s.story)) { if (s.player) player.place(s.player.x, s.player.z, s.player.yaw); logbook!.restore(s.logbook, undefined, day.nameFor); return; }
-    const part = params.get('part'), from = !resume && isPart3(part) ? part : 'dawn', two = store.get('two'), one = progress.rounds > 0, left = two ? afterDayTwo(two.memory, one) : memory3Of({ played: { one, early: store.get('early2') || !!store.get('save2') } }), known = memory3From(params, onward ? left : { ...left, operator }); // who begins in the menu chooses there who he is
+    const part = params.get('part'), from = TRIAL && !resume && isPart3(part) ? part : 'dawn', two = store.get('two'), one = progress.rounds > 0, left = two ? afterDayTwo(two.memory, one) : memory3Of({ played: { one, early: store.get('early2') || !!store.get('save2') } }), before = onward ? left : { ...left, operator }, known = TRIAL ? memory3From(params, before) : before; // who begins in the menu chooses there who he is
     playing = false; ui.fade(title3(from), () => { playing = true; day.start(from, known, overnight(two?.handed)); });
   }
   /** Straight on from day two: the page comes back in day three and begins. Somebody who is in the middle of a day three comes into its menu instead, which asks before it begins anew. */
@@ -403,6 +403,6 @@ async function boot() {
   frame(last, false); await warmUp({ renderer, scene, camera, post, draw, onProgress: (p) => ui.setLoading(0.8 + 0.2 * p) }).catch(console.warn); mark('warm'); // only saves time later, so a failure here stops nothing
   last = performance.now(); frame(last); reveal(canvas, store, second); pace.skip(last); renderer.setAnimationLoop((now) => { if (pace.due(now, ui.still)) frame(now); }); ui.setLoading(1); mark('ready'); tunes.then(() => voice.preload(DAY3 && third ? 'd3' : DAY2 && second ? 'd2' : ''));
   if (test) window.__cq = { ready: true, ...(DAY2 ? { today, sky, noises, more } : {}), ...(DAY3 ? { power: ctx.power, noises3 } : {}), renderer, info: renderer.info.memory, bus, player, story, ui, get way() { return way; }, site, scenery, net, city, terrain, PLACES, audio, music, opening, closing, progress, climate, weather, incidents, outage, fallen, air, hearing, lookout, get seek() { return seek; }, get work() { return work; }, get tense() { return tense; }, flash: () => sky.flash, get stats() { const r = renderer.info.render; return { fps: +pace.fps.toFixed(1), calls: r.calls, tris: r.triangles, ratio: pace.ratio, state: play().state, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) }; } };
-  if (__DAY3__ && test && ctx.power && params.has('power')) (await import('./day3-keys.ts')).createKeys({ power: ctx.power, sky, go: (x, z, turn) => player.place(x, z, turn), still: () => { if (today) today.update = () => {}; } });
+  if (__TRIAL__ && test && ctx.power && params.has('power')) (await import('./day3-keys.ts')).createKeys({ power: ctx.power, sky, go: (x, z, turn) => player.place(x, z, turn), still: () => { if (today) today.update = () => {}; } });
 }
 boot().catch((e) => { console.error(e); ui.setLoading(0, 'Das Spiel konnte nicht geladen werden. Der Browser braucht WebGL 2 und eine Verbindung.'); });

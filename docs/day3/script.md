@@ -1,6 +1,6 @@
 # Day three: script, third version
 
-28 December 2026. Michael has confirmed the line of the day (first sign by radio, light without warning, dark again, second try quarter by quarter, Leuchtturm last) and the ending on the hill with the lemon-yellow vest. The wording is still a draft; nothing is built. An independent first reading is worked in. Facts and sources: [facts.md](facts.md). Continues `docs/day2/evening-script.md`.
+28 December 2026. Michael has confirmed the line of the day (first sign by radio, light without warning, dark again, second try quarter by quarter, Leuchtturm last) and the ending on the hill with the lemon-yellow vest. In the game since 0.7.0, see [technical-plan.md](technical-plan.md). An independent first reading is worked in. Facts and sources: [facts.md](facts.md). Continues `docs/day2/evening-script.md`.
 
 ---
 

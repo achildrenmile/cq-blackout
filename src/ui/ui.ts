@@ -254,7 +254,7 @@ export function createUI(bus: Bus, options: Options = {}) {
     h('p', {}, 'In einem echten Notfall: Notruf wählen (112, Feuerwehr 122, Polizei 133, Rettung 144) und den offiziellen Informationen folgen. Geht kein Telefon: zur Anlaufstelle deiner Gemeinde, zur Feuerwehr oder zur Polizei.'),
     h('p', {}, 'Bei echten Einsätzen und Übungen machen das ausgebildete Freiwillige. Diese Geschichte ist erfunden und gehört zu keinem Verein. Auch alle Rufzeichen mit OE0 sind erfunden.'),
     h('h3', {}, 'Künstliche Intelligenz'),
-    h('p', {}, 'Alle Stimmen in diesem Spiel sind mit KI erzeugt. Kein Mensch hat dafür gesprochen, und die Figuren sind erfunden. Die Tondateien sind auch maschinenlesbar als KI-Inhalt gekennzeichnet.', ' ', 'Das gilt auch für die neuen Stimmen am zweiten Tag: Niko, Frau Kofler, Brandstätter und Rudi.'),
+    h('p', {}, 'Alle Stimmen in diesem Spiel sind mit KI erzeugt. Kein Mensch hat dafür gesprochen, und die Figuren sind erfunden. Die Tondateien sind auch maschinenlesbar als KI-Inhalt gekennzeichnet.', ' ', 'Das gilt auch für die neuen Stimmen am zweiten Tag: Niko, Frau Kofler, Brandstätter und Rudi.', ' ', 'Und für die am dritten Tag: Frau Stromberger und Frau Resch.'),
     h('p', {}, 'Was die Figuren sagen, steht vorher fest. Du sprichst mit keiner KI.', ...(options.speech ? [' ', 'Bei „Selbst sprechen“ wandelt eine KI auf deinem Gerät deine Stimme in Text um. Nichts davon wird gespeichert oder verschickt.'] : [])),
     h('p', {}, 'Auch beim Programmieren hat eine KI geholfen (Claude von Anthropic).'),
     h('h3', {}, 'Daten'),
@@ -271,7 +271,7 @@ export function createUI(bus: Bus, options: Options = {}) {
     h('p', {}, ...legal()));
 
   const helpText = () => h('div', { class: 'credits help' }, ...HELP.filter(([name]) => name !== (st.devTouch ? 'Steuerung am PC' : 'Steuerung am Handy')).flatMap(([name, texts, keys, more]) => [h('h3', {}, name), ...(texts ?? []).map((t) => h('p', {}, t)), ...(keys ? [h('dl', {}, ...keys.flatMap(([k, t]) => [h('dt', {}, k), h('dd', {}, t)]))] : []), ...(more ?? []).map((t) => h('p', {}, t))]),
-    h('h3', {}, 'Beta: Sag uns, was nicht passt'), h('p', {}, 'Dieses Spiel ist noch nicht fertig. ', DAY3 ? 'Den ersten Abend, den zweiten und den dritten Tag kannst du schon spielen.' : 'Den ersten Abend und den zweiten Tag kannst du schon spielen.', ' Schreib uns, welches Gerät und welchen Browser du hast und was passiert ist: ', link(ISSUES, 'Fehler melden auf GitHub'), '.'));
+    h('h3', {}, 'Beta: Sag uns, was nicht passt'), h('p', {}, 'Dieses Spiel ist noch nicht fertig. ', 'Den ersten Abend, den zweiten und den dritten Tag kannst du schon spielen.', ' Schreib uns, welches Gerät und welchen Browser du hast und was passiert ist: ', link(ISSUES, 'Fehler melden auf GitHub'), '.'));
 
   // The name: CQ is keyed in Morse code, the lamps of BLACKOUT flicker.
   const wordmark = (tag: 'h1' | 'b', cls = '') => h(tag, { class: `wordmark ${cls}`, 'aria-label': 'CQ Blackout' }, ...['CQ', 'BLACKOUT'].map((w, k) => h('span', { class: k ? 'dark' : 'lit', 'aria-hidden': 'true' }, [...w].map((c, n) => h('i', { style: `--n:${n}` }, c)))));

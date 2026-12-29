@@ -1,6 +1,6 @@
 # Light of day three
 
-`ctx.power` exists only in a build with `CQ_DAY3=1` and only with `?day=3` (`src/world/day3-power.ts`; the timing is pure in `day3-grid.ts`, the borders in `day3-quarters.ts`). All calls may be repeated in every frame: the same wish again changes nothing. Seconds 0 means at once.
+`ctx.power` exists only on the third day, `?day=3` (`src/world/day3-power.ts`; the timing is pure in `day3-grid.ts`, the borders in `day3-quarters.ts`). All calls may be repeated in every frame: the same wish again changes nothing. Seconds 0 means at once.
 
 | What the script needs | How |
 |---|---|

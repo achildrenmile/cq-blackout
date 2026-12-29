@@ -140,7 +140,7 @@ def check():
 if __name__ == '__main__':
     p = argparse.ArgumentParser(); p.add_argument('do', choices=['design', 'speak', 'scale', 'check']); p.add_argument('names', nargs='*'); p.add_argument('--out', default='.'); p.add_argument('--voice', default=''); p.add_argument('--only', default=''); p.add_argument('--force', action='store_true'); p.add_argument('--takes', type=int, default=4); p.add_argument('--seed', type=int, default=1); p.add_argument('--batch', type=int, default=4); generate.days(p)
     o = p.parse_args()
-    if o.day: MANIFEST, EXTRA, OUT = HERE / f'manifest-{o.day}-en.json', [o.day], generate.folder(o.day) / 'en'
+    if o.day: MANIFEST, EXTRA = HERE / f'manifest-{o.day}-en.json', [o.day]
     if o.do == 'design': design(o.names[0], [int(s) for s in o.names[1:]] or [2], Path(o.out))
     else: dict(speak=lambda: speak(o), scale=scale, check=check)[o.do]()
     if o.do == 'speak': subprocess.run(['node', str(HERE / 'mark.ts')], check=True)  # marked as made by AI

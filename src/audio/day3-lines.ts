@@ -1,4 +1,4 @@
-// The sentences of day three that are spoken, in the form of voice-lines.ts. What is not recorded, or has changed since, is `pending`: it is shown and stays silent. The recordings lie in public-day3/ (tools/voice/README.md).
+// The sentences of day three that are spoken, in the form of voice-lines.ts. What is not recorded, or has changed since, is `pending`: it is shown and stays silent. The recordings lie in public/voice/ (tools/voice/README.md).
 import type { VoiceLine } from './voice-lines.ts';
 import { phonetic } from '../radio/callsigns.ts';
 import { RECORDED3 } from './day3-recorded.ts';

@@ -1,4 +1,4 @@
-// The recordings of day three (public-day3/voice): what the game plays says the present text, and sounds like the person. What is missing or has changed is shown silently.
+// The recordings of day three (public/voice, d3…): what the game plays says the present text, and sounds like the person. What is missing or has changed is shown silently.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -15,7 +15,7 @@ const english = await import(`../src/audio/day3-lines.ts${'?lang=en'}`) as typeo
 // Frau Stromberger was chosen by listening too, and the chosen German recording itself has 0.088 below 135 Hz where 0.06 is allowed: her voice goes low at the end of a sentence. Her German lines alone may have 0.1.
 const again = 'its text has changed or its file is missing: record it with tools/voice/day3.sh, or let it be silent for now with `node tools/voice/recorded.ts day3`';
 
-for (const [name, folder, file, lines] of [['German', 'public-day3/voice/', 'manifest-day3', day3Lines()], ['English', 'public-day3/voice/en/', 'manifest-day3-en', english.day3Lines()]] as const) {
+for (const [name, folder, file, lines] of [['German', 'public/voice/', 'manifest-day3', day3Lines()], ['English', 'public/voice/en/', 'manifest-day3-en', english.day3Lines()]] as const) {
   const manifest = json(`tools/voice/${file}.json`) as Record<string, Entry>, recorded = lines.filter((l) => !l.pending);
   test(`${name}: what is played says the present text`, () => {
     assert.deepEqual(recorded.map((l) => l.id).sort(), [...RECORDED3].sort());
@@ -38,6 +38,6 @@ test('every person of day three has a voice in both languages', () => {
 });
 test('each recording of day three belongs to a line, its name begins with d3, and all are marked as made by AI', () => {
   const ids = new Set(day3Lines().map((l) => `${l.id}.mp3`)); for (const id of ids) assert.match(id, /^d3/); // so generate.py for one day leaves the files of the other alone
-  for (const d of ['public-day3/voice/', 'public-day3/voice/en/']) assert.deepEqual(readdirSync(at(d)).filter((f) => f.endsWith('.mp3') && !ids.has(f)), [], 'a file without a line');
+  for (const d of ['public/voice/', 'public/voice/en/']) assert.deepEqual(readdirSync(at(d)).filter((f) => /^d3.*\.mp3$/.test(f) && !ids.has(f)), [], 'a file without a line');
   assert.deepEqual(recordings().filter((f) => !marked(readFileSync(f))).map(String), [], 'run node tools/voice/mark.ts');
 });

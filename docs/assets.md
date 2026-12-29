@@ -99,7 +99,7 @@ Gerti, Frau Moser, Mitzi, Frau Sommer, Herr Wallner, Frau Kern, Herr Lackner, a 
 
 In English everybody speaks with Qwen3-TTS. Those voices were invented too (`Qwen3-TTS-12Hz-1.7B-VoiceDesign`), from the descriptions in `tools/voice/voices-en.json`; made with `tools/voice/english.py`, files in `public/voice/en/`.
 
-Day two adds Niko, Frau Kofler, Brandstätter and Rudi, invented in the same way in both languages. Its recordings lie with the others; their names begin with `d2`.
+Day two adds Niko, Frau Kofler, Brandstätter and Rudi, invented in the same way in both languages. Its recordings lie with the others; their names begin with `d2`. Day three adds Frau Stromberger and Frau Resch, also invented; its names begin with `d3`.
 
 Compared and not used: Piper `thorsten-high` and `kerstin-medium` (CC0, clearly more misheard words).
 
@@ -107,7 +107,7 @@ Compared and not used: Piper `thorsten-high` and `kerstin-medium` (CC0, clearly 
 
 `public/music/*.mp3` is composed and rendered by `tools/music/make.py` for this game: no samples, no model, MIT like the code.
 
-The sounds of the second day (generator, truck, storm, stream, crowd and others) are made in the browser by `src/audio/day2-sounds.ts`: no recordings, no samples, MIT like the code.
+The sounds of the second day (generator, truck, storm, stream, crowd and others) are made in the browser by `src/audio/day2-sounds.ts`: no recordings, no samples, MIT like the code. Those of the third day (`src/audio/day3-sounds.ts`) are made in the same way. Two would be too much work for the browser and lie ready as files, computed for this game by `tools/sounds/cheering.ts` and `tools/sounds/washing-machine.ts`: `public/day3/town-cheers.mp3` and `washing-machine.mp3`.
 
 ## Not used
 

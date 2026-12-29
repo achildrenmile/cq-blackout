@@ -1,4 +1,4 @@
-// What a normal build carries and what only a test build has. The second day is in both since 0.6.0. A day that is not finished stays out of the normal one: put its sentences and names into `hidden`.
+// What a normal build carries and what only a test build has. The second day is in both since 0.6.0, the third (day3-hidden.test.ts) since 0.7.0. A day that is not finished stays out of the normal one: put its sentences and names into `hidden`.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
@@ -19,9 +19,9 @@ import english4 from '../lang/en/day2-evening.ts';
 
 const day2 = { morning, midday, afternoon, evening, SAY: { ...morning.SAY, ...midday.SAY, ...afternoon.SAY, ...evening.SAY } }, english = { ...english1, ...english3, ...english2, ...english4 };
 const root = path.resolve(import.meta.dirname, '..');
-/** Of a day that hangs on TRIAL (src/core/flags.ts): sentences, ids, names in the menu. Third day: not begun. */
-const hidden: string[] = ['Dritter Tag', 'Third day', 'd3-', 'save3'], trial = ['Testversion', 'Test version', 'cq-test-', 'noindex', '<title>TEST '];
-const build = (on: boolean) => { const out = mkdtempSync(path.join(tmpdir(), 'cq-day2-')); try { execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', out, '--emptyOutDir', '--logLevel', 'error'], { cwd: root, env: { ...process.env, CQ_TEST: on ? '1' : '', CQ_DAY3: '', CQ_SINGLE: '1', NODE_ENV: 'production' }, stdio: 'pipe' });
+/** Of a day that hangs on TRIAL (src/core/flags.ts): sentences, ids, names in the menu. */
+const hidden: string[] = [], trial = ['Testversion', 'Test version', 'cq-test-', 'noindex', '<title>TEST '];
+const build = (on: boolean) => { const out = mkdtempSync(path.join(tmpdir(), 'cq-day2-')); try { execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', out, '--emptyOutDir', '--logLevel', 'error'], { cwd: root, env: { ...process.env, CQ_TEST: on ? '1' : '', CQ_SINGLE: '1', NODE_ENV: 'production' }, stdio: 'pipe' });
   const files = readdirSync(out, { recursive: true, encoding: 'utf8' }).filter((f) => /\.(js|html|css|mp3)$/.test(f)); return files.map((f) => (f.endsWith('.mp3') ? f /* of a recording the name */ : readFileSync(path.join(out, f), 'utf8'))).join('\n'); } finally { rmSync(out, { recursive: true }); } };
 const strings = (v: unknown): string[] => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : []);
 /** Every sentence of day two that stands nowhere else in the game, in both languages. */

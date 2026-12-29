@@ -1,4 +1,4 @@
-// node day3-power.ts <folder> <port> [w]x[h] [pc|mobile]: pictures of the town while the power comes back, or what a picture costs. Needs a test build with CQ_DAY3=1; with CQ_DAY=1 any build. Run it from a folder for scraps.
+// node day3-power.ts <folder> <port> [w]x[h] [pc|mobile]: pictures of the town while the power comes back, or what a picture costs. Needs a test build (CQ_TEST=1); with CQ_DAY=1 any build. Run it from a folder for scraps.
 // Env: CQ_SEASON=winter|summer, CQ_Q=low|medium|high, CQ_DAY=1 the evening without any of it, CQ_SHOTS=hill-all,yard-all only these, CQ_MEASURE=1 numbers instead of pictures.
 import { browser, sleep } from './cdp.ts';
 import { GATE_LAMP } from '../../src/world/day3-lamps.ts';

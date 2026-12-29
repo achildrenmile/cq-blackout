@@ -24,12 +24,8 @@ GOAL = {'resch': (6.8, 9.4)}  # German, English
 LOW = {'stromberger': .1}
 
 def leftover(folder, ids, day):
-    """Files without a line. Both days lie in one folder: what begins with d and a number belongs to a later day, and each run only looks at its own."""
+    """Files without a line. All days lie in one folder: what begins with d and a number belongs to a later day, and each run only looks at its own."""
     return [f for f in folder.glob('*.mp3') if f.stem not in ids and (f.stem.startswith(f'd{day[-1]}') if day else not re.match(r'd\d', f.stem))]
-
-def folder(day):
-    """Day three is not finished: its files lie apart, so that a normal build does not carry them."""
-    return ROOT / ('public-day3/voice' if day == 'day3' else 'public/voice')
 
 def days(p):
     for d in ('day2', 'day3'): p.add_argument(f'--{d}', dest='day', action='store_const', const=d, default='', help=f'the lines of {d}')
@@ -117,10 +113,9 @@ def encode(a, rate, target, tempo=1):
 
 def main():
     p = argparse.ArgumentParser(); p.add_argument('--engine', default='pocket', choices=['pocket', 'qwen'], help='speaks only the voices of this engine: qwen those in voices.json, pocket the others'); p.add_argument('--only', default=''); p.add_argument('--voice', default=''); p.add_argument('--force', action='store_true'); p.add_argument('--takes', type=int, default=4); p.add_argument('--quick', action='store_true', help='one take, not checked'); p.add_argument('--seed', type=int, default=1); p.add_argument('--batch', type=int, default=4, help='qwen: lines spoken at once in the first take'); days(p)
-    global MANIFEST, OUT
+    global MANIFEST
     o = p.parse_args()
     if o.day: MANIFEST = HERE / f'manifest-{o.day}.json'
-    OUT = folder(o.day)
     OUT.mkdir(parents=True, exist_ok=True)
     lines = json.loads(subprocess.run(['node', str(HERE / 'lines.ts'), *([o.day] if o.day else [])], capture_output=True, text=True, check=True).stdout)
     done = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}

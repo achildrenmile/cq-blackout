@@ -32,6 +32,8 @@ for page in pages:
     assert (out / app).exists() and html.count('data-icon_192.png') == 2, app
     code, voices = re.subn(r'\bvoice/(?:(\w+)/)?(?=\$\{)', lambda m: 'voice-' + (m[1] + '-' if m[1] else ''), code)
     code, tunes = re.subn(r'\bmusic/(?=\$\{)', 'music-', code)
+    code, sounds = re.subn(r'\bday3/(?=\$\{)', 'day3-', code)
+    assert sounds == 1, 'path of the sounds of day three not found'
     assert tunes == 1, 'path of the music files not found'
     assert voices == 1, 'path of the voice files not found'
     code = re.sub(r'</(?=script)', r'<\\/', code, flags=re.I).replace('<!--', r'<\!--')

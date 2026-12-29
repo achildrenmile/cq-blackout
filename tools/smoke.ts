@@ -73,18 +73,18 @@ const visit = async ([name, screen, lang]: [name: string, screen: Screen, lang: 
   } catch (e) { bad((e as Error).message.split('\n').slice(0, 3).join(' ')); }
   await ctx.close();
 };
-/** The second day, chosen in the menu as a player does: the world is built again, and Gerti wakes him. */
-async function secondDay() {
-  const bad = (m: string) => errors.push(`day two: ${m}`), t0 = Date.now(), ctx = await browser.newContext(screens.pc), page = await ctx.newPage(); page.on('pageerror', (e) => bad(`script error: ${e.message}`));
+/** A later day, chosen in the menu as a player does: the world is built again, and somebody speaks to him. */
+async function laterDay(name: string, button: string, part: string, who: string) {
+  const bad = (m: string) => errors.push(`${name}: ${m}`), t0 = Date.now(), ctx = await browser.newContext(screens.pc), page = await ctx.newPage(); page.on('pageerror', (e) => bad(`script error: ${e.message}`));
   const press = (text: string) => page.locator('.cq-ui button:visible', { hasText: text }).first().click({ timeout: 60000 }), ready = () => page.waitForFunction(() => window.__cq?.ready, null, { timeout: 60000 });
   try {
-    await page.goto(`${base}/?test&q=low&lang=de`, { timeout: 60000 }); await ready(); await press('Neues Spiel'); await press('Zweiter Tag'); await page.waitForFunction(() => window.__cq?.ready && !!(window.__cq as { today?: object }).today, null, { timeout: 60000 });
-    await press('Spiel starten'); /* the same page of the menu is open again */ await page.waitForFunction(() => (window.__cq as { today?: { part?: string } }).today?.part === 'morning' && document.querySelector('.cq-ui .dialog')?.textContent?.includes('Gerti'), null, { timeout: patience, polling: 100 });
-    console.log(`day two: Gerti wakes the player after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    await page.goto(`${base}/?test&q=low&lang=de`, { timeout: 60000 }); await ready(); await press('Neues Spiel'); await press(button); await page.waitForFunction(() => window.__cq?.ready && !!(window.__cq as { today?: object }).today, null, { timeout: 60000 });
+    await press('Spiel starten'); /* the same page of the menu is open again */ await page.waitForFunction(([part, who]) => (window.__cq as { today?: { part?: string } }).today?.part === part && document.querySelector('.cq-ui .dialog')?.textContent?.includes(who), [part, who], { timeout: patience, polling: 100 });
+    console.log(`${name}: ${who} speaks to the player after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   } catch (e) { bad((e as Error).message.split('\n').slice(0, 3).join(' ')); }
   await ctx.close();
 }
 for (const lang of Object.keys(languages) as Lang[]) { const all = Object.entries(screens).map(([n, s]): [string, Screen, Lang] => [`${n}-${lang}`, s, lang]); if (process.env.CI) for (const s of all) await visit(s); else await Promise.all(all.map(visit)); }
-await secondDay(); await browser.close(); server.close();
+await laterDay('day two', 'Zweiter Tag', 'morning', 'Gerti'); await laterDay('day three', 'Dritter Tag', 'dawn', 'Gerti'); await browser.close(); server.close();
 if (errors.length) { console.error(errors.map((e) => `FAIL ${e}`).join('\n')); process.exit(1); }
 console.log('ok, the game starts on PC and phone in both languages and Gerti hears the player');
