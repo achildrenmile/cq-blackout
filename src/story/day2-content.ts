@@ -1,6 +1,7 @@
 // The morning of day two: all texts and facts, no logic (that is in day2.ts and repair.ts). docs/day2/morning-script.md tells the scenes in order.
 // People, teams, callsigns, streets and buildings are invented.
-import type { FieldId, Season } from '../core/events.ts';
+import type { BySeason } from '../core/climate.ts';
+import type { FieldId } from '../core/events.ts';
 import type { Day2Action } from './day2.ts';
 import type { Option, PlainCase, Talk } from './types.ts';
 
@@ -12,8 +13,8 @@ export type When = 'played' | 'new' | 'lift' | 'nolift' | 'winter' | 'summer' | 
 /** One sentence to record: who (key of GENDER in audio/voice-lines.ts), radio: through the radio. */
 export type Line = { who: string; text: string; radio?: boolean; when?: When };
 
-/** The clock when the player wakes up, in minutes. The sun rises about 7:42 in December and 5:24 in July. */
-export const MORNING: Partial<Record<Season, number>> = { winter: 6 * 60 + 50, summer: 4 * 60 + 35 };
+/** The clock when the player wakes up, in minutes. The sun rises about 7:42 in December, 6:16 in April, 5:24 in July and 7:20 in October. */
+export const MORNING: BySeason<number> = { winter: 6 * 60 + 50, spring: 5 * 60 + 30, summer: 4 * 60 + 35, autumn: 6 * 60 + 30 };
 
 /** Every spoken line under the name of its recording. */
 export const SAY: Record<string, Line> = {

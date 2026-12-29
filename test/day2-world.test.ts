@@ -1,6 +1,6 @@
 // The four stages of day two on a world of cardboard: what happens there when one section follows the other. How the stories are joined: day2-whole.test.ts.
 import { play, type Game } from './play-day2-evening.ts';
-import type { Events, SheetView } from '../src/core/events.ts';
+import type { Events, Season, SheetView } from '../src/core/events.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBus } from '../src/core/bus.ts';
@@ -14,28 +14,31 @@ import { PARTS } from '../src/story/day2-whole.ts';
 registerHooks({ load: (url, context, next) => (url.endsWith('ui/day2-sheet.ts') ? { format: 'module', source: 'export const createSheet = () => {}', shortCircuit: true } : url.includes('.css') ? { format: 'module', source: 'export default ""', shortCircuit: true } : next(url, context)) }); // the stages bring their styles along
 const { byAir, createToday } = await import('../src/day2-day.ts');
 
-function world(season: 'winter' | 'summer') {
-  setClimate(season); climate.start = MORNING[season]!;
+function world(season: Season) {
+  setClimate(season); climate.start = MORNING[season];
   const nothing: unknown = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? [][Symbol.iterator] : nothing), apply: () => nothing, construct: () => nothing as object, set: () => true });
   const page = globalThis as { document?: unknown; Node?: unknown; ResizeObserver?: unknown }; page.document ??= nothing; page.Node ??= class {}; page.ResizeObserver ??= nothing;
-  const bus = createBus(), weather: string[] = [], lights: [string, number | undefined][] = [], tidy: string[] = [], puts: string[] = [], away: string[] = [], shown = new Map<string, { at?: readonly [number, number]; room?: unknown }>(), traffic = { tank: false, fire: false }, storms: unknown[] = [], speaks: Record<string, string> = {}, guests: string[] = [], who = new Set<string>(); let dark: (() => void) | null = null, kept: SavedDay | null = null;
+  const bus = createBus(), weather: string[] = [], calm: boolean[] = [], lights: [string, number | undefined][] = [], tidy: string[] = [], puts: string[] = [], away: string[] = [], shown = new Map<string, { at?: readonly [number, number]; room?: unknown }>(), traffic = { tank: false, fire: false }, storms: unknown[] = [], speaks: Record<string, string> = {}, guests: string[] = [], who = new Set<string>(); let dark: (() => void) | null = null, kept: SavedDay | null = null;
   const people = { spawn({ id }: { id: string }) { who.add(id); }, remove(id: string) { who.delete(id); }, has: (id: string) => who.has(id), position: () => ({ x: 0, z: 0 }), face() {}, setHidden() {}, setAway(ids: string[]) { away.splice(0, 9, ...ids); }, setAction() {}, walkTo() {} };
   const site = { inside: 0, view: { rooms: false, outdoors: true }, world: (x: number, z: number) => ({ x, z }), local: (x: number, z: number) => ({ x, z }), front: { x: 0, z: 2 }, door: { x: 0, z: 1 }, yaw: 0, lamp: nothing, node: { visible: true }, placeNode() {}, growNode() {}, nodeState() {} };
   const life = { knows(name: string, id: string) { speaks[name] ??= id; }, stands(name: string, id: string) { speaks[name] = id; }, };
   const lifeAll = new Proxy(life, { get: (t, k) => Reflect.get(t, k) ?? (() => {}) }); bus.on('story:cast', ({ first }) => guests.push(String(first && typeof first === 'object' ? first.arrives.how : first)));
   const car = (kind: 'tank' | 'fire') => ({ get here() { return traffic[kind]; }, moves: false, park() { traffic[kind] = true; }, arrive() { traffic[kind] = true; }, leave() { traffic[kind] = false; }, gone() { traffic[kind] = false; } });
   const more = { put(id: string, stand: { at?: [number, number] } | null) { puts.push(`${id} ${stand ? 'on' : 'off'}`); if (stand) { shown.set(id, stand); who.add(id); } else { shown.delete(id); who.delete(id); } }, truck: car('tank'), crew: car('fire'), storm: { ask(name: unknown) { storms.push(name); }, rumble() { storms.push('rumble'); } }, brook: { flood() {} }, clean() { tidy.push(today?.part ?? ''); for (const id of [...shown.keys()]) more.put(id, null); traffic.tank = traffic.fire = false; } };
-  const parts = { more, bus, site, people, life: lifeAll, player: { pos: { x: 0, y: 0, z: 0 }, yaw: 0, place(x: number, z: number) { this.pos.x = x; this.pos.z = z; } }, net: { link: () => ({ quality: 1 }), route: () => ({ ok: true, weakest: 1 }), addNode() {}, removeNode() {} }, sky: { dim: { fog: 1 }, dawn: 0, ask(name: string, seconds?: number) { if (lights.at(-1)?.[0] !== name) lights.push([name, seconds]); } }, stage: nothing, asides: { busy: false, now: null, update() {}, clear() {} }, audio: nothing, heightAt: () => 0, roofAt: () => 5, body() {}, blocked: () => false, onward: () => false, operator: () => 'free', speaks: () => false, last: () => ({ first: 'insulin', lift: false }), rounds: () => 0, lifted: () => false, root: nothing, town: { data: city, heightAt: terrain.heightAt, coverAt, buildingHeightAt: city.heightAt },
-    outage: () => ({ on: false, start() {}, reset() {} }), fade(_: string, change: () => void) { dark = change; }, keep() { kept = JSON.parse(JSON.stringify(today.save())); }, settle(id: string) { weather.push(id); } };
+  const parts = { more, bus, site, people, life: lifeAll, player: { pos: { x: 0, y: 0, z: 0 }, yaw: 0, place(x: number, z: number) { this.pos.x = x; this.pos.z = z; }, turn() {} }, net: { link: () => ({ quality: 1 }), route: () => ({ ok: true, weakest: 1 }), addNode() {}, removeNode() {} }, sky: { dim: { fog: 1 }, dawn: 0, ask(name: string, seconds?: number) { if (lights.at(-1)?.[0] !== name) lights.push([name, seconds]); } }, stage: nothing, asides: { busy: false, now: null, update() {}, clear() {} }, audio: nothing, heightAt: () => 0, roofAt: () => 5, body() {}, blocked: () => false, onward: () => false, operator: () => 'free', speaks: () => false, last: () => ({ first: 'insulin', lift: false }), rounds: () => 0, lifted: () => false, root: nothing, town: { data: city, heightAt: terrain.heightAt, coverAt, buildingHeightAt: city.heightAt },
+    outage: () => ({ on: false, start() {}, reset() {} }), fade(_: string, change: () => void) { dark = change; }, keep() { kept = JSON.parse(JSON.stringify(today.save())); }, settleDay() { weather.push('set'); }, calm(on: boolean) { calm.push(on); } };
   const today: Today = createToday(parts as never);
   /** The section has ended, the picture goes dark and comes back. */
   function next() { bus.emit(`${today.part}:end` as 'morning:end', {}); for (let i = 0; i < 4; i++) today.update(0.1); const change = dark; dark = null; change!(); today.update(0.1); }
-  return { bus, today, who, shown, traffic, storms, lights, tidy, puts, away, site, player: parts.player, weather, speaks, guests, next, get kept() { return kept!; } };
+  return { bus, today, who, shown, traffic, storms, lights, tidy, puts, away, site, player: parts.player, weather, calm, speaks, guests, next, get kept() { return kept!; } };
 }
-test('the weather comes with the section, while the picture is dark, also when the day is played in one go', () => {
-  for (const [season, want] of [['winter', ['cloudy', 'cloudy', 'wet', 'heavy']], ['summer', ['cloudy', 'cloudy', 'cloudy', 'cloudy']]] as const) {
-    const w = world(season); w.today.start(); for (const [i, part] of PARTS.entries()) { assert.equal(w.today.part, part); assert.deepEqual(w.weather, want.slice(0, i + 1), part); const again = world(season); assert.ok(again.today.restore(JSON.parse(JSON.stringify(w.today.save())))); assert.equal(again.weather.at(-1), want[i]); if (i < 3) w.next(); }
+test('the chosen weather is set in the dark before every section and after a reload, and nobody works above in lightning', () => {
+  for (const season of ['winter', 'spring', 'summer', 'autumn'] as const) {
+    const w = world(season); w.today.start(); for (const [i, part] of PARTS.entries()) { assert.equal(w.today.part, part); assert.equal(w.weather.length, i + 1, part); const again = world(season); assert.ok(again.today.restore(JSON.parse(JSON.stringify(w.today.save())))); assert.equal(again.weather.length, 1); if (i < 3) w.next(); }
   }
+  const w = world('spring'), calm = (state: string) => { scene(w, state); w.today.update(0.1); return w.calm.at(-1); };
+  w.today.start(); for (const [state, want] of [['desk', false], ['way', true], ['light', true], ['repair', true], ['live', true], ['sunrise', true]] as const) assert.equal(calm(state), want, state); Reflect.deleteProperty(w.today.story, 'state');
+  w.next(); w.next(); for (const [state, want] of [['chart', false], ['carry', true], ['mount', true], ['net', false]] as const) assert.equal(calm(state), want, state);
 });
 test('yesterday\'s guest stands in the yard in every section, also after a reload, and Frau Kofler is looked for where she is', () => {
   const w = world('winter'); w.today.start(); assert.deepEqual(w.guests, ['person']);
