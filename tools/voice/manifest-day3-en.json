@@ -323,5 +323,551 @@
    "same": 0.78
   },
   "heard": "Now it's dark again. The fish."
+ },
+ "d3m-low-0": {
+  "text": "Now it's darker than before. Is that even possible?",
+  "spoken": "Now it's darker than before. Is that even possible?",
+  "voice": "air2",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.75,
+  "timbre": {
+   "woman": -0.88,
+   "same": 0.77
+  },
+  "heard": "Now it's darker than before. Is that even possible?"
+ },
+ "d3m-low-1": {
+  "text": "Yes. Because now we've had it once.",
+  "spoken": "Yes. Because now we've had it once.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 248,
+  "low": 0.058,
+  "timbre": {
+   "woman": 0.84,
+   "same": 0.74
+  },
+  "heard": "Yes, because now we've had it once."
+ },
+ "d3m-lift-0": {
+  "text": "Petek here. I'm stuck in the lift. So is the lift. We didn't get very far.",
+  "spoken": "Peh-teck here. I'm stuck in the lift. So is the lift. We didn't get very far.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 113,
+  "low": 0.794,
+  "timbre": {
+   "woman": -0.91,
+   "same": 0.8
+  },
+  "heard": "Patek here. I'm stuck in the lift. So is the lift. We didn't get very far."
+ },
+ "d3a-lift-1": {
+  "text": "Ploner's come to visit, and the egg liqueur's here too. Take all the time you like.",
+  "spoken": "Plohner's come to visit, and the egg liqueur's here too. Take all the time you like.",
+  "voice": "petek",
+  "seed": 2,
+  "pitch": 94,
+  "low": 0.991,
+  "timbre": {
+   "woman": -0.95,
+   "same": 0.84
+  },
+  "heard": "Ploners come to visit. And the egg liqueur is here too. Take all the time you like."
+ },
+ "d3m-kofler-in": {
+  "text": "This lady was on her way from the substation to the town hall. I think she's in better hands here.",
+  "spoken": "This lady was on her way from the substation to the town hall. I think she's in better hands here.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 203,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.61,
+   "same": 0.81
+  },
+  "heard": "This lady was on her way from the substation to the town hall. I think she's in better hands here."
+ },
+ "d3-strom-0": {
+  "text": "Stromberger, from the power grid. Strom as in electricity. Don't say a word.",
+  "spoken": "Stromberger, from the power grid. Strom as in electricity. Don't say a word.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 180,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.61,
+   "same": 0.79
+  },
+  "heard": "Stromberger, from the power grid. Strom as in electricity. Don't say a word."
+ },
+ "d3-boss-0": {
+  "text": "Not a word. Brandstätter, fire brigade. Brand as in fire.",
+  "spoken": "Not a word. Brandshtetter, fire brigade. Brand as in fire.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 116,
+  "low": 0.727,
+  "timbre": {
+   "woman": -0.75,
+   "same": 0.84
+  },
+  "heard": "Not a word. Branch Teder, Fire Brigade. Brand as in fire."
+ },
+ "d3m-why-0": {
+  "text": "You didn't do anything wrong. That was me. The line suddenly had power, and I switched on the whole town, in one go.",
+  "spoken": "You didn't do anything wrong. That was me. The line suddenly had power, and I switched on the whole town, in one go.",
+  "voice": "stromberger",
+  "seed": 2,
+  "pitch": 189,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.7,
+   "same": 0.89
+  },
+  "heard": "You didn't do anything wrong. That was me. The line suddenly had power, and I switched on the whole town in one go."
+ },
+ "d3m-strom-3": {
+  "text": "That was too much at once. It all wants to run at the same time now. So the protection cuts out. Nothing's broken.",
+  "spoken": "That was too much at once. It all wants to run at the same time now. So the protection cuts out. Nothing's broken.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 198,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.56,
+   "same": 0.87
+  },
+  "heard": "That was too much at once. It all wants to run at the same time now, so the protection cuts out. Nothing's broken."
+ },
+ "d3m-why-1": {
+  "text": "A good one. A power plant in the mountains starts up all by itself, then town after town gets added. It's just that nobody told you.",
+  "spoken": "A good one. A power plant in the mountains starts up all by itself, then town after town gets added. It's just that nobody told you.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 193,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.58,
+   "same": 0.85
+  },
+  "heard": "A good one? A power plant in the mountains starts up all by itself. Then town after town gets added. It's just that nobody told you."
+ },
+ "d3m-kofler-why": {
+  "text": "Then tell us now. When is the power coming?",
+  "spoken": "Then tell us now. When is the power coming?",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 212,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.72,
+   "same": 0.71
+  },
+  "heard": "Then tell us now, when is the power coming?"
+ },
+ "d3m-why-2": {
+  "text": "Maybe in a few minutes. Maybe not until tonight. I won't know either until the line comes alive.",
+  "spoken": "Maybe in a few minutes. Maybe not until tonight. I won't know either until the line comes alive.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 174,
+  "low": 0.011,
+  "timbre": {
+   "woman": 0.57,
+   "same": 0.82
+  },
+  "heard": "Maybe in a few minutes. Maybe not until tonight. I won't know either until the line comes alive."
+ },
+ "d3m-why-3": {
+  "text": "And then I'll switch on quarter by quarter. If it falls over again, others get their turn first, and you wait.",
+  "spoken": "And then I'll switch on quarter by quarter. If it falls over again, others get their turn first, and you wait.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 180,
+  "low": 0.005,
+  "timbre": {
+   "woman": 0.43,
+   "same": 0.73
+  },
+  "heard": "And then I'll switch on quarter by quarter. If it falls over again, others get their turn first and you wait."
+ },
+ "d3-say-1": {
+  "text": "Three sentences I can remember. With the fourth I forget the first. It's been researched. On me.",
+  "spoken": "Three sentences I can remember. With the fourth I forget the first. It's been researched. On me.",
+  "voice": "air2",
+  "seed": 1,
+  "pitch": 124,
+  "low": 0.647,
+  "timbre": {
+   "woman": -0.76,
+   "same": 0.78
+  },
+  "heard": "Three sentences I can remember, with the fourth, I forget the first. It's been researched on me."
+ },
+ "d3m-cloth": {
+  "text": "Vera says anyone who's ready should hang a white cloth in the window. Then people without a radio can answer, too.",
+  "spoken": "Vera says anyone who's ready should hang a white cloth in the window. Then people without a radio can answer, too.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 131,
+  "low": 0.537,
+  "timbre": {
+   "woman": -1.12,
+   "same": 0.89
+  },
+  "heard": "Vera says anyone who's ready should hang a white cloth in the window. Then people without a radio can answer too."
+ },
+ "d3-say-four": {
+  "text": "Cooker in the lift, lamp in the water, and the boiler isn't allowed to ride. Have I got it?",
+  "spoken": "Cooker in the lift, lamp in the water, and the boiler isn't allowed to ride. Have I got it?",
+  "voice": "air2",
+  "seed": 1,
+  "pitch": 112,
+  "low": 0.856,
+  "timbre": {
+   "woman": -0.91,
+   "same": 0.82
+  },
+  "heard": "Cooker in the lift, lamp in the water, and the boiler isn't allowed to ride. Have I got it?"
+ },
+ "d3-echo-doubt": {
+  "text": "And it's true this time? Yesterday everything was free, too.",
+  "spoken": "And it's true this time? Yesterday everything was free, too.",
+  "voice": "air1",
+  "seed": 1,
+  "pitch": 278,
+  "low": 0.01,
+  "timbre": {
+   "woman": 0.85,
+   "same": 0.69
+  },
+  "heard": "And it's true this time, yesterday everything was free too."
+ },
+ "d3-mitzi-0": {
+  "text": "The electric cooker? That's been off for two days. ... No. That's been on for two days.",
+  "spoken": "The electric cooker? That's been off for two days. ... No. That's been on for two days.",
+  "voice": "mitzi",
+  "seed": 1,
+  "pitch": 254,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.94,
+   "same": 0.77
+  },
+  "heard": "The electric cooker? That's been off for two days. No, that's been on for two days."
+ },
+ "d3m-spital-0": {
+  "text": "Hospital quarter, Niko here. Cookers off, lamps on, lifts not moving. My mum checked. It doesn't get any more ready!",
+  "spoken": "Hospital quarter, Niko here. Cookers off, lamps on, lifts not moving. My mum checked. It doesn't get any more ready!",
+  "voice": "niko",
+  "seed": 6,
+  "pitch": 174,
+  "low": 0.072,
+  "timbre": {
+   "woman": -0.63,
+   "same": 0.82
+  },
+  "heard": "Hospital quarter. Nico here. Cookers off. Lamps on. Lifts. Not moving. My mom checked. It doesn't get any more ready."
+ },
+ "d3m-petek-0": {
+  "text": "Sonnwend quarter, Petek here. Oh well. Should be fine.",
+  "spoken": "Zonnvend quarter, Peh-teck here. Oh well. Should be fine.",
+  "voice": "petek",
+  "seed": 2,
+  "pitch": 102,
+  "low": 1.0,
+  "timbre": {
+   "woman": -1.01,
+   "same": 0.83
+  },
+  "heard": "Zahn Van Quarter Patek here. Oh well, should be fine."
+ },
+ "d3m-petek-ask": {
+  "text": "\"Should be fine\" isn't a yes. It's a feeling. Ask again.",
+  "spoken": "\"Should be fine\" isn't a yes. It's a feeling. Ask again.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 103,
+  "low": 0.769,
+  "timbre": {
+   "woman": -1.12,
+   "same": 0.84
+  },
+  "heard": "Should be fine isn't a yes. It's a feeling. Ask again."
+ },
+ "d3m-petek-1": {
+  "text": "It means Frau Winkler on the second floor is just turning on her boiler. Frau Winkler! Off, I said!",
+  "spoken": "It means Frau Winkler on the second floor is just turning on her boiler. Frau Winkler! Off, I said!",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 101,
+  "low": 0.831,
+  "timbre": {
+   "woman": -0.95,
+   "same": 0.86
+  },
+  "heard": "It means Frau Winkler on the second floor is just turning on her boiler. Frau Winkler, off, I said."
+ },
+ "d3m-petek-2": {
+  "text": "Right. Now I'll say it properly: Sonnwend quarter is ready.",
+  "spoken": "Right. Now I'll say it properly: Zonnvend quarter is ready.",
+  "voice": "petek",
+  "seed": 1,
+  "pitch": 112,
+  "low": 0.879,
+  "timbre": {
+   "woman": -0.82,
+   "same": 0.83
+  },
+  "heard": "Right. Now I'll say it properly. Zanven quarter is ready."
+ },
+ "d3m-kofler-0": {
+  "text": "West side. Schulstraße, Zirbengasse and the lower Stollenweg: ready. The upper part stays off. The power pole has come down, you can see it from below.",
+  "spoken": "West side. Shoolshtrassa, Tsirbengassa and the lower Shtollenveg: ready. The upper part stays off. The power pole has come down, you can see it from below.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 216,
+  "low": 0.003,
+  "timbre": {
+   "woman": 0.81,
+   "same": 0.85
+  },
+  "heard": "West side. Schulstraße, Serbingasse and the lower Stollenweg. Ready. The upper part stays off. The power pole has come down. You can see it from below."
+ },
+ "d3m-kofler-poor": {
+  "text": "West side: not ready yet. I hear nothing from every third house. I'm sending the volunteers to knock.",
+  "spoken": "West side: not ready yet. I hear nothing from every third house. I'm sending the volunteers to knock.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 221,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.68,
+   "same": 0.83
+  },
+  "heard": "West side? Not ready yet. I hear nothing from every third house. I'm sending the volunteers to knock."
+ },
+ "d3m-early-0": {
+  "text": "Radio Bridge 7! The line's alive! Now, not later! Who's ready?",
+  "spoken": "Radio Bridge 7! The line's alive! Now, not later! Who's ready?",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 190,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.66,
+   "same": 0.88
+  },
+  "heard": "Radio Bridge 7. The line's alive now, not later. Who's ready?"
+ },
+ "d3m-strom-2": {
+  "text": "Hospital quarter and waterworks. Three, two, one.",
+  "spoken": "Hospital quarter and waterworks. Three, two, one.",
+  "voice": "stromberger",
+  "seed": 3,
+  "pitch": 182,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.63,
+   "same": 0.8
+  },
+  "heard": "Hospital quarter and waterworks. Three, two, one."
+ },
+ "d3m-spital-1": {
+  "text": "Light! All down the street! And nobody's shouting. They're all just standing there, looking up.",
+  "spoken": "Light! All down the street! And nobody's shouting. They're all just standing there, looking up.",
+  "voice": "niko",
+  "seed": 1,
+  "pitch": 157,
+  "low": 0.213,
+  "timbre": {
+   "woman": -0.71,
+   "same": 0.8
+  },
+  "heard": "Light, all down the street and nobody's shouting. They're all just standing there, looking up."
+ },
+ "d3m-linden-h2": {
+  "text": "It's holding. I'll leave out the Linden quarter until somebody there says yes. \"No answer\" was exactly right.",
+  "spoken": "It's holding. I'll leave out the Linden quarter until somebody there says yes. \"No answer\" was exactly right.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 200,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.73,
+   "same": 0.87
+  },
+  "heard": "It's holding. I'll leave out the linden quarter until somebody there says yes. No answer was exactly right."
+ },
+ "d3m-linden-g2": {
+  "text": "And now the Linden quarter ... No. Gone again. The hospital's holding, thank goodness. I won't believe another \"should be fine\" from you today.",
+  "spoken": "And now the Linden quarter ... No. Gone again. The hospital's holding, thank goodness. I won't believe another \"should be fine\" from you today.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 182,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.57,
+   "same": 0.87
+  },
+  "heard": "And now the Linden quarter, no. Gone again. The hospital's holding, thank goodness. I won't believe another should be fine from you today."
+ },
+ "d3m-hold": {
+  "text": "That's all the line can give for now. The others have to wait. I'll call you, and there won't be any warning next time either.",
+  "spoken": "That's all the line can give for now. The others have to wait. I'll call you, and there won't be any warning next time either.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 170,
+  "low": 0.004,
+  "timbre": {
+   "woman": 0.5,
+   "same": 0.83
+  },
+  "heard": "That's all the line can give for now. The others have to wait. I'll call you and there won't be any warning next time either."
+ },
+ "d3m-toni-0": {
+  "text": "Me? They know me there. The one with the free stuff. ... Fine. I'll read them everything. The back as well.",
+  "spoken": "Me? They know me there. The one with the free stuff. ... Fine. I'll read them everything. The back as well.",
+  "voice": "air2",
+  "seed": 2,
+  "pitch": 139,
+  "low": 0.455,
+  "timbre": {
+   "woman": -0.93,
+   "same": 0.81
+  },
+  "heard": "Me? They know me there. The one with the free stuff. Fine. I'll read them everything. The back as well."
+ },
+ "d3m-kofler-1": {
+  "text": "I'll do it. But then there's nobody at the big crossing, and the traffic lights are out.",
+  "spoken": "I'll do it. But then there's nobody at the big crossing, and the traffic lights are out.",
+  "voice": "kofler",
+  "seed": 2,
+  "pitch": 232,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.64,
+   "same": 0.82
+  },
+  "heard": "I'll do it, but then there's nobody at the big crossing and the traffic lights are out."
+ },
+ "d3m-toni-cross": {
+  "text": "I'll take the crossing! I've got a ladle, it's nice and shiny.",
+  "spoken": "I'll take the crossing! I've got a ladle, it's nice and shiny.",
+  "voice": "air2",
+  "seed": 2,
+  "pitch": 119,
+  "low": 0.737,
+  "timbre": {
+   "woman": -0.92,
+   "same": 0.84
+  },
+  "heard": "I'll take the crossing. I've got a ladle. It's nice and shiny."
+ },
+ "d3m-jakob-1": {
+  "text": "Go along, I'll hold the fort. And if anybody calls, I'll say: please wait. I'm good at that.",
+  "spoken": "Go along, I'll hold the fort. And if anybody calls, I'll say: please wait. I'm good at that.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 136,
+  "low": 0.497,
+  "timbre": {
+   "woman": -1.11,
+   "same": 0.83
+  },
+  "heard": "Go along, I'll hold the fort. And if anybody calls, I'll say, please wait, I'm good at that."
+ },
+ "d3m-door-0": {
+  "text": "First there was light, then there was none. And all I did was switch on the sauna! On the lowest setting!",
+  "spoken": "First there was light, then there was none. And all I did was switch on the sauna! On the lowest setting!",
+  "voice": "neighbour2",
+  "seed": 1,
+  "pitch": 93,
+  "low": 0.972,
+  "timbre": {
+   "woman": -0.91,
+   "same": 0.85
+  },
+  "heard": "First there was light, then there was none, and all I did was switch on the sauna, on the lowest setting."
+ },
+ "d3m-door-1": {
+  "text": "Everybody just one little thing ... and all at once. Oh dear. I'll go and turn it off.",
+  "spoken": "Everybody just one little thing ... and all at once. Oh dear. I'll go and turn it off.",
+  "voice": "neighbour2",
+  "seed": 1,
+  "pitch": 91,
+  "low": 0.975,
+  "timbre": {
+   "woman": -0.85,
+   "same": 0.86
+  },
+  "heard": "Everybody just one little thing and all at once. Oh dear, I'll go and turn it off."
+ },
+ "d3m-walk-toni": {
+  "text": "One out of forty. I'll do the rest on my own. At least they smile when they see me.",
+  "spoken": "One out of forty. I'll do the rest on my own. At least they smile when they see me.",
+  "voice": "air2",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.906,
+  "timbre": {
+   "woman": -1.08,
+   "same": 0.78
+  },
+  "heard": "One out of forty. I'll do the rest on my own. At least they smile when they see me."
+ },
+ "d3m-walk-kofler": {
+  "text": "One out of forty, and the very first one says: it wasn't me. I know that from work. You go ahead, I'll carry on.",
+  "spoken": "One out of forty, and the very first one says: it wasn't me. I know that from work. You go ahead, I'll carry on.",
+  "voice": "kofler",
+  "seed": 1,
+  "pitch": 225,
+  "low": 0.009,
+  "timbre": {
+   "woman": 0.68,
+   "same": 0.84
+  },
+  "heard": "One out of 40. And the very first one says, it wasn't me. I know that from work. You go ahead. I'll carry on."
+ },
+ "d3m-gerti-0": {
+  "text": "Right, now I really am going to lie down. You don't need me any more. Wake me when the lights are on.",
+  "spoken": "Right, now I really am going to lie down. You don't need me any more. Wake me when the lights are on.",
+  "voice": "gerti",
+  "seed": 1,
+  "pitch": 242,
+  "low": 0.01,
+  "timbre": {
+   "woman": 0.81,
+   "same": 0.82
+  },
+  "heard": "Right now, I really am going to lie down. You don't need me anymore. Wake me when the lights are on."
+ },
+ "d3m-end-0": {
+  "text": "One more thing, Radio Bridge 7. If it all collapses again, we start from zero. From now on we go slowly.",
+  "spoken": "One more thing, Radio Bridge 7. If it all collapses again, we start from zero. From now on we go slowly.",
+  "voice": "stromberger",
+  "seed": 1,
+  "pitch": 184,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.65,
+   "same": 0.89
+  },
+  "heard": "One more thing. Radio Bridge 7. If it all collapses again, we start from zero. From now on, we go slowly."
+ },
+ "d3m-end-1": {
+  "text": "Slowly? There are a hundred thousand people out there with a finger on the switch!",
+  "spoken": "Slowly? There are a hundred thousand people out there with a finger on the switch!",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 124,
+  "low": 0.655,
+  "timbre": {
+   "woman": -1.01,
+   "same": 0.82
+  },
+  "heard": "Slowly, there are a hundred thousand people out there with a finger on the switch."
  }
 }
