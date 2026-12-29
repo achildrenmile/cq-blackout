@@ -15,9 +15,11 @@ import hear, pitch, timbre
 HERE = Path(__file__).parent; ROOT = HERE.parents[1]; OUT = ROOT / 'public/voice'
 MANIFEST = HERE / 'manifest.json'
 # Seconds taken off the end: somebody falls silent in the middle of the last word
-CUT = {'d3-light-0': .32}
+CUT = {'d3-light-0': .4}
 # Signs a second that a take may have, where it is not the usual: Frau Resch is 81 and speaks as slowly as in the recording that was chosen (6.5)
 PACE = {'resch': (4.5, 9)}
+PACE_EN = {'resch': (6, 10.5)}  # her English recording has 9.4
+GOAL = {'resch': (6.8, 9.4)}  # German, English
 # The most of a woman's line that may lie below 135 Hz, in German. Frau Stromberger was chosen by listening, and the chosen recording itself measures .088: her voice goes low at the end of a sentence. Hers alone may have .1
 LOW = {'stromberger': .1}
 
@@ -32,9 +34,26 @@ def folder(day):
 def days(p):
     for d in ('day2', 'day3'): p.add_argument(f'--{d}', dest='day', action='store_const', const=d, default='', help=f'the lines of {d}')
 
+def tempo(pace, most=17):
+    """Fast takes are slowed down a little, at the same pitch. most: signs a second."""
+    return min(1, max(.88, most / pace))
+
+def rest(a, rate, signs, goal, most=.9):
+    """Longer pauses, up to `most` seconds more in each, until the line has `goal` signs a second. Only for the voices in PACE: the model speaks short lines faster than the recording that was chosen."""
+    lack = signs / goal - len(a) / rate; n = int(rate * .02); level = np.array([np.sqrt((a[i:i + n] ** 2).mean()) for i in range(0, len(a) - n, n)]); quiet = level < .04 * level.max(); gaps = []; i = 0
+    while i < len(quiet):
+        j = i
+        while j < len(quiet) and quiet[j]: j += 1
+        if j - i >= 6 and i > 10 and j < len(quiet) - 5: gaps.append((i + j) // 2 * n)
+        i = max(j, i + 1)
+    if lack <= 0 or not gaps: return a
+    more = np.zeros(int(min(most, lack / len(gaps)) * rate), a.dtype); out = []; last = 0
+    for g in gaps: out += [a[last:g], more]; last = g
+    return np.concatenate([*out, a[last:]])
+
 def finished(a, rate, id, tempo):
-    """Pitch and low share of a take as it will be in the game: at full loudness the quiet ends of sentences count too."""
-    with tempfile.NamedTemporaryFile(suffix='.mp3') as f: encode(cut(a, rate, id), rate, f.name, tempo); return pitch.of(f.name)
+    """Pitch, low share and the sound of a take as it will be in the game, encoded and slowed down: at full loudness the quiet ends of sentences count too."""
+    with tempfile.NamedTemporaryFile(suffix='.mp3') as f: encode(cut(a, rate, id), rate, f.name, tempo); return {**pitch.of(f.name), 'x': timbre.load(f.name)}
 
 def cut(a, rate, id): return a[:len(a) - int(CUT[id] * rate)] if id in CUT else a
 
@@ -124,20 +143,19 @@ def main():
             if seed == o.seed and o.engine == 'qwen' and l['id'] not in first:
                 group = [e for e in todo[i:i + o.batch] if e[0]['voice'] == l['voice']]; first.update(zip([e[0]['id'] for e in group], engine.speak_all(l['voice'], [e[1]['spoken'] for e in group], seed)))
             a = trim(np.asarray(first.pop(l['id']) if seed == o.seed and l['id'] in first else engine.speak(l['voice'], want['spoken'], seed), dtype=np.float32), engine.rate)
+            if l['voice'] in GOAL: a = rest(a, engine.rate, len(l.get('say', l['text'])), GOAL[l['voice']][0])
             heard = l.get('say', l['text'])
             if not o.quick:
                 with tempfile.NamedTemporaryFile(suffix='.wav') as f: sf.write(f.name, a, engine.rate); heard = hear.hear_all([f.name])[0]
             ref, hyp = hear.norm(l.get('say', l['text'])), hear.norm(heard); errors = hear.dist(ref, hyp); pace = len(l.get('say', l['text'])) / (len(a) / engine.rate)
-            slow, fast = PACE.get(l['voice'], (7, 21)); score = errors + (5 if not slow < pace < fast else 0)  # a take that drags or races is a failed one
-            x = a if engine.rate == 16000 else np.interp(np.arange(0, len(a), engine.rate / 16000), np.arange(len(a)), a).astype(np.float32)
-            end = finished(a, engine.rate, l['id'], min(1, max(.88, 17 / pace))); hz = end['pitch']; score += 0 if l['range'][0] <= hz <= l['range'][1] else 20
-            female = l['range'][0] > 165; woman, same = timbre.judge(x, l['voice'])  # pitch alone is not enough: a high voice with a dark throat is heard as a man on the radio
+            slow, fast = PACE.get(l['voice'], (7, 21)); rate = tempo(pace, 7 if l['voice'] in PACE else 17); score = errors + (5 if not slow < pace * (rate if l['voice'] in PACE else 1) < fast else 0)  # a take that drags or races is a failed one
+            end = finished(a, engine.rate, l['id'], rate); hz = end['pitch']; score += 0 if l['range'][0] <= hz <= l['range'][1] else 20
+            female = l['range'][0] > 165; woman, same = timbre.judge(end['x'], l['voice'])  # pitch alone is not enough: a high voice with a dark throat is heard as a man on the radio
             wrong = [n for n, bad in dict(side=(woman if female else -woman) < timbre.SIDE, stranger=same is not None and same < timbre.SAME + .02, low=female and end['low'] > LOW.get(l['voice'], .05)).items() if bad]
             score += 20 * ('side' in wrong) + 3 * ('stranger' in wrong) + (3 + 10 * end['low']) * ('low' in wrong)
-            if best is None or score < best[0]: best = (score, a, seed, heard, errors, pace, wrong)
+            if best is None or score < best[0]: best = (score, a, seed, heard, errors, pace, wrong, rate)
             if score == 0: break
-        tempo = min(1, max(.88, 17 / best[5]))  # fast takes are slowed down a little, listeners are about 12
-        encode(cut(best[1], engine.rate, l['id']), engine.rate, str(OUT / f"{l['id']}.mp3"), tempo)
+        encode(cut(best[1], engine.rate, l['id']), engine.rate, str(OUT / f"{l['id']}.mp3"), best[7])
         done = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}  # both engines may run side by side
         done[l['id']] = {**want, 'seed': best[2], **pitch.of(OUT / f"{l['id']}.mp3"), 'timbre': timbre.of(OUT / f"{l['id']}.mp3", l['voice']), **({} if o.quick else {'heard': best[3]})}
         MANIFEST.write_text(json.dumps({l['id']: done[l['id']] for l in lines if l['id'] in done}, ensure_ascii=False, indent=1) + '\n')

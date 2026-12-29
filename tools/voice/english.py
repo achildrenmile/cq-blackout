@@ -90,8 +90,8 @@ EXTRA = []  # ['day2'], ['day3']: the lines of that day
 def lines(): return json.loads(subprocess.run(['node', str(HERE / 'lines.ts'), 'en', *EXTRA], capture_output=True, text=True, check=True).stdout)
 def judge(l, a, rate, heard):
     say = l.get('say', l['text']); errors = dist(norm(say), norm(heard)); pace = len(say) / (len(a) / rate); x = at16(a, rate); hz = pitch.pitch(x); sex = VOICES[l['voice']]['sex']; e = speaker.embed(timbre.radio(x)); w = woman(e); same = like(e, l['voice'])
-    wrong = [n for n, bad in dict(words=errors, pace=not generate.PACE.get(l['voice'], (7, 22))[0] < pace < generate.PACE.get(l['voice'], (7, 22))[1], pitch=not RANGE[sex][0] <= hz <= RANGE[sex][1], side=(w if sex == 'f' else -w) < SIDES.get(l['voice'], timbre.SIDE), stranger=same < timbre.SAME, low=sex == 'f' and pitch.low(x) > .05).items() if bad]
-    return errors + 5 * ('pace' in wrong) + (20 + max(RANGE[sex][0] - hz, hz - RANGE[sex][1]) / 10) * ('pitch' in wrong) + 20 * ('side' in wrong) + 3 * ('stranger' in wrong) + 3 * ('low' in wrong), pace, wrong
+    wrong = [n for n, bad in dict(words=errors, pace=not generate.PACE_EN.get(l['voice'], (7, 22))[0] < pace < generate.PACE_EN.get(l['voice'], (7, 22))[1], pitch=not RANGE[sex][0] <= hz <= RANGE[sex][1], side=(w if sex == 'f' else -w) < SIDES.get(l['voice'], timbre.SIDE), stranger=same < timbre.SAME, low=sex == 'f' and pitch.low(x) > .05).items() if bad]
+    return errors + 5 * ('pace' in wrong) + (20 + max(RANGE[sex][0] - hz, hz - RANGE[sex][1]) / 10) * ('pitch' in wrong) + (20 - 10 * (w if sex == 'f' else -w)) * ('side' in wrong) + 3 * ('stranger' in wrong) + 3 * ('low' in wrong), pace, wrong
 
 def speak(o):
     OUT.mkdir(parents=True, exist_ok=True); all_ = lines(); done = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}; ids = {l['id'] for l in all_}
@@ -111,14 +111,16 @@ def speak(o):
             left = [e for e in group if e[0]['id'] not in best or best[e[0]['id']][0]]
             if not left: break
             takes = [generate.trim(np.asarray(w, dtype=np.float32), engine.rate) for w in engine.speak(group[0][0]['voice'], [e[1]['spoken'] for e in left], seed)]
+            takes = [generate.rest(a, engine.rate, len(e[1]['text']), generate.GOAL[e[0]['voice']][1]) if e[0]['voice'] in generate.GOAL else a for a, e in zip(takes, left)]
             with tempfile.TemporaryDirectory() as tmp:
                 for i, a in enumerate(takes): sf.write(f'{tmp}/{i}.wav', a, engine.rate)
                 heard = transcribe([f'{tmp}/{i}.wav' for i in range(len(takes))])
             for (l, _), a, h in zip(left, takes, heard):
-                score, pace, wrong = judge(l, a, engine.rate, h)
-                if l['id'] not in best or score < best[l['id']][0]: best[l['id']] = (score, a, seed, h, pace, wrong)
+                slow = generate.tempo(len(l.get('say', l['text'])) / (len(a) / engine.rate), *([generate.GOAL[l['voice']][1]] if l['voice'] in generate.GOAL else []))
+                with tempfile.NamedTemporaryFile(suffix='.mp3') as f: generate.encode(generate.cut(a, engine.rate, l['id']), engine.rate, f.name, slow); score, pace, wrong = judge(l, timbre.load(f.name), 16000, h)  # as it will be in the game
+                if l['id'] not in best or score < best[l['id']][0]: best[l['id']] = (score, a, seed, h, slow, wrong)
         for l, want in group:
-            score, a, seed, h, pace, wrong = best[l['id']]; f = OUT / f"{l['id']}.mp3"; generate.encode(generate.cut(a, engine.rate, l['id']), engine.rate, str(f), min(1, max(.88, 17 / pace)))
+            score, a, seed, h, slow, wrong = best[l['id']]; f = OUT / f"{l['id']}.mp3"; generate.encode(generate.cut(a, engine.rate, l['id']), engine.rate, str(f), slow)
             e = speaker.embed(timbre.radio(timbre.load(f))); done[l['id']] = {**want, 'seed': seed, **pitch.of(f), 'timbre': {'woman': round(woman(e), 2), 'same': round(like(e, l['voice']), 2)}, 'heard': h}
             print(f"{l['id']:24} take {seed} {' '.join(wrong) or 'good'} {h if wrong else ''}", flush=True)
         MANIFEST.write_text(json.dumps({l['id']: done[l['id']] for l in all_ if l['id'] in done}, ensure_ascii=False, indent=1) + '\n'); print(f'  {(time.time() - t) / len(group):.1f} s a line, {len(todo)} left', flush=True)

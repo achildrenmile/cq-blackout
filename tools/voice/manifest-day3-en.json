@@ -263,14 +263,14 @@
   "text": "Light! Light! My mum's dancing on the stairs!",
   "spoken": "Light! Light! My mum's dancing on the stairs!",
   "voice": "niko",
-  "seed": 8,
-  "pitch": 180,
-  "low": 0.027,
+  "seed": 15,
+  "pitch": 160,
+  "low": 0.152,
   "timbre": {
-   "woman": -0.49,
-   "same": 0.72
+   "woman": -0.5,
+   "same": 0.68
   },
-  "heard": "Light, light, my mum's dancing on the stairs."
+  "heard": "Light, light, my mom's dancing on the stairs."
  },
  "d3-light-2": {
   "text": "The lift's working again! Ploner, get in, we're going for a ride!",
@@ -562,14 +562,14 @@
   "text": "Hospital quarter, Niko here. Cookers off, lamps on, lifts not moving. My mum checked. It doesn't get any more ready!",
   "spoken": "Hospital quarter, Niko here. Cookers off, lamps on, lifts not moving. My mum checked. It doesn't get any more ready!",
   "voice": "niko",
-  "seed": 6,
-  "pitch": 174,
-  "low": 0.072,
+  "seed": 16,
+  "pitch": 143,
+  "low": 0.33,
   "timbre": {
-   "woman": -0.63,
-   "same": 0.82
+   "woman": -0.53,
+   "same": 0.85
   },
-  "heard": "Hospital quarter. Nico here. Cookers off. Lamps on. Lifts. Not moving. My mom checked. It doesn't get any more ready."
+  "heard": "Hospital quarter Nico here. Cookers off, lamps on lifts not moving. My mum checked. It doesn't get any more ready."
  },
  "d3m-petek-0": {
   "text": "Sonnwend quarter, Petek here. Oh well. Should be fine.",
@@ -679,14 +679,14 @@
   "text": "Light! All down the street! And nobody's shouting. They're all just standing there, looking up.",
   "spoken": "Light! All down the street! And nobody's shouting. They're all just standing there, looking up.",
   "voice": "niko",
-  "seed": 1,
-  "pitch": 157,
-  "low": 0.213,
+  "seed": 24,
+  "pitch": 155,
+  "low": 0.209,
   "timbre": {
-   "woman": -0.71,
-   "same": 0.8
+   "woman": -0.64,
+   "same": 0.84
   },
-  "heard": "Light, all down the street and nobody's shouting. They're all just standing there, looking up."
+  "heard": "Light, all down the street, and nobody's shouting. They're all just standing there, looking up."
  },
  "d3m-linden-h2": {
   "text": "It's holding. I'll leave out the Linden quarter until somebody there says yes. \"No answer\" was exactly right.",
@@ -1603,11 +1603,11 @@
   "spoken": "Goodness, you're all there! ... No, no, nothing's happened. I just wanted to see if anyone's there.",
   "voice": "resch",
   "seed": 7,
-  "pitch": 241,
-  "low": 0.0,
+  "pitch": 242,
+  "low": 0.005,
   "timbre": {
-   "woman": 0.27,
-   "same": 0.79
+   "woman": 0.24,
+   "same": 0.74
   },
   "heard": "Goodness, you're all there. No, no, nothing's happened. I just wanted to see if anyone's there."
  },
