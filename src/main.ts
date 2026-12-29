@@ -51,7 +51,7 @@ import { day3Lines } from './audio/day3-lines.ts';
 import { sayingLines } from './audio/saying-lines.ts';
 import { createToday3, goesOn3, morning3, title3, type SavedDay3, type Today3 } from './day3-day.ts';
 import { afterDayTwo, isPart3, memory3From, memory3Of, overnight } from './story/day3-memory.ts';
-import { choseTwo, firstEvening, inDay3 } from './story/day3-saves.ts';
+import { choseTwo, inDay3, oneChoice, type OldSettings } from './story/day3-saves.ts';
 import { createDay2Sound } from './audio/day2-cues.ts';
 import { createDay3Sound } from './audio/day3-cues.ts';
 import type { Last } from './day2-stage.ts';
@@ -86,10 +86,10 @@ import { createSwitch } from './speech/switch.ts';
 
 /** What the browser keeps, each under a name of its own. It may be old, or somebody has changed it: whoever reads it looks first. */
 type Shelf = {
-  settings: Partial<Settings>; progress: Kept; name: string; hints: Record<string, number | boolean | undefined>; way: Plan; draw: Partial<Draw>; view: { key: string; src: FileReader['result'] };
+  settings: OldSettings; progress: Kept; name: string; hints: Record<string, number | boolean | undefined>; way: Plan; draw: Partial<Draw>; view: { key: string; src: FileReader['result'] };
   save: { story: SavedState; player?: Point & { yaw: number }; taken?: boolean; weather?: WeatherId; moments?: Parameters<Moments['restore']>[0]; logbook?: LogbookRow[] };
-  /** Day two: the save, and what is known about the evening before. */ save2: { story: SavedDay; player?: Point & { yaw: number }; logbook?: LogbookRow[] }; last: Last;
-  /** Day three: the save, and what day two has handed on. */ save3: { story: SavedDay3; player?: Point & { yaw: number }; logbook?: LogbookRow[] }; two: Result; /** Day two was there before this version, which keeps its result: it may have been played. */ early2: boolean;
+  /** Day two: the save, and what is known about the evening before. */ save2: { story: SavedDay; weather?: WeatherId; player?: Point & { yaw: number }; logbook?: LogbookRow[] }; last: Last;
+  /** Day three: the save, and what day two has handed on. */ save3: { story: SavedDay3; weather?: WeatherId; player?: Point & { yaw: number }; logbook?: LogbookRow[] }; two: Result; /** Day two was there before this version, which keeps its result: it may have been played. */ early2: boolean;
 };
 type Moments = ReturnType<typeof createMoments>;
 /** The way on foot. goal: what the pin stands on, if that is not the next step. */
@@ -109,7 +109,8 @@ const store = { // private mode or blocked storage must not break the game
 };
 /** The mark that day two leaves when the player goes straight on. Only for this tab, and only once. */
 function passage(what: 'set' | 'take') { try { const was = !!sessionStorage.getItem(`${SHELF}onward`); if (what === 'set') sessionStorage.setItem(`${SHELF}onward`, '1'); else sessionStorage.removeItem(`${SHELF}onward`); return was; } catch { return false; } }
-const prefs = store.get('settings') ?? {}, loud = volumesOf(prefs); if (DAY3 && store.get('early2') === null) store.set('early2', choseTwo(prefs, store.get('save2')));
+const kept = store.get('settings') ?? {}; if (DAY3 && store.get('early2') === null) store.set('early2', choseTwo(kept, store.get('save2')));
+const prefs = oneChoice(kept, goesOn(store.get('save2')?.story) || goesOn3(store.get('save3')?.story)), loud = volumesOf(prefs); if (kept.firstSeason || kept.firstWeather) store.set('settings', prefs);
 if (!params.has('q') && LEVELS[prefs.quality as QualityName]) params.set('q', prefs.quality!);
 setClimate(params.get('season') ?? prefs.season, params.get('weather') ?? prefs.weather);
 const wish = +(params.get('day') ?? prefs.day ?? 1), third = DAY3 && wish === 3, second = DAY2 && (wish === 2 || third) /* the third day is played like the second, by the same code */; // season and weather are the chosen ones on every day, only the clock begins elsewhere
@@ -128,7 +129,7 @@ const keep = { // for the card at the end; a typed name stays in this browser
   name: { invented: (who: string) => (who === 'ham' ? CALLS.player : day1.NAMES.player), get: () => store.get('name'), set: (text: string) => (text ? store.set('name', text) : store.drop('name')) },
 };
 const speech = __SPEECH__ ? createSwitch(bus, { streets: STREETS, request: (id) => (today ? today.story : story)?.script.REQUESTS[id] }) : null; let story: Day = null!, today: Today | Today3 | null = null, day3: Today3 | null = null; // the player says the message himself, a test
-const ui = createUI(bus, { ...keep, speech: !!__SPEECH__, speak: !!prefs.speak, next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), linked: () => linked(), quality: quality.name, ...loud, minimap: prefs.minimap !== false, hints: prefs.hints !== false, learned: store.get('hints') ?? {}, saveLearned: (l) => store.set('hints', l), season: climate.season, weather: climate.weather, ...(DAY2 ? { day: DAY3 && third ? 3 : second ? 2 : 1, firstSeason: prefs.firstSeason, firstWeather: prefs.firstWeather, waits: (day: 1 | 2 | 3) => (DAY3 && day === 3 ? goesOn3(store.get('save3')?.story) : day === 2 ? goesOn(store.get('save2')?.story) : !!store.get('save')?.story) } : {}), operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: DAY3 && third ? goesOn3(saved?.story) : DAY2 && second ? goesOn(saved?.story) : !!saved?.story });
+const ui = createUI(bus, { ...keep, speech: !!__SPEECH__, speak: !!prefs.speak, next: () => ({ season: progress.nextSeason(), untried: progress.untried() }), path: () => routeOnMap(), linked: () => linked(), quality: quality.name, ...loud, minimap: prefs.minimap !== false, hints: prefs.hints !== false, learned: store.get('hints') ?? {}, saveLearned: (l) => store.set('hints', l), season: climate.season, weather: climate.weather, ...(DAY2 ? { day: DAY3 && third ? 3 : second ? 2 : 1, waits: (day: 1 | 2 | 3) => (DAY3 && day === 3 ? goesOn3(store.get('save3')?.story) : day === 2 ? goesOn(store.get('save2')?.story) : !!store.get('save')?.story) } : {}), operator: operatorOf(params.get('operator') ?? prefs.operator), canContinue: DAY3 && third ? goesOn3(saved?.story) : DAY2 && second ? goesOn(saved?.story) : !!saved?.story });
 bus.on('settings', (s) => { operator = operatorOf(s.operator); store.set('settings', s); }); // from the start: the menu works while the city loads
 ui.setLoading(0); if (DAY3 && onward) ui.startSoon?.(); if (prefs.speak) speech?.resume(); // loaded once before
 
@@ -248,22 +249,24 @@ async function boot() {
   bus.on('radio:state', (r) => { contact = r.busy || r.listening || r.speaking || r.phase !== 'idle'; }); // on the air, or waiting for an answer: nobody talks into it
   bus.on('work', (d) => { if (!work?.held && d?.held) slideIn = 0; work = d; });
   if (DAY2) bus.on('end', ({ summary }) => store.set('last', { first: summary.cases[0], lift: summary.cases.includes('lift'), cases: summary.cases, vary: summary.vary }));
+  /** Changing weather goes on as it was when the page was closed. Before the story is restored, which may bring a storm of its own. */
+  const sameWeather = (id?: WeatherId) => { if (climate.weather === LIVE && id) weather.settle(id); };
   /** Day three: from its save, or with what day two has left behind. */
   function wake3(day: Today3, resume: boolean) {
-    audio.unlock(); playing = true; reset(); music.reset(); const s = resume ? store.get('save3') : null;
+    audio.unlock(); playing = true; reset(); music.reset(); const s = resume ? store.get('save3') : null; sameWeather(s?.weather);
     if (s && day.restore(s.story)) { if (s.player) player.place(s.player.x, s.player.z, s.player.yaw); logbook!.restore(s.logbook, undefined, day.nameFor); return; }
     const part = params.get('part'), from = TRIAL && !resume && isPart3(part) ? part : 'dawn', two = store.get('two'), one = progress.rounds > 0, left = two ? afterDayTwo(two.memory, one) : memory3Of({ played: { one, early: store.get('early2') || !!store.get('save2') } }), before = onward ? left : { ...left, operator }, known = TRIAL ? memory3From(params, before) : before; // who begins in the menu chooses there who he is
     playing = false; ui.fade(title3(from), () => { playing = true; day.start(from, known, overnight(two?.handed)); });
   }
   /** Straight on from day two: the page comes back in day three and begins. Somebody who is in the middle of a day three comes into its menu instead, which asks before it begins anew. */
   function handOn() {
-    if (!inDay3(store.get('save3')?.story)) { store.drop('save3'); passage('set'); } store.set('settings', { ...store.get('settings'), day: 3, season: climate.season });
-    for (const k of ['day', 'part', 'season', 'operator']) params.delete(k); history.replaceState(null, '', location.pathname + (params.size ? `?${params}` : ''));
+    if (!inDay3(store.get('save3')?.story)) { store.drop('save3'); passage('set'); } store.set('settings', { ...store.get('settings'), day: 3, season: climate.season, weather: climate.weather });
+    for (const k of ['day', 'part', 'season', 'weather', 'operator']) params.delete(k); history.replaceState(null, '', location.pathname + (params.size ? `?${params}` : ''));
   }
   /** Day two has no opening and no closing scene yet. */
   function wake(resume: boolean) {
     if (DAY3 && day3) { wake3(day3, resume); return; }
-    audio.unlock(); playing = true; reset(); music.reset(); const s = resume ? store.get('save2') : null;
+    audio.unlock(); playing = true; reset(); music.reset(); const s = resume ? store.get('save2') : null; sameWeather(s?.weather);
     if (s && (today as Today).restore(s.story)) { if (s.player) player.place(s.player.x, s.player.z, s.player.yaw); logbook!.restore(s.logbook, undefined, today!.nameFor); return; }
     const part = params.get('part'), from = TRIAL && !resume && isPart(part) ? part : 'morning'; // a test build can begin with any section, see memoryFrom
     playing = false; ui.fade(from === 'morning' ? WAKE_UP : null, () => { playing = true; (today as Today).start(from, memoryFrom(params, operator)); });
@@ -271,7 +274,7 @@ async function boot() {
   bus.on('ui:start', ({ continue: resume }) => {
     if (DAY2 && today) { wake(resume); return; }
     audio.unlock(); playing = true; reset(); const s = resume ? store.get('save') : null;
-    scenery.life.resume(s?.taken); if (climate.weather === LIVE && s?.weather) weather.settle(s.weather); if (s?.player) player.place(s.player.x, s.player.z, s.player.yaw); else begin();
+    scenery.life.resume(s?.taken); sameWeather(s?.weather); if (s?.player) player.place(s.player.x, s.player.z, s.player.yaw); else begin();
     music.reset();
     if (s && story.restore(s.story)) { logbook!.restore(s.logbook, s.story, story.nameFor); station.restore(s.story.contacts ?? []); moments.restore(s.moments); return; }
     playing = false; opening.start().then((seen) => { playing = true; begin(); story.start({ knows: seen }); });
@@ -280,16 +283,17 @@ async function boot() {
   bus.on('closing:start', (e) => { incidents.reset(); outage.reset(); site.setPower(1); begin(); way = guide = null; closing.start(e).then(() => bus.emit('closing:done', {})); });
   if (DAY2) bus.on('evening:end', ({ onward: straight }) => { if (today && !(DAY3 && day3)) { store.set('two', (today as Today).result); /* kept for the day after */ if (DAY3 && straight) handOn(); } store.drop('save2'); playing = false; location.reload(); });
   if (DAY3) bus.on('day3:end', ({ part }) => { if (part === 'evening') { save(); playing = false; } }); /* section 4: its page stays until the player leaves it, and so does the save, for a reload */
-  if (DAY3) bus.on('day3:leave', (wish) => { playing = false; store.drop('save3'); const s = store.get('settings') ?? {}; store.set('settings', { ...s, ...(wish.day === 1 ? firstEvening(s) : {}), ...wish }); for (const k of ['day', 'part', 'season', 'operator']) params.delete(k); history.replaceState(null, '', location.pathname + (params.size ? `?${params}` : '')); location.reload(); });
+  if (DAY3) bus.on('day3:leave', (wish) => { playing = false; store.drop('save3'); const s = store.get('settings') ?? {}; store.set('settings', { ...s, ...wish }); for (const k of ['day', 'part', 'season', 'weather', 'operator']) params.delete(k); history.replaceState(null, '', location.pathname + (params.size ? `?${params}` : '')); location.reload(); });
   bus.on('ui:restart', () => { if (DAY2 && today) { store.drop(DAY3 && day3 ? 'save3' : 'save2'); wake(false); return; } store.drop('save'); reset(); begin(); playing = true; story.start(); });
   bus.on('ui:pause', ({ on }) => { paused = on; });
   bus.on('end', () => store.drop('save'));
   bus.on('player:step', () => audio.step(site.inside > 0.4 || terrain.coverAt(player.pos.x, player.pos.z) === 5 ? 'asphalt' : climate.snow ? 'snow' : 'grass'));
-  bus.on('weather:thunder', ({ delay }) => { if (playing || opening.active) audio.thunder(delay); });
-  bus.on('weather', (e) => { const text = playing && report(e, climate.season, dist(PLACES.kogel) < 60); if (text) tell(text); });
+  bus.on('weather:thunder', ({ delay }) => { if (!playing && !opening.active) return; if (!(DAY3 && noises3)) { audio.thunder(delay); return; }
+    setTimeout(() => { if (!noises3.still) audio.thunder(0); }, delay * 1000); /* a silence of the story may begin between flash and clap */ });
+  bus.on('weather', (e) => { const text = playing && !(DAY2 && second) /* Gerti sleeps in the morning and stands beside the player later */ && report(e, climate.season, dist(PLACES.kogel) < 60); if (text) tell(text); });
   let shown: string | null = null; const showTemp = () => { const text = site.inside > 0.5 ? '' : `${String(weather.temperature).replace('-', '−')} °C`; if (text !== shown) { shown = text; bus.emit('temperature', { text, label: weather.label }); } };
-  const save3 = (day: Today3) => { if (playing) store.set('save3', { story: day.save(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, logbook: logbook!.snapshot() }); };
-  save = () => { if (DAY3 && day3) { save3(day3); return; } if (DAY2 && today) { const s = playing && (today as Today).save(); if (s) store.set('save2', { story: s, player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, logbook: logbook!.snapshot() }); return; } if (playing && !['intro', 'done'].includes(story.state)) store.set('save', { story: story.snapshot(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, taken: scenery.life.taken, weather: weather.state, moments: moments.snapshot(), logbook: logbook!.snapshot() }); };
+  const save3 = (day: Today3) => { if (playing) store.set('save3', { story: day.save(), weather: weather.state, player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, logbook: logbook!.snapshot() }); };
+  save = () => { if (DAY3 && day3) { save3(day3); return; } if (DAY2 && today) { const s = playing && (today as Today).save(); if (s) store.set('save2', { story: s, weather: weather.state, player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, logbook: logbook!.snapshot() }); return; } if (playing && !['intro', 'done'].includes(story.state)) store.set('save', { story: story.snapshot(), player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw }, taken: scenery.life.taken, weather: weather.state, moments: moments.snapshot(), logbook: logbook!.snapshot() }); };
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); save(); });
   canvas.addEventListener('webglcontextrestored', () => location.reload()); // the save brings the player back
   addEventListener('pagehide', () => save()); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
@@ -396,7 +400,7 @@ async function boot() {
     }
     if (!paused) weather.update(dt, playing); showTemp(); scenery.update(dt, time, player.pos, play().state); if (DAY2 && playing && !paused) today?.update(moving ? 0 : dt); city.update(dt, time, player.pos, closing.wood ?? player.pos); sky.update(dt, time, player.pos); site.update(dt, time, player.pos); look.update(dt, time, player.pos); if (DAY2) { ctx.day?.update(dt); more?.update(dt, time, player.pos); } if (DAY3) ctx.power?.update(dt, time, player.pos);
     if (DAY2 && playing) noises?.update(dt, !paused && !moving); if (DAY3 && playing) noises3?.update(dt, !paused && !moving);
-    const g = dist(site.front), hush = site.inside; if (playing) music.update(paused ? 0 : dt, closing.active ? 'done' : play().state, { outdoors: hush < 0.3, quiet: !audio.speaking && !paused && !(DAY3 && noises3?.still), tension: tense, hold: raised?.step === 'hush', ...(DAY3 && noises3 ? { cut: noises3.silent } : {}) }); const rest = DAY3 && noises3 ? noises3.hush : 1; const sound = { rain: climate.snow ? 0 : air.fall, hail: air.hail, crickets: climate.season === 'summer' ? Math.max(0, 1 - air.fall * 4) * (1 - 0.7 * air.wind) * rest : 0 }, gale = (0.55 + 1.1 * air.wind) * rest; audio.ambience(opening.active || closing.active ? { ...sound, ...(opening.active ? opening : closing).ambience } : { ...sound, generator: rest * outage.level * (DAY3 && ctx.power ? +ctx.power.engine : 1) * Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: gale * (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
+    const g = dist(site.front), hush = site.inside; if (playing) music.update(paused ? 0 : dt, closing.active ? 'done' : play().state, { outdoors: hush < 0.3, quiet: !audio.speaking && !paused && !(DAY3 && noises3?.still), tension: tense, hold: raised?.step === 'hush', ...(DAY3 && noises3 ? { cut: noises3.silent } : {}) }); const rest = DAY3 && noises3 ? noises3.hush : 1; const sound = { rain: climate.snow ? 0 : air.fall * rest, hail: air.hail * rest, crickets: climate.season === 'summer' ? Math.max(0, 1 - air.fall * 4) * (1 - 0.7 * air.wind) * rest : 0 }, gale = (0.55 + 1.1 * air.wind) * rest; audio.ambience(opening.active || closing.active ? { ...sound, ...(opening.active ? opening : closing).ambience } : { ...sound, generator: rest * outage.level * (DAY3 && ctx.power ? +ctx.power.engine : 1) * Math.max(0, 1 - g / 70) ** 1.6 * (1 - 0.6 * hush), wind: gale * (0.35 + Math.min(0.5, player.pos.y / 160)) * (1 - 0.8 * hush), inside: hush });
     ui.update({ player: { x: player.pos.x, z: player.pos.z, heading: -player.yaw }, way, marker: pin(), indoors: site.inside > 0.5 });
     hand.update(paused ? 0 : dt, { active: playing && !paused && !raised && !opening.active && !closing.active && story.state !== 'done', blocked: ui.blocked });
     if (!show) return; const finer = pace.judge(now, ui.still); if (finer) { renderer.setPixelRatio(finer); resize(); } draw();

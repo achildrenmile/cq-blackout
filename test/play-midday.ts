@@ -7,9 +7,9 @@ import { createMidday, type SavedMidday, type Spot } from '../src/story/day2-mid
 import type { Step } from '../src/story/guide.ts';
 import { freshMemory, type Day2Memory, type Handed } from '../src/story/day2-memory.ts';
 import { talkKey } from '../src/ui/talk-key.ts';
-import type { Events, OperatorId } from '../src/core/events.ts';
+import type { Events, OperatorId, Season } from '../src/core/events.ts';
 
-export type Noon = { season?: 'winter' | 'summer'; operator?: OperatorId; first?: 'water' | 'node'; niko?: 'kind' | 'stern'; begin?: 'generator' | 'rumour'; tell?: ('a' | 'b' | 'c')[]; kofler?: 'honest' | 'evasive'; hurt?: boolean; vhf?: boolean;
+export type Noon = { season?: Season; operator?: OperatorId; first?: 'water' | 'node'; niko?: 'kind' | 'stern'; begin?: 'generator' | 'rumour'; tell?: ('a' | 'b' | 'c')[]; kofler?: 'honest' | 'evasive'; hurt?: boolean; vhf?: boolean;
   /** Answers of the driver that are tried before the right one. */ detours?: boolean; /** Leaves the desk while Rudi drives. */ stray?: boolean; from?: [Day2Memory, Handed]; elapsed?: number;
   /** What the player may say himself. */ speaks?(id: string | null): boolean;
   /** The section has begun already, in a whole day. */ running?: boolean; /** Called after every step. */ each?(g: MiddayGame): void };

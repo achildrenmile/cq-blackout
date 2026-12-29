@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LIVE, SEASONS, STATES, WEATHER, blackoutTime, climate, setClimate, weatherChoices, type WeatherKind } from '../src/core/climate.ts';
-import { air, createWeather, wetness } from '../src/core/weather.ts';
+import { LIVE, SEASONS, STATES, WEATHER, blackoutTime, bySeason, climate, setClimate, weatherChoices, type WeatherKind } from '../src/core/climate.ts';
+import { air, createWeather, kind, wetness } from '../src/core/weather.ts';
 import type { Season, WeatherId } from '../src/core/events.ts';
+import { NIGHT, nightReason } from '../src/story/night-reason.ts';
 import { SWAPS, dress, report } from '../src/story/seasons.ts';
 import * as day1 from '../src/story/day1-content.ts';
 import { DOORS, TALK } from '../src/world/talk.ts';
@@ -77,4 +78,35 @@ test('a chosen storm stays, but its lightning pauses now and then', () => {
   setClimate('summer', 'storm'); const w = createWeather({ random: () => 0.5 }); let calm = 0, loud = 0;
   for (let i = 0; i < 1200; i++) { w.update(1); assert.equal(w.state, 'storm'); if (air.thunder < 0.3) calm++; else loud++; }
   assert.ok(calm > 200 && loud > 300, `${calm} calm, ${loud} loud`); setClimate();
+});
+
+const SEASON = Object.keys(SEASONS) as Season[], run = (w: ReturnType<typeof createWeather>, seconds: number, each = () => {}) => { for (let t = 0; t < seconds; t += 0.1) { w.update(0.1); each(); } };
+test('a table with a value for each season gives the one of the season that is played', () => {
+  for (const s of SEASON) { setClimate(s); assert.equal(bySeason({ winter: 'winter', spring: 'spring', summer: 'summer', autumn: 'autumn' }), s); assert.equal(nightReason(), NIGHT[s]); }
+  assert.equal(new Set(Object.values(NIGHT)).size, 4); setClimate();
+});
+test('a new section has the chosen weather at once, and changing weather goes on', () => {
+  for (const s of SEASON) for (const [id] of weatherChoices(s)) {
+    setClimate(s, id); const w = createWeather({ random: createRng(3) });
+    if (id === LIVE) { w.settle('wet'); const { fall } = air; w.settleDay(); assert.equal(w.state, 'wet', s); assert.equal(air.fall, fall); continue; }
+    w.burst({ label: 'x', air: { fall: 1, cloud: 1 }, over: 0.01 }); run(w, 1); w.settleDay(); assert.equal(w.state, id); assert.equal(air.fall, STATES[id as WeatherId].fall); assert.notEqual(w.label, 'x');
+  }
+  setClimate();
+});
+test('what somebody sees outside', () => {
+  for (const [s, id, want] of [['winter', 'clear', 'dry'], ['winter', 'wet', 'snow'], ['winter', 'heavy', 'snow'], ['winter', 'fog', 'fog'], ['spring', 'wet', 'rain'], ['summer', 'storm', 'rain'], ['autumn', 'fog', 'fog'], ['autumn', 'clear', 'dry']] as const) { setClimate(s, id); const w = createWeather(); assert.equal(kind(), want, `${s} ${id}`); assert.equal(w.kind(), want); }
+  setClimate();
+});
+test('nobody works on the hill or a roof in lightning: a storm is only rain there, and comes back afterwards', () => {
+  for (const s of ['spring', 'summer'] as const) {
+    setClimate(s, 'storm'); const w = createWeather({ random: createRng(2) }); assert.equal(air.thunder, 1); w.calm(true); assert.equal(air.thunder, 0, 'at once'); run(w, 6);
+    run(w, 600, () => { assert.equal(air.thunder, 0); assert.ok(air.fall <= 0.5 && air.wind <= 0.36, `${air.fall} ${air.wind}`); }); assert.equal(w.state, 'storm'); assert.equal(kind(), 'rain');
+    w.burst({ air: { thunder: 1 }, over: 1 }); run(w, 5, () => assert.equal(air.thunder, 0)); w.burst(null); w.calm(false); let loud = 0; run(w, 400, () => { loud = Math.max(loud, air.thunder); }); assert.equal(loud, 1);
+  }
+  for (const s of SEASON) { setClimate(s, LIVE); const w = createWeather({ random: createRng(9) }), seen = new Set<string>(); w.settle('cloudy'); w.calm(true); run(w, 4000, () => { seen.add(w.state); assert.equal(air.thunder, 0); }); assert.ok(!seen.has('storm'), s); assert.ok(seen.size > 1, 'it still changes'); }
+  setClimate('winter', 'heavy'); const w = createWeather(); w.calm(true); run(w, 100); assert.equal(air.fall, 1, 'snow is no danger'); setClimate();
+});
+test('the storm of an evening has its own temperature, also a warmer one', () => {
+  setClimate('winter', 'clear'); const w = createWeather(); assert.equal(w.temperature, -7); w.burst({ air: { fall: 1 }, temp: 0, over: 20 }); run(w, 60); assert.equal(w.temperature, -7, 'an incident only makes it colder');
+  w.burst({ air: { fall: 1 }, temp: 0, exact: true, over: 20 }); run(w, 40); assert.equal(Math.abs(w.temperature), 0); w.settleDay(); w.burst({ air: {}, temp: 0, exact: true, over: 0.01 }); w.update(0.1); assert.equal(Math.abs(w.temperature), 0, 'at once after a reload'); setClimate();
 });
