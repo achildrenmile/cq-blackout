@@ -1,6 +1,7 @@
 // Day three, section 3, afternoon, "Der Zeiger": all texts, no logic (that is in day3-afternoon.ts). docs/day3/script.md tells the scenes in order.
 // At the top level only plain values: no spread, no property of another object, no call. Otherwise the normal build keeps the texts (docs/day3/technical-plan.md).
-import type { BySeason } from './day3-section.ts';
+import type { ByHeating } from './day3-section.ts';
+import type { BySeason } from '../core/climate.ts';
 import type { AfternoonAction3, AfternoonState3 } from './day3-afternoon.ts';
 import type { StepId } from './day3-afternoon-needle.ts';
 import type { Bed } from '../audio/music.ts';
@@ -10,8 +11,8 @@ import type { Talk } from './types.ts';
 /** On the black picture before the section. */
 export const TITLE = 'Tag 3, Nachmittag';
 /** The clock when the section begins, and after "Eine Weile später", in minutes. */
-export const BEGINS: BySeason<number> = { winter: 15 * 60 + 15, summer: 17 * 60 };
-export const LATER: BySeason<number> = { winter: 17 * 60 + 15, summer: 20 * 60 + 30 };
+export const BEGINS: BySeason<number> = { winter: 15 * 60 + 15, spring: 17 * 60, summer: 17 * 60, autumn: 17 * 60 + 15 };
+export const LATER: BySeason<number> = { winter: 17 * 60 + 15, spring: 20 * 60, summer: 20 * 60 + 30, autumn: 18 * 60 + 45 };
 export const MUSIC: Record<AfternoonState3, Bed> = { 'afternoon-order': ['hope', 0.2], 'afternoon-way': ['hope', 0.24], 'afternoon-hut': ['dark', 0.2], 'afternoon-needle': ['dark', 0.16], 'afternoon-drop': ['dark', 0.32], 'afternoon-hold': ['dark', 0.26], 'afternoon-tremble': ['dark', 0.1], 'afternoon-back': ['hope', 0.32], 'afternoon-hall': ['hope', 0.24], 'afternoon-bars': ['hope', 0.12] };
 
 /** Every spoken line under the name of its recording. */
@@ -110,7 +111,7 @@ export const GLASS = { water: '„Und für Funkbrücke 7 steht ein Glas da.“',
 export const NOTES = { node: 'Die Kästchen, die das weitergeben, heißen Nodes. Zwei davon stehen seit gestern im Westen.', pressed: 'Kaum hören sie dich, gehen drei Lampen an. Der Zeiger springt. Also noch einmal warten.' };
 
 /** The needle and the four times "jetzt". The last one differs with the season. */
-export const STEPS: Record<StepId, BySeason<string>> = {
+export const STEPS: Record<StepId, ByHeating<string>> = {
   school: { winter: 'Schulstraße, Kühlschränke: jetzt.', summer: 'Schulstraße, Kühlschränke: jetzt.' }, pine: { winter: 'Zirbengasse, Kühlschränke: jetzt.', summer: 'Zirbengasse, Kühlschränke: jetzt.' },
   tunnel: { winter: 'Stollenweg, Kühlschränke: jetzt.', summer: 'Stollenweg, Kühlschränke: jetzt.' }, heat: { winter: 'Schulstraße, Heizungen: jetzt.', summer: 'Schulstraße, Boiler: jetzt.' },
 };

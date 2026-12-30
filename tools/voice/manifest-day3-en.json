@@ -26,17 +26,17 @@
   "heard": "Wake up! I'm Gertie, and you're Radio Bridge 7. Everything's been dark for two days, and now there's a light out there."
  },
  "d3-up-1": {
-  "text": "Behind the mountain, in the west. I've been watching it for a quarter of an hour, and it won't go away.",
-  "spoken": "Behind the mountain, in the west. I've been watching it for a quarter of an hour, and it won't go away.",
+  "text": "Over there in the west, above the roofs. I've been watching it for a quarter of an hour, and it won't go away.",
+  "spoken": "Over there in the west, above the roofs. I've been watching it for a quarter of an hour, and it won't go away.",
   "voice": "gerti",
   "seed": 1,
-  "pitch": 281,
+  "pitch": 271,
   "low": 0.0,
   "timbre": {
-   "woman": 1.03,
-   "same": 0.81
+   "woman": 0.96,
+   "same": 0.77
   },
-  "heard": "Behind the mountain, in the west. I've been watching it for a quarter of an hour and it won't go away."
+  "heard": "Over there in the west, above the roofs? I've been watching it for a quarter of an hour, and it won't go away."
  },
  "d3-up-sun": {
   "text": "In the west? That would be a first.",
@@ -156,17 +156,17 @@
   "heard": "Don't look at me like that. I never said at eight, that got added on the way."
  },
  "d3-rudi-0": {
-  "text": "Milkman here! I'm bringing the next load, and I'm up on the pass right now. Down in Seewalden the lights are on!",
-  "spoken": "Milkman here! I'm bringing the next load, and I'm up on the pass right now. Down in Seewalden the lights are on!",
+  "text": "Milkman here! I'm bringing the next load, and I'm up on the pass right now. Over in Seewalden, where I've just come from, the lights are on!",
+  "spoken": "Milkman here! I'm bringing the next load, and I'm up on the pass right now. Over in Seewalden, where I've just come from, the lights are on!",
   "voice": "rudi",
   "seed": 1,
-  "pitch": 108,
-  "low": 0.922,
+  "pitch": 110,
+  "low": 0.88,
   "timbre": {
-   "woman": -1.02,
-   "same": 0.83
+   "woman": -1.03,
+   "same": 0.87
   },
-  "heard": "Milkman here. I'm bringing the next load, and I'm up on the pass right now. Down in Seawalden, the lights are on."
+  "heard": "Milkman here. I'm bringing the next load, and I'm up on the pass right now. Over in Seawalden, where I've just come from, the lights are on."
  },
  "d3-rudi-1": {
   "text": "With my own two eyes! Street lamps, windows, and a petrol station like a Christmas tree!",
@@ -232,6 +232,19 @@
    "same": 0.87
   },
   "heard": "They're checking the slope today. We only go up when the experts say yes. Nobody before that, not even me."
+ },
+ "d3-boss-1b": {
+  "text": "They're checking everything up there today. We only go up when the experts say yes. Nobody before that, not even me.",
+  "spoken": "They're checking everything up there today. We only go up when the experts say yes. Nobody before that, not even me.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 125,
+  "low": 0.638,
+  "timbre": {
+   "woman": -0.76,
+   "same": 0.85
+  },
+  "heard": "They're checking everything up there today. We only go up when the experts say yes. Nobody before that, not even me."
  },
  "d3-boss-box": {
   "text": "I'll bring your box back, Paul. It stayed on duty to the very end, that practically makes it a colleague.",
@@ -624,17 +637,17 @@
   "heard": "Right. Now I'll say it properly. Zanven quarter is ready."
  },
  "d3m-kofler-0": {
-  "text": "West side. Schulstraße, Zirbengasse and the lower Stollenweg: ready. The upper part stays off. The power pole has come down, you can see it from below.",
-  "spoken": "West side. Shoolshtrassa, Tsirbengassa and the lower Shtollenveg: ready. The upper part stays off. The power pole has come down, you can see it from below.",
+  "text": "West side. Schulstraße, Zirbengasse and the lower Stollenweg: ready. The upper part stays off. The power pole has come down there.",
+  "spoken": "West side. Shoolshtrassa, Tsirbengassa and the lower Shtollenveg: ready. The upper part stays off. The power pole has come down there.",
   "voice": "kofler",
-  "seed": 1,
-  "pitch": 216,
-  "low": 0.003,
+  "seed": 2,
+  "pitch": 267,
+  "low": 0.033,
   "timbre": {
-   "woman": 0.81,
+   "woman": 0.82,
    "same": 0.85
   },
-  "heard": "West side. Schulstraße, Serbingasse and the lower Stollenweg. Ready. The upper part stays off. The power pole has come down. You can see it from below."
+  "heard": "West side, Schulstraße, Zerbingasse, and the lower Stallenweg ready. The upper part stays off. The power pole has come down there."
  },
  "d3m-kofler-poor": {
   "text": "West side: not ready yet. I hear nothing from every third house. I'm sending the volunteers to knock.",
@@ -1545,6 +1558,19 @@
    "same": 0.72
   },
   "heard": "The day before yesterday I thought there can't possibly be that many."
+ },
+ "d3e-niko-1b": {
+  "text": "Beautiful. ... The day before yesterday it was all black down there.",
+  "spoken": "Beautiful. ... The day before yesterday it was all black down there.",
+  "voice": "niko",
+  "seed": 2,
+  "pitch": 136,
+  "low": 0.486,
+  "timbre": {
+   "woman": -0.73,
+   "same": 0.7
+  },
+  "heard": "Beautiful. The day before yesterday, it was all black down there."
  },
  "d3e-resch-0": {
   "text": "Hello? Can anybody hear me? There's this little box in my coat pocket.",

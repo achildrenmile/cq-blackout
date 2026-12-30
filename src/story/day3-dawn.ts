@@ -2,8 +2,9 @@
 // Two rules of this section: whatever follows "in passing" (asides) is decided in places(), which only runs when nobody speaks, so a reload finds its way from any step. And the bang belongs to Rudi: his "oh" is the end of his sentence, only then it gets dark.
 import { SAY as DAY2 } from './day2-content.ts';
 import { RADIO } from './day2-midday-content.ts';
-import { BEGINS, CARDS, DESK, DEVICE, DIALOGS, FIELDS, GOALS, HINT, hereHam, LISTENS, PLACES, PLUGS, SAY, SAYS, TELL, TEXT, VOICES } from './day3-dawn-content.ts';
-import { createSection, season, type Kit, type SectionApi, type Story } from './day3-section.ts';
+import { BEGINS, CARDS, DESK, DEVICE, DIALOGS, FIELDS, GOALS, HINT, hereHam, LAST_NIGHT, LISTENS, PLACES, PLUGS, SAY, SAYS, TELL, TEXT, VOICES } from './day3-dawn-content.ts';
+import { createSection, heating, type Kit, type SectionApi, type Story } from './day3-section.ts';
+import { nightReason } from './night-reason.ts';
 import type { AsideLine } from '../core/events.ts';
 import type { SayingPart } from './saying.ts';
 
@@ -139,12 +140,12 @@ function story(kit: Kit<'dawn', DawnState, DawnAction3, DawnSpot, Dlg, Own>, api
     },
     job() {
       const { state, memory: { dawn } } = kit.s; if (state !== 'dawn-plugs' || dawn.plugs > 2) return null;
-      return { text: PLUGS[season()][dawn.plugs], at: 'reel', seconds: PULL[dawn.plugs], done() { if (dawn.plugs < 2) { dawn.plugs = dawn.plugs ? 2 : 1; kit.aside('oh'); } else bang(); } };
+      return { text: PLUGS[heating()][dawn.plugs], at: 'reel', seconds: PULL[dawn.plugs], done() { if (dawn.plugs < 2) { dawn.plugs = dawn.plugs ? 2 : 1; kit.aside('oh'); } else bang(); } };
     },
     picks() { const { own } = kit.s; return own.card ? (Object.keys(FIELDS) as DawnField[]).filter((f) => !own.wrong.includes(f)).map((id) => ({ id, label: FIELDS[id] })) : []; },
     picked(_, id) { put(id as DawnField); },
     /** The minute of radio of day two, recorded there. */
-    told: Object.fromEntries(['d2-learn-0', 'd2-learn-1', 'd2-learn-2', 'd2-learn-3', 'd2-learn-4'].map((id) => [id, () => DAY2[id].text])),
+    told: { night: () => LAST_NIGHT[nightReason()], ...Object.fromEntries(['d2-learn-0', 'd2-learn-1', 'd2-learn-2', 'd2-learn-3', 'd2-learn-4'].map((id) => [id, () => DAY2[id].text])) },
   };
   return self;
 }

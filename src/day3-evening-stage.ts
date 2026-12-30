@@ -12,7 +12,6 @@ import { CASES } from './story/day1-content.ts';
 import { tell } from './story/draw.ts';
 import { AGAIN } from './story/day3-evening-content.ts';
 import { createEvening3, lastLine, pageOf, soundNow, type EveningOwn, type EveningSpot, type EveningState3 } from './story/day3-evening.ts';
-import { season } from './story/day3-section.ts';
 import type { Day3Memory } from './story/day3-memory.ts';
 import type { Point } from './core/events.ts';
 import type { Spawn } from './people/people.ts';
@@ -91,7 +90,7 @@ export function createEvening3Stage(p: Parts3) {
   function results() { const last = p.last?.(); if (!last?.cases?.length) return null; const { REQUESTS } = tell(last.cases as typeof CASES, last.vary ?? {}); return last.cases.flatMap((id) => (REQUESTS[id] ? [REQUESTS[id].result] : [])); }
   const memory = () => stage!.story.result.memory as Day3Memory;
   function showPage(atOnce: boolean) {
-    if (!page) { page = createLastPage(bus, p.root, { now: { season: season(), operator: memory().operator }, line: lastLine }); bus.emit('day3:page', { asks: false }); }
+    if (!page) { page = createLastPage(bus, p.root, { now: { next: p.nextSeason?.() ?? 'spring', operator: memory().operator }, line: lastLine }); bus.emit('day3:page', { asks: false }); }
     if (!page.open) { page.show(pageOf(memory(), results()), atOnce); black = atOnce ? 0.1 : 1.8; } if (asked) { page.ask(asked.question, asked.choices); asked = null; }
     else if (stage!.story.over && !page.done) { page.answered(memory().evening.radio); bus.emit('day3:page', { asks: true }); }
   }
@@ -110,13 +109,13 @@ export function createEvening3Stage(p: Parts3) {
   /** The rotary switch and the generator are two things: whoever stops the generator first is in the dark one grip earlier. */
   function grips(state: EveningState3) { if (!p.power) return; const before = state === 'evening-ready' || state === 'evening-zero', dark = state === 'evening-dark'; p.power.house = before || (dark && !kept.zeroed) ? 'generator' : dark ? 'none' : 'mains'; p.power.engine = before || (dark && !kept.stopped); }
   function make(): Stage3 {
-    const night = { winter: 'night', summer: 'dusk' } as const, late = { winter: 'night', summer: 'night' } as const, first: Partial<PowerSave> = { quarters: { ...TOWN, mitte: 'off' }, house: 'generator' }, beside: Partial<PowerSave> = { quarters: { ...TOWN, mitte: 'on' }, house: 'generator' };
+    const night = { winter: 'night', spring: 'night', summer: 'dusk', autumn: 'night' } as const, late = { ...night, summer: 'night' } as const, first: Partial<PowerSave> = { quarters: { ...TOWN, mitte: 'off' }, house: 'generator' }, beside: Partial<PowerSave> = { quarters: { ...TOWN, mitte: 'on' }, house: 'generator' };
     return createStage3<EveningSpot, EveningState3>(p, createEvening3, {
-      spots, begin: { ...site.world(2.2, -2.4), yaw: site.yaw }, weather: { winter: 'clear', summer: 'clear' },
+      spots, begin: { ...site.world(2.2, -2.4), yaw: site.yaw }, sight: () => (dist(K) < 60 ? 0.12 : 1),
       light: { 'evening-ready': night, 'evening-zero': night, 'evening-dark': night, 'evening-light': night, 'evening-seven': night, 'evening-door': night, 'evening-way': night, 'evening-town': late, 'evening-call': late, 'evening-quiet': late, 'evening-vest': late, 'evening-page': late },
       power: { 'evening-ready': first, 'evening-zero': beside, 'evening-dark': { ...beside, house: 'none' }, 'evening-light': MAINS, 'evening-seven': MAINS, 'evening-door': MAINS, 'evening-way': MAINS, 'evening-town': MAINS, 'evening-call': MAINS, 'evening-quiet': MAINS, 'evening-vest': MAINS, 'evening-page': MAINS },
       enter() { for (const id of ALL) put(id, null); life.knows('Kofler', 'kofler'); yard(); page?.remove(); page = null; asked = null; was = null; since = 0; hum = false; leaving.clear(); },
-      leave() { for (const id of ALL) put(id, null); sitter = null; things?.clear(); bus.emit('sound:stop', { name: soundNow('town-hum').name }); if (sky.dim) sky.dim.fog = 1; }, // the page stays: the player leaves it himself
+      leave() { for (const id of ALL) put(id, null); sitter = null; things?.clear(); bus.emit('sound:stop', { name: soundNow('town-hum').name });  }, // the page stays: the player leaves it himself
       ready: settled,
       update(dt) {
         const state = stage!.story.state as EveningState3, live = was !== null; time += dt; since += dt; if ((peek -= dt) < 0 || state !== was) { peek = 0.2; kept = own(); }
@@ -128,7 +127,6 @@ export function createEvening3Stage(p: Parts3) {
         for (const [id, w] of here) { const q = people?.position(id); people?.setHidden(id, q && !w.on && !w.follow && site.local(q.x, q.z).z < 0 ? !site.view.rooms : !site.view.outdoors); if (state === 'evening-way' && w.follow) walk(id, w.follow); else if (w.sit && q && !q.walking) { people!.sit(id, w.sit); people!.face(id, town); if (id === 'jakob-out') tuck(sitter); } else if (!w.follow && q && !q.walking && dist(q) < 9) people!.face(id, Math.atan2(player.pos.x - q.x, player.pos.z - q.z)); }
         people?.setAway(Object.entries(ELSEWHERE).filter(([id]) => here.has(id as Who)).map(([, e]) => e[2])); // each of them is in one place only
         const above = dist(K) < 60; if (above !== hum) { hum = above; if (above) bus.emit('sound:play', { ...soundNow('town-hum'), level: 0.5 }); else bus.emit('sound:stop', { name: soundNow('town-hum').name }); }
-        if (sky.dim) sky.dim.fog += ((above ? 0.12 : 1) - sky.dim.fog) * Math.min(1, dt * 0.9);
         if (state === 'evening-vest') look(dt);
       },
     });

@@ -61,7 +61,9 @@ Always true: fourteen people and a dog from the upper Stollenweg slept in the Le
 | `d3x-001` | *Text* | Was bisher war | The story so far | new |
 | `d3x-002` | *Text* | Vorgestern Abend ist überall der Strom ausgefallen, und mit ihm Telefon und Internet. | The evening before last the power went out everywhere, and phone and internet with it. | new |
 | `d3x-003` | *Text* | Im Leuchtturm Mitte gibt es Licht, Suppe und Funk. Du bist Funkbrücke 7. | In the Leuchtturm Mitte there's light, soup and radio. You are Radio Bridge 7. | new |
-| `d3x-004` | *Text* | Gestern Abend mussten vierzehn Leute aus dem Stollenweg heraus, weil der Hang nicht mehr sicher war. Der Hang ist heruntergekommen. Alle sind da. | Last night fourteen people had to leave the Stollenweg because the slope was no longer safe. The slope came down. Everybody is here. | new |
+| `d3x-004` | *Text* | Gestern Abend mussten vierzehn Leute aus dem Stollenweg heraus, weil der Hang nicht mehr sicher war. Der Hang ist heruntergekommen. Alle sind da. | Last night fourteen people had to leave the Stollenweg because the slope was no longer safe. The slope came down. Everybody is here. | new, winter and summer |
+| `d3x-004b` | *Text* | Gestern Abend mussten vierzehn Leute aus dem Stollenweg heraus, weil der Bach immer höher gestiegen ist. In der Nacht ist er über die Straße gegangen. Alle sind da. | Last night fourteen people had to leave the Stollenweg because the brook kept rising. During the night it flooded the road. Everybody is here. | new, spring |
+| `d3x-004c` | *Text* | Gestern Abend mussten vierzehn Leute aus dem Stollenweg heraus, weil der Sturm immer stärker geworden ist. Jetzt liegen dort Bäume über der Straße. Alle sind da. | Last night fourteen people had to leave the Stollenweg because the storm kept getting stronger. Now there are trees lying across the road. Everybody is here. | new, autumn |
 
 **Newly remembered:** plugs pulled at the first light (0 to 3); the two chosen sentences; `linden` honest / guess; who walked (`toni` / `kofler`); how often the needle was too far; `rescue` waited / pressed; who washed up; where the radio lies at the end.
 
@@ -165,7 +167,7 @@ With the rule of day two that a box also passes on to the box next door, **every
 
 **The one new task:** *Gehört oder gesehen?* Asking every report the same question, and sorting it.
 
-**Time.** Winter about 6:15, black night, snow on the roofs. Summer about 3:30, still night, warm, wet leaves. The storm is over.
+**Time.** Winter about 6:15, black night, snow on the roofs. Spring about 4:45, summer about 3:30, still night, warm, wet leaves. Autumn about 5:50. The weather is what was chosen in the menu; lightning stays away from the light coming on to the dark.
 
 #### Scene 1: Kein Feuer
 
@@ -175,7 +177,7 @@ With the rule of day two that a box also passes on to the box next door, **every
 |---|---|---|---|---|
 | `d3-up-0` | Gerti | Wach auf! Nein, es brennt nicht. Es leuchtet. | Wake up! No, there's no fire. There's a light. | played |
 | `d3-up-new` | Gerti | Wach auf! Ich bin die Gerti, und du bist Funkbrücke 7. Seit zwei Tagen ist alles finster. Und jetzt leuchtet da was! | Wake up! I'm Gerti, and you're Radio Bridge 7. Everything's been dark for two days. And now there's a light out there! | new |
-| `d3-up-1` | Gerti | Hinter dem Berg, im Westen. Seit einer Viertelstunde schau ich hin, und es geht nicht weg. | Behind the mountain, in the west. I've been watching it for a quarter of an hour, and it won't go away. | all |
+| `d3-up-1` | Gerti | Da drüben im Westen, über den Dächern. Seit einer Viertelstunde schau ich hin, und es geht nicht weg. | Over there in the west, above the roofs. I've been watching it for a quarter of an hour, and it won't go away. | all |
 
 **Place.** Yard. **Sees.** Twenty people in blankets, all looking the same way. Behind the black ridge the sky is pale, like the edge of a door with a lamp behind it. **Hears.** Only the generator.
 
@@ -228,7 +230,7 @@ Toni comes running, apron over the pyjamas, waving last night's notice.
 | `d3x-013` | *Text* | Selbst gesehen | Seen by ourselves | all |
 | `d3x-014` | *Text* | Von jemandem, der es gesehen hat | From somebody who saw it | all |
 | `d3x-015` | *Text* | Nur weitererzählt | Only passed on | all |
-| `d3x-016` | *Text* | Heller Schein hinter dem Berg | Bright glow behind the mountain | all |
+| `d3x-016` | *Text* | Heller Schein im Westen | Bright glow in the west | all |
 | `d3x-017` | *Text* | Um acht gibt es Strom | Power at eight o'clock | all |
 | `d3x-018` | *Text* | Licht in Seewalden | Light in Seewalden | all |
 
@@ -251,12 +253,12 @@ Toni comes running, apron over the pyjamas, waving last night's notice.
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3-rudi-0` | Rudi, **Radio** | Da ist der Milchmann! Ich bring die nächste Fuhre und steh grad oben am Pass. Unten in Seewalden brennt Licht! | Milkman here! I'm bringing the next load, and I'm up on the pass right now. Down in Seewalden the lights are on! | all |
+| `d3-rudi-0` | Rudi, **Radio** | Da ist der Milchmann! Ich bring die nächste Fuhre und steh grad oben am Pass. Drüben in Seewalden, wo ich herkomm, brennt Licht! | Milkman here! I'm bringing the next load, and I'm up on the pass right now. Over in Seewalden, where I've just come from, the lights are on! | all |
 | `d3x-181` | *Text* | Rudi fährt den Tankwagen. „Milch“ heißt Diesel, weil am Funk jeder mithört. | Rudi drives the fuel tanker. “Milk” means diesel, because everybody can listen in. | new |
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3x-020` | *Button* | Siehst du das selber, Rudi? | Can you see that yourself, Rudi? | all |
+| `d3x-020` | *Button* | Hast du das selber gesehen, Rudi? | Did you see that yourself, Rudi? | all |
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
@@ -308,7 +310,8 @@ Waiting. Brandstätter puts his helmet on. Paul, eight, holds up a sheet of pape
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
 | `d3x-028` | *Text* | Paul hat etwas aufgeschrieben: „Und mein Kasten?“ Der ist gestern am Fensterbrett geblieben, oben im Stollenweg. | Paul has written something down: “And my box?” It stayed on the window sill yesterday, up in the Stollenweg. | all |
-| `d3-boss-1` | Brandstätter | Der Hang wird heut angeschaut. Erst wenn die Fachleute Ja sagen, gehen wir hinauf. Vorher keiner, auch ich nicht. | They're checking the slope today. We only go up when the experts say yes. Nobody before that, not even me. | all |
+| `d3-boss-1` | Brandstätter | Der Hang wird heut angeschaut. Erst wenn die Fachleute Ja sagen, gehen wir hinauf. Vorher keiner, auch ich nicht. | They're checking the slope today. We only go up when the experts say yes. Nobody before that, not even me. | winter, summer |
+| `d3-boss-1b` | Brandstätter | Da oben wird heut alles angeschaut. Erst wenn die Fachleute Ja sagen, gehen wir hinauf. Vorher keiner, auch ich nicht. | They're checking everything up there today. We only go up when the experts say yes. Nobody before that, not even me. | spring, autumn |
 | `d3-boss-box` | Brandstätter | Deinen Kasten bring ich mit, Paul. Der hat bis zum Schluss Dienst gemacht, das ist quasi ein Kollege. | I'll bring your box back, Paul. It stayed on duty to the very end, that practically makes it a colleague. | all |
 
 #### Scene 5: Licht (closing beat)
@@ -528,7 +531,7 @@ After the first answer Jakob shakes his head, and the question is there again:
 |---|---|---|---|---|
 | `d3m-petek-1` | Herr Petek, **Radio** | Das heißt, die Frau Winkler im zweiten Stock dreht grad den Boiler auf. Frau Winkler! Aus, hab ich gesagt! | It means Frau Winkler on the second floor is just turning on her boiler. Frau Winkler! Off, I said! | all |
 | `d3m-petek-2` | Herr Petek, **Radio** | So. Jetzt sag ich's, wie sich's gehört: Sonnwendviertel ist bereit. | Right. Now I'll say it properly: Sonnwend quarter is ready. | all |
-| `d3m-kofler-0` | Frau Kofler, **Radio** | Weststadt. Schulstraße, Zirbengasse und der untere Stollenweg: bereit. Der obere bleibt weg. Dort liegt der Strommast, das sieht man von unten. | West side. Schulstraße, Zirbengasse and the lower Stollenweg: ready. The upper part stays off. The power pole has come down, you can see it from below. | good, medium |
+| `d3m-kofler-0` | Frau Kofler, **Radio** | Weststadt. Schulstraße, Zirbengasse und der untere Stollenweg: bereit. Der obere bleibt weg. Dort liegt der Strommast. | West side. Schulstraße, Zirbengasse and the lower Stollenweg: ready. The upper part stays off. The power pole has come down there. | good, medium |
 | `d3m-kofler-poor` | Frau Kofler, **Radio** | Weststadt: noch nicht bereit. Von jedem dritten Haus hör ich nichts. Ich schick die Freiwilligen klopfen. | West side: not ready yet. I hear nothing from every third house. I'm sending the volunteers to knock. | poor |
 
 | ID | Speaker | Deutsch | English | When |
@@ -789,7 +792,7 @@ The needle stands at the red mark and trembles. This is the waiting he has just 
 | `d3a-drop-4` | Stromberger | Ich hab schon viele Straßen abgeschaltet. Dass sich eine selber abschaltet, weil wer höflich fragt, das seh ich heut zum ersten Mal. | I've switched off plenty of streets. One that switches itself off because somebody asks politely, that's a first for me. | all |
 | `d3x-098` | *Text* | Eine Weile später läuft das Kraftwerk wieder. Die Fenster gehen an, eins nach dem anderen. Diesmal wartet jeder auf den Nachbarn. | A while later the plant is running again. The windows light up, one after the other. This time everybody waits for their neighbour. | all |
 
-The clock moves on with „Eine Weile später“: winter to about 17:15, summer to about 20:30, so that the evening follows without a jump.
+The clock moves on with „Eine Weile später“: winter to about 17:15, spring to 20:00, summer to about 20:30, autumn to 18:45, so that the evening follows without a jump.
 
 It is always saved, in every game. What differs is how: with good nodes the map fills in one breath; otherwise it fills in jumps, from box to box, with gaps, and Niko's torch runs through the gaps. He calls from the corner before he runs in; from the far end of the Zirbengasse nobody at the hut would hear him.
 
@@ -998,8 +1001,9 @@ Yellow. Green. No beep, no message yet. Then they turn round. **The view of the 
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3e-niko-1` | Niko | Schön. ... Aber die Sterne sind weg. | Beautiful. ... But the stars are gone. | all |
-| `d3e-niko-2` | Niko | Vorgestern hab ich gedacht, so viele kann's gar nicht geben. | The day before yesterday I thought there can't possibly be that many. | all |
+| `d3e-niko-1` | Niko | Schön. ... Aber die Sterne sind weg. | Beautiful. ... But the stars are gone. | clear sky |
+| `d3e-niko-2` | Niko | Vorgestern hab ich gedacht, so viele kann's gar nicht geben. | The day before yesterday I thought there can't possibly be that many. | clear sky |
+| `d3e-niko-1b` | Niko | Schön. ... Vorgestern war da unten alles schwarz. | Beautiful. ... The day before yesterday it was all black down there. | clouds or fog |
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|

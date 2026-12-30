@@ -2,20 +2,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBus } from '../src/core/bus.ts';
-import { climate, setClimate } from '../src/core/climate.ts';
+import { bySeason, climate, setClimate } from '../src/core/climate.ts';
 import { createAsides } from '../src/story/asides.ts';
 import { createDawn, TIME, type DawnApi, type DawnSpot, type DawnState } from '../src/story/day3-dawn.ts';
 import { BEGINS, DIALOGS, GOALS, HINT, PLACES, PLUGS, SAY, TEXT } from '../src/story/day3-dawn-content.ts';
 import { memory3Of } from '../src/story/day3-memory.ts';
-import { season, WORK_ID } from '../src/story/day3-section.ts';
+import { WORK_ID } from '../src/story/day3-section.ts';
 import { talkKey } from '../src/ui/talk-key.ts';
-import type { Events, RadioState } from '../src/core/events.ts';
+import type { Events, Season, RadioState } from '../src/core/events.ts';
 import type { ModeId } from '../src/radio/propagation.ts';
 
-type Way = { season?: 'winter' | 'summer'; ham?: boolean; two?: boolean; /** Seconds of black before something changes. */ dark?: number };
+type Way = { season?: Season; weather?: string; ham?: boolean; two?: boolean; /** Seconds of black before something changes. */ dark?: number };
 const NAMES = Object.keys(PLACES) as DawnSpot[], copy = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 function game(way: Way = {}) {
-  setClimate(way.season ?? 'winter'); climate.start = BEGINS[season()];
+  setClimate(way.season ?? 'winter', way.weather); climate.start = bySeason(BEGINS);
   const bus = createBus(), pos = { x: 900, z: 900 }, world = { inside: true, mesh: true, signal: 1, map: false }; let dialog: Events['dialog'] | null = null, radio: RadioState = null!, sheet: Events['sheet'] = null, veil: { t: number; change(): void } | null = null, ended = 0, talked = 0;
   const windows: Events['dialog'][] = [], said: string[] = [], toasts: string[] = [], goals: Events['objective'][] = [], clocks: string[] = [], cuts: string[] = [];
   bus.on('dialog', (d) => { dialog = d; windows.push(d); }); bus.on('dialog:close', () => { dialog = null; }); bus.on('radio:state', (r) => { radio = r; }); bus.on('sheet', (v) => { sheet = v; }); bus.on('aside', ({ text }) => { if (text) said.push(text); }); bus.on('toast', ({ text }) => { toasts.push(text); }); bus.on('objective', (o) => { goals.push(o); }); bus.on('clock', ({ text }) => { clocks.push(text); }); bus.on('day3:end', () => { ended++; });
@@ -49,7 +49,7 @@ async function play(g: Game, p: Play = {}) {
   }
   throw new Error(`stuck in ${g.story.state}: ${g.goals.at(-1)?.text} | ${g.said.at(-1)}`);
 }
-const WAYS: Way[] = (['winter', 'summer'] as const).flatMap((s) => [true, false].flatMap((ham) => [true, false].map((two) => ({ season: s, ham, two }))));
+const WAYS: Way[] = (['winter', 'spring', 'summer', 'autumn'] as const).flatMap((s) => [true, false].flatMap((ham) => [true, false].map((two) => ({ season: s, ham, two }))));
 const name = (w: Way) => `${w.season}, ${w.ham ? 'with' : 'without'} the exam, ${w.two ? 'after day two' : 'beginning here'}`;
 
 test('the talk key calls Jakob by name only when he is meant; every other step is called speaking', async () => {
@@ -59,7 +59,7 @@ test('the talk key calls Jakob by name only when he is meant; every other step i
 for (const way of WAYS) test(`from the hand on the shoulder to the dark: ${name(way)}`, async () => {
   for (const plugs of [0, 1, 2, 3] as const) for (const shout of [true, false]) {
     const g = await play(game(way).begin(), { plugs, shout }), heard = [...g.windows.flatMap((d) => d.lines), ...g.said]; assert.equal(g.ended, 1); assert.equal(g.plugs, plugs);
-    for (const [id, l] of Object.entries(SAY)) { const here = !l.when || l.when === way.season || l.when === (way.ham ? 'ham' : 'free') || l.when === (way.two ? 'played' : 'new'); if (['d3-sort-no', 'd3-up-fire'].includes(id)) continue; assert.equal(heard.includes(l.text), here, id); }
+    for (const [id, l] of Object.entries(SAY)) { const here = !l.when || l.when === (way.season === 'summer' ? 'summer' : 'winter') || l.when === (way.season === 'winter' || way.season === 'summer' ? 'slope' : 'road') || l.when === (way.ham ? 'ham' : 'free') || l.when === (way.two ? 'played' : 'new'); if (['d3-sort-no', 'd3-up-fire'].includes(id)) continue; assert.equal(heard.includes(l.text), here, id); }
     assert.equal(g.said.includes(TEXT.lost), plugs > 0); assert.equal(g.said.includes(TEXT.loud), shout); assert.equal(g.said.includes(TEXT.fish), !way.two); assert.equal(g.said.at(-1), SAY['d3m-rudi-2'].text);
     for (const d of g.windows) assert.equal(new Set(d.lines).size, d.lines.length); assert.equal(g.windows.filter((d) => d.lines.some((l) => l.startsWith('PMR:'))).length, 1); assert.deepEqual(g.cuts, [TEXT.yard, TEXT.hour]);
   }
@@ -79,7 +79,7 @@ test('a card in the wrong field comes back, and the field is gone, so nobody can
   }
 });
 test('the desk shows in words what lies where, also after a reload, and only while a card is in the hand', async () => {
-  const g = await play(game().begin(), { until: cardOf('light') }); assert.deepEqual((g.sheet as { lines: string[] }).lines, ['Selbst gesehen: Heller Schein hinter dem Berg', 'Von jemandem, der es gesehen hat: noch nichts', 'Nur weitererzählt: Um acht gibt es Strom', 'Neue Meldung: Licht in Seewalden']);
+  const g = await play(game().begin(), { until: cardOf('light') }); assert.deepEqual((g.sheet as { lines: string[] }).lines, ['Selbst gesehen: Heller Schein im Westen', 'Von jemandem, der es gesehen hat: noch nichts', 'Nur weitererzählt: Um acht gibt es Strom', 'Neue Meldung: Licht in Seewalden']);
   const again = game(); assert.ok(again.story.restore(copy(g.story.snapshot()) as never)); assert.deepEqual(again.sheet, g.sheet); assert.deepEqual(again.dialog, g.dialog); again.choose('other'); assert.equal(again.sheet, null);
 });
 test('at every step: a reload shows the same and leads to the end, whoever stands far away has a goal with a pin, and the talk key answers', async () => {
@@ -118,8 +118,8 @@ test('while everybody cheers nobody hears the player, afterwards the key glows',
 test('the player does something after ten spoken lines at the latest', async () => {
   for (const way of WAYS) { const g = game(way); let since = 0, did = 0; const spoken = new Set(Object.values(SAY).map((l) => l.text)); g.bus.on('dialog', (d) => { since += d.lines.filter((l) => spoken.has(l)).length; }); g.bus.on('aside', ({ text }) => { if (text && spoken.has(text)) since++; assert.ok(since <= 10, `${since}: ${text}`); }); const calm = () => { since = 0; did++; }; g.bus.on('dialog:choice', calm); g.bus.on('radio:call', calm); g.bus.on('player:interact', calm); await play(g.begin()); assert.ok(did > 10); }
 });
-test('the clock: early morning in both seasons, an hour later the light', async () => {
-  for (const [s, from, light] of [['winter', '06:15', /^07:[1-4]/], ['summer', '03:30', /^04:[3-5]/]] as const) { const g = await play(game({ season: s }).begin(), { until: (h) => h.story.state === 'dawn-light' }); assert.equal(g.clocks[0], from); assert.match(g.clocks.at(-1)!, light); }
+test('the clock: early morning in every season, an hour later the light', async () => {
+  for (const [s, from, light] of [['winter', '06:15', /^07:[1-4]/], ['spring', '04:45', /^0(5:[4-5]|6:[0-2])/], ['summer', '03:30', /^04:[3-5]/], ['autumn', '05:50', /^0(6:[4-5]|7:[0-2])/]] as const) { const g = await play(game({ season: s }).begin(), { until: (h) => h.story.state === 'dawn-light' }); assert.equal(g.clocks[0], from); assert.match(g.clocks.at(-1)!, light); }
 });
 test('a damaged save is refused', async () => { const g = await play(game().begin(), { until: cardOf('light') }), save = copy(g.story.snapshot()) as { own: Record<string, unknown> }; save.own.done = 3; assert.equal(game().story.restore(save as never), false); });
 test('under the open map there is no light and no bang; both come when he looks again, and Rudi has his say before the bang', async () => {

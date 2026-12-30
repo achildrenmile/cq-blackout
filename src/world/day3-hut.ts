@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { climate } from '../core/climate.ts';
+import { sunny } from './day3-glow.ts';
 import type { Point } from '../core/events.ts';
 
 /** Its middle, half its size, and which way the door looks: to the street, west. */
@@ -22,7 +23,7 @@ export function createHut(heightAt: (x: number, z: number) => number) {
     box(0.1, H, w, HUT.half - 0.05, H / 2 + 0.3, 0, GREY), box(w, H, 0.1, 0, H / 2 + 0.3, HUT.half - 0.05, GREY), box(w, H, 0.1, 0, H / 2 + 0.3, -HUT.half + 0.05, GREY), box(w + 0.24, 0.12, w + 0.24, 0, H + 0.36, 0, LID),
     box(0.06, H - 0.1, 1.0, -HUT.half - 0.42, H / 2 + 0.3, -HUT.half - 0.1, IRON, 1.15), // the open door
     box(1.0, 1.35, 1.3, 0.3, 1.0, 0, DARK), ...[-0.4, 0, 0.4].map((z) => rod(0.07, 0.3, 0.3, 1.8, z, '#7b4a32')), ...[-0.5, -0.25, 0, 0.25, 0.5].map((z) => box(0.06, 1.1, 0.05, -0.24, 0.95, z, IRON)), // coils, insulators, ribs
-    box(0.12, 0.62, 0.74, -0.62, 1.5, 0.45, climate.season === 'summer' ? '#8f8c83' : '#d9d5c8' /* in the sun it would dazzle */), box(0.46, 0.36, 0.4, CRATE.x - HUT.x, SEAT - 0.18 + heightAt(CRATE.x, CRATE.z) - y0, CRATE.z - HUT.z, '#8a6a42'),
+    box(0.12, 0.62, 0.74, -0.62, 1.5, 0.45, sunny(climate) ? '#8f8c83' : '#d9d5c8' /* in the sun it would dazzle */), box(0.46, 0.36, 0.4, CRATE.x - HUT.x, SEAT - 0.18 + heightAt(CRATE.x, CRATE.z) - y0, CRATE.z - HUT.z, '#8a6a42'),
   ];
   g.add(new THREE.Mesh(mergeGeometries(parts), new THREE.MeshLambertMaterial({ vertexColors: true })));
   const flat = (hex: number) => new THREE.MeshBasicMaterial({ color: hex }), pivot = new THREE.Group(); pivot.position.set(-0.69, 1.3, 0.45); g.add(pivot);

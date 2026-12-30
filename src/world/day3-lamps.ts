@@ -15,6 +15,8 @@ export const FISH = { x: 758, z: 319 };
 export const GATE_LAMP = { x: -1363.2, z: -21.4 };
 const LAMP = 0, HOUSE = 1, BLUE = 2, ARM = 1.2, HEAD = 6.05; // kinds of points; metres from the post to the lamp, and its height
 const WIDE = 30; // metres, one pool of light
+/** How soon the lights of the town are lost in fog, rain and snow, per metre. sight: 1 as the weather is, less where a scene needs the view (Power.sight). Rain and snow never open as far as fog, or the hill would look as if it were dry. */
+export const mistOf = (fog: number, fall: number, sight = 1) => 0.012 * Math.min(1, fog) * sight + 0.0012 * fall * Math.max(0.3, sight);
 export function createTownLights(ctx: Context, { data, terrain }: { data: CityData; terrain: { heightAt: HeightAt } }, power: PowerUniforms) {
   const { scene, quality } = ctx, { heightAt } = terrain, low = quality.name === 'low', reach = quality.viewDistance * (low ? 0.9 : 0.75), add = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
   const P: number[] = [], W: number[] = [], lamps: number[] = []; // place; seed, area, kind, size; index of the lamps
@@ -59,10 +61,10 @@ export function createTownLights(ctx: Context, { data, terrain }: { data: CityDa
   const ready = count();
   return {
     ready, /** How many there are in the whole town, and pools here. */ get count() { return { ...seen, pools: pool.instanceCount }; },
-    update(p: Point, day: number, outdoors: boolean) {
+    update(p: Point, day: number, outdoors: boolean, sight = 1) {
       const on = outdoors && power.supply.value.some((s) => s.x > 0); heads.visible = on; pools.visible = on && day < 0.99; if (!on) return;
       if (Math.hypot(p.x - lx, p.z - lz) > 60 || (!pool.instanceCount && lamps.length)) near(p);
-      own.px.value = ctx.renderer.getPixelRatio() * innerHeight / 700; own.mist.value = 0.012 * Math.min(1, air.fog) + 0.0012 * air.fall; own.day.value = day;
+      own.px.value = ctx.renderer.getPixelRatio() * innerHeight / 700; own.mist.value = mistOf(air.fog, air.fall, sight); own.day.value = day;
     },
   };
 }

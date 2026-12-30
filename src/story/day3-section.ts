@@ -4,7 +4,8 @@
 // - The talk key always gets an answer, in every state and on every device.
 // - The clock in a save counts from the morning of its season (`begun`), and the season itself is never saved: it comes from the settings.
 // How a section is built: docs/day3/technical-plan.md.
-import { climate } from '../core/climate.ts';
+import { bySeason, climate, type BySeason } from '../core/climate.ts';
+import { nightReason } from './night-reason.ts';
 import { HANDHELD } from '../radio/operators.ts';
 import { NAMES } from './day1-content.ts';
 import { RADIO as DESK } from './day2-evening-content.ts';
@@ -17,19 +18,22 @@ import { createWindows } from './windows.ts';
 import type { Bus } from '../core/bus.ts';
 import type { AsideLine, EventName, Events, OperatorId, Point, Stand, StoryState } from '../core/events.ts';
 import type { ModeId } from '../radio/propagation.ts';
-import type { Line } from './day2-content.ts';
+import type { Line, When } from './day2-content.ts';
 import type { StateOf } from './day3-states.ts';
 import type { Result } from './day2-whole.ts';
 import type { PlainCase, Talk } from './types.ts';
 
-export type BySeason<T> = Record<'winter' | 'summer', T>;
-export const season = () => (climate.season === 'winter' ? 'winter' : 'summer');
+/** A line of day three. slope, road: what the night has left, see night-reason.ts. */
+export type Line3 = Omit<Line, 'when'> & { when?: When | 'slope' | 'road' };
+/** Words that differ only by what hangs on the plugs: heaters, or in summer the air conditioning. Clocks and lights go by the season itself. */
+export type ByHeating<T> = Record<'winter' | 'summer', T>;
+export const heating = () => (climate.season === 'summer' ? 'summer' : 'winter');
 /** What a section asks of the world. day3-stage.ts answers for all four. */
 export type SectionApi<Spot extends string> = {
   bus: Bus; route(mode: ModeId, between: [from: string, to: string]): { ok?: boolean; weakest?: number | { quality?: number } | null } | null | undefined;
   playerPos(): Stand | null; /** The player is in the house. */ inside(): boolean; spot(id: Spot): Point;
   /** Where the arrow points instead, as long as a wall is in between. */ door?(id: Spot): (Point & { label: string }) | null;
-  /** A window, a black picture, or somebody speaks. */ busy?(): boolean; /** Only the first two, or the map: nobody can see what happens now. */ covered?(): boolean; /** Everybody stands where he belongs. */ ready?(): boolean; /** How well Jakob is heard on PMR, 0..1. */ signal?(): number; /** The player may say it himself, with 'gerti' in any words (speech/speech.ts). */ speaks?(id: string | null): boolean;
+  /** A window, a black picture, or somebody speaks. */ busy?(): boolean; /** Only the first two, or the map: nobody can see what happens now. */ covered?(): boolean; /** Everybody stands where he belongs. */ ready?(): boolean; /** How well Jakob is heard on PMR, 0..1. */ signal?(): number; /** The player may say it himself, with 'gerti' in any words (speech/speech.ts). */ speaks?(id: string | null): boolean; /** No clouds and no fog at this moment. Left out: what was chosen in the menu. */ clearSky?(): boolean;
 };
 /** A place of the section. name: on the pin, go: the goal while somebody waits there. */
 export type Place = { indoors: boolean; name: string; go: string };
@@ -66,7 +70,7 @@ export type Story<St extends string, Act extends string, Spot extends string> = 
 };
 export type SectionPlan<P extends Part3, St extends StateOf<P> & StoryState, Act extends string, Spot extends string, Dlg extends string, Own extends object> = {
   part: P; states: readonly St[]; /** The clock at the earliest, in minutes. */ begins: BySeason<number>; tension: Record<St, number>;
-  dialogs: Record<Dlg, Talk<Act>>; /** Every spoken line under the name of its recording. */ say: Record<string, Line>; asides?: Record<string, () => AsideLine>;
+  dialogs: Record<Dlg, Talk<Act>>; /** Every spoken line under the name of its recording. */ say: Record<string, Line3>; asides?: Record<string, () => AsideLine>;
   requests?: Record<string, PlainCase>; /** Which of them belong to this game. */ cases?(memory: Day3Memory): string[];
   places: Record<Spot, Place>; /** Whoever speaks in this window stands there. Radio, texts and notices are left out. */ person: Partial<Record<Dlg, Spot>>;
   own(memory: Day3Memory): Own; /** false: this part of a save cannot be used, the section begins again. */ fits?(own: Own, state: St): boolean;
@@ -103,8 +107,8 @@ export function createSection<P extends Part3, St extends StateOf<P> & StoryStat
   });
   const { clock, ready, drain } = exchange, callable = () => !s.over && s.tx.phase === 'idle' && !ready().length;
   const windows = createWindows({ bus, exchange, passes: 'Vera gibt weiter', more: () => [], picks: (id) => story.picks?.(id) ?? [], told: (_, lines) => lines.filter(fitsNow).map((n) => story.told?.[n]?.() ?? plan.say[n]?.text ?? n) });
-  /** Lines for one season, with or without the exam, or for whoever has played day two. */
-  function fitsNow(name: string) { const w = plan.say[name]?.when; return !w || w === season() || w === s.operator || w === (s.memory.played.two ? 'played' : 'new'); }
+  /** Lines for heaters or air conditioning, for a slope that came down in the night or a road that was blocked, with or without the exam, or for whoever has played day two. */
+  function fitsNow(name: string) { const w = plan.say[name]?.when; return !w || w === heating() || w === (['avalanche', 'mud'].includes(nightReason()) ? 'slope' : 'road') || w === s.operator || w === (s.memory.played.two ? 'played' : 'new'); }
   /** What the panel says when nothing else is going on. */
   const words = () => (s.tx.phase === 'idle' && !ready().length ? story.key?.()?.hint : undefined) ?? exchange.lastWords(), radio = (text?: string) => exchange.radio(text);
   function say(id: Dlg) { if (s.over || s.waits.includes(id) || (s.modal?.kind === 'dialog' && s.modal.id === id)) return; s.waits.push(id); }
@@ -172,7 +176,7 @@ export function createSection<P extends Part3, St extends StateOf<P> & StoryStat
   // ---- start and saves --------------------------------------------------
   function begin() { exchange.use(s, script); windows.use(s, script); lastClock = goal = ''; poll = POLL; held = false; reading = null; bus.emit('work', null); bus.emit('seek', null); }
   exchange.use(s, script); windows.use(s, script);
-  function start(memory?: Day3Memory | null, handed?: Handed | null) { s = fresh(memory3Of(memory)); Object.assign(s, takeOver(handed, plan.begins[season()])); s.started = true; begin(); story.begin(); objective(true); radio(words()); }
+  function start(memory?: Day3Memory | null, handed?: Handed | null) { s = fresh(memory3Of(memory)); Object.assign(s, takeOver(handed, bySeason(plan.begins))); s.started = true; begin(); story.begin(); objective(true); radio(words()); }
   const snapshot = (): Saved => { const c: Saved = { ...clone(s), begun: climate.start }; delete c.text; return c; };
   /** false: this is no save of this section, or it cannot be read; then it begins again. */
   function restore(data?: Saved | null) {
