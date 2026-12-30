@@ -189,8 +189,13 @@ const recipes = {
   'brook-high': { to: 'outside', loop: true, length: 3, level: 0.42, rise: 1.5, near: 40,
     make(k, t) { stream(k, t, 0.4, 0.3, 1.1, 10); },
     more(k, t) { for (let i = 0; i < 9; i++) { const at = t + k.rand(0, 2.9), f = k.rand(330, 800); k.tone(at, f, k.rand(0.03, 0.07), { level: k.rand(0.03, 0.08), to: f * k.rand(1.15, 1.5), edge: 0.01 }); } for (let i = 0; i < 2; i++) thud(k, t + k.rand(0.2, 2.6), 0.26, 140, 0.18); } },
-  /** Autumn: behind the house a tree cracks. It does not fall yet, it leans. */
-  'tree-cracks': { to: 'outside', length: 3, level: 1.3, fall: 0.5, dip: [0.6, 3.5, 0.5], make(k, t) { timber(k, t + 0.1, 0.7, false, k.filter('lowpass', 2400, 0.6)); k.puff(t + 1.1, { f: 620, q: 0.6, level: 0.12, attack: 0.5, decay: 1.2 }); } },
+  /** Autumn: behind the house a tree cracks, sharp and close to breaking, and the slope gives it back twice. It does not fall yet, it leans. */
+  'tree-cracks': { to: 'outside', length: 3.6, level: 1.1, fall: 0.5, dip: [0, 3.5, 0.5],
+    make(k, t) {
+      const near = k.filter('lowpass', 6500, 0.6), at = t + 1; timber(k, t + 0.1, 0.5, false, near);
+      const snap = (from: number, level: number, dull: number, long: number) => { const soft = long > 1 ? 0.018 : 0.001; k.puff(from, { type: 'highpass', f: Math.min(1700, dull * 0.4), q: 0.6, level: level * 0.8, attack: soft, decay: 0.05 * long, to: k.filter('lowpass', dull, 0.6) }); k.puff(from, { f: 880, q: 0.9, level: level * 1.35, attack: soft, decay: 0.3 * long, to: k.filter('lowpass', dull, 0.6) }); k.puff(from, { type: 'lowpass', f: 260, q: 1, level: level * 0.9, attack: soft, decay: 0.4 * long, to: near }); };
+      snap(at, 1, 6500, 1); snap(at + 0.13, 0.7, 6000, 0.9); snap(at + 0.55, 0.55, 1900, 1.5); snap(at + 0.95, 0.27, 1200, 2); // the echo is duller and longer each time
+    } },
   /** The motor of the winch under load, the rope comes in tooth by tooth, the last pull, off. */
   winch: { to: 'outside', length: 8, level: 0.194, near: 10, rise: 0.15, fall: 0.3,
     make(k, t) {
