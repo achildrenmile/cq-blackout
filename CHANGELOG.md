@@ -2,7 +2,7 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
-## Next
+## 0.9.0
 
 **Deutsch**
 - Jahreszeit und Wetter wählst du jetzt an allen drei Tagen selber, genau wie am ersten Abend: Winter, Frühling, Sommer oder Herbst, und dazu das Wetter, das dorthin passt, oder „Wechselhaft“. Bisher gab es am zweiten und dritten Tag nur Winter und Sommer, und das Wetter war vorgegeben.
@@ -17,6 +17,14 @@ Newest first, in German and English. The section of a version becomes its [relea
 - On the evening of the second day a storm still comes in any case, it belongs to the story. Which one depends on the season: heavy snow in winter, pouring rain in spring, a thunderstorm in summer, a gale in autumn. On the third day you can still tell what happened that night.
 - If you go straight on from the second day into the third, season and weather stay as you chose them.
 - The new lines can be heard in German and in English. They are AI-generated too.
+
+## 0.8.1
+
+**Deutsch**
+- Am zweiten und dritten Tag sind die Straßen wieder da. Durch einen Fehler wurden sie dort nicht gezeichnet.
+
+**English**
+- The streets are back on the second and third day. Because of a fault they were not drawn there.
 
 ## 0.8.0
 
