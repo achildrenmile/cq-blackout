@@ -1,6 +1,7 @@
 // The morning of day two: state machine without DOM and three.js, beside day1.ts. Texts live in day2-content.ts, talking with the dispatch centre in exchange.ts, windows in windows.ts, the node in repair.ts.
 // Nobody can lose here and no clock runs down: whoever waits gets help, it only takes longer.
 import { climate } from '../core/climate.ts';
+import { kind } from '../core/weather.ts';
 import { HANDHELD, operatorOf } from '../radio/operators.ts';
 import { NAMES } from './day1-content.ts';
 import { BOX, DIALOGS, DIESEL, GOALS, JAKOB_AIR, LIGHT, MESH, NOTE, PETEK_AIR, REQUESTS, SAY, WRITTEN, YARD, YESTERDAY, type When } from './day2-content.ts';
@@ -50,6 +51,7 @@ export const LATEST = 9 * 60 + 20;
 const CLOCK_SPEED = 6, FAILS_UNTIL_RELAY = 3; // game seconds per real second; calls without an answer
 const T = { transmit: 1.6, vera: 2.5, back: 6, link: 3.4, town: 3, mama: 4, sky: 3.5 }; // seconds
 const NEWS = 'd2-way-window'; // must be heard, see waits()
+const WEATHER = ['d2-way-winter', 'd2-way-summer', 'd2-way-warn']; // Jakob on the weather: one of them, once
 const FAR = 9, GLOW = 85, SEEN = 62, TOP = 9, BUCKET = 240, NIKO = 15, HINT = 25; // metres to the node: a light is seen, at the latest, somebody is met, Herr Petek calls; somebody can be talked to; seconds without an idea
 const clone = <X>(v: X): X => JSON.parse(JSON.stringify(v));
 const fill = (text: string, value: string) => text.replace('{0}', value);
@@ -73,7 +75,8 @@ export function createDay2(api: Day2Api) {
   const away = (id: 'jakob' | 'node') => { const p = api.playerPos(), q = api.spot(id); return p ? Math.hypot(p.x - q.x, p.z - q.z) : 999; };
   const APPLIES: Record<When, () => boolean> = {
     played: () => s.yesterday.played, new: () => !s.yesterday.played, lift: () => s.yesterday.lift, nolift: () => !s.yesterday.lift,
-    winter: () => climate.season === 'winter', summer: () => climate.season !== 'winter', free: () => s.operator !== 'ham', ham: () => s.operator === 'ham',
+    winter: () => climate.season === 'winter', summer: () => climate.season === 'summer', cold: () => climate.season !== 'summer',
+    beforeSnow: () => climate.season === 'winter' && kind() !== 'snow', sultry: () => climate.season === 'summer' && kind() === 'dry', worse: () => !APPLIES.beforeSnow() && !APPLIES.sultry(), free: () => s.operator !== 'ham', ham: () => s.operator === 'ham',
   };
   /** The sentences of these names that fit this game; whatever is no name is only read. */
   const told = (names: string[]) => names.filter((n) => { const w = SAY[n]?.when; return !w || APPLIES[w](); }).map((n) => SAY[n]?.text ?? n);
@@ -91,6 +94,14 @@ export function createDay2(api: Day2Api) {
   function call(names: string[]) {
     const list = names.filter((n) => !s.told.includes(n) && (!SAY[n]?.when || APPLIES[SAY[n].when!]())); if (!list.length) return;
     s.told.push(...list); s.due.push(...list); bus.emit('aside:say', { lines: list.map(lineOf) });
+  }
+  /** Niko on the sky. The name of the window keeps in a save what he said. */
+  const sky = () => (kind() === 'dry' ? 'sky' : 'skyDark');
+  /** A save goes on under another sky, perhaps in another season: what is still to be said about it is said anew. */
+  function newSky() {
+    const now = WEATHER.find((n) => APPLIES[SAY[n].when!]())!, fits = (n: string) => (WEATHER.includes(n) ? now : n);
+    if (s.due.some((n) => WEATHER.includes(n))) for (const k of ['told', 'due'] as const) s[k] = s[k].map(fits);
+    for (const m of [s.modal, ...s.queue]) if (m?.kind === 'dialog' && (m.id === 'sky' || m.id === 'skyDark')) m.id = sky();
   }
   let saying: string | null = null;
   /** A line begins, or the last one is over. cut: it was only hidden, so it is still to be said. */
@@ -197,7 +208,7 @@ export function createDay2(api: Day2Api) {
     town() { call(['town0', 'town1']); },
     dieselDone() { after(T.mama, 'mama'); call(['mama']); },
     mama() { if (far() || s.modal || s.tx.phase !== 'idle' || s.tx.busy || api.busy?.()) after(1, 'mama'); else { s.mama = true; say('mama'); } },
-    sky() { if (far() || s.modal || api.busy?.()) after(1, 'sky'); else say('sky'); },
+    sky() { if (far() || s.modal || api.busy?.()) after(1, 'sky'); else say(sky()); },
     rumour() { say('rumour'); }, run() { say('run'); }, gone() { say('gone'); },
     jakobCalls() { s.ran = true; world(); say('end'); },
     /** The end of the morning. */
@@ -269,7 +280,7 @@ export function createDay2(api: Day2Api) {
     if (s.modal || s.queue.length) return; const d = away('node'), near = s.state === 'way' && d < SEEN; // so near, the light goes before the news
     if (api.busy?.(near)) return;
     if (s.state === 'way') {
-      const news = ['d2-way-winter', 'd2-way-summer', NEWS].filter((n) => (!SAY[n].when || APPLIES[SAY[n].when!]()) && !s.told.includes(n)); if (!near && news.length && away('jakob') > FAR) { call(news); return; } // over the radio, so not while he stands in front of the player
+      const news = [...(s.told.some((n) => WEATHER.includes(n)) ? [] : WEATHER), NEWS].filter((n) => (!SAY[n].when || APPLIES[SAY[n].when!]()) && !s.told.includes(n)); if (!near && news.length && away('jakob') > FAR) { call(news); return; } // over the radio, so not while he stands in front of the player
       if (!s.told.includes('path') && api.onward?.()) { s.told.push('path'); say('path'); return; }
       if (d < GLOW) { enter('light'); call(['light', 'd2-light-0', 'd2-light-1']); }
       else if (d < BUCKET && s.petek === 'upset' && s.req.water.status === 'ready') call(['d2-water-bucket']);
@@ -296,7 +307,7 @@ export function createDay2(api: Day2Api) {
     const known = (m: State2['modal']) => !!m && (m.kind === 'form' ? Object.hasOwn(REQUESTS, m.id) : Object.hasOwn(DIALOGS, m.id));
     s = { ...fresh(), ...clone(data), started: true } as State2; s.operator = operatorOf(s.operator); s.queue = s.queue.filter(known); if (!known(s.modal)) s.modal = s.queue.shift() ?? null; s.timers = s.timers.filter((t) => Object.hasOwn(actions, t.action));
     if (!climate.snow) { s.repair.snow = false; if (s.repair.job === 'snow') s.repair.job = null; } // begun in winter, continued in summer
-    s.due = s.due.filter((n) => (Object.hasOwn(OWN, n) || Object.hasOwn(SAY, n)) && waits(n, s.state));
+    s.due = s.due.filter((n) => (Object.hasOwn(OWN, n) || Object.hasOwn(SAY, n)) && waits(n, s.state)); newSky();
     begin(); if (!exchange.modes().includes(s.mode)) s.mode = 'pmr'; bus.emit('log:reset', {}); for (const e of s.log) { const w = exchange.written(e); if (w) bus.emit('log:add', w); }
     bus.emit('dialog:close', {}); exchange.replay(); objective(); world(); radio(); windows.show(); const lines = s.due.map(lineOf).filter((l) => l.states?.includes(s.state) ?? true); if (lines.length) bus.emit('aside:say', { lines }); return true;
   }

@@ -474,6 +474,19 @@
   },
   "heard": "Du, das Wetter dreht. So früh ist es noch und ich schwitz schon. Am Abend kracht's, sagt mein Knie."
  },
+ "d2-way-warn": {
+  "text": "Du, wegen dem Wetter: Das Ärgste kommt erst am Abend. Sagt mein Knie.",
+  "spoken": "Du, wegen dem Wetter: Das Ärgste kommt erst am Abend. Sagt mein Knie.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.781,
+  "timbre": {
+   "woman": -0.76
+  },
+  "heard": "Du wegen dem Wetter, das Ärgste kommt erst am Abend, sagt mein Knie."
+ },
  "d2-way-window": {
   "text": "Und beim Elektrohändler ist die Auslage eingeschlagen. Das hat die Polizei schon, das ist nicht unser Bier.",
   "spoken": "Und beim Elektrohändler ist die Auslage eingeschlagen. Das hat die Polizei schon, das ist nicht unser Bier.",
@@ -701,6 +714,20 @@
    "same": 0.8
   },
   "heard": "Schau, der Himmel. Da rot und da drüben schwarz. Da kommt was, sagt die Oma immer."
+ },
+ "d2-end-dark": {
+  "text": "Schau, der Himmel. Heut wird's gar nicht richtig hell. Da kommt noch was, sagt die Oma immer.",
+  "spoken": "Schau, der Himmel. Heut wird's gar nicht richtig hell. Da kommt noch was, sagt die Oma immer.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 101,
+  "low": 0.919,
+  "timbre": {
+   "woman": -0.62,
+   "same": 0.87
+  },
+  "heard": "Schau, der Himmel. Heute wird's gar nicht richtig hell. Da kommt noch was, sagt die Oma immer."
  },
  "d2-end-rumour": {
   "text": "Leute, beim Supermarkt gibt's alles gratis! Weitersagen!",
@@ -2017,19 +2044,33 @@
   },
   "heard": "Wumm? Das ist kein Adler. Das ist der Schnee am Hang."
  },
- "d2a-end-summer": {
-  "text": "Braun? Bei uns hat's noch keinen Tropfen geregnet. Oben schon.",
-  "spoken": "Braun? Bei uns hat's noch keinen Tropfen geregnet. Oben schon.",
+ "d2a-end-brook": {
+  "text": "Braun? Dann schüttet es oben am Berg schon ordentlich.",
+  "spoken": "Braun? Dann schüttet es oben am Berg schon ordentlich.",
   "voice": "brandstaetter",
   "engine": "qwen",
   "seed": 1,
-  "pitch": 119,
-  "low": 0.765,
+  "pitch": 112,
+  "low": 0.716,
   "timbre": {
-   "woman": -0.57,
-   "same": 0.86
+   "woman": -0.39,
+   "same": 0.85
   },
-  "heard": "Braun? Bei uns hat's noch keinen Tropfen geregnet. Oben schon."
+  "heard": "Braun? Dann schüttet es oben am Berg schon ordentlich."
+ },
+ "d2a-end-autumn": {
+  "text": "Geknackt? ... Das ist kein Adler. Da oben geht schon der Wind.",
+  "spoken": "Geknackt? ... Das ist kein Adler. Da oben geht schon der Wind.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 126,
+  "low": 0.724,
+  "timbre": {
+   "woman": -0.65,
+   "same": 0.88
+  },
+  "heard": "Geknackt? Das ist kein Adler. Da oben geht schon der Wind."
  },
  "d2a-end-0": {
   "text": "Zeig mir auf der Karte, wo der Bub wohnt.",
@@ -2059,6 +2100,20 @@
   },
   "heard": "Oscar Echo 0, Kilo, Tango, Foxtrot von Oscar Echo 0, X-Ray, Sierra, Whisky. Bei uns schneit es seit Mittag, nass und schwer. Eine Lawine ist auf die Straße abgegangen. Die Straße war gesperrt, verletzt ist niemand."
  },
+ "d2e-warn-spring": {
+  "text": "OE0KTF von OE0XSW. Bei uns schüttet es seit Mittag. Der Bach ist über die Ufer gegangen, das Wasser steht auf der Straße. Die war gesperrt, verletzt ist niemand.",
+  "spoken": "Oscar Echo Null, Kilo, Tango, Foxtrot von Oscar Echo Null, Ex-Reh, Sierra, Whiskey. Bei uns schüttet es seit Mittag. Der Bach ist über die Ufer gegangen, das Wasser steht auf der Straße. Die war gesperrt, verletzt ist niemand.",
+  "voice": "seewalden",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 239,
+  "low": 0.003,
+  "timbre": {
+   "woman": 1.36,
+   "same": 0.87
+  },
+  "heard": "Oscar Echo 0, Kilo, Tango, Foxtrot von Oscar Echo 0, X-Ray, Sierra, Whisky. Bei uns schüttet es seit Mittag. Der Bach ist über die Ufer gegangen, das Wasser steht auf der Straße. Die war gesperrt. Verletzt ist niemand."
+ },
  "d2e-warn-summer": {
   "text": "OE0KTF von OE0XSW. Das Gewitter war grad bei uns. Der Hang ist abgerutscht, Schlamm und Steine liegen auf der Straße. Die war gesperrt, verletzt ist niemand.",
   "spoken": "Oscar Echo Null, Kilo, Tango, Foxtrot von Oscar Echo Null, Ex-Reh, Sierra, Whiskey. Das Gewitter war grad bei uns. Der Hang ist abgerutscht, Schlamm und Steine liegen auf der Straße. Die war gesperrt, verletzt ist niemand.",
@@ -2072,6 +2127,20 @@
    "same": 0.86
   },
   "heard": "Oskar Echo 0, Kilo, Tango, Foxtrot von Oskar Echo 0, X-Ray, Sierra, Whisky. Das Gewitter war gerade bei uns. Der Hang ist abgerutscht, Schlamm und Steine liegen auf der Straße. Die war gesperrt, verletzt ist niemand."
+ },
+ "d2e-warn-autumn": {
+  "text": "OE0KTF von OE0XSW. Bei uns geht seit Mittag ein schwerer Sturm. Dächer hat es abgedeckt, Bäume liegen auf der Straße. Die war gesperrt, verletzt ist niemand.",
+  "spoken": "Oscar Echo Null, Kilo, Tango, Foxtrot von Oscar Echo Null, Ex-Reh, Sierra, Whiskey. Bei uns geht seit Mittag ein schwerer Sturm. Dächer hat es abgedeckt, Bäume liegen auf der Straße. Die war gesperrt, verletzt ist niemand.",
+  "voice": "seewalden",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 250,
+  "low": 0.011,
+  "timbre": {
+   "woman": 1.31,
+   "same": 0.84
+  },
+  "heard": "Oscar Echo 0, Kilo, Tango, Foxtrot von Oscar Echo 0, X-Ray, Sierra, Whisky. Bei uns geht seit Mittag ein schwerer Sturm. Dächer hat es abgedeckt, Bäume liegen auf der Straße. Die war gesperrt, verletzt ist niemand."
  },
  "d2e-warn-over": {
   "text": "Jetzt zieht es zu euch hinüber. Passt auf euch auf. 73.",
@@ -2362,6 +2431,20 @@
    "same": 0.81
   },
   "heard": "Jetzt ist es herunten und keiner war dort."
+ },
+ "d2e-silence-mild": {
+  "text": "Jetzt ist es passiert. Und keiner war dort.",
+  "spoken": "Jetzt ist es passiert. Und keiner war dort.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 116,
+  "low": 0.889,
+  "timbre": {
+   "woman": -0.49,
+   "same": 0.76
+  },
+  "heard": "Jetzt ist es passiert und keiner war dort."
  },
  "d2e-kofler-1": {
   "text": "In der Früh hätt ich noch gefragt, ob Sie vom Funk sind. Jetzt frag ich nicht mehr.",

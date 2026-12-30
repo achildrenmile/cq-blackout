@@ -9,6 +9,10 @@ export const SEASONS: Record<Season, { label: string; month: string; start: numb
   summer: { label: 'Sommer', month: 'im Juli', start: 22 * 60 + 10 },
   autumn: { label: 'Herbst', month: 'im Oktober', start: 19 * 60 + 20 },
 };
+/** One value for each season: clocks, lights, sentences of days two and three. A season that is missing is an error of the types. */
+export type BySeason<T> = Record<Season, T>;
+/** The value of the season that is played. */
+export const bySeason = <T>(table: BySeason<T>): T => table[climate.season];
 /** Targets of one kind of weather: 0..1 each. `fall` is rain or snow, depending on the season. */
 export type Sky = { cloud: number; fall: number; fog: number; wind: number; thunder: number };
 export const STATES: Record<WeatherId, Sky> = {

@@ -1,7 +1,7 @@
 // Midday of day two: all texts and facts, no logic (that is in day2-midday.ts and guide.ts). docs/day2/midday-script.md tells the scenes in order.
 // Nothing here is read out of another object at the top level (no TELL.a, no spread): the normal build would keep it, see test/day2-hidden.test.ts.
 // People, streets and buildings are invented. Where a sentence is no name of SAY it is only read, never spoken.
-import type { Season } from '../core/events.ts';
+import type { BySeason } from '../core/climate.ts';
 import type { MiddayAction } from './day2-midday.ts';
 import type { Step } from './guide.ts';
 import type { Talk } from './types.ts';
@@ -163,10 +163,18 @@ export const WORK = { plugs: ['Ersten Wasserkocher abstecken', 'Zweiten Wasserko
 /** Only read. question: what goes to the dispatch centre. */
 export const MESH = { title: 'Stimmt das mit dem Supermarkt?', question: '„Leuchtturm Mitte: Am Funk heißt es, beim Supermarkt ist alles gratis. Stimmt das?“', euro: '„Hab beim Supermarkt 20 Euro unter der Tür durchgeschoben, für die Scheibe. Ich war nicht die Einzige.“', everybody: 'An alle, über Mesh' };
 /** What the player sees and hears without anybody speaking. */
-export const SCENE: Record<'cut' | 'end', Partial<Record<Season, string>>> = {
-  cut: { winter: 'Draußen schneit es, dick und nass. Das Licht ist grau.', summer: 'Draußen steht die Hitze, weiß und ohne Wind. Um die Lampe kreisen die Fliegen.' },
-  end: { winter: 'Ein dumpfer Schlag: Schnee ist vom Dach gerutscht. Ein Ast biegt sich.', summer: 'Über dem Berg steht eine Wolke wie ein Turm, oben weiß, unten schwarz. Weit weg donnert es.' },
-};
+export const SCENE = {
+  /** By what is seen outside: snow falls or lies there, rain, a cool or a hot dry day. */
+  cut: {
+    snowfall: 'Draußen schneit es, dick und nass. Das Licht ist grau.', snow: 'Draußen knirscht der Schnee unter den Stiefeln.', rain: 'Draußen rinnt das Wasser aus der Dachrinne, und im Hof stehen Lacken.',
+    cool: 'Draußen ist es frisch. Wer aus dem Hof hereinkommt, reibt sich die Hände.', hot: 'Draußen steht die Hitze, weiß und ohne Wind. Um die Lampe kreisen die Fliegen.',
+  },
+  /** By season; in summer rain, when nobody sees a cloud like a tower, the text of spring. */
+  end: {
+    winter: 'Ein dumpfer Schlag: Schnee ist vom Dach gerutscht. Ein Ast biegt sich.', spring: 'Im Süden wird der Himmel immer dunkler, und der Donner rollt.',
+    summer: 'Über dem Berg steht eine Wolke wie ein Turm, oben weiß, unten schwarz. Weit weg donnert es.', autumn: 'Ein Windstoß fährt durch den Hof. Irgendwo klappert ein Blech.',
+  },
+} satisfies { cut: Record<string, string>; end: BySeason<string> };
 /** The clock after the time cut, in minutes, and what stands on the black picture. later: for somebody whose clock is past that. */
 export const NOON = { node: { clock: 11 * 60 + 5, text: 'Kurz nach elf' }, water: { clock: 12 * 60 + 30, text: 'Halb eins' } };
 export const GOALS = {

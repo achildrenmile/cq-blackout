@@ -3,7 +3,7 @@
 import css from './day3-page.css?inline';
 import { SEASONS } from '../core/climate.ts';
 import type { Bus } from '../core/bus.ts';
-import type { Choice, Events, OperatorId } from '../core/events.ts';
+import type { Choice, Events, OperatorId, Season } from '../core/events.ts';
 import type { Page3 } from '../story/day3-evening.ts';
 import { h } from './dom.ts';
 import { HOBBY } from './end-page.ts';
@@ -11,7 +11,7 @@ import { ISSUES } from './help.ts';
 
 export type LastPage = ReturnType<typeof createLastPage>;
 /** now: for what is chosen next. The question belongs to the story: whichever way it is answered, the page hears it as `dialog:choice`. */
-export function createLastPage(bus: Bus, ui: HTMLElement, { now, line }: { now: { season: 'winter' | 'summer'; operator: OperatorId }; /** The last line of the page, by the answer. */ line(id: string): string }) {
+export function createLastPage(bus: Bus, ui: HTMLElement, { now, line }: { now: { /** The one that comes next. */ next: Season; operator: OperatorId }; /** The last line of the page, by the answer. */ line(id: string): string }) {
   const style = h('style', {}, css), title = h('h2', { tabindex: -1 }), lead = h('p', { class: 'last' }), days = h('div', { class: 'days' }), foot = h('div', { class: 'below' }), credits = h('div', { class: 'sheet', hidden: true });
   const page = h('div', { class: 'three-days', role: 'dialog', 'aria-modal': 'true', hidden: true }, h('div', { class: 'all' }, h('header', {}, title, lead), days, foot), credits);
   document.head.append(style); ui.append(page);
@@ -28,8 +28,7 @@ export function createLastPage(bus: Bus, ui: HTMLElement, { now, line }: { now: 
   const leave = (wish: Events['day3:leave']) => bus.emit('day3:leave', wish), way = (label: string, small: string, wish: Events['day3:leave'], cls = '') => h('button', { type: 'button', class: `way ${cls}`, onclick: () => leave(wish) }, label, h('small', {}, small));
   /** The ways on, with the words of the page of day one. */
   function ways() {
-    const other = now.season === 'winter' ? 'summer' : 'winter';
-    return h('div', { class: 'ways' }, h('h3', {}, 'Und noch einmal, aber anders'), way('Noch einmal, andere Notfälle', 'Neue Leute, neue Meldungen', { day: 1 }, 'primary'), way('Andere Jahreszeit', `Weiter im ${SEASONS[other].label}`, { season: other }),
+    return h('div', { class: 'ways' }, h('h3', {}, 'Und noch einmal, aber anders'), way('Noch einmal, andere Notfälle', 'Neue Leute, neue Meldungen', { day: 1 }, 'primary'), way('Andere Jahreszeit', `Weiter im ${SEASONS[now.next].label}`, { season: now.next }),
       now.operator === 'ham' ? way('Ohne Prüfung spielen', 'Vom Leuchtturm aus geht es nur mit dem Node', { operator: 'free' }) : way('Mit Amateurfunkprüfung spielen', 'Kurzwelle, Satellit und Morsen', { operator: 'ham' }), h('button', { type: 'button', class: 'way', onclick: () => leave({}) }, 'Zum Menü'));
   }
   const hobby = () => h('div', { class: 'untried' }, h('h3', {}, 'Selber funken'), h('ul', { class: 'learned' }, HOBBY.map((l) => h('li', {}, l))), h('p', { class: 'small' }, h('button', { type: 'button', class: 'link', onclick: () => bus.emit('day3:credits', { into: credits }) }, 'Quellen und Hinweise')), h('p', { class: 'small' }, 'Beta: Was war gut, was hakt? ', h('a', { href: ISSUES, target: '_blank', rel: 'noopener' }, 'Schreib es uns')), h('p', { class: 'small' }, 'Im echten Notfall: 112 anrufen. Geht kein Telefon: zur Anlaufstelle deiner Gemeinde, zur Feuerwehr oder zur Polizei.'));

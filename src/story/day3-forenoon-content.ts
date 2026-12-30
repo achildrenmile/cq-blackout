@@ -1,6 +1,7 @@
 // Day three, section 2, late morning, "Noch einmal": all texts, no logic (that is in day3-forenoon.ts). docs/day3/script.md tells the scenes in order.
 // At the top level only plain values: no spread, no property of another object, no call. Otherwise the normal build keeps the texts (docs/day3/technical-plan.md).
-import type { BySeason } from './day3-section.ts';
+import type { ByHeating } from './day3-section.ts';
+import type { BySeason } from '../core/climate.ts';
 import type { ForenoonAction3, ForenoonState } from './day3-forenoon.ts';
 import type { Bed } from '../audio/music.ts';
 import type { Line } from './day2-content.ts';
@@ -9,7 +10,7 @@ import type { Talk } from './types.ts';
 /** On the black picture before the section. */
 export const TITLE = 'Tag 3, Vormittag';
 /** The clock when the section begins, in minutes. Somebody says that it is past eight, so it has to be. */
-export const BEGINS: BySeason<number> = { winter: 8 * 60 + 30, summer: 8 * 60 + 30 };
+export const BEGINS: BySeason<number> = { winter: 8 * 60 + 30, spring: 8 * 60 + 30, summer: 8 * 60 + 30, autumn: 8 * 60 + 30 };
 export const MUSIC: Record<ForenoonState, Bed> = {
   'forenoon-low': ['dark', 0.26], 'forenoon-why': ['dark', 0.18], 'forenoon-note': ['dark', 0.14], 'forenoon-tell': ['dark', 0.2], 'forenoon-cooker': ['dark', 0.14], 'forenoon-call': ['dark', 0.24], 'forenoon-again': ['dark', 0.3], 'forenoon-early': ['dark', 0.36],
   'forenoon-light': ['hope', 0.22], 'forenoon-send': ['hope', 0.18], 'forenoon-way': ['dark', 0.14], 'forenoon-door': ['dark', 0.14], 'forenoon-back': ['hope', 0.18], 'forenoon-cloths': ['hope', 0.34],
@@ -43,7 +44,7 @@ export const SAY: Record<string, Line> = {
   'd3m-petek-ask': { who: 'jakob', text: '„Passt schon“ ist kein Ja. Das ist ein Gefühl. Frag noch einmal.' },
   'd3m-petek-1': { who: 'petek', radio: true, text: 'Das heißt, die Frau Winkler im zweiten Stock dreht grad den Boiler auf. Frau Winkler! Aus, hab ich gesagt!' },
   'd3m-petek-2': { who: 'petek', radio: true, text: 'So. Jetzt sag ich\'s, wie sich\'s gehört: Sonnwendviertel ist bereit.' },
-  'd3m-kofler-0': { who: 'kofler', radio: true, text: 'Weststadt. Schulstraße, Zirbengasse und der untere Stollenweg: bereit. Der obere bleibt weg. Dort liegt der Strommast, das sieht man von unten.' },
+  'd3m-kofler-0': { who: 'kofler', radio: true, text: 'Weststadt. Schulstraße, Zirbengasse und der untere Stollenweg: bereit. Der obere bleibt weg. Dort liegt der Strommast.' },
   'd3m-kofler-poor': { who: 'kofler', radio: true, text: 'Weststadt: noch nicht bereit. Von jedem dritten Haus hör ich nichts. Ich schick die Freiwilligen klopfen.' },
   // Zu früh
   'd3m-early-0': { who: 'stromberger', radio: true, text: 'Funkbrücke 7! Die Leitung lebt! Jetzt, nicht später! Wer ist bereit?' },
@@ -82,7 +83,7 @@ export const TEXTS: Record<string, { text: string; speaker?: string; mesh?: true
 };
 /** The note. fixed and last stand on it for everybody; two of the others go into the announcement. */
 export const NOTE = { head: 'Frau Stromberger, hinten auf Tonis Zettel', fixed: 'Herd aus, und alles weg, was draufsteht.', last: 'Und danach eins nach dem anderen. BITTE.' };
-export const SENTENCES: Record<'heat' | 'lamp' | 'lift' | 'water', BySeason<string>> = {
+export const SENTENCES: Record<'heat' | 'lamp' | 'lift' | 'water', ByHeating<string>> = {
   heat: { winter: 'Heizstrahler und Boiler aus.', summer: 'Klimageräte und Boiler aus.' },
   lamp: { winter: 'Eine Lampe einschalten, dann merkt ihr, wann er da ist.', summer: 'Eine Lampe einschalten, dann merkt ihr, wann er da ist.' },
   lift: { winter: 'Nicht mit dem Lift fahren.', summer: 'Nicht mit dem Lift fahren.' },

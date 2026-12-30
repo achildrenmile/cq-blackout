@@ -86,7 +86,7 @@ test('while he drives nobody has to stay, but he only asks at the desk, and the 
   assert.deepEqual([...new Set(h.seen.guides.map((e) => e.map))], ['first', 'fixed']); assert.ok(h.seen.guides.some((e) => e.bars === 1) && h.seen.guides.some((e) => e.bars === 3)); assert.ok(h.seen.guides.some((e) => e.bars === null && /fährt/.test(e.text)), 'no bars while he drives');
 });
 test('his words have gaps where he is far away, and the scenes fit the season', () => {
-  const { all, g } = run({ season: 'summer' }); assert.equal(all.filter((l) => l.includes('·')).length, 2, 'the question at the minigolf course and his answer'); for (const s of ['cut', 'end'] as const) { assert.ok(g.seen.asides.includes(SCENE[s].summer!)); assert.ok(!g.seen.asides.includes(SCENE[s].winter!)); }
+  const { all, g } = run({ season: 'summer' }); assert.equal(all.filter((l) => l.includes('·')).length, 2, 'the question at the minigolf course and his answer'); for (const l of [SCENE.cut.hot, SCENE.end.summer]) assert.ok(g.seen.asides.includes(l)); /* every season and weather: test/day2-early-weather.test.ts */
 });
 test('the police say "vom Funk", and nobody names the load on the air', () => {
   for (const [id, l] of Object.entries(SAY)) { if (l.who === 'kofler') assert.doesNotMatch(l.text, /der Funk\b/, id); if (l.radio) assert.doesNotMatch(l.text, /Diesel|Tankwagen|Treibstoff/, id); }

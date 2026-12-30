@@ -1,28 +1,28 @@
 // Plays day three without a browser, for day3-whole.test.ts: the four stories on one bus, joined by story/day3-whole.ts as in the game. The player does what he is told: he goes where the pin is, answers, presses the talk key (ui/talk-key.ts, the same as in ui.ts) and holds the action key.
 // It knows no section. A section that is built is played by it at once; only a new kind of task (a list, a needle) needs a line in `tasks`.
 import { createBus, type Bus } from '../src/core/bus.ts';
-import { climate, setClimate } from '../src/core/climate.ts';
+import { bySeason, climate, setClimate } from '../src/core/climate.ts';
 import { createAfternoon3 } from '../src/story/day3-afternoon.ts';
 import { createDawn } from '../src/story/day3-dawn.ts';
 import { BEGINS } from '../src/story/day3-dawn-content.ts';
 import { createEvening3 } from '../src/story/day3-evening.ts';
 import { createForenoon } from '../src/story/day3-forenoon.ts';
 import { memory3Of, PARTS3, type Loose3, type Part3 } from '../src/story/day3-memory.ts';
-import { season, WORK_ID, type SectionApi } from '../src/story/day3-section.ts';
+import { WORK_ID, type SectionApi } from '../src/story/day3-section.ts';
 import { createWhole3, type SavedDay3, type Section3 } from '../src/story/day3-whole.ts';
 import { talkKey } from '../src/ui/talk-key.ts';
 import type { Handed } from '../src/story/day2-memory.ts';
-import type { Events, RadioState } from '../src/core/events.ts';
+import type { Events, RadioState, Season } from '../src/core/events.ts';
 import type { ModeId } from '../src/radio/propagation.ts';
 
 /** Everything that differs from one player to the next. roll: 0..1, which answer. */
-export type Way3 = { season?: 'winter' | 'summer'; memory?: Loose3; handed?: Handed | null; roll?(): number; /** Walks away whenever nothing holds him. */ strays?: boolean; /** Tries every device before the right one. */ clumsy?: boolean; /** The player speaks himself wherever it is offered, see speech-sayings.test.ts. voice: with the voice, else with the key. */ voice?: boolean; speaks?(id: string | null): boolean; bus?: Bus };
+export type Way3 = { season?: Season; weather?: string; memory?: Loose3; handed?: Handed | null; roll?(): number; /** Walks away whenever nothing holds him. */ strays?: boolean; /** Tries every device before the right one. */ clumsy?: boolean; /** The player speaks himself wherever it is offered, see speech-sayings.test.ts. voice: with the voice, else with the key. */ voice?: boolean; speaks?(id: string | null): boolean; bus?: Bus };
 /** Every place is somewhere else, 40 m apart. */
 const FAR = { x: 900, z: 900 };
 type Bare = Pick<ReturnType<typeof createDawn>, 'result' | 'log' | 'rows' | 'update' | 'key' | 'tension' | 'script'> & { readonly state: string; readonly waitsAt: string | null; readonly awaits: string | null; places: Record<string, { indoors: boolean }>; person: Partial<Record<string, string>>; readonly job: { at: string; seconds: number } | null; start: Section3['start']; restore(save: never): boolean; snapshot(): object; /** Section 3. */ needle?(): { reading: { mood: string } } | null };
 export type Game3 = ReturnType<typeof createGame3>;
 export function createGame3(way: Way3 = {}) {
-  setClimate(way.season ?? 'winter'); climate.start = BEGINS[season()]; // as main.ts does
+  setClimate(way.season ?? 'winter', way.weather); climate.start = bySeason(BEGINS); // as main.ts does
   const bus = way.bus ?? createBus(), pos = { x: 0, z: 0 }, places = new Map<string, { x: number; z: number }>(), world = { inside: false, busy: false, ready: true, signal: 1 };
   const titles: Part3[] = [], logs: string[] = [], clocks: string[] = [], windows: string[] = [], said: string[] = [], goals: string[] = []; let dialog: Events['dialog'] | null = null, pin: { x: number; z: number } | null = null, radio: RadioState = null!, dark: (() => void) | null = null, kept: SavedDay3 | null = null, ends = 0;
   bus.on('dialog', (d) => { dialog = d; windows.push(d.speaker); said.push(...d.lines); }); bus.on('dialog:close', () => { dialog = null; }); bus.on('radio:state', (r) => { radio = r; }); bus.on('clock', ({ text }) => { clocks.push(text); }); bus.on('objective', ({ text, target }) => { goals.push(text); pin = target ?? null; });

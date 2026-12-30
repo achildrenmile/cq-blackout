@@ -21,6 +21,6 @@ test('the tank truck has wheels on the road and its horn on the roof of the cab,
   assert.ok(lo > .1 && hi < 3.8 && front < 3.6 && back > -3.9, [lo, hi, front, back].join()); assert.ok(Math.abs(m.wheels.y - m.wheels.r) < .01); assert.ok(HORN.y > 2.6 && HORN.z > 1.4 && HORN.z < m.noseZ); assert.equal(TRUCK_WAY.at(-1)!.stop, 'yard');
 });
 test('the storm grows step by step, and its deep sound comes from behind the last houses of the Stollenweg', () => {
-  for (const s of ['winter', 'summer'] as const) { const [a, b, c, d, e] = (['still', 'first', 'strong', 'heavy', 'after'] as const).map((n) => STORM[s][n].air); assert.ok(a.fall! < b.fall! && b.fall! < c.fall! && c.fall! < d.fall! && e.fall! < d.fall!); assert.ok(a.wind! < b.wind! && b.wind! < c.wind! && c.wind! < d.wind! && e.wind! < c.wind!); assert.equal(a.thunder, 0); if (s === 'winter') assert.ok([b, c, d].every((o) => !o.thunder)); }
+  for (const s of ['winter', 'spring', 'summer', 'autumn'] as const) { const [a, b, c, d, e] = (['still', 'first', 'strong', 'heavy', 'after'] as const).map((n) => STORM[s][n].air); assert.ok(a.fall! < b.fall! && b.fall! < c.fall! && c.fall! < d.fall! && e.fall! < d.fall!); assert.ok(a.wind! < b.wind! && b.wind! < c.wind! && c.wind! < d.wind! && e.wind! < c.wind!); assert.equal(a.thunder, 0); if (s === 'winter' || s === 'autumn') assert.ok([b, c, d].every((o) => !o.thunder)); }
   const last = WEST.stollenweg.at(-1)!; assert.ok(SLOPE.x < last[0] && SLOPE.z < last[1]);
 });

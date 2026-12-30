@@ -28,5 +28,6 @@ Script: evening-script.md, on its own branch.
 - What they do when somebody does not want to leave, and whether an acquaintance may persuade him over the radio.
 - What the first step is when somebody is missing in the count, and whether anybody would go in again.
 - Whether a truck driver at the roadblock may take a woman who cannot walk well in his cab.
-- Summer: whether a brook that turns brown without rain in the town is a usable warning, and how much earlier people must leave.
+- Spring and autumn: whether a road that may be flooded, or trees above the houses in a gale, are a reason to clear houses beforehand, and who decides it then.
+- Spring and summer: whether a brook that turns brown without rain in the town is a usable warning, and how much earlier people must leave.
 - Which sentences of Brandstätter or Kofler sound wrong.

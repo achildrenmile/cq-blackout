@@ -4,7 +4,6 @@ import { createStage3, type Parts3 } from './day3-stage.ts';
 import { sees } from './day2-stage.ts';
 import { CAST } from './people/day2-cast.ts';
 import { CAST3, type Dress } from './people/day3-cast.ts';
-import { climate } from './core/climate.ts';
 import { ease } from './core/talk.ts';
 import { createForenoon, planOf, type ForenoonOwn, type ForenoonSpot, type ForenoonState } from './story/day3-forenoon.ts';
 import { CUTS, NAMES } from './story/day3-forenoon-content.ts';
@@ -21,7 +20,6 @@ export const DOOR = { x: -882.7, z: -68.5, nx: -0.1847, nz: -0.9828 };
 /** Metres in front of the door, and to the right of whoever looks at it. */
 export const before = (out: number, side = 0): Point => ({ x: DOOR.x + DOOR.nx * out + DOOR.nz * side, z: DOOR.z + DOOR.nz * out - DOOR.nx * side });
 export type ForenoonWho = 'toni' | 'gerti' | 'brandstaetter' | 'girl' | 'kofler' | 'stromberger' | 'neighbour' | 'jakob-out';
-const cold = () => climate.season === 'winter' || climate.season === 'autumn';
 /** How somebody looks. Frau Stromberger is also seen in the afternoon: work clothes, grey hair, orange vest without a word on it. */
 export const LOOKS: Record<ForenoonWho, () => Dress> = {
   toni: () => CAST.toni, brandstaetter: () => CAST.brandstaetter, kofler: () => CAST.kofler, gerti: () => ({ role: 'resident', model: 'woman2', look: { face: 1 } }), 'jakob-out': () => ({ role: 'helper' }),
@@ -105,10 +103,10 @@ export function createForenoonStage(p: Parts3) {
     // the hospital stays on; the Lindenviertel comes for a moment and goes again
     if (AFTER_LIGHT.includes(story.state) && own.done.includes('spital-lit')) { if (!now && p.power?.now('spital') !== 'on') sound('d3-hall-breath'); p.power?.set('spital', 'on', now ? 0 : 6); } const tries = own.done.includes('linden-tries'); if (tries && !tried && !now) p.power?.set('linden', 'tooMuch', 5); tried = tries;
   }
-  const lit: Partial<PowerSave> = { quarters: { spital: 'on', linden: 'off', sonnwend: 'off', west: 'off', mitte: 'off' }, house: 'generator' }, day = { winter: 'morning', summer: 'morning' } as const;
+  const lit: Partial<PowerSave> = { quarters: { spital: 'on', linden: 'off', sonnwend: 'off', west: 'off', mitte: 'off' }, house: 'generator' }, day = { winter: 'morning', spring: 'morning', summer: 'morning', autumn: 'morning' } as const;
   const spots: Record<ForenoonSpot, Point> = { hall: site.world(...IN_HALL), desk: site.world(...DESK), kitchen: site.world(-5.0, -4.6), door: before(1.3), yard: site.world(...YARD) };
   return createStage3(p, (api) => (story = createForenoon(api)), {
-    spots, begin: { ...site.world(2.2, -2.4), yaw: site.yaw }, weather: { winter: 'cloudy', summer: 'clear' },
+    spots, begin: { ...site.world(2.2, -2.4), yaw: site.yaw }, sight: (s) => (s === 'forenoon-cloths' ? 0.35 : 1),
     light: { 'forenoon-low': day, 'forenoon-why': day, 'forenoon-note': day, 'forenoon-tell': day, 'forenoon-cooker': day, 'forenoon-call': day, 'forenoon-again': day, 'forenoon-early': day, 'forenoon-light': day, 'forenoon-send': day, 'forenoon-way': day, 'forenoon-door': day, 'forenoon-back': day, 'forenoon-cloths': day },
     power: { 'forenoon-send': lit, 'forenoon-way': lit, 'forenoon-door': lit, 'forenoon-back': lit, 'forenoon-cloths': lit }, // in 'forenoon-light' it comes on while the player listens
     /** The state of the story comes only after this, so everybody is put in his place with the first update. */

@@ -203,5 +203,5 @@ test('evening: every window is answered by voice, with the same consequences', a
   }
 });
 test('evening: with the switch on it reaches its end in every season, with and without the exam', () => {
-  for (const season of ['winter', 'summer'] as const) for (const operator of ['free', 'ham'] as const) { const way: night.Way = { season, memory: { operator } }, { g } = evening(way); night.play(g, way); assert.equal(g.seen.ends, 1); assert.ok(g.seen.contacts.includes('rudi:cb')); }
+  for (const season of ['winter', 'spring', 'summer', 'autumn'] as const) for (const operator of ['free', 'ham'] as const) { const way: night.Way = { season, memory: { operator } }, { g } = evening(way); night.play(g, way); assert.equal(g.seen.ends, 1); assert.ok(g.seen.contacts.includes('rudi:cb')); }
 });

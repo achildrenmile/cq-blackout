@@ -18,6 +18,7 @@ import { NOISE_GLSL } from './glsl.ts';
 import { lookTexture } from './look-materials.ts';
 import { streetGLSL } from './look-street.ts';
 import { groundGLSL, groundUniforms } from './look-ground.ts';
+import { mirrorSky } from './wet-mirror.ts';
 
 // What the lamps of one room look like from the street: colour and brightness. The strip at the wall foot asks the same question.
 const ROOM_GLSL = `
@@ -201,6 +202,7 @@ function roadMaterial(uni: CityUniforms, low: boolean) {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += gSpill;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(gSlope.x, 0.0, gSlope.y, 0.0)).xyz);');
+    s.fragmentShader = mirrorSky(s.fragmentShader);
   };
   return m;
 }
@@ -217,7 +219,7 @@ const SIZES = { position: 3, normal: 3, color: 3, cell: 2, aux: 4, rd: 4, re: 3 
 export async function loadCity(ctx: Context, terrain: Terrain) {
   const [buf, shells] = await Promise.all([loadTown(), carShells()]);
   const data = parseCity(buf), group = new THREE.Group(); group.name = 'city'; ctx.scene.add(group);
-  const low = ctx.quality.name === 'low', uni = { grid: { value: new THREE.Vector4(0, 0, 0, 0) }, tapers: { value: 0 }, clock: { value: 0 } }, facade = facadeMaterial(uni, low), roadMat = roadMaterial(uni, low); if (DAY2) ctx.day?.panes(facade, roadMat);
+  const low = ctx.quality.name === 'low', uni = { grid: { value: new THREE.Vector4(0, 0, 0, 0) }, tapers: { value: 0 }, clock: { value: 0 } }, facade = facadeMaterial(uni, low), roadMat = roadMaterial(uni, low); if (DAY2) { ctx.day?.panes(facade, roadMat); if (!climate.snow) ctx.day?.dull(terrain.mat, 'ground by day'); }
   const live = new Map<number, THREE.Group>(), props = createProps(ctx, terrain, data, shells), streets = createStreets(data);
   const mesh = (a: Walls | Lanes, mat: THREE.MeshStandardMaterial) => { // arrays of city-mesh.ts as a mesh
     const g = new THREE.BufferGeometry(); for (const n in SIZES) { const list = a[n as keyof typeof a] as Float32Array | undefined; if (list) g.setAttribute(n, new THREE.BufferAttribute(list, SIZES[n as keyof typeof SIZES])); } if ('index' in a) g.setIndex(new THREE.BufferAttribute(a.index, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(a.ball[0], a.ball[1], a.ball[2]), a.ball[3]);

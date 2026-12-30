@@ -1,4 +1,5 @@
 // Numbers of day two on the real map, for the brook and for the storm. Pure, runs in Node; only day two may import this.
+import type { BySeason } from '../core/climate.ts';
 import type { Point } from '../core/events.ts';
 import type { Burst } from '../core/weather.ts';
 
@@ -18,12 +19,27 @@ export function brookBlocks<P extends Point>(p: P, r: number): P {
   return p;
 }
 
-/** wet: long before it, at midday in winter: thick flakes without wind. still: before it, nothing moves. first: a few flakes or drops and the first gust. strong, heavy: more and more. after: it goes on evenly. */
-export type StormName = 'wet' | 'still' | 'first' | 'strong' | 'heavy' | 'after';
-/** What the air does, and how many seconds until it is there. */
-export const STORM: Record<'winter' | 'summer', Record<StormName, Burst>> = {
-  winter: { wet: { air: { cloud: 1, fall: .5, wind: .03, fog: .12, thunder: 0 }, over: 20 }, still: { air: { cloud: 1, fall: 0, wind: .02, fog: .05, thunder: 0 }, over: 20 }, first: { air: { cloud: 1, fall: .7, wind: .05, fog: .15, thunder: 0 }, over: 30 }, strong: { air: { cloud: 1, fall: .85, wind: .35, fog: .22, thunder: 0 }, over: 40 }, heavy: { air: { cloud: 1, fall: 1, wind: .75, fog: .38, thunder: 0 }, over: 40 }, after: { air: { cloud: 1, fall: .5, wind: .08, fog: .18, thunder: 0 }, over: 60 } },
-  summer: { wet: { air: { cloud: .5, fall: .3, wind: .05, fog: .05, thunder: 0 }, over: 20 }, still: { air: { cloud: 1, fall: 0, wind: .03, fog: .05, thunder: 0 }, over: 15 }, first: { air: { cloud: 1, fall: .15, wind: .85, fog: .05, thunder: .3 }, over: 10 }, strong: { air: { cloud: 1, fall: .75, wind: .9, fog: .1, thunder: 1 }, over: 20 }, heavy: { air: { cloud: 1, fall: 1, wind: 1, fog: .2, thunder: 1 }, over: 20 }, after: { air: { cloud: 1, fall: .45, wind: .2, fog: .1, thunder: 0 }, over: 60 } },
+/** still: before it, nothing moves. first: a few flakes or drops and the first gust. strong, heavy: more and more. after: it goes on evenly. */
+export type StormName = 'still' | 'first' | 'strong' | 'heavy' | 'after';
+/** What the air does, how many seconds until it is there, and what the display says meanwhile: it comes whatever weather was chosen, so name and temperature are its own. Winter: wet snow. Spring: rain that does not stop. Summer: a thunderstorm. Autumn: a gale, wind before rain, and no thunder. */
+const named = (label: string, after: string, temp: number, steps: Record<StormName, Burst>) => { for (const [name, s] of Object.entries(steps)) Object.assign(s, { label: name === 'after' ? after : label, temp, exact: true }); return steps; };
+export const STORM: BySeason<Record<StormName, Burst>> = {
+  winter: named('Schwerer, nasser Schnee', 'Schneefall', 0, {
+    still: { air: { cloud: 1, fall: 0, wind: .02, fog: .05, thunder: 0 }, over: 20 }, first: { air: { cloud: 1, fall: .7, wind: .05, fog: .15, thunder: 0 }, over: 30 },
+    strong: { air: { cloud: 1, fall: .85, wind: .35, fog: .22, thunder: 0 }, over: 40 }, heavy: { air: { cloud: 1, fall: 1, wind: .75, fog: .38, thunder: 0 }, over: 40 }, after: { air: { cloud: 1, fall: .5, wind: .08, fog: .18, thunder: 0 }, over: 60 },
+  }),
+  spring: named('Starkregen', 'Regen', 6, {
+    still: { air: { cloud: 1, fall: 0, wind: .03, fog: .05, thunder: 0 }, over: 20 }, first: { air: { cloud: 1, fall: .6, wind: .2, fog: .08, thunder: 0 }, over: 30 },
+    strong: { air: { cloud: 1, fall: .8, wind: .35, fog: .12, thunder: .3 }, over: 30 }, heavy: { air: { cloud: 1, fall: 1, wind: .5, fog: .2, thunder: .6 }, over: 30 }, after: { air: { cloud: 1, fall: .45, wind: .1, fog: .12, thunder: 0 }, over: 60 },
+  }),
+  summer: named('Schweres Gewitter', 'Regen', 15, {
+    still: { air: { cloud: 1, fall: 0, wind: .03, fog: .05, thunder: 0 }, over: 15 }, first: { air: { cloud: 1, fall: .15, wind: .85, fog: .05, thunder: .3 }, over: 10 },
+    strong: { air: { cloud: 1, fall: .75, wind: .9, fog: .1, thunder: 1 }, over: 20 }, heavy: { air: { cloud: 1, fall: 1, wind: 1, fog: .2, thunder: 1 }, over: 20 }, after: { air: { cloud: 1, fall: .45, wind: .2, fog: .1, thunder: 0 }, over: 60 },
+  }),
+  autumn: named('Schwerer Sturm', 'Regen', 6, {
+    still: { air: { cloud: 1, fall: 0, wind: .15, fog: .05, thunder: 0 }, over: 20 }, first: { air: { cloud: 1, fall: .15, wind: .7, fog: .05, thunder: 0 }, over: 15 },
+    strong: { air: { cloud: 1, fall: .5, wind: .9, fog: .08, thunder: 0 }, over: 20 }, heavy: { air: { cloud: 1, fall: .75, wind: 1, fog: .12, thunder: 0 }, over: 20 }, after: { air: { cloud: 1, fall: .3, wind: .35, fog: .08, thunder: 0 }, over: 60 },
+  }),
 };
 /** The slope above the houses of the Stollenweg, from where the deep sound comes: x, height, z. */
 export const SLOPE = { x: -2230, y: 120, z: -330 };

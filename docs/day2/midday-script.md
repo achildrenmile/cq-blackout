@@ -153,7 +153,7 @@ Closing button: „Danke, Adler.“ / „Danke, Niko. Das ist viel wert.“ (no 
 
 ## Scene 4: Der Milchmann (the new task)
 
-**Time cut.** Black for two seconds, *text only*: `N` „Kurz nach elf“, `W` „Halb eins“. The morning's choice is seen on the clock. Winter: snow falls, thick and wet, the light is grey. Summer: white haze, no wind, flies round the lamp.
+**Time cut.** Black for two seconds, *text only*: `N` „Kurz nach elf“, `W` „Halb eins“. The morning's choice is seen on the clock. One sentence tells what is seen outside (`SCENE.cut`): snow that falls, snow that lies there, rain, a cool day (spring, autumn) or white heat with flies round the lamp (summer).
 
 **Place.** Radio desk. The CB set with the microphone stands there already. A cable goes up through the window to the roof.
 
@@ -363,9 +363,9 @@ Choice, remembered:
 
 ## Scene 6: Haben Sie noch welche? (closing beat)
 
-**Sees.** Winter: the snow already lies a hand deep on the truck's roof, a branch bends. Summer: over the town hill stands a cloud like a tower, white on top, black below.
+**Sees.** Winter: snow slides from the roof, a branch bends. Spring: the sky in the south gets darker and darker. Summer: over the town hill stands a cloud like a tower, white on top, black below; in rain nobody sees it, then the sentence of spring is read. Autumn: a gust sweeps through the yard.
 
-**Hears.** Winter: a dull thud, snow from a roof. Summer: the first thunder, very far.
+**Hears.** Winter: a dull thud, snow from a roof. Spring and summer: the first thunder, very far. Autumn: sheet metal that rattles.
 
 Frau Kofler turns to go, stops, and comes back. She looks at the radio on her shoulder.
 
@@ -387,7 +387,7 @@ Cut to black. *Text only*, over the black picture: „Tag 2, Nachmittag“. The 
 | Generator first / rumour first | one point for the light; what Niko sees |
 | Niko kind / stern | calls by himself, or has to be asked; stands in the door, or is called to the corner |
 | Exam / no exam | one extra way to ask, one line. CB and mesh are free for everybody, so the rest is the same |
-| Winter / summer | pictures and sounds, no line of its own |
+| Season and weather | pictures, sounds and two sentences to read, no spoken line of its own |
 | Day one played / skipped | nothing. Rudi is one of the two lorry drivers heard on CB on day one, whoever remembers may smile |
 
 ## Remembered for later sections

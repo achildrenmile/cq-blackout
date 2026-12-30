@@ -3,7 +3,6 @@ import type { Bus, Listener } from '../core/bus.ts';
 import * as key from './talk-key.ts';
 import { DAY2, DAY3, SHELF, TRIAL } from '../core/flags.ts';
 import { DAY_NAME as THIRD } from '../story/day3-content.ts';
-import { MORNING } from '../story/day2-content.ts';
 import type { SayWindow, AsideLine, Dialog, EventName, Events, Form, FormField, LogbookRow, OperatorId, Point, RadioState, Season, Settings, Summary, Work } from '../core/events.ts';
 import type { ModeId } from '../radio/propagation.ts';
 import type { DeviceId, GroupId } from '../radio/operators.ts';
@@ -60,7 +59,7 @@ export type UI = ReturnType<typeof createUI>;
  */
 export function createUI(bus: Bus, options: Options = {}) {
   const parent = options.root ?? document.body;
-  const settings: Settings = { quality: options.quality ?? 'medium', volume: options.volume ?? 100, musicVolume: options.musicVolume ?? 100, hints: options.hints !== false, season: options.season ?? 'winter', weather: options.weather ?? LIVE, operator: options.operator ?? 'free', minimap: options.minimap !== false, speak: !!options.speak, ...(DAY2 ? { day: options.day ?? 1, firstSeason: options.firstSeason, firstWeather: options.firstWeather } : {}) };
+  const settings: Settings = { quality: options.quality ?? 'medium', volume: options.volume ?? 100, musicVolume: options.musicVolume ?? 100, hints: options.hints !== false, season: options.season ?? 'winter', weather: options.weather ?? LIVE, operator: options.operator ?? 'free', minimap: options.minimap !== false, speak: !!options.speak, ...(DAY2 ? { day: options.day ?? 1 } : {}) };
   const offs: (() => void)[] = [];
   const on = <K extends EventName>(type: K, fn: Listener<K>) => { bus.on(type, fn); offs.push(() => bus.off(type, fn)); };
   const st: State = { player: null, way: null, needed: false, target: null, node: null, radio: null, started: false, open: null, story: null, pause: false, title: true, end: false, radioOpen: false, free: false, last: 0, devTouch: matchMedia('(pointer: coarse)').matches };
@@ -291,13 +290,11 @@ export function createUI(bus: Bus, options: Options = {}) {
   const weatherGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wetter' }, weatherChoices(settings.season).map(([id, label]) => btn(label, () => rebuild({ weather: id }))));
   const rebuild = (change: Partial<Settings>) => { if (Object.entries(change).every(([k, v]) => settings[k as keyof Settings] === v)) return; ui.setLoading(0); setSettings(change); };
   /** Each day has its own save. If the chosen one has one, the menu begins where it can be continued, and asks before it begins anew. */
-  const toDay = (day: 1 | 2 | 3) => { if (day === (settings.day ?? 1)) return; showPage(options.waits?.(day) ? 'home' : 'setup', false); rebuild(day > 1 && (settings.day ?? 1) > 1 ? { day } : day > 1 ? { day, firstSeason: settings.season, firstWeather: settings.weather } : { day, season: settings.firstSeason ?? settings.season, weather: settings.firstWeather ?? settings.weather }); };
+  const toDay = (day: 1 | 2 | 3) => { if (day === (settings.day ?? 1)) return; showPage(options.waits?.(day) ? 'home' : 'setup', false); rebuild({ day }); };
   // Who you are changes the story from the next start on, not the world.
   const operatorGroup = h('div', { class: 'segment', role: 'group', 'aria-label': 'Wer funkt' }, (Object.entries(OPERATORS) as [OperatorId, typeof OPERATORS['free']][]).map(([id, o]) => btn(h('span', {}, o.label.replace(/funk(?=pr)/, '$&\u00AD') /* may break there on a narrow phone */, h('small', {}, o.sub)), () => setSettings({ operator: id }))));
-  // The second and third day play in winter or summer, and their weather belongs to the story.
-  const dayGroup = DAY2 ? h('div', { class: 'segment', role: 'group', 'aria-label': 'Tag' }, btn('Erster Abend', () => toDay(1)), btn('Zweiter Tag', () => toDay(2)), ...(DAY3 ? [btn(THIRD, () => toDay(3))] : [])) : null, morning = DAY2 && (settings.day ?? 1) > 1;
-  if (DAY2 && morning) [...seasonGroup.children].forEach((b, i) => { (b as HTMLElement).hidden = !MORNING[Object.keys(SEASONS)[i] as Season]; });
-  const setup = h('div', { class: 'setup' }, ...(DAY2 ? [h('span', {}, 'Tag'), dayGroup] : []), h('span', {}, 'Du funkst'), operatorGroup, h('span', {}, 'Jahreszeit'), seasonGroup, ...(DAY2 && morning ? [] : [h('span', {}, 'Wetter'), weatherGroup]));
+  const dayGroup = DAY2 ? h('div', { class: 'segment', role: 'group', 'aria-label': 'Tag' }, btn('Erster Abend', () => toDay(1)), btn('Zweiter Tag', () => toDay(2)), ...(DAY3 ? [btn(THIRD, () => toDay(3))] : [])) : null;
+  const setup = h('div', { class: 'setup' }, ...(DAY2 ? [h('span', {}, 'Tag'), dayGroup] : []), h('span', {}, 'Du funkst'), operatorGroup, h('span', {}, 'Jahreszeit'), seasonGroup, h('span', {}, 'Wetter'), weatherGroup);
   const titleQuality = segmentQuality(), titleSound = volumeSliders(), titleMap = btn('', () => setSettings({ minimap: !settings.minimap }));
   const hintButtons = () => [btn('', () => setSettings({ hints: !settings.hints })), btn('Tipps von vorn', (e) => { hints.reset(); setSettings({ hints: true }); e.currentTarget.textContent = 'Kommen wieder'; })], titleHints = hintButtons(), pauseHints = hintButtons();
   // The player says the message himself. Off by default; before anything is loaded it says how much, see src/speech/switch.ts.
@@ -313,7 +310,7 @@ export function createUI(bus: Bus, options: Options = {}) {
   const titleCredits = h('div', { class: 'sheet', hidden: true });
   const back = () => btn('Zurück', () => { early = null; showLoading(); showPage('home'); }, 'back');
   const pages: Record<Page, HTMLElement> = {
-    sure: h('nav', { class: 'menu sure', 'aria-label': 'Neues Spiel' }, h('p', {}, 'Von vorn beginnen? Dein Stand geht verloren.'), btn('Nein, zurück', () => showPage('home'), 'primary'), btn('Ja, neu beginnen', () => showPage('setup')), ...(DAY2 ? [morning ? btn('Zum ersten Abend', () => toDay(1)) : btn('Zum zweiten Tag', () => toDay(2))] : [])),
+    sure: h('nav', { class: 'menu sure', 'aria-label': 'Neues Spiel' }, h('p', {}, 'Von vorn beginnen? Dein Stand geht verloren.'), btn('Nein, zurück', () => showPage('home'), 'primary'), btn('Ja, neu beginnen', () => showPage('setup')), ...(DAY2 ? [(settings.day ?? 1) > 1 ? btn('Zum ersten Abend', () => toDay(1)) : btn('Zum zweiten Tag', () => toDay(2))] : [])),
     home: h('nav', { class: 'menu', 'aria-label': 'Menü' }, continueBtn, newBtn, btn('Einstellungen', () => showPage('options')), btn('Hilfe', () => showHelp(titleCredits)), btn('Quellen und Hinweise', () => showCredits(titleCredits))),
     setup: h('div', { class: 'page', hidden: true }, setup, h('div', { class: 'go' }, startBtn, back())),
     options: h('div', { class: 'page', hidden: true }, h('div', { class: 'setup' }, h('span', { class: 'both' }, 'Sprache · Language'), languageButtons(), h('span', {}, 'Grafik'), titleQuality, h('span', {}, 'Ton'), titleSound, h('span', {}, 'Karte und Tipps im Bild'), h('div', { class: 'segment' }, titleMap, titleHints), ...speakRow(titleSpeak)), h('div', { class: 'go' }, back())),

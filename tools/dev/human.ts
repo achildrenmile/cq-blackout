@@ -21,7 +21,7 @@ export type Human = {
   down(c: string): Promise<unknown>; up(c: string): Promise<unknown>; press(c: string, ms?: Hold): Promise<void>;
   move(x: number, y: number): Promise<void>; mouse(type: string, x: number, y: number, o?: object): Promise<unknown>; click(x: number, y: number, ms?: Hold): Promise<void>; touch(type: string, pts: Finger[]): Promise<unknown>; tap(x: number, y: number, ms?: Hold): Promise<void>;
   hit(what: string, ms?: Hold, patient?: boolean): Promise<boolean>; must(what: string, max?: number): Promise<void>; walk(x: number, z: number, o?: Walk): Promise<{ res: string; stuck: number; d: number }>;
-  events(): Promise<[type: string, what: string][]>; errs(): string[]; close(): void;
+  events(): Promise<[type: string, what: string][]>; errs(): string[]; /** Shaders that the card refuses. The game says nothing about them (checkShaderErrors is off), and what they paint is simply missing. */ broken(): Promise<string[]>; close(): void;
 };
 export async function human({ w, h, mobile = false, q = mobile ? 'low' : 'medium', url = 'http://127.0.0.1:5212/', tag = 'x', fresh = true }: { w: number; h: number; mobile?: boolean; q?: string; url?: string; tag?: string; fresh?: boolean }): Promise<Human> {
   const b = await browser({ w, h, mobile }), g = { b, n: 0, W: w, H: h, mobile } as Human; // the rest follows below
@@ -55,4 +55,5 @@ export async function human({ w, h, mobile = false, q = mobile ? 'low' : 'medium
       last = s; if (process.env.TRACE && (g.k = (g.k ?? 0) + 1) % 8 === 0) log('  at', s.x.toFixed(1), s.z.toFixed(1), 'yaw', s.yaw.toFixed(2), 'way', JSON.stringify(s.way), 'v', s.sp.toFixed(1)); await sleep(70); }
     if (on) { if (mobile) await g.touch('touchEnd', []); else { await g.up('KeyW'); await g.up('ShiftLeft'); } } log(`walk ${res} d=${d.toFixed(1)} stuck=${stuck} in ${((Date.now() - t0) / 1000).toFixed(0)}s`, last && `${last.x.toFixed(0)},${last.z.toFixed(0)}`); return { res, stuck, d }; };
   g.events = () => b.ev('(()=>{const e=window.__ev??[];window.__ev&&(__ev.length=0);return e})()'); g.errs = () => [...new Set(b.errs)].filter((e) => !e.startsWith('boot')); g.close = () => b.close();
+  g.broken = () => b.ev(`(()=>{const gl=__cq.renderer.getContext();return __cq.renderer.info.programs.filter((p)=>!gl.getProgramParameter(p.program,gl.LINK_STATUS)).map((p)=>'shader '+p.type+' '+(p.name||p.cacheKey.slice(0,40))+': '+(gl.getAttachedShaders(p.program)??[]).map((s)=>gl.getShaderInfoLog(s)).join(' ').trim().slice(0,160))})()`);
   return g; }

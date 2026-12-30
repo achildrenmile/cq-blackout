@@ -81,6 +81,18 @@ function deep(k: Kit, seconds: number, low: number, high: number) {
   return { g, body, upper };
 }
 
+/** A tree that gives way, a long way off: the fibres tear one by one, faster and faster, the trunk snaps, the crown sweeps down. falls: false, it only cracks and stays leaning. */
+function timber(k: Kit, t: number, level: number, falls: boolean, to: AudioNode) {
+  let at = t, gap = k.rand(0.2, 0.28); for (let i = falls ? 2 : 0; i < 6; i++) { const l = level * (0.18 + 0.07 * i) * k.rand(0.7, 1.1); k.puff(at, { f: k.rand(900, 1900), q: 1.6, level: l, attack: 0.001, decay: k.rand(0.03, 0.07), to }); if (!falls) k.puff(at, { type: 'lowpass', f: 420, level: l * 0.5, attack: 0.002, decay: 0.06, to }); at += gap; gap *= 0.72; }
+  k.puff(at, { f: 1150, q: 0.7, level: level * 1.1, attack: 0.001, decay: 0.16, to }); k.puff(at, { type: 'lowpass', f: 300, q: 1.1, level, attack: 0.003, decay: 0.3, to }); for (let i = falls ? 2 : 0; i < 4; i++) k.puff(at + k.rand(0.05, 0.35), { f: k.rand(1100, 2300), q: 2, level: level * k.rand(0.1, 0.3), attack: 0.001, decay: 0.04, to });
+  if (falls) { k.puff(at + 0.15, { f: 950, q: 0.5, level: level * 0.42, attack: 0.75, decay: 0.7, to }); k.puff(at + 1.05, { type: 'lowpass', f: 170, q: 1.1, level: level * 1.2, attack: 0.008, decay: 0.5, to }); }
+}
+/** Water over stones, and how the flood grows in it: from, to, within so many seconds. */
+function stream(k: Kit, t: number, clear: number, from: number, to: number, seconds: number) {
+  const run = k.gain(clear), bed = k.filter('bandpass', 1050, 0.6, run); k.noise(bed); k.sway(0.37, 180, bed.frequency); k.sway(0.9, 0.05, run.gain);
+  const flood = k.gain(from), low = k.filter('lowpass', 260, 0.7, flood); k.noise(low, { rate: 0.7 }); flood.gain.setValueAtTime(from, t + 3); flood.gain.linearRampToValueAtTime(to, t + seconds); k.sway(0.55, 0.1, run.gain); low.frequency.setValueAtTime(260, t + 3); low.frequency.linearRampToValueAtTime(420, t + seconds);
+}
+
 const recipes = {
   // ---- morning
   /** Two rooms away somebody has left a receiver on. */
@@ -105,7 +117,7 @@ const recipes = {
       for (const at of [0.75, 1.15]) { k.puff(t + at, { f: 1900, q: 6, level: 0.55, attack: 0.001, decay: 0.025 }); thud(k, t + at, 0.2, 260, 0.05); } k.tone(t + 1.75, 660, 0.11, { level: 0.24 }); k.tone(t + 1.95, 990, 0.2, { level: 0.22 });
     } },
   /** "Alles piepst": half the town has been waiting, and now every message comes at once. */
-  'mesh-storm': { to: 'outside', length: 7, level: 0.446, near: 5, fall: 0.6,
+  'mesh-storm': { to: 'outside', length: 7.6, /* the pauses are drawn by lot: the longest row still ends in time */ level: 0.446, near: 5, fall: 0.6,
     make(k, t) {
       const g = k.filter('lowpass', 3600, 0.6); let at = t + 0.05;
       for (let i = 0; i < 34; i++) { // dense in the middle
@@ -171,11 +183,19 @@ const recipes = {
     make(k, t) { const g = k.env(t + 0.05, 0.75, 0.035, 1.1); k.osc(74, g, { from: t, seconds: 1.4 }).frequency.exponentialRampToValueAtTime(36, t + 0.5); const h = k.env(t + 0.05, 0.3, 0.04, 0.7); k.osc(230, h, { type: 'triangle', from: t, seconds: 1 }).frequency.exponentialRampToValueAtTime(105, t + 0.6); /* this layer is for small speakers */ k.puff(t + 0.05, { type: 'lowpass', f: 380, q: 0.8, level: 0.9, attack: 0.05, decay: 0.9 }); k.puff(t + 0.45, { type: 'lowpass', f: 520, q: 0.5, level: 0.09, attack: 0.5, decay: 2.6 }); } },
   /** Clear water at first; more and more of it, brown and heavy. */
   brook: { to: 'outside', loop: true, length: 3, level: 0.384, rise: 1.5, near: 40,
-    make(k, t) {
-      const run = k.gain(0.3), bed = k.filter('bandpass', 1050, 0.6, run); k.noise(bed); k.sway(0.37, 180, bed.frequency); k.sway(0.9, 0.05, run.gain);
-      const flood = k.gain(0.04), low = k.filter('lowpass', 260, 0.7, flood); k.noise(low, { rate: 0.7 }); flood.gain.setValueAtTime(0.04, t + 3); flood.gain.linearRampToValueAtTime(1, t + 18); k.sway(0.55, 0.1, run.gain); low.frequency.setValueAtTime(260, t + 3); low.frequency.linearRampToValueAtTime(420, t + 18);
-    },
+    make(k, t) { stream(k, t, 0.3, 0.04, 1, 18); },
     more(k, t) { for (let i = 0; i < 12; i++) { const at = t + k.rand(0, 2.9), f = k.rand(380, 950); k.tone(at, f, k.rand(0.03, 0.07), { level: k.rand(0.03, 0.09), to: f * k.rand(1.15, 1.5), edge: 0.01 }); } if (k.random() < 0.5) thud(k, t + k.rand(0.2, 2.6), 0.22, 140, 0.18); } },
+  /** Spring: the brook is high already, and it soon roars. */
+  'brook-high': { to: 'outside', loop: true, length: 3, level: 0.42, rise: 1.5, near: 40,
+    make(k, t) { stream(k, t, 0.4, 0.3, 1.1, 10); },
+    more(k, t) { for (let i = 0; i < 9; i++) { const at = t + k.rand(0, 2.9), f = k.rand(330, 800); k.tone(at, f, k.rand(0.03, 0.07), { level: k.rand(0.03, 0.08), to: f * k.rand(1.15, 1.5), edge: 0.01 }); } for (let i = 0; i < 2; i++) thud(k, t + k.rand(0.2, 2.6), 0.26, 140, 0.18); } },
+  /** Autumn: behind the house a tree cracks, sharp and close to breaking, and the slope gives it back twice. It does not fall yet, it leans. */
+  'tree-cracks': { to: 'outside', length: 3.6, level: 1.1, fall: 0.5, dip: [0, 3.5, 0.5],
+    make(k, t) {
+      const near = k.filter('lowpass', 6500, 0.6), at = t + 1; timber(k, t + 0.1, 0.5, false, near);
+      const snap = (from: number, level: number, dull: number, long: number) => { const soft = long > 1 ? 0.018 : 0.001; k.puff(from, { type: 'highpass', f: Math.min(1700, dull * 0.4), q: 0.6, level: level * 0.8, attack: soft, decay: 0.05 * long, to: k.filter('lowpass', dull, 0.6) }); k.puff(from, { f: 880, q: 0.9, level: level * 1.35, attack: soft, decay: 0.3 * long, to: k.filter('lowpass', dull, 0.6) }); k.puff(from, { type: 'lowpass', f: 260, q: 1, level: level * 0.9, attack: soft, decay: 0.4 * long, to: near }); };
+      snap(at, 1, 6500, 1); snap(at + 0.13, 0.7, 6000, 0.9); snap(at + 0.55, 0.55, 1900, 1.5); snap(at + 0.95, 0.27, 1200, 2); // the echo is duller and longer each time
+    } },
   /** The motor of the winch under load, the rope comes in tooth by tooth, the last pull, off. */
   winch: { to: 'outside', length: 8, level: 0.194, near: 10, rise: 0.15, fall: 0.3,
     make(k, t) {
@@ -192,6 +212,21 @@ const recipes = {
   'storm-rain': { to: 'outside', loop: true, length: 3, level: 0.5, rise: 6, fall: 2.5,
     make(k) { const fall = k.gain(0.13, k.filter('lowpass', 6500, 0.4)); k.noise(k.filter('highpass', 900, 0.4, fall)); k.sway(0.12, 0.035, fall.gain); const roof = k.gain(0.7), drum = k.filter('bandpass', 330, 0.7, roof); k.noise(drum, { rate: 0.7 }); k.sway(0.17, 0.2, roof.gain); const gust = k.gain(0.3); k.noise(k.filter('lowpass', 260, 0.8, gust), { rate: 0.6 }); k.sway(0.08, 0.2, gust.gain); },
     more(k, t) { for (let i = 0; i < 14; i++) k.puff(t + k.rand(0, 2.9), { f: k.rand(260, 700), q: 3, level: k.rand(0.15, 0.4), attack: 0.002, decay: 0.05 }); } },
+  /** A gale round the house: it howls at the corners and swells in long gusts, leaves rush by, hardly any rain. */
+  'storm-wind': { to: 'outside', loop: true, length: 6, level: 0.6, rise: 6, fall: 2.5,
+    make(k) {
+      const g = k.gain(0.7), body = k.filter('lowpass', 420, 0.8, g); k.noise(body, { rate: 0.8 }); k.sway(0.11, 170, body.frequency); k.sway(0.17, 0.3, g.gain);
+      for (const [f, q, l, hz] of [[430, 9, 0.2, 0.13], [690, 12, 0.11, 0.19]]) { const w = k.gain(l), howl = k.filter('bandpass', f, q, w); k.noise(howl); k.sway(hz, f * 0.24, howl.frequency); k.sway(hz * 0.6, l * 0.7, w.gain); }
+      const leaves = k.gain(0.045); k.noise(k.filter('bandpass', 3300, 0.6, leaves)); k.sway(0.17, 0.035, leaves.gain);
+    },
+    more(k, t) { const at = t + k.rand(0, 2); k.puff(at, { type: 'lowpass', f: 520, q: 0.9, level: k.rand(0.5, 0.85), attack: 1.2, decay: 2.4 }); k.puff(at + 0.3, { f: 2800, q: 0.6, level: 0.1, attack: 1.1, decay: 1.6 }); if (k.random() < 0.4) for (let i = 0; i < 3; i++) thud(k, at + 1.1 + i * k.rand(0.16, 0.3), k.rand(0.1, 0.22), 240, 0.09); } },
+  /** Autumn, in the place of the slope: one tree breaks far off, then another, then many, and after them the gust itself. Then the gale holds its breath. */
+  'trees-fall': { to: 'outside', length: 16, level: 0.56, rise: 0.1, fall: 4, dip: [1, 34, 0.08],
+    make(k, t) {
+      const far = k.filter('lowpass', 1500, 0.6); [[0.3, 0.42], [2.9, 0.5], [4.7, 0.6], [5.5, 0.45], [6.1, 0.7], [6.7, 0.5], [7.1, 0.65], [7.9, 0.5], [8.6, 0.4], [9.7, 0.3]].forEach(([at, l]) => timber(k, t + at, l, true, far));
+      const { g, body } = deep(k, 16, 90, 260); g.gain.setValueAtTime(0, t); for (const [at, v] of [[3, 0.08], [6, 0.4], [9.5, 0.95], [11.5, 0.6], [16, 0.03]]) g.gain.linearRampToValueAtTime(v, t + at); body.frequency.setValueAtTime(90, t); body.frequency.linearRampToValueAtTime(190, t + 9.5); body.frequency.linearRampToValueAtTime(80, t + 16);
+      const gust = k.gain(0), air = k.filter('bandpass', 480, 0.7, gust); k.noise(air, { from: t, seconds: 16 }); gust.gain.setValueAtTime(0, t + 5); gust.gain.linearRampToValueAtTime(0.5, t + 10); gust.gain.linearRampToValueAtTime(0, t + 15.5); air.frequency.setValueAtTime(380, t + 5); air.frequency.linearRampToValueAtTime(820, t + 10); air.frequency.linearRampToValueAtTime(400, t + 15);
+    } },
   /** No crack and no fright: it rolls behind the mountains. */
   'thunder-far': { to: 'outside', length: 7.5, level: 0.8, rise: 0.4, fall: 2, make(k, t) { const { g } = deep(k, 7.5, 95, 170); g.gain.setValueAtTime(0.1, t); for (const [at, v] of [[0.6, 0.55], [1.1, 0.3], [1.9, 0.8], [2.8, 0.35], [3.6, 0.5], [5, 0.2], [7, 0.02]]) g.gain.linearRampToValueAtTime(v, t + at); } },
   /** The slope comes down, a long way off. It has no beginning, only that one notices it, and never comes nearer. Then the storm itself holds its breath. */
@@ -208,6 +243,12 @@ const recipes = {
       for (const who of [0.6, 1.5, 2.7, 3.6]) for (let i = 0; i < 5; i++) boot(k, t + who + i * 0.47 + k.rand(-0.03, 0.03), k.rand(0.3, 0.55) * (1 - i * 0.1)); for (const at of [1.9, 2.15, 4.4, 4.62]) { thud(k, t + at, 0.6, 230, 0.1); } // snow or mud is stamped off
       for (let i = 0; i < 9; i++) k.puff(t + k.rand(1.2, 5.6), { type: 'highpass', f: k.rand(1500, 2600), q: 0.5, level: 0.09, attack: 0.08, decay: 0.22 }); const hall = k.filter('lowpass', 1500, 0.6); [[1.3, 1.3, 118], [2.4, 1.6, 205], [3.9, 1.5, 135]].forEach(([at, d, p]) => k.mumble(t + at, d, p, 0.3, hall));
       thud(k, t + shut, 0.85, 150, 0.2); k.puff(t + shut + 0.02, { f: 1400, q: 4, level: 0.25, attack: 0.001, decay: 0.05 });
+    } },
+  /** Autumn: a gust runs through the yard, and somewhere a sheet of metal rattles after it. */
+  'roof-rattle': { to: 'outside', length: 4.6, level: 0.7, near: 12, fall: 0.8,
+    make(k, t) {
+      k.puff(t + 0.02, { type: 'lowpass', f: 560, q: 0.8, level: 0.8, attack: 1.2, decay: 2.6 }); k.puff(t + 0.2, { f: 1500, q: 0.5, level: 0.16, attack: 1.1, decay: 1.7 }); let at = 0.95;
+      for (let i = 0; i < 17 && at < 3.7; i++) { const l = Math.sin(((i + 1) / 18) * Math.PI) * k.rand(0.5, 1); for (const [f, v, d] of [[310, 0.22, 0.13], [742, 0.12, 0.09], [1230, 0.06, 0.06]]) k.ring(t + at, f * k.rand(0.98, 1.02), d, v * l); k.puff(t + at, { f: 1900, q: 1.2, level: 0.22 * l, attack: 0.001, decay: 0.035 }); at += k.rand(0.07, 0.13) + (i % 5 === 4 ? k.rand(0.15, 0.35) : 0); }
     } },
   /** Wet snow lets go of the roof and lands in front of the door. */
   'roof-snow': { to: 'outside', length: 2.6, level: 1.44, near: 12, make(k, t) { k.puff(t + 0.02, { type: 'lowpass', f: 900, q: 0.5, level: 0.3, attack: 0.8, decay: 0.35 }); thud(k, t + 0.98, 0.95, 120, 0.4); k.puff(t + 1, { type: 'lowpass', f: 700, q: 0.6, level: 0.3, attack: 0.03, decay: 0.5 }); for (let i = 0; i < 5; i++) thud(k, t + 1.3 + k.rand(0, 0.7), k.rand(0.1, 0.25), 260, 0.08); } },

@@ -2,7 +2,7 @@ import type { Season } from '../core/events.ts';
 import { raw } from '../core/post.ts';
 import type { Context } from '../core/context.ts';
 import { climate } from '../core/climate.ts';
-import { air } from '../core/weather.ts';
+import { air, skyTone } from '../core/weather.ts';
 import { DAY2, DAY3 } from '../core/flags.ts';
 import type { LightName } from './day2-light.ts';
 import * as THREE from 'three';
@@ -25,7 +25,7 @@ export type Sky = ReturnType<typeof createSky>;
 export function createSky(ctx: Context) {
   const { scene, camera, quality, rng, bus } = ctx, [snow0, snow1] = SNOWLINE[climate.season], murk = { value: 30000 }, cover = { value: 0.6 };
   const day = DAY2 ? ctx.day : undefined; // only day two has daylight (day2-light.ts), the sky of the evening stays as it is
-  const fog = scene.fog = new THREE.FogExp2(HAZE, 1.6 / quality.viewDistance);
+  const fog = scene.fog = new THREE.FogExp2(HAZE, 1.6 / quality.viewDistance); skyTone.value = fog.color;
   const hemi = new THREE.HemisphereLight(0x8b99b0, climate.snow ? 0x3f444a : 0x262a26, climate.snow ? 0.8 : 1.5); scene.add(hemi);
   const moon = new THREE.DirectionalLight(0xc6d3ea, 1.75);
   moon.castShadow = quality.shadows;
@@ -163,7 +163,7 @@ export function createSky(ctx: Context) {
       const { dim } = this, k = Math.max(0, (cloud - 0.1) / 0.9) * (1 - dim.clear), low = quality.viewDistance; HAZE.copy(NIGHT).lerp(MIST, mist); fog.color.copy(HAZE); cover.value = lerp(0.6, 0.2, k);
       const thin = lerp(1.6, 2.2, fall) / low; fog.density = lerp(thin, Math.max(thin, 0.028 + 0.022 * flakes.material.uniforms.gust.value), mist ** 1.6) * (mist > 0.2 ? dim.fog : 1); murk.value = 1 / lerp(1 / 30000, 1 / 9000, fall) * lerp(1, 0.08, mist);
       moon.intensity = 1.75 * (climate.snow ? 1 : 1.5) * lerp(1.1, 0.2, k) * lerp(1, 0.4, mist) * dim.moon; hemi.intensity = base * lerp(0.85, 1.25, Math.max(k, mist)) * dim.hemi; // clouds and fog spread what the moon gives
-      stars.material.uniforms.veil.value = Math.max(mist, k * k) - 3.4 * dim.clear; const d = dome.material.uniforms; d.cloud.value = k; d.fog.value = mist; if (DAY3 && ctx.power) { const k = ctx.power.glow; HAZE.lerp(ctx.power.warm, 0.42 * k); fog.color.copy(HAZE); hemi.intensity *= 1 + 0.25 * k; stars.material.uniforms.veil.value = Math.max(stars.material.uniforms.veil.value, 0.72 * k); } if (DAY2) day?.paint(fall, mist);
+      stars.material.uniforms.veil.value = Math.max(mist, k * k) - 3.4 * dim.clear; const d = dome.material.uniforms; d.cloud.value = k; d.fog.value = mist; if (DAY3 && ctx.power) { const k = ctx.power.glow; HAZE.lerp(ctx.power.warm, 0.42 * k); fog.color.copy(HAZE); hemi.intensity *= 1 + 0.25 * k; stars.material.uniforms.veil.value = Math.max(stars.material.uniforms.veil.value, 0.72 * k); } if (DAY2) day?.paint(fall, mist, cloud);
     },
     update(dt: number, t: number, p: THREE.Vector3Like) {
       // Snap to texels so shadows do not shimmer while walking.

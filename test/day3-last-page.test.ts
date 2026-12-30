@@ -19,7 +19,7 @@ const { createLastPage } = await import('../src/ui/day3-page.ts');
 const CHOICES = [{ id: 'charger', label: 'A' }, { id: 'pocket', label: 'B' }, { id: 'bedside', label: 'C' }];
 function open(t: { mock: { method: typeof test.mock.method } }) {
   let clock = 1000; t.mock.method(performance, 'now', () => clock); const bus = createBus(), root = new Card('div'), ids: string[] = []; bus.on('dialog:choice', (e: Events['dialog:choice']) => { ids.push(e.id); });
-  const page = createLastPage(bus, root as unknown as HTMLElement, { now: { season: 'winter', operator: 'free' }, line: (id) => `line ${id}` }); page.show({ head: 'h', lead: 'l', days: [] }, false); page.ask('?', CHOICES);
+  const page = createLastPage(bus, root as unknown as HTMLElement, { now: { next: 'summer', operator: 'free' }, line: (id) => `line ${id}` }); page.show({ head: 'h', lead: 'l', days: [] }, false); page.ask('?', CHOICES);
   return { bus, root, ids, page, later() { clock += 5000; }, /** -> it has reached the game */ press(e: Key) { let through = true; for (const fn of keys) fn({ ...e, preventDefault() {}, stopImmediatePropagation() { through = false; } }); return through; } };
 }
 test('by a click, a key, or from anywhere else: the page shows the last line and the ways on, once', (t) => {
@@ -35,6 +35,6 @@ test('a click or a touch counts no earlier than a key does', (t) => {
   const p = open(t), click = () => p.root.all('button').find((b) => b.textContent === 'B')!.heard.click(); click(); assert.deepEqual(p.ids, []); assert.ok(!p.page.done); p.later(); click(); assert.deepEqual(p.ids, ['pocket']); assert.ok(p.page.done); p.page.remove();
 });
 test('answered before a reload: the last line and the ways on are there again, without the question', (t) => {
-  const p = open(t); p.page.remove(); const page = createLastPage(p.bus, p.root as unknown as HTMLElement, { now: { season: 'winter', operator: 'free' }, line: (id) => `line ${id}` }); page.show({ head: 'h', lead: 'l', days: [] }, true); page.answered('bedside');
+  const p = open(t); p.page.remove(); const page = createLastPage(p.bus, p.root as unknown as HTMLElement, { now: { next: 'summer', operator: 'free' }, line: (id) => `line ${id}` }); page.show({ head: 'h', lead: 'l', days: [] }, true); page.answered('bedside');
   assert.ok(p.root.textContent.includes('line bedside')); assert.deepEqual(p.ids, []); assert.ok(page.done); page.remove();
 });

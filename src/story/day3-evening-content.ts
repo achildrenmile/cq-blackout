@@ -1,6 +1,6 @@
 // Day three, section 4, evening, "Null": all texts, no logic (that is in day3-evening.ts). docs/day3/script.md tells the scenes in order; the ids there stand here behind the texts that are only read.
 // At the top level only plain values: no spread, no property of another object, no call. Otherwise the normal build keeps the texts (docs/day3/technical-plan.md).
-import type { BySeason } from './day3-section.ts';
+import type { BySeason } from '../core/climate.ts';
 import type { EveningAction3, EveningState3 } from './day3-evening.ts';
 import type { Bed } from '../audio/music.ts';
 import type { Line } from './day2-content.ts';
@@ -9,7 +9,7 @@ import type { Talk } from './types.ts';
 /** On the black picture before the section. */
 export const TITLE = 'Tag 3, Abend';
 /** The clock when the section begins, in minutes. */
-export const BEGINS: BySeason<number> = { winter: 17 * 60 + 45, summer: 21 * 60 + 15 };
+export const BEGINS: BySeason<number> = { winter: 17 * 60 + 45, spring: 20 * 60 + 45, summer: 21 * 60 + 15, autumn: 19 * 60 + 15 };
 /** From the moment of zero on it is silent, and so it is from the call on the hill to the end. */
 export const MUSIC: Record<EveningState3, Bed> = {
   'evening-ready': ['hope', 0.3], 'evening-zero': ['hope', 0.22], 'evening-dark': ['dark', 0], 'evening-light': ['hope', 0.42], 'evening-seven': ['hope', 0.32], 'evening-door': ['hope', 0.3], 'evening-way': ['hope', 0.26],
@@ -32,6 +32,7 @@ export const SAY: Record<string, Line> = {
   'd3e-jakob-4': { who: 'jakob', text: 'Ich geh mit. Ein Funkgerät fehlt noch immer. Vielleicht liegt es am Weg.' },
   'd3e-niko-1': { who: 'niko', text: 'Schön. ... Aber die Sterne sind weg.' },
   'd3e-niko-2': { who: 'niko', text: 'Vorgestern hab ich gedacht, so viele kann\'s gar nicht geben.' },
+  /** Instead of both when clouds or fog hide the stars anyway. */ 'd3e-niko-1b': { who: 'niko', text: 'Schön. ... Vorgestern war da unten alles schwarz.' },
   'd3e-resch-0': { who: 'resch', radio: true, text: 'Hallo? Hört mich jemand? Da ist so ein Kasterl in meiner Manteltasche.' },
   'd3e-net-petek': { who: 'petek', radio: true, text: 'Petek. Ich bin auch noch da.' },
   'd3e-net-kofler': { who: 'kofler', radio: true, text: 'Kofler. Nicht im Dienst.' },

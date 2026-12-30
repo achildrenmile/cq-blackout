@@ -7,6 +7,7 @@ import { loadGround } from './crew.ts';
 import { NOISE_GLSL } from './glsl.ts';
 import { loadLook } from './look-materials.ts';
 import { groundGLSL, groundUniforms, setLand } from './look-ground.ts';
+import { mirrorSky } from './wet-mirror.ts';
 
 // Paved ground: clinker and stone slabs in the old town, worn asphalt in yards elsewhere
 const PAVE_GLSL = `
@@ -34,6 +35,7 @@ export async function loadTerrain(ctx: Context) {
           diffuseColor.rgb *= 1.0 + ${climate.snow ? '6.0' : '0.0'} * glitter(vW.xz, normalize(vViewPosition), dist) * step(0.35, gCol.r); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(gSlope.x, 0.0, gSlope.y, 0.0)).xyz);');
+    s.fragmentShader = mirrorSky(s.fragmentShader);
   };
   const group = new THREE.Group(); group.name = 'terrain';
   const grid = (w: number, d: number) => { // tiles of one size share their triangles
@@ -43,5 +45,5 @@ export async function loadTerrain(ctx: Context) {
     geo.setAttribute('position', new THREE.BufferAttribute(position, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(normal, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(grids.get(key)!); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(ball[0], ball[1], ball[2]), ball[3]);
     const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m);
   }
-  ctx.scene.add(group); return { ...t, group, coverAt, pictures }; // pictures: resolves when the textures are there; nobody has to wait for them before the first picture
+  ctx.scene.add(group); return { ...t, group, coverAt, pictures, mat }; // pictures: resolves when the textures are there; nobody has to wait for them before the first picture
 }

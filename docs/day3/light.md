@@ -5,7 +5,7 @@
 | What the script needs | How |
 |---|---|
 | Glow behind the ridge at the beginning | `power.ridge = 1` (0 to 1). Set it in every frame to let it grow or fade. It stands in the west and is seen over the roofs from the whole yard |
-| First pale line in the north-east, summer | `power.dawn = k` (0 to 1), the light stays `night` |
+| First pale line where the sun will rise, only under an open sky, not in winter | `power.dawn = k` (0 to 1), the light stays `night` |
 | Whole town, gate lamp first | `power.set('all', 'on', 8, GATE_LAMP)`; `GATE_LAMP` is in `day3-lamps.ts`. The light spreads from there. Without a place the houses come by lot |
 | A street browner with each plug, one lamp lighter | `power.sag('all', 0.25 + 0.2 * n)` and `power.relief(GATE_LAMP, n / 3)`; at the end `power.relief(null)` |
 | The bang | `power.set('all', 'off')`. It also ends the brown |

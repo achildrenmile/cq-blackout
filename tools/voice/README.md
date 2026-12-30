@@ -42,6 +42,7 @@ nice $PY tools/voice/generate.py --day2 --engine qwen --only d2-niko-0 --force -
 ```
 
 - The recordings lie in `public/voice/` with those of the first evening. Their names begin with `d2`, so that `generate.py` and `english.py` for one day never remove files of the other. Texts and measures are in `manifest-day2.json` and `manifest-day2-en.json`.
+- `d2-way-warn` in English has a longer pause by hand, which Michael chose; `--force` would lose it. Its entry in `manifest-day2-en.json` says how it was made: `pause.asked` spoken with that seed, trimmed, then `silence` seconds of silence put in at second `at`, before `tempo` and `encode`.
 - `recorded.ts` writes `src/audio/day2-recorded.ts`, the list of lines the game may play: recorded in both languages, with the present text. `test/day2-voice.test.ts` watches it. In a merge conflict there, take either side and run it.
 - Run `day2.sh` only on a branch that has all texts of day two: files without a line are removed.
 - Niko, Frau Kofler, Brandstätter and Rudi were chosen by listening. `voices/` and `voices-en/` hold exactly these recordings: never make them anew with `design.py`. Niko's German one begins with an "Ach," that was not asked for, so it is in his `text`.

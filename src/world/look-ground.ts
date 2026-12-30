@@ -4,7 +4,7 @@ import type { Season } from '../core/events.ts';
 import type { World } from './scene.ts';
 import { approach } from './routes.ts';
 import { climate } from '../core/climate.ts';
-import { wetness } from '../core/weather.ts';
+import { skyTone, wetness } from '../core/weather.ts';
 import { lookTexture } from './look-materials.ts';
 import { SIZE } from './yard-paint.ts';
 import { yardPicture } from './crew.ts';
@@ -13,7 +13,7 @@ const blank = new THREE.DataTexture(new Uint8Array([128, 0, 0, 255]), 1, 1); bla
 const forest = new THREE.DataTexture(new Uint8Array([0]), 1, 1, THREE.RedFormat); forest.needsUpdate = true;
 const uniforms = { gForest: { value: forest }, gLand: { value: new THREE.Vector4(0, 0, 0, 0) }, gYard: { value: blank }, gRect: { value: new THREE.Vector4(0, 0, 0, 1) } };
 export function groundUniforms(s: THREE.WebGLProgramParametersWithUniforms) {
-  Object.assign(s.uniforms, uniforms, { gWet: wetness, gTrod: { value: lookTexture('trod') }, gTracks: { value: lookTexture('tracks') }, gSnow: { value: lookTexture('snow') }, gAsphalt: { value: lookTexture('asphalt') } });
+  Object.assign(s.uniforms, uniforms, { gWet: wetness, gSky: skyTone, gTrod: { value: lookTexture('trod') }, gTracks: { value: lookTexture('tracks') }, gSnow: { value: lookTexture('snow') }, gAsphalt: { value: lookTexture('asphalt') } });
 }
 /** Tells the shader where the wood is: 255 per pixel of `size` metres that is forest, else 0. */
 export function setLand(wood: Uint8Array<ArrayBuffer>, w: number, h: number, x0: number, z0: number, size: number) {
@@ -52,7 +52,7 @@ void snowAt(vec2 p, float wear, float dist){
 }`; };
 export const groundGLSL = (low: boolean) => `
 ${low ? '#define LOOK_LOW' : ''}
-uniform float gWet; uniform sampler2D gForest; uniform vec4 gLand; uniform sampler2D gTrod, gTracks, gSnow, gAsphalt, gYard; uniform vec4 gRect;
+uniform float gWet; uniform vec3 gSky; uniform sampler2D gForest; uniform vec4 gLand; uniform sampler2D gTrod, gTracks, gSnow, gAsphalt, gYard; uniform vec4 gRect;
 vec3 gCol = vec3(0.0); vec2 gSlope = vec2(0.0); float gRough = 0.95; vec4 gY = vec4(0.5, 0.0, 0.0, 1.0);
 const mat2 R1 = mat2(0.829, 0.559, -0.559, 0.829), R2 = mat2(0.342, -0.940, 0.940, 0.342);
 vec2 slopeOf(vec3 t){ return t.xy * 2.0 - 1.0; }
@@ -84,7 +84,7 @@ void yardAt(vec2 p, float hard){ // painted map: height, dirt, bare ground, occl
     float cr = abs(vnoise(p * 0.5) * 0.52 + vnoise(p * 2.1) * 0.26 + vnoise(p * 7.3) * 0.14 + vnoise(p * 23.0) * 0.08 - 0.5); c *= 1.0 - 0.45 * smoothstep(0.008 + w * 0.1, 0.002, cr) * smoothstep(0.45, 0.6, big);
     c = mix(c, vec3(0.115, 0.105, 0.092) * (0.6 + 0.8 * edge), t.g * 0.28); float rim = smoothstep(-0.14 - w, -0.14 + w, d); float jt = fract((abs(a.x) > abs(a.y) ? m.y : m.x)); c = mix(c, vec3(0.20, 0.198, 0.19) * (0.65 + 0.7 * as.b) * (1.0 - 0.45 * smoothstep(0.03, 0.01, jt)), rim); c *= 1.0 - 0.4 * smoothstep(0.05, 0.0, abs(d + 0.16));
     gCol = mix(gCol, c, in2) * mix(1.0, t.a, in2); gCol *= 1.0 - 0.35 * smoothstep(0.30, 0.0, d) * (1.0 - in2); float pud = smoothstep(0.42, 0.62, big * 0.6 + n * 0.3 + (edge - 0.5) * 0.25); gSlope = mix(gSlope, slopeOf(as) * mix(0.75, 0.3, gWet * pud), in2);
-    gRough = mix(gRough, mix(0.70 + 0.25 * as.b, mix(0.42, 0.08, pud), gWet), in2); gCol *= 1.0 - 0.35 * gWet * in2; return; }`}
+    gRough = mix(gRough, mix(0.70 + 0.25 * as.b, mix(0.42, 0.08, pud), gWet), in2); gCol *= 1.0 - (0.35 + 0.25 * pud) * gWet * in2; return; }`}
   s *= 1.0 - hard; t.r = mix(t.r, 0.5, hard); t.g *= 1.0 - hard;
   gSlope = gSlope * (1.0 - 0.45 * smoothstep(0.0, 0.3, abs(t.r - 0.5) * 2.0)) + s * 2.6 * in_;
   gCol *= 1.0 - 0.75 * clamp(0.5 - t.r, 0.0, 0.5);

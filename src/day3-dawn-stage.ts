@@ -10,11 +10,12 @@ import { TEXT } from './story/day3-dawn-content.ts';
 import { createDawn, TIME, type DawnSpot, type DawnState } from './story/day3-dawn.ts';
 import { createSheet } from './ui/day2-sheet.ts';
 import { climate } from './core/climate.ts';
+import { air } from './core/weather.ts';
 import type { SoundName } from './audio/day2-sounds.ts';
 import type { Look } from './people/looks.ts';
 import type { Spawn } from './people/people.ts';
 import type { Stand } from './world/day2-world.ts';
-import { season } from './story/day3-section.ts';
+import { lineLeft, through } from './world/day3-glow.ts';
 import { GATE_LAMP } from './world/day3-lamps.ts';
 
 const HALL: Spawn['room'] = [1.0, 0.87, 0.69], BED: Spawn['room'] = [0.5, 0.42, 0.34]; // light on somebody at the desk, and at the beds
@@ -38,7 +39,7 @@ const warm = () => climate.season === 'summer';
 const PATIENCE = 2.5, VEIL = 1.6; // as at midday: seconds until somebody comes behind a cut; how long that takes
 /** Seconds until the light is up the hill, it begins with the lamp at the gate. */
 const RUN = 8, ALL = { quarters: { mitte: 'on', sonnwend: 'on', linden: 'on', spital: 'on', west: 'on' }, house: 'generator' } as const;
-const NIGHT = { winter: 'night', summer: 'night' } as const;
+const NIGHT = { winter: 'night', spring: 'night', summer: 'night', autumn: 'night' } as const;
 type Who = 'gerti' | 'jakob-out' | 'toni' | 'brandstaetter' | 'paul';
 const EVERYBODY: Who[] = ['gerti', 'jakob-out', 'toni', 'brandstaetter', 'paul'], OUT_WITH_JAKOB: DawnState[] = ['dawn-glow', 'dawn-learn', 'dawn-note'], AT_DESK: DawnState[] = ['dawn-sort', 'dawn-ask'], LATER: DawnState[] = ['dawn-later', 'dawn-light', 'dawn-plugs', 'dawn-dark'];
 
@@ -104,8 +105,8 @@ export function createDawnStage(p: Parts3) {
     if (s === 'dawn-light') { run = anew ? 99 : 0; p.power?.set('all', 'on', anew ? 0 : RUN, GATE_LAMP); if (anew) roar(); } else if (s === 'dawn-plugs') { p.power?.set('all', 'on', 0); if (anew) roar(); }
     else if (s === 'dawn-dark') { bus.emit('sound:stop', {}); p.power?.set('all', 'off'); p.power?.relief(null); if (!anew) { play('grid-bang', 0.8); play('vacuum-stops', 0.5, 'late'); } }
   }
-  /** The shine behind the ridge; an hour later the sky beside it is no longer black, and nobody looks up. In summer the first pale line stands in the north-east. */
-  function sky3(s: DawnState | null) { if (!p.power) return; const late = !!s && LATER.includes(s); p.power.ridge = s ? (late ? 0.35 : 1) : 0; p.power.dawn = s && season() === 'summer' ? (late ? 1 : 0.4) : 0; }
+  /** The shine behind the ridge; an hour later the sky beside it is no longer black, and nobody looks up. From spring to autumn the first pale line stands in the east, if the sky is clear. */
+  function sky3(s: DawnState | null) { if (!p.power) return; const late = !!s && LATER.includes(s); p.power.ridge = s ? (late ? 0.35 : 1) * through(air.fog) : 0; p.power.dawn = s && climate.season !== 'winter' ? (late ? 1 : 0.4) * lineLeft(air) : 0; }
   /** The whole town cheers, and everything runs that was left switched on two days ago. */
   function roar() { play('town-cheers'); play('music-window', 0.6, 'reel'); play('vacuum', 0.5, 'late'); play('washing-machine', 0.4, 'reel'); }
   function light(dt: number) {
@@ -121,7 +122,7 @@ export function createDawnStage(p: Parts3) {
     ...api, cut: (text, change) => { veil = VEIL; p.fade(text, () => { const before = state(); change(); const s = state(); if (s === before) return; settle(); const gate = s === 'dawn-later', from = site.world(...(gate ? AT_GATE : IN_YARD)), to = gate ? site.world(...GATE_VIEW) : { x: from.x - 10, z: from.z }; /* west */ player.place(from.x, from.z, Math.atan2(from.x - to.x, from.z - to.z)); sky.ask('night', 0); }); },
   }), {
     spots: Object.fromEntries((Object.keys(AT) as DawnSpot[]).map((id) => [id, spot(id)])) as Record<DawnSpot, { x: number; z: number }>,
-    begin: { ...site.world(4.1, -3.2), yaw: site.yaw - 0.9 }, weather: { winter: 'clear', summer: 'clear' },
+    begin: { ...site.world(4.1, -3.2), yaw: site.yaw - 0.9 }, sight: () => 0.5,
     light: { 'dawn-wake': NIGHT, 'dawn-glow': NIGHT, 'dawn-learn': NIGHT, 'dawn-note': NIGHT, 'dawn-sort': NIGHT, 'dawn-ask': NIGHT, 'dawn-tell': NIGHT, 'dawn-wait': NIGHT, 'dawn-later': NIGHT, 'dawn-light': NIGHT, 'dawn-plugs': NIGHT, 'dawn-dark': NIGHT }, power: { 'dawn-light': ALL, 'dawn-plugs': ALL },
     enter() { for (const who of [...here.keys()]) put(who, null); fresh = true; was = null; waiting = veil = 0; scatter(); rest.clear(); tall.clear(); time = 0; if (site.group && !folk) folk = createFolk(site.group); if (site.group && !reel) { const w = site.world(...WALL); reel = createReel(site.group, { x: WALL[0], y: p.heightAt(w.x, w.z) - site.group.position.y, z: WALL[1] }, Math.atan2(...AWAY)); } },
     leave() { scatter(); people?.spare(null); spared = 0; for (const who of [...here.keys()]) put(who, null); for (const [id, facing] of rest) people?.face(id, facing); rest.clear(); reel?.remove(); folk?.remove(); reel = folk = null; was = null; sky3(null); p.power?.relief(null); bus.emit('sheet', null); },

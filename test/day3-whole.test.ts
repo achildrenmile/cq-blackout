@@ -1,30 +1,33 @@
 // The four sections of day three as one day: whatever the player does, he reaches the end, a reload goes on in the same place, and every section keeps the rules of docs/day3/technical-plan.md. It knows no scene, so it also watches the sections that are still to be built.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import '../lang/node.ts';
 import { createRng } from '../src/core/rng.ts';
 import { climate } from '../src/core/climate.ts';
+import { NIGHT } from '../src/story/night-reason.ts';
 import { freshMemory } from '../src/story/day2-memory.ts';
 import { afterDayTwo, memory3From, memory3Of, overnight, PARTS3, type Loose3, type Part3 } from '../src/story/day3-memory.ts';
 import { goesOn3 } from '../src/story/day3-whole.ts';
+import { createDay, dayByChance, playDay, SKIES } from './play-whole-day.ts';
 import { createGame3, play3, type Game3, type Way3 } from './play-day3.ts';
 
 const DAYS = 200, minutes = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3);
 function chance(seed: number): Way3 {
   const roll = createRng(seed), pick = <T>(...of: readonly T[]) => of[Math.floor(roll() * of.length)], yes = () => roll() < 0.5;
-  return { season: pick('winter', 'summer'), roll, strays: yes(), clumsy: yes(), memory: { operator: pick('free', 'ham'), played: { one: yes(), two: yes() }, before: { first: pick('water', 'node'), niko: pick('kind', 'stern'), rumour: pick('quick', 'slow'), light: pick('fish', 'lost', 'horn'), kofler: pick('trusts', 'honest', 'evasive'), nodes: pick('good', 'medium', 'poor', null), leak2: yes(), petekSeen: yes(), ploner: pick('petek', 'cake', null) } } };
+  return { ...pick(...SKIES), roll, strays: yes(), clumsy: yes(), memory: { operator: pick('free', 'ham'), played: { one: yes(), two: yes() }, before: { first: pick('water', 'node'), niko: pick('kind', 'stern'), rumour: pick('quick', 'slow'), light: pick('fish', 'lost', 'horn'), kofler: pick('trusts', 'honest', 'evasive'), nodes: pick('good', 'medium', 'poor', null), leak2: yes(), petekSeen: yes(), ploner: pick('petek', 'cake', null) } } };
 }
 test(`${DAYS} days by chance reach the end, and the clock never goes back`, () => {
-  const linden = new Set<string>();
+  const linden = new Set<string>(), skies = new Set<string>();
   for (let i = 1; i <= DAYS; i++) {
-    const way = chance(i), g = createGame3(way); play3(g); assert.equal(g.ends, 1); assert.deepEqual(g.titles, PARTS3.slice(1)); const { memory } = g.whole.now.result; linden.add(memory.forenoon.linden); assert.deepEqual(memory.before, memory3Of(way.memory).before, 'nobody changes what day two has decided');
+    const way = chance(i), g = createGame3(way); play3(g); assert.equal(g.ends, 1); skies.add(`${way.season} ${way.weather}`); assert.deepEqual([climate.season, climate.weather], [way.season, way.weather]); assert.deepEqual(g.titles, PARTS3.slice(1)); const { memory } = g.whole.now.result; linden.add(memory.forenoon.linden); assert.deepEqual(memory.before, memory3Of(way.memory).before, 'nobody changes what day two has decided');
     const t = g.clocks.map(minutes); for (let k = 1; k < t.length; k++) assert.ok(t[k] >= t[k - 1], `day ${i}: from ${g.clocks[k - 1]} to ${g.clocks[k]}`);
   }
-  assert.deepEqual([...linden].sort(), ['guess', 'honest']);
+  assert.deepEqual([...linden].sort(), ['guess', 'honest']); for (const { season, weather } of SKIES) assert.ok(skies.has(`${season} ${weather}`), `no day in ${season} with ${weather}`);
 });
 /** The day with a save at every step. */
 function steps(way: () => Way3) { const all: { save: ReturnType<Game3['save']>; dialog: string; logs: string[]; pos: { x: number; z: number }; inside: boolean }[] = []; const g = createGame3(way()); play3(g, { each: (e) => { all.push({ save: e.save(), dialog: JSON.stringify(e.whole.turning ? null : e.dialog), logs: [...e.logs], pos: { ...e.pos }, inside: e.world.inside }); } }); return all; }
-for (const [seed, season] of [[3, 'winter'], [8, 'summer']] as const) test(`a reload at every step of a day in ${season}: the same place, the same window, and on to the end`, () => {
+for (const [seed, season] of [[3, 'winter'], [5, 'spring'], [8, 'summer'], [11, 'autumn']] as const) test(`a reload at every step of a day in ${season}: the same place, the same window, and on to the end`, () => {
   const way = () => ({ ...chance(seed), season }), all = steps(way); assert.deepEqual([...new Set(all.map((s) => s.save.part))], PARTS3); assert.equal(all.filter((s) => s.save.story === null).length, 3, 'closed while the picture was dark');
   all.forEach(({ save, dialog, logs, pos, inside }, i) => {
     const why = `${i} ${save.part}`, make = () => { const g = createGame3(way()); Object.assign(g.pos, pos); g.world.inside = inside; return g; }, g = make(); assert.ok(goesOn3(save)); assert.ok(g.whole.restore(save), why); assert.deepEqual(g.save(), save, why); assert.deepEqual(g.logs, logs, why); if (!g.whole.turning) assert.equal(JSON.stringify(g.dialog), dialog, why);
@@ -32,7 +35,7 @@ for (const [seed, season] of [[3, 'winter'], [8, 'summer']] as const) test(`a re
   });
 });
 test('another season in the middle of the day leaves the clock alone', () => {
-  for (const part of PARTS3) for (const [from, to] of [['winter', 'summer'], ['summer', 'winter']] as const) {
+  for (const part of PARTS3) for (const [from, to] of [['winter', 'summer'], ['summer', 'autumn'], ['autumn', 'spring'], ['spring', 'winter']] as const) {
     const g = createGame3({ season: from }); g.whole.start(part, memory3Of()); g.tick(20); const at = g.whole.now.result.handed.clock, save = g.save(), h = createGame3({ season: to }); assert.ok(h.whole.restore(save)); assert.ok(Math.abs(h.whole.now.result.handed.clock - at) < 0.01, `${part}: ${at} became ${h.whole.now.result.handed.clock}`);
   }
 });
@@ -71,6 +74,15 @@ test('every section has its goal, and a pin that can be reached', () => {
 });
 
 // ---- what day two hands on ----
+test('from day two straight into day three, in every season and weather: the night before was the one that is told, and nothing is lost', () => {
+  assert.match(readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8'), /day: 3, season: climate\.season, weather: climate\.weather/);
+  for (const [i, { season, weather }] of SKIES.entries()) {
+    const any = dayByChance(createRng(i + 1)), day = { ...any, season, weather, morning: { ...any.morning, season }, midday: { ...any.midday, season }, afternoon: { ...any.afternoon, season }, evening: { ...any.evening, season } }, name = `${season} ${weather}`, d = createDay(day); playDay(d, day); assert.equal(d.ends, 1, name);
+    const { memory: two, handed } = d.whole.now.result, sky = { season: climate.season, weather: climate.weather } /* what handOn() in main.ts writes into the settings */; assert.deepEqual(sky, { season, weather });
+    const g = createGame3({ ...sky, roll: createRng(i + 1), memory: afterDayTwo(two, true), handed: overnight(handed) }); play3(g); assert.equal(g.ends, 1, name); assert.deepEqual([climate.season, climate.weather], [season, weather]); const { operator, ...before } = two, { memory } = g.whole.now.result; assert.equal(memory.operator, operator); assert.deepEqual(memory.before, before, name); assert.ok(memory.played.two);
+    const said = g.said.join('\n'); assert.equal(/Hang/.test(said), ['avalanche', 'mud'].includes(NIGHT[season]), `${name}: the slope`);
+  }
+});
 test('day three knows what was decided on day two, the night charges the batteries and sets the clock', () => {
   const two = { ...freshMemory(), operator: 'ham' as const, nodes: 'poor' as const, ploner: 'cake' as const, kofler: 'evasive' as const }, m = afterDayTwo(two, true); assert.equal(m.operator, 'ham'); assert.deepEqual(m.played, { one: true, two: true, early: false }); assert.equal(m.before.nodes, 'poor'); assert.equal(m.before.ploner, 'cake');
   const g = createGame3(); g.whole.start('dawn', m, overnight({ clock: 22 * 60, used: ['cb'], cells: { pmr: 40 } })); const { handed, memory } = g.whole.now.result; assert.ok(Math.abs(handed.clock - climate.start) < 1); assert.deepEqual(handed.used, ['cb']); assert.equal((g.save().story as { battery: number }).battery, 100); assert.deepEqual(memory.before, m.before);

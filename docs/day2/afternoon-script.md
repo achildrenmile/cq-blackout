@@ -22,7 +22,7 @@ Measured in the test build: 5 min 31 s at a reading pace (0.7 s and 66 ms a lett
 
 ## Scene 1: Brandstätter, wirklich
 
-**Sees.** A fire engine at the drive. A calm, grey man in fire gear warms his hands on a cup (summer: wipes his neck). Winter: thick snow. Summer: glaring light, a tower of cloud.
+**Sees.** A fire engine at the drive. A calm, grey man in fire gear warms his hands on a cup (summer: wipes his neck). The weather is the one that was chosen.
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
@@ -89,7 +89,7 @@ Calculated with the game's radio model on its real map, 87 houses, the hill node
 What waits there:
 
 - **Schuldach**, *text only*: „In der Dachrinne steckt ein Fußball. Darauf steht mit Filzstift: 3B. Du wirfst ihn hinunter. Irgendwer jubelt.“
-- **Brücke**, *text only*: „Unter dir rinnt der Bach. Man sieht jeden Stein.“ (Important in summer, see scene 6.)
+- **Brücke**, *text only*: „Unter dir rinnt der Bach über die Steine.“ (Important in spring and summer, see scene 6.)
 - **Sonnwendhof**: Herr Petek, seen for the first time.
 
 | ID | Speaker | Line | When |
@@ -182,17 +182,19 @@ Then, *text only*: „Hier Fuchs. Ich bin 8. Mein Kasten kann SCHREIBEN! Ist der
 **Place.** Yard, the light goes. Brandstätter brings his radio back to be charged. The mesh device beeps once more.
 
 - Winter, *text only*: „Hier Fuchs. Hinter unserem Haus hat es WUMM gemacht. Ganz tief im Schnee. War das der Adler?“
-- Summer, *text only*: „Hier Fuchs. Unser Bach ist auf einmal ganz braun. In der Früh hab ich noch die Steine gesehen.“
+- Spring and summer, *text only*: „Hier Fuchs. Unser Bach ist auf einmal ganz braun. Und so laut war er noch nie.“
+- Autumn, *text only*: „Hier Fuchs. Hinter unserem Haus hat es laut geknackt. Jetzt steht ein Baum ganz schief. War das der Adler?“
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
 | `d2a-end-winter` | Brandstätter | Wumm? ... Das ist kein Adler. Das ist der Schnee am Hang. | winter |
-| `d2a-end-summer` | Brandstätter | Braun? Bei uns hat's noch keinen Tropfen geregnet. Oben schon. | summer |
+| `d2a-end-brook` | Brandstätter | Braun? Dann schüttet es oben am Berg schon ordentlich. | spring, summer |
+| `d2a-end-autumn` | Brandstätter | Geknackt? ... Das ist kein Adler. Da oben geht schon der Wind. | autumn |
 | `d2a-end-0` | Brandstätter | Zeig mir auf der Karte, wo der Bub wohnt. | all |
 
 The finger on the map goes up the Stollenweg, to the last house but one, right under the slope. Cut to black. *Text only*: „Tag 2, Abend“. The evening begins.
 
-**As built.** With the school roof and the hunting stand the last house but one is not reached by a node. Fox then writes by way of the box next door: the map draws a dashed line to it, says so in the legend and does not count his house as reached. In the radio model the way from table to table holds in both seasons.
+**As built.** With the school roof and the hunting stand the last house but one is not reached by a node. Fox then writes by way of the box next door: the map draws a dashed line to it, says so in the legend and does not count his house as reached. In the radio model the way from table to table holds with snow and without. The clock begins at 15:20 in winter, 16:45 in spring, 17:00 in summer and 16:00 in autumn.
 
 Whoever calls Jakob on PMR on the way hears `d2a-hail-0` („Ich hör dich, klar und deutlich. Bei mir ist alles ruhig. Na ja, fast.“) and then `d2a-hail-1` („Bin noch da. Wenn was ist, ruf ich dich.“); beside him he only waves.
 
@@ -209,13 +211,13 @@ Whoever calls Jakob on PMR on the way hears `d2a-hail-0` („Ich hör dich, klar
 
 ## Lines to record
 
-**34 lines, each in German and English: 68 recordings.**
+**37 lines, each in German and English: 74 recordings.**
 
 | Voice | Lines |
 |---|---|
-| Brandstätter | 9 |
+| Brandstätter | 10 |
 | Frau Kofler | 8 |
-| Jakob | 8 |
+| Jakob | 10 |
 | Niko | 4 |
 | Toni | 3 |
 | Herr Petek | 2 |

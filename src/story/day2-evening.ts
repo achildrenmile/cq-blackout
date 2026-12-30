@@ -1,10 +1,10 @@
 // The evening of day two: state machine without DOM and three.js, beside day2.ts. Texts live in day2-evening-content.ts, the list of the fourteen in day2-list.ts, the message to the dispatch centre goes through exchange.ts, windows are in windows.ts.
 // It begins with what the sections before have left behind (day2-memory.ts). Nobody can lose, no clock runs down: the slope comes only when everybody has arrived, whenever that is.
-import { climate } from '../core/climate.ts';
+import { bySeason, climate } from '../core/climate.ts';
 import { CALLS, phonetic } from '../radio/callsigns.ts';
 import { HANDHELD } from '../radio/operators.ts';
 import { NAMES } from './day1-content.ts';
-import { DIALOGS, EVENING, GOALS, LATER, LIST, PAGE, RADIO, REQUESTS, SAY, SEEN, SEEWALDEN, STEP, TOLD, WHO } from './day2-evening-content.ts';
+import { DIALOGS, EVENING, GOALS, LATER, LIST, PAGE, RADIO, REQUESTS, SAY, SEEN, SEEWALDEN, STEP, TOLD, WARNING, WHO, type WarningId } from './day2-evening-content.ts';
 import { freshMemory, handOver, memoryOf, sameClock, takeOver, type Day2Memory, type Handed } from './day2-memory.ts';
 import type { Result } from './day2-whole.ts';
 import { COLUMNS, freshSheet, HOUSES, isColumn, isHouse, PEOPLE, sheetOf, sums, told as written, wrongAt, type Column, type House, type Sheet } from './day2-list.ts';
@@ -46,12 +46,10 @@ const DESK = 6; // metres from the radio desk
 const BY_RADIO = ['radio-call', 'mesh', 'dispatch'];
 /** Windows in which the list lies on the desk and is only looked at. */
 const LOOK = ['sheet', 'whichHouse', 'who', 'nine', 'notPloner'];
-const MISSING: Missing[] = ['nine', 'ploner', 'rudi'], CASES = ['snow', 'mud'] as const;
+const MISSING: Missing[] = ['nine', 'ploner', 'rudi'], CASES = Object.values(WARNING);
 const clone = <X>(v: X): X => JSON.parse(JSON.stringify(v));
 const fill = (text: string, ...values: (string | number)[]) => values.reduce<string>((t, v, i) => t.replace(`{${i}}`, String(v)), text);
-const season = () => (climate.season === 'winter' ? 'winter' : 'summer');
-
-const freshId = () => (season() === 'winter' ? 'snow' : 'mud');
+const freshId = (): WarningId => bySeason(WARNING);
 function fresh(memory: Day2Memory = freshMemory()): EveningSave {
   const id = freshId(), ham = memory.operator === 'ham';
   return {
@@ -77,14 +75,14 @@ export function createEvening(api: EveningApi) {
   const pass = (minutes: number) => { s.elapsed += (minutes * 60) / CLOCK_SPEED; };
   const minutes = () => climate.start + (s.elapsed * CLOCK_SPEED) / 60;
   /** Time goes by unseen, but never backwards. */
-  const later = (scene: keyof typeof LATER['winter']) => pass(Math.max(0, LATER[season()][scene] - minutes()));
+  const later = (scene: keyof typeof LATER['winter']) => pass(Math.max(0, bySeason(LATER)[scene] - minutes()));
   const step = () => (s.modal?.kind === 'dialog' && Object.hasOwn(STEP, s.modal.id) ? STEP[s.modal.id] : null);
   /** Lines that depend on what has happened. */
   const TODAY: Record<string, () => string> = {
     sheet: () => TOLD[s.operator === 'ham' ? 'sheetHam' : 'sheetFree'], count: () => fill(TOLD.count, sums(s.sheet).here), last: () => fill(TOLD.last, s.silent ?? clock()),
-    night: () => TOLD.night, petek: () => TOLD[s.memory.petekSeen ? 'petekSeen' : 'petekNew'], ...Object.fromEntries(['news', 'order', 'door', 'tea'].map((id) => [id, () => SEEN[id][season()]])),
+    night: () => TOLD.night, petek: () => TOLD[s.memory.petekSeen ? 'petekSeen' : 'petekNew'], ...Object.fromEntries(['news', 'order', 'door', 'tea', 'rumble'].map((id) => [id, () => bySeason(SEEN[id])])),
   };
-  const told = (names: string[]) => names.filter((n) => { const w = SAY[n]?.when; return !w || w === season(); }).map((n) => TODAY[n]?.() ?? SAY[n]?.text ?? n);
+  const told = (names: string[]) => names.filter((n) => { const w = SAY[n]?.when; return !w || w.includes(climate.season); }).map((n) => TODAY[n]?.() ?? SAY[n]?.text ?? n);
 
   // ---- radio and windows ------------------------------------------------
   const exchange = createExchange({
@@ -220,9 +218,9 @@ export function createEvening(api: EveningApi) {
   // ---- start and saves --------------------------------------------------
   function begin() { exchange.use(s, script); windows.use(s, script); lastClock = ''; idle = 0; hint = null; bus.emit('work', null); bus.emit('seek', null); }
   /** How the evening looks, while the player finds his place. */
-  const looks = () => bus.emit('aside:say', { lines: [{ text: SEEN.cut[season()], quiet: true, keep: true }] });
+  const looks = () => bus.emit('aside:say', { lines: [{ text: bySeason(SEEN.cut), quiet: true, keep: true }] });
   /** memory, handed: what the sections before have left behind; nothing at all is fine too. */
-  function start(memory?: Partial<Day2Memory> | null, handed?: Handed | null) { s = fresh(memoryOf(memory)); Object.assign(s, takeOver(handed, EVENING[season()][s.operator === 'ham' ? 'ham' : 'free'])); s.started = true; begin(); bus.emit('log:reset', {}); enter('storm'); radio(lastWords()); looks(); after(T.look, 'desk'); table(true); }
+  function start(memory?: Partial<Day2Memory> | null, handed?: Handed | null) { s = fresh(memoryOf(memory)); Object.assign(s, takeOver(handed, bySeason(EVENING)[s.operator === 'ham' ? 'ham' : 'free'])); s.started = true; begin(); bus.emit('log:reset', {}); enter('storm'); radio(lastWords()); looks(); after(T.look, 'desk'); table(true); }
   const snapshot = (): SavedEvening => { const c: SavedEvening = { ...clone(s), begun: climate.start }; delete c.text; return c; };
   /** false: this is no save of this section, or it cannot be read; then it begins again. */
   function restore(data?: SavedEvening | null) {
@@ -230,7 +228,7 @@ export function createEvening(api: EveningApi) {
     const id = CASES.find((k) => data.req![k]); if (!id) return false;
     const known = (m: EveningSave['modal']) => !!m && m.kind === 'dialog' && Object.hasOwn(DIALOGS, m.id), d = clone(data);
     s = { ...fresh(), ...d, memory: memoryOf(d.memory), sheet: sheetOf(d.sheet), cases: [id], started: true } as EveningSave; sameClock(s, data.begun); delete (s as SavedEvening).begun; s.operator = s.memory.operator; s.call = s.call === 'seewalden' || s.call === 'rudi' ? s.call : null; s.tried = MISSING.filter((m) => s.tried.includes(m));
-    if (s.req[id].status !== 'done' && id !== freshId()) { const now = fresh(s.memory), was = s.req[id]; s.cases = now.cases; s.req = { [now.cases[0]]: { ...now.req[now.cases[0]], status: was.status } }; if (s.tx.id) { s.tx = now.tx; s.timers = s.timers.filter((t) => t.action === 'desk'); } } // begun in winter, continued in summer
+    if (s.req[id].status !== 'done' && id !== freshId()) { const now = fresh(s.memory), was = s.req[id]; s.cases = now.cases; s.req = { [now.cases[0]]: { ...now.req[now.cases[0]], status: was.status } }; if (s.tx.id) { s.tx = now.tx; s.timers = s.timers.filter((t) => t.action === 'desk'); } } // begun in one season, continued in another
     s.waits = s.waits && Object.hasOwn(DIALOGS, s.waits) ? s.waits : null; s.queue = s.queue.filter(known); if (!known(s.modal)) s.modal = s.queue.shift() ?? null; s.timers = s.timers.filter((t) => Object.hasOwn(actions, t.action));
     begin(); if (!exchange.modes().includes(s.mode)) s.mode = 'pmr'; bus.emit('log:reset', {}); for (const e of s.log) { const w = exchange.written(e); if (w) bus.emit('log:add', w); }
     bus.emit('dialog:close', {}); exchange.replay(); objective(); radio(s.tx.busy ? lastWords() : words()); windows.show(); table(true); if (s.timers.some((t) => t.action === 'desk')) looks(); return true;
