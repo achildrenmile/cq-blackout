@@ -117,7 +117,7 @@ const recipes = {
       for (const at of [0.75, 1.15]) { k.puff(t + at, { f: 1900, q: 6, level: 0.55, attack: 0.001, decay: 0.025 }); thud(k, t + at, 0.2, 260, 0.05); } k.tone(t + 1.75, 660, 0.11, { level: 0.24 }); k.tone(t + 1.95, 990, 0.2, { level: 0.22 });
     } },
   /** "Alles piepst": half the town has been waiting, and now every message comes at once. */
-  'mesh-storm': { to: 'outside', length: 7, level: 0.446, near: 5, fall: 0.6,
+  'mesh-storm': { to: 'outside', length: 7.6, /* the pauses are drawn by lot: the longest row still ends in time */ level: 0.446, near: 5, fall: 0.6,
     make(k, t) {
       const g = k.filter('lowpass', 3600, 0.6); let at = t + 0.05;
       for (let i = 0; i < 34; i++) { // dense in the middle

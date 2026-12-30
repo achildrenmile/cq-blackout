@@ -22,7 +22,7 @@ test('by day no wet ground glares: streets, yard and paths are dulled alike', ()
   const day = createDaylight({ scene: {}, renderer: {}, quality: { name: 'low' } } as never), mat = { onBeforeCompile(s: { fragmentShader: string }) { s.fragmentShader += '\n// own'; } }, shader = { uniforms: {} as Record<string, unknown>, fragmentShader: '#define STANDARD\nvoid main() {\nfloat roughnessFactor = gRough;\n}' };
   day.dull(mat as never, 'ground'); mat.onBeforeCompile(shader); assert.ok('dullK' in shader.uniforms); assert.match(shader.fragmentShader, /max\(gRough, 0\.82\), dullK\)/); assert.match(shader.fragmentShader, /\/\/ own/);
   for (const l of shader.fragmentShader.split('\n')) assert.ok(l.indexOf('#') < 1, `a # has to be the first on its line, or nothing of the ground is drawn: ${l}`);
-  assert.match(src('city.ts'), /if \(!climate\.snow\) ctx\.day\?\.dull\(terrain\.mat/); assert.match(src('day2-light.ts'), /this\.dull\(road, 'street'\)/);
+  assert.match(src('city.ts'), /if \(!climate\.snow\) ctx\.day\?\.dull\(terrain\.mat/); assert.match(src('day2-light.ts'), /this\.dull\(road, 'street by day'\)/);
 });
 
 const see = (name: LightName, season: typeof SEASONS[number], id: keyof typeof STATES, storm: boolean) => { const w = STATES[id], k = skyNow(w.cloud, w.fall, w.fog); return under(skiesOf(name as 'noon', season, storm), k.open, k.shut); };

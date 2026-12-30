@@ -114,7 +114,7 @@ export type DayLight = {
   /** Snow, rain and hail. */ falling(all: ({ material: THREE.ShaderMaterial } | null)[]): void;
   /** The mountains around the basin. */ peaks(m: THREE.ShaderMaterial): void;
   /** Walls of the town: what their panes mirror. And the streets: under a closed cloud nothing shines on wet asphalt but the sky. */ panes(wall: THREE.MeshStandardMaterial, road: THREE.MeshStandardMaterial): void;
-  /** Under a closed cloud nothing glares on this wet ground: puddles in the yard and on the paths would look like snow by day. name: of its shader. */ dull(ground: THREE.MeshStandardMaterial, name: string): void;
+  /** Under a closed cloud nothing glares on this wet ground: puddles in the yard and on the paths would look like snow by day. name: of its shader, one for each kind of ground. */ dull(ground: THREE.MeshStandardMaterial, name: string): void;
   /** Halos, beam and breath, from look-air.ts. */ air(a: { halo: THREE.ShaderMaterial; cone: THREE.ShaderMaterial; breath: THREE.MeshBasicMaterial }): void;
   /** The town, the yard and the player are there. Before the first picture. */ join(world: Place): void;
   /** From Sky.live(), after it has set the light of the night for this weather. fall: rain or snow, mist, cloud: 0..1. */ paint(fall: number, mist: number, cloud: number): void;
@@ -155,12 +155,12 @@ export function createDaylight(ctx: Context): DayLight {
     falling(all) { for (const f of all) if (f) { const m = f.material; Object.assign(m.uniforms, fallen); m.vertexShader = 'uniform float torchK; uniform vec3 fallLit; ' + swap(m.vertexShader, 'c += vec3(1.0, 0.93, 0.82) *', 'c += torchK * vec3(1.0, 0.93, 0.82) *').replace(/(\bc = vec3\([\d., ]+\));/, '$1 * fallLit;'); } },
     peaks(m) { Object.assign(m.uniforms, peak, { moon: { value: night.dir } }); m.fragmentShader = 'uniform float dayK; uniform vec3 sunAt, peakLit, peakSun; ' + swap(swap(m.fragmentShader, 'haze * 1.', 'air * 1.'), 'float d = length(w.xz);', 'vec3 air = haze * (1.0 - 0.17 * dayK); if (dayK > 0.0) c = mix(c, mix(vec3(0.10, 0.125, 0.12), vec3(0.78, 0.82, 0.88), snow) * (peakLit + peakSun * max(dot(N, sunAt), 0.0)), dayK); float d = length(w.xz);'); },
     panes(wall, road) {
-      this.dull(road, 'street');
+      this.dull(road, 'street by day');
       const before = wall.onBeforeCompile; wall.customProgramCacheKey = () => 'wall by day';
       wall.onBeforeCompile = (s, r) => { before.call(wall, s, r); Object.assign(s.uniforms, pane); s.fragmentShader = swap(swap(s.fragmentShader, 'vec3 streetGlow(vec3 r){', 'uniform float dayK; uniform vec3 paneSky, paneLow; vec3 streetGlow(vec3 r){'), '), sky, up); }', '), mix(sky, paneSky, dayK), up) * (1.0 - dayK * (1.0 - up)) + paneLow * dayK * (1.0 - up); }'); };
     },
     dull(ground, name) { // on a line of its own: three.js begins with #define, and nothing may stand before that
-      const flat = ground.onBeforeCompile; ground.customProgramCacheKey = () => `${name} by day`; ground.onBeforeCompile = (s, r) => { flat.call(ground, s, r); s.uniforms.dullK = dullK; s.fragmentShader = 'uniform float dullK;\n' + swap(s.fragmentShader, 'float roughnessFactor = gRough;', 'float roughnessFactor = mix(gRough, max(gRough, 0.82), dullK);'); };
+      const flat = ground.onBeforeCompile; ground.customProgramCacheKey = () => name; ground.onBeforeCompile = (s, r) => { flat.call(ground, s, r); s.uniforms.dullK = dullK; s.fragmentShader = 'uniform float dullK;\n' + swap(s.fragmentShader, 'float roughnessFactor = gRough;', 'float roughnessFactor = mix(gRough, max(gRough, 0.82), dullK);'); };
     },
     air(a) {
       breath = a.breath; yard.forEach((c, i) => c.copy(lampColor.value[i])); for (const m of [a.halo, a.cone]) m.uniforms.lampK = lampK;
