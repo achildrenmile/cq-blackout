@@ -2,7 +2,7 @@ import type { Season } from '../core/events.ts';
 import { raw } from '../core/post.ts';
 import type { Context } from '../core/context.ts';
 import { climate } from '../core/climate.ts';
-import { air } from '../core/weather.ts';
+import { air, skyTone } from '../core/weather.ts';
 import { DAY2, DAY3 } from '../core/flags.ts';
 import type { LightName } from './day2-light.ts';
 import * as THREE from 'three';
@@ -25,7 +25,7 @@ export type Sky = ReturnType<typeof createSky>;
 export function createSky(ctx: Context) {
   const { scene, camera, quality, rng, bus } = ctx, [snow0, snow1] = SNOWLINE[climate.season], murk = { value: 30000 }, cover = { value: 0.6 };
   const day = DAY2 ? ctx.day : undefined; // only day two has daylight (day2-light.ts), the sky of the evening stays as it is
-  const fog = scene.fog = new THREE.FogExp2(HAZE, 1.6 / quality.viewDistance);
+  const fog = scene.fog = new THREE.FogExp2(HAZE, 1.6 / quality.viewDistance); skyTone.value = fog.color;
   const hemi = new THREE.HemisphereLight(0x8b99b0, climate.snow ? 0x3f444a : 0x262a26, climate.snow ? 0.8 : 1.5); scene.add(hemi);
   const moon = new THREE.DirectionalLight(0xc6d3ea, 1.75);
   moon.castShadow = quality.shadows;

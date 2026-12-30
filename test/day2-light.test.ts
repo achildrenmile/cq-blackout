@@ -25,6 +25,16 @@ test('by day no wet ground glares: streets, yard and paths are dulled alike', ()
   assert.match(src('city.ts'), /if \(!climate\.snow\) ctx\.day\?\.dull\(terrain\.mat/); assert.match(src('day2-light.ts'), /this\.dull\(road, 'street by day'\)/);
 });
 
+test('at night no puddle looks like snow: smooth wet ground mirrors the sky that is drawn, not the light of the hemisphere', async () => {
+  const { MIRROR, mirrorSky } = await import('../src/world/wet-mirror.ts'), { ShaderChunk, ShaderLib } = await import('three'), whole = ShaderLib.physical.fragmentShader, begin = '#include <lights_fragment_begin>';
+  assert.equal(whole.split(begin).length, 2); assert.match(ShaderChunk.lights_fragment_begin, /vec3 radiance = getIndirectLightRadiance\(/, 'three.js still puts the hemisphere into the mirror under this name');
+  assert.ok(whole.indexOf(begin) < whole.indexOf('#include <lights_fragment_maps>'), 'the picture of the sky is added after it, and stays');
+  const wet = mirrorSky(whole, false); assert.ok(wet.includes(MIRROR)); assert.equal(mirrorSky(whole, true), whole, 'with snow on the ground not one letter changes');
+  assert.match(MIRROR, /smoothWet = gWet \*/, 'dry ground: nothing'); assert.match(MIRROR, /USE_ENVMAP\s+radiance = mix\(radiance, gSky, smoothWet\);\s+#else\s+radiance = mix\(radiance, gSky \* 2\.0, smoothWet\);/, 'not fogColor: on low that is a colour of the screen'); assert.match(src('look-ground.ts'), /uniform float gWet; uniform vec3 gSky;/); assert.match(src('sky.ts'), /skyTone\.value = fog\.color/); assert.ok(!/direct|irradiance/.test(MIRROR.replace(begin, '')), 'lamps, moon and torch glint as before');
+  for (const l of MIRROR.split('\n')) assert.ok(!l.includes('#') || l.trim().startsWith('#'), l);
+  for (const f of ['city.ts', 'terrain.ts']) assert.equal(src(f).split('s.fragmentShader = mirrorSky(s.fragmentShader);').length, 2, f);
+});
+
 const see = (name: LightName, season: typeof SEASONS[number], id: keyof typeof STATES, storm: boolean) => { const w = STATES[id], k = skyNow(w.cloud, w.fall, w.fog); return under(skiesOf(name as 'noon', season, storm), k.open, k.shut); };
 const bright = (c: number[]) => c[0] * .3 + c[1] * .59 + c[2] * .11, warm = (c: number[]) => c[0] / c[2], heaven = (t: Tone) => bright(t.lit) + bright(t.shade) + bright(t.rim);
 test('the day follows the weather: open when it is clear, as written when it is cloudy, no sun and no red in rain, snow and fog', () => {
