@@ -24,7 +24,7 @@ export type Words = {
   URGENT: string[]; CALM: string[]; SOON: string[]; NOT: string[]; VERY: string[]; UNITS: string[]; MEASURES: string[]; SPELT: string[]; CHAT: string[]; SPOKEN: string[]; SPELL: string[]; EMPTY: Set<string>;
   STREET: RegExp; LETTER: RegExp; MANY: RegExp; TONIGHT: RegExp; TODAY: RegExp; NO_COUNT: { after: RegExp; before: RegExp };
   OWN_CALL: string; CHANNEL: string; NUMBER_WORD: string; NUMBER_FIRST: boolean; HOW: string; ONCE: string;
-  sound(word: string): string; written(phrase: string, later?: boolean): string[]; TALK: string[]; saidStreet(street: string): string[]; PRONOUN(words: string[], i: number): boolean; compose(words: string[], nums: Nums): void;
+  sound(word: string): string; written(phrase: string, later?: boolean): string[]; TALK: string[]; saidStreet(street: string): string[]; /** Words that sound the same. */ SAME: string[][]; /** Denials that are not in NOT, only for the sayings. */ NOBODY: string[]; /** Little words that lie between a name and what is said of it. STATES: those behind which it follows. QUARTER: what a part of the town is called behind its name. */ LINK: string[]; STATES: string[]; QUARTER: string[]; PRONOUN(words: string[], i: number): boolean; compose(words: string[], nums: Nums): void;
   names<T>(words: T[], of?: (w: T) => string, join?: (part: T[], name: string) => T, later?: boolean): T[];
 };
 /** The number that stands at each word. Without one every comparison is false, so the rules ask `nums[i]! > 0` without looking first. */
@@ -62,9 +62,12 @@ export function understanding(W: Words) {
     return best >= 0.84 && best - second > 0.05 ? value : null;
   }
 
+  const DENY = new Set([...NOT.filter((w) => w !== 'weniger' && w !== 'less'), 'keiner', 'keinen', 'nie', 'dont']);
   /** What the recogniser has heard, [[word, how sure]], as text. The words of a name share their certainty: it may waver between several that all mean this name. */
-  const certain = (list: [string, number][], later = false) => W.names<Entry>(list.map(([word, sure]) => ({ word, sure })), (e) => e.word, (part, word) => ({ word, sure: Math.max(...part.map((e) => e.sure)) }), later).map((e) => (e.sure < SURE ? '[unk]' : e.word)).join(' ');
-  const split = (text: string, later = false) => W.names(text.toLowerCase().replace(/['’]/g, '').replace(/\[unk\]/g, ' · ').replace(/(\d+)\s*[x×](?!\w)/g, '$1 mal').replace(/(\d+)\s?([a-z])(?=[\s.,!?]|$)/g, '$1').replace(/[-–/]/g, ' ').replace(/[^\p{L}\p{N}·\s]/gu, ' ').split(/\s+/).filter(Boolean), undefined, undefined, later);
+  const DENIES = new Set([...DENY, ...W.NOBODY]), denies = (w: string) => DENIES.has(w.replace(/['’]/g, '')) || /n['’]t$/.test(w);
+  /** later: for the sayings. Of a denial that was only half heard it stays known that one may have been there. */
+  const certain = (list: [string, number][], later = false) => W.names<Entry>(list.map(([word, sure]) => ({ word, sure })), (e) => e.word, (part, word) => ({ word, sure: Math.max(...part.map((e) => e.sure)) }), later).map((e) => (e.sure < SURE ? (later && denies(e.word) ? '[not]' : '[unk]') : e.word)).join(' ');
+  const split = (text: string, later = false) => W.names(text.toLowerCase().replace(/['’]/g, '').replace(/\[unk\]/g, ' · ').replace(/\[not\]/g, ' ¬ ').replace(/(\d+)\s*[x×](?!\w)/g, '$1 mal').replace(/(\d+)\s?([a-z])(?=[\s.,!?]|$)/g, '$1').replace(/[-–/]/g, ' ').replace(/[^\p{L}\p{N}·¬\s]/gu, ' ').split(/\s+/).filter(Boolean), undefined, undefined, later);
 
   type Found = { from: number; to: number; score: number };
   /** Where one of the phrases stands: { from, to } or null. Words may be torn apart or grown together. */
@@ -86,7 +89,6 @@ export function understanding(W: Words) {
     for (const [id, list] of Object.entries(options)) { const at = find(words, list, free); if (at && at.score > 0.95) return { id, ...at }; if (at && at.score > (best?.score ?? 0)) best = { id, ...at }; }
     return best;
   }
-  const DENY = new Set([...NOT.filter((w) => w !== 'weniger' && w !== 'less'), 'keiner', 'keinen', 'nie', 'dont']);
   const isUnit = (word = '', units = UNITS) => units.some((u) => word === u || u.length > 5 && (word.startsWith(u) || alike(word, u) >= 0.86));
   const SPELLING = new Set(SPELT), letter = (w: string) => SPELLING.has(w) || W.LETTER.test(w);
 
@@ -184,29 +186,41 @@ export function understanding(W: Words) {
     for (let i = 0; i <= Math.min(a.length, b.length) && (!i || a[i - 1] === b[i - 1]); i++) for (const p of PARTICLES) if (a.startsWith(p, i)) for (const q of PARTICLES) if (p !== q && b.startsWith(q, i)) { const x = a.slice(i + p.length), y = b.slice(i + q.length); if (x === y || x && y && alike(x, y) >= 0.75) return true; }
     const bare = (long: string, short: string) => ['un', ...PARTICLES].some((p) => long.startsWith(p) && long.slice(p.length) === short); return bare(a, b) || bare(b, a);
   }
+  /** Something was said here that nobody has understood. */
+  const dark = (w: string | undefined) => w === '·' || w === '¬', LINK = new Set(W.LINK), STATES = new Set(W.STATES), QUARTER = new Set(W.QUARTER);
+  /** Beside this place stands something that was not understood, and it may have been the "not", the name or the number that turns it round: "the [unk] is ready", "links [not]", "die Gelbe mit den [unk]". Three words together say enough by themselves. At the end of the message it is taken for noise, unless a link leads to it. */
+  function doubtful(words: string[], { from, to }: Found, far: number) {
+    const few = to - from < 3, before = words.slice(Math.max(0, from - 5), from); if (before.includes('¬') || few && before.includes('·') && before.some((w) => DENY.has(w))) return true;
+    for (let i = from - 1, n = 0; few && i >= 0 && n < far; i--) { if (words[i] === '·') return true; if (!LINK.has(words[i])) n++; }
+    let i = to, says = false; for (; LINK.has(words[i]); i++) if (STATES.has(words[i])) says = true; return words[i] === '¬' || words[i] === '·' && (says || QUARTER.has(words[i + 1]) || few && i + 1 < words.length && !dark(words[i + 1]));
+  }
   /** The words sound like the phrase, but say something else: only one of the two denies (ist, nicht; licht, nicht), a particle is another one, or a number is. */
-  const turned = (part: string[], phrase: string[]) => part.some((w) => DENY.has(w)) !== phrase.some((w) => DENY.has(w)) || opposite(part.join(''), phrase.join(''))
-    || part.length === phrase.length && part.some((w, i) => opposite(w, phrase[i]) || NUMBERS.has(phrase[i]) && NUMBERS.get(phrase[i]) !== (numberOf(w) ?? NUMBERS.get(phrase[i])));
+  const turned = (part: string[], phrase: string[]) => part.some(dark) || part.some((w) => DENY.has(w)) !== phrase.some((w) => DENY.has(w)) || opposite(part.join(''), phrase.join(''))
+    || part.length === phrase.length && part.some((w, i) => opposite(w, phrase[i]) || NUMBERS.has(phrase[i]) && NUMBERS.get(phrase[i]) !== (numberOf(w) ?? NUMBERS.get(phrase[i])) || w.length > 3 && NUMBERS.has(w) && w !== phrase[i] && !NUMBERS.has(phrase[i]));
   /** Every place where a phrase stands. The short words in it have to be the same: "cooker on" is not "cooker off". */
   function places(words: string[], phrase: string) {
     const out: Found[] = [], used = new Set<number>(), own = phrase.split(' ');
     for (;;) { const at = find(words, [phrase], (i) => !used.has(i), turned); if (!at) return out; for (let i = at.from; i < at.to; i++) used.add(i); if (at.to - at.from !== own.length || own.every((w, i) => w.length > 4 || w === words[at.from + i])) out.push(at); }
   }
-  /** Every piece of the way is there, near the first one and not on top of another, and nothing denies it: "der Herd ist nicht aus" is no "Herd aus". */
-  function goes(words: string[], way: string) {
+  /** Every piece of the way is there, near the first one and not on top of another, and nothing denies it: "der Herd ist nicht aus" is no "Herd aus". A `?` in it stands for a word that was not understood. -> 2: said. 1: perhaps, see doubtful(). 0: not said. */
+  function goes(words: string[], way: string): 0 | 1 | 2 {
+    if (way.includes('?')) { const own = way.replace(/'/g, '').split(' '); return words.some((_, i) => own.every((w, k) => (w === '?' ? dark(words[i + k]) : alike(words[i + k] ?? '', w) >= 0.85))) ? 2 : 0; } let sure: 0 | 1 | 2 = 0;
     const [first, ...rest] = pieces(way.replace(/'/g, '')), own = way.replace(/'/g, '').split(' ').some((w) => DENY.has(w)), others = rest.map((p) => places(words, p));
-    return places(words, first).some((at) => {
-      const hits = [at]; for (const list of others) { const free = list.filter((e) => hits.every((x) => e.to <= x.from || e.from >= x.to)).sort((a, b) => Math.abs(a.from - at.from) - Math.abs(b.from - at.from)); if (!free.length) return false; hits.push(free[0]); }
-      const from = Math.min(...hits.map((e) => e.from)), to = Math.max(...hits.map((e) => e.to)); return to - from <= REACH && !words.slice(Math.max(0, from - 2), own ? from : to).some((w) => DENY.has(w) && !(own && DENY.has(words[from])));
-    });
+    for (const at of places(words, first)) {
+      const hits = [at]; for (const list of others) { const free = list.filter((e) => hits.every((x) => e.to <= x.from || e.from >= x.to)).sort((a, b) => Math.abs(a.from - at.from) - Math.abs(b.from - at.from)); if (free.length) hits.push(free[0]); } if (hits.length <= others.length) continue;
+      const from = Math.min(...hits.map((e) => e.from)), to = Math.max(...hits.map((e) => e.to)); if (to - from > REACH || words.slice(Math.max(0, from - 2), own ? from : to).some((w) => DENY.has(w) && !(own && DENY.has(words[from])))) continue;
+      if (own || !hits.some((e, i) => doubtful(words, e, i ? 1 : 2))) return 2; sure = 1;
+    } return sure;
   }
-  /** What was said of a saying: the option of each part, null when it was not said. Of several options the first one in the list counts. `left!` is `left` once more, for ways that have to come before another option. */
+  /** What was said of a saying: the option of each part, null when it was not said, or when it may have been the opposite. Of several options the first one in the list counts. `left!` is `left` once more, for ways that have to come before another option. `?` is no answer, it leads to the question. */
   function hearParts(text: string, { parts }: Vocabulary, lang: keyof Ways): Record<string, string | null> {
-    const words = split(text, true).map((w) => (['net', 'ned'].includes(w) ? 'nicht' : w)); return Object.fromEntries(Object.entries(parts).map(([part, options]) => [part, Object.keys(options).find((id) => options[id][lang].some((way) => goes(words, way)))?.replace('!', '') ?? null]));
+    const words = split(text, true).map((w) => (['net', 'ned'].includes(w) ? 'nicht' : w)); const first = (options: Record<string, Ways>) => { for (const id of Object.keys(options)) { let best = 0; for (const way of options[id][lang]) if ((best = Math.max(best, goes(words, way))) > 1) break; if (best) return best > 1 && !id.startsWith('?') ? id.replace('!', '') : null; } return null; };
+    return Object.fromEntries(Object.entries(parts).map(([part, options]) => [part, first(options)]));
   }
-  /** The words that can come in a saying, for Vosk. */
+  /** The words that can come in a saying, for Vosk. Of two that sound the same (W.SAME) only one, or it is only half sure of each: what belongs to the saying comes first, then the little words, the numbers last. */
   function sayingGrammar({ parts, words }: Vocabulary, lang: keyof Ways) {
-    const ways = Object.values(parts).flatMap((o) => Object.values(o).flatMap((w) => w[lang].flatMap(pieces))); return [...new Set([...PHRASES.all, ...[...words[lang], ...ways].flatMap((p) => W.written(p, true)), ...W.SPOKEN, ...CHAT, ...W.TALK.flatMap((p) => W.written(p, true)), '[unk]'])];
+    const ways = Object.values(parts).flatMap((o) => Object.values(o).flatMap((w) => w[lang].flatMap(pieces))), out = new Map<string, string>(), same = (w: string) => W.SAME.find((g) => g.includes(w))?.[0] ?? w;
+    for (const p of [...[...words[lang], ...ways].filter((w) => !w.includes('?')).flatMap((w) => W.written(w, true)), ...CHAT, ...PHRASES.all, ...W.TALK.flatMap((w) => W.written(w, true)), ...W.SPOKEN, '[unk]']) { const key = p.split(' ').map(same).join(' '); if (!out.has(key)) out.set(key, p); } return [...out.values()];
   }
   return { certain, sound, alike, numberOf, understand, grammar, hearParts, sayingGrammar };
 }

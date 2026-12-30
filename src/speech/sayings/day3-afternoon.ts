@@ -37,11 +37,11 @@ export const SAYINGS: Sayings = {
   /** To Frau Kofler: have they switched on a lamp at all? One lamp: "alle Lampen ausschalten" is something else, and the beginning of the verb is easily misheard. */
   'd3a-lamp': {
     parts: { choice: { ok: {
-      de: ['lampe', 'keine lampe', 'licht an', 'licht + eingeschaltet', 'licht + aufgedreht', 'licht + einschalten', 'licht + aufdrehen', 'licht + angemacht', 'schalter', 'licht schalter'],
-      en: ['lamp', 'no lamp', 'light + on', 'lights + on', 'light switch'],
+      de: ['lampe', 'keine lampe', 'eine lampe eingeschaltet', 'eine lampe aufgedreht', 'eine lampe einschalten', 'licht an', 'licht + eingeschaltet', 'licht + aufgedreht', 'licht + einschalten', 'licht + aufdrehen', 'licht + angemacht', 'schalter', 'licht schalter'],
+      en: ['lamp', 'no lamp', 'switch on a lamp', 'switched on a lamp', 'turn on a lamp', 'light + on', 'lights + on', 'light switch'],
     } } },
     words: {
-      de: ['haben sie eine lampe eingeschaltet', 'hat wer eine lampe eingeschaltet', 'hat jemand eine lampe eingeschaltet', 'ist eine lampe eingeschaltet', 'frau kofler', 'haben sie das licht aufgedreht', 'sie sollen eine lampe einschalten'],
+      de: ['haben sie eine lampe eingeschaltet', 'haben sie überhaupt eine lampe eingeschaltet', 'hat wer eine lampe eingeschaltet', 'hat jemand eine lampe eingeschaltet', 'ist eine lampe eingeschaltet', 'frau kofler', 'haben sie das licht aufgedreht', 'sie sollen eine lampe einschalten'],
       en: ['did they switch on a lamp', 'have they switched on a lamp', 'did anyone switch on a lamp', 'did they turn on a lamp', 'have they turned a light on', 'is a lamp switched on', 'tell them to switch on a lamp'],
     },
   },
