@@ -2,6 +2,14 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
+## 0.8.1
+
+**Deutsch**
+- Am zweiten und dritten Tag sind die Straßen wieder da. Durch einen Fehler wurden sie dort nicht gezeichnet.
+
+**English**
+- The streets are back on the second and third day. Because of a fault they were not drawn there.
+
 ## 0.8.0
 
 **Deutsch**
