@@ -467,6 +467,19 @@
   },
   "heard": "Listen, the weather's turning. So early, and I'm sweating already. There'll be thunder by the evening, says my knee."
  },
+ "d2-way-warn": {
+  "text": "Listen, about the weather: the worst of it won't be here till this evening. So says my knee.",
+  "spoken": "Listen, about the weather: the worst of it won't be here till this evening. So says my knee.",
+  "voice": "jakob",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.763,
+  "timbre": {
+   "woman": -1.09,
+   "same": 0.84
+  },
+  "heard": "Listen about the weather, the worst of it won't be here till this evening, so says my knee."
+ },
  "d2-way-window": {
   "text": "And the window's been smashed at the electrical shop. The police have that in hand, it's none of our business.",
   "spoken": "And the window's been smashed at the electrical shop. The police have that in hand, it's none of our business.",
@@ -687,6 +700,19 @@
    "same": 0.78
   },
   "heard": "Look at the sky, red here and black over there. Something's coming, Gran always says."
+ },
+ "d2-end-dark": {
+  "text": "Look at the sky. It's not getting properly light today. There's more to come, Gran always says.",
+  "spoken": "Look at the sky. It's not getting properly light today. There's more to come, Gran always says.",
+  "voice": "niko",
+  "seed": 2,
+  "pitch": 155,
+  "low": 0.382,
+  "timbre": {
+   "woman": -0.56,
+   "same": 0.78
+  },
+  "heard": "Look at the sky. It's not getting properly light today. There's more to come, Gran always says."
  },
  "d2-end-rumour": {
   "text": "Everyone, it's all free at the supermarket! Pass it on!",
