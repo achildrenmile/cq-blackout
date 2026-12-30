@@ -2,7 +2,7 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
-## Next
+## 0.8.0
 
 **Deutsch**
 - „Selbst sprechen (Test)“ geht jetzt an allen drei Tagen. Du rufst, meldest, fragst und weist den Weg mit deiner Stimme und deinen eigenen Worten, wo du sonst die Sprechtaste hältst oder am Funk eine Antwort antippst.
