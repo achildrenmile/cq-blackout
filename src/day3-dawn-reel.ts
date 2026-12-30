@@ -29,7 +29,7 @@ export function createReel(parent: THREE.Object3D, at: { x: number; y: number; z
   // each plug with its cable and its device, in the order in which they are pulled
   const plug = (x: number, y: number, to: [number, number, number], device: THREE.BufferGeometry[]) => { const a = [x, HEIGHT + y, .28]; const out = mesh([tube(.026, a, [x, HEIGHT + y, .36], '#e8e6df'), tube(.009, [x, HEIGHT + y, .36], [x * 1.6, HEIGHT - .45, .42], '#e8e6df'), tube(.009, [x * 1.6, HEIGHT - .45, .42], [to[0], .04, to[2]], '#e8e6df')]); fixed.push(...device); return out; };
   const plugs = [
-    climate.season === 'winter' ? plug(-.06, .05, [-1.0, 0, .5], [box(.5, .5, .14, -1.0, .3, .5, '#8d2f22'), box(.42, .06, .02, -1.0, .38, .58, '#e08a4a'), box(.42, .06, .02, -1.0, .24, .58, '#e08a4a')]) : plug(-.06, .05, [-1.0, 0, .5], [box(.4, .72, .34, -1.0, .37, .5, '#e4e6e4'), box(.32, .1, .02, -1.0, .6, .68, '#7d8488')]),
+    climate.season !== 'summer' ? plug(-.06, .05, [-1.0, 0, .5], [box(.5, .5, .14, -1.0, .3, .5, '#8d2f22'), box(.42, .06, .02, -1.0, .38, .58, '#e08a4a'), box(.42, .06, .02, -1.0, .24, .58, '#e08a4a')]) : plug(-.06, .05, [-1.0, 0, .5], [box(.4, .72, .34, -1.0, .37, .5, '#e4e6e4'), box(.32, .1, .02, -1.0, .6, .68, '#7d8488')]),
     plug(.06, .05, [.75, 0, .5], [box(.5, .5, .4, .8, .25, .45, '#7a5a38'), tube(.08, [.7, .5, .45], [.7, .72, .45], '#c9ced1')]), plug(0, -.06, [1.05, 0, .55], [box(.24, .1, .24, .94, .56, .45, '#2b2c2e')]),
   ]; mesh(fixed);
   return {

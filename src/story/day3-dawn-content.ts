@@ -1,27 +1,28 @@
 // Day three, section 1, early morning, "Es leuchtet": all texts, no logic (that is in day3-dawn.ts). docs/day3/script.md tells the scenes in order.
 // At the top level only plain values: no spread, no property of another object, no call. Otherwise the normal build keeps the texts (docs/day3/technical-plan.md). A callsign is read in a getter, when it is needed.
 import { CALLS } from '../radio/callsigns.ts';
-import type { BySeason } from './day3-section.ts';
+import type { ByHeating, Line3 } from './day3-section.ts';
+import type { NightReason } from './night-reason.ts';
+import type { BySeason } from '../core/climate.ts';
 import type { DawnAction3, DawnCall, DawnCard, DawnField, DawnState } from './day3-dawn.ts';
 import type { Bed } from '../audio/music.ts';
 import type { ModeId } from '../radio/propagation.ts';
-import type { Line } from './day2-content.ts';
 import type { Talk } from './types.ts';
 
 /** On the black picture before the section. */
 export const TITLE = 'Tag 3, früh am Morgen';
 /** The clock when the section begins, in minutes. */
-export const BEGINS: BySeason<number> = { winter: 6 * 60 + 15, summer: 3 * 60 + 30 };
+export const BEGINS: BySeason<number> = { winter: 6 * 60 + 15, spring: 4 * 60 + 45, summer: 3 * 60 + 30, autumn: 5 * 60 + 50 }; // about an hour and a half before the sun, in summer a little more
 export const MUSIC: Record<DawnState, Bed> = {
   'dawn-wake': ['dark', 0.14], 'dawn-glow': ['dark', 0.2], 'dawn-learn': ['hope', 0.12], 'dawn-note': ['dark', 0.16], 'dawn-sort': ['dark', 0.2], 'dawn-ask': ['dark', 0.2], 'dawn-tell': ['dark', 0.24], 'dawn-wait': ['dark', 0.16], 'dawn-later': ['dark', 0.06],
   'dawn-light': ['hope', 0.34], 'dawn-plugs': ['hope', 0.12], 'dawn-dark': ['dark', 0] /* nobody says a word */,
 };
 /** Every spoken line under the name of its recording. */
-export const SAY: Record<string, Line> = {
+export const SAY: Record<string, Line3> = {
   // Kein Feuer
   'd3-up-0': { who: 'gerti', when: 'played', text: 'Wach auf! Nein, es brennt nicht. Es leuchtet.' },
   'd3-up-new': { who: 'gerti', when: 'new', text: 'Wach auf! Ich bin die Gerti, und du bist Funkbrücke 7. Seit zwei Tagen ist alles finster. Und jetzt leuchtet da was!' },
-  'd3-up-1': { who: 'gerti', text: 'Hinter dem Berg, im Westen. Seit einer Viertelstunde schau ich hin, und es geht nicht weg.' },
+  'd3-up-1': { who: 'gerti', text: 'Da drüben im Westen, über den Dächern. Seit einer Viertelstunde schau ich hin, und es geht nicht weg.' },
   'd3-up-sun': { who: 'gerti', text: 'Im Westen? Das wär was Neues.' },
   'd3-up-fire': { who: 'gerti', text: 'Feuer flackert. Das da steht ganz still.' },
   'd3-vest': { who: 'jakob', text: 'Ja, ich hab in der Zitronenfarbenen geschlafen. Die zieh ich erst aus, wenn einmal nichts mehr passiert.' },
@@ -33,13 +34,14 @@ export const SAY: Record<string, Line> = {
   'd3-eight-0': { who: 'air1', radio: true, text: 'Weitersagen: Um acht haben wir alle wieder Strom! Das weiß ich ganz sicher, von meiner Schwägerin!' },
   'd3-eight-1': { who: 'air1', radio: true, text: 'Gesehen? Nein. Sie hat\'s vom Friseur, und der hat\'s von einem mit einer Schürze. Der hat einen Zettel gehabt.' },
   'd3-note-2': { who: 'air2', text: 'Schaut mich nicht so an! „Um acht“ hab ich nie gesagt. Das ist unterwegs dazugekommen.' },
-  'd3-rudi-0': { who: 'rudi', radio: true, text: 'Da ist der Milchmann! Ich bring die nächste Fuhre und steh grad oben am Pass. Unten in Seewalden brennt Licht!' },
+  'd3-rudi-0': { who: 'rudi', radio: true, text: 'Da ist der Milchmann! Ich bring die nächste Fuhre und steh grad oben am Pass. Drüben in Seewalden, wo ich herkomm, brennt Licht!' },
   'd3-rudi-1': { who: 'rudi', radio: true, text: 'Mit meinen eigenen zwei Augen! Straßenlampen, Fenster, und eine Tankstelle wie ein Christbaum!' },
   'd3-see-0': { who: 'seewalden', radio: true, when: 'ham', get text() { return `${CALLS.player} von ${CALLS.seewalden}. Bei uns brennt Licht! Seit einer halben Stunde, ganz ohne Ankündigung. Mehr wissen wir auch nicht. 73.`; } },
   'd3-sort-no': { who: 'jakob', text: 'Selber gesehen oder nur gehört? Das ist nicht dasselbe.' },
   // Das weiß ich nicht
   'd3-tell-true': { who: 'gerti', text: 'Weißt, was am Funk der schwerste Satz ist? „Das weiß ich nicht.“ Und du hast ihn grad gesagt.' },
-  'd3-boss-1': { who: 'brandstaetter', text: 'Der Hang wird heut angeschaut. Erst wenn die Fachleute Ja sagen, gehen wir hinauf. Vorher keiner, auch ich nicht.' },
+  'd3-boss-1': { who: 'brandstaetter', when: 'slope', text: 'Der Hang wird heut angeschaut. Erst wenn die Fachleute Ja sagen, gehen wir hinauf. Vorher keiner, auch ich nicht.' },
+  /** The same after a night in which no slope came down: spring and autumn. */ 'd3-boss-1b': { who: 'brandstaetter', when: 'road', text: 'Da oben wird heut alles angeschaut. Erst wenn die Fachleute Ja sagen, gehen wir hinauf. Vorher keiner, auch ich nicht.' },
   'd3-boss-box': { who: 'brandstaetter', text: 'Deinen Kasten bring ich mit, Paul. Der hat bis zum Schluss Dienst gemacht, das ist quasi ein Kollege.' },
   // Licht. To record d3-light-0: the whole word "dauern", the sound is cut inside it.
   'd3-light-0': { who: 'gerti', text: 'Ich leg mich jetzt hin. Das kann noch ewig dau...' },
@@ -51,11 +53,11 @@ export const SAY: Record<string, Line> = {
 };
 /** Radio terms, each explained once, before the first call on that device. */
 const PMR = 'PMR: kleine Funkgeräte für jeden, ein paar Straßen weit.', CB = 'CB: der Funk der Lkw-Fahrer, ein paar Kilometer weit.', HAM = 'Amateurfunk: reicht weit, braucht eine Prüfung. 73 heißt viele Grüße.', MESH = 'Mesh: Kästchen, die Texte von einem zum anderen weitergeben. So schreibt uns auch die Leitstelle. Sie schickt die Einsatzkräfte.';
-const ON = 'Weiter', NEIGHBOUR = 'Nachbarin, über PMR', RUDI = 'Rudi, über CB', SEEN = 'Siehst du das selber, Rudi?';
+const ON = 'Weiter', NEIGHBOUR = 'Nachbarin, über PMR', RUDI = 'Rudi, über CB', SEEN = 'Hast du das selber gesehen, Rudi?';
 
 /** lines: names of SAY, or a text that is only read. pick: the three fields, see picks() in day3-dawn.ts. */
 export const DIALOGS = {
-  story: { speaker: 'Was bisher war', role: 'notice', lines: ['Vorgestern Abend ist überall der Strom ausgefallen, und mit ihm Telefon und Internet.', 'Im Leuchtturm Mitte gibt es Licht, Suppe und Funk. Du bist Funkbrücke 7.', 'Gestern Abend mussten vierzehn Leute aus dem Stollenweg heraus, weil der Hang nicht mehr sicher war. Der Hang ist heruntergekommen. Alle sind da.'], choices: [{ id: 'ok', label: ON, do: 'wake' }] },
+  story: { speaker: 'Was bisher war', role: 'notice', lines: ['Vorgestern Abend ist überall der Strom ausgefallen, und mit ihm Telefon und Internet.', 'Im Leuchtturm Mitte gibt es Licht, Suppe und Funk. Du bist Funkbrücke 7.', 'night'], choices: [{ id: 'ok', label: ON, do: 'wake' }] },
   wake: { speaker: 'Gerti', role: 'helper', lines: ['d3-up-0', 'd3-up-new'], choices: [{ id: 'ok', label: ON, do: 'up' }] },
   glow: { speaker: 'Gerti', role: 'helper', lines: ['d3-up-1'], choices: [{ id: 'sun', label: 'Geht da die Sonne auf?', do: 'sun' }, { id: 'fire', label: 'Brennt es dort?', do: 'fire' }] },
   vest: { speaker: 'Jakob', role: 'helper', lines: ['d3-vest'], choices: [{ id: 'ok', label: ON, do: 'vest' }] },
@@ -75,14 +77,21 @@ export const DIALOGS = {
   back: { speaker: 'Jakob', role: 'helper', lines: ['d3-sort-no'], pick: true },
   backOwn: { speaker: 'Jakob', role: 'helper', lines: ['d3-sort-no', '„Selbst gesehen“ ist nur, was du mit deinen eigenen Augen gesehen hast.'], pick: true },
   answer: { speaker: 'Leitstelle, über Mesh', role: 'mesh', lines: [MESH, '„Bestätigt: Seewalden hat Strom. Es kommt ein Ort nach dem anderen dran. Auenbruck: Zeitpunkt unbekannt. Auch wir erfahren es nicht vorher.“'], choices: [{ id: 'ok', label: ON, do: 'tell' }] },
-  boss: { speaker: 'Brandstätter, Feuerwehr', role: 'resident', lines: ['Paul hat etwas aufgeschrieben: „Und mein Kasten?“ Der ist gestern am Fensterbrett geblieben, oben im Stollenweg.', 'd3-boss-1', 'd3-boss-box'], choices: [{ id: 'ok', label: ON, do: 'hour' }] },
+  boss: { speaker: 'Brandstätter, Feuerwehr', role: 'resident', lines: ['Paul hat etwas aufgeschrieben: „Und mein Kasten?“ Der ist gestern am Fensterbrett geblieben, oben im Stollenweg.', 'd3-boss-1', 'd3-boss-1b', 'd3-boss-box'], choices: [{ id: 'ok', label: ON, do: 'hour' }] },
   // light
   shout: { speaker: 'Du, an alle', role: 'notice', lines: ['Du hältst die Sprechtaste. Was sagst du?'], choices: [{ id: 'light', label: 'Licht! Wir haben Licht!', do: 'shout' }, { id: 'please', label: 'Bitte nicht alles auf einmal!', do: 'shout' }] },
 } satisfies Record<string, Talk<DawnAction3>>;
 
+/** What happened in the night, for whoever begins here. It has to agree with the evening of day two. */
+export const LAST_NIGHT: Record<NightReason, string> = {
+  avalanche: 'Gestern Abend mussten vierzehn Leute aus dem Stollenweg heraus, weil der Hang nicht mehr sicher war. Der Hang ist heruntergekommen. Alle sind da.',
+  flood: 'Gestern Abend mussten vierzehn Leute aus dem Stollenweg heraus, weil der Bach immer höher gestiegen ist. In der Nacht ist er über die Straße gegangen. Alle sind da.',
+  mud: 'Gestern Abend mussten vierzehn Leute aus dem Stollenweg heraus, weil der Hang nicht mehr sicher war. Der Hang ist heruntergekommen. Alle sind da.',
+  gale: 'Gestern Abend mussten vierzehn Leute aus dem Stollenweg heraus, weil der Sturm immer stärker geworden ist. Jetzt liegen dort Bäume über der Straße. Alle sind da.',
+};
 /** The three fields on the desk, always in this order. */
 export const FIELDS: Record<DawnField, string> = { own: 'Selbst gesehen', other: 'Von jemandem, der es gesehen hat', told: 'Nur weitererzählt' };
-export const CARDS: Record<DawnCard | 'glow', string> = { glow: 'Heller Schein hinter dem Berg', eight: 'Um acht gibt es Strom', light: 'Licht in Seewalden' };
+export const CARDS: Record<DawnCard | 'glow', string> = { glow: 'Heller Schein im Westen', eight: 'Um acht gibt es Strom', light: 'Licht in Seewalden' };
 /** What lies on the desk, one line for each field. {0}: the field or this word, {1}: the card. */
 export const DESK = { row: '{0}: {1}', fresh: 'Neue Meldung', empty: 'noch nichts' };
 /** Said in passing. */
@@ -92,7 +101,7 @@ export const TEXT = {
   /** On the black picture. */ yard: 'Im Hof', hour: 'Eine Stunde später', soon: 'Kurz darauf',
 };
 /** The cable reel at the gate. The third plug sticks. */
-export const PLUGS: BySeason<string[]> = { winter: ['Heizstrahler abstecken', 'Wasserkocher abstecken', 'Waffeleisen abstecken'], summer: ['Klimagerät abstecken', 'Wasserkocher abstecken', 'Waffeleisen abstecken'] };
+export const PLUGS: ByHeating<string[]> = { winter: ['Heizstrahler abstecken', 'Wasserkocher abstecken', 'Waffeleisen abstecken'], summer: ['Klimagerät abstecken', 'Wasserkocher abstecken', 'Waffeleisen abstecken'] };
 
 export const GOALS: Record<DawnState, string> = {
   'dawn-wake': 'Wach auf', 'dawn-glow': 'Schau, was da leuchtet', 'dawn-learn': 'Lass dir von Jakob das Funkgerät zeigen', 'dawn-note': 'Schau, was Toni in der Hand hat', 'dawn-sort': 'Antworte mit der Sprechtaste und sortier die Meldungen', 'dawn-ask': 'Frag die Leitstelle über Mesh',

@@ -6,6 +6,7 @@ import { stock } from './stock.ts';
 import { inside, type CityData } from './city-data.ts';
 import { drape } from '../day3-dawn-folk.ts';
 import { climate } from '../core/climate.ts';
+import { sunny } from './day3-glow.ts';
 import type { Point } from '../core/events.ts';
 
 const CELL_W = [9, 3.1, 7, 2.9, 5], FLOOR_H = [2.6, 3.0, 5.0, 3.3, 40], SILL = 0.86; // the grid of the windows, as in city-mesh.ts and city.ts
@@ -37,7 +38,7 @@ function sheet() {
 }
 /** The cloths of the town. show(): who is ready hangs his out, one after the other. */
 export function createCloths(scene: THREE.Object3D, most: number) {
-  const mesh = new THREE.InstancedMesh(sheet(), new THREE.MeshLambertMaterial({ vertexColors: true, color: climate.season === 'summer' ? 0xb2b8bd : 0xe2e7ea, side: THREE.DoubleSide, emissive: climate.season === 'summer' ? 0x000000 : 0x1c1c1a }) /* in the summer sun a full white shines like a lamp */, most), M = new THREE.Matrix4(); mesh.frustumCulled = false; mesh.count = 0; mesh.visible = false; scene.add(mesh); let list: Sill[] = [], out = 0, perSecond = 0, time = 0; const tilt = new THREE.Matrix4();
+  const sun = sunny(climate), mesh = new THREE.InstancedMesh(sheet(), new THREE.MeshLambertMaterial({ vertexColors: true, color: sun ? 0xb2b8bd : 0xe2e7ea, side: THREE.DoubleSide, emissive: sun ? 0x000000 : 0x1c1c1a }) /* in the summer sun a full white shines like a lamp */, most), M = new THREE.Matrix4(); mesh.frustumCulled = false; mesh.count = 0; mesh.visible = false; scene.add(mesh); let list: Sill[] = [], out = 0, perSecond = 0, time = 0; const tilt = new THREE.Matrix4();
   const put = (i: number) => { const s = list[i]; mesh.setMatrixAt(i, M.makeRotationY(Math.atan2(s.nx, s.nz)).multiply(tilt.makeRotationX(i < SWING ? -0.07 - 0.06 * Math.sin(time * 1.3 + i * 1.7) : 0)).setPosition(s.x, s.y + TOP, s.z)); /* only away from the wall */ };
   return {
     /** seconds: until the last one hangs there; 0 at once. */

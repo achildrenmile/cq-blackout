@@ -30,6 +30,10 @@ export const prepare = (ctx: BaseAudioContext) => Promise.all(TAPES.map((n) => l
 function tape(k: Kit, name: (typeof TAPES)[number], from: number, to: number) { void load(k.ctx, name).then((b) => { if (!b || k.over) return; const s = k.ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = from; s.loopEnd = to; s.connect(k.out); k.run(s, k.ctx.currentTime, undefined); }); }
 const breath = (k: Kit, t: number, level: number, seconds: number, to: AudioNode = k.out) => { k.puff(t, { f: k.rand(700, 1100), q: 0.8, level, attack: seconds * 0.3, decay: seconds, to }); };
 
+/** A fountain that spits and then runs, and drops and voices from a kitchen: the street with its power back. */
+function fountain(k: Kit, t: number) { const water = k.gain(0, side(k, 0.45)), jet = k.filter('bandpass', 2300, 0.5, water); k.noise(jet); for (const [at, v] of [[0.8, 0], [0.86, 0.35], [1.05, 0], [1.5, 0], [1.55, 0.3], [1.7, 0.02], [2.1, 0], [2.2, 0.35], [2.5, 0.1], [3.2, 0.24]]) water.gain.linearRampToValueAtTime(v, t + at); k.sway(1.3, 260, jet.frequency); }
+function kitchen(k: Kit, t: number) { const right = side(k, 0.45), room = k.filter('lowpass', 1200, 0.7, side(k, -0.1)); for (let i = 0; i < 7; i++) { const f = k.rand(500, 1300); k.tone(t + k.rand(0, 3.8), f, k.rand(0.03, 0.06), { level: k.rand(0.03, 0.08), to: f * k.rand(1.2, 1.5), into: right, edge: 0.01 }); } k.mumble(t + k.rand(0, 0.6), k.rand(1.8, 3), k.pick([112, 196]), 0.3, room); }
+
 const recipes = {
   // ---- section 1, before dawn
   /** The whole town, near and far: some hundred separate calls, tools/sounds/cheering.ts. It has no end of its own: it breaks off. */
@@ -84,9 +88,11 @@ const recipes = {
   'summer-street': { to: 'outside', loop: true, length: 4, level: 0.429, rise: 1.2, fall: 1.4, near: 16,
     make(k, t) {
       const fan = k.gain(0.3, side(k, -0.5)); k.noise(k.filter('bandpass', 340, 0.9, fan), { rate: 0.8 }); k.sway(9.5, 0.09, fan.gain); k.sway(0.13, 0.08, fan.gain);
-      const water = k.gain(0, side(k, 0.45)), jet = k.filter('bandpass', 2300, 0.5, water); k.noise(jet); for (const [at, v] of [[0.8, 0], [0.86, 0.35], [1.05, 0], [1.5, 0], [1.55, 0.3], [1.7, 0.02], [2.1, 0], [2.2, 0.35], [2.5, 0.1], [3.2, 0.24]]) water.gain.linearRampToValueAtTime(v, t + at); k.sway(1.3, 260, jet.frequency);
+      fountain(k, t);
     },
-    more(k, t) { const right = side(k, 0.45), kitchen = k.filter('lowpass', 1200, 0.7, side(k, -0.1)); for (let i = 0; i < 7; i++) { const f = k.rand(500, 1300); k.tone(t + k.rand(0, 3.8), f, k.rand(0.03, 0.06), { level: k.rand(0.03, 0.08), to: f * k.rand(1.2, 1.5), into: right, edge: 0.01 }); } k.mumble(t + k.rand(0, 0.6), k.rand(1.8, 3), k.pick([112, 196]), 0.3, kitchen); } },
+    more: kitchen },
+  /** The same in spring, when nobody needs a fan. */
+  'spring-street': { to: 'outside', loop: true, length: 4, level: 0.429, rise: 1.2, fall: 1.4, near: 16, make: fountain, more: kitchen },
   /** One. Everybody looks up. A second one. Then forty. */
   pings: { to: 'room', length: 9.8, level: 0.481, near: 5, fall: 0.6,
     make(k, t) {

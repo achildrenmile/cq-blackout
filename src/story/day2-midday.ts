@@ -1,7 +1,8 @@
 // Midday of day two: state machine without DOM and three.js, beside day2.ts. Texts live in day2-midday-content.ts, the driver's way in guide.ts, windows in windows.ts.
 // It begins where the morning ends: start() takes what is remembered and the clock, and `result` gives both on to the afternoon.
 // Nobody can lose here and no clock runs down: a wrong sentence is put right, the driver waits, and the light comes back in every game.
-import { climate } from '../core/climate.ts';
+import { bySeason, climate } from '../core/climate.ts';
+import { kind } from '../core/weather.ts';
 import { HANDHELD, operatorOf } from '../radio/operators.ts';
 import { garble } from '../radio/band.ts';
 import { DIALOGS as MORNING, REQUESTS, SAY as MORNING_SAY, JAKOB_AIR } from './day2-content.ts';
@@ -94,8 +95,13 @@ export function createMidday(api: MiddayApi) {
   const met = (who: string, place = '') => bus.emit('radio:contact', { time: exchange.clock(), place, name: DIALOGS[who].speaker, who, mode: s.mode });
 
   // Seen or read in passing. Whoever closes the game before he has read it finds it again.
-  const lineOf = (name: string): AsideLine | null => { const scene = SCENE[name as 'cut']?.[climate.season]; return name === 'euro' ? { speaker: MESH.everybody, text: MESH.euro, quiet: true, keep: true, tone: 'message' } : scene ? { text: scene, quiet: true, keep: true } : null; };
-  function call(name: string) { const l = lineOf(name); if (!l || s.told.includes(name)) return; s.told.push(name); s.due.push(name); bus.emit('aside:say', { lines: [l] }); }
+  const lineOf = (name: string): AsideLine | null => { const [part, of] = name.split(':'), scene = (SCENE[part as 'cut'] as Record<string, string> | undefined)?.[of]; return name === 'euro' ? { speaker: MESH.everybody, text: MESH.euro, quiet: true, keep: true, tone: 'message' } : scene ? { text: scene, quiet: true, keep: true } : null; };
+  /** The names of the two scenes for this season and the weather outside, like 'cut:rain'. Kept in `due`, so the text stays the same when the weather changes. */
+  const scene: Record<keyof typeof SCENE, () => string> = {
+    cut() { const now = kind(), is: keyof typeof SCENE.cut = now === 'snow' ? 'snowfall' : now === 'rain' ? 'rain' : bySeason({ winter: 'snow', spring: 'cool', summer: 'hot', autumn: 'cool' } as const); return `cut:${is}`; },
+    end: () => `end:${climate.season === 'summer' && kind() === 'rain' ? 'spring' : climate.season}`,
+  };
+  function call(name: 'euro' | keyof typeof SCENE) { if (s.told.includes(name)) return; const line = name === 'euro' ? name : scene[name](), l = lineOf(line)!; s.told.push(name); s.due.push(line); bus.emit('aside:say', { lines: [l] }); }
   let reading: string | null = null;
   function aside({ text }: { text?: string | null }) { if (reading && !s.modal && !api.blocked?.()) s.due = s.due.filter((n) => n !== reading); /* a window only hides it, then it comes again */ reading = (text && s.due.find((n) => lineOf(n)?.text === text)) || null; }
 
@@ -282,7 +288,7 @@ export function createMidday(api: MiddayApi) {
   function restore(data?: SavedMidday | null) {
     if (data?.v !== 1 || data.day !== 2 || data.part !== 'midday' || !NOON_STATES.includes(data.state!) || !data.tx || typeof data.memory !== 'object' || typeof data.base !== 'number' || typeof data.at !== 'number' || !Array.isArray(data.timers) || !Array.isArray(data.notes) || (data.state === 'drive' && !STEPS.includes(data.ride?.step as Step))) return false;
     const known = (m: StateNoon['modal']) => m?.kind === 'dialog' && Object.hasOwn(DIALOGS, m.id);
-    s = { ...fresh(), ...clone(data), started: true } as StateNoon; s.memory = memoryOf(s.memory); s.operator = operatorOf(s.operator); s.queue = (s.queue ?? []).filter(known); if (s.modal && !known(s.modal)) s.modal = s.queue.shift() ?? null; s.timers = s.timers.filter((t) => Object.hasOwn(actions, t.action)); s.due = s.due.filter(lineOf);
+    s = { ...fresh(), ...clone(data), started: true } as StateNoon; s.memory = memoryOf(s.memory); s.operator = operatorOf(s.operator); s.queue = (s.queue ?? []).filter(known); if (s.modal && !known(s.modal)) s.modal = s.queue.shift() ?? null; s.timers = s.timers.filter((t) => Object.hasOwn(actions, t.action)); s.due = s.due.map((n) => { const part = n.split(':')[0]; return Object.hasOwn(scene, part) ? scene[part as 'cut']() : n; }).filter(lineOf); /* the page may be opened again under another sky or in another season; older saves only have the name of the scene */
     begin(); if (!exchange.modes().includes(s.mode)) s.mode = 'pmr'; for (const row of rows(s.notes)) bus.emit('log:add', row);
     bus.emit('dialog:close', {}); exchange.replay(); objective(); world(true); radio(); windows.show(); map(); const lines = s.due.map(lineOf).filter((l) => !!l); if (lines.length) bus.emit('aside:say', { lines }); return true;
   }

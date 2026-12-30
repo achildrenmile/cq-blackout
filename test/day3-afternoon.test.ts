@@ -55,9 +55,9 @@ test('too soon: the first time it is only put right, the second time the west st
 /** Stands at the needle, before the first "jetzt". */
 function atNeedle(way: Player = {}) { const g = open(way); g.whole.start('afternoon', memory3Of(way.memory)); for (let n = 0; n < 400 && story(g).state !== 'afternoon-needle'; n++) { act(g, way); g.tick(0.5); } g.goTo('hut'); return g; }
 test('the streets: any order, by button or action key, the heating last; without a colour each has a word', () => {
-  for (const season of ['winter', 'summer'] as const) {
+  for (const season of ['winter', 'spring', 'summer', 'autumn'] as const) {
     const g = atNeedle({ season }), s = story(g), picked = () => s.needle()!.steps.find((e) => e.picked)?.id; assert.equal(picked(), 'school'); g.bus.emit('player:interact', { id: STREET_ID }); assert.equal(picked(), 'pine'); g.bus.emit('player:interact', { id: `${STREET_ID}:tunnel` }); assert.equal(picked(), 'tunnel'); g.bus.emit('player:interact', { id: `${STREET_ID}:heat` }); assert.equal(picked(), 'tunnel', 'not before the fridges');
-    assert.ok(s.key!.says.includes(STEPS.tunnel[season])); g.talk(); g.tick(3); assert.deepEqual(s.needle()!.steps.filter((e) => e.done).map((e) => e.id), ['tunnel']); assert.equal(picked(), 'school');
+    assert.ok(s.key!.says.includes(STEPS.tunnel[season === 'summer' ? 'summer' : 'winter'])); g.talk(); g.tick(3); assert.deepEqual(s.needle()!.steps.filter((e) => e.done).map((e) => e.id), ['tunnel']); assert.equal(picked(), 'school');
     g.bus.emit('player:interact', { id: `${STREET_ID}:tunnel` }); assert.equal(picked(), 'school', 'it has had its turn');
   }
 });

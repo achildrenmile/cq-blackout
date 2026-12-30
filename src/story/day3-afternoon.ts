@@ -1,9 +1,9 @@
 // Day three, section 3, afternoon, "Der Zeiger": what happens, without DOM and three.js. Texts: day3-afternoon-content.ts. The needle: day3-afternoon-needle.ts. Clock, radio, windows, save: day3-section.ts.
 // The needle has no clock of its own: the seconds until it is still are the timer `still`, so a save holds them, and a menu or a skipped way changes nothing.
-import { climate } from '../core/climate.ts';
+import { bySeason, climate } from '../core/climate.ts';
 import { BEGINS, DIALOGS, GLASS, GOALS, LATER, NEEDLE, NOTES, PLACES, RADIO, SAY, STEPS, VOICES } from './day3-afternoon-content.ts';
 import { DARK, FRIDGES, read, restOf, SETTLES, type Push, type Reading, type StepId } from './day3-afternoon-needle.ts';
-import { createSection, season, type SectionApi } from './day3-section.ts';
+import { createSection, heating, type SectionApi } from './day3-section.ts';
 import type { AsideLine } from '../core/events.ts';
 import type { Day3Memory } from './day3-memory.ts';
 import type { Talk } from './types.ts';
@@ -80,7 +80,7 @@ export function createAfternoon3(api: SectionApi<AfternoonSpot>) {
       const pmr = () => kit.s.mode === 'pmr' || exchange.tune('pmr') !== null; // false: the player is just sending, the call waits
       needle = () => {
         if (!own().west || at('afternoon-back', 'afternoon-hall', 'afternoon-bars') || kit.s.over) return null; const o = own(), steps: StepId[] = [...FRIDGES, 'heat'];
-        return { reading: reading(), steps: at('afternoon-needle') ? steps.map((id) => ({ id, label: STEPS[id][season()], done: o.done.includes(id), picked: o.pick === id && open().includes(id) })) : [], spread: at('afternoon-hold') ? 1 - left('tremble') / SPREAD[nodesOf(was())] : at('afternoon-tremble') ? 1 : null };
+        return { reading: reading(), steps: at('afternoon-needle') ? steps.map((id) => ({ id, label: STEPS[id][heating()], done: o.done.includes(id), picked: o.pick === id && open().includes(id) })) : [], spread: at('afternoon-hold') ? 1 - left('tremble') / SPREAD[nodesOf(was())] : at('afternoon-tremble') ? 1 : null };
       };
       lights = () => {
         const o = own(), on = (seconds = 8): Wish => ({ on: true, seconds }), off: Wish = { on: false, seconds: 0 }, age = o.all - left('still'), hold = at('afternoon-hold'), tremble = at('afternoon-tremble'), wait = left('tremble');
@@ -102,7 +102,7 @@ export function createAfternoon3(api: SectionApi<AfternoonSpot>) {
           'afternoon-back': () => ({ text: GOALS.back, at: 'shop' }), 'afternoon-hall': () => ({ text: GOALS.hall, at: 'desk' }), 'afternoon-bars': () => ({ text: GOALS.order, at: 'desk' }),
         },
         key() {
-          const o = own(); if (at('afternoon-needle') && open().length) return { hint: NEEDLE.hint, says: `„${STEPS[o.pick][season()]}“` };
+          const o = own(); if (at('afternoon-needle') && open().length) return { hint: NEEDLE.hint, says: `„${STEPS[o.pick][heating()]}“` };
           if (at('afternoon-drop') && !kit.s.waits.length) return { hint: RADIO.ask, says: `${RADIO.ask} …` };
           if (at('afternoon-tremble') && left('sink') > 0) return { hint: o.pressed < TWICE ? RADIO.want : RADIO.crackle, says: RADIO.here };
           return at('afternoon-bars') && o.glow ? { hint: RADIO.crackle, says: RADIO.here } : null;
@@ -129,7 +129,7 @@ export function createAfternoon3(api: SectionApi<AfternoonSpot>) {
           tremble() { if (kit.s.tx.busy || left('calls') > 0) { after(0.5, 'tremble'); return; } pmr(); enter('afternoon-tremble'); after(1, 'ask'); after(9, 'sink'); },
           ask() { kit.aside('ask0'); kit.aside('ask1'); },
           /** Not before both have been heard, and not while he answers them. */ sink() { if (kit.s.tx.busy || api.busy?.()) { after(0.5, 'sink'); return; } was().afternoon.rescue = own().pressed ? 'pressed' : 'waited'; push('red', SETTLES.red); kit.aside(her('drop3')); },
-          later() { enter('afternoon-back'); kit.pass(Math.max(0, LATER[season()] - climate.start - (kit.s.elapsed * 6) / 60)); say('later'); }, back() { say('shop'); }, cash() { say('cash'); },
+          later() { enter('afternoon-back'); kit.pass(Math.max(0, bySeason(LATER) - climate.start - (kit.s.elapsed * 6) / 60)); say('later'); }, back() { say('shop'); }, cash() { say('cash'); },
           home() { enter('afternoon-hall'); say('map'); }, boss() { say('boss'); }, beds() { pmr(); say('beds'); }, resch() { say('resch'); }, paul() { say('paul'); },
           bars() { enter('afternoon-bars'); after(1.5, 'ping'); }, ping() { api.bus.emit('sound:play', { name: 'pings', at: api.spot('desk') }); after(2.6, 'bar'); }, /** The first ping is heard alone. */ bar() { say('bar'); }, phones() { say('phones'); },
           quiet() { pmr(); kit.aside('end1'); after(2, 'glow'); }, /** The line was heard to its end; the hand goes up, and it is dark. */ glow() { if (api.busy?.()) { after(0.3, 'glow'); return; } own().glow = true; kit.radio(RADIO.crackle); after(1.2, 'dark'); }, dark() { kit.end(); },

@@ -28,18 +28,18 @@
   "heard": "Wach auf! Ich bin die Gerti und du bist Funkbrücke 7. Seit zwei Tagen ist alles finster und jetzt leuchtet da was."
  },
  "d3-up-1": {
-  "text": "Hinter dem Berg, im Westen. Seit einer Viertelstunde schau ich hin, und es geht nicht weg.",
-  "spoken": "Hinter dem Berg, im Westen. Seit einer Viertelstunde schau ich hin, und es geht nicht weg.",
+  "text": "Da drüben im Westen, über den Dächern. Seit einer Viertelstunde schau ich hin, und es geht nicht weg.",
+  "spoken": "Da drüben im Westen, über den Dächern. Seit einer Viertelstunde schau ich hin, und es geht nicht weg.",
   "voice": "gerti",
   "engine": "qwen",
   "seed": 1,
-  "pitch": 208,
+  "pitch": 232,
   "low": 0.0,
   "timbre": {
-   "woman": 0.76,
-   "same": 0.84
+   "woman": 0.87,
+   "same": 0.69
   },
-  "heard": "Hinter dem Berg, im Westen. Seit einer Viertelstunde schaue ich hin und es geht nicht weg."
+  "heard": "Da drüben im Westen, über den Dächern. Seit einer Viertelstunde schaue ich hin und es geht nicht weg."
  },
  "d3-up-sun": {
   "text": "Im Westen? Das wär was Neues.",
@@ -164,18 +164,18 @@
   "heard": "Schaut mich nicht so an. Um acht habe ich nie gesagt. Das ist unterwegs dazugekommen."
  },
  "d3-rudi-0": {
-  "text": "Da ist der Milchmann! Ich bring die nächste Fuhre und steh grad oben am Pass. Unten in Seewalden brennt Licht!",
-  "spoken": "Da ist der Milchmann! Ich bring die nächste Fuhre und steh grad oben am Pass. Unten in Seewalden brennt Licht!",
+  "text": "Da ist der Milchmann! Ich bring die nächste Fuhre und steh grad oben am Pass. Drüben in Seewalden, wo ich herkomm, brennt Licht!",
+  "spoken": "Da ist der Milchmann! Ich bring die nächste Fuhre und steh grad oben am Pass. Drüben in Seewalden, wo ich herkomm, brennt Licht!",
   "voice": "rudi",
   "engine": "qwen",
   "seed": 1,
-  "pitch": 111,
-  "low": 0.87,
+  "pitch": 116,
+  "low": 0.866,
   "timbre": {
-   "woman": -0.63,
-   "same": 0.85
+   "woman": -0.65,
+   "same": 0.83
   },
-  "heard": "Da ist der Milchmann. Ich bring die nächste Fuhre und steh grad oben am Pass. Unten in Seewalden brennt Licht."
+  "heard": "Da ist der Milchmann. Ich bring die nächste Fuhre und steh grad oben am Pass. Drüben in Seewalden, wo ich herkomm, brennt Licht."
  },
  "d3-rudi-1": {
   "text": "Mit meinen eigenen zwei Augen! Straßenlampen, Fenster, und eine Tankstelle wie ein Christbaum!",
@@ -245,6 +245,20 @@
    "same": 0.89
   },
   "heard": "Der Hang wird heute angeschaut. Erst wenn die Fachleute Ja sagen, gehen wir hinauf. Vorher keiner, auch ich nicht."
+ },
+ "d3-boss-1b": {
+  "text": "Da oben wird heut alles angeschaut. Erst wenn die Fachleute Ja sagen, gehen wir hinauf. Vorher keiner, auch ich nicht.",
+  "spoken": "Da oben wird heut alles angeschaut. Erst wenn die Fachleute Ja sagen, gehen wir hinauf. Vorher keiner, auch ich nicht.",
+  "voice": "brandstaetter",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.861,
+  "timbre": {
+   "woman": -0.47,
+   "same": 0.88
+  },
+  "heard": "Da oben wird heute alles angeschaut. Erst wenn die Fachleute Ja sagen, gehen wir hinauf. Vorher keiner, auch ich nicht."
  },
  "d3-boss-box": {
   "text": "Deinen Kasten bring ich mit, Paul. Der hat bis zum Schluss Dienst gemacht, das ist quasi ein Kollege.",
@@ -658,18 +672,18 @@
   "heard": "»So. Jetzt sag ich's, wie sich's gehört. Sonnwendviertel ist bereit.«"
  },
  "d3m-kofler-0": {
-  "text": "Weststadt. Schulstraße, Zirbengasse und der untere Stollenweg: bereit. Der obere bleibt weg. Dort liegt der Strommast, das sieht man von unten.",
-  "spoken": "Weststadt. Schulstraße, Zirbengasse und der untere Stollenweg: bereit. Der obere bleibt weg. Dort liegt der Strommast, das sieht man von unten.",
+  "text": "Weststadt. Schulstraße, Zirbengasse und der untere Stollenweg: bereit. Der obere bleibt weg. Dort liegt der Strommast.",
+  "spoken": "Weststadt. Schulstraße, Zirbengasse und der untere Stollenweg: bereit. Der obere bleibt weg. Dort liegt der Strommast.",
   "voice": "kofler",
   "engine": "qwen",
   "seed": 1,
-  "pitch": 198,
-  "low": 0.0,
+  "pitch": 235,
+  "low": 0.025,
   "timbre": {
-   "woman": 0.8,
-   "same": 0.83
+   "woman": 0.93,
+   "same": 0.81
   },
-  "heard": "Weststadt. Schulstraße, Zirbengasse und der untere Stollenweg. Bereit. Der obere bleibt weg. Dort liegt der Strommast, das sieht man von unten."
+  "heard": "Weststadt, Schulstraße, Zirbengasse und der untere Stollenweg bereit. Der obere bleibt weg. Dort liegt der Strommast."
  },
  "d3m-kofler-poor": {
   "text": "Weststadt: noch nicht bereit. Von jedem dritten Haus hör ich nichts. Ich schick die Freiwilligen klopfen.",
@@ -1633,6 +1647,20 @@
    "same": 0.8
   },
   "heard": "Vorgestern habe ich gedacht, so viele kann es gar nicht geben."
+ },
+ "d3e-niko-1b": {
+  "text": "Schön. ... Vorgestern war da unten alles schwarz.",
+  "spoken": "Schön. ... Vorgestern war da unten alles schwarz.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 1,
+  "pitch": 109,
+  "low": 0.969,
+  "timbre": {
+   "woman": -0.54,
+   "same": 0.75
+  },
+  "heard": "Schön. Vorgestern war da unten alles schwarz."
  },
  "d3e-resch-0": {
   "text": "Hallo? Hört mich jemand? Da ist so ein Kasterl in meiner Manteltasche.",

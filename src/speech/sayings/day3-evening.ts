@@ -5,6 +5,7 @@ export const SAYINGS: Sayings = {
   /** "Ist die Mitte bereit?" A bare yes is neither of the two. wrong: not yet, another quarter, or a question; no choice of the window, so it is asked once more. ready stands before fine: "passt schon, die Mitte ist bereit" is a clear answer. */
   'd3e-ready': {
     parts: { choice: {
+      '?': { de: ['passt noch ?', 'passt ? nicht'], en: ['should ? be'] },
       wrong: {
         de: ['nicht bereit', 'noch nicht', 'nicht fertig', 'nicht so weit', 'west stadt ist bereit', 'linden viertel ist bereit', 'spital viertel ist bereit', 'nein', 'passt nicht', 'passt noch nicht', 'sind sie bereit'],
         en: ['not ready', 'not yet', "aren't ready", "isn't ready", 'west side is ready', 'linden quarter is ready', 'hospital quarter is ready', 'not fine', 'are you ready'],
@@ -20,7 +21,7 @@ export const SAYINGS: Sayings = {
     } },
     words: {
       de: ['frau stromberger', 'die mitte ist bereit', 'mitte bereit', 'alle sind bereit', 'alles bereit', 'ja wir sind bereit', 'herd aus', 'boiler aus', 'lampen an', 'das passt schon', 'ja passt schon', 'das wird schon passen', 'ich glaube schon', 'hier ist funk brücke sieben'],
-      en: ['the center is ready', 'centre is ready', 'center ready', 'everyone is ready', 'everything is ready', 'yes we are ready', 'cooker off', 'boiler off', 'lamps on', 'that should be fine', 'it should be fine', "it'll be fine", 'this is radio bridge seven'],
+      en: ['the centre is ready', 'centre is ready', 'centre ready', 'everyone is ready', 'everything is ready', 'yes we are ready', 'cooker off', 'boiler off', 'lamps on', 'that should be fine', 'it should be fine', "it'll be fine", 'this is radio bridge seven'],
     },
   },
 };

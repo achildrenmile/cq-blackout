@@ -3,11 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { createBus } from '../src/core/bus.ts';
-import { climate, setClimate } from '../src/core/climate.ts';
+import { bySeason, climate, setClimate } from '../src/core/climate.ts';
 import { BEGINS, PLACES } from '../src/story/day3-dawn-content.ts';
 import { TIME, type DawnSpot } from '../src/story/day3-dawn.ts';
 import { memory3Of } from '../src/story/day3-memory.ts';
-import { season, WORK_ID } from '../src/story/day3-section.ts';
+import { WORK_ID } from '../src/story/day3-section.ts';
 import { createGrid } from '../src/world/day3-grid.ts';
 import { QUARTERS } from '../src/world/day3-quarters.ts';
 import { talkKey } from '../src/ui/talk-key.ts';
@@ -19,7 +19,7 @@ const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v)), D = Math.hypot;
 type Stand = { x: number; z: number };
 
 function world() {
-  setClimate('winter'); climate.start = BEGINS[season()]; const nothing: unknown = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : nothing), apply: () => nothing, set: () => true });
+  setClimate('winter'); climate.start = bySeason(BEGINS); const nothing: unknown = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : nothing), apply: () => nothing, set: () => true });
   const bus = createBus(), power = Object.assign(createGrid(), { relief() {}, ridge: 0, dawn: 0 }), here = new Map<string, Stand>(), sounds: string[] = [], jumps: string[] = [], fades: string[] = []; let veil: { t: number; change(): void } | null = null, dialog: Events['dialog'] | null = null, radio: RadioState = null!, pin: Stand | null = null, dark = true, ended = 0, quiet: string[] | null = null;
   const site = { inside: 1, view: { rooms: true, outdoors: false }, world: (x: number, z: number) => ({ x, z }), local: (x: number, z: number) => ({ x, z }), front: { x: 0, z: 9 }, door: { x: 0, z: 0 }, yaw: 0, lamp: null, group: new THREE.Group(), placeNode() {}, growNode() {}, nodeState() {} };
   const player = { pos: { x: 0, y: 0, z: 0 }, yaw: 0, nudge(dx: number, dz: number, d: number) { player.pos.x += dx * d; player.pos.z += dz * d; }, place(x: number, z: number, yaw: number) { Object.assign(player.pos, { x, z }); player.yaw = yaw; go(z < 0); } };

@@ -1,5 +1,5 @@
 // The morning of day two in the world: who stands where, the silent node on the hill, the white light, the first light of the day. The story itself is story/day2.ts; main.ts only asks here.
-import { climate } from './core/climate.ts';
+import { bySeason } from './core/climate.ts';
 import { PLACES } from './world/places.ts';
 import * as day1 from './story/day1-content.ts';
 import { createDay2, type Day2Api, type SavedDay2, type Yesterday } from './story/day2.ts';
@@ -36,7 +36,7 @@ export function hillWorks({ net, site }: Pick<Parts, 'net' | 'site'>) {
   const { x, z } = PLACES.kogel; net.removeNode('kogel'); net.addNode({ id: 'kogel', x, z, h: 3, modes: ['mesh'] }); site.placeNode(x, z, Math.atan2(site.front.x - x, site.front.z - z)); site.growNode(1); site.nodeState('off', 0);
 }
 // Site coordinates: the bed where the player wakes up, where Gerti stands, and the radio desk with Jakob.
-const BED: [number, number] = [5.0, -3.4], GERTI_AT: [number, number] = [5.55, -4.35], DESK: [number, number] = [2.2, -3.5], REACH = 3.2, SUN = climate.season === 'summer' ? { x: 0.85, z: -0.53 } : { x: 0.85, z: 0.53 } /* as in world/sky.ts */, SIDE = 1.35, SUNRISE = 25; // seconds from the red sky to the sun
+const BED: [number, number] = [5.0, -3.4], GERTI_AT: [number, number] = [5.55, -4.35], DESK: [number, number] = [2.2, -3.5], REACH = 3.2, SUN = bySeason({ winter: { x: 0.85, z: 0.53 }, spring: { x: 0.97, z: -0.24 }, summer: { x: 0.85, z: -0.53 }, autumn: { x: 0.98, z: 0.21 } }) /* where it rises, as in world/day2-light.ts */, SIDE = 1.35, SUNRISE = 25; // seconds from the red sky to the sun
 /** How far the morning has come. The light follows the story, not the clock. From 1 on the lights of the day take over: the sun comes up, and before the way down it is day. */
 const LIGHT: Record<Day2State, number> = { wake: 0.1, lesson: 0.12, desk: 0.14, pick: 0.16, report: 0.2, way: 0.34, light: 0.4, repair: 0.55, live: 0.74, sunrise: 1, pause: 1 };
 

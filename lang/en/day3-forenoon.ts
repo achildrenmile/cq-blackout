@@ -58,7 +58,7 @@ export default {
   '„Passt schon“ ist kein Ja. Das ist ein Gefühl. Frag noch einmal.': '"Should be fine" isn\'t a yes. It\'s a feeling. Ask again.', // d3m-petek-ask
   'Das heißt, die Frau Winkler im zweiten Stock dreht grad den Boiler auf. Frau Winkler! Aus, hab ich gesagt!': 'It means Frau Winkler on the second floor is just turning on her boiler. Frau Winkler! Off, I said!', // d3m-petek-1
   'So. Jetzt sag ich\'s, wie sich\'s gehört: Sonnwendviertel ist bereit.': 'Right. Now I\'ll say it properly: Sonnwend quarter is ready.', // d3m-petek-2
-  'Weststadt. Schulstraße, Zirbengasse und der untere Stollenweg: bereit. Der obere bleibt weg. Dort liegt der Strommast, das sieht man von unten.': 'West side. Schulstraße, Zirbengasse and the lower Stollenweg: ready. The upper part stays off. The power pole has come down, you can see it from below.', // d3m-kofler-0
+  'Weststadt. Schulstraße, Zirbengasse und der untere Stollenweg: bereit. Der obere bleibt weg. Dort liegt der Strommast.': 'West side. Schulstraße, Zirbengasse and the lower Stollenweg: ready. The upper part stays off. The power pole has come down there.', // d3m-kofler-0
   'Weststadt: noch nicht bereit. Von jedem dritten Haus hör ich nichts. Ich schick die Freiwilligen klopfen.': 'West side: not ready yet. I hear nothing from every third house. I\'m sending the volunteers to knock.', // d3m-kofler-poor
   'Verstanden. Lindenviertel, bitte kommen.': 'Understood. Linden quarter, come in, please.', // d3x-060
   'Rauschen. Im Lindenviertel hat niemand ein Funkgerät. Ob dort etwas angekommen ist, weiß keiner.': 'Static. Nobody in the Linden quarter has a radio. Whether anything got through there, nobody knows.', // d3x-061
