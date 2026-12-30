@@ -31,6 +31,7 @@ export const SAYINGS: Sayings = {
         other: { de: ['eine person', 'ein mann', 'drei personen', 'drei leute', 'vier personen', 'vier leute'], en: ['one person', 'one man', 'three people', 'three persons', 'four people'] },
       },
       lift: {
+        '?': { de: ['lift ? wieder', 'lift geht ?', 'lift fährt ?', 'aufzug ? wieder', 'aufzug geht ?', 'aufzug fährt ?'], en: ['? again', 'working ?', 'works ?', 'running ?'] },
         works: { de: ['lift geht wieder', 'lift fährt wieder', 'aufzug geht wieder', 'aufzug fährt wieder'], en: ['working again', 'works again', 'running again'] },
         stuck: { de: ['lift', 'aufzug', 'fahrstuhl'], en: ['lift', 'elevator'] },
       },
@@ -65,6 +66,7 @@ export const SAYINGS: Sayings = {
         off: { de: [...both(HEAT.de, OFF.de), 'stecker + heizstrahler', 'stecker + boiler'], en: both(HEAT.en, OFF.en) },
       },
       lamp: {
+        '?': { de: ['lampe ?', 'lampen ?'], en: ['lamp ?', 'lamps ?'] },
         off: { de: each(['lampe', 'lampen', 'licht', 'lichter'], ['aus', 'ab', 'ausschalten', 'abdrehen', 'abschalten']), en: each(['lamp', 'lamps', 'light', 'lights'], ['off']) },
         on: { de: ['lampe', 'lampen', ...both(['licht'], ['einschalten', 'aufdrehen', 'brennen', 'anlassen', 'anmachen', 'einlassen'])], en: ['lamp', ...both(['light', 'lights'], ['on'])] },
       },
@@ -97,6 +99,7 @@ export const SAYINGS: Sayings = {
   /** To Petek, who has said "Passt schon". Whoever asks may say "bereit" as well, so asking stands first. */
   'd3m-fine': {
     parts: { choice: {
+      '?': { de: ['? ihr wirklich bereit', '? sie wirklich bereit', '? sie ? bereit', 'bereit oder ?', '? oder nicht'], en: ['? you really ready', 'ready or ?'] },
       ask: {
         de: ['was heißt das', 'was heißt passt', 'was heißt bereit', 'was soll das heißen', 'was soll des heißen', 'was bedeutet', 'was meinst du', 'was meinen sie', 'wie meinst du das', 'wie meinen sie das', 'ja oder nein', 'ist das ein ja', 'kein ja', 'ein klares ja', 'seid ihr bereit', 'seid ihr jetzt bereit', 'seid ihr wirklich bereit', 'sind sie bereit', 'sind sie wirklich bereit', 'sind alle bereit', 'bereit oder nicht', 'bereit oder nein', 'seid ihr sicher', 'sind sie sicher', 'bist du sicher', 'ist alles aus', 'ist der herd aus', 'alle herde aus', 'nicht verstanden', 'noch einmal bitte', 'bitte noch einmal', 'genauer bitte', 'bitte genauer'],
         en: ["what's that mean", 'what does that mean', 'what does + mean', 'what do you mean', 'how do you mean', 'meaning what', 'yes or no', 'is that a yes', 'not a yes', "isn't a yes", 'a clear yes', 'are you ready', 'are you really ready', 'is everyone ready', 'ready or not', 'are you sure', 'is everything off', 'is the cooker off', 'cookers off', 'cookers really off', "didn't understand", 'not understood', 'say again', 'say that again', 'once more please', 'more precise'],
@@ -110,7 +113,7 @@ export const SAYINGS: Sayings = {
   },
   /** To Frau Stromberger. Both quarters have to be named; whoever adds one that has not said yes is asked again. */
   'd3m-early': {
-    parts: { choice: { wrong: { de: [...LINDEN.de, ...WEST.de, ...NONE.de], en: [...LINDEN.en, ...WEST.en, ...NONE.en] }, ok: { de: both(Q.de.spital, Q.de.sonn), en: both(Q.en.spital, Q.en.sonn) } } },
+    parts: { choice: { '?': { de: ['west stadt ? bereit', 'west stadt sind ?', 'weststadt ? bereit', 'weststadt sind ?'], en: ['west ? are', 'west side ? ready', 'west side are ?'] }, wrong: { de: [...LINDEN.de, ...WEST.de, ...NONE.de], en: [...LINDEN.en, ...WEST.en, ...NONE.en] }, ok: { de: both(Q.de.spital, Q.de.sonn), en: both(Q.en.spital, Q.en.sonn) } } },
     words: QUARTERS,
   },
   /** The same when the west has answered: all three. */
