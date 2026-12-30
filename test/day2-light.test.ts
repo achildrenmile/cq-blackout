@@ -1,5 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-import { EARLY, blend, isDay, toneOf, type LightName } from '../src/world/day2-light.ts';
+import { EARLY, SUNRISE, blend, isDay, skiesOf, skyNow, toneOf, under, type LightName, type Tone } from '../src/world/day2-light.ts';
+import { STATES, WEATHER } from '../src/core/climate.ts';
 const NAMES: LightName[] = ['night', 'dawn', 'sunrise', 'morning', 'noon', 'afternoon', 'gather', 'dusk'], DAY = NAMES.filter(isDay), SEASONS = ['winter', 'spring', 'summer', 'autumn'] as const, src = (f: string) => fs.readFileSync(new URL(`../src/world/${f}`, import.meta.url), 'utf8');
 test('every name is either a step of the early morning or a daylight', () => { assert.deepEqual(NAMES.filter((n) => !isDay(n)), Object.keys(EARLY)); assert.equal(DAY.length, 5); });
 test('the day has one brightest hour and ends with lamps on and no sun, in every season', () => {
@@ -15,3 +16,22 @@ test('the pieces of the shaders of the night that the day exchanges are still th
   for (const p of ['uniform samplerCube open', 'c = mix(min(c,', 'float d = length(w.xz);', 'haze * 1.']) assert.ok(sky.includes(p), p); assert.equal(sky.split('c += vec3(1.0, 0.93, 0.82) *').length, 4, 'snow, rain, hail'); assert.equal([...sky.matchAll(/\bc = vec3\([\d., ]+\);/g)].length, 3);
   for (const p of ['c = glow;', '* k * 0.20']) assert.ok(air.includes(p), p); for (const p of ['vec3 streetGlow(vec3 r){', '), sky, up); }']) assert.ok(city.includes(p), p);
 });
+
+const see = (name: LightName, season: typeof SEASONS[number], id: keyof typeof STATES, storm: boolean) => { const w = STATES[id], k = skyNow(w.cloud, w.fall, w.fog); return under(skiesOf(name as 'noon', season, storm), k.open, k.shut); };
+const bright = (c: number[]) => c[0] * .3 + c[1] * .59 + c[2] * .11, warm = (c: number[]) => c[0] / c[2], heaven = (t: Tone) => bright(t.lit) + bright(t.shade) + bright(t.rim);
+test('the day follows the weather: open when it is clear, as written when it is cloudy, no sun and no red in rain, snow and fog', () => {
+  for (const s of SEASONS) for (const storm of [true, false]) for (const n of DAY) {
+    const mine = Object.keys(WEATHER[s]) as (keyof typeof STATES)[], late = storm && (n === 'gather' || n === 'dusk'); for (const id of mine) { const t = see(n, s, id, storm); for (const c of [t.zenith, t.rim, t.lit, t.shade, t.storm, t.haze]) assert.ok(c.every((v) => v > 0 && v < .9), `${s} ${n} ${id}`); }
+    if (late) { for (const id of mine) assert.deepEqual(see(n, s, id, true), toneOf(n, s), `${s} ${n} ${id}: the storm of the evening is there in every weather`); continue; }
+    assert.deepEqual(see(n, s, 'cloudy', true), toneOf(n, s)); assert.ok(see(n, s, 'clear', storm).cover <= .5, `${s} ${n}: open`);
+    for (const id of mine.filter((i) => ['wet', 'storm', 'heavy', 'fog'].includes(i))) { const t = see(n, s, id, storm); assert.equal(t.power, 0, `${s} ${n} ${id}`); assert.ok(t.cover >= 1); assert.ok(warm(t.rim) < 1.15 && warm(t.lit) < 1.15, `${s} ${n} ${id}: grey`); assert.ok(t.lamps >= .3); if (n !== 'dusk') assert.ok(t.soft > 1, 'bright enough to work'); }
+  }
+});
+test('day two: its front stands in the south in every weather, and the storm of the evening darkens every sky', () => {
+  for (const s of SEASONS) for (const id of Object.keys(WEATHER[s]) as (keyof typeof STATES)[]) { const t = DAY.map((n) => see(n, s, id, true)); assert.deepEqual(t.map((o) => o.front), DAY.map((n) => toneOf(n, s).front)); assert.ok(heaven(t[3]) < heaven(t[2]) && heaven(t[4]) < heaven(t[3]), `${s} ${id}`); }
+});
+test('day three: no front, and a clear dusk is open with the last light in the sky', () => {
+  for (const s of SEASONS) { for (const n of DAY) for (const id of Object.keys(WEATHER[s]) as (keyof typeof STATES)[]) assert.equal(see(n, s, id, false).front, 0); const d = see('dusk', s, 'clear', false), g = see('gather', s, 'clear', false); assert.ok(d.cover < .4 && d.glow > .2 && d.power === 0); assert.ok(g.power > 1 && g.cover < .4); assert.equal(see('dusk', s, 'cloudy', false).glow, 0); }
+});
+test('the sky opens and closes evenly', () => { let o = 1, c = 0; for (let k = 0; k <= 1.001; k += .05) { const n = skyNow(k, 0, 0); assert.ok(n.open <= o && n.shut >= c && n.open * n.shut === 0); o = n.open; c = n.shut; } assert.deepEqual([o, c], [0, 1]); assert.equal(skyNow(.1, 1, 0).open, 0); });
+test('the sun rises where it does in that month', () => { assert.ok(SUNRISE.summer < SUNRISE.spring && SUNRISE.spring < 90 && 90 < SUNRISE.autumn && SUNRISE.autumn < SUNRISE.winter); });
