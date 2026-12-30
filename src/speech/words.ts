@@ -189,13 +189,19 @@ export const STREET = /^(.*?)-?(gasse|gassen|kasse|gase|straße|strasse|weg|plat
 /** Puts names together that the recogniser writes in other words. German needs none. */
 /** Names that the dictionary of the recogniser lacks, and what it is given instead: one list for all sayings of days two and three, so that everywhere else the name can be written as it is. Guesses that no recogniser has checked yet. Day one hears nothing of it. */
 const HEARD_LATER: Record<string, string> = { petek: 'peter', kofler: 'kobler', ploner: 'bohner', brandstätter: 'brand städter', stromberger: 'strom berger', sonnwendhof: 'sonn wend hof' };
-const BACK_LATER = Object.entries(HEARD_LATER).map(([name, said]): [string[], string] => [said.split(' '), name]);
+/** What else it has made of a name in clips with invented voices. Understood, but not offered: of two for one name it is only half sure of each. */
+const ALSO: Record<string, string> = { ploner: 'blau na' };
+const BACK_LATER = [...Object.entries(HEARD_LATER), ...Object.entries(ALSO)].map(([name, said]): [string[], string] => [said.split(' '), name]);
 export function names<T>(words: T[], of: (w: T) => string = (w) => w as string, join: (part: T[], name: string) => T = (_, name) => name as T, later = false) {
   if (!later) return words; const out: T[] = [];
   for (let i = 0; i < words.length;) { const hit = BACK_LATER.find(([s]) => s.every((w, k) => i + k < words.length && of(words[i + k]) === w)); out.push(hit ? join(words.slice(i, i + hit[0].length), hit[1]) : words[i]); i += hit ? hit[0].length : 1; }
   return out;
 }
 export const written = (phrase: string, later = false) => [later ? phrase.split(' ').map((w) => HEARD_LATER[w] ?? w).join(' ') : phrase];
+/** Words that sound the same. The recogniser is given only one of each, see sayingGrammar(). */
+export const SAME = [['im', 'ihm'], ['das', 'dass'], ['seit', 'seid'], ['wieder', 'wider'], ['man', 'mann'], ['war', 'wahr'], ['mehr', 'meer'], ['statt', 'stadt'], ['ist', 'isst'], ['viel', 'fiel'], ['läute', 'leute'], ['mal', 'mahl'], ['niko', 'nico'], ['rudi', 'rudy'], ['toni', 'tony'], ['jakob', 'jacob']];
+export const NOBODY = ['nein', 'nichts', 'niemand', 'niemals', 'keinem', 'keines'];
+export const LINK = ['viertel', 'turm', 'ist', 'is', 'sind', 'san', 'war', 'auch', 'jetzt', 'schon', 'der', 'die', 'das', 'den', 'dem', 'von', 'mit', 'und'], STATES = ['ist', 'is', 'sind', 'san', 'mit'], QUARTER = ['viertel', 'stadt'];
 /** What is often said in the sayings of days two and three and stands neither in PHRASES.all nor in CHAT. Only for them: day one expects what it always did. */
 export const TALK = `achtung strom licht lampe lampen bereit fertig leute personen alle ab beim vom ins raus drauf drin dran weit weiter weiße klar sicher genau okay passt eh is hab ned servus grüß gott einmal zuerst gleich keiner verstanden gehört gesehen selber selbst wirklich stimmt hört hörst höre hör ruft rufen melden melde sag schaut schau siehst komm geh fahr halt nimm mach brauch brennt steckt stecken einschalten ausschalten abschalten aufdrehen abdrehen schaltet herr frau jakob rudi toni niko vera petek lift aufzug stiege viertel links rechts super leider ahnung danke funk gerät x ray`.split(/\s+/);
 /** ein und vierzig -> einundvierzig */

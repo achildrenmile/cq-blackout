@@ -26,6 +26,7 @@ export const SAYINGS: Sayings = {
   /** One is missing: to which house? Frau Resch lives in number nine, so Rudi stands before it, and channel nine is no house. */
   'd2e-who': {
     parts: { choice: {
+      '?': { de: ['fährt mit ?', 'mit dem ?', 'beim ?'], en: ['with ?', 'went ? rudi'] },
       rudi: { de: ['beim rudi', 'bei rudi', 'mit rudi', 'mit dem rudi', 'rudi hat sie', ...join(['resch'], ['rudi', 'milchmann', 'laster', 'tankwagen', 'fehlt'])], en: ['with rudi', "rudy's lorry", 'rudi has got her', 'rudi has her', ...join(['resch'], ['rudi', 'milkman', 'lorry', 'tanker', 'missing'])] },
       unclear: { de: ['kanal neun'], en: ['channel nine'] },
       nine: { de: ['nummer neun', 'haus neun', 'in der neun', 'zur neun', 'neun bitte'], en: ['number nine', 'house nine', 'nine please'] },

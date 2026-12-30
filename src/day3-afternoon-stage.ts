@@ -18,6 +18,10 @@ const HALL: Spawn['room'] = [1.0, 0.87, 0.69], DESK: [number, number] = [2.2, -3
 const NEIGHBOURS: [id: string, model: string, x: number, z: number][] = [['d3a:n1', 'man3', -1808.6, -226], ['d3a:n2', 'woman2', -1809.4, -224.8], ['d3a:n3', 'man2', -1799.5, -219]];
 const FAR = 90, HANDS = 7, NEXT_STREET = 2.5; // m to be out of sight; m from the hut to choose a street; seconds between two streets
 const BEFORE_WEST: AfternoonState3[] = ['afternoon-order', 'afternoon-way'], INDOORS: AfternoonState3[] = ['afternoon-hall', 'afternoon-bars'];
+/** In spring and summer the west gets its power in daylight, in autumn and winter at nightfall. */
+const DAY = { winter: 'afternoon', spring: 'afternoon', summer: 'afternoon', autumn: 'afternoon' } as const, NEARLY = { ...DAY, winter: 'gather', autumn: 'gather' } as const, FALLING = { ...DAY, winter: 'dusk', autumn: 'dusk' } as const, LATE = { winter: 'night', spring: 'dusk', summer: 'dusk', autumn: 'dusk' } as const;
+/** Scenes in which the windows across the street have to be seen. */
+const STREET: AfternoonState3[] = ['afternoon-hut', 'afternoon-needle', 'afternoon-drop', 'afternoon-hold', 'afternoon-tremble'];
 const quarters = (rest: 'on' | 'off', west: 'on' | 'off') => ({ quarters: { spital: 'on', linden: rest, sonnwend: rest, west, mitte: 'off' } as const });
 
 export function createAfternoon3Stage(p: Parts3) {
@@ -49,10 +53,9 @@ export function createAfternoon3Stage(p: Parts3) {
   bus.on('dialog', () => { if (story.state === 'afternoon-back' && kofler === MAP.shop && dist(MAP.shop) < 12) people?.walkTo('d3a:man', MAP.beside.x, MAP.beside.z); });
 
   const stage = createStage3<AfternoonSpot, AfternoonState3>(p, (api) => (story = createAfternoon3(api)), {
-    spots, begin: { ...spots.desk, yaw: site.yaw }, weather: { winter: 'cloudy', summer: 'clear' },
+    spots, begin: { ...spots.desk, yaw: site.yaw }, sight: (s) => (STREET.includes(s) ? 0.35 : 1),
     light: {
-      'afternoon-order': { winter: 'afternoon', summer: 'afternoon' }, 'afternoon-way': { winter: 'gather', summer: 'afternoon' }, 'afternoon-hut': { winter: 'gather', summer: 'afternoon' }, 'afternoon-needle': { winter: 'dusk', summer: 'afternoon' }, 'afternoon-drop': { winter: 'dusk', summer: 'afternoon' },
-      'afternoon-hold': { winter: 'dusk', summer: 'afternoon' }, 'afternoon-tremble': { winter: 'dusk', summer: 'afternoon' }, 'afternoon-back': { winter: 'night', summer: 'dusk' }, 'afternoon-hall': { winter: 'night', summer: 'dusk' }, 'afternoon-bars': { winter: 'night', summer: 'dusk' },
+      'afternoon-order': DAY, 'afternoon-way': NEARLY, 'afternoon-hut': NEARLY, 'afternoon-needle': FALLING, 'afternoon-drop': FALLING, 'afternoon-hold': FALLING, 'afternoon-tremble': FALLING, 'afternoon-back': LATE, 'afternoon-hall': LATE, 'afternoon-bars': LATE,
     },
     power: { 'afternoon-order': quarters('off', 'off'), 'afternoon-way': quarters('on', 'off'), 'afternoon-hut': quarters('on', 'on'), 'afternoon-needle': quarters('on', 'on'), 'afternoon-drop': quarters('on', 'on'), 'afternoon-hold': quarters('on', 'on'), 'afternoon-tremble': quarters('on', 'on'), 'afternoon-back': quarters('on', 'on'), 'afternoon-hall': quarters('on', 'on'), 'afternoon-bars': quarters('on', 'on') },
     enter() { fresh = true; kofler = null; boss = false; spread = null; clicks = 1; west = false; turn = -1; hut.group.visible = true; p.life.stands('Kofler', 'kofler'); if (p.more && blocks) p.more.collide = (q, r) => hut.collide(blocks(q, r), r); },

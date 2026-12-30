@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, play, type Way } from './play-day2.ts';
 import { createBus } from '../src/core/bus.ts';
+import { air } from '../src/core/weather.ts';
 import { talkKey } from '../src/ui/talk-key.ts';
 import { DIALOGS, GOALS, REQUESTS, SAY } from '../src/story/day2-content.ts';
 import { STATES2, type SavedDay2 } from '../src/story/day2.ts';
@@ -24,7 +25,8 @@ test('between the desk and the decision nobody hears more than ten sentences', (
 test('every sentence is heard in some way, and only where it fits', () => {
   const all = [...ways, { ask: true, ready: true, order: ['battery', 'switch'], slip: true, pick: 'node' } as Way, { slip: true, yesterday: PLAYED } as Way].map((w) => run(w).said).join('\n');
   const g = createGame({}); play(g, {}); g.story.restore({ ...g.story.snapshot(), state: 'way', modal: null }); for (let i = 0; i < 2; i++) { g.bus.emit('radio:mode', { mode: 'pmr' }); g.bus.emit('radio:call', {}); g.tick(3); }
-  for (const id in SAY) assert.ok((all + g.seen.said.join('\n')).includes(SAY[id].text), id);
+  const wet = createGame({}); let rain = ''; try { air.fall = 1; play(wet, {}); rain = wet.seen.said.join('\n'); } finally { air.fall = 0; }
+  for (const id in SAY) assert.ok((all + g.seen.said.join('\n') + rain).includes(SAY[id].text), id);
   const winter = run({ season: 'winter', yesterday: PLAYED }).said, summer = run({ season: 'summer' }).said;
   assert.ok(winter.includes(text('d2-way-winter')) && !winter.includes(text('d2-way-summer'))); assert.ok(summer.includes(text('d2-pack-summer')) && !summer.includes(text('d2-pack-winter')));
   assert.ok(winter.includes(text('d2-wake-0')) && !winter.includes(text('d2-learn-0'))); assert.ok(summer.includes(text('d2-wake-new')) && summer.includes(text('d2-learn-2')));

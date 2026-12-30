@@ -8,8 +8,8 @@ import type { Option, PlainCase, Talk } from './types.ts';
 /** Gerti's note for a silent node, line by line. It also stands beside the node, with ticks. */
 export const NOTE = { head: 'Wenn ein Node still ist:', antenna: '1. Antenne fest?', battery: '2. Akku voll?', on: '3. Dann erst einschalten.', joke: '4. Nicht hinhauen. (Hab ich probiert.)' };
 
-/** Who hears or says a line only sometimes. played, new: day one was played or not. lift: Herr Petek was one of yesterday's cases. water, node: what the player does first. */
-export type When = 'played' | 'new' | 'lift' | 'nolift' | 'winter' | 'summer' | 'free' | 'ham';
+/** Who hears or says a line only sometimes. played, new: day one was played or not. lift: Herr Petek was one of yesterday's cases. water, node: what the player does first. winter, summer: exactly this season. cold: not in summer. beforeSnow, sultry, worse: the weather on the way up, exactly one of them fits, see day2.ts. */
+export type When = 'played' | 'new' | 'lift' | 'nolift' | 'winter' | 'summer' | 'cold' | 'beforeSnow' | 'sultry' | 'worse' | 'free' | 'ham';
 /** One sentence to record: who (key of GENDER in audio/voice-lines.ts), radio: through the radio. */
 export type Line = { who: string; text: string; radio?: boolean; when?: When };
 
@@ -50,7 +50,7 @@ export const SAY: Record<string, Line> = {
   'd2-pick-water': { who: 'jakob', text: 'Gut. Dann sparen wir halt beim Diesel, bis du oben bist.' },
   'd2-pick-node': { who: 'jakob', text: 'Gut. Aber sag\'s dem Herrn Petek selber. Das gehört sich.' },
   'd2-water-wait': { who: 'petek', radio: true, text: 'Warten? Na servas. Dann trag ich halt Kübel. Mit meinem Kreuz!' },
-  'd2-pack-winter': { who: 'jakob', when: 'winter', text: 'Da, ein voller Akku und eine Kanne Tee. Den Akku innen in die Jacke, Kälte mag er nicht.' },
+  'd2-pack-winter': { who: 'jakob', when: 'cold', text: 'Da, ein voller Akku und eine Kanne Tee. Den Akku innen in die Jacke, Kälte mag er nicht.' },
   'd2-pack-summer': { who: 'jakob', when: 'summer', text: 'Da, ein voller Akku und eine Flasche Saft. Der Saft ist für dich, der Akku für den Node.' },
   // Das Wasser melden
   'd2-water-sent': { who: 'leitstelle', radio: true, text: 'Trinkwasser für zwölf Personen, verstanden. Die Gemeinde bringt Kanister, Helfer tragen sie hinauf.' },
@@ -58,8 +58,9 @@ export const SAY: Record<string, Line> = {
   'd2-water-late': { who: 'petek', radio: true, text: 'Na endlich. Entschuldigung, dass ich so grantig war. Sechs Kübel, drei Stock, da wird man so.' },
   'd2-slip': { who: 'jakob', radio: true, text: 'Wart kurz. Lies noch einmal Zeile für Zeile. Da ist was anders angekommen.' },
   // Der Weg hinauf
-  'd2-way-winter': { who: 'jakob', radio: true, when: 'winter', text: 'Du, das Wetter dreht. Von Süden kommt Schnee, nass und schwer. Am Abend soll\'s arg werden.' },
-  'd2-way-summer': { who: 'jakob', radio: true, when: 'summer', text: 'Du, das Wetter dreht. So früh ist es noch, und ich schwitz schon. Am Abend kracht\'s, sagt mein Knie.' },
+  'd2-way-winter': { who: 'jakob', radio: true, when: 'beforeSnow', text: 'Du, das Wetter dreht. Von Süden kommt Schnee, nass und schwer. Am Abend soll\'s arg werden.' },
+  'd2-way-summer': { who: 'jakob', radio: true, when: 'sultry', text: 'Du, das Wetter dreht. So früh ist es noch, und ich schwitz schon. Am Abend kracht\'s, sagt mein Knie.' },
+  'd2-way-warn': { who: 'jakob', radio: true, when: 'worse', text: 'Du, wegen dem Wetter: Das Ärgste kommt erst am Abend. Sagt mein Knie.' },
   'd2-way-window': { who: 'jakob', radio: true, text: 'Und beim Elektrohändler ist die Auslage eingeschlagen. Das hat die Polizei schon, das ist nicht unser Bier.' },
   'd2-water-bucket': { who: 'petek', radio: true, text: 'Petek. Zweiter Kübel. Ich wollt\'s nur gesagt haben.' },
   'd2-hail-0': { who: 'jakob', radio: true, text: 'Ich hör dich gut. Geh nur, ich halt da herunten die Stellung.' },
@@ -81,6 +82,7 @@ export const SAY: Record<string, Line> = {
   'd2-niko-mama': { who: 'niko', text: 'Ihr geht\'s gut! Und sie schimpft schon wieder. Dann geht\'s ihr wirklich gut.' },
   // Alles gratis
   'd2-end-sky': { who: 'niko', text: 'Schau, der Himmel. Da rot und da drüben schwarz. Da kommt was, sagt die Oma immer.' },
+  'd2-end-dark': { who: 'niko', text: 'Schau, der Himmel. Heut wird\'s gar nicht richtig hell. Da kommt noch was, sagt die Oma immer.' },
   'd2-end-rumour': { who: 'air2', radio: true, text: 'Leute, beim Supermarkt gibt\'s alles gratis! Weitersagen!' },
   'd2-end-run': { who: 'niko', text: 'Gratis? Das muss ich den anderen sagen!' },
   'd2-end-heard': { who: 'niko', text: 'Na, der im Funk! Hast ja selber gehört!' },
@@ -172,6 +174,8 @@ export const DIALOGS: Record<string, Talk<Day2Action>> = {
   dieselSent: { speaker: 'Leitstelle', role: 'dispatch', lines: [], choices: [{ id: 'ok', label: 'Danke, verstanden.', do: 'dieselDone' }] },
   mama: { speaker: 'Niko', role: 'resident', lines: ['d2-niko-mama'], choices: [{ id: 'ok', label: 'Dann gib ihr die Taschenlampe zurück.', do: 'close' }] },
   sky: { speaker: 'Niko', role: 'resident', lines: ['d2-end-sky'], choices: [{ id: 'ok', label: 'Schön und unheimlich zugleich.', do: 'rumour' }] },
+  /** Instead of `sky` in rain, snow and fog: nothing is red. */
+  skyDark: { speaker: 'Niko', role: 'resident', lines: ['d2-end-dark'], choices: [{ id: 'ok', label: 'Unheimlich.', do: 'rumour' }] },
   rumour: { speaker: 'Unbekannte Stimme, über PMR', role: 'radio-call', lines: ['d2-end-rumour'], choices: [{ id: 'ok', label: 'Wer war denn das?', do: 'run' }] },
   run: {
     speaker: 'Niko', role: 'resident', lines: ['d2-end-run'],

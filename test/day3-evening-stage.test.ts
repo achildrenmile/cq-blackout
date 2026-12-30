@@ -13,13 +13,13 @@ import { memory3Of } from '../src/story/day3-memory.ts';
 import { WORK_ID } from '../src/story/day3-section.ts';
 import { createGrid } from '../src/world/day3-grid.ts';
 import { PLACES } from '../src/world/places.ts';
-import type { Events, Point, RadioState } from '../src/core/events.ts';
+import type { Events, Point, RadioState, Season } from '../src/core/events.ts';
 import type { EveningOwn } from '../src/story/day3-evening.ts';
 registerHooks({ load: (url, context, next) => (url.includes('.css') ? { format: 'module', source: 'export default ""', shortCircuit: true } : next(url, context)) });
 const { createEvening3Stage } = await import('../src/day3-evening-stage.ts');
 
 type Man = { x: number; z: number; facing: number; to: Point | null; then?: () => void; sit: number; hidden: boolean };
-function world(season: 'winter' | 'summer', { shortcut = false, stares = false } = {}) {
+function world(season: Season, { shortcut = false, stares = false } = {}) {
   setClimate(season); climate.start = BEGINS[season]; const nothing: unknown = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? [][Symbol.iterator] : nothing), apply: () => nothing, construct: () => nothing as object, set: () => true });
   const page = globalThis as { document?: unknown; Node?: unknown; requestAnimationFrame?: unknown; addEventListener?: unknown }; page.document ??= nothing; page.Node ??= class {}; page.requestAnimationFrame ??= () => 0; page.addEventListener ??= () => {};
   const bus = createBus(), power = createGrid(), men = new Map<string, Man>(), O = PLACES.leuchtturm, notes: string[] = [], popped: string[] = [], sounds: string[] = []; let dialog: Events['dialog'] | null = null, radio: RadioState = null!, goal: Events['objective'] = { text: '' }, muted = false;
@@ -54,7 +54,7 @@ function world(season: 'winter' | 'summer', { shortcut = false, stares = false }
   }
   return { bus, stage, power, player, men, run, notes, popped, sounds, log, O, get ended() { return ended; }, get muted() { return muted; } };
 }
-for (const [season, shortcut, stares] of [['winter', false, false], ['summer', true, false], ['winter', true, true]] as const) test(`from the first key to the last page, ${season}${shortcut ? ', with the shortcut' : ', on foot'}${stares ? ', never taking his eyes off Jakob' : ''}`, async () => {
+for (const [season, shortcut, stares] of [['winter', false, false], ['summer', true, false], ['spring', true, false], ['autumn', true, false], ['winter', true, true]] as const) test(`from the first key to the last page, ${season}${shortcut ? ', with the shortcut' : ', on foot'}${stares ? ', never taking his eyes off Jakob' : ''}`, async () => {
   const w = world(season, { shortcut, stares }); w.stage.start(memory3Of({ played: { one: true, two: true } }), null);
   await w.run(200, () => w.stage.story.state === 'evening-zero'); await w.run(1, () => w.power.now('mitte') === 'on'); assert.equal(w.power.house, 'generator'); assert.ok(w.power.engine); assert.equal(w.power.now('mitte'), 'on'); await w.run(200, () => w.stage.story.state === 'evening-dark'); await w.run(1, () => w.power.house === 'none'); assert.equal(w.power.house, 'none');
   await w.run(200, () => w.stage.story.state === 'evening-light'); await w.run(5, () => w.power.house === 'mains'); assert.equal(w.power.house, 'mains'); assert.equal(w.power.engine, false, 'the generator stands still for good'); const gerti = w.men.get('gerti')!; assert.ok(Math.hypot(gerti.x - w.O.x, gerti.z - w.O.z - 2.7) < 0.3, 'she stands in the doorway');

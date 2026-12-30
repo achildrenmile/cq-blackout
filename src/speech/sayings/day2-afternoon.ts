@@ -15,6 +15,7 @@ export const SAYINGS: Sayings = {
   /** Three speak at once: whose turn is it? */
   'd2a-word': {
     parts: { choice: {
+      '?': { de: ['? und', ...WHO_DE.flatMap((n) => [`${n} ?`, `${n} bitte ?`])], en: ['? and', ...WHO_EN.flatMap((n) => [`${n} ?`, `${n} please ?`])] },
       unclear: { de: [...pairs(WHO_DE, ['und', 'und die', 'und der', 'und frau']), ...WHO_DE.map((n) => `${n} bitte warten`)], en: [...pairs(WHO_EN, ['and', 'and the', 'and frau']), ...WHO_EN.map((n) => `${n} please wait`)] },
       'word:kofler': { de: turnDe(['kofler', 'polizei'], ['die', 'frau', 'die frau']), en: turnEn(['kofler', 'police'], ['frau', 'the', 'miss']) },
       'word:boss': { de: turnDe(['brandstätter', 'feuerwehr', 'winde', 'seilwinde'], ['der', 'die', 'herr', 'der mit der']), en: turnEn(['brandstätter', 'fire brigade', 'fire service', 'winch'], ['herr', 'the', 'the one with the']) },
@@ -42,11 +43,12 @@ export const SAYINGS: Sayings = {
   /** Which houses are empty? Whoever says it on the open radio has said it, also in the middle of careful words. But only what is clear counts for that: the seven in the own name is no house, and a number alone tells nothing. */
   'd2a-empty': {
     parts: { choice: {
-      unclear: { de: ['eins und sieben sind nicht leer', 'eins ist nicht leer', 'sieben ist nicht leer'], en: ['one and seven are not empty', "one and seven aren't empty", 'one is not empty', 'seven is not empty'] },
+      unclear: { de: ['eins und sieben sind nicht leer', 'eins ist nicht leer', 'sieben ist nicht leer', 'eins und sieben ?', 'eins und sieben sind nicht'], en: ['one and seven ?', 'seven are not ?', "seven aren't ?", 'one and seven are not empty', "one and seven aren't empty", 'one is not empty', 'seven is not empty'] },
       told: {
         de: [...['und', 'und die', 'und nummer', 'und die nummer', 'und haus', 'und stollen weg', 'nummer'].map((w) => `eins ${w} sieben`), ...['und', 'und die', 'und nummer', 'und die nummer'].map((w) => `sieben ${w} eins`), ...['eins', 'sieben'].flatMap((n) => [`nummer ${n} ist leer`, `hausnummer ${n} ist leer`, `nummer ${n} steht leer`, `haus ${n} ist leer`])],
         en: [...['and', 'and number', 'and house number', 'and house', 'and stollenweg'].map((w) => `one ${w} seven`), 'seven and one', 'seven and number one', ...['one', 'seven'].flatMap((n) => [`number ${n} is empty`, `house ${n} is empty`, `nobody in number ${n}`])],
       },
+      /** Which numbers they were was not understood, but some were said. */ '?': { de: ['? und sieben', 'eins und ?', 'eins ? sieben', '? sieben sind'], en: ['? and seven', 'one and ?', 'one ? seven'] },
       careful: {
         de: ['nicht am funk', 'nicht über funk', 'nicht über den funk', 'sag ich nicht', 'sag ich dir nicht', 'sage ich nicht', 'hier nicht sagen', 'am funk nicht sagen', 'komm her', 'komm kurz her', 'komm lieber her', 'komm bitte her', 'komm vorbei', 'komm bitte vorbei', 'komm kurz vorbei', 'komm zu mir', 'komm zu uns', 'komm + funk tisch', 'auf der karte', 'zeig ich dir', 'zeig ich es dir', 'hört jeder mit', 'hören alle mit', 'jeder hört mit', 'alle hören mit', 'hören zu viele mit', 'mithören', 'persönlich'],
         en: ['not on the radio', 'not over the radio', 'not on air', 'not on the air', "won't say", "can't tell you here", "can't say that here", "can't say that on", 'come here', 'come over', 'come to me', 'come and see me', 'come to the radio desk', 'no toni come', 'no come here', 'no come over', 'show you', 'on the map', 'everybody can hear', 'everyone can hear', 'people are listening', 'people can hear', 'in person'],

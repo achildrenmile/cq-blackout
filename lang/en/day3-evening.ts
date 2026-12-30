@@ -16,6 +16,7 @@ export default {
   'Den tragen wir hinauf! Ich nehm die Taschenlampe von der Mama. Und mein Handy steck ich nirgends an, versprochen!': "We'll carry it up! I'll take my mum's torch. And I won't plug my phone in anywhere, promise!",
   'Ich geh mit. Ein Funkgerät fehlt noch immer. Vielleicht liegt es am Weg.': "I'm coming too. One radio's still missing. Maybe it's lying by the path.",
   'Schön. ... Aber die Sterne sind weg.': 'Beautiful. ... But the stars are gone.',
+  'Schön. ... Vorgestern war da unten alles schwarz.': 'Beautiful. ... The day before yesterday it was all black down there.', // d3e-niko-1b
   "Vorgestern hab ich gedacht, so viele kann's gar nicht geben.": "The day before yesterday I thought there can't possibly be that many.",
   'Hallo? Hört mich jemand? Da ist so ein Kasterl in meiner Manteltasche.': "Hello? Can anybody hear me? There's this little box in my coat pocket.",
   'Petek. Ich bin auch noch da.': "Petek. I'm still here too.",
