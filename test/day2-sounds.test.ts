@@ -6,7 +6,9 @@ import { createDay2Sound } from '../src/audio/day2-cues.ts';
 import { SOUNDS, createSoundboard, isLoop, type Plug, type SoundName } from '../src/audio/day2-sounds.ts';
 import { createBus, type Bus } from '../src/core/bus.ts';
 import { setClimate } from '../src/core/climate.ts';
-import type { EventName, StoryState } from '../src/core/events.ts';
+import type { EventName, Season, StoryState } from '../src/core/events.ts';
+import { air } from '../src/core/weather.ts';
+import { SCENE } from '../src/story/day2-midday-content.ts';
 import * as morning from './play-day2.ts';
 import * as midday from './play-midday.ts';
 import * as afternoon from './play-day2-afternoon.ts';
@@ -63,16 +65,25 @@ function listen(bus: Bus, state: () => StoryState, inside = 0) {
 }
 const sorted = (l: string[]) => [...l].sort();
 
-test('the four sections ask for their sounds, in winter and in summer, and at the end it is silent', () => {
+test('the four sections ask for their sounds, in every season, and at the end it is silent', () => {
   const all = new Set<string>(), quiet = (e: ReturnType<typeof listen>, what: string) => { e.run(3); assert.equal(e.w.alive.length, 0, `${what} is over`); assert.deepEqual(e.w.bad, []); for (const n of e.heard) all.add(n); };
-  for (const season of ['winter', 'summer'] as const) {
-    const cold = season === 'winter';
-    { const way: morning.Way = { season }, g = morning.createGame(way), e = listen(g.bus, () => g.story.state, 1); morning.play(g, { ...way, each: () => e.each() }); assert.deepEqual(sorted(e.heard), sorted(['far-radio', cold ? 'roof-drops' : 'blackbird', 'node-wakes', 'mesh-storm']), season); quiet(e, 'the morning'); }
-    for (const first of ['water', 'node'] as const) { const way: midday.Noon = { season, first, begin: 'generator' }, g = midday.createMiddayGame(way), e = listen(g.bus, () => g.story.state); midday.playMidday(g, { ...way, each: () => e.each() }); assert.deepEqual(sorted(e.heard), sorted(['crowd', 'truck-reverse', 'generator-stumble', 'generator-stop', 'generator-start', 'truck-comes', 'truck-idle', 'horn', 'horn-radio', 'air-brake', 'hose-pump', cold ? 'roof-snow' : 'thunder-far'].filter((n) => n !== 'truck-idle' || e.heard.includes(n)) /* it takes over when the coming is over, whoever is quick does not hear it */), `${season} ${first}`); quiet(e, 'midday'); }
-    { const way: afternoon.Way = { season }, g = afternoon.createGame(way), e = listen(g.bus, () => g.story.state); afternoon.play(g, { ...way, each: () => e.each() }); assert.deepEqual(sorted(e.heard), sorted(['pmr-babble', 'winch', cold ? 'far-thump' : 'brook']), season); quiet(e, 'the afternoon'); }
-    { const way: evening.Way = { season }, g = evening.createGame(way), e = listen(g.bus, () => g.story.state, 1); evening.play(g, { ...way, each: () => e.each() }); assert.deepEqual(sorted(e.heard.filter((n) => n !== 'thunder-far')), sorted([cold ? 'storm-snow' : 'storm-rain', 'door-people', 'slope', 'cups']), season); quiet(e, 'the evening'); }
+  const OWN: Record<Season, { early: SoundName[]; noon: SoundName; sign: SoundName; storm: SoundName; night: SoundName }> = {
+    winter: { early: ['roof-drops'], noon: 'roof-snow', sign: 'far-thump', storm: 'storm-snow', night: 'slope' }, spring: { early: ['blackbird'], noon: 'thunder-far', sign: 'brook-high', storm: 'storm-rain', night: 'slope' },
+    summer: { early: ['blackbird'], noon: 'thunder-far', sign: 'brook', storm: 'storm-rain', night: 'slope' }, autumn: { early: [], noon: 'roof-rattle', sign: 'tree-cracks', storm: 'storm-wind', night: 'trees-fall' },
+  };
+  for (const real of ['winter', 'spring', 'summer', 'autumn'] as const) {
+    const own = OWN[real], season = real as 'winter' /* the helpers take every season */; Object.assign(air, { fall: 0, fog: 0 });
+    { const way: morning.Way = { season }, g = morning.createGame(way), e = listen(g.bus, () => g.story.state, 1); morning.play(g, { ...way, each: () => e.each() }); assert.deepEqual(sorted(e.heard), sorted(['far-radio', ...own.early, 'node-wakes', 'mesh-storm']), season); quiet(e, 'the morning'); }
+    for (const first of ['water', 'node'] as const) { const way: midday.Noon = { season, first, begin: 'generator' }, g = midday.createMiddayGame(way), e = listen(g.bus, () => g.story.state); midday.playMidday(g, { ...way, each: () => e.each() }); assert.deepEqual(sorted(e.heard), sorted(['crowd', 'truck-reverse', 'generator-stumble', 'generator-stop', 'generator-start', 'truck-comes', 'truck-idle', 'horn', 'horn-radio', 'air-brake', 'hose-pump', own.noon].filter((n) => (n !== 'truck-idle' && n !== own.noon) || e.heard.includes(n as SoundName)) /* it takes over when the coming is over, whoever is quick does not hear it */), `${season} ${first}`); quiet(e, 'midday'); }
+    { const way: afternoon.Way = { season }, g = afternoon.createGame(way), e = listen(g.bus, () => g.story.state); afternoon.play(g, { ...way, each: () => e.each() }); assert.deepEqual(sorted(e.heard), sorted(['pmr-babble', 'winch', own.sign]), season); quiet(e, 'the afternoon'); }
+    { const way: evening.Way = { season }, g = evening.createGame(way), e = listen(g.bus, () => g.story.state, 1); evening.play(g, { ...way, each: () => e.each() }); assert.deepEqual(sorted(e.heard.filter((n) => n !== 'thunder-far')), sorted([own.storm, 'door-people', own.night, 'cups']), season); if (real === 'winter' || real === 'autumn') assert.ok(!e.heard.includes('thunder-far'), `${real}: no thunder`); quiet(e, 'the evening'); }
+    { setClimate(real); const bus = createBus(), e = listen(bus, () => 'noon'); bus.emit('aside', { text: Object.values(SCENE.end)[0] as string, signal: false }); assert.deepEqual(e.heard, [own.noon], `${real}: the end of midday`); e.run(9); quiet(e, 'the last sentence'); }
   }
   assert.deepEqual(NAMES.filter((n) => !all.has(n) && n !== 'truck-idle'), []);
+});
+test('in the rain it drips from the roof and no blackbird sings; in October none sings at all', () => {
+  const early = (season: Season, fall: number) => { setClimate(season); Object.assign(air, { fall }); const e = listen(createBus(), () => 'desk'); e.each(); air.fall = 0; return e.heard; };
+  for (const s of ['spring', 'summer'] as const) { assert.deepEqual(early(s, 0), ['blackbird']); assert.deepEqual(early(s, .5), ['roof-drops']); } assert.deepEqual(early('autumn', 0), []); assert.deepEqual(early('autumn', .5), ['roof-drops']); assert.deepEqual(early('winter', 0), ['roof-drops']);
 });
 test('by name: a section can ask for a sound and end it; a cut and a pause end it too', () => {
   setClimate('winter'); const bus = createBus(); let state: StoryState = 'net'; const e = listen(bus, () => state);
