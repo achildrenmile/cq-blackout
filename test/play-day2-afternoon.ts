@@ -6,9 +6,9 @@ import { city, coverAt, terrain } from './real-map.ts';
 import { createAfternoon, type NikoPlace, type OwnPlace, type SavedAfternoon, type Teller } from '../src/story/day2-afternoon.ts';
 import { talkKey } from '../src/ui/talk-key.ts';
 import type { Day2Memory } from '../src/story/day2-memory.ts';
-import type { CoverView, Events } from '../src/core/events.ts';
+import type { CoverView, Events, Season } from '../src/core/events.ts';
 
-export type Way = { season?: 'winter' | 'summer'; memory?: Partial<Day2Memory>; ham?: boolean; mine?: OwnPlace; niko?: NikoPlace; /** Where one node goes when it can be moved; not given: it stays. */ move?: OwnPlace | NikoPlace; order?: Teller[]; toni?: boolean; leak2?: boolean; praise?: boolean; again?: boolean; walk?: boolean; hail?: boolean; /** The mesh does not get through. */ dead?: boolean;
+export type Way = { season?: Season; memory?: Partial<Day2Memory>; ham?: boolean; mine?: OwnPlace; niko?: NikoPlace; /** Where one node goes when it can be moved; not given: it stays. */ move?: OwnPlace | NikoPlace; order?: Teller[]; toni?: boolean; leak2?: boolean; praise?: boolean; again?: boolean; walk?: boolean; hail?: boolean; /** The mesh does not get through. */ dead?: boolean;
   /** The world never says that the player has been moved. */ mute?: boolean; /** The section has begun already, in a whole day. */ running?: boolean; /** Called after every step. */ each?(g: Game): void };
 export type Game = ReturnType<typeof createGame>;
 export const WEST = createWest({ data: city, heightAt: terrain.heightAt, coverAt, buildingHeightAt: city.heightAt });

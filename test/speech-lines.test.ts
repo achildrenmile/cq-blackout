@@ -15,7 +15,7 @@ const root = new URL('../', import.meta.url), soon = () => new Promise((go) => s
 /** `ask` and `lost` of the sayings in a content file: `Jakob: „…“`, or one for each season. */
 function questions(v: unknown, out: string[] = []): string[] {
   if (!v || typeof v !== 'object') return out;
-  for (const [k, e] of Object.entries(v)) { const seasons = e && typeof e === 'object' && Object.keys(e).every((s) => ['winter', 'summer'].includes(s)) ? Object.values(e) : [e]; if (['ask', 'lost'].includes(k) && seasons.length && seasons.every((s) => typeof s === 'string' && /^[^„“]+: [„“].*[“”]$/.test(s))) out.push(...seasons as string[]); else questions(e, out); }
+  for (const [k, e] of Object.entries(v)) { const seasons = e && typeof e === 'object' && Object.keys(e).every((s) => ['winter', 'spring', 'summer', 'autumn'].includes(s)) ? Object.values(e) : [e]; if (['ask', 'lost'].includes(k) && seasons.length && seasons.every((s) => typeof s === 'string' && /^[^„“]+: [„“].*[“”]$/.test(s))) out.push(...seasons as string[]); else questions(e, out); }
   return out;
 }
 for (const lang of ['de', 'en'] as const) test(`every question of a saying is in the list for the recording, word for word (${lang})`, async () => {

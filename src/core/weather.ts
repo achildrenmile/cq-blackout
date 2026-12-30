@@ -45,7 +45,7 @@ export function createWeather({ random = Math.random, onChange = () => {} }: { r
       if (live && !spell && running && (left -= dt) < 0) { const { storm: _, ...mild } = table[state].next; change(pick(calm && Object.keys(mild).length ? mild : table[state].next)); }
       // A chosen storm stays, but the lightning takes a break now and then: time for the antennas.
       if (!live && state === 'storm' && running && (left -= dt) < 0) { lull = !lull; left = between(lull ? LULL : STORM); }
-      const base = lead?.goal ?? STATES[state], goal: Partial<Record<typeof KEYS[number], number>> = spell ? { ...base, ...spell.air } : lead ? base : lull ? { ...STATES[state], thunder: 0, fall: STATES.wet.fall } : STATES[state], tame = calm && !spell && state === 'storm'; if (calm) goal.thunder = 0; if (tame) { goal.fall = Math.min(goal.fall ?? 0, CALM.fall); goal.wind = Math.min(goal.wind ?? 0, CALM.wind); }
+      const base = lead?.goal ?? STATES[state], goal: Partial<Record<typeof KEYS[number], number>> = spell ? { ...base, ...spell.air } : lead ? { ...base } : lull ? { ...STATES[state], thunder: 0, fall: STATES.wet.fall } : { ...STATES[state] }, tame = calm && !spell && state === 'storm'; if (calm) goal.thunder = 0; if (tame) { goal.fall = Math.min(goal.fall ?? 0, CALM.fall); goal.wind = Math.min(goal.wind ?? 0, CALM.wind); }
       const step = dt / (tame ? CALMING : spell ? spell.over ?? SUDDEN : lead ? LEAD : CHANGE);
       for (const k of KEYS) { const s = k === 'hail' ? dt / 5 : step; air[k] += Math.min(s, Math.max(-s, (goal[k] ?? 0) - air[k])); }
       air.wet = Math.min(1, Math.max(0, air.wet + dt * (air.fall > 0.1 ? air.fall / 35 : -1 / 240)));
