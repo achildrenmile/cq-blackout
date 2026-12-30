@@ -1962,18 +1962,31 @@
   },
   "heard": "Boom. That's no eagle. That's the snow on the slope."
  },
- "d2a-end-summer": {
-  "text": "Brown? We haven't had a drop of rain down here. Up there they have.",
-  "spoken": "Brown? We haven't had a drop of rain down here. Up there they have.",
+ "d2a-end-brook": {
+  "text": "Brown? Then it's already pouring down up on the mountain.",
+  "spoken": "Brown? Then it's already pouring down up on the mountain.",
   "voice": "brandstaetter",
-  "seed": 1,
-  "pitch": 132,
-  "low": 0.513,
+  "seed": 2,
+  "pitch": 131,
+  "low": 0.504,
   "timbre": {
-   "woman": -0.53,
-   "same": 0.85
+   "woman": -0.65,
+   "same": 0.8
   },
-  "heard": "Brown? We haven't had a drop of rain down here. Up there they have."
+  "heard": "Brown? Then it's already pouring down up on the mountain."
+ },
+ "d2a-end-autumn": {
+  "text": "A crack? ... That's no eagle. The wind's already up there.",
+  "spoken": "A crack? ... That's no eagle. The wind's already up there.",
+  "voice": "brandstaetter",
+  "seed": 2,
+  "pitch": 125,
+  "low": 0.727,
+  "timbre": {
+   "woman": -0.79,
+   "same": 0.81
+  },
+  "heard": "A crack? That's no eagle. The wind's already up there."
  },
  "d2a-end-0": {
   "text": "Show me on the map where the boy lives.",
@@ -2001,6 +2014,19 @@
   },
   "heard": "Oscar Echo Zero, Kilo, Tango, Foxtrot. This is Oscar Echo Zero, X-Ray, Sierra, Whiskey. It's been snowing here since midday, wet and heavy. An avalanche has come down on the road. The road was closed. Nobody is hurt."
  },
+ "d2e-warn-spring": {
+  "text": "OE0KTF, this is OE0XSW. It's been pouring here since midday. The stream has burst its banks, there's water all over the road. It was closed, nobody is hurt.",
+  "spoken": "Oscar Echo Zero, Kilo, Tango, Foxtrot, this is Oscar Echo Zero, X-ray, Sierra, Whiskey. It's been pouring here since midday. The stream has burst its banks, there's water all over the road. It was closed, nobody is hurt.",
+  "voice": "seewalden",
+  "seed": 1,
+  "pitch": 242,
+  "low": 0.002,
+  "timbre": {
+   "woman": 1.19,
+   "same": 0.88
+  },
+  "heard": "Oscar Echo Zero, Kilo, Tango, Foxtrot. This is Oscar Echo Zero, X-Ray, Sierra, Whiskey. It's been pouring here since midday. The stream has burst its banks. There's water all over the road. It was closed. Nobody is hurt."
+ },
  "d2e-warn-summer": {
   "text": "OE0KTF, this is OE0XSW. The thunderstorm has just been here. The slope has slipped, there's mud and rock on the road. It was closed, nobody is hurt.",
   "spoken": "Oscar Echo Zero, Kilo, Tango, Foxtrot, this is Oscar Echo Zero, X-ray, Sierra, Whiskey. The thunderstorm has just been here. The slope has slipped, there's mud and rock on the road. It was closed, nobody is hurt.",
@@ -2013,6 +2039,19 @@
    "same": 0.89
   },
   "heard": "Oscar Echo Zero Kilo Tango Foxtrot, this is Oscar Echo Zero X-Ray Sierra Whiskey. The thunderstorm has just been here. The slope has slipped, there's mud and rock on the road. It was closed, nobody is hurt."
+ },
+ "d2e-warn-autumn": {
+  "text": "OE0KTF, this is OE0XSW. We've had a severe gale here since midday. It's torn roofs off, and there are trees across the road. It was closed, nobody is hurt.",
+  "spoken": "Oscar Echo Zero, Kilo, Tango, Foxtrot, this is Oscar Echo Zero, X-ray, Sierra, Whiskey. We've had a severe gale here since midday. It's torn roofs off, and there are trees across the road. It was closed, nobody is hurt.",
+  "voice": "seewalden",
+  "seed": 1,
+  "pitch": 246,
+  "low": 0.002,
+  "timbre": {
+   "woman": 1.23,
+   "same": 0.85
+  },
+  "heard": "Oscar Echo Zero, Kilo, Tango, Foxtrot. This is Oscar Echo Zero, X-Ray, Sierra, Whiskey. We've had a severe gale here since midday. It's torn roofs off and there are trees across the road. It was closed. Nobody is hurt."
  },
  "d2e-warn-over": {
   "text": "Now it's moving over to you. Take care of yourselves. 73.",
@@ -2286,6 +2325,19 @@
    "same": 0.8
   },
   "heard": "Now it's come down and nobody was there."
+ },
+ "d2e-silence-mild": {
+  "text": "Now it's happened. And nobody was there.",
+  "spoken": "Now it's happened. And nobody was there.",
+  "voice": "brandstaetter",
+  "seed": 1,
+  "pitch": 126,
+  "low": 0.533,
+  "timbre": {
+   "woman": -0.79,
+   "same": 0.83
+  },
+  "heard": "Now it's happened, and nobody was there."
  },
  "d2e-kofler-1": {
   "text": "This morning I would still have asked if you're with the radio people. I'm not asking any more.",
