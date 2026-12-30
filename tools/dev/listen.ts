@@ -19,6 +19,9 @@ const PROBE = `(()=>{const KEY='cq-dev-takes',words=WORDS,takes=JSON.parse(sessi
  const byText=new Map(Object.entries(words).map(([id,t])=>[t,id])),wait=setInterval(()=>{const bus=window.__cq?.bus;if(!bus)return;clearInterval(wait);bus.on('dialog:line',({text,silent})=>{const id=byText.get(text);if(id&&!silent&&!shown.includes(id)){shown.push(id);keep()}});bus.on('aside:say',({lines})=>{for(const l of lines){const id=byText.get(l.full??l.text);if(id&&!l.quiet&&!shown.includes(id)){shown.push(id);keep()}}})},20);
  window.__takes={takes,shown,get busy(){return live.size>0||!!window.__cq?.audio.speaking}}})()`;
 
+/** Carries the address of a sound file along with its bytes, for day3.ts: added to every new document before the game. */
+export const CARRY = `(()=>{const from=window.__from=new WeakMap(),f=window.fetch;window.fetch=async(...a)=>{const r=await f(...a),b=r.arrayBuffer.bind(r);r.arrayBuffer=async()=>{const d=await b();from.set(d,String(r.url));return d};return r}})()`;
+
 export async function listen(g: Human, en: boolean) {
   const q = en ? '?lang=en' : '', { day2Lines } = await import(`../../src/audio/day2-lines.ts${q}`) as { day2Lines(): VoiceLine[] }, lines = day2Lines(), words = Object.fromEntries(lines.map((l) => [l.id, l.shown ?? l.text]));
   await g.b.cmd('Page.addScriptToEvaluateOnNewDocument', { source: PROBE.replace('WORDS', () => JSON.stringify(words)) });
