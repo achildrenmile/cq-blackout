@@ -15,7 +15,7 @@ function until(way: Way, when: (g: Game) => boolean) { const g = createGame(way)
 const MEMORIES: Partial<Day2Memory>[] = []; for (const first of ['water', 'node'] as const) for (const operator of ['free', 'ham'] as const) for (const kofler of ['trusts', 'honest', 'evasive'] as const) MEMORIES.push({ first, operator, kofler });
 /** Everything that can be remembered, chosen on the map and answered. */
 const ways: Way[] = [];
-for (const memory of MEMORIES) for (const season of ['winter', 'summer'] as const) for (const mine of OWN) for (const niko of NIKOS) for (const move of niko === 'laterne' ? [undefined] : [undefined, 'laterne' as const, ...OWN.filter((o) => o !== mine)]) for (const leak2 of [false, true]) for (const toni of [false, true]) for (const praise of [false, true]) for (const ham of memory.operator === 'ham' ? [false, true] : [false]) ways.push({ memory, season, mine, niko, move, leak2, toni, praise, ham });
+for (const memory of MEMORIES) for (const season of ['winter', 'summer'] as const /* the other two: day2-late-seasons.test.ts */) for (const mine of OWN) for (const niko of NIKOS) for (const move of niko === 'laterne' ? [undefined] : [undefined, 'laterne' as const, ...OWN.filter((o) => o !== mine)]) for (const leak2 of [false, true]) for (const toni of [false, true]) for (const praise of [false, true]) for (const ham of memory.operator === 'ham' ? [false, true] : [false]) ways.push({ memory, season, mine, niko, move, leak2, toni, praise, ham });
 
 test('every combination of what is remembered, of the places and of the answers reaches the end', () => {
   assert.equal(ways.length, 2 * 3 * 2 * 3 * (4 + 1) * 8 * 1.5 * 2);
@@ -41,9 +41,9 @@ test('only somebody with the exam is offered amateur radio', () => {
   const at = (operator: 'free' | 'ham') => until({ memory: { operator } }, (g) => !!g.dialog?.choices.some((c) => c.id === 'mesh')).dialog!.choices.map((c) => c.id); assert.deepEqual(at('free'), ['mesh']); assert.deepEqual(at('ham'), ['mesh', 'ham']);
 });
 test('every sentence is heard in some way, and each has its season', () => {
-  const some: Way[] = [{ memory: { operator: 'ham', kofler: 'evasive' }, ham: true, mine: 'sonnwendhof', toni: true, leak2: true }, { memory: { kofler: 'honest', first: 'node' }, mine: 'sonnwendhof', season: 'summer' }, { niko: 'laterne', leak2: true, mine: 'bruecke' }, { mine: 'schuldach', move: 'laterne' }, { mine: 'sonnwendhof', leak2: true }];
-  const called = until({ mine: 'bruecke' }, (e) => e.story.state === 'carry' && !e.dialog); called.pos.x = 100; for (let i = 0; i < 2; i++) { press(called); called.tick(2); if (called.dialog) called.choose('walk'); called.tick(2); } const said = some.map((w) => run(w).said), all = [...said, ...called.seen.said].join('\n'); for (const id in SAY) assert.ok(all.includes(text(id)), id); assert.equal(Object.keys(SAY).length, 36);
-  assert.ok(said[0].includes('WUMM') && !said[0].includes('ganz braun')); assert.ok(said[1].includes('ganz braun') && !said[1].includes('WUMM'));
+  const some: Way[] = [{ memory: { operator: 'ham', kofler: 'evasive' }, ham: true, mine: 'sonnwendhof', toni: true, leak2: true }, { memory: { kofler: 'honest', first: 'node' }, mine: 'sonnwendhof', season: 'summer' }, { niko: 'laterne', leak2: true, mine: 'bruecke' }, { mine: 'schuldach', move: 'laterne' }, { mine: 'sonnwendhof', leak2: true, season: 'autumn' }];
+  const called = until({ mine: 'bruecke' }, (e) => e.story.state === 'carry' && !e.dialog); called.pos.x = 100; for (let i = 0; i < 2; i++) { press(called); called.tick(2); if (called.dialog) called.choose('walk'); called.tick(2); } const said = some.map((w) => run(w).said), all = [...said, ...called.seen.said].join('\n'); for (const id in SAY) assert.ok(all.includes(text(id)), id); assert.equal(Object.keys(SAY).length, 37);
+  assert.ok(said[0].includes('WUMM') && !said[0].includes('ganz braun')); assert.ok(said[1].includes('ganz braun') && !said[1].includes('WUMM')); assert.ok(said[4].includes('laut geknackt') && !/WUMM|ganz braun/.test(said[4]));
 });
 test('nobody hears more than ten spoken lines before he can decide', () => {
   const spoken = new Set(Object.values(SAY).map((l) => l.text));
@@ -84,10 +84,10 @@ test('whoever stands beside Jakob needs no radio, and none of his answers is one
 });
 test('the boy lives in the last house but one: a node reaches it, or the box of a neighbour passes his words on, table to table in the radio model', () => {
   const land = woodland({ heightAt: terrain.heightAt, coverAt, buildingHeightAt: city.heightAt }), houses = westHouses(city), upper = WEST.houses.filter((h) => h.street === 'stollenweg').sort((a, b) => a.x - b.x); assert.equal(WEST.home, upper[1].id);
-  for (const season of ['winter', 'summer'] as const) for (const mine of OWN) for (const niko of NIKOS) {
-    const maps: Game['cover'][] = [], way: Way = { season, mine, niko }, g = createGame(way); g.bus.on('cover', (c) => maps.push(c)); play(g, way); const last = maps.filter((m) => m !== null).at(-1)!, chain = [WEST.home, ...last.via], heard = new Set(last.reached);
+  for (const season of ['winter', 'spring', 'summer', 'autumn'] as const) for (const mine of OWN) for (const niko of NIKOS) {
+    const maps: Game['cover'][] = [], way: Way = { season, mine, niko }, g = createGame(way); g.bus.on('cover', (c) => maps.push(c)); play(g, way); const last = maps.filter((m) => m !== null).at(-1)!, trees = season === 'winter' ? 'winter' : 'summer' /* bare only with snow, as in day2-west.ts */, chain = [WEST.home, ...last.via], heard = new Set(last.reached);
     assert.equal(last.home, WEST.home); assert.equal(heard.has(WEST.home), !last.via.length); assert.ok(heard.has(chain.at(-1)!)); assert.equal(last.via.length > 0, mine === 'schuldach' && niko === 'hochstand');
-    for (let i = 1; i < chain.length; i++) { const at = (id: number) => houses.find((h) => h.id === id)!; assert.ok(neighbourMargin(at(chain[i - 1]), at(chain[i]), land, season) >= 0); assert.ok(neighbourMargin(at(chain[i]), at(chain[i - 1]), land, season) >= 0); }
+    for (let i = 1; i < chain.length; i++) { const at = (id: number) => houses.find((h) => h.id === id)!; assert.ok(neighbourMargin(at(chain[i - 1]), at(chain[i]), land, trees) >= 0); assert.ok(neighbourMargin(at(chain[i]), at(chain[i - 1]), land, trees) >= 0); }
   }
 });
 test('the clock never goes back: a slow midday moves the afternoon', () => {

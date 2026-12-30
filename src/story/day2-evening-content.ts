@@ -1,5 +1,7 @@
 // The evening of day two: all texts, no logic (that is in day2-evening.ts and day2-list.ts). docs/day2/evening-script.md tells the scenes in order.
 // People, teams, callsigns, streets and buildings are invented. Facts and law: docs/day2/facts.md. The mayor orders, the fire service carries it out, the player passes on and keeps the list.
+import type { BySeason } from '../core/climate.ts';
+import type { Season } from '../core/events.ts';
 import { CALLS } from '../radio/callsigns.ts';
 import type { EveningAction } from './day2-evening.ts';
 import type { Column, House, Step } from './day2-list.ts';
@@ -7,20 +9,27 @@ import type { Line } from './day2-content.ts';
 import type { Option, PlainCase, Talk } from './types.ts';
 
 /** The clock when the evening begins, in minutes: with the exam the warning comes half an hour earlier. */
-export const EVENING: Record<'winter' | 'summer', Record<'ham' | 'free', number>> = { winter: { ham: 17 * 60 + 5, free: 17 * 60 + 30 }, summer: { ham: 19 * 60 + 5, free: 19 * 60 + 30 } };
-/** The clock is at least so far: people come through the door, the slope comes down, everybody goes to bed. */
-export const LATER: Record<'winter' | 'summer', Record<'door' | 'quiet' | 'late', number>> = { winter: { door: 19 * 60 + 25, quiet: 19 * 60 + 52, late: 21 * 60 + 10 }, summer: { door: 20 * 60 + 25, quiet: 20 * 60 + 52, late: 22 * 60 + 10 } };
+export const EVENING: BySeason<Record<'ham' | 'free', number>> = {
+  winter: { ham: 17 * 60 + 5, free: 17 * 60 + 30 }, spring: { ham: 18 * 60 + 35, free: 19 * 60 }, summer: { ham: 19 * 60 + 5, free: 19 * 60 + 30 }, autumn: { ham: 17 * 60 + 45, free: 18 * 60 + 10 },
+};
+/** The clock is at least so far: people come through the door, it comes down in the Stollenweg, everybody goes to bed. */
+export const LATER: BySeason<Record<'door' | 'quiet' | 'late', number>> = {
+  winter: { door: 19 * 60 + 25, quiet: 19 * 60 + 52, late: 21 * 60 + 10 }, spring: { door: 20 * 60, quiet: 20 * 60 + 27, late: 21 * 60 + 45 },
+  summer: { door: 20 * 60 + 25, quiet: 20 * 60 + 52, late: 22 * 60 + 10 }, autumn: { door: 19 * 60 + 40, quiet: 20 * 60 + 7, late: 21 * 60 + 25 },
+};
 
-/** Every spoken line under the name of its recording. */
-export const SAY: Record<string, Line> = {
+/** Every spoken line under the name of its recording. when: only in these seasons; why the houses are cleared is another reason in each of them (night-reason.ts). */
+export const SAY: Record<string, Omit<Line, 'when'> & { when?: Season[] }> = {
   // Die Warnung
-  'd2e-warn-winter': { who: 'seewalden', radio: true, when: 'winter', text: `${CALLS.player} von ${CALLS.seewalden}. Bei uns schneit es seit Mittag, nass und schwer. Eine Lawine ist auf die Straße abgegangen. Die Straße war gesperrt, verletzt ist niemand.` },
-  'd2e-warn-summer': { who: 'seewalden', radio: true, when: 'summer', text: `${CALLS.player} von ${CALLS.seewalden}. Das Gewitter war grad bei uns. Der Hang ist abgerutscht, Schlamm und Steine liegen auf der Straße. Die war gesperrt, verletzt ist niemand.` },
+  'd2e-warn-winter': { who: 'seewalden', radio: true, when: ['winter'], text: `${CALLS.player} von ${CALLS.seewalden}. Bei uns schneit es seit Mittag, nass und schwer. Eine Lawine ist auf die Straße abgegangen. Die Straße war gesperrt, verletzt ist niemand.` },
+  'd2e-warn-spring': { who: 'seewalden', radio: true, when: ['spring'], text: `${CALLS.player} von ${CALLS.seewalden}. Bei uns schüttet es seit Mittag. Der Bach ist über die Ufer gegangen, das Wasser steht auf der Straße. Die war gesperrt, verletzt ist niemand.` },
+  'd2e-warn-summer': { who: 'seewalden', radio: true, when: ['summer'], text: `${CALLS.player} von ${CALLS.seewalden}. Das Gewitter war grad bei uns. Der Hang ist abgerutscht, Schlamm und Steine liegen auf der Straße. Die war gesperrt, verletzt ist niemand.` },
+  'd2e-warn-autumn': { who: 'seewalden', radio: true, when: ['autumn'], text: `${CALLS.player} von ${CALLS.seewalden}. Bei uns geht seit Mittag ein schwerer Sturm. Dächer hat es abgedeckt, Bäume liegen auf der Straße. Die war gesperrt, verletzt ist niemand.` },
   'd2e-warn-over': { who: 'seewalden', radio: true, text: 'Jetzt zieht es zu euch hinüber. Passt auf euch auf. 73.' },
   // Vierzehn
   'd2e-boss-0': { who: 'brandstaetter', text: 'Also. Das obere Ende, vier Häuser, vierzehn Leute. Wir gehen von Tür zu Tür.' },
-  'd2e-boss-winter': { who: 'brandstaetter', when: 'winter', text: 'Wir räumen nicht, weil was passiert ist. Wir räumen, damit nichts passiert.' },
-  'd2e-boss-summer': { who: 'brandstaetter', when: 'summer', text: 'Jetzt haben wir noch Zeit. Wenn der Schlamm kommt, haben wir keine mehr.' },
+  'd2e-boss-winter': { who: 'brandstaetter', when: ['winter', 'spring', 'autumn'], text: 'Wir räumen nicht, weil was passiert ist. Wir räumen, damit nichts passiert.' },
+  'd2e-boss-summer': { who: 'brandstaetter', when: ['summer'], text: 'Jetzt haben wir noch Zeit. Wenn der Schlamm kommt, haben wir keine mehr.' },
   'd2e-boss-1': { who: 'brandstaetter', text: 'Du führst die Liste. Fertig ist einer erst, wenn er da bei euch durch die Tür geht.' },
   'd2e-kofler-0': { who: 'kofler', text: 'Ich stell mich jetzt unten an die Straße. Hinauf kommt mir keiner mehr, auch nicht wegen der Katze. Drum dürfen Sie die Hausnummern heut am Funk sagen.' },
   'd2e-gerti-0': { who: 'gerti', text: 'Und ich setz mich neben dich. Aber reden tust du.' },
@@ -40,7 +49,8 @@ export const SAY: Record<string, Line> = {
   'd2e-count-2': { who: 'jakob', text: 'Vierzehn!' },
   'd2e-boss-2': { who: 'brandstaetter', radio: true, text: 'Vierzehn. Da oben ist keiner mehr. Wir kommen heim.' },
   // Zuletzt gehört
-  'd2e-silence-0': { who: 'brandstaetter', text: 'Jetzt ist es herunten. Und keiner war dort.' },
+  'd2e-silence-0': { who: 'brandstaetter', when: ['winter', 'summer'], text: 'Jetzt ist es herunten. Und keiner war dort.' },
+  'd2e-silence-mild': { who: 'brandstaetter', when: ['spring', 'autumn'], text: 'Jetzt ist es passiert. Und keiner war dort.' },
   // Zwei Stunden
   'd2e-kofler-1': { who: 'kofler', text: 'In der Früh hätt ich noch gefragt, ob Sie vom Funk sind. Jetzt frag ich nicht mehr.' },
   'd2e-gerti-1': { who: 'gerti', text: 'So. Du legst dich jetzt zwei Stunden hin. Ich übernehm.' },
@@ -49,13 +59,32 @@ export const SAY: Record<string, Line> = {
 };
 
 /** Sentences that are only read and differ by season. */
-type BySeason = { winter: string; summer: string };
-export const SEEN: Record<string, BySeason> = {
-  cut: { winter: 'Der Schnee fällt dicht und gerade. Um die Hoflampe liegt ein weißer Schein.', summer: 'Das Licht ist gelb und grau. Die Fahnen hängen still, dann kommt die erste Böe.' },
-  news: { winter: 'Meldung aus Seewalden: Schwerer, nasser Schnee, eine Lawine ist auf eine gesperrte Straße abgegangen. Das Wetter zieht zu Ihnen.', summer: 'Meldung aus Seewalden: Schweres Gewitter, ein Hang ist auf eine gesperrte Straße abgerutscht. Es zieht zu Ihnen.' },
-  order: { winter: 'Die Bürgermeisterin hat die Räumung des oberen Stollenwegs angeordnet. Die Lawinenkommission sagt: noch heute. Durchführung: Feuerwehr, Kommandant Brandstätter. Aufnahme: Leuchtturm Mitte.', summer: 'Die Bürgermeisterin hat die Räumung des oberen Stollenwegs angeordnet, bevor das Gewitter da ist. Durchführung: Feuerwehr, Kommandant Brandstätter. Aufnahme: Leuchtturm Mitte.' },
-  door: { winter: 'Die Tür geht auf und zu, auf und zu. Schnee weht herein, und mit ihm Leute. Jakob tippt jedem auf die Schulter und zählt.', summer: 'Die Tür geht auf und zu, auf und zu. Regen weht herein, und mit ihm Leute. Jakob tippt jedem auf die Schulter und zählt.' },
-  tea: { winter: 'Tee, nasse Mäntel, und jemand schneidet die Torte an. Brandstätter kommt herein, weiß vom Schnee.', summer: 'Tee, nasse Jacken, und jemand schneidet die Torte an. Brandstätter kommt herein und tropft.' },
+const RAIN = 'Die Tür geht auf und zu, auf und zu. Regen weht herein, und mit ihm Leute. Jakob tippt jedem auf die Schulter und zählt.', DRIPS = 'Tee, nasse Jacken, und jemand schneidet die Torte an. Brandstätter kommt herein und tropft.';
+const DEEP = 'Dann kommt es, von weit weg: ein tiefer, langer Ton. Die Häferl zittern. Die Lampe schwingt. Der Hund steht auf.';
+export const SEEN: Record<string, BySeason<string>> = {
+  cut: {
+    winter: 'Der Schnee fällt dicht und gerade. Um die Hoflampe liegt ein weißer Schein.', spring: 'Der Regen fällt dicht und hört nicht auf. Im Hof steht das Wasser.',
+    summer: 'Das Licht ist gelb und grau. Die erste Böe fährt durch den Hof.', autumn: 'Der Wind kommt vom Berg herunter. Er pfeift ums Haus, und die Bäume biegen sich.',
+  },
+  news: {
+    winter: 'Meldung aus Seewalden: Schwerer, nasser Schnee, eine Lawine ist auf eine gesperrte Straße abgegangen. Das Wetter zieht zu Ihnen.',
+    spring: 'Meldung aus Seewalden: Starkregen, ein Bach ist über die Ufer gegangen, Wasser steht auf einer gesperrten Straße. Das Wetter zieht zu Ihnen.',
+    summer: 'Meldung aus Seewalden: Schweres Gewitter, ein Hang ist auf eine gesperrte Straße abgerutscht. Es zieht zu Ihnen.',
+    autumn: 'Meldung aus Seewalden: Schwerer Sturm, Dächer abgedeckt, Bäume liegen auf einer gesperrten Straße. Er zieht zu Ihnen.',
+  },
+  order: {
+    winter: 'Die Bürgermeisterin hat die Räumung des oberen Stollenwegs angeordnet. Die Lawinenkommission sagt: noch heute. Durchführung: Feuerwehr, Kommandant Brandstätter. Aufnahme: Leuchtturm Mitte.',
+    spring: 'Die Bürgermeisterin hat die Räumung des oberen Stollenwegs angeordnet. Steht die Straße unter Wasser, kommt dort niemand mehr heraus. Durchführung: Feuerwehr, Kommandant Brandstätter. Aufnahme: Leuchtturm Mitte.',
+    summer: 'Die Bürgermeisterin hat die Räumung des oberen Stollenwegs angeordnet, bevor das Gewitter da ist. Durchführung: Feuerwehr, Kommandant Brandstätter. Aufnahme: Leuchtturm Mitte.',
+    autumn: 'Die Bürgermeisterin hat die Räumung des oberen Stollenwegs angeordnet, bevor der Sturm da ist. Dort können Bäume auf die Häuser fallen. Durchführung: Feuerwehr, Kommandant Brandstätter. Aufnahme: Leuchtturm Mitte.',
+  },
+  door: {
+    winter: 'Die Tür geht auf und zu, auf und zu. Schnee weht herein, und mit ihm Leute. Jakob tippt jedem auf die Schulter und zählt.', spring: RAIN, summer: RAIN,
+    autumn: 'Die Tür geht auf und zu, auf und zu. Wind und Regen wehen herein, und mit ihnen Leute. Jakob tippt jedem auf die Schulter und zählt.',
+  },
+  tea: { winter: 'Tee, nasse Mäntel, und jemand schneidet die Torte an. Brandstätter kommt herein, weiß vom Schnee.', spring: DRIPS, summer: DRIPS, autumn: DRIPS },
+  /** What is heard of it in the hall. Nobody sees it, and nobody is there. */
+  rumble: { winter: DEEP, spring: DEEP, summer: DEEP, autumn: 'Dann kommt es, von weit weg: ein Krachen, dann noch eines, dann viele. Die Böe ist da. Die Häferl zittern. Die Lampe schwingt. Der Hund steht auf.' },
 };
 export const TOLD = {
   /** The list lies ready. ham: whoever has fetched the warning himself has won time for the first door. */ sheetFree: 'Jakob steht mit dem Bleistift an der Tür. Vor dir liegt die Liste.', sheetHam: 'Jakob steht mit dem Bleistift an der Tür. Vor dir liegt die Liste. Die Warnung war früh da: Familie Lipp ist schon unterwegs.',
@@ -73,13 +102,20 @@ const news = (id: string, what: string): PlainCase => ({
   answer: { who: 'seewalden', what: id, where: 'hierher', count: 0, urgency: 'dringend' },
   options: { who: [{ id: 'seewalden', label: 'Leuchtturm Seewalden, verletzt ist niemand' }], what: [{ id, label: what }], where: [{ id: 'hierher', label: 'Zieht von Seewalden zu uns' }], urgency: [...NONE, { id: 'dringend', label: 'Dringend, noch heute Abend' }] }, questions: [],
 });
-/** The one message to the dispatch centre: the warning from the next valley. PURE: so the bundler can leave it out of the normal game. */
-export const REQUESTS: Record<'snow' | 'mud', PlainCase> = { snow: /* @__PURE__ */ news('snow', 'Schwerer, nasser Schnee, eine Lawine ist auf eine gesperrte Straße abgegangen'), mud: /* @__PURE__ */ news('mud', 'Schweres Gewitter, ein Hang ist auf eine gesperrte Straße abgerutscht') };
+/** The one message to the dispatch centre: the warning from the next valley, by season. PURE: so the bundler can leave it out of the normal game. */
+export type WarningId = 'snow' | 'water' | 'mud' | 'wind';
+export const WARNING: BySeason<WarningId> = { winter: 'snow', spring: 'water', summer: 'mud', autumn: 'wind' };
+export const REQUESTS: Record<WarningId, PlainCase> = {
+  snow: /* @__PURE__ */ news('snow', 'Schwerer, nasser Schnee, eine Lawine ist auf eine gesperrte Straße abgegangen'),
+  water: /* @__PURE__ */ news('water', 'Starkregen, ein Bach steht auf einer gesperrten Straße'),
+  mud: /* @__PURE__ */ news('mud', 'Schweres Gewitter, ein Hang ist auf eine gesperrte Straße abgerutscht'),
+  wind: /* @__PURE__ */ news('wind', 'Schwerer Sturm, abgedeckte Dächer, Bäume auf einer gesperrten Straße'),
+};
 
 /** lines: names of SAY, SEEN or TOLD, or a text that is only read. pick: the choices come from day2-evening.ts. In the windows of STEP the list can be written on. say: the choice may be spoken, where it goes over the radio and something depends on it. */
 export const DIALOGS: Record<string, Talk<EveningAction>> = {
   // with the exam the player fetches the warning himself
-  warn: { speaker: `Seewalden, ${CALLS.seewalden}`, role: 'radio-call', lines: ['d2e-warn-winter', 'd2e-warn-summer', 'd2e-warn-over'], choices: [{ id: 'ok', label: `Verstanden, danke. 73, ${CALLS.player}.`, do: 'pass' }] },
+  warn: { speaker: `Seewalden, ${CALLS.seewalden}`, role: 'radio-call', lines: ['d2e-warn-winter', 'd2e-warn-spring', 'd2e-warn-summer', 'd2e-warn-autumn', 'd2e-warn-over'], choices: [{ id: 'ok', label: `Verstanden, danke. 73, ${CALLS.player}.`, do: 'pass' }] },
   sent: { speaker: 'Leitstelle', role: 'dispatch', lines: ['Verstanden. Wir geben es sofort der Bürgermeisterin weiter.'], choices: [{ id: 'ok', label: 'Jakob, sag es dem Kommandanten!', do: 'order' }] },
   news: { speaker: 'Leitstelle', role: 'dispatch', lines: ['news'], choices: [{ id: 'ok', label: 'Verstanden. Was heißt das für uns?', do: 'order' }] },
   order: { speaker: 'Leitstelle', role: 'dispatch', lines: ['order'], choices: [{ id: 'ok', label: 'Verstanden. Wir nehmen alle auf.', do: 'boss' }] },
@@ -102,7 +138,7 @@ export const DIALOGS: Record<string, Talk<EveningAction>> = {
   fox: { speaker: FOX, role: 'mesh', lines: ['„Hier Fuchs. Wir gehen jetzt. Mein Kasten bleibt am Fensterbrett. Der passt aufs Haus auf.“'], choices: [{ id: 'ok', label: 'Guter Platz, Fuchs. Komm zu uns.', do: 'nine' }] },
   // they come in
   door: { speaker: HALL, role: 'notice', lines: ['door'], choices: [{ id: 'ok', label: 'Wer durch die Tür geht, ist da.', do: 'in1' }] },
-  in1: { speaker: HALL, role: 'notice', lines: ['Zuerst ein Hund. Hinter ihm Familie Lipp mit Laternen. Dann Familie Hirt, sechs Leute und eine Torte unter dem Regenschirm.'], pick: true },
+  in1: { speaker: HALL, role: 'notice', lines: ['Zuerst ein Hund. Hinter ihm Familie Lipp mit Laternen. Dann Familie Hirt, sechs Leute und eine Torte, zugedeckt mit einer Jacke.'], pick: true },
   in2: { speaker: HALL, role: 'notice', lines: ['Herr Ploner kommt herein und sucht das Bett am Fenster. Und da ist die Nr. 9: Paul an der Hand seiner Mama.'], pick: true },
   thirteen: { speaker: 'Jakob', role: 'helper', lines: ['d2e-count-0'], choices: [{ id: 'ok', label: 'Dreizehn? Es müssen vierzehn sein.', do: 'whichHouse' }] },
   whichHouse: { speaker: BOSS_AIR, role: 'radio-call', lines: ['d2e-count-1'], choices: [{ id: 'ok', label: 'Moment. Ich schau auf die Liste.', do: 'who' }] },
@@ -113,11 +149,11 @@ export const DIALOGS: Record<string, Talk<EveningAction>> = {
   fourteen: { speaker: 'Jakob', role: 'helper', lines: ['d2e-count-2'], say: 'd2e-all-here', choices: [{ id: 'ok', label: 'Brandstätter, es sind alle da. Vierzehn.', do: 'home' }] },
   home: { speaker: BOSS_AIR, role: 'radio-call', lines: ['d2e-boss-2'], say: 'd2e-report', choices: [{ id: 'ok', label: 'Leitstelle, von Funkbrücke 7: vierzehn von vierzehn sind da.', do: 'resch' }] },
   resch: { speaker: HALL, role: 'notice', lines: ['Alle klatschen. Frau Resch kommt an Rudis Arm herein und fragt, auf wen die vielen Leute warten.'], choices: [{ id: 'ok', label: 'Auf Sie, Frau Resch.', do: 'tea' }] },
-  // the slope
+  // the slope, the brook or the trees: only heard
   tea: { speaker: HALL, role: 'notice', lines: ['tea'], choices: [{ id: 'ok', label: 'Ein Stück Torte nehmen', do: 'rumble' }] },
-  rumble: { speaker: HALL, role: 'notice', lines: ['Dann kommt es, von weit weg: ein tiefer, langer Ton. Die Häferl zittern. Die Lampe schwingt. Der Hund steht auf.', 'Niemand sagt etwas.'], choices: [{ id: 'ok', label: 'Das Mesh-Gerät piepst.', do: 'last' }] },
+  rumble: { speaker: HALL, role: 'notice', lines: ['rumble', 'Niemand sagt etwas.'], choices: [{ id: 'ok', label: 'Das Mesh-Gerät piepst.', do: 'last' }] },
   last: { speaker: 'Mesh-Gerät', role: 'mesh', lines: ['last'], choices: [{ id: 'ok', label: 'Den Text Brandstätter zeigen', do: 'silence' }] },
-  silence: { speaker: BOSS, role: 'resident', lines: ['d2e-silence-0'], choices: [{ id: 'ok', label: 'Paul schaut dich an.', do: 'paul' }] },
+  silence: { speaker: BOSS, role: 'resident', lines: ['d2e-silence-0', 'd2e-silence-mild'], choices: [{ id: 'ok', label: 'Paul schaut dich an.', do: 'paul' }] },
   paul: { speaker: 'Paul, der Fuchs', role: 'resident', lines: ['„Ist mein Kasten jetzt tot?“'], choices: [{ id: 'brave', label: 'Er hat bis zum Schluss aufgepasst.', do: 'night' }, { id: 'new', label: 'Du kriegst einen neuen. Und du bist jetzt beim Funk.', do: 'night' }] },
   // the night
   night: { speaker: HALL, role: 'notice', lines: ['Bis morgen früh geht niemand hinauf.', 'night', 'petek', 'Frau Kofler legt ihr Funkgerät zum Laden auf das Pult, neben die kleinen.'], choices: [{ id: 'ok', label: 'Ist noch Suppe da?', do: 'kofler1' }] },

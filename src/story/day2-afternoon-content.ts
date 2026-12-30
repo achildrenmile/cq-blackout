@@ -1,12 +1,12 @@
 // The afternoon of day two: all texts and facts, no logic (that is in day2-afternoon.ts). docs/day2/afternoon-script.md tells the scenes in order.
 // People, teams, callsigns, streets and buildings are invented.
-import type { Season } from '../core/events.ts';
+import type { BySeason } from '../core/climate.ts';
 import type { AfternoonAction, NikoPlace, OwnPlace, PlaceId, Teller } from './day2-afternoon.ts';
 import type { Line } from './day2-content.ts';
 import type { PlainCase, Talk } from './types.ts';
 
-/** The clock at the beginning, in minutes. At the end the light goes: in winter the sun is down, in summer the storm stands over the town. */
-export const AFTERNOON: Partial<Record<Season, number>> = { winter: 15 * 60 + 20, summer: 17 * 60 };
+/** The clock at the beginning, in minutes. At the end the light goes: in winter and autumn the sun is down, in spring and summer the storm stands over the town. */
+export const AFTERNOON: BySeason<number> = { winter: 15 * 60 + 20, spring: 16 * 60 + 45, summer: 17 * 60, autumn: 16 * 60 };
 
 /** Every spoken line under the name of its recording. */
 export const SAY: Record<string, Line> = {
@@ -51,7 +51,8 @@ export const SAY: Record<string, Line> = {
   'd2a-boss-hat': { who: 'brandstaetter', radio: true, text: 'Ich hab grad mit der Leitstelle geschrieben. Mit so einem Kästchen! Hut ab. Und bei mir heißt das: Helm ab.' },
   // Wumm
   'd2a-end-winter': { who: 'brandstaetter', text: 'Wumm? ... Das ist kein Adler. Das ist der Schnee am Hang.' },
-  'd2a-end-summer': { who: 'brandstaetter', text: 'Braun? Bei uns hat\'s noch keinen Tropfen geregnet. Oben schon.' },
+  'd2a-end-brook': { who: 'brandstaetter', text: 'Braun? Dann schüttet es oben am Berg schon ordentlich.' },
+  'd2a-end-autumn': { who: 'brandstaetter', text: 'Geknackt? ... Das ist kein Adler. Da oben geht schon der Wind.' },
   'd2a-end-0': { who: 'brandstaetter', text: 'Zeig mir auf der Karte, wo der Bub wohnt.' },
 };
 
@@ -108,7 +109,7 @@ export const DIALOGS: Record<string, Talk<AfternoonAction>> = {
   sure: { speaker: MAP, role: 'notice', lines: ['plan'], choices: [{ id: 'go', label: 'So machen wir es.', do: 'carry' }, { id: 'again', label: 'Noch einmal wählen', do: 'mine' }] },
   path: { speaker: 'Der Weg in den Westen', role: 'notice', lines: ['Zu Fuß sind es ein paar Minuten durch die Stadt. Der Niko ist schon unterwegs.'], choices: [{ id: 'skip', label: 'Weg abkürzen', do: 'skipWay' }, { id: 'walk', label: 'Den ganzen Weg gehen', do: 'close' }] },
   schuldach: { speaker: 'Schuldach', role: 'notice', lines: ['In der Dachrinne steckt ein Fußball. Darauf steht mit Filzstift: 3B. Du wirfst ihn hinunter. Irgendwer jubelt.'], choices: [{ id: 'ok', label: 'Jetzt der Kasten.', do: 'mount' }] },
-  bruecke: { speaker: 'Brücke am Bach', role: 'notice', lines: ['Unter dir rinnt der Bach. Man sieht jeden Stein.'], choices: [{ id: 'ok', label: 'Jetzt der Kasten.', do: 'mount' }] },
+  bruecke: { speaker: 'Brücke am Bach', role: 'notice', lines: ['Unter dir rinnt der Bach über die Steine.'], choices: [{ id: 'ok', label: 'Jetzt der Kasten.', do: 'mount' }] },
   sonnwendhof: { speaker: 'Herr Petek', role: 'resident', lines: ['d2a-petek'], choices: [{ id: 'ok', label: 'Danke, Herr Petek. Es dauert nicht lang.', do: 'mount' }] },
   wait: { speaker: 'Ein paar Minuten später', role: 'notice', lines: ['Der Niko hat den weiteren Weg. Du richtest alles her und wartest, bis er dort ist.'], choices: [{ id: 'ok', label: 'Er ist dort. Los geht\'s.', do: 'waited' }] },
   fill: { speaker: MAP, role: 'notice', lines: ['Zwei grüne Lampen! Und auf der Karte geht ein Haus nach dem andern an.'], choices: [{ id: 'ok', label: 'Jakob, siehst du das?', do: 'judge' }] },
@@ -144,11 +145,14 @@ export const COVER = { good: 'd2a-cover-good', medium: 'd2a-cover-medium', schoo
 export const STREETS: Record<string, string> = { stollenweg: 'Stollenweg', zirbengasse: 'Zirbengasse', schulstrasse: 'Schulstraße' };
 export const TASK = { mesh: 'Dann PMR für die Freiwilligen. Und Mesh für den Weg zur Leitstelle.', ham: 'Ich komm mit Amateurfunk hinüber.' };
 export const MOVE = { move: 'Einen Node umstellen', give: 'Dann sag ich, wer dran ist.' };
-/** What the boy writes when the light goes. */
-export const THUMP = {
+/** What the boy writes when the light goes, and what Brandstätter says to it: snow, the brown brook, the wind. */
+const BROOK = '„Hier Fuchs. Unser Bach ist auf einmal ganz braun. Und so laut war er noch nie.“';
+export const THUMP: BySeason<string> = {
   winter: '„Hier Fuchs. Hinter unserem Haus hat es WUMM gemacht. Ganz tief im Schnee. War das der Adler?“',
-  summer: '„Hier Fuchs. Unser Bach ist auf einmal ganz braun. In der Früh hab ich noch die Steine gesehen.“',
+  spring: BROOK, summer: BROOK,
+  autumn: '„Hier Fuchs. Hinter unserem Haus hat es laut geknackt. Jetzt steht ein Baum ganz schief. War das der Adler?“',
 };
+export const LISTENS: BySeason<string> = { winter: 'd2a-end-winter', spring: 'd2a-end-brook', summer: 'd2a-end-brook', autumn: 'd2a-end-autumn' };
 export const GOALS = {
   crew: 'Sprich mit Frau Kofler', desk: 'Geh zu Jakob an den Funktisch', chart: 'Such zwei Plätze auf der Karte aus', job: 'Beim Node: {0}', link: 'Warte auf die grüne Lampe', cover: 'Schau auf die Karte', net: 'Sag, wer dran ist', mesh: 'Nimm das Mesh-Gerät und schick die Nachricht weiter', stay: 'Bleib am Funk', thump: 'Lies, was der Fuchs schreibt', dusk: 'Schau hinauf zum Hang', jakob: 'Jakob',
 };

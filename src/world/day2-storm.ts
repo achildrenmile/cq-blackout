@@ -1,10 +1,10 @@
 // The weather of the evening of day two, only by what it does: wind, snow or rain that grow stronger, a cup on the desk that trembles, a place far away from which the deep sound comes. The slope itself is never seen.
 import * as THREE from 'three';
-import { climate } from '../core/climate.ts';
+import { bySeason, climate } from '../core/climate.ts';
 import type { Context } from '../core/context.ts';
 import type { Point } from '../core/events.ts';
 import { SLOPE, STORM, type StormName } from './day2-ground.ts';
-import type { Weather } from '../core/weather.ts';
+import { air, type Weather } from '../core/weather.ts';
 
 /** Where the cup stands on the front desk, in metres of the rooms. */
 const CUP: [number, number, number] = [2.12, 1.076, -3.37], TREMBLE = 7; // seconds
@@ -19,7 +19,7 @@ export function createStorm(ctx: Context, { rooms, weather }: { rooms: THREE.Obj
     get name() { return name; }, /** 0..1: how hard the cup trembles at this moment, for its rattle. */ get tremble() { return shake; },
     /** The cup is on the desk, or not. */ cup(on: boolean) { cup.visible = on; },
     /** Asks for a step of the storm; null gives the weather back. Asking again for the same one does nothing. now: at once, after a cut or a saved game. */
-    ask(wish: StormName | null, now = false) { if (wish === name && !now) return; name = wish; const s = wish && STORM[climate.season === 'summer' || climate.season === 'spring' ? 'summer' : 'winter'][wish]; weather.burst(s ? now ? { ...s, over: .01 } : s : null); },
+    ask(wish: StormName | null, now = false) { if (wish === name && !now) return; name = wish; const s = wish && bySeason(STORM)[wish]; if (s && now && !climate.snow && s.air.fall! > .3) air.wet = 1; /* it has rained for a while: the yard is full of water */ weather.burst(s ? now ? { ...s, over: .01 } : s : null); },
     /** Far away the slope goes: the cup trembles. Gives the place and the seconds the sound needs, for whoever plays it. */
     rumble(p: Point, seconds = TREMBLE) { left = seconds; const far = Math.hypot(SLOPE.x - p.x, SLOPE.z - p.z); return { ...SLOPE, far, late: far / 340 }; },
     /** Where the deep sound comes from, for somebody who looks along yaw: -1 left to 1 right. */

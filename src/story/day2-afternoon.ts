@@ -1,9 +1,9 @@
 // The afternoon of day two: state machine without DOM and three.js, beside day2.ts. Texts live in day2-afternoon-content.ts, the one message to the dispatch centre goes through exchange.ts, windows are in windows.ts.
 // It begins with what the sections before have left behind (day2-memory.ts) and gives it back with its own answers for the evening. Nobody can lose, and no clock runs down.
-import { climate } from '../core/climate.ts';
+import { bySeason, climate } from '../core/climate.ts';
 import { HANDHELD } from '../radio/operators.ts';
 import { NAMES } from './day1-content.ts';
-import { AFTERNOON, AIR, CHART, COVER, CUTS, DIALOGS, GOALS, JOBS, MOVE, NEAR_JAKOB, NIKOS, NODE_LINK, OWN, PLACES, REPEAT, REQUESTS, SAY, STREETS, TASK, THUMP, VERA, WAIT, WORD } from './day2-afternoon-content.ts';
+import { AFTERNOON, AIR, CHART, COVER, CUTS, DIALOGS, GOALS, JOBS, LISTENS, MOVE, NEAR_JAKOB, NIKOS, NODE_LINK, OWN, PLACES, REPEAT, REQUESTS, SAY, STREETS, TASK, THUMP, VERA, WAIT, WORD } from './day2-afternoon-content.ts';
 import { freshMemory, handOver, leaked, memoryOf, sameClock, takeOver, type Day2Memory, type Handed } from './day2-memory.ts';
 import type { Result } from './day2-whole.ts';
 import { createExchange, type LogEntry, type RadioAction, type Shared } from './exchange.ts';
@@ -76,12 +76,12 @@ export function createAfternoon(api: AfternoonApi) {
   const toast = (text: string) => bus.emit('toast', { text });
   const away = (id: 'jakob' | OwnPlace) => { const p = api.playerPos(), q = api.spot(id); return p ? Math.hypot(p.x - q.x, p.z - q.z) : 999; };
   const pass = (minutes: number) => { s.elapsed += (minutes * 60) / CLOCK_SPEED; };
-  const winter = () => climate.season === 'winter', nodes = () => [s.mine, s.niko].filter((id) => id !== null);
+  const nodes = () => [s.mine, s.niko].filter((id) => id !== null);
   /** Lines that depend on what has happened: the name in a dialog, and which sentence it is today. */
   const TODAY: Record<string, () => string> = {
     'd2a-kofler': () => SAY[{ trusts: 'd2a-kofler-good', honest: 'd2a-kofler-honest', evasive: 'd2a-kofler-cool' }[s.memory.kofler]].text,
     'd2a-petek': () => SAY[s.memory.first === 'water' ? 'd2a-petek-glad' : 'd2a-petek-gruff'].text,
-    'd2a-end': () => SAY[winter() ? 'd2a-end-winter' : 'd2a-end-summer'].text, thump: () => THUMP[winter() ? 'winter' : 'summer'],
+    'd2a-end': () => SAY[bySeason(LISTENS)].text, thump: () => bySeason(THUMP),
     'd2a-cover': () => { const { quality: q, streets } = api.reach.reached(nodes()); return SAY[q !== 'medium' ? COVER[q] : streets.schulstrasse < streets.zirbengasse ? COVER.school : COVER.medium].text; }, // the street that has the most holes
     plan: () => [fill(CHART.yours, PLACES[s.mine ?? 'schuldach'].name), fill(CHART.nikos, PLACES[s.niko ?? 'hochstand'].name)].join('\n'),
   };
@@ -256,7 +256,7 @@ export function createAfternoon(api: AfternoonApi) {
   function begin() { exchange.use(s, script); windows.use(s, script); lastClock = ''; held = false; saying = null; working(null); bus.emit('seek', null); }
   /** memory: what the sections before have left behind; nothing at all is fine too. */
   function start(memory?: Partial<Day2Memory> | null, handed?: Handed | null) {
-    s = fresh(memoryOf({ ...memory, nodes: null, leak2: false, petekSeen: false })); Object.assign(s, takeOver(handed, AFTERNOON[winter() ? 'winter' : 'summer']!)); s.started = true; begin(); bus.emit('log:reset', {}); enter('crew'); radio('Bereit.'); say('kofler'); table(true);
+    s = fresh(memoryOf({ ...memory, nodes: null, leak2: false, petekSeen: false })); Object.assign(s, takeOver(handed, bySeason(AFTERNOON))); s.started = true; begin(); bus.emit('log:reset', {}); enter('crew'); radio('Bereit.'); say('kofler'); table(true);
   }
   const snapshot = (): SavedAfternoon => { const c: SavedAfternoon = { ...clone(s), begun: climate.start }; delete c.text; return c; };
   /** false: this is no save of this section, or it cannot be read; then it begins again. */
