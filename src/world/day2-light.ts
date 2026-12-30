@@ -68,8 +68,9 @@ const grey = (c: Rgb, k: number): Rgb => { const l = c[0] * .3 + c[1] * .59 + c[
 export function skiesOf(name: DayName, season: Season, storm: boolean): Skies {
   const clear = (s: 'winter' | 'summer'): Tone => ({ ...(s === 'winter' ? WINTER : SUMMER)[name], ...OPEN[s][name] }), late = name === 'gather' || name === 'dusk', tone = storm ? toneOf(name, season) : { ...toneOf(name, season), front: 0 }; if (storm && late) return { open: tone, tone, shut: tone };
   const open = season === 'winter' || season === 'summer' ? clear(season) : { ...blend(clear('winter'), clear('summer'), season === 'spring' ? .6 : .4), below: SUMMER[name].below };
+  // Without snow the ground throws nothing back: there the closed sky gives a little more, or grass and asphalt would be black at noon.
   // No sun, no hard shadow and no warm colour, the lamps earlier. What is dark already is not made darker.
-  const k = late ? 1 : .82, shut: Tone = { ...tone, power: 0, above: grey(tone.above, 1), soft: tone.soft * (late ? 1 : .9), zenith: grey(tone.zenith, k), rim: grey(tone.rim, k), cover: 1.2, lit: grey(tone.lit, late ? 1 : .72), shade: grey(tone.shade, k), storm: grey(tone.storm, 1), haze: grey(tone.haze, k), lamps: Math.max(tone.lamps, .3), torch: Math.max(tone.torch, .15) };
+  const k = late ? 1 : .82, shut: Tone = { ...tone, power: 0, above: grey(tone.above, 1), soft: tone.soft * (late ? 1 : season === 'winter' ? .9 : 1.1), zenith: grey(tone.zenith, k), rim: grey(tone.rim, k), cover: 1.2, lit: grey(tone.lit, late ? 1 : .72), shade: grey(tone.shade, k), storm: grey(tone.storm, 1), haze: grey(tone.haze, k), lamps: Math.max(tone.lamps, .3), torch: Math.max(tone.torch, .15) };
   return { open: { ...open, front: tone.front }, tone, shut };
 }
 /** How clear and how closed the sky is, 0 to 1 each; between them it is cloudy. */
@@ -175,7 +176,7 @@ export function createDaylight(ctx: Context): DayLight {
       const old = u < 1 ? under(from.skies, open, shut).sun : t.sun, next = u < 1 ? under(to.skies, open, shut).sun : t.sun; wander = u < 1 && from.day && to.day && place(old).dot(place(next)) < .995 ? Math.abs(2 * ease(u) - 1) : 1; const thick = Math.max(fall, mist), sun = t.power * (1 - .8 * thick) * wander, dim = 1 - .25 * fall;
       place(wander === 1 ? t.sun : u < .5 ? old : next, SUN); sunAt.value.copy(SUN); if (t.glow) { sunAt.value.y -= .5 * t.glow; sunAt.value.normalize(); }
       if (k > .5) { aim(SUN); moon.color.setRGB(...t.colour); if (quality.shadows) moon.shadow.intensity = t.shadow; moon.intensity = sun * (2 * k - 1); } else moon.intensity *= 1 - 2 * k;
-      hemi.color.lerp(hue.setRGB(...t.above), k); hemi.groundColor.lerp(hue.setRGB(...t.below), k); hemi.intensity = lerp(hemi.intensity, t.soft * dim * (high ? .55 : 1), k); scene.environmentIntensity = lerp(scene.environmentIntensity, .3 + .3 * t.soft, k);
+      hemi.color.lerp(hue.setRGB(...t.above), k); hemi.groundColor.lerp(hue.setRGB(...t.below), k); hemi.intensity = lerp(hemi.intensity, t.soft * dim * (climate.snow ? 1 : 1 + .4 * mist) * (high ? .55 : 1), k); scene.environmentIntensity = lerp(scene.environmentIntensity, .3 + .3 * t.soft, k);
       put({ value: hue }, t.haze, dim); haze.lerp(hue, k); fog.color.copy(haze); fog.density *= lerp(1, t.fog * (1 + .9 * fall), k); sky.murk.value = lerp(sky.murk.value, 26000 / (t.fog * (1 + 3 * thick)), k); sky.veil.value = lerp(sky.veil.value, 1, Math.min(1, k * 3));
       put(dome.sunCol, t.colour, Math.min(1.4, t.power * .5 + t.glow) * (1 - .9 * thick) * wander); for (const n of ['zenith', 'rim', 'lit', 'shade', 'storm'] as const) put(dome[n], t[n], dim); dome.cover.value = Math.max(t.cover, thick); dome.front.value = t.front;
       put(peak.peakLit, t.above, t.soft / Math.PI * .9 * dim); put(peak.peakSun, t.colour, sun / Math.PI);

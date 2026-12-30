@@ -1,6 +1,6 @@
 // Renders the sounds of day two, or with CQ_SOUNDS=3 those of day three, offline in a browser, measures them and writes WAV files, and one MP3 for each section to listen to.
 //   node node_modules/vite/bin/vite.js --port 5470 --strictPort --host 127.0.0.1 &
-//   node tools/dev/day2-sounds.ts http://127.0.0.1:5470 <empty dir> [name,name+name …]     CHROME as for the other tools. a+b: both at once. CQ_WAYS=1: also from indoors, under a voice, and stopped after a second
+//   node tools/dev/day2-sounds.ts http://127.0.0.1:5470 <empty dir> [name,name+name …]     CHROME as for the other tools. a+b: both at once. CQ_WIND=0.35: also with that much wind outside. CQ_WAYS=1: also from indoors, under a voice, and stopped after a second
 // A machine can say how long, how loud and whether it ends. Whether a blackbird sounds like a blackbird only a person can.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -36,7 +36,7 @@ const SCENES: Record<string, Scene> = {
   'scene-switches': { length: 11, steps: [[0, 'hum', 0.8], ...[1, 2.3, 3.4, 4.8, 6, 7.4, 8.6].map((at): Step => [at, 'switches', 1]), [10.2, 'stop', 0.8]] },
   'scene-zero': { length: 21, steps: [[0, 'switch-rotary', 1], [2, 'generator-ends', 1], [8, 'switch-rotary', 1], [8, 'mains-on', 1], [10.2, 'clap-indoors', 1]] },
 };
-type Way = { inside?: number; speaking?: boolean; voice?: string; until?: number };
+type Way = { /** The wind of the weather beside it, 0..1. */ wind?: number; inside?: number; speaking?: boolean; voice?: string; until?: number };
 type Render = { left: string; right: string; ms: number; play: number; sources: number; seconds: number; stop: number };
 const RATE = 44100, LOOP = THREE ? 12 : 16, TAIL = 4, [base, out, only] = process.argv.slice(2); if (!base || !out) throw new Error('address and folder are needed');
 fs.mkdirSync(out, { recursive: true }); const page = await browser({ w: 390, h: 844, mobile: true }); await page.cmd('Page.navigate', { url: `${base}/LICENSE` }); await new Promise((r) => setTimeout(r, 1500));
@@ -44,7 +44,7 @@ fs.mkdirSync(out, { recursive: true }); const page = await browser({ w: 390, h: 
 /** Runs in the page. name null: nothing but the graph of the game, or a voice. */
 async function render(names: Id[], way: Way, RATE: number, LOOP: number, TAIL: number, three: boolean, scene: Scene | null): Promise<Render> {
   const load = (f: string) => import(/* @vite-ignore */ f), { createAudio } = (await load('/src/audio/audio.ts')) as typeof import('../../src/audio/audio.ts'), { SOUNDS, createSoundboard } = (await load('/src/audio/day2-sounds.ts')) as typeof import('../../src/audio/day2-sounds.ts'), table = (three ? ((await load('/src/audio/day3-sounds.ts')) as typeof import('../../src/audio/day3-sounds.ts')).SOUNDS3 : SOUNDS) as Record<Id, typeof SOUNDS[SoundName]>;
-  const r = names.length ? table[names[0]] : null, stop = scene?.length ?? way.until ?? (r ? (r.loop ? LOOP : r.length) : 8), seconds = stop + TAIL, ctx = new OfflineAudioContext(2, Math.ceil(seconds * RATE), RATE), audio = createAudio({ context: ctx as unknown as AudioContext }); await audio.unlock(); audio.ambience({ inside: way.inside ?? 0 });
+  const r = names.length ? table[names[0]] : null, stop = scene?.length ?? way.until ?? (r ? (r.loop ? LOOP : r.length) : 8), seconds = stop + TAIL, ctx = new OfflineAudioContext(2, Math.ceil(seconds * RATE), RATE), audio = createAudio({ context: ctx as unknown as AudioContext }); await audio.unlock(); audio.ambience({ inside: way.inside ?? 0, wind: way.wind ?? 0 });
   if (way.voice) { const bytes = await (await fetch(way.voice)).arrayBuffer(); audio.say(bytes); await new Promise((d) => setTimeout(d, 400)); }
   if (three) await ((await load('/src/audio/day3-sounds.ts')) as typeof import('../../src/audio/day3-sounds.ts')).prepare(ctx); const board = createSoundboard<Id>({ plug: () => audio.plug(), speaking: () => !!way.speaking, sounds: table }), steps = [...(scene?.steps ?? [])]; let sources = 0; const p0 = performance.now(); for (const n of names) board.play(n); const play = performance.now() - p0;
   for (let at = 0.1; at < seconds - 0.1; at += 0.1) ctx.suspend(at).then(() => { for (; steps.length && steps[0][0] <= ctx.currentTime; steps.shift()) { const [, name, level] = steps[0]; if (name === 'stop') board.stop(undefined, level); else board.play(name, { level }); } if (!scene && ctx.currentTime >= stop && board.names.length && (r?.loop || way.until || names.length > 1)) for (const n of names) board.stop(n); board.update(); sources = Math.max(sources, board.sources); ctx.resume(); });
@@ -72,7 +72,7 @@ const lufs = (file: string) => { const p = execFileSync('bash', ['-c', 'ffmpeg -
 const names: string[] = only ? only.split(',') : Object.values(SECTIONS).flat().map(([n]) => n), kept = path.join(out, 'measured.json'), rows: Record<string, unknown>[] = only && fs.existsSync(kept) ? JSON.parse(fs.readFileSync(kept, 'utf8')) : []; // some made anew, the others stay
 const say = (id: string, r: Render) => { const m = measure(id, r), row = { id, heard: +m.heard.toFixed(1), end: +m.end.toFixed(1), peak: +m.peak.toFixed(1), LUFS: lufs(m.file), rms400: +m.rms400.toFixed(1), start: Math.round(m.start), after: m.after, 'ms/s': +m.perSecond.toFixed(1), 'play ms': +m.play.toFixed(1), sources: m.sources }; const was = rows.findIndex((e) => e.id === id); if (was < 0) rows.push(row); else rows[was] = row; console.log(JSON.stringify(row)); };
 if (!only) { say('graph', await run(null)); for (const v of ['advice-0', 'air-cb-0-0', 'air-trucker', 'arriveBirth-0']) if (fs.existsSync(`public/voice/${v}.mp3`)) say(`voice-${v}`, await run(null, { voice: `/voice/${v}.mp3` })); }
-for (const n of names) { say(n, await run(n)); if (process.env.CQ_WAYS && !(n in SCENES)) { say(`${n}.inside`, await run(n, { inside: 1 })); say(`${n}.ducked`, await run(n, { speaking: true })); say(`${n}.early`, await run(n, { until: 1 })); } }
+for (const n of names) { say(n, await run(n)); if (process.env.CQ_WIND) say(`${n}+wind`, await run(n, { wind: +process.env.CQ_WIND })); if (process.env.CQ_WAYS && !(n in SCENES)) { say(`${n}.inside`, await run(n, { inside: 1 })); say(`${n}.ducked`, await run(n, { speaking: true })); say(`${n}.early`, await run(n, { until: 1 })); } }
 fs.writeFileSync(kept, JSON.stringify(rows, null, 1));
 if (page.bad.length) console.log('errors in the page:', page.bad); page.close();
 

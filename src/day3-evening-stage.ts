@@ -111,7 +111,7 @@ export function createEvening3Stage(p: Parts3) {
   function make(): Stage3 {
     const night = { winter: 'night', spring: 'night', summer: 'dusk', autumn: 'night' } as const, late = { ...night, summer: 'night' } as const, first: Partial<PowerSave> = { quarters: { ...TOWN, mitte: 'off' }, house: 'generator' }, beside: Partial<PowerSave> = { quarters: { ...TOWN, mitte: 'on' }, house: 'generator' };
     return createStage3<EveningSpot, EveningState3>(p, createEvening3, {
-      spots, begin: { ...site.world(2.2, -2.4), yaw: site.yaw }, sight: () => (dist(K) < 60 ? 0.12 : 1),
+      spots, begin: { ...site.world(2.2, -2.4), yaw: site.yaw }, sight: () => (dist(K) < 60 ? 0.055 : 1) /* further than elsewhere on the hill: the town has to be seen */,
       light: { 'evening-ready': night, 'evening-zero': night, 'evening-dark': night, 'evening-light': night, 'evening-seven': night, 'evening-door': night, 'evening-way': night, 'evening-town': late, 'evening-call': late, 'evening-quiet': late, 'evening-vest': late, 'evening-page': late },
       power: { 'evening-ready': first, 'evening-zero': beside, 'evening-dark': { ...beside, house: 'none' }, 'evening-light': MAINS, 'evening-seven': MAINS, 'evening-door': MAINS, 'evening-way': MAINS, 'evening-town': MAINS, 'evening-call': MAINS, 'evening-quiet': MAINS, 'evening-vest': MAINS, 'evening-page': MAINS },
       enter() { for (const id of ALL) put(id, null); life.knows('Kofler', 'kofler'); yard(); page?.remove(); page = null; asked = null; was = null; since = 0; hum = false; leaving.clear(); },
