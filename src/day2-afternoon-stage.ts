@@ -1,5 +1,5 @@
 // The afternoon of day two in the world, as far as it needs one: where the player goes, the node in his hands, the cuts between two scenes. The story itself is story/day2-afternoon.ts. Same shape as day2-stage.ts, main.ts asks either of them.
-import { climate } from './core/climate.ts';
+import { bySeason } from './core/climate.ts';
 import { createWest } from './world/day2-west.ts';
 import { JOBS } from './story/day2-afternoon-content.ts';
 import { createAfternoon, type AfternoonApi, type OwnPlace, type SavedAfternoon } from './story/day2-afternoon.ts';
@@ -18,8 +18,8 @@ export type AfternoonParts = Parts & { /** The map of the town, for Vera's map. 
 export const STANDS: Record<OwnPlace, Point> = { sonnwendhof: { x: -1447, z: 58 }, schuldach: { x: -1764, z: -139 }, bruecke: { x: -1905, z: -2 } };
 const DESK: [number, number] = [2.2, -3.5], BY_DESK: [number, number] = [1.5, -2.4], YARD: [number, number] = [0.8, 9], NIKO_AT: [number, number] = [-1.7, 7.0], HANDS = 3.8, LEFT = 1.4; // site coordinates; metres
 /** The light of every scene (world/day2-light.ts): the storm comes nearer. */
-const LIGHT: Record<AfternoonState, LightName> = { crew: 'afternoon', chart: 'afternoon', carry: 'afternoon', mount: 'afternoon', cover: 'afternoon', net: 'gather', hat: 'gather', thump: 'dusk', dusk: 'dusk' }, SUMMER: Partial<typeof LIGHT> = { net: 'afternoon', thump: 'gather', dusk: 'gather' }; // in summer it is still long until night
-const lightOf = (s: AfternoonState) => (climate.season === 'summer' && SUMMER[s]) || LIGHT[s];
+const LIGHT: Record<AfternoonState, LightName> = { crew: 'afternoon', chart: 'afternoon', carry: 'afternoon', mount: 'afternoon', cover: 'afternoon', net: 'gather', hat: 'gather', thump: 'dusk', dusk: 'dusk' }, LONG: Partial<typeof LIGHT> = { net: 'afternoon', thump: 'gather', dusk: 'gather' }; // in spring and summer it is still long until night
+const lightOf = (s: AfternoonState) => bySeason<Partial<typeof LIGHT>>({ winter: LIGHT, spring: LONG, summer: LONG, autumn: LIGHT })[s] ?? LIGHT[s];
 
 export function createAfternoonStage(p: AfternoonParts) {
   const { bus, site, life, player, net, sky, stage, asides, audio } = p, dist = (q: Point) => Math.hypot(q.x - player.pos.x, q.z - player.pos.z);

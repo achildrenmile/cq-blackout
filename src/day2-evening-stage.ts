@@ -1,8 +1,8 @@
 // The evening of day two in the world: the player sits at the radio desk, Gerti beside him, the node on the hill works. Who comes and goes in the hall, how dark it is and how hard it snows or rains follows the scene. The story itself is story/day2-evening.ts; main.ts only asks here.
 // The fourteen of the Stollenweg, their lanterns, the dog, the cake and the swinging lamp are only told: fourteen figures more in one room would cost a phone too much (docs/day2/evening-script.md).
-import { climate } from './core/climate.ts';
+import { bySeason, type BySeason } from './core/climate.ts';
 import { DIALOGS } from './story/day2-evening-content.ts';
-import { createEvening, type SavedEvening } from './story/day2-evening.ts';
+import { EVENING_STATES, createEvening, type SavedEvening } from './story/day2-evening.ts';
 import type { EveningState } from './core/events.ts';
 import type { Day2Memory, Handed } from './story/day2-memory.ts';
 import { hillWorks, sees, type Parts } from './day2-stage.ts';
@@ -19,10 +19,13 @@ import type { Who } from './people/day2-cast.ts';
 export type EveningParts = Parts & { /** The element of the interface, for the list. */ root: HTMLElement };
 // Site coordinates: the player before the desk where Jakob sits, and Gerti beside him, where Vera stood in the morning.
 const DESK: [number, number] = [2.2, -3.5], GERTI_AT: [number, number] = [3.02, -4.3], HALL: Spawn['room'] = [1.0, 0.87, 0.69];
-/** Every scene: its light in winter and in summer, and how hard the storm is. */
-const AIR: Record<EveningState, [winter: LightName, summer: LightName, storm: StormName]> = {
+/** Every scene: its light when it gets dark early, in winter and autumn, and late, in spring and summer, and how hard the storm is. */
+const AIR: Record<EveningState, [early: LightName, late: LightName, storm: StormName]> = {
   storm: ['dusk', 'gather', 'first'], order: ['dusk', 'gather', 'first'], list: ['dusk', 'dusk', 'strong'], door: ['night', 'dusk', 'heavy'], count: ['night', 'night', 'heavy'], quiet: ['night', 'night', 'strong'], late: ['night', 'night', 'after'], finish: ['night', 'night', 'after'],
 };
+const LATE: BySeason<boolean> = { winter: false, spring: true, summer: true, autumn: false };
+/** From this scene on the brook is high and brown: in spring it is the reason why the houses are cleared. */
+const FLOOD: BySeason<EveningState | null> = { winter: null, spring: 'door', summer: 'count', autumn: null };
 const at = (x: number, z: number, more: Omit<Stand, 'at' | 'room'> = {}): Stand => ({ at: [x, z], room: HALL, to: DESK, ...more });
 const ENTRY = [0.05, -0.8] as const, BOSS = at(0.9, -2.6), KOFLER = at(1.5, -1.8), PETEK = at(-0.6, -1.4, { pose: 'cup' }), NIGHT = { petek: PETEK, kofler: at(1.0, -2.5), rudi: at(2.35, -0.76, { sit: 0.45, to: [2.35, -3] }), toni: at(-3.1, -2.4, { to: [-2, -3.4] }), niko: at(-2.0, -3.4, { to: [-3.1, -2.4] }) };
 /** Who is in the hall beside those who are always there. Upstairs in the Stollenweg nobody is seen. */
@@ -43,7 +46,7 @@ export function createEveningStage(p: EveningParts) {
     if (early || home) { if (!more.crew.here && clear('fire')) more.crew.park(); } else if (more.crew.here && !more.crew.moves) { if (unseen) more.crew.leave(); else more.crew.gone(); } // up to the Stollenweg and home again
     if ((truck || home) && !more.truck.here && clear('tank')) more.truck.park(); // Frau Resch sits in front
   }
-  function air(seconds?: number) { const [winter, summer, storm] = AIR[story.state]; sky.ask(climate.season === 'summer' ? summer : winter, seconds); more?.storm.ask(storm, seconds === 0); more?.brook.flood(!climate.snow && AIR[story.state][1] === 'night' ? 1 : 0); }
+  function air(seconds?: number) { const [early, late, storm] = AIR[story.state], from = bySeason(FLOOD); sky.ask(bySeason(LATE) ? late : early, seconds); more?.storm.ask(storm, seconds === 0); more?.brook.flood(from && EVENING_STATES.indexOf(story.state) >= EVENING_STATES.indexOf(from) ? 1 : 0); }
   function scene() {
     people?.remove('gerti'); people?.spawn({ id: 'gerti', role: 'resident', model: 'woman2', look: { face: 1 }, ...site.world(...GERTI_AT), facing: site.yaw, room: HALL });
     hillWorks(p); p.life.stands('Kofler', 'kofler'); now.clear(); truck = false; last = 'storm';

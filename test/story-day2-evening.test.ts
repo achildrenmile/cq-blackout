@@ -8,6 +8,7 @@ import { memoryFrom, memoryOf, type Day2Memory } from '../src/story/day2-memory.
 import { EVENING, GOALS, REQUESTS } from '../src/story/day2-evening-content.ts';
 import { freshSheet, sheetOf, STEPS, sums, told, wrongAt } from '../src/story/day2-list.ts';
 
+const SEASON = ['winter', 'spring', 'summer', 'autumn'] as const;
 const text = (id: string) => SAY[id].text, run = (way: Way, save?: SavedEvening) => { const g = createGame(way), done = play(g, way, save); return { g, done, end: g.story.snapshot(), said: g.seen.said.join('\n') }; };
 /** Everything that can be remembered, 2304 days. */
 const memories: Day2Memory[] = [];
@@ -24,14 +25,14 @@ test('every day that can be remembered reaches the end in winter and summer, and
   }
   assert.equal(n, 2304 * 2);
 });
-const short: Way[] = []; for (const season of ['winter', 'summer'] as const) for (const operator of ['free', 'ham'] as const) for (const nodes of ['good', 'medium', 'poor'] as const) for (const ploner of ['petek', 'cake'] as const) short.push({ season, memory: { operator, nodes }, ploner });
+const short: Way[] = []; for (const season of SEASON) for (const operator of ['free', 'ham'] as const) for (const nodes of ['good', 'medium', 'poor'] as const) for (const ploner of ['petek', 'cake'] as const) short.push({ season, memory: { operator, nodes }, ploner });
 test('each answer in each combination of season, exam and nodes leads on', () => {
   for (const base of short) for (const tries of [[], ['nine'], ['ploner'], ['nine', 'ploner'], ['ploner', 'nine']] as Way['tries'][]) for (const paul of ['brave', 'new'] as const) for (const bed of ['now', 'wake'] as const) assert.equal(run({ ...base, tries, paul, bed }).end.state, 'finish');
 });
 test('with the exam the warning is fetched on 2 m and sent on, without it the dispatch centre writes: both hear the same', () => {
-  for (const season of ['winter', 'summer'] as const) {
-    const ham = run({ season, memory: { operator: 'ham' } }), free = run({ season }), own = `d2e-warn-${season}`, other = `d2e-warn-${season === 'winter' ? 'summer' : 'winter'}`;
-    assert.ok(ham.said.includes(text(own)) && !ham.said.includes(text(other))); assert.ok(ham.g.seen.contacts.includes('warn:vhf')); assert.equal(ham.end.req![ham.end.cases![0]].status, 'done'); assert.ok(!ham.said.includes(SEEN.news[season]));
+  for (const season of SEASON) {
+    const ham = run({ season, memory: { operator: 'ham' } }), free = run({ season }), own = `d2e-warn-${season}`;
+    assert.ok(ham.said.includes(text(own)) && SEASON.every((o) => o === season || !ham.said.includes(text(`d2e-warn-${o}`)))); assert.ok(ham.g.seen.contacts.includes('warn:vhf')); assert.equal(ham.end.req![ham.end.cases![0]].status, 'done'); assert.ok(!ham.said.includes(SEEN.news[season]));
     assert.ok(free.said.includes(SEEN.news[season]) && !free.said.includes(text(own))); assert.ok(!free.end.used!.includes('vhf')); for (const r of [ham, free]) assert.ok(r.said.includes(SEEN.order[season]) && r.g.seen.contacts.includes('rudi:cb'));
     assert.ok(ham.said.includes(TOLD.sheetHam) && !ham.said.includes(DIALOGS.m3.lines[0]) && free.said.includes(DIALOGS.m3.lines[0]));
   }
@@ -44,7 +45,7 @@ test('every sentence is heard in some way, and nothing in the texts is left over
   for (const id in SAY) assert.ok(all.includes(text(id)), id); for (const t of Object.values(TOLD)) assert.ok(all.includes(t.split('{0}')[0]), t); for (const [id, d] of Object.entries(DIALOGS)) for (const l of d.lines) { if (l.startsWith('d2e-')) assert.ok(SAY[l], l); else if (/\s/.test(l)) assert.ok(all.includes(l), `${id}: ${l}`); }
 });
 test('the text that Paul\'s node has sent last carries the time on the clock, also after closing the page', () => {
-  for (const [season, at] of [['winter', '19:52'], ['summer', '20:52']] as const) for (const operator of ['free', 'ham'] as const) {
+  for (const [season, at] of [['winter', '19:52'], ['spring', '20:27'], ['summer', '20:52'], ['autumn', '20:07']] as const) for (const operator of ['free', 'ham'] as const) {
     let save: SavedEvening | null = null, clock = ''; const { said } = run({ season, memory: { operator }, each: (g) => { if (g.id === 'last' && !save) { save = g.story.snapshot(); clock = save.silent!; } } }); assert.equal(clock, at); assert.ok(said.includes(`zuletzt gehört ${at}`));
     const g = createGame({ season }); g.story.restore(save!); assert.ok(g.dialog!.lines[0].includes(at)); g.tick(120); g.story.restore(g.story.snapshot()); assert.ok(g.dialog!.lines[0].includes(at));
   }
