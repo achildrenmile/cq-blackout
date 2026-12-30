@@ -43,5 +43,5 @@ export async function loadTerrain(ctx: Context) {
     geo.setAttribute('position', new THREE.BufferAttribute(position, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(normal, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(grids.get(key)!); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(ball[0], ball[1], ball[2]), ball[3]);
     const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m);
   }
-  ctx.scene.add(group); return { ...t, group, coverAt, pictures }; // pictures: resolves when the textures are there; nobody has to wait for them before the first picture
+  ctx.scene.add(group); return { ...t, group, coverAt, pictures, mat }; // pictures: resolves when the textures are there; nobody has to wait for them before the first picture
 }
