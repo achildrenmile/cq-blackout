@@ -2,6 +2,22 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
+## Next
+
+**Deutsch**
+- Jahreszeit und Wetter wählst du jetzt an allen drei Tagen selber, genau wie am ersten Abend: Winter, Frühling, Sommer oder Herbst, und dazu das Wetter, das dorthin passt, oder „Wechselhaft“. Bisher gab es am zweiten und dritten Tag nur Winter und Sommer, und das Wetter war vorgegeben.
+- Die Geschichte bleibt dieselbe, aber sie sieht anders aus und klingt anders. Was die Leute sagen, passt zu dem, was du draußen siehst.
+- Am Abend des zweiten Tages kommt weiterhin in jedem Fall ein Unwetter, das gehört zur Geschichte. Welches, hängt von der Jahreszeit ab: im Winter schwerer Schnee, im Frühling Starkregen, im Sommer ein Gewitter, im Herbst ein Sturm. Was in dieser Nacht passiert ist, merkst du am dritten Tag noch.
+- Gehst du vom zweiten Tag gleich weiter in den dritten, bleiben Jahreszeit und Wetter, wie du sie gewählt hast.
+- Neue Sätze sind auf Deutsch und auf Englisch zu hören. Auch sie sind mit KI erzeugt.
+
+**English**
+- You now choose season and weather yourself on all three days, just as on the first evening: winter, spring, summer or autumn, and with it the weather that belongs there, or “Changeable”. Until now the second and third day had only winter and summer, and the weather was fixed.
+- The story stays the same, but it looks and sounds different. What people say fits what you see outside.
+- On the evening of the second day a storm still comes in any case, it belongs to the story. Which one depends on the season: heavy snow in winter, pouring rain in spring, a thunderstorm in summer, a gale in autumn. On the third day you can still tell what happened that night.
+- If you go straight on from the second day into the third, season and weather stay as you chose them.
+- The new lines can be heard in German and in English. They are AI-generated too.
+
 ## 0.8.0
 
 **Deutsch**

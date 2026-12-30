@@ -95,12 +95,13 @@ test('a save does not repeat what has already happened', () => {
   const bus = createBus(), e = listen(bus, () => 'hose'); bus.emit('midday:light', { on: false, restored: true }); bus.emit('node:morning', { antenna: true, snow: false, on: true, works: true }); assert.deepEqual(e.day.board.names, []); bus.emit('midday:light', { on: true }); assert.deepEqual(e.day.board.names, ['generator-start']);
 });
 test('the whole day in one go: nothing sounds on from one section into the next, and each has its own sounds', () => {
-  for (const n of [1, 2, 3, 4]) {
-    const day = dayByChance(createRng(n)), d = createDay(day), e = listen(d.bus, () => d.games[d.whole.part].story.state), joints: string[] = [], of: Record<string, string[]> = {};
+  const SIGN: Record<Season, SoundName> = { winter: 'far-thump', spring: 'brook-high', summer: 'brook', autumn: 'tree-cracks' }, GALE: Record<Season, SoundName> = { winter: 'storm-snow', spring: 'storm-rain', summer: 'storm-rain', autumn: 'storm-wind' }, days = Object.keys(SIGN).map((s) => { for (let n = 1; ; n++) { const day = dayByChance(createRng(n)); if (day.season === s) return day; } });
+  for (const day of days) {
+    const d = createDay(day), e = listen(d.bus, () => d.games[d.whole.part].story.state), joints: string[] = [], of: Record<string, string[]> = {};
     playDay(d, day, { each: () => {
       if (d.whole.turning) { e.run(3); assert.equal(e.w.alive.length, 0, `after ${d.whole.part}`); joints.push(d.whole.part); }
       else { e.each(); (of[d.whole.part] ??= []).push(...e.day.board.names); }
     } });
-    assert.deepEqual(joints, ['morning', 'midday', 'afternoon']); assert.ok(of.midday.includes('crowd')); assert.ok(of.afternoon.includes(day.season === 'winter' ? 'far-thump' : 'brook'), `${of.afternoon}`); assert.ok(of.evening.includes(day.season === 'winter' ? 'storm-snow' : 'storm-rain')); e.run(3); assert.equal(e.w.alive.length, 0, 'the end');
+    assert.deepEqual(joints, ['morning', 'midday', 'afternoon']); assert.ok(of.midday.includes('crowd')); assert.ok(of.afternoon.includes(SIGN[day.season]), `${of.afternoon}`); assert.ok(of.evening.includes(GALE[day.season])); e.run(3); assert.equal(e.w.alive.length, 0, 'the end');
   }
 });

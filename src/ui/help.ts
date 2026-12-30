@@ -48,6 +48,7 @@ export const HELP: Part[] = [
   ['Der dritte Tag', [
     'Am dritten Tag geht die Geschichte zu Ende. Er beginnt, bevor es hell wird, und geht bis in den Abend. Auch ihn wählst du vor dem Start bei „Tag“.',
     'Du kannst ihn auch spielen, ohne die ersten beiden Tage zu kennen. Hast du sie gespielt, erinnern sich die Leute an manches, was du entschieden hast.',
+    'Auch hier wählst du Jahreszeit und Wetter selber. Kommst du gleich vom zweiten Tag, bleibt beides, wie es war.',
   ]],
   ['Welcher Funk kann was?', [LICENCE.intro]],
   [LICENCE.free.name, [LICENCE.free.about], LICENCE.free.devices],

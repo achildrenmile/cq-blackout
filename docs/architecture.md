@@ -163,9 +163,10 @@ Way, collision and panels
 
 ## Season and weather
 
-- `src/core/climate.ts`: four seasons, and for each only the weather an Alpine basin really has in the evening, with its temperature. Chosen on the title screen, saved with the settings, or `?season=summer&weather=storm`. The season is fixed before the world is built: a new choice loads the page again, so no shader pays for what is not shown.
+- `src/core/climate.ts`: four seasons, and for each only the weather an Alpine basin really has in the evening, with its temperature. Chosen on the title screen, saved with the settings, or `?season=summer&weather=storm`. The season is fixed before the world is built: a new choice loads the page again, so no shader pays for what is not shown. One choice holds for all three days. `bySeason(table)` picks the value of the season from a table with all four (`BySeason<T>`); a missing season is an error of the types.
 - `src/core/weather.ts`: the weather is alive. "Wechselhaft" (`live`) moves from state to state along the `next` weights of the season; a fixed choice stays. The shared values `air` (cloud, fall, fog, wind, thunder) and the uniform `wetness` drive sky, ground, sound and the temperature next to the clock. Gerti reports a change over the radio (`REPORTS` and `report()` in `story/seasons.ts`).
-- The clock starts after dark in every season. `src/story/seasons.ts` replaces the sentences that only fit winter; the replacements have their own recordings (`…-mild.mp3`).
+- Days two and three use the same weather. `settleDay()` puts the chosen one back when a section begins, `calm(on)` keeps lightning away from whoever works on the hill or a roof, and `kind()` says what is seen outside (snow, rain, fog, dry), for sentences that must not contradict it. In the evening of day two a storm takes over whatever was chosen: `STORM` in `world/day2-ground.ts`, with a name and a temperature of its own. What it does by night is one word per season in `story/night-reason.ts`, read by both days.
+- The first evening starts after dark in every season. `src/story/seasons.ts` replaces the sentences that only fit winter; the replacements have their own recordings (`…-mild.mp3`).
 - Without snow `look-ground.ts` brings its own `snowAt()` with grass, earth and leaves; `surface({ snow })` ignores snow; broadleaf trees get crowns, in spring some with blossom.
 - `src/people/wardrobe.ts` dresses the people: hat, scarf and gloves in winter, a scarf in autumn, short sleeves in summer.
 

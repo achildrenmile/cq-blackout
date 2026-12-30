@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import '../lang/node.ts';
 import { createBus, type Bus } from '../src/core/bus.ts';
+import { air } from '../src/core/weather.ts';
 import { createRng } from '../src/core/rng.ts';
 import { createAsides } from '../src/story/asides.ts';
 import { SAY } from '../src/story/day2-content.ts';
@@ -32,6 +33,7 @@ for (const [language, q] of [['German', ''], ['English', '?lang=en']]) test(`${l
 
 /** A morning with the real list of what is said on the way, and a voice that takes its time. */
 function morning() {
+  Object.assign(air, { fall: 0, fog: 0 }); // a dry winter morning
   const g = createGame({}), said: string[] = [], over: string[] = []; let blocked = false, voice: { text: string; left: number; done(whole: boolean): void } | null = null; const stop = () => { voice?.done(false); voice = null; };
   const asides = createAsides({ bus: g.bus, say: (text) => { stop(); said.push(text); return new Promise((done) => { voice = { text, left: 6, done }; }); }, stop, speaking: () => !!voice, blocked: () => blocked || !!g.dialog, state: () => g.story.state as StoryState });
   /** story: does the game go on meanwhile? */
@@ -42,7 +44,7 @@ function morning() {
 const [WINTER, WINDOW, GREEN] = ['d2-way-winter', 'd2-way-window', 'd2-live-0'].map((id) => SAY[id].text), count = (list: string[], text: string) => list.filter((t) => t === text).length;
 /** On the way, Jakob has begun with the weather. */
 async function under() {
-  let way: ReturnType<ReturnType<typeof createGame>['story']['snapshot']> | null = null; const first = createGame({}); play(first, { each: (g) => { if (g.story.state === 'way') way ??= g.story.snapshot(); } });
+  Object.assign(air, { fall: 0, fog: 0 }); let way: ReturnType<ReturnType<typeof createGame>['story']['snapshot']> | null = null; const first = createGame({}); play(first, { each: (g) => { if (g.story.state === 'way') way ??= g.story.snapshot(); } });
   const m = morning(); m.g.pos.x = 12; assert.ok(m.g.story.restore(way!)); await m.until(() => m.said.includes(WINTER)); await m.run(1.5); return m;
 }
 /** As travel:skip in main.ts. */

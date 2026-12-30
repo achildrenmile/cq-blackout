@@ -135,11 +135,11 @@ Nothing new has to be saved on day one.
 
 ## Menu and start
 
-- Setup page (`src/ui/ui.ts`): one more segment on top, „Tag“ with „Erster Abend“ and „Zweiter Tag“. „Jahreszeit“ shows only winter and summer with day two, „Wetter“ is hidden, because the story sets the weather.
+- Setup page (`src/ui/ui.ts`): one more segment on top, „Tag“ with „Erster Abend“ and „Zweiter Tag“. „Jahreszeit“ and „Wetter“ are offered as on day one (up to 0.8.0 only winter and summer, and no weather).
 - „Fortsetzen“ says which day: „Fortsetzen (Tag 2)“.
 - The warning at „Neues Spiel“ appears only if the chosen day has a save.
 - `ui:start` becomes `{ continue: boolean; day?: 1 | 2 }`.
-- The season is read once when the page loads (`climate.ts`); a change reloads the page already today. The day takes the same way, because `climate.start` depends on it: winter 6:50, summer 4:35.
+- The season is read once when the page loads (`climate.ts`); a change reloads the page already today. The day takes the same way, because `climate.start` depends on it: winter 6:50, spring 5:30, summer 4:35, autumn 6:30 (`MORNING`).
 - No opening film. The player starts lying in the warm room, not at `site.world(0.2, 18.5)`.
 - `main.ts` creates one story: `const story: Day = day === 2 ? createDay2(…) : createDay1(…)`. The wiring of day two goes into its own `src/day2-stage.ts`, so `main.ts` does not grow much.
 - `src/ui/end-page.ts` has a fixed „Tag 1“. For this section a small card is enough.
@@ -157,7 +157,7 @@ Nothing new has to be saved on day one.
 
 1. **Morning light.** `dawn(k)` mixes the colours of haze and fog, raises `hemi`, lowers moon and stars, and adds one red strip to the shader of the dome, only near the horizon in the east. The baked cube maps stay. `k` follows the story: wake 0.1, yard 0.25, hill 0.45, green lamp 0.6, last picture 0.85. It moves slowly and never back.
 2. **Windows.** Lit windows of the town must stay few. The windows of the warm room get the colour of the sky.
-3. **Weather.** Winter `cloudy`, single flakes at the end with `weather.burst()`; summer `cloudy` („Schwül“), silent lightning far away. Never `live`.
+3. **Weather.** As chosen in the menu, `live` too, see [architecture.md](../architecture.md#season-and-weather). Only in the evening the storm of the season takes over (`STORM` in `src/world/day2-ground.ts`).
 4. **Wake.** `player.pose(lie → sit → stand)` changes only eye height and tilt, about 2 seconds, and at once for people who asked for less motion.
 5. **Dead node.** `node:dead` shows the node and leaves it out of `net`. After the repair the known `node:placed` runs and enters it. So the radio model needs no special case.
 6. **Niko.** Torch light aimed where the player looks. He runs down the known way and vanishes when he is out of sight.
@@ -177,6 +177,7 @@ Nothing new has to be saved on day one.
 |---|---|
 | all existing ones | the moving of code changed nothing: `story-day1`, `cases`, `suspense`, `speech-game`, `evening` |
 | `story-day2` | every way to the end: 2 seasons × 2 (exam) × 2 (played) × 2 (choice) × 2 (Niko) = 32 runs, none gets stuck |
+| `day2-early-weather`, `day2-late-seasons`, `day2-whole` | every season with every weather: what is said fits what is seen, a save goes on in another season, whole days by chance |
 | | water before, during and after the repair; wrong readback; Vera; save and restore in each state |
 | | no exam: nothing needs 2 m or 70 cm |
 | `repair` | each order leads to the end; a loose antenna never goes on air; nothing can break |
@@ -238,7 +239,7 @@ The whole of [midday-script.md](midday-script.md) can be played as text. It foll
 
 ## Sounds
 
-Made by code in `src/audio/day2-sounds.ts` (`SOUNDS`), 27 of them. `src/audio/day2-cues.ts` decides when they are heard, from events that were there already, so the stories know nothing of it. Loops belong to a state of the story and to being near the Leuchtturm; single sounds to a moment. All of them go through the graph of `audio.ts` (`plug()`): volume, limiter, walls, silence while the key is held or the own microphone is open. While somebody speaks they step back to 22 %, like the ambience.
+Made by code in `src/audio/day2-sounds.ts` (`SOUNDS`), 32 of them. `src/audio/day2-cues.ts` decides when they are heard, from events that were there already, so the stories know nothing of it. Loops belong to a state of the story and to being near the Leuchtturm; single sounds to a moment. All of them go through the graph of `audio.ts` (`plug()`): volume, limiter, walls, silence while the key is held or the own microphone is open. While somebody speaks they step back to 22 %, like the ambience.
 
 A section asks for more with one line; `at` only if it is not at its usual place, and a loop ends with `sound:stop`, a cut to another scene or the end of the section:
 

@@ -99,11 +99,11 @@ If one comes back, its numbers or addresses have usually changed. Knowing the an
 
 Twice you decide. Two messages are ready and the channel is busy: which one goes first? Later the light goes out and one full battery is left: for the radio desk or for the lamp in the hall? There is no wrong button. Everybody gets help, but the evening ends a little differently.
 
-Then comes the second day, about half an hour from early morning into the night. The node on the hill is silent, a rumour runs faster than you do, a tanker driver steers by what he sees, and the west of town has to be reached before the weather turns. What you decide in the morning still counts in the evening. You choose the day in the menu, in winter or in summer.
+Then comes the second day, about half an hour from early morning into the night. The node on the hill is silent, a rumour runs faster than you do, a tanker driver steers by what he sees, and the west of town has to be reached before the weather turns. What you decide in the morning still counts in the evening. You choose the day in the menu.
 
 The third day takes about half an hour as well, and the story ends there. A glow stands behind the mountain, somebody knows for certain that the power is back, and you find out what has really been seen. Everybody has a plug in the wall and waits. When the town gets its next try, it needs people who hold back, and somebody on the radio who tells them so.
 
-Four seasons, each with the weather that belongs to it: snow storms, hail, cloudbursts, fog, a branch on the path. You choose before the start, or let the weather do what it wants.
+Four seasons, each with the weather that belongs to it: snow storms, hail, cloudbursts, fog, a branch on the path. You choose before the start, on all three days, or let the weather do what it wants. Only the evening of the second day brings its own storm in any case: snow, rain, thunder or a gale, depending on the season.
 
 ## What is in your radio bag
 

@@ -10,7 +10,7 @@ In the game since 0.6.0, see [technical-plan.md](technical-plan.md). Notes are E
 
 - `ID` is the planned recording. Each table row with an ID is one line to record, in German and in English.
 - *Text only* lines are read, never spoken. They cost no recording.
-- When: `all`; `played` / `new` = day one played or skipped; `winter` / `summer`; `exam` / `no exam`; `W` = water first (the message), `N` = node first.
+- When: `all`; `played` / `new` = day one played or skipped; `winter` / `summer` = only this season, `not summer` = the three others; `exam` / `no exam`; `W` = water first (the message), `N` = node first.
 - **Radio** = through the radio filter. Otherwise the person stands in front of the player.
 
 ## Scenes and time
@@ -43,11 +43,11 @@ Who walks the whole way without the shortcut needs one to one and a half minutes
 
 ## Scene 1: Aufwachen
 
-**Place.** The free camp bed in the warm room. Winter about 6:50, summer about 4:35.
+**Place.** The free camp bed in the warm room. Winter about 6:50, spring 5:30, summer 4:35, autumn 6:30.
 
 **Sees.** Black, then the ceiling from below, blurred, then sharp. Half dark, the window a little paler than the wall. Somebody sleeps in the next bed. Gerti stands beside the bed with a cup in her hand. On day one she was only a voice.
 
-**Hears.** The generator, breathing, a radio hissing softly two rooms away. Winter: water dripping from the roof. Summer: a blackbird, very early.
+**Hears.** The generator, breathing, a radio hissing softly two rooms away. Winter: water dripping from the roof. Spring and summer: a blackbird, very early. Autumn: no bird. Rain drips from the roof in every season.
 
 **Can do.** Look around while lying. The first step or the action key makes the player sit up. Then talk with Gerti.
 
@@ -182,7 +182,7 @@ Before the player goes, Jakob hands over the pack (picture: battery and flask or
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2-pack-winter` | Jakob | Da, ein voller Akku und eine Kanne Tee. Den Akku innen in die Jacke, Kälte mag er nicht. | winter |
+| `d2-pack-winter` | Jakob | Da, ein voller Akku und eine Kanne Tee. Den Akku innen in die Jacke, Kälte mag er nicht. | not summer |
 | `d2-pack-summer` | Jakob | Da, ein voller Akku und eine Flasche Saft. Der Saft ist für dich, der Akku für den Node. | summer |
 
 ### What the choice costs
@@ -216,7 +216,7 @@ Existing recordings used: `leitstelle-0` („Hier Leitstelle. Senden Sie Ihre Me
 
 ## Scene 6: Der Weg hinauf
 
-**Sees.** Yard, street and hill of day one, now in the first grey light. Winter: heavy, wet snow on the branches, low cloud from the south. Summer: haze, no wind, the sky already dull. The sky gets lighter with each part of the story, not with the clock.
+**Sees.** Yard, street and hill of day one, now in the first grey light. The weather is the one that was chosen. Winter: heavy, wet snow on the branches. The sky gets lighter with each part of the story, not with the clock.
 
 **Can do.** Walk, talk with people in the yard, call Jakob, take the shortcut.
 
@@ -238,8 +238,9 @@ On the way, over PMR while the player walks:
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2-way-winter` | Jakob, **Radio** | Du, das Wetter dreht. Von Süden kommt Schnee, nass und schwer. Am Abend soll's arg werden. | winter |
-| `d2-way-summer` | Jakob, **Radio** | Du, das Wetter dreht. So früh ist es noch, und ich schwitz schon. Am Abend kracht's, sagt mein Knie. | summer |
+| `d2-way-winter` | Jakob, **Radio** | Du, das Wetter dreht. Von Süden kommt Schnee, nass und schwer. Am Abend soll's arg werden. | winter, as long as it does not snow |
+| `d2-way-summer` | Jakob, **Radio** | Du, das Wetter dreht. So früh ist es noch, und ich schwitz schon. Am Abend kracht's, sagt mein Knie. | summer, dry |
+| `d2-way-warn` | Jakob, **Radio** | Du, wegen dem Wetter: Das Ärgste kommt erst am Abend. Sagt mein Knie. | all other seasons and weathers |
 | `d2-way-window` | Jakob, **Radio** | Und beim Elektrohändler ist die Auslage eingeschlagen. Das hat die Polizei schon, das ist nicht unser Bier. | all |
 | `d2-water-bucket` | Herr Petek, **Radio** | Petek. Zweiter Kübel. Ich wollt's nur gesagt haben. | N, half way, only if the water is still open |
 
@@ -338,11 +339,12 @@ With N the water message follows now, if it is not out yet (scene 5).
 
 ## Scene 10: Alles gratis (closing beat)
 
-**Sees.** The first red strip in the east under a black edge of cloud, the town below without a single street lamp. Winter: single big flakes. Summer: far, silent lightning. Player and Niko look at it.
+**Sees.** The first red strip in the east under a black edge of cloud, the town below without a single street lamp. With rain, snow or fog there is no red strip, only a dark sky. Player and Niko look at it.
 
 | ID | Speaker | Line | When |
 |---|---|---|---|
-| `d2-end-sky` | Niko | Schau, der Himmel. Da rot und da drüben schwarz. Da kommt was, sagt die Oma immer. | all |
+| `d2-end-sky` | Niko | Schau, der Himmel. Da rot und da drüben schwarz. Da kommt was, sagt die Oma immer. | dry |
+| `d2-end-dark` | Niko | Schau, der Himmel. Heut wird's gar nicht richtig hell. Da kommt noch was, sagt die Oma immer. | rain, snow or fog |
 
 PMR crackles. A voice nobody knows:
 
@@ -374,7 +376,8 @@ Behind Jakob's voice the generator stumbles once, and catches itself. Cut to bla
 |---|---|
 | Day one played | Gerti's first line; yesterday's person in the yard; Herr Petek remembers the lift, if it was played |
 | Day one skipped | Gerti's other first line, scene 2 |
-| Winter / summer | one line about the weather, one with the pack, snow on the antenna, sky and sounds |
+| Season | clock, one line with the pack, snow on the antenna, light and sounds |
+| Weather | Jakob's line on the way, Niko's line about the sky |
 | Exam / no exam | one line in scene 4; W goes out on 2 m or by Vera. The diesel message needs the node in both cases |
 | Water first / node first | see "What the choice costs" |
 
@@ -393,13 +396,13 @@ What went out first counts by what really happened, not by what was said in scen
 
 ## Lines to record
 
-**58 lines, each in German and English: 116 recordings.** Many belong to one season, one choice or one way, so nobody hears all of them. One run is about 35 to 38 lines, plus 5 for the introduction and up to 6 optional ones.
+**60 lines, each in German and English: 120 recordings.** Many belong to one season, one choice or one way, so nobody hears all of them. One run is about 35 to 38 lines, plus 5 for the introduction and up to 6 optional ones.
 
 | Voice | Lines |
 |---|---|
-| Jakob | 30 |
+| Jakob | 31 |
 | Herr Petek | 10 |
-| Niko (new) | 9 |
+| Niko (new) | 10 |
 | Gerti | 7 |
 | Leitstelle | 1 |
 | Unknown voice (`air2`) | 1 |
