@@ -83,9 +83,9 @@ function deep(k: Kit, seconds: number, low: number, high: number) {
 
 /** A tree that gives way, a long way off: the fibres tear one by one, faster and faster, the trunk snaps, the crown sweeps down. falls: false, it only cracks and stays leaning. */
 function timber(k: Kit, t: number, level: number, falls: boolean, to: AudioNode) {
-  let at = t, gap = k.rand(0.2, 0.28); for (let i = 0; i < 6; i++) { const l = level * (0.18 + 0.07 * i) * k.rand(0.7, 1.1); k.puff(at, { f: k.rand(900, 1900), q: 1.6, level: l, attack: 0.001, decay: k.rand(0.03, 0.07), to }); k.puff(at, { type: 'lowpass', f: 420, level: l * 0.5, attack: 0.002, decay: 0.06, to }); at += gap; gap *= 0.72; }
-  k.puff(at, { f: 1150, q: 0.7, level: level * 1.1, attack: 0.001, decay: 0.16, to }); k.puff(at, { type: 'lowpass', f: 300, q: 1.1, level, attack: 0.003, decay: 0.3, to }); for (let i = 0; i < 4; i++) k.puff(at + k.rand(0.05, 0.35), { f: k.rand(1100, 2300), q: 2, level: level * k.rand(0.1, 0.3), attack: 0.001, decay: 0.04, to });
-  if (falls) { k.puff(at + 0.15, { f: 950, q: 0.5, level: level * 0.42, attack: 0.75, decay: 0.7, to }); k.puff(at + 1.05, { type: 'lowpass', f: 170, q: 1.1, level: level * 1.2, attack: 0.008, decay: 0.5, to }); k.puff(at + 1.08, { f: 700, q: 0.6, level: level * 0.35, attack: 0.02, decay: 0.45, to }); }
+  let at = t, gap = k.rand(0.2, 0.28); for (let i = falls ? 2 : 0; i < 6; i++) { const l = level * (0.18 + 0.07 * i) * k.rand(0.7, 1.1); k.puff(at, { f: k.rand(900, 1900), q: 1.6, level: l, attack: 0.001, decay: k.rand(0.03, 0.07), to }); if (!falls) k.puff(at, { type: 'lowpass', f: 420, level: l * 0.5, attack: 0.002, decay: 0.06, to }); at += gap; gap *= 0.72; }
+  k.puff(at, { f: 1150, q: 0.7, level: level * 1.1, attack: 0.001, decay: 0.16, to }); k.puff(at, { type: 'lowpass', f: 300, q: 1.1, level, attack: 0.003, decay: 0.3, to }); for (let i = falls ? 2 : 0; i < 4; i++) k.puff(at + k.rand(0.05, 0.35), { f: k.rand(1100, 2300), q: 2, level: level * k.rand(0.1, 0.3), attack: 0.001, decay: 0.04, to });
+  if (falls) { k.puff(at + 0.15, { f: 950, q: 0.5, level: level * 0.42, attack: 0.75, decay: 0.7, to }); k.puff(at + 1.05, { type: 'lowpass', f: 170, q: 1.1, level: level * 1.2, attack: 0.008, decay: 0.5, to }); }
 }
 /** Water over stones, and how the flood grows in it: from, to, within so many seconds. */
 function stream(k: Kit, t: number, clear: number, from: number, to: number, seconds: number) {
@@ -186,11 +186,11 @@ const recipes = {
     make(k, t) { stream(k, t, 0.3, 0.04, 1, 18); },
     more(k, t) { for (let i = 0; i < 12; i++) { const at = t + k.rand(0, 2.9), f = k.rand(380, 950); k.tone(at, f, k.rand(0.03, 0.07), { level: k.rand(0.03, 0.09), to: f * k.rand(1.15, 1.5), edge: 0.01 }); } if (k.random() < 0.5) thud(k, t + k.rand(0.2, 2.6), 0.22, 140, 0.18); } },
   /** Spring: the brook is high already, and it soon roars. */
-  'brook-high': { to: 'outside', loop: true, length: 3, level: 0.5, rise: 1.5, near: 40,
+  'brook-high': { to: 'outside', loop: true, length: 3, level: 0.42, rise: 1.5, near: 40,
     make(k, t) { stream(k, t, 0.4, 0.3, 1.1, 10); },
     more(k, t) { for (let i = 0; i < 9; i++) { const at = t + k.rand(0, 2.9), f = k.rand(330, 800); k.tone(at, f, k.rand(0.03, 0.07), { level: k.rand(0.03, 0.08), to: f * k.rand(1.15, 1.5), edge: 0.01 }); } for (let i = 0; i < 2; i++) thud(k, t + k.rand(0.2, 2.6), 0.26, 140, 0.18); } },
   /** Autumn: behind the house a tree cracks. It does not fall yet, it leans. */
-  'tree-cracks': { to: 'outside', length: 3, level: 0.6, fall: 0.5, dip: [0.6, 3.5, 0.5], make(k, t) { timber(k, t + 0.1, 0.7, false, k.filter('lowpass', 2400, 0.6)); k.puff(t + 1.1, { f: 620, q: 0.6, level: 0.12, attack: 0.5, decay: 1.2 }); } },
+  'tree-cracks': { to: 'outside', length: 3, level: 1.3, fall: 0.5, dip: [0.6, 3.5, 0.5], make(k, t) { timber(k, t + 0.1, 0.7, false, k.filter('lowpass', 2400, 0.6)); k.puff(t + 1.1, { f: 620, q: 0.6, level: 0.12, attack: 0.5, decay: 1.2 }); } },
   /** The motor of the winch under load, the rope comes in tooth by tooth, the last pull, off. */
   winch: { to: 'outside', length: 8, level: 0.194, near: 10, rise: 0.15, fall: 0.3,
     make(k, t) {
@@ -216,7 +216,7 @@ const recipes = {
     },
     more(k, t) { const at = t + k.rand(0, 2); k.puff(at, { type: 'lowpass', f: 520, q: 0.9, level: k.rand(0.5, 0.85), attack: 1.2, decay: 2.4 }); k.puff(at + 0.3, { f: 2800, q: 0.6, level: 0.1, attack: 1.1, decay: 1.6 }); if (k.random() < 0.4) for (let i = 0; i < 3; i++) thud(k, at + 1.1 + i * k.rand(0.16, 0.3), k.rand(0.1, 0.22), 240, 0.09); } },
   /** Autumn, in the place of the slope: one tree breaks far off, then another, then many, and after them the gust itself. Then the gale holds its breath. */
-  'trees-fall': { to: 'outside', length: 16, level: 0.7, rise: 0.1, fall: 4, dip: [1, 34, 0.08],
+  'trees-fall': { to: 'outside', length: 16, level: 0.56, rise: 0.1, fall: 4, dip: [1, 34, 0.08],
     make(k, t) {
       const far = k.filter('lowpass', 1500, 0.6); [[0.3, 0.42], [2.9, 0.5], [4.7, 0.6], [5.5, 0.45], [6.1, 0.7], [6.7, 0.5], [7.1, 0.65], [7.9, 0.5], [8.6, 0.4], [9.7, 0.3]].forEach(([at, l]) => timber(k, t + at, l, true, far));
       const { g, body } = deep(k, 16, 90, 260); g.gain.setValueAtTime(0, t); for (const [at, v] of [[3, 0.08], [6, 0.4], [9.5, 0.95], [11.5, 0.6], [16, 0.03]]) g.gain.linearRampToValueAtTime(v, t + at); body.frequency.setValueAtTime(90, t); body.frequency.linearRampToValueAtTime(190, t + 9.5); body.frequency.linearRampToValueAtTime(80, t + 16);

@@ -52,7 +52,7 @@ const OPEN: Record<'winter' | 'summer', Partial<Record<DayName, Partial<Tone>>>>
   },
 };
 /** Where the sun rises in the middle of the month that is played, degrees from north by way of east. */
-export const SUNRISE: BySeason<number> = { winter: 122, spring: 75, summer: 58, autumn: 101 };
+export const SUNRISE: BySeason<number> = { winter: 122, spring: 76, summer: 58, autumn: 102 }; // day2-stage.ts sends Niko the same way
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k, ease = (k: number) => k * k * (3 - 2 * k), step01 = (v: number, a: number, b: number) => ease(Math.min(1, Math.max(0, (v - a) / (b - a))));
 const between = <T extends number | number[]>(a: T, b: T, k: number) => (typeof a === 'number' ? lerp(a, b as number, k) : (a as number[]).map((v, i) => lerp(v, (b as number[])[i], k))) as T;
 export const blend = (a: Tone, b: Tone, k: number): Tone => Object.fromEntries((Object.keys(a) as (keyof Tone)[]).map((n) => [n, between(a[n] as number, b[n] as number, k)])) as unknown as Tone;
