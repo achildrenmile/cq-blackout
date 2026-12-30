@@ -474,6 +474,19 @@
   },
   "heard": "Du, das Wetter dreht. So früh ist es noch und ich schwitz schon. Am Abend kracht's, sagt mein Knie."
  },
+ "d2-way-warn": {
+  "text": "Du, wegen dem Wetter: Das Ärgste kommt erst am Abend. Sagt mein Knie.",
+  "spoken": "Du, wegen dem Wetter: Das Ärgste kommt erst am Abend. Sagt mein Knie.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 110,
+  "low": 0.781,
+  "timbre": {
+   "woman": -0.76
+  },
+  "heard": "Du wegen dem Wetter, das Ärgste kommt erst am Abend, sagt mein Knie."
+ },
  "d2-way-window": {
   "text": "Und beim Elektrohändler ist die Auslage eingeschlagen. Das hat die Polizei schon, das ist nicht unser Bier.",
   "spoken": "Und beim Elektrohändler ist die Auslage eingeschlagen. Das hat die Polizei schon, das ist nicht unser Bier.",
@@ -701,6 +714,20 @@
    "same": 0.8
   },
   "heard": "Schau, der Himmel. Da rot und da drüben schwarz. Da kommt was, sagt die Oma immer."
+ },
+ "d2-end-dark": {
+  "text": "Schau, der Himmel. Heut wird's gar nicht richtig hell. Da kommt noch was, sagt die Oma immer.",
+  "spoken": "Schau, der Himmel. Heut wird's gar nicht richtig hell. Da kommt noch was, sagt die Oma immer.",
+  "voice": "niko",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 101,
+  "low": 0.919,
+  "timbre": {
+   "woman": -0.62,
+   "same": 0.87
+  },
+  "heard": "Schau, der Himmel. Heute wird's gar nicht richtig hell. Da kommt noch was, sagt die Oma immer."
  },
  "d2-end-rumour": {
   "text": "Leute, beim Supermarkt gibt's alles gratis! Weitersagen!",
