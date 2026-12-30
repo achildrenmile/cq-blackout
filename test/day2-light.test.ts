@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-import { EARLY, SUNRISE, blend, isDay, skiesOf, skyNow, toneOf, under, type LightName, type Tone } from '../src/world/day2-light.ts';
+import { EARLY, SUNRISE, blend, createDaylight, isDay, skiesOf, skyNow, toneOf, under, type LightName, type Tone } from '../src/world/day2-light.ts';
 import { STATES, WEATHER } from '../src/core/climate.ts';
 const NAMES: LightName[] = ['night', 'dawn', 'sunrise', 'morning', 'noon', 'afternoon', 'gather', 'dusk'], DAY = NAMES.filter(isDay), SEASONS = ['winter', 'spring', 'summer', 'autumn'] as const, src = (f: string) => fs.readFileSync(new URL(`../src/world/${f}`, import.meta.url), 'utf8');
 test('every name is either a step of the early morning or a daylight', () => { assert.deepEqual(NAMES.filter((n) => !isDay(n)), Object.keys(EARLY)); assert.equal(DAY.length, 5); });
@@ -15,6 +15,14 @@ test('the pieces of the shaders of the night that the day exchanges are still th
   const sky = src('sky.ts'), air = src('look-air.ts'), city = src('city.ts');
   for (const p of ['uniform samplerCube open', 'c = mix(min(c,', 'float d = length(w.xz);', 'haze * 1.']) assert.ok(sky.includes(p), p); assert.equal(sky.split('c += vec3(1.0, 0.93, 0.82) *').length, 4, 'snow, rain, hail'); assert.equal([...sky.matchAll(/\bc = vec3\([\d., ]+\);/g)].length, 3);
   for (const p of ['c = glow;', '* k * 0.20']) assert.ok(air.includes(p), p); for (const p of ['vec3 streetGlow(vec3 r){', '), sky, up); }']) assert.ok(city.includes(p), p);
+});
+
+test('by day no wet ground glares: streets, yard and paths are dulled alike', () => {
+  for (const f of ['city.ts', 'terrain.ts']) assert.equal(src(f).split('float roughnessFactor = gRough;').length, 2, f);
+  const day = createDaylight({ scene: {}, renderer: {}, quality: { name: 'low' } } as never), mat = { onBeforeCompile(s: { fragmentShader: string }) { s.fragmentShader += '\n// own'; } }, shader = { uniforms: {} as Record<string, unknown>, fragmentShader: '#define STANDARD\nvoid main() {\nfloat roughnessFactor = gRough;\n}' };
+  day.dull(mat as never, 'ground'); mat.onBeforeCompile(shader); assert.ok('dullK' in shader.uniforms); assert.match(shader.fragmentShader, /max\(gRough, 0\.82\), dullK\)/); assert.match(shader.fragmentShader, /\/\/ own/);
+  for (const l of shader.fragmentShader.split('\n')) assert.ok(l.indexOf('#') < 1, `a # has to be the first on its line, or nothing of the ground is drawn: ${l}`);
+  assert.match(src('city.ts'), /if \(!climate\.snow\) ctx\.day\?\.dull\(terrain\.mat/); assert.match(src('day2-light.ts'), /this\.dull\(road, 'street by day'\)/);
 });
 
 const see = (name: LightName, season: typeof SEASONS[number], id: keyof typeof STATES, storm: boolean) => { const w = STATES[id], k = skyNow(w.cloud, w.fall, w.fog); return under(skiesOf(name as 'noon', season, storm), k.open, k.shut); };

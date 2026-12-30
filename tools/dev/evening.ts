@@ -41,7 +41,7 @@ while (Date.now() - T0 < 1200e3 && !over) {
       await think(1); if (E.CQ_KEYS) await g.press('Digit1'); else await g.hit('.dialog .choices button'); await sleep(350); continue;
     }
     const ids = await g.ev<string[]>(`[...document.querySelectorAll('.dialog .choices button')].map((e)=>e.innerText)`), wish = id === 'who' ? (tries.shift() ?? 'rudi') : id === 'ploner' ? E.CQ_PLONER ?? 'petek' : null; let i = 0;
-    if (id === 'who' && wish) i = wish === 'rudi' ? ids.length - 1 : ids.findIndex((e) => (wish === 'nine' ? /neun|nine/ : /Ploner/).test(e)); if (id === 'ploner' && wish === 'cake') i = 1; if (ids.length > 1) await think(4); else await think(0.8); if (id === 'tomorrow') over = true;
+    if (id === 'who' && wish) i = wish === 'rudi' ? ids.length - 1 : ids.findIndex((e) => (wish === 'nine' ? /neun|nine/ : /Ploner/).test(e)); if (id === 'ploner' && wish === 'cake') i = 1; if (ids.length > 1) await think(4); else await think(0.8); if (id === 'tomorrow') { over = true; if (E.CQ_ON) i = ids.length - 1; }
     await hit(`document.querySelectorAll('.dialog .choices button')[${Math.max(0, i)}]`); await sleep(300); continue;
   }
   if (st.waits) { const p = await g.ev<{ x: number; z: number } | null>('__cq.ui.target'); if (p) await g.walk(p.x, p.z, { stop: 1.5, max: 90, arrow: true, until: (q) => q.dialog }); else await sleep(200); continue; } if (st.tx.busy) { await sleep(200); continue; } if (!s.radio) { await think(1.5); if (mobile) await g.hit('.tool-radio'); else await g.press('KeyR'); await sleep(500); continue; }
