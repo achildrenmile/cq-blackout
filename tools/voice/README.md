@@ -56,6 +56,10 @@ nice $PY tools/voice/generate.py --day2 --engine qwen --only d2-niko-0 --force -
 - `d3-light-0`: Gerti falls silent inside the last word. It is spoken whole, `CUT` in `generate.py` takes the end off.
 - Frau Stromberger was chosen by listening, and so was Frau Resch. She is 81: in English she has an exception for the timbre, `SIDES` in `english.py`. `PACE` in `generate.py` keeps her slow. Frau Stromberger has an exception for low parts in German, `LOW` in `generate.py`: the recording that was chosen has 0.088 itself.
 
+## The questions after the player has spoken himself
+
+On days two and three somebody asks back when something was missing (`src/audio/saying-lines.ts`). `--asks` makes and checks them with `generate.py` (both engines), `english.py speak` and `check.py`, as `--day3` does for that day. Measures are in `manifest-asks.json` and `manifest-asks-en.json`. A take of a question without a question word at the start is reported as `flat` when the voice does not go up. When both languages are there, put the id into `RECORDED_SAYINGS`.
+
 ## English
 
 The English lines are in `public/voice/en/`, their list in `manifest-en.json`. The English Pocket TTS model is not on the PC, so everybody is made with Qwen3-TTS, and everything runs on the graphics card: `english.py` stops without one.

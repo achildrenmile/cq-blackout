@@ -90,8 +90,8 @@ EXTRA = []  # ['day2'], ['day3']: the lines of that day
 def lines(): return json.loads(subprocess.run(['node', str(HERE / 'lines.ts'), 'en', *EXTRA], capture_output=True, text=True, check=True).stdout)
 def judge(l, a, rate, heard):
     say = l.get('say', l['text']); errors = dist(norm(say), norm(heard)); pace = len(say) / (len(a) / rate); x = at16(a, rate); hz = pitch.pitch(x); sex = VOICES[l['voice']]['sex']; e = speaker.embed(timbre.radio(x)); w = woman(e); same = like(e, l['voice'])
-    wrong = [n for n, bad in dict(words=errors, pace=not generate.PACE_EN.get(l['voice'], (7, 22))[0] < pace < generate.PACE_EN.get(l['voice'], (7, 22))[1], pitch=not RANGE[sex][0] <= hz <= RANGE[sex][1], side=(w if sex == 'f' else -w) < SIDES.get(l['voice'], timbre.SIDE), stranger=same < timbre.SAME, low=sex == 'f' and pitch.low(x) > .05).items() if bad]
-    return errors + 5 * ('pace' in wrong) + (20 + max(RANGE[sex][0] - hz, hz - RANGE[sex][1]) / 10) * ('pitch' in wrong) + (20 - 10 * (w if sex == 'f' else -w)) * ('side' in wrong) + 3 * ('stranger' in wrong) + 3 * ('low' in wrong), pace, wrong
+    wrong = [n for n, bad in dict(words=errors, pace=not generate.PACE_EN.get(l['voice'], (7, 22))[0] < pace < generate.PACE_EN.get(l['voice'], (7, 22))[1], pitch=not RANGE[sex][0] <= hz <= RANGE[sex][1], side=(w if sex == 'f' else -w) < SIDES.get(l['voice'], timbre.SIDE), stranger=same < timbre.SAME, low=sex == 'f' and pitch.low(x) > .05, flat=EXTRA == ['asks'] and pitch.flat(l['text'], x)).items() if bad]
+    return errors + 5 * ('pace' in wrong) + (20 + max(RANGE[sex][0] - hz, hz - RANGE[sex][1]) / 10) * ('pitch' in wrong) + (20 - 10 * (w if sex == 'f' else -w)) * ('side' in wrong) + 3 * ('stranger' in wrong) + 3 * ('low' in wrong) + ('flat' in wrong), pace, wrong
 
 def speak(o):
     OUT.mkdir(parents=True, exist_ok=True); all_ = lines(); done = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}; ids = {l['id'] for l in all_}

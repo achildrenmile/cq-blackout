@@ -6,7 +6,7 @@ import { talkKey } from '../src/ui/talk-key.ts';
 import { REQUESTS } from '../src/story/day2-content.ts';
 import type { Events, FormValues, OperatorId } from '../src/core/events.ts';
 
-export type Way = { season?: 'winter' | 'summer'; operator?: OperatorId; yesterday?: Yesterday; pick?: 'water' | 'node'; niko?: 'stern' | 'kind'; ask?: boolean; walk?: boolean; early?: boolean; ready?: boolean; slip?: boolean; wrong?: FormValues; order?: ('antenna' | 'battery' | 'switch')[]; skipLesson?: boolean;
+export type Way = { /** The player speaks himself wherever it is offered: the recogniser knows these ids and never understands a word. */ speaks?(id: string | null): boolean; season?: 'winter' | 'summer'; operator?: OperatorId; yesterday?: Yesterday; pick?: 'water' | 'node'; niko?: 'stern' | 'kind'; ask?: boolean; walk?: boolean; early?: boolean; ready?: boolean; slip?: boolean; wrong?: FormValues; order?: ('antenna' | 'battery' | 'switch')[]; skipLesson?: boolean;
   /** The section has begun already, in a whole day. */ running?: boolean; /** Called after every step. */ each?(g: Game): void };
 export type Game = ReturnType<typeof createGame>;
 const JAKOB = { x: 0, z: 0 }, NODE = { x: 700, z: 0 };
@@ -15,7 +15,7 @@ export function createGame(way: Way = {}, on: Bus = createBus()) {
   const bus = on, pos = { x: 2, z: 0 }, seen: { said: string[]; toasts: string[]; goals: string[]; ends: number; placed: number; dispatched: number } = { said: [], toasts: [], goals: [], ends: 0, placed: 0, dispatched: 0 };
   let dialog: Events['dialog'] | null = null, form: Events['form:open'] | null = null, radio: Events['radio:state'] = null!, linked = false, target: Events['objective']['target'];
   const story = createDay2({
-    bus, operator: () => way.operator, yesterday: () => way.yesterday ?? { played: false, first: null, lift: false }, playerPos: () => ({ ...pos, yaw: 0 }), spot: (id) => (id === 'node' ? NODE : JAKOB), onward: () => pos.x > 20 && pos.x < 500, signal: () => 0.8,
+    bus, operator: () => way.operator, yesterday: () => way.yesterday ?? { played: false, first: null, lift: false }, playerPos: () => ({ ...pos, yaw: 0 }), spot: (id) => (id === 'node' ? NODE : JAKOB), onward: () => pos.x > 20 && pos.x < 500, signal: () => 0.8, ...(way.speaks ? { speaks: way.speaks } : {}),
     route: (mode) => { const up = pos.x > 600; return mode === 'mesh' ? { ok: linked && up, weakest: 0.8 } : { ok: up || (mode === 'vhf' && pos.x < 60), weakest: up ? 0.9 : 0.33 }; },
   });
   bus.on('dialog', (d) => { dialog = d; form = null; seen.said.push(...d.lines.map((l) => `${d.speaker}: ${l}`)); }); bus.on('dialog:close', () => { dialog = null; });
@@ -27,7 +27,7 @@ export function createGame(way: Way = {}, on: Bus = createBus()) {
 /** From the beginning, or from a save, to the end. -> what the player has done, as a list of words */
 export function play(g: Game, way: Way = {}, save?: SavedDay2) {
   const done: string[] = []; if (save) { if (!g.story.restore(save)) throw new Error('save refused'); } else if (!way.running) g.story.start();
-  const talk = () => { const does = talkKey(g.radio); if (!does) return false; g.bus.emit(does === 'call' ? 'radio:call' : 'radio:send', (does === 'call' ? {} : { messageId: g.radio.current! }) as never); return true; }; // the key, as in ui.ts
+  const talk = () => { if (g.radio.speak) { done.push(`voice:${g.radio.say ?? (g.radio.free ? 'any' : g.radio.current)}`); g.bus.emit('speech:on', { on: true }); g.bus.emit('speech:on', { on: false }); g.bus.emit('speech:heard', { heard: null }); return true; } const does = talkKey(g.radio); if (!does) return false; g.bus.emit(does === 'call' ? 'radio:call' : 'radio:send', (does === 'call' ? {} : { messageId: g.radio.current! }) as never); return true; }; // the key, as in ui.ts
   const order = [...(way.order ?? ['antenna', 'battery', 'switch'])]; let wrongs = way.wrong ? 1 : 0;
   for (let n = 0; n < 600; n++) {
     if (g.seen.ends) return done; way.each?.(g);

@@ -2,8 +2,9 @@
 export const NO_TEXT_FILES = ['src/ui/vera-map.ts', // only drawings and styles, its words stand in day2-midday-content.ts
   'src/world/street-names.ts', // the streets of Auenbruck keep their names
   'src/ui/day3-needle.ts', // drawings and styles, its words stand in day3-afternoon-content.ts
+  'src/audio/saying-lines.ts', // both languages side by side, the test compares them with the texts of the story
   'src/day3-keys.ts', ...['power', 'shader', 'lamps', 'signals', 'glow'].map((f) => `src/world/day3-${f}.ts`), // keys for a test build, and shaders
-  ...['words', 'words-en', 'understand', 'mic', 'files', 'vosk'].map((f) => `src/speech/${f}.ts`)]; // words for recognising, each language has its own file
+  ...['words', 'words-en', 'understand', 'mic', 'files', 'vosk', 'sayings/index', ...['day2-morning', 'day2-midday', 'day2-afternoon', 'day2-evening', 'day3-dawn', 'day3-forenoon', 'day3-afternoon', 'day3-evening'].map((f) => `sayings/${f}`)].map((f) => `src/speech/${f}.ts`)]; // words for recognising, each language has its own file
 export const NO_TEXT = new Set([
   // the choice of the language itself
   'Deutsch', 'English', 'Sprache, Language', 'Sprache · Language', 'segment languages {0}',

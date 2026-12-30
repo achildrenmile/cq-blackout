@@ -60,7 +60,7 @@ export type Spoken = { speaker: string; role: Role; lines: string[]; voice?: str
  * air: a call over the radio, and from where. again: the only lines on a later evening, later: lines that are told on the way instead (numbers of lines).
  * What the player can say: choices, hub (the questions of this case) or pick (which message goes first). None of them: it is only spoken, without a window.
  */
-export type Talk<Do extends string = string> = Spoken & { air?: string; again?: number[]; later?: number[]; hub?: string; pick?: boolean; choices?: DialogChoice<Do>[] };
+export type Talk<Do extends string = string> = Spoken & { air?: string; again?: number[]; later?: number[]; hub?: string; pick?: boolean; /** The choice may be said: the id of its words, see saying.ts. */ say?: string; choices?: DialogChoice<Do>[] };
 /** Another version of a case: whole texts and what stands there instead. except: seasons in which it stays as it is. */
 export type Variant = { swap: Record<string, string>; count?: number; helped?: number; except?: Season[] };
 /** Which of two messages went first: the urgent one, the other one, or neither was. */

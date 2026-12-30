@@ -141,7 +141,7 @@ export const DIALOGS: Record<string, Talk<Day2Action>> = {
   heard: { speaker: JAKOB_AIR, role: 'helper', lines: ['d2-learn-2'], choices: [{ id: 'ok', label: 'Geht ja ganz leicht.', do: 'more' }] },
   learnMore: { speaker: 'Jakob', role: 'helper', lines: ['d2-learn-3', 'd2-learn-4'], choices: [{ id: 'ok', label: 'Verstanden. Was liegt an?', do: 'learned' }] },
   desk: { speaker: 'Jakob', role: 'helper', lines: ['d2-desk-0', 'd2-desk-1'], choices: [{ id: 'ok', label: 'Funkbrücke 7 hört.', do: 'petek' }] },
-  water: { speaker: PETEK_AIR, role: 'radio-call', air: 'sonnwendhof', lines: ['d2-water-0', 'd2-water-new', 'd2-water-1', 'd2-water-2'], hub: 'water' },
+  water: { speaker: PETEK_AIR, role: 'radio-call', air: 'sonnwendhof', say: 'd2d-petek', lines: ['d2-water-0', 'd2-water-new', 'd2-water-1', 'd2-water-2'], hub: 'water' },
   pick: {
     speaker: 'Jakob', role: 'helper', lines: ['d2-pick-0', 'd2-pick-1', 'd2-pick-vera', 'd2-pick-ham', 'd2-pick-2'],
     choices: [{ id: 'water', label: 'Zuerst das Wasser. Der Node bleibt noch still.', do: 'pickWater' }, { id: 'node', label: 'Zuerst der Node. Herr Petek muss warten.', do: 'pickNode' }],

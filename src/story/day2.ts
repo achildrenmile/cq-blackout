@@ -101,7 +101,7 @@ export function createDay2(api: Day2Api) {
   const exchange = createExchange({
     bus, api: { ...api, now: api.now ?? (() => Math.min(climate.start + (s.elapsed * CLOCK_SPEED) / 60, LATEST)) }, toast, open: (m, front) => windows.open(m, front), say: (id) => say(id),
     words: { passes: (text) => `Vera gibt weiter: „${text}“`, readsBack: 'Vera sagt dir, was die Leitstelle verstanden hat. Stimmt alles?', listens: 'Jakob hört dir zu …' },
-    intro: () => s.press, invites: () => (s.mode === 'pmr' ? 'Halt die Sprechtaste, sag etwas und lass sie wieder los.' : 'Jakob hört auf PMR. Stell auf PMR.'),
+    intro: () => s.press, /** Whoever calls Jakob may do it in any words. */ free: () => s.mode === 'pmr' && (s.press || callable()), invites: () => (s.mode === 'pmr' ? 'Halt die Sprechtaste, sag etwas und lass sie wieder los.' : 'Jakob hört auf PMR. Stell auf PMR.'),
     helper: 'Jakob', slow: (id) => id === 'water', locked: () => false, occupied: () => null, order: () => 'Eins nach dem andern', callable: () => callable(), needed: () => needed(),
     /** Numbers of the Leuchtturm do not go over open radio. And water is said, so that it is read back. */
     fits: (id) => (id === 'diesel' ? s.mode === 'mesh' && s.linked : s.mode !== 'mesh'),

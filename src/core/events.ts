@@ -72,7 +72,9 @@ export type SheetView = { kind: 'page'; lines: string[] } | {
   kind: 'list'; open: boolean; title: string; all: string; note: string; columns: { id: string; name: string; sum: number }[];
   rows: { id: string; name: string; who: string; note: string; n: number; at: string; pointed: boolean; labels: string[] }[];
 };
-export type Dialog = { speaker: string; role?: string; silent?: boolean; lines: string[]; choices: Choice[] };
+export type Dialog = { speaker: string; role?: string; silent?: boolean; lines: string[]; choices: Choice[]; /** The player may say his choice himself: the id of the saying, see story/saying.ts. */ say?: string };
+/** Speaking in a window with choices. ready: the key opens the microphone. picked: the choice that was understood, it is taken in a moment. */
+export type SayWindow = { id: string; ready: boolean; live: 'no' | 'talks' | 'thinks'; text: string; picked: string | null };
 
 /** What stands on the sheet: the id of an option, or a number, as text from the form and as a number from the story. A field that was never filled in is missing. */
 export type FormValues = Partial<Record<FieldId, string | number>>;
@@ -95,8 +97,9 @@ export type RadioState = {
   readback: { id: FieldId; label: string; sent: string; heard: string; hint: boolean }[] | null;
   messages: { id: string; title: string; urgent: boolean; status: 'ready' | 'sent' }[];
   /** The player may say it himself. free: any words will do. crib: the sheet to read from. */
-  speak?: boolean; free?: boolean;
-  crib?: { id: FieldId; label: string; text: string; open: boolean; got: boolean }[];
+  speak?: boolean; free?: boolean; /** Of a free call: nothing on the screen explains keys and microphones. */ still?: boolean;
+  /** Days two and three: what he says has parts of its own, see story/saying.ts. */ say?: string;
+  crib?: { id: string; label: string; text: string; open: boolean; got: boolean }[];
 };
 
 export type RadioContact = {
@@ -262,7 +265,8 @@ export type Events = {
   'speech:key': On & { short?: boolean };
   'speech:on': On;
   'speech:live': Nothing;
-  'speech:heard': { heard: Record<FieldId, Heard | null> | null; short?: boolean };
+  'speech:heard': { heard: Record<FieldId, Heard | null> | null; short?: boolean; /** Of a saying of days two and three: the option of each part. */ said?: { id: string; parts: Record<string, string | null> } };
+  'say:state': SayWindow | null;
   'speech:state': { state: 'off' | 'asked' | 'loading' | 'ready' | 'failed'; text: string; keep?: boolean; quiet?: boolean };
   'speech:files': { have: boolean };
 };

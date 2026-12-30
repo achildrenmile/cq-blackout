@@ -1,0 +1,239 @@
+{
+ "d2m-ask-lost": {
+  "text": "Wir haben Sie nicht verstanden. Was wollen Sie wissen? Kommen.",
+  "spoken": "Wir haben Sie nicht verstanden. Was wollen Sie wissen? Kommen.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 105,
+  "low": 0.718,
+  "timbre": {
+   "woman": -0.92
+  },
+  "heard": "Wir haben Sie nicht verstanden. Was wollen Sie wissen? Kommen!"
+ },
+ "d2m-ask-shop": {
+  "text": "Wo soll das sein? Kommen.",
+  "spoken": "Wo soll das sein? Kommen.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 86,
+  "low": 0.842,
+  "timbre": {
+   "woman": -0.71
+  },
+  "heard": "Wo soll das sein? Kommen."
+ },
+ "d2m-ask-free": {
+  "text": "Und was ist mit dem Supermarkt? Kommen.",
+  "spoken": "Und was ist mit dem Supermarkt? Kommen.",
+  "voice": "leitstelle",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 92,
+  "low": 0.81,
+  "timbre": {
+   "woman": -0.86
+  },
+  "heard": "Und was ist mit dem Supermarkt? Kommen."
+ },
+ "d3m-ask-lost": {
+  "text": "Das ist nicht angekommen. Sag es noch einmal, und fang mit dem Herd an.",
+  "spoken": "Das ist nicht angekommen. Sag es noch einmal, und fang mit dem Herd an.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 122,
+  "low": 0.804,
+  "timbre": {
+   "woman": -0.42
+  },
+  "heard": "Das ist nicht angekommen. Sag es noch einmal und fang mit dem Herd an."
+ },
+ "d3m-ask-cooker": {
+  "text": "Und der Herd? Sag ihnen, der Herd muss aus sein.",
+  "spoken": "Und der Herd? Sag ihnen, der Herd muss auss sein.",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 6,
+  "pitch": 107,
+  "low": 0.86,
+  "timbre": {
+   "woman": -0.64
+  },
+  "heard": "Und der Herd? Sag Ihnen, der Herd muss aus sein."
+ },
+ "d3m-ask-heat-winter": {
+  "text": "Und die Heizstrahler?",
+  "spoken": "Und die Heizstrahler?",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 12,
+  "pitch": 129,
+  "low": 0.697,
+  "timbre": {
+   "woman": -0.37
+  },
+  "heard": "und die Heizstrahler,"
+ },
+ "d3m-ask-heat-summer": {
+  "text": "Und die Klimageräte?",
+  "spoken": "Und die Klimageräte?",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 127,
+  "low": 0.739,
+  "timbre": {
+   "woman": -0.52
+  },
+  "heard": "Und die Klimageräte?"
+ },
+ "d3m-ask-lamp": {
+  "text": "Und wie merken sie, dass der Strom da ist?",
+  "spoken": "Und wie merken sie, dass der Strom da ist?",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.846,
+  "timbre": {
+   "woman": -0.67
+  },
+  "heard": "Und wie merken Sie, dass der Strom da ist?"
+ },
+ "d3m-ask-lift": {
+  "text": "Und der Lift?",
+  "spoken": "Und der Lift?",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 2,
+  "pitch": 113,
+  "low": 0.7,
+  "timbre": {
+   "woman": -0.67
+  },
+  "heard": "Und der Lift?"
+ },
+ "d3m-ask-water": {
+  "text": "Und das erste Wasser?",
+  "spoken": "Und das erste Wasser?",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.806,
+  "timbre": {
+   "woman": -0.69
+  },
+  "heard": "Und das erste Wasser?"
+ },
+ "d3d-ask-lost": {
+  "text": "Das hat hinten keiner verstanden. Sag es noch einmal: Wo brennt Licht, und was ist mit uns?",
+  "spoken": "Das hat hinten keiner verstanden. Sag es noch einmal: Wo brennt Licht, und was ist mit uns?",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 213,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.86,
+   "same": 0.65
+  },
+  "heard": "Das hat hinten keiner verstanden. Sag es noch einmal. Wo brennt Licht und was ist mit uns?"
+ },
+ "d3d-ask-light": {
+  "text": "Und wo brennt jetzt Licht?",
+  "spoken": "Und wo brennt jetzt Licht?",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 229,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.57,
+   "same": 0.67
+  },
+  "heard": "Und wo brennt jetzt Licht?"
+ },
+ "d3d-ask-when": {
+  "text": "Und wir? Weißt du wirklich, wann wir drankommen?",
+  "spoken": "Und wir? Weißt du wirklich, wann wir drankommen?",
+  "voice": "gerti",
+  "engine": "qwen",
+  "seed": 2,
+  "pitch": 235,
+  "low": 0.0,
+  "timbre": {
+   "woman": 0.69,
+   "same": 0.62
+  },
+  "heard": "Und wir? Weißt du wirklich, wann wir drankommen?"
+ },
+ "d3m-ask-report-lost": {
+  "text": "Das hab ich nicht verstanden. Sag es noch einmal: Wie viele sind es, und wo?",
+  "spoken": "Das hab ich nicht verstanden. Sag es noch einmal: Wie viele sind es, und wo?",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 111,
+  "low": 0.795,
+  "timbre": {
+   "woman": -0.84
+  },
+  "heard": "Das habe ich nicht verstanden. Sag es noch einmal. Wie viele sind es und wo?"
+ },
+ "d3m-ask-report-count": {
+  "text": "Und wie viele sind es?",
+  "spoken": "Und wie viele sind es?",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 119,
+  "low": 0.837,
+  "timbre": {
+   "woman": -0.77
+  },
+  "heard": "Und wie viele sind es?"
+ },
+ "d3m-ask-report-lift": {
+  "text": "Und was ist passiert? Wo stecken sie fest?",
+  "spoken": "Und was ist passiert? Wo stecken sie fest?",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 112,
+  "low": 0.891,
+  "timbre": {
+   "woman": -0.66
+  },
+  "heard": "Und was ist passiert? Wo stecken sie fest?"
+ },
+ "d3m-ask-report-where": {
+  "text": "Und in welchem Haus? Auf welcher Stiege?",
+  "spoken": "Und in welchem Haus? Auf welcher Stiege?",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 131,
+  "low": 0.592,
+  "timbre": {
+   "woman": -0.84
+  },
+  "heard": "Und in welchem Haus, auf welcher Stiege?"
+ },
+ "d3m-ask-cloth": {
+  "text": "Und das weiße Tuch? Wie sagen sie uns, dass sie bereit sind?",
+  "spoken": "Und das weiße Tuch? Wie sagen sie uns, dass sie bereit sind?",
+  "voice": "jakob",
+  "engine": "pocket",
+  "seed": 1,
+  "pitch": 130,
+  "low": 0.581,
+  "timbre": {
+   "woman": -0.65
+  },
+  "heard": "Und das weiße Tuch? Wie sagen Sie uns, dass Sie bereit sind?"
+ }
+}

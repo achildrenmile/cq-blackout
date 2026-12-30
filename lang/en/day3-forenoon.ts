@@ -30,6 +30,17 @@ export default {
   'Eine Lampe einschalten, dann merkt ihr, wann er da ist.': 'Switch on one lamp, then you\'ll know when it\'s back.', // d3x-047
   'Nicht mit dem Lift fahren.': 'Don\'t use the lift.', // d3x-048
   'Das erste Wasser rinnen lassen, bis es klar ist.': 'Let the first water run until it\'s clear.', // d3x-049
+  // the announcement in the player's own voice: what is asked when something is missing
+  'Herd': 'Cooker', 'Boiler': 'Boilers', 'Lampe': 'Lamp', 'Lift': 'Lift', 'Wasser': 'Water', 'Tuch': 'Cloth', // the names on the sheet
+  'Jakob: „Das ist nicht angekommen. Sag es noch einmal, und fang mit dem Herd an.“': "Jakob: “That didn't come through. Say it again, and start with the cooker.”",
+  'Jakob: „Und der Herd? Sag ihnen, der Herd muss aus sein.“': 'Jakob: “And the cooker? Tell them the cooker has to be off.”',
+  'Jakob: „Und die Heizstrahler?“': 'Jakob: “And the electric heaters?”',
+  'Jakob: „Und die Klimageräte?“': 'Jakob: “And the air conditioners?”',
+  'Jakob: „Und wie merken sie, dass der Strom da ist?“': 'Jakob: “And how will they know the power is back?”',
+  'Jakob: „Und der Lift?“': 'Jakob: “And the lift?”',
+  'Jakob: „Und das erste Wasser?“': 'Jakob: “And the first water?”',
+  'Wer bereit ist, hängt ein weißes Tuch ins Fenster.': "Anyone who's ready, hang a white cloth in the window.",
+  'Jakob: „Und das weiße Tuch? Wie sagen sie uns, dass sie bereit sind?“': "Jakob: “And the white cloth? How do they tell us they're ready?”",
   'Und danach eins nach dem anderen. BITTE.': 'And after that, one thing at a time. PLEASE.', // d3x-050
   'Drei Sätze merk ich mir. Beim vierten vergess ich den ersten. Das ist erforscht. An mir.': 'Three sentences I can remember. With the fourth I forget the first. It\'s been researched. On me.', // d3-say-1
   'Die Vera sagt, wer bereit ist, soll ein weißes Tuch ins Fenster hängen. Dann können auch die antworten, die kein Funkgerät haben.': 'Vera says anyone who\'s ready should hang a white cloth in the window. Then people without a radio can answer, too.', // d3m-cloth
@@ -147,4 +158,22 @@ export default {
   'hat Strom': 'has power',
   'weiße Tücher': 'white cloths',
   'am Generator': 'on the generator',
+  // the player says it himself
+  'Verstanden. Ich geb es weiter.': 'Understood. I\'ll pass it on.',
+  'Sag zum Beispiel:': 'Say for example:',
+  'Gib durch, wer im Lift steckt': 'Report who is stuck in the lift',
+  'Halt die Sprechtaste und sag es Jakob auf PMR. Er schreibt es der Leitstelle.': 'Hold the talk key and tell Jakob on PMR. He will write it to dispatch.',
+  'Nimm PMR.': 'Take PMR.',
+  '„An die Leitstelle: Zwei Personen im Lift, Sonnwendhof, Stiege 2. Wohlauf.“': '“To dispatch: two people in the lift, Sonnwendhof, staircase 2. Both well.”',
+  'Jakob: „Das hab ich nicht verstanden. Sag es noch einmal: Wie viele sind es, und wo?“': 'Jakob: “I didn\'t catch that. Say it again: how many are there, and where?”',
+  'Wer': 'Who',
+  'Zwei Personen, beide wohlauf': 'Two people, both well',
+  'Jakob: „Und wie viele sind es?“': 'Jakob: “And how many are there?”',
+  'Was': 'What',
+  'Stecken im Lift fest': 'Stuck in the lift',
+  'Jakob: „Und was ist passiert? Wo stecken sie fest?“': 'Jakob: “And what happened? Where are they stuck?”',
+  'Wo': 'Where',
+  'Sonnwendhof, Stiege 2': 'Sonnwendhof, staircase 2',
+  'Jakob: „Und in welchem Haus? Auf welcher Stiege?“': 'Jakob: “And in which house? Which staircase?”',
+  'Du lässt die Taste los und horchst …': 'You let go of the key and listen …',
 };

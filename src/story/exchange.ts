@@ -5,6 +5,7 @@ import { LANG } from '../core/lang.ts';
 import { HANDHELD, OPERATORS } from '../radio/operators.ts';
 import { ANSWER, CALLS } from '../radio/callsigns.ts';
 import { CHOICES, FIELDS, NAMES } from './day1-content.ts';
+import { hear, openParts, type Said, type Saying, type SayingState } from './saying.ts';
 import { CONTACTS } from './station.ts';
 import type { Bus } from '../core/bus.ts';
 import type { FieldId, FormValues, Heard, OperatorId, RadioState } from '../core/events.ts';
@@ -23,7 +24,7 @@ export type Given = { id?: string | number; label?: string };
 /** A transmission. id: which message, null only in the phase 'idle'. heard: what is read back, only `true` in a save. given: what the player has said himself, for the message givenFor; tries, doubt: how often, and what was asked again. */
 export type Tx = {
   id: string | null; phase: RadioState['phase']; busy: boolean; heard: Record<FieldId, string> | true | null; hint: FieldId | null; listening?: boolean; waiting?: boolean;
-  speaking?: boolean; recording?: boolean; given?: Partial<Record<FieldId, Given>> | null; givenFor?: string | null; tries?: number; doubt?: FieldId[] | null;
+  speaking?: boolean; recording?: boolean; given?: Partial<Record<FieldId, Given>> | null; givenFor?: string | null; tries?: number; doubt?: FieldId[] | null; /** What was said so far of a saying, see saying.ts. */ say?: SayingState | null;
 };
 /** A case on its way: 'checking' means that the dispatch centre looks into it and will come back. asked: ids of questions; slipped, missed: the mistake in the readback was put right, or not noticed. */
 export type CaseState = { status: 'new' | 'compose' | 'ready' | 'checking' | 'done' | 'arrived'; values: FormValues; asked: string[]; slipped: boolean; missed?: boolean };
@@ -54,6 +55,11 @@ export type Host = {
   words: { passes(text: string): string; readsBack: string; listens: string };
   /** Somebody calls the player, and any answer will do. invites: how the panel tells him. */
   intro(): boolean; invites(): string;
+  /** Days two and three: the next step is a call with something to say in it, see saying.ts. */
+  saying?(): Saying | null;
+  /** Days two and three: the next step is a call in any words, on the device in the hand (not mesh). Default: whoever answers an `intro` on PMR. */ free?(): boolean;
+  /** Then the panel says nothing about keys and microphones: whatever the player does is an answer. */ still?(): boolean;
+  /** Who hears the player's own words now, if not the one in `words.listens`. */ listens?(): string | undefined;
   /** The message that matters most: before its answer there is silence. */
   slow(id: string | null): boolean;
   /** Somebody else is about to speak, the key waits. */
@@ -147,7 +153,7 @@ export function createExchange(host: Host) {
       ears, listening: !!(tx.listening || tx.waiting), reply: host.intro(), ...(host.helper ? { helper: host.helper } : {}), ...(host.answers?.() ? { answer: true } : {}), ...(host.steps?.() ? { step: true } : {}), callable: callable(), callFirst: !!ready().length,
       mode: s.mode, relay: heardBy() === 'relay', modes: modes(), quality, busy: tx.busy, text: s.text === 'Meldung ist bereit.' && hailing() && !tx.busy ? `Ruf die Leitstelle, zum Beispiel: ${calling()}` : s.text,
       needed: host.needed(),
-      speaking: !!tx.speaking && !!tx.recording, ...(greeting() || hailing() ? { speak: true, free: true } : speakable() ? { speak: true, crib: FIELDS.map((f) => ({ id: f.id, label: f.label, text: labelOf(tx.id!, f.id, (tx.doubt?.includes(f.id) ? script.REQUESTS[tx.id!].answer : s.req[tx.id!].values)[f.id]) /* asked again: what the people said, not the slip */, open: !!tx.given && !tx.given[f.id], got: !!tx.given?.[f.id] })) } : {}),
+      speaking: !!tx.speaking && !!tx.recording, ...(saying() ? { speak: true, say: saying()!.id, crib: sheet(saying()!) } : greeting() || hailing() ? { speak: true, free: true, ...(host.still?.() ? { still: true } : {}) } : speakable() ? { speak: true, crib: FIELDS.map((f) => ({ id: f.id, label: f.label, text: labelOf(tx.id!, f.id, (tx.doubt?.includes(f.id) ? script.REQUESTS[tx.id!].answer : s.req[tx.id!].values)[f.id]) /* asked again: what the people said, not the slip */, open: !!tx.given && !tx.given[f.id], got: !!tx.given?.[f.id] })) } : {}),
       phase: tx.phase, battery: Math.round(s.battery), current: tx.id ?? ready()[0] ?? null, readback: rows || null,
       messages: s.cases.filter((id) => !['new', 'compose'].includes(s.req[id].status) && (s.req[id].status !== 'ready' || (host.fits?.(id) ?? true)))
         .map((id) => ({ id, title: script.REQUESTS[id].title, urgent: s.req[id].values.urgency === 'dringend', status: s.req[id].status === 'ready' ? 'ready' : 'sent' })),
@@ -168,7 +174,7 @@ export function createExchange(host: Host) {
   }
   /** Every device has its own battery; `s.battery` is that of the device in the hand. Older saves know only that one. */
   function drain(device: DeviceId, amount: number) { s.cells[device] = Math.max(20, (s.cells[device] ?? 100) - amount); s.battery = s.cells[HANDHELD[s.mode].device] ?? 100; }
-  function transmit(action: RadioAction, text: string) { s.tx.busy = true; if (!s.used.includes(s.mode)) s.used.push(s.mode); drain(HANDHELD[s.mode].device, s.mode === 'cb' ? 1.4 : 0.7); after(T.transmit, action); radio(text); }
+  function transmit(action: RadioAction, text: string) { s.tx.busy = true; if (s.tx.say) s.tx.say = null; if (!s.used.includes(s.mode)) s.used.push(s.mode); drain(HANDHELD[s.mode].device, s.mode === 'cb' ? 1.4 : 0.7); after(T.transmit, action); radio(text); }
   /** Silence before the answer. The first message matters most: after the call the player listens, and a text has to be sent a second time, as mesh devices do by themselves. */
   function hush(action: RadioAction) {
     const { tx } = s;
@@ -206,23 +212,31 @@ export function createExchange(host: Host) {
   }
   // ---- the player says the message himself (src/speech) ----
   /** The answer to somebody who calls may be said too, in any words: nobody checks them, and the player learns whether his microphone works. */
-  const greeting = () => host.intro() && s.mode === 'pmr' && s.tx.phase === 'idle' && !!api.speaks?.('gerti');
+  const greeting = () => (host.free ? host.free() && talking() && callable() && !occupied() && !host.locked() : host.intro() && s.mode === 'pmr') && s.tx.phase === 'idle' && !!api.speaks?.('gerti');
+  const called = () => host.intro() || !!host.free?.(), listens = () => host.listens?.() ?? host.words.listens;
   /** So may the call before a message: the dispatch centre answers it whatever the words. Not where the key would call a helper. */
   const hailing = () => !host.intro() && s.tx.phase === 'idle' && talking() && ready().length > 0 && !occupied() && !callable() && !host.locked() && !!api.speaks?.('gerti');
-  const speakable = () => greeting() || hailing() || s.tx.phase === 'message' && talking() && (s.tx.tries ?? 0) < SPOKEN_TRIES && !!api.speaks?.(s.tx.id);
+  /** What has to be said now, if the player may say it himself. The key does the same without it. */
+  const saying = () => { const w = s.tx.phase === 'idle' && talking() && callable() && !occupied() && !host.locked() ? host.saying?.() : null; return w && api.speaks?.(w.id) ? w : null; };
+  const sheet = (w: Saying) => { const asked = s.tx.say?.id === w.id ? s.tx.say : null, open = asked ? openParts(w, asked.got) : []; return w.parts.map((p) => ({ id: p.id, label: p.label, text: p.text, open: open.includes(p), got: !!asked && !open.includes(p) })); };
+  const speakable = () => !!saying() || greeting() || hailing() || s.tx.phase === 'message' && talking() && (s.tx.tries ?? 0) < SPOKEN_TRIES && !!api.speaks?.(s.tx.id);
   const givenLabel = (f: FieldId) => { const g = s.tx.given![f]; return g?.label ?? labelOf(s.tx.id!, f, g?.id); };
   /** What the dispatch centre has heard differently from the sheet. */
   const misheard = () => (s.tx.given ? FIELDS.map((f) => f.id).filter((f) => givenLabel(f) !== labelOf(s.tx.id!, f, s.req[s.tx.id!].values[f])) : []);
   function speaking(on: boolean) {
     const { tx } = s; if (on ? !speakable() || tx.busy || s.modal : !tx.speaking) return;
     tx.recording = on; if (on) { tx.busy = tx.speaking = true; if (!s.used.includes(s.mode)) s.used.push(s.mode); drain(HANDHELD[s.mode].device, 0.7); }
-    s.timers = s.timers.filter((t) => t.action !== 'unheard'); after(on ? T.speech : T.think, 'unheard'); radio(on ? 'Du sprichst. Lass die Taste los, wenn du fertig bist.' : host.intro() ? host.words.listens : tx.phase === 'idle' ? 'Du lässt die Taste los und horchst …' : 'Die Leitstelle hört dir zu …');
+    s.timers = s.timers.filter((t) => t.action !== 'unheard'); after(on ? T.speech : T.think, 'unheard'); radio(on ? 'Du sprichst. Lass die Taste los, wenn du fertig bist.' : called() || saying() ? listens() : tx.phase === 'idle' ? 'Du lässt die Taste los und horchst …' : 'Die Leitstelle hört dir zu …');
   }
   /** heard: the five answers of understand(), null for those that were not said; nothing at all when the recogniser has failed. */
-  function spoken(heard: Record<FieldId, Heard | null> | null, short?: boolean) {
+  function spoken(heard: Record<FieldId, Heard | null> | null, short?: boolean, said?: { id: string; parts: Said }) {
     const { tx } = s; if (!tx.speaking) return;
-    tx.speaking = false; s.timers = s.timers.filter((t) => t.action !== 'unheard'); if (short) { tx.busy = tx.recording = false; radio(speakable() ? 'Halt die Taste gedrückt, solange du sprichst.' : tx.phase === 'idle' ? lastWords() : goAhead()); return; }
-    if (host.intro()) { tx.recording = false; after(0.6, 'hailed'); radio(host.words.listens); return; }
+    tx.speaking = false; s.timers = s.timers.filter((t) => t.action !== 'unheard'); if (short) { tx.busy = tx.recording = false; radio(speakable() ? 'Halt die Taste gedrückt, solange du sprichst.' : host.saying?.() ? host.invites() : tx.phase === 'idle' ? lastWords() : goAhead()); return; }
+    const w = saying(); if (w) {
+      const { state, ask } = hear(w, tx.say, said?.id === w.id ? said.parts : null); tx.recording = false; if (ask) { tx.say = state; tx.busy = false; radio(ask); return; }
+      tx.say = null; w.then?.(state.got); after(0.6, 'hailed'); radio(listens()); return;
+    }
+    if (called()) { tx.recording = false; after(0.6, 'hailed'); radio(listens()); return; }
     if (tx.phase === 'idle') { tx.recording = tx.busy = false; if (!hailing()) { radio(lastWords()); return; } tx.id = ready()[0]; sameMessage(); tx.phase = 'call'; tx.busy = true; host.sending(); after(0.6, 'txCall'); radio('Du lässt die Taste los und horchst …'); return; }
     if (!check()) return;
     const { values } = s.req[tx.id!], given: Partial<Record<FieldId, Given>> = { ...tx.given }; tx.givenFor = tx.id;

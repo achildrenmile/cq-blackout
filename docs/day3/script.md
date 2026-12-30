@@ -664,7 +664,7 @@ Everybody looks at the player. Black.
 
 | ID | Speaker | Deutsch | English | When |
 |---|---|---|---|---|
-| `d3x-079` | *Button* | An die Leitstelle: noch einmal der Lift im Sonnwendhof. | To dispatch: the Sonnwendhof lift again. | no lift sentence |
+| `d3x-079` | *Button* | Über PMR an Jakob, für die Leitstelle: noch einmal der Lift im Sonnwendhof. | By PMR to Jakob, for dispatch: the Sonnwendhof lift again. | no lift sentence |
 | `d3x-080` | *Text* | „Feuerwehr: Wir kennen den Weg.“ | “Fire brigade: we know the way.” | no lift sentence |
 
 | ID | Speaker | Deutsch | English | When |

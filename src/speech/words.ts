@@ -100,6 +100,18 @@ export const SAID: Words['SAID'] = {
       strom: ['strom', 'strom fürs haus', 'aggregat', 'notstromaggregat'],
     },
   },
+  // day two
+  water: {
+    who: { stock: ['bewohner', 'bewohnern', 'leute', 'leuten', 'personen', 'menschen', 'nachbarn', 'dritter stock', 'dritten stock'], haus: ['das ganze haus', 'ganze haus', 'ganzes haus', 'alle im haus'], petek: ['herr petek', 'herrn petek', 'petek'] },
+    what: { loesch: ['löschwasser', 'wasser zum löschen'], wasser: ['trinkwasser', 'wasser zum trinken', 'was zum trinken', 'etwas zu trinken', 'wasser'], pumpe: ['neue pumpe', 'pumpe'] },
+  },
+};
+/** What counts in one message only. Herr Petek says "und zwar bald", over seventy are the years, and four are the bottles they have left. */
+export const OWN: Words['OWN'] = {
+  water: {
+    urgent: ['bald', 'so bald wie möglich'], calm: ['nicht so bald', 'im lauf des tages', 'im laufe des tages', 'irgendwann heute'], before: /^über$/, after: /^(flaschen?|kübel|stock|stöcke|stockwerke?)$/,
+    inside: { 'Sonnwendhof, dritter Stock': { of: 'Sonnwendhof', at: ['dritter stock', 'dritten stock', 'dritte stock', 'drittes stockwerk', 'dritten stockwerk'] }, 'Sonnwendhof, Keller': { of: 'Sonnwendhof', at: ['keller'] } },
+  },
 };
 /** Cases with a family: its name, and which words beside it say who of them is meant. The name alone can be any of them. */
 export const FAMILY: Words['FAMILY'] = {
@@ -158,6 +170,7 @@ export const PHRASES: Words['PHRASES'] = {
   birth: ['lena berger', 'die lena berger', 'frau berger', 'herr berger', 'familie berger', 'seine tochter', 'neunundzwanzig jahre alt', 'bekommt ihr kind', 'kriegt ihr kind', 'ihr mann', 'mit ihrem mann', 'zwei leute', 'zwei personen', 'fahrt ins krankenhaus', 'muss ins krankenhaus', 'ins krankenhaus bringen', 'das gelbe haus', 'fahrt nach hause', 'irgendein medikament'],
   interpreter: ['eine familie aus polen', 'die familie aus polen', 'eine polnische familie', 'fünf leute', 'vier leute', 'fünf personen', 'vier personen', 'jemand der polnisch spricht', 'jemanden der polnisch spricht', 'jemand der polnisch kann', 'jemanden der polnisch kann', 'spricht polnisch', 'zum übersetzen', 'einen dolmetscher', 'eine dolmetscherin', 'niemand versteht sie', 'ein zimmer für die nacht', 'fahrt nach hause', 'das funk team'],
   cellar: ['sonn wend hof', 'im sonn wend hof', 'im keller vom sonn wend hof', 'bewohner vom sonn wend hof', 'zwölf bewohner', 'achtzehn bewohner', 'zwölf leute', 'achtzehn leute', 'wasser im keller', 'das wasser steigt', 'der keller steht unter wasser', 'wasser aus dem keller pumpen', 'den keller auspumpen', 'die pumpe hat keinen strom', 'eine pumpe', 'niemand im keller', 'niemand verletzt', 'strom fürs haus', 'frau fink', 'das pflegeheim linden hof'],
+  water: ['sonn wend hof', 'sonn wend hof dritter stock', 'im sonn wend hof im dritten stock', 'im dritten stock vom sonn wend hof', 'die bewohner im dritten stock', 'bewohner im dritten stock', 'zwölf bewohner', 'zwölf leute', 'zwölf personen', 'zwanzig leute', 'brauchen trinkwasser', 'brauchen dringend trinkwasser', 'trinkwasser für zwölf leute', 'haben kein wasser', 'kein trinkwasser mehr', 'die meisten über siebzig', 'vier flaschen', 'und zwar bald', 'so bald wie möglich', 'im lauf des tages', 'die pumpe hat keinen strom', 'die pumpe geht nicht', 'im keller vom sonn wend hof', 'das ganze haus', 'ganz oben', 'löschwasser'],
 };
 /** The most usual words of any talk. Without them Vosk has to press whatever it hears into the words above, and finds an emergency in a chat about supper. */
 export const CHAT = `ich du er sie es wir ihr mich dich sich uns mir dir ihm ihn ihnen mein meine dein deine sein seine unser unsere das dass die der den dem des ein eine einen ist bin bist sind war waren wird werden wurde hat habe haben hast hatte kann können könnte muss müssen soll will wollen möchte darf mag weiß wissen gibt geht gehen ging kommt kommen kam macht machen gemacht sagt sagen gesagt sieht sehen schau schauen hör hören stehen steht liegt sitzt bleibt bleiben fahren fährt nehmen nimmt geben finden glaube glaub denke denken heißt spielen essen trinken schlafen arbeiten kaufen warten wart
@@ -174,7 +187,23 @@ export function sound(word: string) {
 /** What a street ends with, and what is no name in front of it. */
 export const STREET = /^(.*?)-?(gasse|gassen|kasse|gase|straße|strasse|weg|platz|steig|steg)$/, EMPTY = new Set(['der', 'die', 'das', 'den', 'dem', 'in', 'einer', 'eine', 'diese', 'dieser', 'und']);
 /** Puts names together that the recogniser writes in other words. German needs none. */
-export const names = <T>(words: T[]) => words, written = (phrase: string) => [phrase];
+/** Names that the dictionary of the recogniser lacks, and what it is given instead: one list for all sayings of days two and three, so that everywhere else the name can be written as it is. Guesses that no recogniser has checked yet. Day one hears nothing of it. */
+const HEARD_LATER: Record<string, string> = { petek: 'peter', kofler: 'kobler', ploner: 'bohner', brandstätter: 'brand städter', stromberger: 'strom berger', sonnwendhof: 'sonn wend hof' };
+/** What else it has made of a name in clips with invented voices. Understood, but not offered: of two for one name it is only half sure of each. */
+const ALSO: Record<string, string> = { ploner: 'blau na' };
+const BACK_LATER = [...Object.entries(HEARD_LATER), ...Object.entries(ALSO)].map(([name, said]): [string[], string] => [said.split(' '), name]);
+export function names<T>(words: T[], of: (w: T) => string = (w) => w as string, join: (part: T[], name: string) => T = (_, name) => name as T, later = false) {
+  if (!later) return words; const out: T[] = [];
+  for (let i = 0; i < words.length;) { const hit = BACK_LATER.find(([s]) => s.every((w, k) => i + k < words.length && of(words[i + k]) === w)); out.push(hit ? join(words.slice(i, i + hit[0].length), hit[1]) : words[i]); i += hit ? hit[0].length : 1; }
+  return out;
+}
+export const written = (phrase: string, later = false) => [later ? phrase.split(' ').map((w) => HEARD_LATER[w] ?? w).join(' ') : phrase];
+/** Words that sound the same. The recogniser is given only one of each, see sayingGrammar(). */
+export const SAME = [['im', 'ihm'], ['das', 'dass'], ['seit', 'seid'], ['wieder', 'wider'], ['man', 'mann'], ['war', 'wahr'], ['mehr', 'meer'], ['statt', 'stadt'], ['ist', 'isst'], ['viel', 'fiel'], ['läute', 'leute'], ['mal', 'mahl'], ['niko', 'nico'], ['rudi', 'rudy'], ['toni', 'tony'], ['jakob', 'jacob']];
+export const NOBODY = ['nein', 'nichts', 'niemand', 'niemals', 'keinem', 'keines'];
+export const LINK = ['viertel', 'turm', 'ist', 'is', 'sind', 'san', 'war', 'auch', 'jetzt', 'schon', 'der', 'die', 'das', 'den', 'dem', 'von', 'mit', 'und'], STATES = ['ist', 'is', 'sind', 'san', 'mit'], QUARTER = ['viertel', 'stadt'];
+/** What is often said in the sayings of days two and three and stands neither in PHRASES.all nor in CHAT. Only for them: day one expects what it always did. */
+export const TALK = `achtung strom licht lampe lampen bereit fertig leute personen alle ab beim vom ins raus drauf drin dran weit weiter weiße klar sicher genau okay passt eh is hab ned servus grüß gott einmal zuerst gleich keiner verstanden gehört gesehen selber selbst wirklich stimmt hört hörst höre hör ruft rufen melden melde sag schaut schau siehst komm geh fahr halt nimm mach brauch brennt steckt stecken einschalten ausschalten abschalten aufdrehen abdrehen schaltet herr frau jakob rudi toni niko vera petek lift aufzug stiege viertel links rechts super leider ahnung danke funk gerät x ray`.split(/\s+/);
 /** ein und vierzig -> einundvierzig */
 export function compose(words: string[], nums: Nums) {
   for (let i = 0; i + 2 < words.length; i++) if (words[i + 1] === 'und' && nums[i + 2]! >= 20 && nums[i + 2]! % 10 === 0) { const one = ARTICLES[words[i]] ?? nums[i]!; if (one > 0 && one < 10) { nums[i] = nums[i + 2]! + one; nums[i + 1] = nums[i + 2] = undefined; words[i + 1] = words[i + 2] = '·'; } }
