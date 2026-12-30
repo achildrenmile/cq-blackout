@@ -18,6 +18,7 @@ import { NOISE_GLSL } from './glsl.ts';
 import { lookTexture } from './look-materials.ts';
 import { streetGLSL } from './look-street.ts';
 import { groundGLSL, groundUniforms } from './look-ground.ts';
+import { mirrorSky } from './wet-mirror.ts';
 
 // What the lamps of one room look like from the street: colour and brightness. The strip at the wall foot asks the same question.
 const ROOM_GLSL = `
@@ -201,6 +202,7 @@ function roadMaterial(uni: CityUniforms, low: boolean) {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += gSpill;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(gSlope.x, 0.0, gSlope.y, 0.0)).xyz);');
+    s.fragmentShader = mirrorSky(s.fragmentShader);
   };
   return m;
 }

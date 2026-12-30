@@ -10,6 +10,7 @@ const KEYS = ['cloud', 'fall', 'fog', 'wind', 'thunder', 'hail'] as const, SUDDE
 export type Air = Sky & { hail: number; wet: number; temp: number; state: WeatherId };
 export const air: Air = { cloud: 0, fall: 0, fog: 0, wind: 0, thunder: 0, hail: 0, wet: 0, temp: 0, state: 'clear' };
 export const wetness = { value: 0 }; // shader uniform: how wet streets and roofs are
+export const skyTone = { value: { r: 0, g: 0, b: 0 } }; // shader uniform: the sky just above the horizon, as light; sky.ts puts the colour of its fog here. Not three's own fogColor: on low that is already a colour of the screen, many times too bright
 
 /** What somebody sees who looks out of the door now, for sentences that must not contradict it. Fog is `fog` only without rain or snow. */
 export type WeatherLook = 'snow' | 'rain' | 'fog' | 'dry';
