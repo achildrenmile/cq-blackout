@@ -4,7 +4,7 @@ export const COLS = 6; // the picture of all foliage: a spray, then every form a
 export const FAR_UV: [number, number] = [1.13 / COLS, 1.87 / COLS]; // no form fills the sides of its picture: narrower cards cost less
 export const pack = (P: number[], N: number[], U: number[], C: number[], I: number[]) => { const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]] as [string, number[], number][]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); g.setIndex([...I]); return g; };
 /** Brightness of a distant tree by its form, so that it matches the model close by (measured in the game, docs/architecture.md): with leaves, and under snow. */
-export const farTone = (form: number, snow: boolean) => (snow ? [.60, .90, .80, 1.40, 1] : [.80, .90, .70, .85, 1.05])[form];
+export const farTone = (form: number, snow: boolean) => (snow ? [.60, .90, .80, 1.35, .75] : [.80, .90, .70, .70, .85])[form];
 /** Two or three crossed cards with the picture of a whole tree. Normals turn outwards, so one side catches the light and the other stays darker, but also up, as those of the branches close by do: most light comes from above.
  * The shade between the branches is in the picture already, so the foot of a card is hardly darker than its top. light: above 1 where the picture is darker than the branches it was made from. */
 function cards(n: number, H: number, W: number, u0: number, u1: number, light: number, round: number, up: number, rise: number) {
