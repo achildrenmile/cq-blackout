@@ -8,6 +8,7 @@ import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import type * as T from 'three';
 import { MODELS, type Look } from './models.ts';
+import { MODEL, PAD } from '../wardrobe.ts';
 
 /** Two genders have their own clips. */
 type Sex = Look['g'];
@@ -281,14 +282,14 @@ function buildModel(name: string, cfg: Look) {
   tris = tris.concat(extra);
 
   // ---- Weld ----
-  const map = new Map<string, number>(); const pos: number[] = []; const nor: number[] = []; const uv: number[] = []; const si: number[] = []; const sw: number[] = []; const index: number[] = [];
+  const map = new Map<string, number>(); const pos: number[] = []; const nor: number[] = []; const uv: number[] = []; const si: number[] = []; const sw: number[] = []; const pad: number[] = []; const index: number[] = [];
   for (const t of tris) for (const v of t) {
     const [u, w2] = place(v);
     const k = `${key(v.p)}|${Math.round(u * 4096)},${Math.round(w2 * 4096)}|${Math.round(v.n.x * 3)},${Math.round(v.n.y * 3)},${Math.round(v.n.z * 3)}`;
     let id = map.get(k);
     if (id === undefined) {
       id = pos.length / 3; map.set(k, id);
-      pos.push(v.p.x, v.p.y, v.p.z); nor.push(v.n.x, v.n.y, v.n.z); uv.push(u, w2);
+      pos.push(v.p.x, v.p.y, v.p.z); nor.push(v.n.x, v.n.y, v.n.z); uv.push(u, w2); pad.push(...(v.push ?? V()).toArray());
       const o4 = [...v.w].map((x, i) => [x, i]).sort((a, b) => b[0] - a[0]).slice(0, 4);
       const s = o4.reduce((a, x) => a + x[0], 0); const q = o4.map((x) => Math.round((x[0] / s) * 255)); q[0] += 255 - q.reduce((a, b) => a + b, 0);
       for (let k4 = 0; k4 < 4; k4++) { si.push(o4[k4][1]); sw.push(q[k4]); }
@@ -315,6 +316,7 @@ function buildModel(name: string, cfg: Look) {
     for (let k = 0; k < 2; k++) bu[d * 2 + k] = Math.round(uv[s * 2 + k] * 65535);
     for (let k = 0; k < 4; k++) { bi[d * 4 + k] = si[s * 4 + k]; bw[d * 4 + k] = sw[s * 4 + k]; }
   });
+  const thick = MODEL[name] && cfg.puff ? Int8Array.from(order.flatMap((s) => pad.slice(s * 3, s * 3 + 3)), (v) => Math.round(v / PAD)) : null; // the padding of every point, so that wardrobe.ts can take exactly this off again
   const idx = lods.map((l) => Uint16Array.from(l, (i) => remap.get(i)));
 
   // Sole height per clip, so the lowest point of the walk/idle touches the ground.
@@ -339,10 +341,10 @@ function buildModel(name: string, cfg: Look) {
   const head = {
     lods: idx.map((l) => l.length), verts: n, g: cfg.g, pelvisY: +model.pelvisY.toFixed(4), lift, walkSpeed: +(walk.speed * model.pelvisY / walk.p0).toFixed(3),
     bindP: model.bindPos.flatMap((v) => v.toArray().map((x) => +x.toFixed(5))), bindQ: model.bindQ.flatMap((q) => q.toArray().map((x: number) => +x.toFixed(6))),
-    offset: model.offset.flatMap((v) => v.toArray().map((x: number) => +x.toFixed(5))), tint: cfg.tint ? 1 : 0,
+    offset: model.offset.flatMap((v) => v.toArray().map((x: number) => +x.toFixed(5))), tint: cfg.tint ? 1 : 0, ...(thick ? { pad: 1 } : {}),
   };
   model.head = head; model.cfg = cfg;
-  writePack(path.join(OUT, `${name}.bin`), head, [bp, bu, ...idx, bn, bi, bw]);
+  writePack(path.join(OUT, `${name}.bin`), head, [bp, bu, ...idx, bn, bi, bw, ...(thick ? [thick] : [])]);
   const png = execFileSync('magick', ['-size', `${A}x${A}`, '-depth', '8', 'rgba:-', 'png:-'], { input: Buffer.from(atlas), maxBuffer: 1 << 28 });
   execFileSync('magick', ['png:-', '-quality', String(cfg.quality ?? 72), '-define', 'webp:alpha-quality=60', '-define', 'webp:method=6', '-define', 'webp:exact=true', path.join(OUT, `${name}.webp`)], { input: png });
   console.log(name, 'verts', n, 'tris', idx.map((l) => l.length / 3).join('/'), 'speed', head.walkSpeed, 'lift', JSON.stringify(lift), 'slots', slots.join(','),

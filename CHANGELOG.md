@@ -2,6 +2,18 @@
 
 Newest first, in German and English. The section of a version becomes its [release](https://github.com/achildrenmile/cq-blackout/releases) once it is live. Changes that have no number yet go into a section `## Next` at the top.
 
+## 0.9.1
+
+**Deutsch**
+- Bäume in der Entfernung sind jetzt fast so hell wie die in der Nähe. Vorher standen vor allem Fichten schon nach wenigen Metern als schwarze Umrisse da, am deutlichsten am Handy.
+- Wenn jemand den Kopf dreht, bleiben die Schultern jetzt ruhig. Vorher zog es sie mit, und bei Jakobs Warnweste sah man unter dem Kragen ein dunkles Loch.
+- Die schwarzen Zacken an den Schultern mancher Leute außerhalb des Winters sind weg.
+
+**English**
+- Trees in the distance are now almost as bright as those close by. Before, spruces above all stood there as black outlines after only a few metres, most clearly on phones.
+- When someone turns their head, the shoulders now stay still. Before, they were pulled along, and Jakob’s high-visibility vest showed a dark hole under the collar.
+- The black spikes on some people’s shoulders outside winter are gone.
+
 ## 0.9.0
 
 **Deutsch**

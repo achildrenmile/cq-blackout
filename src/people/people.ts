@@ -189,10 +189,13 @@ export function createPeople(ctx: Context, terrain: { heightAt: HeightAt }) {
     p.bones[0].position.set(L[n * 4], L[n * 4 + 1], L[n * 4 + 2]);
     if (!p.sit) stand(p);
     if (p.jaw > 0.001) p.bones[ix.MJaw].quaternion.multiply(tq.setFromAxisAngle(AZ, -p.jaw));
+    tr.identity();
     if (Math.abs(p.headYaw) > 0.01 || Math.abs(p.headPitch) > 0.01) {
       // Rest axes of the spine chain: local x runs up the neck, local z is the nodding axis.
-      for (const [name, k] of [['Spine2', 0.22], ['Neck', 0.32], ['Head', 0.46]] as const) p.bones[ix[name]].quaternion.multiply(tq.setFromAxisAngle(AX, p.headYaw * k)).multiply(tq.setFromAxisAngle(AZ, -p.headPitch * k));
+      for (const [name, k] of [['Spine2', 0.22], ['Neck', 0.32], ['Head', 0.46]] as const) { tq.setFromAxisAngle(AX, p.headYaw * k).multiply(qa.setFromAxisAngle(AZ, -p.headPitch * k)); p.bones[ix[name]].quaternion.multiply(tq); if (name === 'Neck') tr.copy(tq).invert(); }
     }
+    // The shoulders hang on the neck bone, but a turned head leaves them where they are: otherwise they pull vest and coat through their own collar.
+    for (const n of ['L_Clavicle', 'R_Clavicle']) { const b = p.bones[ix[n]]; b.position.fromArray(p.m.head.offset, ix[n] * 3).applyQuaternion(tr); b.quaternion.premultiply(tr); }
     if (!p.sit && p.poseK > 0.01 && ARMS[p.pose0!]) armPose(p);
     if (p.sit) sitDown(p); // last, the arms hang on the neck bone
   }
@@ -391,7 +394,7 @@ export function createPeople(ctx: Context, terrain: { heightAt: HeightAt }) {
   };
 }
 
-const tq = new THREE.Quaternion(); const qa = new THREE.Quaternion(); const qb = new THREE.Quaternion(); const qs = new THREE.Quaternion(); const qp = new THREE.Quaternion(); const qr = new THREE.Quaternion(); const AX = new THREE.Vector3(1, 0, 0); const AZ = new THREE.Vector3(0, 0, 1);
+const tq = new THREE.Quaternion(); const qa = new THREE.Quaternion(); const qb = new THREE.Quaternion(); const qs = new THREE.Quaternion(); const qp = new THREE.Quaternion(); const qr = new THREE.Quaternion(); const tr = new THREE.Quaternion(); const AX = new THREE.Vector3(1, 0, 0); const AZ = new THREE.Vector3(0, 0, 1);
 const pv = new THREE.Matrix4(); const frustum = new THREE.Frustum(); const sph = new THREE.Sphere();
 const va = new THREE.Vector3(); const vb = new THREE.Vector3(); const vn = new THREE.Vector3(); const UP = new THREE.Vector3(0, 1, 0); const bm = new THREE.Matrix4();
 

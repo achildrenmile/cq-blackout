@@ -4,6 +4,7 @@ import { air } from '../core/weather.ts';
 import { climate } from '../core/climate.ts';
 import { createRng } from '../core/rng.ts';
 import { lookTexture } from './look-materials.ts';
+import { COLS, pack } from './tree-cards.ts';
 // Broadleaf trees, bark, the texture of all foliage, and the soft change between near and far versions.
 /** What is added to a shader before it is built. */
 export type Hook = (s: THREE.WebGLProgramParametersWithUniforms) => void;
@@ -70,7 +71,6 @@ function plan(form: number, low: boolean): TreePlan {
 }
 /** Limbs and sprays of all five forms, for the pictures. */
 export const plans = (low: boolean) => FORMS.map((_, f) => plan(f, low));
-export const COLS = 6; // the picture of all foliage: a spray, then every form as a whole tree
 /** One form of tree close by: { wood, crown }. */
 export function broadleaf(form: number, low: boolean) {
   const { limbs, sprays, o, bare } = plan(form, low), P: number[] = [], N: number[] = [], U: number[] = [], C: number[] = [], I: number[] = [], D = new THREE.Vector3(), T = new THREE.Vector3(), B = new THREE.Vector3(), K = new THREE.Vector3();
@@ -86,14 +86,6 @@ export function broadleaf(form: number, low: boolean) {
 }
 /** Picks the picture of a form for every instance of the far cards: attribute `pick`, 0 to 4. */
 export const picked = (s: THREE.WebGLProgramParametersWithUniforms) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float pick;').replace('#include <uv_vertex>', `#include <uv_vertex>\nvMapUv.x += pick / ${COLS.toFixed(1)};`); leafy(s); };
-export const FAR_UV: [number, number] = [1.13 / COLS, 1.87 / COLS]; // no form fills the sides of its picture: narrower cards cost less
-export const pack = (P: number[], N: number[], U: number[], C: number[], I: number[]) => { const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]] as [string, number[], number][]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); g.setIndex([...I]); return g; };
-/** Two or three crossed cards with the picture of a whole tree. Normals turn outwards, so one side catches the moon and the other stays dark. */
-export function cards(n: number, H: number, W: number, u0: number, u1: number, light: number, round = .85) {
-  const P: number[] = [], N: number[] = [], U: number[] = [], C: number[] = [], I: number[] = [];
-  for (let k = 0; k < n; k++) { const a = k * Math.PI / n + .3, c = Math.cos(a), s = Math.sin(a), b = P.length / 3; for (const y of [0, .5, 1]) for (const e of [-1, 0, 1]) { P.push(c * W * e, y * H, s * W * e); N.push(c * e * round - s * .25, .30 + .25 * y, s * e * round + c * .25); U.push(u0 + (u1 - u0) * (e * .5 + .5), .995 - y * .99); const l = light * (.5 + .5 * y) * (e ? 1 : .8); C.push(l, l, l); } for (const o of [0, 1, 3, 4]) I.push(b + o, b + o + 1, b + o + 4, b + o, b + o + 4, b + o + 3); }
-  return pack(P, N, U, C, I);
-}
 /** Bark: grain and furrows run along the trunk (u around, v up, in metres). */
 export function barkMaterial(): [THREE.MeshStandardMaterial, Hook] {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .96 });

@@ -8,14 +8,15 @@ export const WEAR: Record<Season, Wear> = {
   spring: { beanie: false, scarf: false, gloves: false, puff: 0.4, short: false },
   summer: { beanie: false, scarf: false, gloves: false, puff: 0, short: true },
 };
-// Glove colour and padding as in tools/models.ts. short: the sleeves end above the elbow in summer; blazers and uniforms stay long.
-const MODEL: Partial<Record<string, { gloves: number; puff: number; short?: boolean }>> = {
-  resident: { gloves: 0x3a2a2e, puff: 0.014 }, helper: { gloves: 0x26282c, puff: 0.012, short: true }, police: { gloves: 0x1c1e22, puff: 0.010 },
-  man1: { gloves: 0x1f1f22, puff: 0.014 }, man2: { gloves: 0x24262a, puff: 0.016 }, man3: { gloves: 0x2b2622, puff: 0.016, short: true }, man4: { gloves: 0x2a3038, puff: 0.018, short: true },
-  woman1: { gloves: 0x3b3030, puff: 0.014 }, woman2: { gloves: 0x33363e, puff: 0.012, short: true },
+// Glove colour as in tools/models.ts. short: the sleeves end above the elbow in summer; blazers and uniforms stay long.
+export const MODEL: Partial<Record<string, { gloves: number; short?: boolean }>> = {
+  resident: { gloves: 0x3a2a2e }, helper: { gloves: 0x26282c, short: true }, police: { gloves: 0x1c1e22 },
+  man1: { gloves: 0x1f1f22 }, man2: { gloves: 0x24262a }, man3: { gloves: 0x2b2622, short: true }, man4: { gloves: 0x2a3038, short: true },
+  woman1: { gloves: 0x3b3030 }, woman2: { gloves: 0x33363e, short: true },
 };
 const SIZE = 1024, KNIT = [512, 448, 512, 64]; // the wool strip in the atlas: left half beanie, right half scarf
-const TORSO = ['Spine', 'Spine1', 'Spine2', 'L_Clavicle', 'R_Clavicle', 'L_UpperArm', 'R_UpperArm', 'L_Forearm', 'R_Forearm'];
+/** Unit of the padding in the packed models, in metres. */
+export const PAD = 2e-4;
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** Which piece of wool a texture position belongs to, or null. u, v in 0..1 from the top left. */
@@ -48,23 +49,13 @@ export function comb(name: string, index: Uint16Array, uv: Uint16Array) {
   return Uint16Array.from(keep);
 }
 
-/** The packed data of one body, a row per vertex. bindP: the bones in the rest pose, x, y, z. */
-type Parts = { pos: Float32Array; nor: Int8Array; si: Uint8Array; sw: Uint8Array; uv: Uint16Array; bones: string[]; pelvisY: number; bindP: number[] };
-/** Takes the padding of the winter jackets away again. Vertices at the same place move together, so seams stay closed. */
-export function slim(name: string, wear: Wear, { pos, nor, si, sw, uv, bones, pelvisY, bindP }: Parts) {
+/** The packed data of one body, a row per vertex. pad: how far the padding moved it, in steps of PAD. bindP: the bones in the rest pose, x, y, z. */
+type Parts = { pos: Float32Array; pad: Int8Array | null; si: Uint8Array; sw: Uint8Array; uv: Uint16Array; bones: string[]; bindP: number[] };
+/** Takes the padding of the winter jackets away again, exactly what tools/build-models.ts put on: a guess from the normals tore the shoulder seams open. */
+export function slim(name: string, wear: Wear, { pos, pad, si, sw, uv, bones, bindP }: Parts) {
   if (wear.short && MODEL[name]?.short) bareArms({ pos, si, sw, bones, bindP });
   if (wear.short && name === 'man3') bareHead({ pos, uv, bones, bindP });
-  const puff = (MODEL[name]?.puff ?? 0) * (1 - wear.puff); if (!puff) return;
-  const n = pos.length / 3, torso = flags(bones, TORSO), nearest = (v: number) => Math.round(v * 5e3) + 32768, first = new Map<number, number>(), at = new Uint32Array(n), sum = new Float64Array(n * 3);
-  for (let i = 0; i < n; i++) {
-    const key = (nearest(pos[i * 3]) * 65536 + nearest(pos[i * 3 + 1])) * 65536 + nearest(pos[i * 3 + 2]); let f = first.get(key); if (f === undefined) first.set(key, f = i);
-    at[i] = f; for (let k = 0; k < 3; k++) sum[f * 3 + k] += nor[i * 3 + k];
-  }
-  for (let i = 0; i < n; i++) {
-    if (uv[i * 2 + 1] < 32768) continue; // only clothes, which sit in the lower half of the atlas
-    const s = at[i] * 3, l = Math.hypot(sum[s], sum[s + 1], sum[s + 2]) || 1, d = puff * share(torso, si, sw, i) * smooth(pelvisY - 0.12, pelvisY + 0.04, pos[i * 3 + 1]);
-    for (let k = 0; k < 3; k++) pos[i * 3 + k] -= sum[s + k] / l * d;
-  }
+  if (pad) for (let i = 0; i < pos.length; i++) pos[i] -= pad[i] * PAD * (1 - wear.puff);
 }
 
 // The painted hat is wider than hair: drawn in to the shape of a head.
