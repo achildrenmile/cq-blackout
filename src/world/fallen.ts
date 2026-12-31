@@ -4,7 +4,8 @@ import { climate } from '../core/climate.ts';
 import { createRng } from '../core/rng.ts';
 import { lookTexture } from './look-materials.ts';
 import type { Terrain } from './terrain.ts';
-import { TWIGS, barkMaterial, pack } from './trees.ts';
+import { pack } from './tree-cards.ts';
+import { TWIGS, barkMaterial } from './trees.ts';
 // A torn-off spruce branch on the path, about 3.5 m long: bark, a splintered end and side branches set with photographed twigs. The player can pull it aside.
 const L = 3.5, stemAt = (k: number, v = new THREE.Vector3()) => v.set((k - .5) * L, .07 + .05 * Math.sin(k * 7) * (1 - k), .16 * Math.sin(k * 2.6) - .06), thick = (k: number) => .052 * (1 - k) ** .8 + .007;
 function wood() {

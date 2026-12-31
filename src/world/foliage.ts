@@ -3,7 +3,8 @@ import type { Sheet } from './canvas.ts';
 import { climate } from '../core/climate.ts';
 import { createRng } from '../core/rng.ts';
 import { lookTexture } from './look-materials.ts';
-import { COLS, PX, TWIGS, plans, type Limb, type TreePlan } from './trees.ts';
+import { COLS } from './tree-cards.ts';
+import { PX, TWIGS, plans, type Limb, type TreePlan } from './trees.ts';
 // The pictures of all foliage, painted at the start in a worker, so the page stays awake. The script is one file, so the worker is made from the text of the
 // functions below: they may only use what they are given, no name from outside. Without a worker the same functions run here.
 

@@ -17,7 +17,8 @@ import { createGrass } from './grass.ts';
 import { createRoadCells } from './road-cells.ts';
 import { hash, lampsAlong } from './lamp-line.ts';
 import { createFoliage } from './foliage.ts';
-import { FAR_UV, PINE, banded, barkMaterial, broadleaf, cards, leafy, pack, picked, tall, treeUniforms, type Band } from './trees.ts';
+import { farLeaves, farSpruce, farTone, pack } from './tree-cards.ts';
+import { PINE, banded, barkMaterial, broadleaf, leafy, picked, tall, treeUniforms, type Band } from './trees.ts';
 const paint = (g: THREE.BufferGeometry, hex: THREE.ColorRepresentation) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
 
 // Whorls of branches, each a folded card that arches down under its snow. v runs from the trunk to the tip; row 0 of the texture is the tip.
@@ -71,7 +72,7 @@ export function createProps(ctx: Context, terrain: Pick<Terrain, 'coverAt' | 'he
   const ALL = [0, 0, 1e6, 2e6], first: Band = [0, 0, HERO - SWAP * .6, HERO], second: Band = [HERO - SWAP * .6, HERO, NEAR - SWAP, NEAR], close: Band = [0, 0, NEAR - SWAP, NEAR], last: Band = [NEAR - SWAP, NEAR, R - WALK - 26, R - WALK - 2], BUSH = low ? 48 : 120;
   const inst = (g: THREE.BufferGeometry, m: THREE.Material, n: number, shadow: boolean) => { const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.castShadow = shadow; o.receiveShadow = true; ctx.scene.add(o); return o; };
   const pickedLeaves = (band: Band) => { const m = leaves(band, picked); m.customProgramCacheKey = () => 'picked'; return m; };
-  const T = { hero: inst(conifer(low ? 15 : 19, low ? 6 : 8), needles(first), 300, true), con: inst(conifer(low ? 13 : 15, 6), needles(second), Math.min(CAP, 2600), true), far: inst(cards(low ? 2 : 3, 13, 3.3, .505, .995, climate.snow ? .85 : .55), needles(last), CAP, false), farLeaf: inst(cards(2, 10, 3.7, ...FAR_UV, .95, .35), pickedLeaves(last), CAP, false) };
+  const T = { hero: inst(conifer(low ? 15 : 19, low ? 6 : 8), needles(first), 300, true), con: inst(conifer(low ? 13 : 15, 6), needles(second), Math.min(CAP, 2600), true), far: inst(farSpruce(low), needles(last), CAP, false), farLeaf: inst(farLeaves(), pickedLeaves(last), CAP, false) };
   const [barkMat, bark] = barkMaterial(), wood = banded(barkMat, close, bark), crownMat = leaves(close), pineMat = needles(close), SHAPES = low ? [1, 2, 3] : [0, 1, 2, 3, 4], FORM = low ? [1, 0, 1, 2, 0] : SHAPES, forms = SHAPES.map((f) => { const g = broadleaf(f, low), n = q === 'high' ? 900 : 420; return { wood: inst(g.wood, wood, n, true), crown: inst(g.crown, f === PINE ? pineMat : crownMat, n, !climate.snow || f === PINE) }; });
   const pick = new THREE.InstancedBufferAttribute(new Float32Array(CAP), 1); T.farLeaf.geometry.setAttribute('pick', pick); T.far.renderOrder = T.farLeaf.renderOrder = 1; // after everything that may hide them
   const bushes = inst(shrub(), needles([0, 0, BUSH - 20, BUSH - 9]), 1500, true), chunkBushes = new Map<number, Thing[]>(), cars = createCars(ctx, terrain, shells), lamps = inst(lamp(), surface('paint', { vertexColors: true, roughness: .5, metalness: .4 }), 1400, false);
@@ -96,7 +97,7 @@ export function createProps(ctx: Context, terrain: Pick<Terrain, 'coverAt' | 'he
     tx = p.x; tz = p.z; const G = 6.5; stand.length = 0; if (cells.size > 60000) cells.clear();
     for (let j = Math.floor((p.z - R) / G); j <= Math.ceil((p.z + R) / G); j++) for (let i = Math.floor((p.x - R) / G); i <= Math.ceil((p.x + R) / G); i++) { const k = (i + 5000) * 16384 + j + 5000; let o = cells.get(k); if (o === undefined) cells.set(k, (o = tree(i, j))); if (o && (o.x - p.x) ** 2 + (o.z - p.z) ** 2 < R * R) stand.push(o); }
     if (low) { for (const o of stand) o.d = (o.x - p.x) ** 2 + (o.z - p.z) ** 2; stand.sort((a, b) => a.d! - b.d!); } // near ones first: they hide the rest, and phones save the shading
-    T.far.count = T.farLeaf.count = 0; for (const o of stand) if ((o.x - p.x) ** 2 + (o.z - p.z) ** 2 > (NEAR - SWAP - WALK - 2) ** 2) { if (o.kind === 'spruce') { put(T.far, o, o.s); continue; } const f = SHAPES[o.form!]; pick.array[T.farLeaf.count] = f; put(T.farLeaf, o, o.s * tall(f) / 10, o.c); } pick.needsUpdate = true; sent(T.far); sent(T.farLeaf);
+    T.far.count = T.farLeaf.count = 0; for (const o of stand) if ((o.x - p.x) ** 2 + (o.z - p.z) ** 2 > (NEAR - SWAP - WALK - 2) ** 2) { if (o.kind === 'spruce') { put(T.far, o, o.s); continue; } const f = SHAPES[o.form!]; pick.array[T.farLeaf.count] = f; put(T.farLeaf, o, o.s * tall(f) / 10, o.c && col.copy(o.c).multiplyScalar(farTone(f, climate.snow))); } pick.needsUpdate = true; sent(T.far); sent(T.farLeaf);
     sort(p); things(p);
   }
   function sort(p: Point) { // near versions, with some margin: the shader decides by the metre who is seen
