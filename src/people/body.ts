@@ -17,9 +17,9 @@ export type BodyWish = { base: string; name: string; size: number; season: Seaso
 export async function body({ base, name, size, season, priority }: BodyWish) {
   const [{ head: { bones } }, { head, view }, winter] = await Promise.all([loadAnims(base), got<BodyHead>(`${base}${name}.bin`, priority), loadBitmap(`${base}${name}.webp`, size, priority)]);
   const n = head.verts, own = <T extends Uint8Array | Uint16Array>(Type: new (buf: ArrayBuffer, offset: number, count: number) => T, count: number) => view(Type, count).slice() as T, wear = WEAR[season], snow = season === 'winter';
-  const p16 = view(Int16Array, n * 3), uv = own(Uint16Array, n * 2), lods = head.lods.map((l) => own(Uint16Array, l)), nor = view(Int8Array, n * 3), si = own(Uint8Array, n * 4), sw = own(Uint8Array, n * 4);
+  const p16 = view(Int16Array, n * 3), uv = own(Uint16Array, n * 2), lods = head.lods.map((l) => own(Uint16Array, l)), nor = view(Int8Array, n * 3), si = own(Uint8Array, n * 4), sw = own(Uint8Array, n * 4), pad = head.pad ? view(Int8Array, n * 3) : null;
   const pos = Float32Array.from(p16, (v) => v * 1e-4), index = lods.map((ix) => comb(name, snow ? ix : undress(ix, uv, wear), uv)), image = await repaint(name, wear, winter, { uv, si, sw, index: index[0], bones });
-  if (!snow) slim(name, wear, { pos, nor, si, sw, uv, bones, pelvisY: head.bindP[1], bindP: head.bindP });
+  if (!snow) slim(name, wear, { pos, pad, si, sw, uv, bones, bindP: head.bindP });
   return { head, image, index, pos, uv, si, sw, nor: padded(nor), arm: armWeights(si, sw, bones) };
 }
 
